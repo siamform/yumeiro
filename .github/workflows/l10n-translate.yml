@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Translate
@@ -36,7 +36,7 @@ jobs:
           git status --porcelain --untracked-files=all | awk '{print $2}' | grep -E '^(app/src/main/res/values-|tools/l10n/glossary/)' > files.txt || true
           cat files.txt
           tar czf out/l10n.tgz -T files.txt 2>/dev/null || tar czf out/l10n.tgz --files-from /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: l10n-${{ github.run_id }}
