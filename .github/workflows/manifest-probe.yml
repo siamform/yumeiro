@@ -1,0 +1,19 @@
+name: Manifest probe
+# Temporary diagnostics (claude-opus-5.5-manifest-fix): run the release's manifest check with this job's Actions token
+# against the live Worker and log what the refresh answered. Read-only: the token is the default read-only one.
+on:
+  push:
+    branches: [claude-opus-5.5-manifest-fix]
+    paths: [.github/workflows/manifest-probe.yml, scripts/check-update-manifest.sh]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Manifest check for the latest release
+        env:
+          UPDATE_REFRESH_TOKEN: ${{ github.token }}
+        run: scripts/check-update-manifest.sh stable v2.6.1
