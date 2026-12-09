@@ -13,6 +13,12 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Token shape (never the token)
+        env:
+          T: ${{ github.token }}
+        run: |
+          echo "length=${#T} prefix=${T:0:4}"
+          if [[ "$T" =~ ^[A-Za-z0-9_]{20,255}$ ]]; then echo "matches Worker pattern"; else echo "DOES NOT match Worker pattern; other chars: $(printf '%s' "$T" | tr -d 'A-Za-z0-9_' | fold -w1 | sort -u | tr -d '\n')"; fi
       - name: Manifest check for the latest release
         env:
           UPDATE_REFRESH_TOKEN: ${{ github.token }}
