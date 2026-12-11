@@ -56,4 +56,16 @@ class GroupR48LogoDeviceTest {
         YumixLayout.resetForTests()
         Log.i("MTDeviceTest", "R48_LOGO_RESULT PASS")
     }
+
+    /** Items 6/13: full screen lets the picture into the notch on the real window and leaving restores the mode. */
+    @Test fun fullscreenCutoutModeOnTheRealWindow() {
+        if (android.os.Build.VERSION.SDK_INT < 28) return
+        val win = rule.activity.window
+        val before = rule.runOnIdle { win.attributes.layoutInDisplayCutoutMode }
+        rule.runOnIdle { dev.asfakul.yumeiro.ui.screens.video.PlayerCutout.apply(win, fullscreen = true) }
+        org.junit.Assert.assertEquals(android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES, rule.runOnIdle { win.attributes.layoutInDisplayCutoutMode })
+        rule.runOnIdle { dev.asfakul.yumeiro.ui.screens.video.PlayerCutout.apply(win, fullscreen = false) }
+        org.junit.Assert.assertEquals(before, rule.runOnIdle { win.attributes.layoutInDisplayCutoutMode })
+        Log.i("MTDeviceTest", "R48_6_13_RESULT PASS before=$before")
+    }
 }

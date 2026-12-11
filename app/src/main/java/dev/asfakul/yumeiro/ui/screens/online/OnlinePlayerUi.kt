@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -189,7 +191,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     } }
     androidx.compose.runtime.LaunchedEffect(barShown) { if (!barShown) dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp }
     AnimatedVisibility(visible = barShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopEnd)) {
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)).padding(top = 12.dp, end = 16.dp)) { // r48 items 6/13: clear of the notch
         dev.asfakul.yumeiro.ui.screens.video.PlayerTray(
             Modifier.widthIn(max = maxWidth * 0.5f).horizontalScroll(rememberScrollState()).testTag("online_player_bar")
                 .onSizeChanged { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = with(density) { it.width.toDp() } },

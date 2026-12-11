@@ -87,6 +87,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -1275,6 +1276,7 @@ private fun VideoPlayerModalContent(
                 val insetsController = WindowCompat.getInsetsController(win, win.decorView)
                 insetsController.show(WindowInsetsCompat.Type.systemBars())
                 insetsController.isAppearanceLightStatusBars = originalLightStatusBars
+                PlayerCutout.apply(win, fullscreen = false)
                 win.attributes = win.attributes.apply {
                     screenBrightness = originalBrightness
                 }
@@ -1298,11 +1300,13 @@ private fun VideoPlayerModalContent(
                 insetsController.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                PlayerCutout.apply(win, fullscreen = true)
             } else {
                 // BUG-7 run 43920651380 (api33-lowram): the same orientation set again is still a binder
                 // call to system_server on the main thread; it took 1.5 s there. Only call on a change.
                 PlayerOrientationRule.request(tvPlayer, fullscreen = false, verticalVideo = false, tablet = isTablet).let { o -> if (act.requestedOrientation != o) act.requestedOrientation = o }
                 insetsController.show(WindowInsetsCompat.Type.systemBars())
+                PlayerCutout.apply(win, fullscreen = false)
             }
         }
     }
@@ -2554,6 +2558,8 @@ private fun VideoPlayerModalContent(
                             )
                         )
                     )
+                    // r48 items 6/13: in full screen the picture reaches into the notch; the controls stay clear of it.
+                    .then(if (isFullscreen) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout) else Modifier)
             ) {
                 // r37 item 21: the same actions feed the top bar (docked) and the row under the seek bar (full screen).
                 val speedLongAction: () -> Unit = {
@@ -3278,4 +3284,26 @@ internal object ResumeNotice {
     }
     fun dismiss(key: String) { shownAt.remove(key); done[key] = now() }
     @androidx.annotation.VisibleForTesting internal fun resetForTests() { shownAt.clear(); done.clear(); now = { android.os.SystemClock.uptimeMillis() } }
+}
+
+/**
+ * r48 items 6/13: below Android 15 a full-screen landscape video left a black band where the notch is (the default
+ * cutout mode keeps content out of it while the bars are hidden). Full screen asks for the short edges; leaving it
+ * puts back what the window had.
+ */
+internal object PlayerCutout {
+    private var saved: Int? = null
+
+    /** The cutout mode for [fullscreen], given the window's own [current] mode. Pure. */
+    fun modeFor(fullscreen: Boolean, current: Int, saved: Int?): Int =
+        if (fullscreen) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else saved ?: current
+
+    fun apply(win: android.view.Window, fullscreen: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 28) return
+        val cur = win.attributes.layoutInDisplayCutoutMode
+        if (fullscreen && saved == null) saved = cur
+        val want = modeFor(fullscreen, cur, saved)
+        if (!fullscreen) saved = null
+        if (cur != want) win.attributes = win.attributes.apply { layoutInDisplayCutoutMode = want }
+    }
 }
