@@ -244,9 +244,16 @@ class GroupKAspectDeviceTest {
         assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, dev.asfakul.yumeiro.player.PlayerSettings.resizeMode.value)
 
         // Close the player and open the clip again: still Fill screen.
-        // TV: the player is a full-screen page that stays up on its last frame until Back, as a viewer would leave it
-        // (TV run 48884945067: tapping the title under it never reopened the clip).
-        if (Edition.isTv) repeat(4) { if (has("video_player_root")) { back(); pause(800) } }
+        // Leave the player with its own back control first, as a viewer does, and only then free it (as
+        // DecoderFaultDeviceTest does). Freeing it while the page was still open left that page holding the old clip,
+        // so tapping the clip again showed the page with no player (runs 48890854817 and 48894546256, logcat: no new
+        // ExoPlayer after the tap). Back from full screen steps to the docked player first, so up to four steps.
+        repeat(4) {
+            if (!has("video_player_root")) return@repeat
+            runCatching { control("video_player_back_btn") }
+            pause(1_200)
+        }
+        wait("player closed", 15_000) { !has("video_player_root") }
         rule.runOnUiThread { PlaybackSession.releaseNow() }
         pause(1_500)
         PlaybackDiagnostics.reset("")
