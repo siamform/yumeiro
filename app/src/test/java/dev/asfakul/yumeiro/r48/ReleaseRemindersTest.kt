@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.r48
 
+import dev.asfakul.yumeiro.online.OnlineBookmarks.Status as S
+
 import dev.asfakul.yumeiro.online.upcoming.ReleaseReminders
 import dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.Reminder
 import dev.asfakul.yumeiro.online.upcoming.Upcoming
@@ -102,7 +104,6 @@ class ReleaseRemindersTest {
     @Test fun followedTitlesGetTheirReminderOnTheirOwnUnlessTurnedOff() {
         fun bm(name: String, st: dev.asfakul.yumeiro.online.OnlineBookmarks.Status, type: String? = "tv", notify: Boolean = true) =
             dev.asfakul.yumeiro.online.OnlineBookmarks.Bookmark("api", "u/$name", name, null, emptyMap(), type, st, 0L, notify = notify)
-        val S = dev.asfakul.yumeiro.online.OnlineBookmarks.Status
         val followed = ReleaseReminders.followed(listOf(
             bm("Frieren: Beyond", S.WATCHING), bm("Done Show", S.COMPLETED), bm("Muted", S.WATCHING, notify = false),
             bm("Dune Three", S.PLAN, type = "movie"), bm("Seen Movie", S.WATCHING, type = "movie"), bm("Fav only", S.NONE),
