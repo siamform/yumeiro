@@ -12,6 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
+import dev.asfakul.yumeiro.ui.components.tabSwipe
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import dev.asfakul.yumeiro.ui.screens.online.QuickSkip
@@ -156,4 +163,34 @@ class GroupR48DeviceTest {
             Log.i("MTDeviceTest", "R48_24_RESULT PASS")
         } finally { dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(ctx, false) }
     }
+
+    /** Item 31: a sideways swipe with real drift over a vertical list switches tabs; one over a sideways row doesn't. */
+    @Test fun tabSwipeWorksOverVerticalListsAndSparesRows() {
+        var tab by androidx.compose.runtime.mutableIntStateOf(0)
+        rule.setContent {
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.fillMaxSize().testTag("r48_list").tabSwipe(tab, 3, { tab = it; Log.i("MTDeviceTest", "R48_31 tab=$it") }),
+            ) {
+                item {
+                    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(120.dp).testTag("r48_row")) {
+                        items(30) { androidx.compose.foundation.layout.Box(Modifier.size(100.dp, 120.dp)) { androidx.compose.material3.Text("r$it") } }
+                    }
+                }
+                items(80) { androidx.compose.material3.Text("line $it", Modifier.fillMaxWidth().height(56.dp)) }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("r48_list").performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(width * 0.85f, height * 0.6f), androidx.compose.ui.geometry.Offset(width * 0.2f, height * 0.6f + 60f), 220)
+        }
+        rule.waitForIdle()
+        assertEquals("swipe with 60 px drift over the list moves to the next tab", 1, tab)
+        rule.onNodeWithTag("r48_row").performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(width * 0.85f, height * 0.5f), androidx.compose.ui.geometry.Offset(width * 0.15f, height * 0.5f + 10f), 220)
+        }
+        rule.waitForIdle()
+        assertEquals("a swipe on a sideways row scrolls the row, the tab stays", 1, tab)
+        Log.i("MTDeviceTest", "R48_31_RESULT PASS")
+    }
+
 }

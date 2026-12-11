@@ -26,6 +26,18 @@ object TabSwipe {
     fun target(current: Int, direction: Int, count: Int): Int? =
         if (current < 0 || direction == 0) null else (current + direction).takeIf { it in 0 until count }
 
+    /** r48 item 31: what nested scrolling reported during one gesture (written by Modifier.tabSwipe). */
+    class Seen { @Volatile var horizontal = false; @Volatile var vertical = false }
+
+    /**
+     * Pure (r48 item 31): true when a child keeps the drag, so the tabs must not switch. A sideways row or
+     * pager ([horizontal] scroll) keeps it; a consumer that reported no scroll at all (a slider, a seek bar)
+     * keeps it; a drag consumed only by a vertical list is still a tab swipe if it was clearly sideways
+     * (TabSwipe.target checks that).
+     */
+    fun claimedByChild(consumed: Boolean, horizontal: Boolean, vertical: Boolean): Boolean =
+        horizontal || (consumed && !vertical)
+
     // r33 item 28: the rule behind Modifier.tabSwipe.
     /** The share of the content width a swipe must travel. */
     const val COMMIT_SHARE = 0.22f
