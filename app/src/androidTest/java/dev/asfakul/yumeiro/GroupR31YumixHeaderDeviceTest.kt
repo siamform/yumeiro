@@ -98,7 +98,16 @@ class GroupR31YumixHeaderDeviceTest {
     @Test fun c_settingsOpensExtensionsAndMarket() {
         FirstRun.toTabs(rule); settle()
         FirstRun.clickTag(rule, "nav_tab_settings")
-        wait("Settings") { has("settings_home") }
+        // The pager keeps neighbour pages composed, so "settings_home exists" is not "Settings is on screen".
+        // Run 48815015854 (api36, feeds loading) landed on Library once; check the page really shows, tap again once.
+        fun settingsOnScreen() = runCatching {
+            val w = rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes().maxOf { it.size.width }
+            rule.onAllNodesWithTag("settings_home", true).fetchSemanticsNodes().any { n ->
+                rule.runOnUiThread { n.boundsInRoot.let { it.left >= -1f && it.right <= w + 1f && it.width > 1f } } }
+        }.getOrDefault(false)
+        val first = runCatching { rule.waitUntil(8_000) { settingsOnScreen() }; true }.getOrDefault(false)
+        if (!first) { log("R31HEADER c: Settings not on screen after the tap · ${FirstRun.onScreen(rule)}"); FirstRun.clickTag(rule, "nav_tab_settings") }
+        wait("Settings") { settingsOnScreen() }
         FirstRun.scrollTo(rule, "settings_cat_extensions")
         FirstRun.clickTag(rule, "settings_cat_extensions")
         wait("Extensions page from Settings") { has("extensions_screen") }
