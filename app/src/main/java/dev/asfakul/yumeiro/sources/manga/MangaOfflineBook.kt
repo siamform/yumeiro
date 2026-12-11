@@ -98,6 +98,8 @@ object MangaOfflineBook {
         val chapters = (0 until arr.length()).map { i -> arr.getJSONObject(i).let { c ->
             MangaChapter(c.getString("u"), c.optString("n"), c.optDouble("no", -1.0).toFloat(), c.optLong("at"), c.optString("sc").ifBlank { null })
         } }
-        Book(d, chapters)
+        // r48 (manga chapter-list crash re-hunt): the title page keys its list by chapter URL; a kept page with a
+        // URL twice (older saves, or a source that repeats one) must not reach it twice.
+        Book(d, chapters.distinctBy { it.url })
     }.getOrNull()
 }

@@ -612,7 +612,8 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     }
     val groups = remember(chapters) { dev.asfakul.yumeiro.sources.manga.MangaScanlators.groups(chapters.orEmpty()) }
     var groupSheet by remember { mutableStateOf(false) }
-    val shown = remember(chapters, hiddenGroups) { chapters?.let { dev.asfakul.yumeiro.sources.manga.MangaScanlators.filter(it, hiddenGroups) } }
+    // r48: every path (source, kept page, saved chapters) reaches the URL-keyed list once per URL.
+    val shown = remember(chapters, hiddenGroups) { chapters?.let { dev.asfakul.yumeiro.sources.manga.MangaScanlators.filter(it.distinctBy { c -> c.url }, hiddenGroups) } }
     if (groupSheet) ScanlatorSheet(groups, hiddenGroups, onChange = { dev.asfakul.yumeiro.sources.manga.MangaScanlators.setHidden(context, providerId, url, it) },
         onDismiss = { groupSheet = false })
     val sorted = shown?.let { if (newestFirst) it else it.reversed() }
