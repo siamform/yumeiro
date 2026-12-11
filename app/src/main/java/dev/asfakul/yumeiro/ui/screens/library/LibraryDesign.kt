@@ -212,6 +212,13 @@ internal fun songsLabel(n: Int, ms: Long): String =
     (if (n == 1) "1 song" else "$n songs") + if (ms > 0) " · " + formatDuration(ms) else ""
 
 /** Music tab overview (playlist detail stays in [LibraryScreen]). */
+/** r48 item 25: liked songs on the device, then liked songs outside it (online), each once. */
+internal fun likedSongs(allTracks: List<AudioTrack>, outside: List<AudioTrack>): List<AudioTrack> {
+    val local = allTracks.filter { it.isFavorite }
+    val ids = local.mapTo(HashSet()) { it.id }
+    return local + outside.filter { ids.add(it.id) }
+}
+
 internal fun LazyListScope.musicOverview(
     stats: StorageStats,
     playlists: List<Playlist>,
@@ -231,10 +238,12 @@ internal fun LazyListScope.musicOverview(
     allPlaylists: List<Playlist> = playlists,
     statsEntry: (@Composable () -> Unit)? = null,
     shelves: (LazyListScope.() -> Unit)? = null,
+    outsideFavorites: List<AudioTrack> = emptyList(),
 ) {
     // Round 2: only what the user did. Liked = songs they hearted; playlists = ones they made
     // (the internal liked list is shown as the hero, not counted twice); play time = measured.
-    val favorites = allTracks.filter { it.isFavorite }
+    // r48 item 25: the same list as Music > Favorites (liked YouTube Music / Telegram songs too).
+    val favorites = likedSongs(allTracks, outsideFavorites)
     @Suppress("NAME_SHADOWING") val playlists = allPlaylists.filter { it.id != "favorites_default" }.distinctBy { it.id } // r33: older saves may hold a duplicate id
     if (shortcuts.isNotEmpty()) item(key = "shortcuts") { LibraryShortcutGrid(shortcuts, Modifier.padding(top = 4.dp)) }
     // F-17: profile statistics entry.

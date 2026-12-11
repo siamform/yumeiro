@@ -1179,6 +1179,7 @@ fun MTPlayerApp(
                         Screen.Library.route -> {
                             OpaquePage {
                             LibraryScreen(
+                                outsideFavorites = viewModel.favoriteOutsideTracks.collectAsState().value,
                                 stats = stats,
                                 playlists = playlists,
                                 allTracks = rawTracks,

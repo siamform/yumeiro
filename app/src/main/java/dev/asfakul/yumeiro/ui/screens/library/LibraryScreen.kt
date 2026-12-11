@@ -131,6 +131,7 @@ fun LibraryScreen(
     onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
     onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
     onOpenNovel: (dev.asfakul.yumeiro.sources.novel.NovelItem) -> Unit = {},
+    outsideFavorites: List<AudioTrack> = emptyList(),
 ) {
     var selectedPlaylistId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // kept across rotation
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -622,7 +623,7 @@ fun LibraryScreen(
                             recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
                             onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
                             onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                            listenedMs = listenedMs,
+                            listenedMs = listenedMs, outsideFavorites = outsideFavorites,
                         )
                     }
                 }

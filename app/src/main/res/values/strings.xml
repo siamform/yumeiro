@@ -5419,4 +5419,6 @@
     <string name="show_videos_layout">Show videos from layout</string>
     <string name="show_videos_modern">Modern: grouped by provider</string>
     <string name="show_videos_classic">Classic: one list with provider chips</string>
+    <string name="ym_downloaded_playlists">Downloaded playlists</string>
+    <string name="ym_saved_of">%1$d of %2$d saved</string>
 </resources>
