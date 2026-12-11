@@ -44,7 +44,7 @@ class SkyStreamRealPluginsDeviceTest {
         "is not defined by this plugin", "InternalError", "out of memory", "stack overflow",
     )
 
-    @Test fun realSkyStreamPluginsInstallPublishAndRun() = runBlocking {
+    @Test fun realSkyStreamPluginsInstallPublishAndRun(): Unit = runBlocking {
         val added = repos.map { url -> url to EcosystemRegistry.addRepo(ctx, url) }
         added.forEach { (u, r) -> log("R48_18 repo $u -> ${r.exceptionOrNull()?.message ?: "ok"}") }
         val offered = EcosystemRegistry.available(ctx).filter { (repo, _) -> repo.url in repos }

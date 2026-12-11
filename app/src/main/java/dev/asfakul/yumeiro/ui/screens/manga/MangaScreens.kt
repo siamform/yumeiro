@@ -1209,33 +1209,33 @@ private fun MangaReaderChapter(
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)))
                 .testTag("reader_bottom_bar")) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("reader_actions"), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { prev?.let(onGo) }, enabled = prev != null, modifier = Modifier.testTag("reader_prev")) {
+                    IconButton(onClick = { prev?.let(onGo) }, enabled = prev != null, modifier = Modifier.size(48.dp).testTag("reader_prev")) {
                         Icon(Icons.Default.SkipPrevious, stringResource(R.string.previous_chapter), tint = if (prev != null) Color.White else Color.White.copy(alpha = 0.3f))
                     }
-                    if (tlAllowed) IconButton(onClick = { tlSheet = true }, modifier = Modifier.testTag("reader_translate")) {
+                    if (tlAllowed) IconButton(onClick = { tlSheet = true }, modifier = Modifier.size(48.dp).testTag("reader_translate")) {
                         Icon(Icons.Default.Translate, if (tl.on) tr(R.string.translate_pages_on, "Translate pages: on") else tr(R.string.translate_pages_off, "Translate pages: off"), tint = if (tl.on) SpotifyGreen else Color.White)
                     }
                     IconButton(onClick = {
                         val to = if (vertical) MangaReaderControls.Mode.of(context.getSharedPreferences("manga_reader", 0).getString("paged", null))?.takeIf { it.paged } ?: MangaReaderControls.Mode.PAGED_LTR
                             else MangaReaderControls.Mode.WEBTOON
                         changeMode(to, own = MangaReaderPrefs.hasOwnMode(context, providerId, mangaUrl))
-                    }, modifier = Modifier.testTag("reader_mode")) {
+                    }, modifier = Modifier.size(48.dp).testTag("reader_mode")) {
                         Icon(if (vertical) Icons.Default.ViewCarousel else Icons.Default.SwapVert, if (vertical) tr(R.string.paged_mode, "Paged mode") else tr(R.string.vertical_mode, "Vertical mode"), tint = Color.White)
                     }
                     IconButton(onClick = { MangaAutoScroll.on = !MangaAutoScroll.on; if (MangaAutoScroll.on) { chrome = false; runCatching { surface.requestFocus() } } },
-                        modifier = Modifier.testTag("reader_autoscroll")) {
+                        modifier = Modifier.size(48.dp).testTag("reader_autoscroll")) {
                         Icon(if (MangaAutoScroll.on) Icons.Default.Pause else Icons.Default.PlayArrow,
                             if (MangaAutoScroll.on) tr(R.string.rd_auto_stop, "Stop auto scroll") else tr(R.string.rd_auto_start, "Auto scroll"),
                             tint = if (MangaAutoScroll.on) SpotifyGreen else Color.White)
                     }
-                    IconButton(onClick = { settingsOpen = true }, modifier = Modifier.testTag("reader_settings")) {
+                    IconButton(onClick = { settingsOpen = true }, modifier = Modifier.size(48.dp).testTag("reader_settings")) {
                         Icon(Icons.Default.Tune, tr(R.string.reader_settings, "Reader settings"), tint = Color.White)
                     }
                     // r48 item 26: this chapter on the source's own website (to read or post comments there).
-                    if (chapterWeb != null) IconButton(onClick = { openMangaInBrowser(context, chapterWeb) }, modifier = Modifier.testTag("reader_open_browser")) {
+                    if (chapterWeb != null) IconButton(onClick = { openMangaInBrowser(context, chapterWeb) }, modifier = Modifier.size(48.dp).testTag("reader_open_browser")) {
                         Icon(Icons.Default.OpenInBrowser, tr(R.string.rd_open_chapter_in_browser, "Open this chapter in the browser"), tint = Color.White)
                     }
-                    IconButton(onClick = { next?.let(onGo) }, enabled = next != null, modifier = Modifier.testTag("reader_next")) {
+                    IconButton(onClick = { next?.let(onGo) }, enabled = next != null, modifier = Modifier.size(48.dp).testTag("reader_next")) {
                         Icon(Icons.Default.SkipNext, stringResource(R.string.next_chapter), tint = if (next != null) Color.White else Color.White.copy(alpha = 0.3f))
                     }
                 }
