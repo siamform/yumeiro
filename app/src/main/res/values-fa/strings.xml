@@ -5458,4 +5458,6 @@
     <string name="fi_missing">برای باز کردن عنوان‌ها این‌ها را نصب کنید: %1$s</string>
     <string name="vc_pass_expired">مجوز منقضی شده است. بررسی سایت دفعهٔ بعد که لازم باشد دوباره اجرا می‌شود.</string>
     <string name="la_resume_here">ادامهٔ %1$s در اینجا</string>
+    <string name="fill_screen">پر کردن صفحه</string>
+    <string name="fill_screen_desc">کل صفحه را پر می‌کند. تصویر شکل خود را حفظ می‌کند و لبه‌ها بریده می‌شوند</string>
 </resources>

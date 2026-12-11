@@ -330,7 +330,8 @@ private fun VideoPlayerModalContent(
     var activeAudioFormat by remember(video.id) { mutableStateOf<Format?>(null) }
 
     // Screen adjustments
-    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    // r48 item 42: the picture size the person chose last time (Fill screen stays Fill screen).
+    var resizeMode by remember { PlayerSettings.init(context); mutableIntStateOf(PlayerSettings.resizeMode.value) }
     remember(context) { dev.asfakul.yumeiro.player.SubtitleStyleSettings.init(context); 0 }
     val subtitleStyle by dev.asfakul.yumeiro.player.SubtitleStyleSettings.style.collectAsState()
     // DEX-REG-1: the player's chrome and dialog flags live in one remembered holder, not 24 locals, so
@@ -1365,7 +1366,7 @@ private fun VideoPlayerModalContent(
         } else if (verticalMode && activeVideoFormat != null && !portraitVideo) {
             // The next item in the queue is a normal (landscape) video: back to the normal layout.
             verticalMode = false
-            if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            resizeMode = PlayerSettings.resizeMode.value
             isFullscreen = false
         }
     }
@@ -1373,7 +1374,7 @@ private fun VideoPlayerModalContent(
         if (!isFullscreen && verticalMode) {
             verticalMode = false
             verticalLeft = true
-            if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            resizeMode = PlayerSettings.resizeMode.value
             if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.i("YuF12V", "vertical mode off (left by the user)")
         }
     }
@@ -2000,7 +2001,7 @@ private fun VideoPlayerModalContent(
                 holdBack = dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.VERTICAL_BACK_LEAVES),
             )
             if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.i("YuBack", "vertical back fullscreen=$isFullscreen -> vertical=${next.vertical}")
-            if (!next.vertical && resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            if (!next.vertical) resizeMode = PlayerSettings.resizeMode.value
             verticalMode = next.vertical; verticalLeft = next.userLeft; isFullscreen = next.fullscreen
             return@BackHandler
         }
@@ -2950,6 +2951,7 @@ private fun VideoPlayerModalContent(
                 currentResizeMode = resizeMode,
                 onResizeModeSelect = { mode, label ->
                     resizeMode = mode
+                    PlayerSettings.setResizeMode(context, mode)
                     videoZoom = dev.asfakul.yumeiro.player.VideoZoom.State()
                     showToast(tr(R.string.aspect, "Aspect: %1\$s", label))
                 },

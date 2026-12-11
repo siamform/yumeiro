@@ -5458,4 +5458,6 @@
     <string name="fi_missing">작품을 열려면 다음을 설치하세요: %1$s</string>
     <string name="vc_pass_expired">통과 기록이 만료되었습니다. 다음에 필요할 때 사이트 확인이 다시 실행됩니다.</string>
     <string name="la_resume_here">여기서 %1$s 이어 보기</string>
+    <string name="fill_screen">화면 채우기</string>
+    <string name="fill_screen_desc">화면 전체를 채웁니다. 화면 비율은 유지되고 가장자리가 잘립니다</string>
 </resources>

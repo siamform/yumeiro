@@ -5458,4 +5458,6 @@
     <string name="fi_missing">ثبّت هذه لفتح عناوينها: %1$s</string>
     <string name="vc_pass_expired">انتهت صلاحية التصريح. سيُعاد فحص الموقع في المرة القادمة التي يلزم فيها.</string>
     <string name="la_resume_here">استئناف %1$s هنا</string>
+    <string name="fill_screen">ملء الشاشة</string>
+    <string name="fill_screen_desc">يملأ الشاشة كلها. تحافظ الصورة على شكلها وتُقص الحواف</string>
 </resources>

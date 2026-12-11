@@ -5458,4 +5458,6 @@
     <string name="fi_missing">安装这些以打开其作品：%1$s</string>
     <string name="vc_pass_expired">通行凭证已过期。下次需要时会重新进行网站验证。</string>
     <string name="la_resume_here">在此继续 %1$s</string>
+    <string name="fill_screen">填满屏幕</string>
+    <string name="fill_screen_desc">填满整个屏幕。画面保持原比例，边缘会被裁切</string>
 </resources>

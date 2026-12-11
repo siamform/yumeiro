@@ -5458,4 +5458,6 @@
     <string name="fi_missing">ติดตั้งสิ่งเหล่านี้เพื่อเปิดเรื่อง: %1$s</string>
     <string name="vc_pass_expired">สิทธิ์ผ่านหมดอายุแล้ว การตรวจสอบของเว็บไซต์จะทำงานอีกครั้งเมื่อจำเป็น</string>
     <string name="la_resume_here">ดู %1$s ต่อที่นี่</string>
+    <string name="fill_screen">เต็มหน้าจอ</string>
+    <string name="fill_screen_desc">เต็มทั้งหน้าจอ ภาพคงสัดส่วนเดิม ขอบจะถูกตัด</string>
 </resources>

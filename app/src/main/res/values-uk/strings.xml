@@ -5458,4 +5458,6 @@
     <string name="fi_missing">Установіть їх, щоб відкрити тайтли: %1$s</string>
     <string name="vc_pass_expired">Перепустка закінчилася. Перевірка сайту запуститься знову, коли знадобиться.</string>
     <string name="la_resume_here">Продовжити %1$s тут</string>
+    <string name="fill_screen">Заповнити екран</string>
+    <string name="fill_screen_desc">Заповнює весь екран. Пропорції зберігаються, краї обрізаються</string>
 </resources>

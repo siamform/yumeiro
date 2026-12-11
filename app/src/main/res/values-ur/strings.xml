@@ -5458,4 +5458,6 @@
     <string name="fi_missing">ان کے عنوانات کھولنے کے لیے انہیں انسٹال کریں: %1$s</string>
     <string name="vc_pass_expired">پاس کی مدت ختم ہوگئی۔ اگلی بار ضرورت پڑنے پر سائٹ کی جانچ دوبارہ چلے گی۔</string>
     <string name="la_resume_here">%1$s یہاں سے جاری رکھیں</string>
+    <string name="fill_screen">اسکرین بھریں</string>
+    <string name="fill_screen_desc">پوری اسکرین بھر دیتا ہے۔ تصویر کی شکل وہی رہتی ہے؛ کنارے کٹ جاتے ہیں</string>
 </resources>

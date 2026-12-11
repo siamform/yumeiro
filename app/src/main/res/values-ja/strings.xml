@@ -5458,4 +5458,6 @@
     <string name="fi_missing">作品を開くにはこれらをインストールしてください：%1$s</string>
     <string name="vc_pass_expired">パスの有効期限が切れました。次に必要になったときにサイトの確認がもう一度行われます。</string>
     <string name="la_resume_here">ここで %1$s を再開</string>
+    <string name="fill_screen">画面いっぱい</string>
+    <string name="fill_screen_desc">画面全体に表示します。縦横比はそのままで、端が切り取られます</string>
 </resources>

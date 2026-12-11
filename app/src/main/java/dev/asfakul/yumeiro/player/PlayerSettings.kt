@@ -34,6 +34,9 @@ object PlayerSettings {
     val volumeBoost: StateFlow<Boolean> = _volumeBoost.asStateFlow()
     private val _subtitleLanguage = MutableStateFlow("eng")
     val subtitleLanguage: StateFlow<String> = _subtitleLanguage.asStateFlow()
+    /** r48 item 42: the picture size chosen in Aspect ratio (Fit, Fill screen, Stretch, Original), kept for the next video. */
+    private val _resizeMode = MutableStateFlow(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT)
+    val resizeMode: StateFlow<Int> = _resizeMode.asStateFlow()
     @Volatile private var loaded = false
 
     fun init(context: Context) {
@@ -45,12 +48,13 @@ object PlayerSettings {
         _volumeBoost.value = p.getBoolean("volume_boost", true)
         _backAction.value = backActionFrom(p.getString(KEY_BACK_ACTION, null), p.getString("back_action", null))
         _subtitleLanguage.value = p.getString("subtitle_language", "eng") ?: "eng"
+        _resizeMode.value = resizeModeFrom(p.getInt(KEY_RESIZE, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT))
         loaded = true
     }
 
     private fun put(context: Context, key: String, value: Any) {
         val e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-        when (value) { is Boolean -> e.putBoolean(key, value); is String -> e.putString(key, value) }
+        when (value) { is Boolean -> e.putBoolean(key, value); is String -> e.putString(key, value); is Int -> e.putInt(key, value) }
         e.apply()
     }
 
@@ -69,4 +73,13 @@ object PlayerSettings {
     fun setCaptionsDefault(c: Context, v: Boolean) { _captionsDefault.value = v; put(c, "captions_default", v) }
     fun setVolumeBoost(c: Context, v: Boolean) { _volumeBoost.value = v; put(c, "volume_boost", v); if (!v) VolumeBoost.reset() }
     fun setSubtitleLanguage(c: Context, v: String) { _subtitleLanguage.value = v; put(c, "subtitle_language", v) }
+
+    private const val KEY_RESIZE = "resize_mode"
+    /** Only the four choices the dialog offers; anything else (an old or broken value) is Fit. */
+    internal fun resizeModeFrom(v: Int): Int = when (v) {
+        androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL,
+        androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH -> v
+        else -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+    }
+    fun setResizeMode(c: Context, v: Int) { val m = resizeModeFrom(v); _resizeMode.value = m; put(c, KEY_RESIZE, m) }
 }

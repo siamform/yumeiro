@@ -5458,4 +5458,6 @@
     <string name="fi_missing">Installiere diese, um ihre Titel zu öffnen: %1$s</string>
     <string name="vc_pass_expired">Der Pass ist abgelaufen. Die Prüfung der Seite läuft beim nächsten Bedarf erneut.</string>
     <string name="la_resume_here">%1$s hier fortsetzen</string>
+    <string name="fill_screen">Bildschirm füllen</string>
+    <string name="fill_screen_desc">Füllt den ganzen Bildschirm. Das Bild behält seine Form, die Ränder werden abgeschnitten</string>
 </resources>

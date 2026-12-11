@@ -5458,4 +5458,6 @@
     <string name="fi_missing">Cài các mục này để mở tựa của chúng: %1$s</string>
     <string name="vc_pass_expired">Lượt xác minh đã hết hạn. Trang sẽ kiểm tra lại vào lần cần tiếp theo.</string>
     <string name="la_resume_here">Tiếp tục %1$s tại đây</string>
+    <string name="fill_screen">Lấp đầy màn hình</string>
+    <string name="fill_screen_desc">Lấp đầy toàn màn hình. Hình giữ nguyên tỉ lệ; các cạnh bị cắt</string>
 </resources>

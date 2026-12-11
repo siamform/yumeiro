@@ -5462,4 +5462,6 @@
     <string name="fi_missing">Install these to open their titles: %1$s</string>
     <string name="vc_pass_expired">The pass has expired. The site\'s check runs again the next time it\'s needed.</string>
     <string name="la_resume_here">Resume %1$s here</string>
+    <string name="fill_screen">Fill screen</string>
+    <string name="fill_screen_desc">Fills the whole screen. The picture keeps its shape; the edges are cropped</string>
 </resources>

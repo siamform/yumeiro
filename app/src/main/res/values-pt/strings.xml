@@ -5458,4 +5458,6 @@
     <string name="fi_missing">Instale estes para abrir os títulos: %1$s</string>
     <string name="vc_pass_expired">O passe expirou. A verificação do site será feita de novo quando for necessária.</string>
     <string name="la_resume_here">Continuar %1$s aqui</string>
+    <string name="fill_screen">Preencher a tela</string>
+    <string name="fill_screen_desc">Preenche a tela inteira. A imagem mantém a proporção; as bordas são cortadas</string>
 </resources>

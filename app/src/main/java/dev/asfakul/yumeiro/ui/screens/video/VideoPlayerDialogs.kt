@@ -218,7 +218,8 @@ fun AspectRatioDialog(
 ) {
     val modes = listOf(
         Triple(AspectRatioFrameLayout.RESIZE_MODE_FIT, tr(R.string.fit_letterbox, "Fit (Letterbox)"), tr(R.string.maintains_original_aspect_ratio_with_black, "Maintains original aspect ratio with black bars if necessary")),
-        Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, tr(R.string.crop_fill, "Crop / Fill"), tr(R.string.zooms_video_to_fill_the_entire, "Zooms video to fill the entire screen (eliminates black bars)")),
+        // r48 item 42: Fill screen = scale until the picture covers the whole screen, shape kept, edges cropped.
+        Triple(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, tr(R.string.fill_screen, "Fill screen"), tr(R.string.fill_screen_desc, "Fills the whole screen. The picture keeps its shape; the edges are cropped")),
         Triple(AspectRatioFrameLayout.RESIZE_MODE_FILL, tr(R.string.stretch, "Stretch"), tr(R.string.stretches_the_video_picture_to_touch, "Stretches the video picture to touch all display borders")),
         Triple(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH, tr(R.string.t_100_original, "100% Original"), tr(R.string.renders_without_scaling_at_native_pixel, "Renders without scaling at native pixel size"))
     )
