@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -128,6 +129,22 @@ fun OnlineSettingsCard(part: OnlinePart) {
             }
             OnlinePart.SKIP -> {
                 SettingsToggleRow(tr(R.string.skip_intros_outros, "Skip intros & outros"), tr(R.string.community_times_aniskip_for_anime_introdb_2, "Community times: AniSkip for anime, IntroDB for shows and movies. Off: intros play and no button shows"), skip, { OnlineSettings.setSkipIntro(context, it) }, "setting_skip_intro")
+                // r48 item 12: the player's quick-skip button (for titles with no community times).
+                val quick by OnlineSettings.quickSkipSec.collectAsState()
+                Text(tr(R.string.quick_skip_length, "Quick skip button"), color = TextPrimary, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(tr(R.string.quick_skip_length_hint, "When no intro times are known, the player offers a button that jumps ahead this far."), color = TextTertiary, fontSize = 12.sp)
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 6.dp).testTag("setting_quick_skip"),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                ) {
+                    OnlineSettings.QUICK_SKIP_CHOICES.forEach { sec ->
+                        androidx.compose.material3.FilterChip(
+                            selected = quick == sec, onClick = { OnlineSettings.setQuickSkip(context, sec) },
+                            label = { Text(if (sec == 0) tr(R.string.off, "Off") else tr(R.string.quick_skip_seconds, "+%1\$d s", sec)) },
+                            modifier = Modifier.testTag("setting_quick_skip_$sec"),
+                        )
+                    }
+                }
                 if (skip) SettingsToggleRow(tr(R.string.skip_automatically, "Skip automatically"), if (auto) tr(R.string.jumps_past_them_by_itself_same, "Jumps past them by itself (same as Skip intros in the player)") else tr(R.string.shows_a_skip_button_instead, "Shows a Skip button instead"), auto, { OnlineSettings.setAutoSkip(context, it) }, "setting_auto_skip")
             }
             OnlinePart.SUBTITLES -> {

@@ -5410,4 +5410,8 @@
     <string name="yumix_section_cards">Yumix cards</string>
     <string name="yumix_section_shelves">Shelves from your extensions</string>
     <string name="yumix_section_explore">More to explore</string>
+    <string name="quick_skip_length">Quick skip button</string>
+    <string name="quick_skip_length_hint">When no intro times are known, the player offers a button that jumps ahead this far.</string>
+    <string name="quick_skip_seconds">+%1$d s</string>
+    <string name="quick_skip_label">Skip ahead %1$d seconds</string>
 </resources>

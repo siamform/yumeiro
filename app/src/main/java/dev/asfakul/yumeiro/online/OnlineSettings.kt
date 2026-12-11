@@ -32,6 +32,15 @@ object OnlineSettings {
      */
     val adultPrivate: StateFlow<Boolean> = _adultPrivate.asStateFlow()
 
+    /** r48 item 12: the player's quick-skip button length in seconds when no intro times are known (0 = no button). */
+    private val _quickSkipSec = MutableStateFlow(QUICK_SKIP_DEFAULT)
+    val quickSkipSec: StateFlow<Int> = _quickSkipSec.asStateFlow()
+    const val QUICK_SKIP_DEFAULT = 85
+    val QUICK_SKIP_CHOICES = listOf(0, 30, 60, 85, 90, 120)
+    fun setQuickSkip(context: Context, sec: Int) {
+        init(context); val v = sec.coerceIn(0, 600); _quickSkipSec.value = v; prefs?.edit()?.putInt("quick_skip_sec", v)?.apply()
+    }
+
     private val _skipIntro = MutableStateFlow(true)
     /** Offer "Skip intro / outro" on anime (AniSkip). */
     val skipIntro: StateFlow<Boolean> = _skipIntro.asStateFlow()
@@ -81,6 +90,7 @@ object OnlineSettings {
         _adult.value = a.getBoolean("adult", false)
         _adultPrivate.value = a.getBoolean("adult_private", true)
         _skipIntro.value = p.getBoolean("skip_intro", true)
+        _quickSkipSec.value = p.getInt("quick_skip_sec", QUICK_SKIP_DEFAULT).coerceIn(0, 600)
         _autoSkip.value = p.getBoolean("auto_skip", true)
         _subtitleLang.value = p.getString("subtitle_lang", null) ?: java.util.Locale.getDefault().language.ifBlank { "en" }
         _openSubtitlesKey.value = readSecret("os_key").orEmpty()

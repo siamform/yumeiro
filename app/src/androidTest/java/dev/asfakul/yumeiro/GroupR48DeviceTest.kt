@@ -9,6 +9,8 @@ import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performClick
+import dev.asfakul.yumeiro.ui.screens.online.QuickSkip
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.text.Cue
 import androidx.media3.ui.PlayerView
@@ -54,5 +56,28 @@ class GroupR48DeviceTest {
         Thread.sleep(600); rule.waitForIdle()
         assertEquals("back down at 0", 0f, rule.runOnIdle { sv.translationY }, 3f)
         Log.i("MTDeviceTest", "R48_94_RESULT PASS")
+    }
+
+    /**
+     * Item 12: with no intro times known, the visible controls offer the user's quick skip; tapping it seeks ahead by
+     * exactly that length, and "Off" removes it.
+     */
+    @Test fun quickSkipSeeksByTheChosenLength() {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        dev.asfakul.yumeiro.online.OnlineSettings.init(ctx)
+        val before = dev.asfakul.yumeiro.online.OnlineSettings.quickSkipSec.value
+        try {
+            dev.asfakul.yumeiro.online.OnlineSettings.setQuickSkip(ctx, 90)
+            var pos = 10_000L
+            val handle = dev.asfakul.yumeiro.ui.screens.video.PlayerHandle({ pos }, { 1_400_000L }, { pos = it })
+            rule.setContent { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) { QuickSkip(handle, visible = true) } }
+            rule.onNode(androidx.compose.ui.test.hasTestTag("online_quick_skip")).assertExists().performClick()
+            rule.waitForIdle()
+            assertEquals(100_000L, pos)
+            Log.i("GroupR48", "quickSkip 90s: 10000 -> $pos")
+            rule.runOnIdle { dev.asfakul.yumeiro.online.OnlineSettings.setQuickSkip(ctx, 0) }
+            rule.waitForIdle()
+            rule.onNode(androidx.compose.ui.test.hasTestTag("online_quick_skip")).assertDoesNotExist()
+        } finally { dev.asfakul.yumeiro.online.OnlineSettings.setQuickSkip(ctx, before) }
     }
 }

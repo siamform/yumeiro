@@ -2070,7 +2070,7 @@ fun MTPlayerApp(
                     overlay = when {
                         online != null -> { visible, player -> OnlinePlayerOverlay(visible, player, closePlayer) }
                         // r37 item 22: a downloaded episode / movie skips its intro and outro offline.
-                        video.id.startsWith("download:") -> { _, player -> OfflineSkipOverlay(player, video.id) }
+                        video.id.startsWith("download:") -> { visible, player -> OfflineSkipOverlay(player, video.id, visible) }
                         // G8-TV7A: Download for links / website videos when no watch page is docked (TV, landscape).
                         isStream -> { visible, _ -> StreamPlayerOverlay(visible, video.uri) }
                         else -> null

@@ -157,7 +157,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     LaunchedEffect(state.videoId, state.phase) {
         if (state.phase == OnlineSession.Phase.PLAYING) dev.asfakul.yumeiro.online.anime.AnimeSync.load(context, state.detail, state.episode, state.index, player.durationMs())
     }
-    SkipButton(player)
+    SkipButton(player, controlsVisible)
 
     // r37 item 17: a link that plays without sound moves to the next source by itself (once per link).
     LaunchedEffect(state.videoId, state.linkIndex) {
@@ -925,20 +925,22 @@ internal fun seekMarksOf(segments: List<dev.asfakul.yumeiro.online.anime.AniSkip
  * dev.asfakul.yumeiro.online.download.OfflineSkips) drive the same button, auto-skip and seek-bar marks as online.
  */
 @Composable
-fun BoxScope.OfflineSkipOverlay(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, videoId: String) {
+fun BoxScope.OfflineSkipOverlay(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, videoId: String, controlsVisible: Boolean = false) {
     val context = androidx.compose.ui.platform.LocalContext.current
     remember { dev.asfakul.yumeiro.online.OnlineSettings.init(context); true }
     val key = dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf(videoId)
     androidx.compose.runtime.DisposableEffect(key) { onDispose { dev.asfakul.yumeiro.online.anime.AnimeSync.clearOffline(key) } }
-    SkipButton(player)
+    SkipButton(player, controlsVisible)
 }
 
 @Composable
 /** `internal` for OnlineSwitchesEffectDeviceTest (G9 auto_skip effect). */
-internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle) {
+internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, controlsVisible: Boolean = false) {
     val skips by dev.asfakul.yumeiro.online.anime.AnimeSync.skips.collectAsState()
     val auto by dev.asfakul.yumeiro.online.OnlineSettings.autoSkip.collectAsState()
     val all = skips?.segments.orEmpty()
+    // r48 item 12: with no community times for this title, the controls offer the user's quick skip (+85 s by default).
+    QuickSkip(player, visible = controlsVisible && all.isEmpty())
     // r37 item 13: the seek bar shows these times; they go when this player (or its times) go.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.player.SeekMarks.clear() } }
     if (all.isEmpty()) { LaunchedEffect(skips?.key) { dev.asfakul.yumeiro.player.SeekMarks.clear() }; return }
@@ -1412,3 +1414,28 @@ internal fun downloadFacts(version: String?, link: dev.asfakul.yumeiro.online.On
     link?.audioTracks?.size?.takeIf { it > 0 }?.let { "+ $it audio ${if (it == 1) "track" else "tracks"}" },
     link?.source?.trim()?.takeIf { it.isNotEmpty() }?.let { tr(R.string.source_4, "Source: %1\$s", it) },
 )
+
+/** r48 item 12: where a quick skip of [lengthMs] from [posMs] lands; null when it would pass the end. Pure. */
+internal fun quickSkipTarget(posMs: Long, durationMs: Long, lengthMs: Long): Long? {
+    if (lengthMs <= 0) return null
+    val to = posMs + lengthMs
+    return if (durationMs > 0 && to >= durationMs - 1_000) null else to
+}
+
+/** r48 item 12: "+85 s" (the user's length) beside the controls while they show and no intro times are known. */
+@Composable
+internal fun BoxScope.QuickSkip(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle, visible: Boolean) {
+    val sec by dev.asfakul.yumeiro.online.OnlineSettings.quickSkipSec.collectAsState()
+    AnimatedVisibility(visible = visible && sec > 0, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomEnd)) {
+        Surface(
+            shape = yuRound(12), color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f),
+            modifier = Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = 120.dp).clip(yuRound(12))
+                .clickable(onClickLabel = tr(R.string.quick_skip_label, "Skip ahead %1\$d seconds", sec)) {
+                    quickSkipTarget(player.positionMs(), player.durationMs(), sec * 1_000L)?.let(player.seekTo)
+                }.testTag("online_quick_skip"),
+        ) {
+            Text(tr(R.string.quick_skip_seconds, "+%1\$d s", sec), color = androidx.compose.ui.graphics.Color.White,
+                style = androidx.compose.material3.MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+        }
+    }
+}
