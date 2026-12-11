@@ -1,0 +1,58 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.util.Log
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.text.Cue
+import androidx.media3.ui.PlayerView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.asfakul.yumeiro.player.SubtitleStyle
+import dev.asfakul.yumeiro.player.SubtitleStyleSettings
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** r48 device checks on a real emulator view tree. */
+@androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+@RunWith(AndroidJUnit4::class)
+class GroupR48DeviceTest {
+    @get:Rule val rule = createComposeRule()
+
+    /**
+     * Issue #94 "The position of subtitle isn't work": a cue with its own line position (what most stream WebVTT
+     * carries) must move when the user raises "Height from bottom".
+     */
+    @Test fun subtitleHeightMovesPositionedCues() {
+        var view: PlayerView? = null
+        rule.setContent { AndroidView(factory = { c -> PlayerView(c).also { view = it } }, modifier = Modifier.fillMaxSize()) }
+        rule.waitForIdle()
+        val pv = view!!
+        val sv = pv.subtitleView!!
+        rule.runOnIdle {
+            // line 0.85 of the picture, the way a WebVTT `line:85%` cue arrives from the parser.
+            sv.setCues(listOf(Cue.Builder().setText("Positioned cue").setLine(0.85f, Cue.LINE_TYPE_FRACTION).setLineAnchor(Cue.ANCHOR_TYPE_END).build()))
+        }
+        val lifted = SubtitleStyle(followSystem = false, lift = 0.2f)
+        rule.runOnIdle { SubtitleStyleSettings.applyTo(pv, lifted, null) }
+        Thread.sleep(600); rule.waitForIdle()
+        val h = sv.height
+        val ty = rule.runOnIdle { sv.translationY }
+        Log.i("MTDeviceTest", "R48_94 subtitle height=$h translationY=$ty")
+        assertTrue("subtitle view laid out", h > 0)
+        assertEquals("the caption layer is raised by the user's height", -(h * 0.2f), ty, 3f)
+
+        rule.runOnIdle { SubtitleStyleSettings.applyTo(pv, lifted.copy(lift = 0f), null) }
+        Thread.sleep(600); rule.waitForIdle()
+        assertEquals("back down at 0", 0f, rule.runOnIdle { sv.translationY }, 3f)
+        Log.i("MTDeviceTest", "R48_94_RESULT PASS")
+    }
+}
