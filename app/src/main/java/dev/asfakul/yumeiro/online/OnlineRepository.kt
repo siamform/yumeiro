@@ -650,6 +650,21 @@ object OnlineRepository {
         detail
     }
 
+    /**
+     * r48 item 11: some extensions put the very same episodes (same play data) under both Subbed and Dubbed, so the
+     * Sub and Dub chips opened one identical source list twice. A version whose episodes are exactly another's is
+     * dropped; its links still split into Sub / Dub groups by their own labels. Pure.
+     */
+    internal fun mergeSameVersions(versions: Map<String, List<OnlineEpisode>>): Map<String, List<OnlineEpisode>> {
+        if (versions.size < 2) return versions
+        val kept = LinkedHashMap<String, List<OnlineEpisode>>()
+        for ((k, list) in versions) {
+            val sig = list.map { it.data }
+            if (kept.values.none { it.size == sig.size && it.map { e -> e.data } == sig }) kept[k] = list
+        }
+        return kept
+    }
+
     internal fun map(api: MainAPI, r: LoadResponse): OnlineDetail {
         val seasonNames = (r as? EpisodeResponse)?.seasonNames.orEmpty()
             .mapNotNull { s -> s.name?.takeIf { it.isNotBlank() }?.let { s.season to it } }.toMap()
@@ -663,6 +678,7 @@ object OnlineRepository {
                 .filter { it.value.isNotEmpty() }
                 .sortedBy { when (it.key) { DubStatus.Subbed -> 0; DubStatus.Dubbed -> 1; else -> 2 } }
                 .associate { (status, list) -> versionLabel(status) to list.map { it.toEpisode() } }
+                .let { mergeSameVersions(it) }
             is TorrentLoadResponse -> { unsupported = tr(R.string.torrent_sources_arent_supported, "Torrent sources aren't supported"); emptyMap() }
             else -> { unsupported = tr(R.string.this_kind_of_title_isnt_supported, "This kind of title isn't supported yet"); emptyMap() }
         }
