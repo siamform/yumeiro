@@ -91,8 +91,7 @@ object LocalDetails {
     /** "Episode 3 - The Name" (AniList streaming episodes) → 3 to "The Name". Pure. */
     internal fun episodeNames(a: JSONArray?): Map<Int, String> {
         if (a == null) return emptyMap()
-        val r = Regex("""(?i)^\s*episode\s+(\d+)\s*[-–:]\s*(.+)$""")
-        return (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.str("title")?.let { r.find(it) }?.let { m -> m.groupValues[1].toInt() to m.groupValues[2].trim() } }
+        return (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.str("title")?.let { EP_NAME.find(it) }?.let { m -> m.groupValues[1].toInt() to m.groupValues[2].trim() } }
             .distinctBy { it.first }.toMap()
     }
 
@@ -106,7 +105,10 @@ object LocalDetails {
 
     private fun JSONObject.str(k: String): String? = optString(k).takeUnless { isNull(k) || it.isBlank() || it == "null" }
     private fun strings(a: JSONArray?) = a?.let { g -> (0 until g.length()).map { g.optString(it) }.filter { it.isNotBlank() } }.orEmpty()
-    private fun plain(s: String) = s.replace(Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE), "\n").replace(Regex("<[^>]+>"), "")
+    private val EP_NAME = Regex("""(?i)^\s*episode\s+(\d+)\s*[-–:]\s*(.+)$""")
+    private val BR = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
+    private val TAG = Regex("<[^>]+>")
+    private fun plain(s: String) = s.replace(BR, "\n").replace(TAG, "")
         .replace("&amp;", "&").replace("&quot;", "\"").replace("&#039;", "'").replace("&lt;", "<").replace("&gt;", ">").trim()
     private fun status(s: String) = when (s.uppercase()) {
         "FINISHED", "FINISHED_AIRING" -> "Completed"; "RELEASING", "CURRENTLY_AIRING" -> "Ongoing"

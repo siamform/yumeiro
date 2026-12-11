@@ -87,6 +87,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** A title id made safe for a file name (poster copies). */
+private val UNSAFE_NAME = Regex("[^A-Za-z0-9_]")
+
 /** Issue #91: a title with its folder's details.json / cover merged in, read off the main thread. */
 @Composable
 private fun rememberMerged(t: LocalLibrary.Title): LocalLibrary.Title {
@@ -296,7 +299,7 @@ fun LocalTitleScreen(id: String, videos: List<VideoItem>, onBack: () -> Unit, on
 /** Copies a picked picture into the app (the picker's permission ends with the app process). Off the main thread. */
 private fun saveCover(context: android.content.Context, id: String, uri: android.net.Uri): String? = runCatching {
     val dir = java.io.File(context.filesDir, "local_covers").apply { mkdirs() }
-    val out = java.io.File(dir, id.replace(Regex("[^A-Za-z0-9_]"), "_") + "_" + System.currentTimeMillis().toString(36) + ".img")
+    val out = java.io.File(dir, id.replace(UNSAFE_NAME, "_") + "_" + System.currentTimeMillis().toString(36) + ".img")
     context.contentResolver.openInputStream(uri)?.use { i -> out.outputStream().use { o -> i.copyTo(o) } } ?: return null
     dir.listFiles()?.filter { it.name.startsWith(out.name.substringBeforeLast('_')) && it != out }?.forEach { it.delete() }
     android.net.Uri.fromFile(out).toString()
@@ -444,6 +447,6 @@ fun AddToTitleSheet(files: List<LocalLibrary.Linked>, suggestedName: String, vid
 @Composable
 fun rememberShowDeviceVideos(): Boolean {
     val context = LocalContext.current
-    remember(context) { dev.asfakul.yumeiro.player.PlayerSettings.init(context) }
+    remember(context) { dev.asfakul.yumeiro.player.PlayerSettings.init(context); true }
     return dev.asfakul.yumeiro.player.PlayerSettings.showDeviceVideos.collectAsState().value
 }
