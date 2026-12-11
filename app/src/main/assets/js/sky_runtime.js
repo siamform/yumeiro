@@ -74,6 +74,57 @@
     });
   };
 
+  // parseHtml(html) gives a small read-only DOM (the guide's JSNode): querySelector(All),
+  // getAttribute, textContent, innerHTML/outerHTML, tagName, id, className. It sits on the same
+  // jsoup handles as the cheerio shim, so no second parser is shipped.
+  function SkyNode(sel) { this.__s = sel; }
+  function skyOne(sel) { return sel && sel.length ? new SkyNode(sel.eq(0)) : null; }
+  function skyAll(sel) { var out = []; for (var i = 0; i < sel.length; i++) out.push(new SkyNode(sel.eq(i))); return out; }
+  var attrOr = function (n, k) { var v = n.__s.attr(k); return v === undefined ? "" : v; };
+  SkyNode.prototype = {
+    querySelector: function (css) { return skyOne(this.__s.find(str(css)).first()); },
+    querySelectorAll: function (css) { return skyAll(this.__s.find(str(css))); },
+    getElementsByTagName: function (t) { return this.querySelectorAll(t); },
+    getElementById: function (id) { return this.querySelector("[id=\"" + str(id).replace(/"/g, "\\\"") + "\"]"); },
+    getAttribute: function (k) { var v = this.__s.attr(str(k)); return v === undefined ? null : v; },
+    hasAttribute: function (k) { return this.__s.attr(str(k)) !== undefined; },
+    matches: function (css) { return this.__s.is(str(css)); },
+    closest: function (css) { return this.__s.is(str(css)) ? this : skyOne(this.__s.closest(str(css))); },
+  };
+  [
+    ["textContent", function () { return str(this.__s.text()); }],
+    ["innerText", function () { return str(this.__s.text()); }],
+    ["innerHTML", function () { return str(this.__s.html()); }],
+    ["outerHTML", function () { return str(this.__s.toString()); }],
+    ["tagName", function () { var t = this.__s[0] && this.__s[0].tagName; return t ? String(t).toUpperCase() : ""; }],
+    ["nodeName", function () { var t = this.__s[0] && this.__s[0].tagName; return t ? String(t).toUpperCase() : "#document"; }],
+    ["id", function () { return attrOr(this, "id"); }],
+    ["className", function () { return attrOr(this, "class"); }],
+    ["classList", function () {
+      var list = attrOr(this, "class").split(/\s+/).filter(Boolean);
+      list.contains = function (c) { return list.indexOf(c) >= 0; };
+      return list;
+    }],
+    ["href", function () { return attrOr(this, "href"); }],
+    ["src", function () { return attrOr(this, "src"); }],
+    ["children", function () { return skyAll(this.__s.children()); }],
+    ["firstElementChild", function () { return skyOne(this.__s.children().first()); }],
+    ["lastElementChild", function () { return skyOne(this.__s.children().last()); }],
+    ["parentElement", function () { var p = this.__s.parent(); var t = p.length ? str(p[0].tagName) : ""; return t && t.charAt(0) !== "#" ? new SkyNode(p) : null; }],
+    ["parentNode", function () { return this.parentElement; }],
+    ["nextElementSibling", function () { return skyOne(this.__s.next()); }],
+    ["previousElementSibling", function () { return skyOne(this.__s.prev()); }],
+  ].forEach(function (p) { Object.defineProperty(SkyNode.prototype, p[0], { get: p[1] }); });
+  G.parseHtml = function (html) {
+    var $ = G.cheerio.load(str(html));
+    var doc = new SkyNode($.root());
+    Object.defineProperty(doc, "documentElement", { get: function () { return doc.querySelector("html"); } });
+    Object.defineProperty(doc, "body", { get: function () { return doc.querySelector("body"); } });
+    Object.defineProperty(doc, "head", { get: function () { return doc.querySelector("head"); } });
+    Object.defineProperty(doc, "title", { get: function () { var t = doc.querySelector("title"); return t ? t.textContent.trim() : ""; } });
+    return doc;
+  };
+
   // ---- helpers answered by the host ----------------------------------------------------------
   G.getAndUnpack = function (js) { return str(host("sky_unpack", [str(js)])); };
   G.loadExtractor = function (url, referer) {
