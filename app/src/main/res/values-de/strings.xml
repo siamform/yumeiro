@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">Import abgeschlossen</string>
     <string name="fi_done_text">%1$d Manga und %2$d Serien oder Filme hinzugefügt oder aktualisiert.</string>
     <string name="fi_missing">Installiere diese, um ihre Titel zu öffnen: %1$s</string>
+    <string name="vc_pass_expired">Der Pass ist abgelaufen. Die Prüfung der Seite läuft beim nächsten Bedarf erneut.</string>
 </resources>

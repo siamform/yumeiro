@@ -37,6 +37,13 @@ class VerificationPolicyTest {
         assertTrue(VerificationPolicy.mayAsk(passed, t0 + 2_000))
     }
 
+    /** r48 item 3: a pass whose cookies are gone says it expired instead of "Verified". */
+    @Test fun anExpiredPassIsShownAsExpired() {
+        val passed = VerificationPolicy.next(null, host, null, Outcome.PASSED, t0)
+        assertTrue(VerificationPolicy.describe(passed, t0).startsWith("Verified"))
+        assertTrue(VerificationPolicy.describe(passed, t0, passPresent = false).contains("expired"))
+    }
+
     @Test fun eachClosedCheckPausesLongerUpToADay() {
         var s: VerificationCenter.Site? = null
         val expected = listOf(10 * 60_000L, 30 * 60_000L, 2 * 3_600_000L, 6 * 3_600_000L, 24 * 3_600_000L, 24 * 3_600_000L)

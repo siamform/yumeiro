@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">Імпорт завершено</string>
     <string name="fi_done_text">Додано або оновлено манґи: %1$d, серіалів і фільмів: %2$d.</string>
     <string name="fi_missing">Установіть їх, щоб відкрити тайтли: %1$s</string>
+    <string name="vc_pass_expired">Перепустка закінчилася. Перевірка сайту запуститься знову, коли знадобиться.</string>
 </resources>

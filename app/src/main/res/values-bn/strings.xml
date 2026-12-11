@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">ইমপোর্ট শেষ</string>
     <string name="fi_done_text">%1$dটি মাঙ্গা ও %2$dটি শো বা মুভি যোগ বা আপডেট হয়েছে।</string>
     <string name="fi_missing">এদের টাইটেল খুলতে এগুলো ইনস্টল করুন: %1$s</string>
+    <string name="vc_pass_expired">পাসের মেয়াদ শেষ। পরের বার দরকার হলে সাইটের যাচাই আবার চলবে।</string>
 </resources>

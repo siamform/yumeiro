@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">Import selesai</string>
     <string name="fi_done_text">%1$d manga dan %2$d siri atau filem ditambah atau dikemas kini.</string>
     <string name="fi_missing">Pasang ini untuk membuka tajuknya: %1$s</string>
+    <string name="vc_pass_expired">Pas telah tamat tempoh. Semakan laman akan berjalan semula apabila diperlukan.</string>
 </resources>

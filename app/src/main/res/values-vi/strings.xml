@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">Đã nhập xong</string>
     <string name="fi_done_text">Đã thêm hoặc cập nhật %1$d manga và %2$d phim bộ hoặc phim lẻ.</string>
     <string name="fi_missing">Cài các mục này để mở tựa của chúng: %1$s</string>
+    <string name="vc_pass_expired">Lượt xác minh đã hết hạn. Trang sẽ kiểm tra lại vào lần cần tiếp theo.</string>
 </resources>

@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">가져오기 완료</string>
     <string name="fi_done_text">만화 %1$d개와 시리즈·영화 %2$d개를 추가하거나 업데이트했습니다.</string>
     <string name="fi_missing">작품을 열려면 다음을 설치하세요: %1$s</string>
+    <string name="vc_pass_expired">통과 기록이 만료되었습니다. 다음에 필요할 때 사이트 확인이 다시 실행됩니다.</string>
 </resources>

@@ -248,7 +248,7 @@ object VerificationPolicy {
     }.toList()
 
     /** One line for the Extensions screen: what the state means and what happens next. */
-    fun describe(s: VerificationCenter.Site, now: Long): String {
+    fun describe(s: VerificationCenter.Site, now: Long, passPresent: Boolean = true): String {
         val left = (s.until - now).coerceAtLeast(0L)
         val holdText = when {
             left >= 3_600_000L -> "${(left + 1_800_000L) / 3_600_000L} h"
@@ -256,7 +256,7 @@ object VerificationPolicy {
             else -> "a moment"
         }
         return when (s.state) {
-            VerificationCenter.State.CLEAR -> tr(R.string.verified_yumeiro_reuses_this_pass_until, "Verified. Yumeiro reuses this pass until the site asks again.")
+            VerificationCenter.State.CLEAR -> if (!passPresent) tr(R.string.vc_pass_expired, "The pass has expired. The site's check runs again the next time it's needed.") else tr(R.string.verified_yumeiro_reuses_this_pass_until, "Verified. Yumeiro reuses this pass until the site asks again.")
             VerificationCenter.State.NEEDS_YOU -> tr(R.string.waiting_for_you_to_tap_the, "Waiting for you to tap the site's check.")
             VerificationCenter.State.PAUSED ->
                 if (holding(s, now)) tr(R.string.you_closed_the_check_it_wont, "You closed the check. It won't open by itself for %1\$s.", holdText) else tr(R.string.you_closed_the_check_it_can, "You closed the check. It can ask again.")

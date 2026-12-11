@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">درآمد مکمل</string>
     <string name="fi_done_text">%1$d مانگا اور %2$d شوز یا فلمیں شامل یا اپ ڈیٹ ہوئیں۔</string>
     <string name="fi_missing">ان کے عنوانات کھولنے کے لیے انہیں انسٹال کریں: %1$s</string>
+    <string name="vc_pass_expired">پاس کی مدت ختم ہوگئی۔ اگلی بار ضرورت پڑنے پر سائٹ کی جانچ دوبارہ چلے گی۔</string>
 </resources>

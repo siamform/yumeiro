@@ -5456,4 +5456,5 @@
     <string name="fi_done_title">اكتمل الاستيراد</string>
     <string name="fi_done_text">أُضيفت أو حُدّثت %1$d مانغا و%2$d مسلسلات أو أفلام.</string>
     <string name="fi_missing">ثبّت هذه لفتح عناوينها: %1$s</string>
+    <string name="vc_pass_expired">انتهت صلاحية التصريح. سيُعاد فحص الموقع في المرة القادمة التي يلزم فيها.</string>
 </resources>
