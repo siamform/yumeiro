@@ -403,11 +403,15 @@ object FirstRun {
             val dock = if (tag.startsWith("nav_")) emptyList() else rule.onAllNodesWithTag("app_dock", true).fetchSemanticsNodes()
             return rule.runOnUiThread {
                 val root = roots.maxByOrNull { it.size.height } ?: return@runOnUiThread -1
-                val bars = dock.map { it.boundsInRoot }
+                // Only a bar in the node's own window can cover it: a sheet or dialog is drawn above the bar
+                // (run 48884940222, api33-lowram: the Space sheet's Gallery tile sat over the bar's place and never counted).
+                fun top(n: androidx.compose.ui.semantics.SemanticsNode): Int { var x = n; while (true) { x = x.parent ?: return x.id } }
+                val bars = dock.map { top(it) to it.boundsInRoot }
                 nodes.indexOfFirst { n ->
                     val b = n.boundsInRoot
+                    val own = top(n)
                     b.width > 1f && b.height > 1f && b.left >= -1f && b.top >= -1f && b.right <= root.size.width + 1f && b.bottom <= root.size.height + 1f &&
-                        bars.none { it.contains(b.center) }
+                        bars.none { (r, bar) -> r == own && bar.contains(b.center) }
                 }
             }
         }

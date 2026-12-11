@@ -235,6 +235,9 @@ class GroupKAspectDeviceTest {
         assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, dev.asfakul.yumeiro.player.PlayerSettings.resizeMode.value)
 
         // Close the player and open the clip again: still Fill screen.
+        // TV: the player is a full-screen page that stays up on its last frame until Back, as a viewer would leave it
+        // (TV run 48884945067: tapping the title under it never reopened the clip).
+        if (Edition.isTv) repeat(4) { if (has("video_player_root")) { back(); pause(800) } }
         rule.runOnUiThread { PlaybackSession.releaseNow() }
         pause(1_500)
         PlaybackDiagnostics.reset("")

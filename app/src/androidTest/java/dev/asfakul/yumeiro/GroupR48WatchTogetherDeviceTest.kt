@@ -79,8 +79,10 @@ class GroupR48WatchTogetherDeviceTest {
 
     private fun openPage() {
         inst.runOnMainSync { NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.WATCH_TOGETHER, true) }
-        wait("shortcut", 15_000) { has("nav_shortcut_${NavPrefs.Shortcut.WATCH_TOGETHER.id}") }
-        tap("nav_shortcut_${NavPrefs.Shortcut.WATCH_TOGETHER.id}")
+        // On TV the shortcut sits on the side rail as tv_nav_shortcut_* (FirstRun.navTag).
+        val tag = "nav_shortcut_${NavPrefs.Shortcut.WATCH_TOGETHER.id}"
+        wait("shortcut", 15_000) { FirstRun.hasNav(rule, tag) }
+        tap(FirstRun.navTag(rule, tag))
         wait("Watch together page") { has("watch_together") }
     }
 
