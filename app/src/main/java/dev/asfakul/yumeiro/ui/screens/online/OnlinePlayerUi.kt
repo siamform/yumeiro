@@ -208,7 +208,10 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
             if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_ACTION_ROW)) {
                 // r44 N14: Sources, Subtitles, Version, Cast and Download stay level with the title; Episodes and Next
                 // open the row under the seek bar ([dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras]).
-                val (down, up) = actions.partition { it.key in PlayerActions.ON_SCREEN }
+                // r48 item 10: full screen already has the Next button beside play; the row's second Next went.
+                val extrasOff by dev.asfakul.yumeiro.player.VideoPrefs.extrasOff.collectAsState()
+                val (down, up) = PlayerActions.rowActions(actions, centreNextShown = dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in extrasOff)
+                    .partition { it.key in PlayerActions.ON_SCREEN }
                 up.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
                 val extras = down.map { dev.asfakul.yumeiro.ui.screens.video.PlayerExtra(it.icon, it.label, it.tag, it.onClick) }
                 androidx.compose.runtime.SideEffect {
@@ -268,6 +271,9 @@ internal object PlayerActions {
     const val VERSION = "version"; const val CAST = "cast"; const val DOWNLOAD = "download"
     /** On screen: what people use while watching a series. Subtitles are already on the top bar. */
     val ON_SCREEN = setOf(EPISODES, NEXT)
+    /** r48 item 10: the actions the full-screen row draws; Next is left out while the centre Next button shows. Pure. */
+    fun rowActions(actions: List<PlayerAction>, centreNextShown: Boolean): List<PlayerAction> =
+        if (centreNextShown) actions.filterNot { it.key == NEXT } else actions
     /** The row before OWN-19 (kill switch off). */
     val OLD_ORDER = listOf(EPISODES, SOURCES, SUBTITLES, CAST, VERSION, NEXT, DOWNLOAD)
 

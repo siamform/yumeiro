@@ -694,6 +694,13 @@ private fun CenterRoundButton(
     }
 }
 
+/** r48 item 9: what the Up next card shows as artwork for [next]; null when there is none. Pure. */
+internal fun upNextArtwork(next: dev.asfakul.yumeiro.data.model.VideoItem): Any? {
+    next.thumbnailUri?.takeIf { it.isNotBlank() }?.let { return it }
+    val u = next.uri
+    return if (u.startsWith("content:") || u.startsWith("file:") || u.startsWith("/")) dev.asfakul.yumeiro.ui.image.VideoThumb(u) else null
+}
+
 /** Shown when a video ends and the queue has a next video: counts down 3 s, then plays it. */
 @Composable
 fun UpNextCard(
@@ -714,17 +721,30 @@ fun UpNextCard(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = secondsLeft.toString(),
-                    color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp,
-                    modifier = Modifier.testTag("video_up_next_countdown")
-                )
+            // r48 item 9: the next episode's artwork (episode still, else the show's poster; local files their frame),
+            // with the countdown on top. Without artwork the plain countdown circle stays.
+            val art: Any? = upNextArtwork(next)
+            Box(contentAlignment = Alignment.Center) {
+                if (art != null) {
+                    coil.compose.AsyncImage(
+                        model = art, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.width(96.dp).height(54.dp).clip(dev.asfakul.yumeiro.ui.theme.yuRound(12))
+                            .background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary.copy(alpha = 0.12f)).testTag("video_up_next_art"),
+                    )
+                }
+                Box(
+                    Modifier.size(if (art != null) 34.dp else 44.dp).clip(CircleShape)
+                        .background(if (art != null) Color.Black.copy(alpha = 0.6f) else dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = secondsLeft.toString(),
+                        color = if (art != null) Color.White else dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = if (art != null) 16.sp else 20.sp,
+                        modifier = Modifier.testTag("video_up_next_countdown")
+                    )
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

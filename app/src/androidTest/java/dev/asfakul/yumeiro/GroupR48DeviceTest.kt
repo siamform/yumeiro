@@ -6,6 +6,8 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -79,5 +81,17 @@ class GroupR48DeviceTest {
             rule.waitForIdle()
             rule.onNode(androidx.compose.ui.test.hasTestTag("online_quick_skip")).assertDoesNotExist()
         } finally { dev.asfakul.yumeiro.online.OnlineSettings.setQuickSkip(ctx, before) }
+    }
+
+    /** Item 9: the Up next card shows the next episode's artwork when it has one, and the plain countdown when not. */
+    @Test fun upNextCardShowsArtwork() {
+        var item by androidx.compose.runtime.mutableStateOf(dev.asfakul.yumeiro.data.model.VideoItem(id = "n", title = "Episode 2", durationMs = 0, uri = "", thumbnailUri = "https://example.invalid/e2.jpg"))
+        rule.setContent { dev.asfakul.yumeiro.ui.screens.video.UpNextCard(item, 3, {}, {}) }
+        rule.onNode(androidx.compose.ui.test.hasTestTag("video_up_next_art")).assertExists()
+        rule.onNode(androidx.compose.ui.test.hasTestTag("video_up_next_countdown")).assertExists()
+        rule.runOnIdle { item = item.copy(thumbnailUri = null, uri = "https://example.invalid/x.m3u8") }
+        rule.waitForIdle()
+        rule.onNode(androidx.compose.ui.test.hasTestTag("video_up_next_art")).assertDoesNotExist()
+        Log.i("MTDeviceTest", "R48_9_RESULT PASS")
     }
 }
