@@ -493,7 +493,7 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                                             onClick = { bellScope.launch(Dispatchers.IO) { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.remove(context, r.key) } },
                                             modifier = Modifier.align(Alignment.TopEnd).size(48.dp).testTag("upcoming_reminder_off_${r.key}"),
                                         ) {
-                                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.NotificationsActive, tr(R.string.rr_reminder_on, "Reminder on"), tint = SpotifyGreen,
+                                            dev.asfakul.yumeiro.ui.components.Icon(androidx.compose.material.icons.Icons.Default.NotificationsActive, tr(R.string.rr_reminder_on, "Reminder on"), tint = SpotifyGreen,
                                                 modifier = Modifier.size(28.dp).clip(yuRound(14)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)).padding(4.dp))
                                         }
                                     }
@@ -640,7 +640,7 @@ private fun UpcomingRow(e: Upcoming.Entry, showTime: Boolean = false, showDay: B
         }
         // r48 item 28: the reminder bell (48 dp target).
         if (onBell != null) androidx.compose.material3.IconButton(onClick = onBell, modifier = Modifier.size(48.dp).testTag(if (reminded) "upcoming_remind_on" else "upcoming_remind")) {
-            androidx.compose.material3.Icon(
+            dev.asfakul.yumeiro.ui.components.Icon(
                 if (reminded) androidx.compose.material.icons.Icons.Default.NotificationsActive else androidx.compose.material.icons.Icons.Default.NotificationsNone,
                 if (reminded) tr(R.string.rr_reminder_on, "Reminder on") else tr(R.string.rr_remind_me, "Remind me"),
                 tint = if (reminded) SpotifyGreen else TextSecondary,

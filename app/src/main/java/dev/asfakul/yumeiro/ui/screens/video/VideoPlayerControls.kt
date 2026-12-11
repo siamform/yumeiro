@@ -734,12 +734,13 @@ fun UpNextCard(
                 }
                 Box(
                     Modifier.size(if (art != null) 34.dp else 44.dp).clip(CircleShape)
-                        .background(if (art != null) Color.Black.copy(alpha = 0.6f) else dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
+                        .background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary.copy(alpha = if (art != null) 0.85f else 1f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = secondsLeft.toString(),
-                        color = if (art != null) Color.White else dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
+                        // Theme ink on the theme's ink circle (the card follows the theme; r31c item 7).
+                        color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = if (art != null) 16.sp else 20.sp,
                         modifier = Modifier.testTag("video_up_next_countdown")
