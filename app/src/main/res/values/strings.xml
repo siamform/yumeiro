@@ -5437,4 +5437,6 @@
     <string name="rr_added">You\'ll get a notification when %1$s is out</string>
     <string name="rr_notifications_off">Reminder saved, but notifications are off for Yumeiro. Turn them on in Settings → Notifications.</string>
     <string name="off_episodes_are_sent_once_while_r48">Off: episodes are sent once while you watch (classic tracking); manga and novel chapters you finish still go to AniList and MyAnimeList</string>
+    <string name="rd_open_chapter_in_browser">Open this chapter in the browser</string>
+    <string name="rd_cutout">Use the notch area in full screen</string>
 </resources>

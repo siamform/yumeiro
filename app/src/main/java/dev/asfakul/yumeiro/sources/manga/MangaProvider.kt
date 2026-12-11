@@ -61,6 +61,8 @@ interface MangaProvider {
     fun coverHeaders(): Map<String, String> = emptyMap()
     /** r44 (owner): the title's page on the source's own website, for "Open in browser"; null when there is none. */
     fun webUrl(url: String): String? = MangaWeb.join(baseUrl, url)
+    /** r48 item 26: a chapter's own page on the source's website (its comments live there); null when none. */
+    fun chapterWebUrl(chapterUrl: String): String? = webUrl(chapterUrl)
 
     /**
      * r44 (message 17, manga 2a): the source's own search filters (a fresh copy holding the ones in use), or null

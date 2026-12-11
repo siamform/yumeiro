@@ -120,6 +120,11 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
         http?.let { h -> runCatching { h.getMangaUrl(manga(url)) }.getOrNull()?.takeIf { it.startsWith("http") } }
             ?: dev.asfakul.yumeiro.sources.manga.MangaWeb.join(baseUrl, url)
 
+    /** r48 item 26: the extension's own chapter address (HttpSource.getChapterUrl), else the source's address + path. */
+    override fun chapterWebUrl(chapterUrl: String): String? =
+        http?.let { h -> runCatching { h.getChapterUrl(eu.kanade.tachiyomi.source.model.SChapter.create().apply { url = chapterUrl; name = "" }) }.getOrNull()?.takeIf { it.startsWith("http") } }
+            ?: dev.asfakul.yumeiro.sources.manga.MangaWeb.join(baseUrl, chapterUrl)
+
     private fun manga(url: String) = SManga.create().apply {
         this.url = url
         title = ""
