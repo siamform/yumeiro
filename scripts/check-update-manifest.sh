@@ -8,7 +8,12 @@
 set -euo pipefail
 CH="$1"; TAG="$2"; BASE="${YUMEIRO_CLOUD:-https://api.yumeiro.click}"
 for i in $(seq 1 30); do
-  curl -s -o /dev/null -X POST ${UPDATE_REFRESH_TOKEN:+-H "X-GitHub-Token: $UPDATE_REFRESH_TOKEN"} "$BASE/v1/updates/refresh" || true
+  # The reply says what the Worker's GitHub call did (updated / not_modified / fresh / rate_limited / github_<status>),
+  # so a late manifest can be told apart from a refused token. It never contains the token.
+  refresh=$(curl -s -m 30 -X POST ${UPDATE_REFRESH_TOKEN:+-H "X-GitHub-Token: $UPDATE_REFRESH_TOKEN"} "$BASE/v1/updates/refresh" || true)
+  echo "refresh: $(printf '%s' "$refresh" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("result"))
+except Exception: print("no answer")')"
   if curl -sf "$BASE/v1/updates/$CH.json" -o /tmp/manifest.json && python3 - "$TAG" <<'PY'
 import json, sys
 m = json.load(open("/tmp/manifest.json")); tag = sys.argv[1]
