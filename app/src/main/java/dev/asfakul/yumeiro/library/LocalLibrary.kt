@@ -174,7 +174,8 @@ object LocalLibrary {
         return nums.lastOrNull()?.toFloatOrNull()
     }
 
-    private val BRACKETS = Regex("""\[[^\]]*]|\([^)]*\)|\{[^}]*}""")
+    // Every closing bracket escaped: Android's ICU engine rejects a bare "]" or "}" that the JVM accepts (device run 48878634940).
+    private val BRACKETS = Regex("""\[[^\]]*\]|\([^)]*\)|\{[^}]*\}""")
     private val SEASON_EP = Regex("""(?i)\bS(\d{1,2})\s*E(\d{1,4}(?:\.\d)?)\b""")
     private val CROSS_EP = Regex("""\b(\d{1,2})x(\d{1,4})\b""")
     private val WORD_EP = Regex("""(?i)\b(?:episode|episodio|épisode|folge|ep|e)\.?\s*(\d{1,4}(?:\.\d)?)\b""")

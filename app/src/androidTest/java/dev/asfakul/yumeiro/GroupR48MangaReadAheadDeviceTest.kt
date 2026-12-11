@@ -11,12 +11,10 @@ import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.sources.SourceHub
@@ -125,12 +123,12 @@ class GroupR48MangaReadAheadDeviceTest {
         dev.asfakul.yumeiro.sources.manga.MangaPageLoad.resetPeak()
         open()
         val t0 = SystemClock.uptimeMillis()
-        repeat(60) {
-            if (shown("next_chapter") || asked.size >= PAGES && shown("reader_strip").not()) return@repeat
-            compose.onNodeWithTag("reader_strip", true).performTouchInput {
-                swipe(Offset(width * 0.5f, height * 0.85f), Offset(width * 0.5f, height * 0.1f), durationMillis = 80)
-            }
-            SystemClock.sleep(150)
+        // Fast reading through the whole chapter, one page at a time. Scrolling by index, not by counted swipes:
+        // on a landscape TV a 720x5000 page is about 13,000 px tall, so a fixed number of swipes never reached the end
+        // (TV run 48878639951: 20/24 pages).
+        for (i in 0 until PAGES) {
+            compose.onNodeWithTag("reader_strip", true).performScrollToIndex(i)
+            SystemClock.sleep(120)
         }
         compose.waitForIdle()
         val all = runCatching { compose.waitUntil(30_000) { asked.size == PAGES }; true }.getOrDefault(false)
