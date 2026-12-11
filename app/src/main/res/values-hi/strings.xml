@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">वीडियो फ़ुल स्क्रीन में शुरू करें</string>
     <string name="start_videos_full_screen_desc">हर वीडियो, ऑनलाइन हो या फ़ोन पर, फ़ुल स्क्रीन लैंडस्केप में खुलता है। खड़े वीडियो खड़े ही रहते हैं</string>
     <string name="title_name">टाइटल का नाम</string>
+    <string name="install_to_follow_room">इस रूम को फ़ॉलो करने के लिए \"%1$s\" इंस्टॉल करें</string>
+    <string name="couldnt_open_title">%1$s नहीं खुल सका</string>
+    <string name="couldnt_start_room">रूम शुरू नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="no_room_with_code">इस कोड वाला कोई रूम नहीं। कोड जाँचें या नया माँगें।</string>
+    <string name="room_full_or_busy">रूम भरा है (8 लोग) या व्यस्त है। एक मिनट बाद फिर कोशिश करें।</string>
+    <string name="you_name">%1$s (आप)</string>
+    <string name="internet_room_hint">इंटरनेट पर: रूम शुरू करें और उसका कोड शेयर करें। उसमें कोई भी सबके लिए चला, रोक, आगे-पीछे कर या एपिसोड बदल सकता है (8 लोग तक)।</string>
+    <string name="start_a_room">रूम शुरू करें</string>
+    <string name="join_with_a_code">कोड से जुड़ें</string>
+    <string name="room_code_6">रूम कोड (6 अक्षर)</string>
+    <string name="in_a_room">रूम में</string>
+    <string name="code_copied">कोड कॉपी हुआ</string>
+    <string name="share_code_hint">यह कोड शेयर करें। सबके पास वही सोर्स होना चाहिए; हर फ़ोन खुद स्ट्रीम करता है।</string>
+    <string name="play_something_room">Videos → Online से कुछ चलाएँ; रूम साथ चलेगा।</string>
+    <string name="same_wifi_rooms_hint">एक ही Wi-Fi, इंटरनेट की ज़रूरत नहीं: Library → Watch together।</string>
+    <string name="over_the_internet">इंटरनेट पर</string>
+    <string name="on_this_wifi">इसी Wi-Fi पर</string>
+    <string name="no_account_needed">अकाउंट की ज़रूरत नहीं</string>
 </resources>

@@ -74,7 +74,7 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().testTag("watch_together")) {
-        SubPageHeader(title = tr(R.string.watch_together, "Watch together"), onBack = onBack, subtitle = tr(R.string.same_wi_fi_no_account_needed, "Same Wi-Fi · no account needed"))
+        SubPageHeader(title = tr(R.string.watch_together, "Watch together"), onBack = onBack, subtitle = tr(R.string.no_account_needed, "No account needed"))
         LazyColumn(state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("watch_together"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (status.role) {
                 WatchTogether.Role.HOST -> item("host") {
@@ -103,7 +103,12 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
                         }
                     }
                 }
+                WatchTogether.Role.ONLINE -> item("online") { OnlineRoomCard(status) }
                 WatchTogether.Role.NONE -> {
+                    // r48 item 41: rooms over the internet first; same-Wi-Fi rooms (no internet) below.
+                    item("online_title") { SectionTitle(tr(R.string.over_the_internet, "Over the internet"), null) }
+                    item("online") { OnlineRoomStart(Modifier.padding(bottom = 8.dp)) }
+                    item("lan_title") { SectionTitle(tr(R.string.on_this_wifi, "On this Wi-Fi"), null) }
                     item("start") {
                         Text(stringResource(R.string.one_phone_hosts_others_join_with),
                             color = TextSecondary, fontSize = 13.sp)

@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">ویڈیوز فل اسکرین میں شروع کریں</string>
     <string name="start_videos_full_screen_desc">ہر ویڈیو، آن لائن ہو یا فون پر، فل اسکرین لینڈ اسکیپ میں کھلتی ہے۔ کھڑی ویڈیوز کھڑی ہی رہتی ہیں</string>
     <string name="title_name">ٹائٹل کا نام</string>
+    <string name="install_to_follow_room">اس روم کو فالو کرنے کے لیے \"%1$s\" انسٹال کریں</string>
+    <string name="couldnt_open_title">%1$s نہیں کھل سکا</string>
+    <string name="couldnt_start_room">روم شروع نہیں ہو سکا۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="no_room_with_code">اس کوڈ کا کوئی روم نہیں۔ کوڈ چیک کریں یا نیا مانگیں۔</string>
+    <string name="room_full_or_busy">روم بھرا ہوا ہے (8 لوگ) یا مصروف ہے۔ ایک منٹ بعد کوشش کریں۔</string>
+    <string name="you_name">%1$s (آپ)</string>
+    <string name="internet_room_hint">انٹرنیٹ پر: روم شروع کریں اور اس کا کوڈ شیئر کریں۔ اس میں کوئی بھی سب کے لیے چلا، روک، آگے پیچھے کر یا ایپیسوڈ بدل سکتا ہے (8 لوگوں تک)۔</string>
+    <string name="start_a_room">روم شروع کریں</string>
+    <string name="join_with_a_code">کوڈ سے شامل ہوں</string>
+    <string name="room_code_6">روم کوڈ (6 حروف)</string>
+    <string name="in_a_room">روم میں</string>
+    <string name="code_copied">کوڈ کاپی ہو گیا</string>
+    <string name="share_code_hint">یہ کوڈ شیئر کریں۔ سب کے پاس وہی سورس ہونا چاہیے؛ ہر فون خود اسٹریم کرتا ہے۔</string>
+    <string name="play_something_room">ویڈیوز → آن لائن سے کچھ چلائیں؛ روم ساتھ چلے گا۔</string>
+    <string name="same_wifi_rooms_hint">ایک ہی Wi-Fi، انٹرنیٹ کی ضرورت نہیں: لائبریری → ساتھ دیکھیں۔</string>
+    <string name="over_the_internet">انٹرنیٹ پر</string>
+    <string name="on_this_wifi">اسی Wi-Fi پر</string>
+    <string name="no_account_needed">اکاؤنٹ کی ضرورت نہیں</string>
 </resources>

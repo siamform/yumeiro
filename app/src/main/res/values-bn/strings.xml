@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">ভিডিও ফুল স্ক্রিনে শুরু করুন</string>
     <string name="start_videos_full_screen_desc">অনলাইন বা ফোনের প্রতিটি ভিডিও ফুল স্ক্রিন ল্যান্ডস্কেপে খোলে। খাড়া ভিডিও খাড়াই থাকে</string>
     <string name="title_name">টাইটেলের নাম</string>
+    <string name="install_to_follow_room">এই রুম অনুসরণ করতে \"%1$s\" ইনস্টল করুন</string>
+    <string name="couldnt_open_title">%1$s খোলা যায়নি</string>
+    <string name="couldnt_start_room">রুম শুরু করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="no_room_with_code">এই কোডের কোনো রুম নেই। কোড দেখুন বা নতুন কোড চান।</string>
+    <string name="room_full_or_busy">রুম ভরা (৮ জন) বা ব্যস্ত। এক মিনিট পরে আবার চেষ্টা করুন।</string>
+    <string name="you_name">%1$s (আপনি)</string>
+    <string name="internet_room_hint">ইন্টারনেটে: একটি রুম শুরু করে কোড শেয়ার করুন। রুমের যে কেউ সবার জন্য চালাতে, থামাতে, সামনে-পেছনে নিতে বা এপিসোড বদলাতে পারে (৮ জন পর্যন্ত)।</string>
+    <string name="start_a_room">রুম শুরু করুন</string>
+    <string name="join_with_a_code">কোড দিয়ে যোগ দিন</string>
+    <string name="room_code_6">রুম কোড (৬ অক্ষর)</string>
+    <string name="in_a_room">রুমে আছেন</string>
+    <string name="code_copied">কোড কপি হয়েছে</string>
+    <string name="share_code_hint">এই কোড শেয়ার করুন। সবার একই সোর্স ইনস্টল থাকতে হবে; প্রতিটি ফোন নিজে স্ট্রিম করে।</string>
+    <string name="play_something_room">ভিডিও → অনলাইন থেকে কিছু চালান; রুম অনুসরণ করবে।</string>
+    <string name="same_wifi_rooms_hint">একই Wi-Fi, ইন্টারনেট লাগবে না: লাইব্রেরি → একসাথে দেখুন।</string>
+    <string name="over_the_internet">ইন্টারনেটে</string>
+    <string name="on_this_wifi">এই Wi-Fi-তে</string>
+    <string name="no_account_needed">অ্যাকাউন্ট লাগবে না</string>
 </resources>

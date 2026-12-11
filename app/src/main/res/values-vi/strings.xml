@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Mở video ở toàn màn hình</string>
     <string name="start_videos_full_screen_desc">Mọi video, trực tuyến hay trên điện thoại, đều mở toàn màn hình ngang. Video dọc vẫn giữ dọc</string>
     <string name="title_name">Tên tựa</string>
+    <string name="install_to_follow_room">Cài \"%1$s\" để theo phòng này</string>
+    <string name="couldnt_open_title">Không mở được %1$s</string>
+    <string name="couldnt_start_room">Không tạo được phòng. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="no_room_with_code">Không có phòng với mã này. Kiểm tra mã hoặc xin mã mới.</string>
+    <string name="room_full_or_busy">Phòng đã đầy (8 người) hoặc đang bận. Thử lại sau một phút.</string>
+    <string name="you_name">%1$s (bạn)</string>
+    <string name="internet_room_hint">Qua internet: tạo phòng và chia sẻ mã. Bất kỳ ai trong phòng đều có thể phát, tạm dừng, tua hoặc đổi tập cho mọi người (tối đa 8 người).</string>
+    <string name="start_a_room">Tạo phòng</string>
+    <string name="join_with_a_code">Vào bằng mã</string>
+    <string name="room_code_6">Mã phòng (6 ký tự)</string>
+    <string name="in_a_room">Đang trong phòng</string>
+    <string name="code_copied">Đã sao chép mã</string>
+    <string name="share_code_hint">Chia sẻ mã này. Mọi người cần cài cùng nguồn; mỗi điện thoại tự phát.</string>
+    <string name="play_something_room">Phát gì đó từ Video → Trực tuyến; phòng sẽ theo.</string>
+    <string name="same_wifi_rooms_hint">Cùng Wi-Fi, không cần internet: Thư viện → Xem cùng nhau.</string>
+    <string name="over_the_internet">Qua internet</string>
+    <string name="on_this_wifi">Trên Wi-Fi này</string>
+    <string name="no_account_needed">Không cần tài khoản</string>
 </resources>

@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Videos im Vollbild starten</string>
     <string name="start_videos_full_screen_desc">Jedes Video, online oder auf dem Telefon, öffnet im Vollbild quer. Hochkant-Videos bleiben hochkant</string>
     <string name="title_name">Titelname</string>
+    <string name="install_to_follow_room">Installiere „%1$s“, um diesem Raum zu folgen</string>
+    <string name="couldnt_open_title">%1$s konnte nicht geöffnet werden</string>
+    <string name="couldnt_start_room">Raum konnte nicht gestartet werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="no_room_with_code">Kein Raum mit diesem Code. Prüfe den Code oder frage nach einem neuen.</string>
+    <string name="room_full_or_busy">Der Raum ist voll (8 Personen) oder ausgelastet. Versuche es gleich noch einmal.</string>
+    <string name="you_name">%1$s (du)</string>
+    <string name="internet_room_hint">Über das Internet: Starte einen Raum und teile den Code. Jeder darin kann für alle abspielen, pausieren, spulen oder die Folge wechseln (bis zu 8 Personen).</string>
+    <string name="start_a_room">Raum starten</string>
+    <string name="join_with_a_code">Mit Code beitreten</string>
+    <string name="room_code_6">Raumcode (6 Zeichen)</string>
+    <string name="in_a_room">In einem Raum</string>
+    <string name="code_copied">Code kopiert</string>
+    <string name="share_code_hint">Teile diesen Code. Alle brauchen dieselbe Quelle; jedes Handy streamt selbst.</string>
+    <string name="play_something_room">Spiele etwas unter Videos → Online ab; der Raum folgt.</string>
+    <string name="same_wifi_rooms_hint">Gleiches WLAN, kein Internet nötig: Mediathek → Gemeinsam ansehen.</string>
+    <string name="over_the_internet">Über das Internet</string>
+    <string name="on_this_wifi">In diesem WLAN</string>
+    <string name="no_account_needed">Kein Konto nötig</string>
 </resources>

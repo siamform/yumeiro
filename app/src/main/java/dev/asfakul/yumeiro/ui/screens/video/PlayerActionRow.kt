@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Rotate90DegreesCw
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.outlined.Movie
 import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.Text
@@ -174,6 +175,8 @@ fun VideoPlayerActionRow(
     onEnhanceClick: () -> Unit,
     onOpenInClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** r48 item 41: "Watch together" at the end of the More menu (null = not offered). */
+    onTogetherClick: (() -> Unit)? = null,
 ) {
     val order by VideoPrefs.controls.collectAsState()
     val hidden by VideoPrefs.hidden.collectAsState()
@@ -228,7 +231,7 @@ fun VideoPlayerActionRow(
                     }
                 }
                 val more = PlayerActionRowPlan.at(items, PlayerActionRowPlan.Place.MORE)
-                if (more.isNotEmpty()) ActionMore(more, sleepLabel, enhanceLabel, rotationDegrees, mapOf(
+                if (more.isNotEmpty() || onTogetherClick != null) ActionMore(more, sleepLabel, enhanceLabel, rotationDegrees, onTogetherClick, mapOf(
                     PlayerActionRowPlan.Item.INFO to onInfoClick, PlayerActionRowPlan.Item.ROTATE to onRotateClick,
                     PlayerActionRowPlan.Item.ROTATE_RESET to onRotateReset, PlayerActionRowPlan.Item.SLEEP to onSleepTimerClick,
                     PlayerActionRowPlan.Item.ANIME4K to onEnhanceClick, PlayerActionRowPlan.Item.OPEN_IN to { onOpenInClick?.invoke(); Unit },
@@ -249,6 +252,7 @@ object PlayerBottomExtras { val items = androidx.compose.runtime.mutableStateOf<
 @Composable
 private fun ActionMore(
     items: List<PlayerActionRowPlan.Item>, sleepLabel: String?, enhanceLabel: String?, rotationDegrees: Int,
+    onTogetherClick: (() -> Unit)?,
     actions: Map<PlayerActionRowPlan.Item, () -> Unit>,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -271,6 +275,10 @@ private fun ActionMore(
                     onClick = { open = false; actions[i]?.invoke() }, modifier = Modifier.testTag(PlayerActionRowPlan.menuTag(i)),
                 )
             }
+            if (onTogetherClick != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(tr(R.string.watch_together, "Watch together"), maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Groups, null) },
+                onClick = { open = false; onTogetherClick() }, modifier = Modifier.testTag("video_together_menu"),
+            )
         }
     }
 }

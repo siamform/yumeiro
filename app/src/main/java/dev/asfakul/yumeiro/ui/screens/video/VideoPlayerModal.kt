@@ -1545,6 +1545,7 @@ private fun VideoPlayerModalContent(
         }
     }
     // r34 item 2: Open in… (More menu). One sheet in the app's modal style; only installed players are listed.
+    if (chrome.showTogether) dev.asfakul.yumeiro.ui.screens.watch.WatchTogetherSheet(onDismiss = { chrome.showTogether = false })
     if (chrome.showOpenIn) {
         val installedPlayers = remember { dev.asfakul.yumeiro.player.ExternalPlayers.installed(context) }
         val openReq = remember(video.uri) { dev.asfakul.yumeiro.player.OpenIn.request(video.uri, exoPlayer.currentMediaItem?.localConfiguration?.uri?.toString() ?: video.uri, dev.asfakul.yumeiro.stream.StreamRepository::requestFor) }
@@ -1933,7 +1934,7 @@ private fun VideoPlayerModalContent(
     }
 
     // Auto-hide controls timer (3.5 seconds)
-    val isAnyDialogOpen = chrome.showSleepSheet || chrome.showOpenIn || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
+    val isAnyDialogOpen = chrome.showSleepSheet || chrome.showOpenIn || chrome.showTogether || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
     // Remote / keyboard (TV, Fire TV, Bluetooth keyboards): every key press keeps the controls up
     // a little longer, so walking along the buttons never races the auto-hide.
     val tvLayout = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
@@ -2633,6 +2634,7 @@ private fun VideoPlayerModalContent(
                     onRotateClick = { rotateVideo(dev.asfakul.yumeiro.player.VideoRotation.next(chrome.rotation)) },
                     onRotateReset = { rotateVideo(0) },
                     actionsBelow = true,
+                    onTogetherClick = { chrome.showTogether = true },
                 )
 
                 // Round 13: Settings → Player → Player info overlay ("Stats for nerds").
@@ -2725,6 +2727,7 @@ private fun VideoPlayerModalContent(
                             onSleepTimerClick = { chrome.showSleepSheet = true },
                             onEnhanceClick = { chrome.showEnhanceSheet = true },
                             onOpenInClick = if (tvPlayer) null else ({ chrome.showOpenIn = true }),
+                            onTogetherClick = { chrome.showTogether = true },
                         )
                     }),
                 )
@@ -3239,6 +3242,8 @@ internal class PlayerChromeState {
     var showSleepSheet by mutableStateOf(false)
     /** r34 item 2: the "Open in…" sheet. */
     var showOpenIn by mutableStateOf(false)
+    /** r48 item 41. */
+    var showTogether by mutableStateOf(false)
     var showEnhanceSheet by mutableStateOf(false)
     var isScrubHUDVisible by mutableStateOf(false)
     var scrubTargetTimeMs by mutableLongStateOf(0L)

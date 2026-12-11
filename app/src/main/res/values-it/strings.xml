@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Avvia i video a schermo intero</string>
     <string name="start_videos_full_screen_desc">Ogni video, online o sul telefono, si apre a schermo intero in orizzontale. I video verticali restano verticali</string>
     <string name="title_name">Nome del titolo</string>
+    <string name="install_to_follow_room">Installa \"%1$s\" per seguire questa stanza</string>
+    <string name="couldnt_open_title">Impossibile aprire %1$s</string>
+    <string name="couldnt_start_room">Impossibile avviare la stanza. Controlla la connessione e riprova.</string>
+    <string name="no_room_with_code">Nessuna stanza con questo codice. Controlla il codice o chiedine uno nuovo.</string>
+    <string name="room_full_or_busy">La stanza è piena (8 persone) o occupata. Riprova tra un minuto.</string>
+    <string name="you_name">%1$s (tu)</string>
+    <string name="internet_room_hint">Via internet: avvia una stanza e condividi il codice. Chiunque al suo interno può avviare, mettere in pausa, spostarsi o cambiare episodio per tutti (fino a 8 persone).</string>
+    <string name="start_a_room">Avvia stanza</string>
+    <string name="join_with_a_code">Entra con un codice</string>
+    <string name="room_code_6">Codice stanza (6 caratteri)</string>
+    <string name="in_a_room">In una stanza</string>
+    <string name="code_copied">Codice copiato</string>
+    <string name="share_code_hint">Condividi questo codice. Serve la stessa fonte installata per tutti; ogni telefono riproduce da sé.</string>
+    <string name="play_something_room">Avvia qualcosa da Video → Online; la stanza segue.</string>
+    <string name="same_wifi_rooms_hint">Stesso Wi-Fi, senza internet: Libreria → Guarda insieme.</string>
+    <string name="over_the_internet">Via internet</string>
+    <string name="on_this_wifi">Su questo Wi-Fi</string>
+    <string name="no_account_needed">Nessun account necessario</string>
 </resources>

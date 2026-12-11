@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Lancer les vidéos en plein écran</string>
     <string name="start_videos_full_screen_desc">Chaque vidéo, en ligne ou sur le téléphone, s\'ouvre en plein écran paysage. Les vidéos verticales restent verticales</string>
     <string name="title_name">Nom du titre</string>
+    <string name="install_to_follow_room">Installez « %1$s » pour suivre ce salon</string>
+    <string name="couldnt_open_title">Impossible d\'ouvrir %1$s</string>
+    <string name="couldnt_start_room">Impossible de créer le salon. Vérifiez la connexion et réessayez.</string>
+    <string name="no_room_with_code">Aucun salon avec ce code. Vérifiez le code ou demandez-en un nouveau.</string>
+    <string name="room_full_or_busy">Le salon est plein (8 personnes) ou occupé. Réessayez dans une minute.</string>
+    <string name="you_name">%1$s (vous)</string>
+    <string name="internet_room_hint">Par internet : créez un salon et partagez son code. Chacun peut lancer, mettre en pause, avancer ou changer d\'épisode pour tout le monde (jusqu\'à 8 personnes).</string>
+    <string name="start_a_room">Créer un salon</string>
+    <string name="join_with_a_code">Rejoindre avec un code</string>
+    <string name="room_code_6">Code du salon (6 caractères)</string>
+    <string name="in_a_room">Dans un salon</string>
+    <string name="code_copied">Code copié</string>
+    <string name="share_code_hint">Partagez ce code. Tout le monde doit avoir la même source ; chaque téléphone lit de son côté.</string>
+    <string name="play_something_room">Lancez quelque chose dans Vidéos → En ligne ; le salon suit.</string>
+    <string name="same_wifi_rooms_hint">Même Wi-Fi, sans internet : Bibliothèque → Regarder ensemble.</string>
+    <string name="over_the_internet">Par internet</string>
+    <string name="on_this_wifi">Sur ce Wi-Fi</string>
+    <string name="no_account_needed">Aucun compte requis</string>
 </resources>

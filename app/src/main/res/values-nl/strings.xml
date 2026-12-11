@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Video\'s schermvullend starten</string>
     <string name="start_videos_full_screen_desc">Elke video, online of op de telefoon, opent schermvullend liggend. Staande video\'s blijven staand</string>
     <string name="title_name">Titelnaam</string>
+    <string name="install_to_follow_room">Installeer \"%1$s\" om deze kamer te volgen</string>
+    <string name="couldnt_open_title">Kan %1$s niet openen</string>
+    <string name="couldnt_start_room">Kan geen kamer starten. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="no_room_with_code">Geen kamer met die code. Controleer de code of vraag een nieuwe.</string>
+    <string name="room_full_or_busy">De kamer is vol (8 mensen) of bezet. Probeer het over een minuut opnieuw.</string>
+    <string name="you_name">%1$s (jij)</string>
+    <string name="internet_room_hint">Via internet: start een kamer en deel de code. Iedereen erin kan voor iedereen afspelen, pauzeren, spoelen of de aflevering wisselen (tot 8 mensen).</string>
+    <string name="start_a_room">Kamer starten</string>
+    <string name="join_with_a_code">Meedoen met een code</string>
+    <string name="room_code_6">Kamercode (6 tekens)</string>
+    <string name="in_a_room">In een kamer</string>
+    <string name="code_copied">Code gekopieerd</string>
+    <string name="share_code_hint">Deel deze code. Iedereen heeft dezelfde bron nodig; elke telefoon streamt zelf.</string>
+    <string name="play_something_room">Speel iets af via Video\'s → Online; de kamer volgt.</string>
+    <string name="same_wifi_rooms_hint">Zelfde wifi, geen internet nodig: Bibliotheek → Samen kijken.</string>
+    <string name="over_the_internet">Via internet</string>
+    <string name="on_this_wifi">Op deze wifi</string>
+    <string name="no_account_needed">Geen account nodig</string>
 </resources>

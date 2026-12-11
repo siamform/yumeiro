@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Iniciar vídeos en pantalla completa</string>
     <string name="start_videos_full_screen_desc">Todos los vídeos, en línea o en el teléfono, se abren en pantalla completa horizontal. Los vídeos verticales siguen en vertical</string>
     <string name="title_name">Nombre del título</string>
+    <string name="install_to_follow_room">Instala \"%1$s\" para seguir esta sala</string>
+    <string name="couldnt_open_title">No se pudo abrir %1$s</string>
+    <string name="couldnt_start_room">No se pudo crear la sala. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="no_room_with_code">No hay ninguna sala con ese código. Revísalo o pide uno nuevo.</string>
+    <string name="room_full_or_busy">La sala está llena (8 personas) u ocupada. Inténtalo en un minuto.</string>
+    <string name="you_name">%1$s (tú)</string>
+    <string name="internet_room_hint">Por internet: crea una sala y comparte su código. Cualquiera en ella puede reproducir, pausar, avanzar o cambiar el episodio para todos (hasta 8 personas).</string>
+    <string name="start_a_room">Crear sala</string>
+    <string name="join_with_a_code">Unirse con un código</string>
+    <string name="room_code_6">Código de sala (6 caracteres)</string>
+    <string name="in_a_room">En una sala</string>
+    <string name="code_copied">Código copiado</string>
+    <string name="share_code_hint">Comparte este código. Todos necesitan la misma fuente instalada; cada teléfono reproduce por su cuenta.</string>
+    <string name="play_something_room">Reproduce algo en Vídeos → En línea; la sala lo sigue.</string>
+    <string name="same_wifi_rooms_hint">Misma Wi-Fi, sin internet: Biblioteca → Ver juntos.</string>
+    <string name="over_the_internet">Por internet</string>
+    <string name="on_this_wifi">En esta Wi-Fi</string>
+    <string name="no_account_needed">Sin cuenta</string>
 </resources>

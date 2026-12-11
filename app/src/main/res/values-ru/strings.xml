@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Открывать видео на весь экран</string>
     <string name="start_videos_full_screen_desc">Любое видео, онлайн или на телефоне, открывается на весь экран в альбомной ориентации. Вертикальные видео остаются вертикальными</string>
     <string name="title_name">Название тайтла</string>
+    <string name="install_to_follow_room">Установите «%1$s», чтобы следовать за комнатой</string>
+    <string name="couldnt_open_title">Не удалось открыть %1$s</string>
+    <string name="couldnt_start_room">Не удалось создать комнату. Проверьте подключение и попробуйте снова.</string>
+    <string name="no_room_with_code">Комнаты с таким кодом нет. Проверьте код или попросите новый.</string>
+    <string name="room_full_or_busy">Комната заполнена (8 человек) или занята. Попробуйте через минуту.</string>
+    <string name="you_name">%1$s (вы)</string>
+    <string name="internet_room_hint">Через интернет: создайте комнату и поделитесь кодом. Любой в ней может запускать, ставить на паузу, перематывать или менять серию для всех (до 8 человек).</string>
+    <string name="start_a_room">Создать комнату</string>
+    <string name="join_with_a_code">Войти по коду</string>
+    <string name="room_code_6">Код комнаты (6 символов)</string>
+    <string name="in_a_room">В комнате</string>
+    <string name="code_copied">Код скопирован</string>
+    <string name="share_code_hint">Поделитесь кодом. Всем нужен тот же источник; каждый телефон воспроизводит сам.</string>
+    <string name="play_something_room">Включите что-нибудь в «Видео → Онлайн» — комната подхватит.</string>
+    <string name="same_wifi_rooms_hint">Одна сеть Wi-Fi, без интернета: Библиотека → Смотреть вместе.</string>
+    <string name="over_the_internet">Через интернет</string>
+    <string name="on_this_wifi">В этой сети Wi-Fi</string>
+    <string name="no_account_needed">Аккаунт не нужен</string>
 </resources>

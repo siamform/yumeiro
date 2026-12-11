@@ -19,6 +19,8 @@ import {
   CACHE_CONTROL, REFRESH_AFTER_S, REFRESH_MIN_GAP_S, buildManifest, etagOf, neededTags, parseSums, retryAfterS,
   type Channel, type GhRelease,
 } from "./updates.ts";
+import { isCode, newCode } from "./watch.ts";
+export { WatchRoom } from "./watch.ts";
 import { ANILIST, DEMOGRAPHICS, FORMATS, GENRES, SEARCH_QUERY, SORTS, STATUSES, TAGS_QUERY, plan as bsPlan, shape as bsShape, tagList as bsTags } from "./blacksource.ts";
 
 export interface Env {
@@ -53,6 +55,10 @@ export interface Env {
   UPDATE_MIRROR_BASE?: string;
   /** Updater (optional secret): read-only GitHub token for the Worker's release-list call (5000/h instead of 60/h). Never sent to apps. */
   GITHUB_TOKEN?: string;
+  /** r48 item 41: one Durable Object per Watch together room (wrangler.toml). Unset = internet rooms off (503). */
+  WATCH_ROOMS?: DurableObjectNamespace;
+  /** Per-IP limit on joining / starting rooms. */
+  WATCH?: RateLimit;
 }
 
 /** Airing nudges (UnifiedPush endpoints) or NOTIFY-1 direct copies of a broadcast (FCM ids). */
@@ -80,6 +86,9 @@ export default {
       const upd = /^\/(?:v1\/)?updates\/(stable|beta)\.json$/.exec(url.pathname);
       if (upd && (req.method === "GET" || req.method === "HEAD")) return await updatesGet(req, env, upd[1] as Channel, ctx);
       if (url.pathname === "/v1/updates/refresh" && req.method === "POST") return await updatesRefresh(req, env);
+      const room = /^\/v1\/watch\/([A-Z0-9]{6})$/.exec(url.pathname);
+      if (room && req.method === "GET") return await watchRoom(req, env, room[1]);
+      if (url.pathname === "/v1/watch/new" && req.method === "POST") return await watchNew(req, env);
       if (url.pathname === "/v1/health" && req.method === "GET") return await health(env);
       if (url.pathname === "/v1/devices" && req.method === "POST") return await register(req, env);
       if (url.pathname === "/v1/devices" && req.method === "DELETE") return await unregister(req, env);
@@ -114,6 +123,21 @@ export default {
     }
   },
 } satisfies ExportedHandler<Env, WakeJob>;
+
+// r48 item 41: Watch together rooms (see watch.ts).
+async function watchNew(req: Request, env: Env): Promise<Response> {
+  if (!env.WATCH_ROOMS) return fail(503, "watch_off");
+  if (env.WATCH && !(await env.WATCH.limit({ key: req.headers.get("cf-connecting-ip") ?? "?" })).success) return fail(429, "slow_down");
+  return json({ code: newCode() });
+}
+
+async function watchRoom(req: Request, env: Env, code: string): Promise<Response> {
+  if (!env.WATCH_ROOMS) return fail(503, "watch_off");
+  if (!isCode(code)) return fail(400, "bad_code");
+  if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return fail(426, "websocket_only");
+  if (env.WATCH && !(await env.WATCH.limit({ key: req.headers.get("cf-connecting-ip") ?? "?" })).success) return fail(429, "slow_down");
+  return env.WATCH_ROOMS.get(env.WATCH_ROOMS.idFromName(code)).fetch(req);
+}
 
 /**
  * For uptime monitors: 200 only if D1 answers and the 10-minute job ran in the last 30 minutes.

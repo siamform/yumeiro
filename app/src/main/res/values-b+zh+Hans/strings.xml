@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">以全屏开始播放视频</string>
     <string name="start_videos_full_screen_desc">所有视频（在线或手机上的）都以横屏全屏打开。竖屏视频保持竖屏</string>
     <string name="title_name">作品名称</string>
+    <string name="install_to_follow_room">安装“%1$s”以跟随此房间</string>
+    <string name="couldnt_open_title">无法打开 %1$s</string>
+    <string name="couldnt_start_room">无法创建房间。请检查网络后重试。</string>
+    <string name="no_room_with_code">没有该代码的房间。请检查代码，或索取新代码。</string>
+    <string name="room_full_or_busy">房间已满（8 人）或繁忙。请稍后再试。</string>
+    <string name="you_name">%1$s（你）</string>
+    <string name="internet_room_hint">通过互联网：创建房间并分享代码。房间里的任何人都可以为所有人播放、暂停、跳转或切换剧集（最多 8 人）。</string>
+    <string name="start_a_room">创建房间</string>
+    <string name="join_with_a_code">用代码加入</string>
+    <string name="room_code_6">房间代码（6 位）</string>
+    <string name="in_a_room">在房间中</string>
+    <string name="code_copied">代码已复制</string>
+    <string name="share_code_hint">分享此代码。每个人都需要安装相同的来源；每部手机各自播放。</string>
+    <string name="play_something_room">在 视频 → 在线 中播放内容，房间会跟随。</string>
+    <string name="same_wifi_rooms_hint">同一 Wi-Fi，无需互联网：媒体库 → 一起看。</string>
+    <string name="over_the_internet">通过互联网</string>
+    <string name="on_this_wifi">在此 Wi-Fi 上</string>
+    <string name="no_account_needed">无需账号</string>
 </resources>

@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">شروع ویدیوها در تمام‌صفحه</string>
     <string name="start_videos_full_screen_desc">هر ویدیو، آنلاین یا روی گوشی، تمام‌صفحه و افقی باز می‌شود. ویدیوهای عمودی عمودی می‌مانند</string>
     <string name="title_name">نام عنوان</string>
+    <string name="install_to_follow_room">برای دنبال کردن این اتاق «%1$s» را نصب کنید</string>
+    <string name="couldnt_open_title">%1$s باز نشد</string>
+    <string name="couldnt_start_room">اتاق ساخته نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="no_room_with_code">اتاقی با این کد نیست. کد را بررسی کنید یا کد تازه بخواهید.</string>
+    <string name="room_full_or_busy">اتاق پر است (۸ نفر) یا شلوغ است. یک دقیقه دیگر تلاش کنید.</string>
+    <string name="you_name">%1$s (شما)</string>
+    <string name="internet_room_hint">از راه اینترنت: اتاقی بسازید و کدش را به اشتراک بگذارید. هر کسی در آن می‌تواند برای همه پخش، مکث، جابه‌جایی یا تغییر قسمت انجام دهد (تا ۸ نفر).</string>
+    <string name="start_a_room">ساخت اتاق</string>
+    <string name="join_with_a_code">پیوستن با کد</string>
+    <string name="room_code_6">کد اتاق (۶ نویسه)</string>
+    <string name="in_a_room">در اتاق</string>
+    <string name="code_copied">کد کپی شد</string>
+    <string name="share_code_hint">این کد را به اشتراک بگذارید. همه به همان منبع نیاز دارند؛ هر گوشی خودش پخش می‌کند.</string>
+    <string name="play_something_room">از ویدیوها ← آنلاین چیزی پخش کنید؛ اتاق دنبال می‌کند.</string>
+    <string name="same_wifi_rooms_hint">همان Wi-Fi، بدون اینترنت: کتابخانه ← تماشای گروهی.</string>
+    <string name="over_the_internet">از راه اینترنت</string>
+    <string name="on_this_wifi">روی همین Wi-Fi</string>
+    <string name="no_account_needed">بدون نیاز به حساب</string>
 </resources>

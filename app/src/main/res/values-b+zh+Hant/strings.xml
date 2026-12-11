@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">以全螢幕開始播放影片</string>
     <string name="start_videos_full_screen_desc">所有影片（線上或手機上的）都以橫向全螢幕開啟。直式影片維持直式</string>
     <string name="title_name">作品名稱</string>
+    <string name="install_to_follow_room">安裝「%1$s」以跟隨此房間</string>
+    <string name="couldnt_open_title">無法開啟 %1$s</string>
+    <string name="couldnt_start_room">無法建立房間。請檢查網路後重試。</string>
+    <string name="no_room_with_code">沒有此代碼的房間。請檢查代碼，或索取新代碼。</string>
+    <string name="room_full_or_busy">房間已滿（8 人）或忙碌。請稍後再試。</string>
+    <string name="you_name">%1$s（你）</string>
+    <string name="internet_room_hint">透過網際網路：建立房間並分享代碼。房間裡的任何人都能為所有人播放、暫停、跳轉或切換集數（最多 8 人）。</string>
+    <string name="start_a_room">建立房間</string>
+    <string name="join_with_a_code">用代碼加入</string>
+    <string name="room_code_6">房間代碼（6 位）</string>
+    <string name="in_a_room">在房間中</string>
+    <string name="code_copied">代碼已複製</string>
+    <string name="share_code_hint">分享此代碼。每個人都需安裝相同的來源；每支手機各自播放。</string>
+    <string name="play_something_room">在 影片 → 線上 播放內容，房間會跟隨。</string>
+    <string name="same_wifi_rooms_hint">同一 Wi-Fi，無需網際網路：媒體庫 → 一起看。</string>
+    <string name="over_the_internet">透過網際網路</string>
+    <string name="on_this_wifi">在此 Wi-Fi 上</string>
+    <string name="no_account_needed">無需帳號</string>
 </resources>

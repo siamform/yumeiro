@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">동영상을 전체 화면으로 시작</string>
     <string name="start_videos_full_screen_desc">온라인이든 휴대폰에 있든 모든 동영상이 가로 전체 화면으로 열립니다. 세로 동영상은 세로로 유지됩니다</string>
     <string name="title_name">작품 이름</string>
+    <string name="install_to_follow_room">이 방을 따라가려면 \"%1$s\"을(를) 설치하세요</string>
+    <string name="couldnt_open_title">%1$s을(를) 열 수 없습니다</string>
+    <string name="couldnt_start_room">방을 시작할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="no_room_with_code">그 코드의 방이 없습니다. 코드를 확인하거나 새 코드를 요청하세요.</string>
+    <string name="room_full_or_busy">방이 가득 찼거나(8명) 혼잡합니다. 잠시 후 다시 시도하세요.</string>
+    <string name="you_name">%1$s (나)</string>
+    <string name="internet_room_hint">인터넷으로: 방을 만들고 코드를 공유하세요. 방에 있는 누구나 모두를 위해 재생, 일시정지, 이동, 에피소드 변경을 할 수 있습니다(최대 8명).</string>
+    <string name="start_a_room">방 만들기</string>
+    <string name="join_with_a_code">코드로 참여</string>
+    <string name="room_code_6">방 코드(6자)</string>
+    <string name="in_a_room">방에 있음</string>
+    <string name="code_copied">코드를 복사했습니다</string>
+    <string name="share_code_hint">이 코드를 공유하세요. 모두 같은 소스가 설치되어 있어야 하며 각 폰이 직접 스트리밍합니다.</string>
+    <string name="play_something_room">동영상 → 온라인에서 재생하면 방이 따라갑니다.</string>
+    <string name="same_wifi_rooms_hint">같은 Wi-Fi, 인터넷 불필요: 보관함 → 함께 보기.</string>
+    <string name="over_the_internet">인터넷으로</string>
+    <string name="on_this_wifi">이 Wi-Fi에서</string>
+    <string name="no_account_needed">계정 불필요</string>
 </resources>

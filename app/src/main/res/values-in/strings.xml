@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Mulai video dalam layar penuh</string>
     <string name="start_videos_full_screen_desc">Setiap video, online atau di ponsel, terbuka dalam layar penuh mendatar. Video tegak tetap tegak</string>
     <string name="title_name">Nama judul</string>
+    <string name="install_to_follow_room">Pasang \"%1$s\" untuk mengikuti ruang ini</string>
+    <string name="couldnt_open_title">Tidak dapat membuka %1$s</string>
+    <string name="couldnt_start_room">Tidak dapat memulai ruang. Periksa koneksi lalu coba lagi.</string>
+    <string name="no_room_with_code">Tidak ada ruang dengan kode itu. Periksa kodenya atau minta yang baru.</string>
+    <string name="room_full_or_busy">Ruang penuh (8 orang) atau sibuk. Coba lagi sebentar lagi.</string>
+    <string name="you_name">%1$s (Anda)</string>
+    <string name="internet_room_hint">Lewat internet: mulai ruang dan bagikan kodenya. Siapa pun di dalamnya bisa memutar, menjeda, menggeser, atau mengganti episode untuk semua (hingga 8 orang).</string>
+    <string name="start_a_room">Mulai ruang</string>
+    <string name="join_with_a_code">Gabung dengan kode</string>
+    <string name="room_code_6">Kode ruang (6 karakter)</string>
+    <string name="in_a_room">Di dalam ruang</string>
+    <string name="code_copied">Kode disalin</string>
+    <string name="share_code_hint">Bagikan kode ini. Semua perlu sumber yang sama; tiap ponsel streaming sendiri.</string>
+    <string name="play_something_room">Putar sesuatu dari Video → Online; ruang akan mengikuti.</string>
+    <string name="same_wifi_rooms_hint">Wi-Fi yang sama, tanpa internet: Pustaka → Tonton bersama.</string>
+    <string name="over_the_internet">Lewat internet</string>
+    <string name="on_this_wifi">Di Wi-Fi ini</string>
+    <string name="no_account_needed">Tanpa akun</string>
 </resources>

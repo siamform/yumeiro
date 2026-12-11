@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">เริ่มวิดีโอแบบเต็มจอ</string>
     <string name="start_videos_full_screen_desc">ทุกวิดีโอ ทั้งออนไลน์และในเครื่อง จะเปิดแบบเต็มจอแนวนอน วิดีโอแนวตั้งยังคงเป็นแนวตั้ง</string>
     <string name="title_name">ชื่อเรื่อง</string>
+    <string name="install_to_follow_room">ติดตั้ง \"%1$s\" เพื่อดูตามห้องนี้</string>
+    <string name="couldnt_open_title">เปิด %1$s ไม่ได้</string>
+    <string name="couldnt_start_room">เริ่มห้องไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="no_room_with_code">ไม่มีห้องที่ใช้รหัสนี้ ตรวจสอบรหัสหรือขอรหัสใหม่</string>
+    <string name="room_full_or_busy">ห้องเต็ม (8 คน) หรือไม่ว่าง ลองใหม่ในอีกสักครู่</string>
+    <string name="you_name">%1$s (คุณ)</string>
+    <string name="internet_room_hint">ผ่านอินเทอร์เน็ต: เริ่มห้องแล้วแชร์รหัส ทุกคนในห้องเล่น หยุด เลื่อน หรือเปลี่ยนตอนให้ทุกคนได้ (สูงสุด 8 คน)</string>
+    <string name="start_a_room">เริ่มห้อง</string>
+    <string name="join_with_a_code">เข้าร่วมด้วยรหัส</string>
+    <string name="room_code_6">รหัสห้อง (6 ตัว)</string>
+    <string name="in_a_room">อยู่ในห้อง</string>
+    <string name="code_copied">คัดลอกรหัสแล้ว</string>
+    <string name="share_code_hint">แชร์รหัสนี้ ทุกคนต้องติดตั้งแหล่งเดียวกัน แต่ละเครื่องสตรีมเอง</string>
+    <string name="play_something_room">เล่นอะไรสักอย่างจาก วิดีโอ → ออนไลน์ แล้วห้องจะตาม</string>
+    <string name="same_wifi_rooms_hint">Wi-Fi เดียวกัน ไม่ต้องใช้อินเทอร์เน็ต: คลัง → ดูด้วยกัน</string>
+    <string name="over_the_internet">ผ่านอินเทอร์เน็ต</string>
+    <string name="on_this_wifi">ใน Wi-Fi นี้</string>
+    <string name="no_account_needed">ไม่ต้องมีบัญชี</string>
 </resources>

@@ -5489,4 +5489,22 @@
     <string name="start_videos_full_screen">Відкривати відео на весь екран</string>
     <string name="start_videos_full_screen_desc">Будь-яке відео, онлайн чи на телефоні, відкривається на весь екран горизонтально. Вертикальні відео лишаються вертикальними</string>
     <string name="title_name">Назва тайтлу</string>
+    <string name="install_to_follow_room">Установіть «%1$s», щоб стежити за кімнатою</string>
+    <string name="couldnt_open_title">Не вдалося відкрити %1$s</string>
+    <string name="couldnt_start_room">Не вдалося створити кімнату. Перевірте з’єднання й спробуйте знову.</string>
+    <string name="no_room_with_code">Кімнати з таким кодом немає. Перевірте код або попросіть новий.</string>
+    <string name="room_full_or_busy">Кімната заповнена (8 осіб) або зайнята. Спробуйте за хвилину.</string>
+    <string name="you_name">%1$s (ви)</string>
+    <string name="internet_room_hint">Через інтернет: створіть кімнату й поділіться кодом. Будь-хто в ній може вмикати, ставити на паузу, перемотувати чи змінювати серію для всіх (до 8 осіб).</string>
+    <string name="start_a_room">Створити кімнату</string>
+    <string name="join_with_a_code">Увійти за кодом</string>
+    <string name="room_code_6">Код кімнати (6 символів)</string>
+    <string name="in_a_room">У кімнаті</string>
+    <string name="code_copied">Код скопійовано</string>
+    <string name="share_code_hint">Поділіться кодом. Усім потрібне те саме джерело; кожен телефон відтворює сам.</string>
+    <string name="play_something_room">Увімкніть щось у «Відео → Онлайн» — кімната підхопить.</string>
+    <string name="same_wifi_rooms_hint">Та сама Wi-Fi, без інтернету: Бібліотека → Дивитися разом.</string>
+    <string name="over_the_internet">Через інтернет</string>
+    <string name="on_this_wifi">У цій мережі Wi-Fi</string>
+    <string name="no_account_needed">Обліковий запис не потрібен</string>
 </resources>
