@@ -114,7 +114,9 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                         if (item.kind != OnlineDownloads.Kind.EPISODE || e.code !in REFRESH_CODES) throw e
                         Log.i(LOG, "HTTP ${e.code}: a fresh link for ${item.title}")
                         item = resolveEpisode(item)
-                        if (part.length() > 0 && !item.isHls) part.delete() // a new link may be another file
+                        // r48 item 16: the saved part is kept. The engines resume it only when the fresh link serves a
+                        // file of the size the part was started for (ForceGrab's ".size" record / chunk map), else
+                        // they start over. Deleting it here sent every expired-link retry back to 0 %.
                         forced(client, item, part, onProgress, onExt)
                     }
                     indexForSeeking(id, part, n, onExt)
@@ -408,8 +410,12 @@ internal class DiskFull(needed: Long, free: Long) : java.io.IOException(
 internal object RangeResume {
     enum class Action { APPEND, RESTART, COMPLETE }
 
-    fun decide(have: Long, code: Int, contentRange: String?): Action {
+    /** [knownTotal]: the size the saved part was started for (r48 item 16), null when not recorded. */
+    fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action {
         val cr = contentRange?.trim()?.lowercase()?.removePrefix("bytes")?.trim()
+        val crTotal = cr?.substringAfter('/', "")?.trim()?.toLongOrNull()
+        // r48 item 16: a link to a file of another size (another file) never gets appended to the part.
+        if (knownTotal != null && knownTotal > 0 && crTotal != null && crTotal != knownTotal) return Action.RESTART
         return when (code) {
             // "bytes */12345": the server's full size; equal to what we have means the file is complete.
             416 -> if (cr?.substringAfter('/', "")?.toLongOrNull() == have) Action.COMPLETE else Action.RESTART
