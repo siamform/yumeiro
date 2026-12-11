@@ -58,4 +58,17 @@ class TrackerBackupTest {
         assertEquals("""{"v|a|b":52991}""", File(ctx.filesDir, "mal_links.json").readText())
         assertEquals("""[{"key":"k","unit":5}]""", File(ctx.filesDir, "tracking_v2.json").readText())
     }
+
+    @Test fun restoreWithoutSignInsSaysToSignInAgain() {
+        val meta = dev.asfakul.yumeiro.backup.BackupMeta
+        assertTrue(meta.needsTrackerSignIn(hasTrackerData = true, anySignedIn = false))
+        org.junit.Assert.assertFalse(meta.needsTrackerSignIn(hasTrackerData = true, anySignedIn = true))
+        org.junit.Assert.assertFalse(meta.needsTrackerSignIn(hasTrackerData = false, anySignedIn = false))
+        ctx.getSharedPreferences("online_secrets", Context.MODE_PRIVATE).edit().clear().commit()
+        File(ctx.filesDir, "mal_links.json").writeText("""{"v|a|b":52991}""")
+        assertTrue(meta.trackerDataOnDevice(ctx))
+        org.junit.Assert.assertFalse(meta.trackerSignedIn(ctx))
+        ctx.getSharedPreferences("online_secrets", Context.MODE_PRIVATE).edit().putString("secret:anilist_token", "sealed").commit()
+        assertTrue(meta.trackerSignedIn(ctx))
+    }
 }

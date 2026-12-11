@@ -5421,4 +5421,5 @@
     <string name="show_videos_classic">Classic: one list with provider chips</string>
     <string name="ym_downloaded_playlists">Downloaded playlists</string>
     <string name="ym_saved_of">%1$d of %2$d saved</string>
+    <string name="trackers_sign_in_again_after_restore">" Your tracker links are back; sign in again in Settings → Tracking to keep syncing (sign-ins are only kept in a backup with a password)."</string>
 </resources>
