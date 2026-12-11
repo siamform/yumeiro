@@ -33,7 +33,7 @@ class SimklTest {
 
     @Test fun episodeBody() {
         val b = Simkl.historyBody(Simkl.Match("Frieren", 2023, mal = 52991, imdb = "tt22248376"), 1, 5)
-        val show = b.getJSONArray("shows").getJSONObject(0)
+        val show = b.getJSONArray("anime").getJSONObject(0)
         assertEquals(52991, show.getJSONObject("ids").getInt("mal"))
         assertEquals(5, show.getJSONArray("seasons").getJSONObject(0).getJSONArray("episodes").getJSONObject(0).getInt("number"))
     }
