@@ -5406,4 +5406,8 @@
     <string name="rt_done">“%1$s” is your ringtone now</string>
     <string name="rt_failed">Couldn\'t set the ringtone</string>
     <string name="ym_offline_song">You\'re offline. Only downloaded songs play now</string>
+    <string name="yumix_customize_hint">Turn sections on or off. Long-press the Yumeiro logo to come back here.</string>
+    <string name="yumix_section_cards">Yumix cards</string>
+    <string name="yumix_section_shelves">Shelves from your extensions</string>
+    <string name="yumix_section_explore">More to explore</string>
 </resources>

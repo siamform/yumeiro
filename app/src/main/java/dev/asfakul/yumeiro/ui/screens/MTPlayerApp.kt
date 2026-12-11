@@ -718,6 +718,8 @@ fun MTPlayerApp(
                         titleExpanded = false,
                         titleTag = if (barTitle != null) "bar_page_title" else when (tabRoute) { Screen.Music.route -> "music_title"; Screen.Videos.route -> "yumix_logo"; else -> null },
                         titleIsLogo = barTitle == null && tabRoute == Screen.Videos.route,
+                        // r48 item 4: long-press the logo for Home (Yumix) customization.
+                        onTitleLongClick = if (barTitle == null && tabRoute == Screen.Videos.route) ({ dev.asfakul.yumeiro.ui.screens.online.YumixLayout.ask() }) else null,
                         searchQuery = searchQuery,
                         onSearchQueryChange = viewModel::onSearchQueryChange,
                         suggestions = topBarSuggestions,
