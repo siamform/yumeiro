@@ -34,7 +34,8 @@ import java.util.concurrent.TimeUnit
  * wakes once at the next air time (WorkManager, no exact alarm, no polling loop), posts one notification per
  * episode or release (the inbox id is the episode's, so a second run never repeats it), moves a series or anime to
  * its next listed episode from the calendars Upcoming already loads (Simkl, free), and schedules itself again.
- * A movie's reminder ends after its release notice. A title with no next date stays, shown as "Date not announced".
+ * Titles you follow (My List: Watching / Plan to watch / On hold, bell on) get a reminder on their own when they show
+ * up in those calendars; turning one off keeps it off. A movie's reminder ends after its release notice. A title with no next date stays, shown as "Date not announced".
  * Respects Settings → Notifications → new episodes (the same switch and channel as tracker episode alerts).
  * Times: the calendar's air time when it has one, otherwise 09:00 on the day, both in the phone's current zone.
  */
@@ -45,11 +46,15 @@ object ReleaseReminders {
         val day: LocalDate?, val time: LocalTime?, val label: String?,
         /** The fire key of the last notice sent (dedupe). */
         val lastFired: String? = null,
+        /** Added on its own: a title you follow (My List, bell on) showed up in the release calendars. */
+        val auto: Boolean = false,
     )
 
     const val MAX = 200
     private const val TAG = "ReleaseReminders"
     private const val KEY = "list"
+    private const val KEY_OFF = "off"
+    private const val KEY_LAST_RUN = "last_run"
     private const val WORK = "release_reminders"
     val DEFAULT_TIME: LocalTime = LocalTime.of(9, 0)
     private const val MIN_WAKE_MS = 15L * 60 * 1000
@@ -123,13 +128,46 @@ object ReleaseReminders {
         }
     }
 
+    /** A title you follow, by folded name, and the calendars it can show up in. */
+    data class Followed(val folded: String, val kinds: Set<Upcoming.Kind>)
+
+    /** What the worker follows on its own: series not finished or dropped with their bell on; movies planned with it on. */
+    fun followed(all: List<dev.asfakul.yumeiro.online.OnlineBookmarks.Bookmark>): List<Followed> = all.mapNotNull { b ->
+        if (!b.notify || !b.listed) return@mapNotNull null
+        val st = b.status
+        if (st == dev.asfakul.yumeiro.online.OnlineBookmarks.Status.COMPLETED || st == dev.asfakul.yumeiro.online.OnlineBookmarks.Status.DROPPED) return@mapNotNull null
+        val movie = b.type?.contains("movie", true) == true
+        if (movie && st != dev.asfakul.yumeiro.online.OnlineBookmarks.Status.PLAN) return@mapNotNull null
+        val f = UpcomingFilter.fold(b.name).ifBlank { return@mapNotNull null }
+        Followed(f, if (movie) setOf(Upcoming.Kind.MOVIES) else setOf(Upcoming.Kind.SERIES, Upcoming.Kind.ANIME))
+    }
+
+    /**
+     * Pure: [list] plus a reminder for every followed title that is listed in [byKind] (soonest entry on or after
+     * [today]) and that you did not turn off ([off]).
+     */
+    fun autoAdd(list: List<Reminder>, followed: List<Followed>, byKind: Map<Upcoming.Kind, List<Upcoming.Entry>>, today: LocalDate, off: Set<String>): List<Reminder> {
+        if (followed.isEmpty()) return list
+        val have = list.mapTo(HashSet()) { it.key }
+        val add = ArrayList<Reminder>()
+        for ((kind, entries) in byKind) {
+            val names = followed.filter { kind in it.kinds }.mapTo(HashSet()) { it.folded }
+            if (names.isEmpty()) continue
+            entries.asSequence().filter { !it.day.isBefore(today) && UpcomingFilter.fold(it.title) in names }.sortedBy { it.day }.forEach { e ->
+                val r = fromEntry(e, kind).copy(auto = true)
+                if (r.key !in have && r.key !in off) { have += r.key; add += r }
+            }
+        }
+        return if (add.isEmpty()) list else (list + add).take(MAX)
+    }
+
     fun toggle(list: List<Reminder>, r: Reminder): List<Reminder> =
         if (list.any { it.key == r.key }) list.filterNot { it.key == r.key } else (listOf(r) + list).take(MAX)
 
     fun encode(list: List<Reminder>): String = JSONArray().also { a ->
         list.forEach { r ->
             a.put(JSONObject().put("k", r.key).put("kind", r.kind.name).put("t", r.title).put("p", r.poster ?: "")
-                .put("d", r.day?.toString() ?: "").put("tm", r.time?.toString() ?: "").put("l", r.label ?: "").put("f", r.lastFired ?: ""))
+                .put("d", r.day?.toString() ?: "").put("tm", r.time?.toString() ?: "").put("l", r.label ?: "").put("f", r.lastFired ?: "").put("a", r.auto))
         }
     }.toString()
 
@@ -142,7 +180,7 @@ object ReleaseReminders {
                 o.optString("k").ifBlank { return@mapNotNull null }, kind, o.optString("t"), o.optString("p").ifBlank { null },
                 o.optString("d").ifBlank { null }?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
                 o.optString("tm").ifBlank { null }?.let { runCatching { LocalTime.parse(it) }.getOrNull() },
-                o.optString("l").ifBlank { null }, o.optString("f").ifBlank { null },
+                o.optString("l").ifBlank { null }, o.optString("f").ifBlank { null }, o.optBoolean("a", false),
             )
         }
     }.getOrDefault(emptyList())
@@ -156,25 +194,51 @@ object ReleaseReminders {
         load(c)
         val r = fromEntry(e, kind)
         val next = toggle(_all.value, r)
+        val on = next.any { it.key == r.key }
+        setOff(c, r.key, !on)
         save(c, next)
         schedule(c)
-        return next.any { it.key == r.key }
+        return on
     }
 
-    fun remove(c: Context, key: String) { load(c); save(c, _all.value.filterNot { it.key == key }); schedule(c) }
+    fun remove(c: Context, key: String) { load(c); setOff(c, key, true); save(c, _all.value.filterNot { it.key == key }); schedule(c) }
+
+    /** Titles you turned off: they are not added again on their own. */
+    private fun off(c: Context): Set<String> = prefs(c).getStringSet(KEY_OFF, null)?.toSet().orEmpty()
+    private fun setOff(c: Context, key: String, off: Boolean) {
+        val cur = off(c)
+        val next = if (off) (cur + key).toList().takeLast(500).toSet() else cur - key
+        if (next != cur) prefs(c).edit().putStringSet(KEY_OFF, next).apply()
+    }
+
+    private fun followedNow(c: Context): List<Followed> = runCatching {
+        dev.asfakul.yumeiro.online.OnlineBookmarks.ensureLoaded(c)
+        followed(dev.asfakul.yumeiro.online.OnlineBookmarks.items.value)
+    }.getOrDefault(emptyList())
+
+    /** Upcoming page: adds followed titles found in the list it just showed. Disk: call on Dispatchers.IO. */
+    fun autoFromShown(c: Context, kind: Upcoming.Kind, entries: List<Upcoming.Entry>, today: LocalDate) {
+        load(c)
+        val next = autoAdd(_all.value, followedNow(c), mapOf(kind to entries), today, off(c))
+        if (next.size != _all.value.size) { save(c, next); schedule(c) }
+    }
 
     /** One run: refresh the next dates, notify what is out, schedule the next wake. Returns how many were sent. */
     suspend fun run(c: Context, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Int = withContext(Dispatchers.IO) {
         load(c)
+        prefs(c).edit().putLong(KEY_LAST_RUN, now.toEpochMilli()).apply()
         var list = _all.value
-        if (list.isEmpty()) { schedule(c, fromWorker = true); return@withContext 0 }
+        val followed = followedNow(c)
+        if (list.isEmpty() && followed.isEmpty()) { schedule(c, now, zone, fromWorker = true); return@withContext 0 }
         val today = now.atZone(zone).toLocalDate()
         val client = dev.asfakul.yumeiro.network.NetworkClient.get(c)
-        val byKind = list.map { it.kind }.distinct().associateWith { k ->
+        val kinds = (list.map { it.kind } + followed.flatMap { it.kinds }).distinct()
+        val byKind = kinds.associateWith { k ->
             (if (Upcoming.isFresh(c, k)) Upcoming.cached(c, k, today) else null)
                 ?: runCatching { Upcoming.refresh(c, client, k, today, zone) }.getOrNull()
                 ?: Upcoming.cached(c, k, today).orEmpty()
         }
+        list = autoAdd(list, followed, byKind, today, off(c))
         list = list.map { advance(it, byKind[it.kind].orEmpty(), today) }
         var sent = 0
         list = list.mapNotNull { r ->
@@ -212,7 +276,11 @@ object ReleaseReminders {
         runCatching {
             load(c)
             val wm = WorkManager.getInstance(c.applicationContext)
-            val delay = wakeDelayMs(_all.value, now, zone)
+            // Followed titles with no reminder yet: looked for in the calendars twice a day.
+            val following = _all.value.isEmpty() && followedNow(c).isNotEmpty()
+            val sinceRun = now.toEpochMilli() - prefs(c).getLong(KEY_LAST_RUN, 0L)
+            val delay = (wakeDelayMs(_all.value, now, zone) ?: if (following) MAX_WAKE_MS else null)
+                ?.coerceAtMost((MAX_WAKE_MS - sinceRun).coerceAtLeast(60_000L))
             if (delay == null) { wm.cancelUniqueWork(WORK); return }
             val req = OneTimeWorkRequestBuilder<ReleaseReminderWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS)
                 .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.NOT_REQUIRED).build()).build()

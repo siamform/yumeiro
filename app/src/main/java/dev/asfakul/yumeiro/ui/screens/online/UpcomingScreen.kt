@@ -241,6 +241,11 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
         // The place was asked for already (schedule / hub); entries are only checked for language and industry.
         country = null)
     val shown = remember(annotated, choice, applied) { UpcomingQuery.apply(UpcomingFilter.apply(annotated, choice), applied, today) }
+    // r48 item 28: titles you follow (My List, bell on) that this calendar lists get their reminder on their own.
+    LaunchedEffect(list, kind) {
+        val l = list ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.autoFromShown(context, kind, l, today) } }
+    }
     val days: List<Pair<LocalDate?, List<Upcoming.Entry>>> = remember(shown, adv.sort) { if (adv.sort == UpcomingQuery.Sort.DATE) shown.groupBy { it.day }.toList() else listOf<Pair<LocalDate?, List<Upcoming.Entry>>>(null to shown).filter { it.second.isNotEmpty() } }
     val scheduleCountries = remember(options) {
         UpcomingFilter.scheduleCountries(java.util.Locale.getDefault().country, TvmazeSchedule.COUNTRIES, options.countries, TvmazeSchedule.STREAMING)

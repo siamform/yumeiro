@@ -98,4 +98,27 @@ class ReleaseRemindersTest {
         assertEquals(emptyList<Reminder>(), ReleaseReminders.decode("not json"))
         assertEquals(emptyList<Reminder>(), ReleaseReminders.decode(null))
     }
+
+    @Test fun followedTitlesGetTheirReminderOnTheirOwnUnlessTurnedOff() {
+        fun bm(name: String, st: dev.asfakul.yumeiro.online.OnlineBookmarks.Status, type: String? = "tv", notify: Boolean = true) =
+            dev.asfakul.yumeiro.online.OnlineBookmarks.Bookmark("api", "u/$name", name, null, emptyMap(), type, st, 0L, notify = notify)
+        val S = dev.asfakul.yumeiro.online.OnlineBookmarks.Status
+        val followed = ReleaseReminders.followed(listOf(
+            bm("Frieren: Beyond", S.WATCHING), bm("Done Show", S.COMPLETED), bm("Muted", S.WATCHING, notify = false),
+            bm("Dune Three", S.PLAN, type = "movie"), bm("Seen Movie", S.WATCHING, type = "movie"), bm("Fav only", S.NONE),
+        ))
+        assertEquals(listOf("frieren beyond", "dune three"), followed.map { it.folded })
+        val byKind = mapOf(
+            Upcoming.Kind.ANIME to listOf(entry("Frieren Beyond", day.plusDays(7), 5), entry("Frieren: Beyond", day, 4), entry("Done Show", day, 9)),
+            Upcoming.Kind.MOVIES to listOf(entry("Dune: Three", day.plusDays(30), 1)),
+        )
+        val out = ReleaseReminders.autoAdd(emptyList(), followed, byKind, day, emptySet())
+        assertEquals(2, out.size)
+        val anime = out.first { it.kind == Upcoming.Kind.ANIME }
+        assertTrue(anime.auto); assertEquals(day, anime.day); assertEquals("S1 E4", anime.label)
+        // Already there, or turned off: not added again.
+        assertEquals(out, ReleaseReminders.autoAdd(out, followed, byKind, day, emptySet()))
+        assertEquals(listOf(Upcoming.Kind.MOVIES), ReleaseReminders.autoAdd(emptyList(), followed, byKind, day, setOf(anime.key)).map { it.kind })
+        assertEquals(out, ReleaseReminders.decode(ReleaseReminders.encode(out)))
+    }
 }
