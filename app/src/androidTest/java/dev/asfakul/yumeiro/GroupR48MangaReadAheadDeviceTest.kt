@@ -43,7 +43,8 @@ import java.util.zip.DeflaterOutputStream
  * A test source with 24 tall webtoon pages (720 × 5000) where every image takes 600 ms to arrive, read in the strip.
  *  a: without scrolling, the next pages are downloaded while page 1 is read (they used to start only on screen),
  *     and each page is downloaded once.
- *  b: flinging through the whole chapter keeps the app alive and reaches the end; every page is downloaded once.
+ *  b: flinging through the whole chapter keeps the app alive and reaches the end; every page is downloaded once and
+ *     no more than two pages are decoded at the same time.
  * Log tag YuR48MANGA: R48M_<x>_RESULT PASS.
  */
 @RunWith(AndroidJUnit4::class)
@@ -121,6 +122,7 @@ class GroupR48MangaReadAheadDeviceTest {
     }
 
     @Test fun b_flingThroughTheChapter() {
+        dev.asfakul.yumeiro.sources.manga.MangaPageLoad.resetPeak()
         open()
         val t0 = SystemClock.uptimeMillis()
         repeat(60) {
@@ -136,7 +138,9 @@ class GroupR48MangaReadAheadDeviceTest {
         assertTrue("reader still there", shown("reader_strip"))
         assertTrue("every page was asked for (${asked.size}/$PAGES)", all)
         assertTrue("a page was downloaded twice: ${asked.filter { it.value.get() > 1 }}", asked.values.all { it.get() == 1 })
-        log("R48M_B_RESULT PASS")
+        val peak = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.peakDecodes
+        assertTrue("decodes at once: $peak", peak in 1..dev.asfakul.yumeiro.sources.manga.MangaPageLoad.DECODES)
+        log("R48M_B_RESULT PASS · peak decodes $peak")
     }
 
     companion object { const val PAGES = 24 }

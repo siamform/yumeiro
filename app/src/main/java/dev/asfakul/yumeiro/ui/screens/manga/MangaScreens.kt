@@ -861,7 +861,9 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
     val plan = dev.asfakul.yumeiro.sources.manga.MangaPagePlan.plan(bounds.outWidth, bounds.outHeight,
         if (lowRam) dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET_LOW_RAM else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET)
     val opts = BitmapFactory.Options().apply { inSampleSize = plan.sample }
-    val strips: List<Bitmap> = if (plan.bands.size == 1) {
+    // r48 (#91): two decodes at a time at most (a fling no longer decodes a dozen big pages at once).
+    pageCache.get(key)?.let { return@withContext it }
+    val strips: List<Bitmap> = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.decode { pageCache.get(key)?.strips ?: if (plan.bands.size == 1) {
         listOf(BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, opts) ?: error("This page isn't an image"))
     } else {
         @Suppress("DEPRECATION")
@@ -874,7 +876,8 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
                 dec.decodeRegion(android.graphics.Rect(0, b.top, bounds.outWidth, b.bottom), opts) ?: error("This page isn't an image")
             }
         } finally { dec.recycle() }
-    }
+    } }
+    pageCache.get(key)?.let { return@withContext it }
     PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it) }
 }
 
@@ -1093,6 +1096,14 @@ private fun MangaReaderChapter(
             .focusRequester(surface).focusable(),
     ) {
         val list = pages
+        // r48 (#91): the next pages are downloaded while this one is read (they used to start only on screen).
+        if (list != null && provider != null && provider.ecosystem != "offline") LaunchedEffect(list, current) {
+            for (i in dev.asfakul.yumeiro.sources.manga.MangaPageLoad.ahead(current, list.size)) {
+                val p = list[i]
+                val key = provider.id + "|" + (p.imageUrl ?: p.url) + "|" + p.index
+                launch { runCatching { dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(key) { provider.image(p).bytes } } }
+            }
+        }
         // r44 (DeepSync study): greyscale / inverted pages for night reading.
         val pageFilter = remember(rs.grayscale, rs.invert) {
             MangaReaderPrefs.colorMatrix(rs.grayscale, rs.invert)?.let { androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(it)) }

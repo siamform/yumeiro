@@ -8,6 +8,12 @@ package dev.asfakul.yumeiro.sources.manga
 import android.content.Context
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -19,8 +25,22 @@ import kotlinx.coroutines.sync.withLock
  */
 class MangaPageBytes(private val dir: File, private val maxBytes: Long) {
     private val trimLock = Mutex()
+    /**
+     * r48 (#91): one download per page. A page asked for while it is already downloading (read ahead, then shown)
+     * waits for that download; the download runs on its own, so a reader that stops waiting does not cancel it for
+     * the others (and the page is on disk when it is needed).
+     */
+    private val inFlight = ConcurrentHashMap<String, Deferred<ByteArray>>()
+    private val downloads = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     suspend fun get(key: String, fetch: suspend () -> ByteArray): ByteArray {
+        val job = inFlight.computeIfAbsent(key) { k ->
+            downloads.async { try { load(k, fetch) } finally { inFlight.remove(k) } }
+        }
+        return job.await()
+    }
+
+    private suspend fun load(key: String, fetch: suspend () -> ByteArray): ByteArray {
         val file = File(dir, name(key))
         if (file.isFile && file.length() > 0) {
             runCatching { file.readBytes() }.getOrNull()?.let { bytes ->
