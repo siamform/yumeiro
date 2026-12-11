@@ -90,6 +90,7 @@ object YumixLayout {
     internal fun resetForTests() { _hidden.value = emptySet(); loaded = false; asks.value = 0 }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun YumixCustomizeSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
