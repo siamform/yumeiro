@@ -51,6 +51,12 @@ interface RuntimeAdapter {
     suspend fun prepare(context: Context, plugin: EcosystemRegistry.Installed, dir: File): JsonObject = JsonObject(emptyMap())
     /** The catalog source, or null for a stream-only ecosystem (Nuvio, ADR-057) that publishes none. */
     fun build(context: Context, plugin: EcosystemRegistry.Installed, dir: File, displayName: String): MainAPI?
+    /**
+     * Every catalog source one plugin gives; [nameOf] makes a unique display name from a wanted one.
+     * One by default; a SkyStream plugin with sub-providers gives one per entry (r48 item 18).
+     */
+    fun buildAll(context: Context, plugin: EcosystemRegistry.Installed, dir: File, nameOf: (String) -> String): List<MainAPI> =
+        listOfNotNull(build(context, plugin, dir, nameOf(plugin.name)))
 }
 
 /**
@@ -395,12 +401,12 @@ object EcosystemRegistry {
             val adapter = adapters[eco]
             val apis = if (adapter == null || !FeatureFlags.on(c, adapter.flag)) emptyList() else {
                 val taken = HashSet<String>()
-                _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) }.mapNotNull { p ->
+                _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) }.flatMap { p ->
                     runCatching {
                         check(intact(c, p)) { "code changed on disk" }
                         if (eco == SourceHub.Ecosystem.NUVIO) NuvioAdapter.problemOf(p)?.let { problems[p.key] = it }
-                        adapter.build(c, p, dirOf(c, p), SourceHub.uniqueName(p.name, p.lang, taken).also(taken::add))
-                    }.onFailure { problems[p.key] = it.message ?: it.javaClass.simpleName; Log.w(TAG, "${p.key}: ${it.message}") }.getOrNull()
+                        adapter.buildAll(c, p, dirOf(c, p)) { wanted -> SourceHub.uniqueName(wanted, p.lang, taken).also(taken::add) }
+                    }.onFailure { problems[p.key] = it.message ?: it.javaClass.simpleName; Log.w(TAG, "${p.key}: ${it.message}") }.getOrDefault(emptyList())
                 }
             }
             runCatching { SourceHub.publishVideo(bridgeKey(eco), eco, apis) }.onFailure { problems[eco.name] = it.message.orEmpty() }
