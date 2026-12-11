@@ -101,6 +101,15 @@ class GroupKAspectDeviceTest {
     }
 
     /** Videos → Device → the clip, then the full player with a frame on screen. */
+    /** The clip is on screen: its first frame was reported, or the player is ready with a picture. After
+     *  PlaybackSession.releaseNow() the diagnostics snapshot can stay IDLE while the reopened clip plays
+     *  (run 48890854817, api36: the shot shows it playing in Fill screen). */
+    private fun shownAgain(): Boolean = PlaybackDiagnostics.state.value.firstFrame || runCatching {
+        var ok = false
+        rule.runOnUiThread { PlaybackSession.playerForTest?.let { ok = it.playbackState == androidx.media3.common.Player.STATE_READY && it.videoSize.width > 0 } }
+        ok
+    }.getOrDefault(false)
+
     private fun openFullPlayer() {
         wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         tap("nav_tab_yumix")
@@ -117,7 +126,7 @@ class GroupKAspectDeviceTest {
         }
         wait("the clip in Videos → Device", 30_000) { hasText(title) }
         FirstRun.openClip(rule, title)
-        wait("first frame", 60_000) { PlaybackDiagnostics.state.value.firstFrame }
+        wait("first frame", 60_000) { shownAgain() }
         rule.runOnUiThread { PlaybackSession.playerForTest?.repeatMode = androidx.media3.common.Player.REPEAT_MODE_ONE }
         // Phones open docked; the TV player is always full screen.
         if (!Edition.isTv && !has("video_vertical_mode")) {
@@ -244,7 +253,7 @@ class GroupKAspectDeviceTest {
         val title = NAME.substringBeforeLast('.')
         if (hasText(title)) {
             FirstRun.openClip(rule, title)
-            wait("first frame again", 60_000) { PlaybackDiagnostics.state.value.firstFrame }
+            wait("first frame again", 60_000) { shownAgain() }
             if (!Edition.isTv && !has("video_vertical_mode")) { control("video_fullscreen_btn"); pause(2_000) }
         } else openFullPlayer()
         val again = picture()
