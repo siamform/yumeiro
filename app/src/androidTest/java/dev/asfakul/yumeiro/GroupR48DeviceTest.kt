@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import dev.asfakul.yumeiro.ui.screens.online.QuickSkip
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.text.Cue
@@ -127,5 +129,31 @@ class GroupR48DeviceTest {
         kotlinx.coroutines.runBlocking { dev.asfakul.yumeiro.backup.ResetCenter.clearCache(ctx) }
         assertTrue("cleared", id !in dev.asfakul.yumeiro.youtube.music.SongCache.cachedIds(ctx))
         Log.i("MTDeviceTest", "R48_15_RESULT PASS bytes=$total")
+    }
+
+    /** Item 24: Classic (provider chips over one list) and Modern (provider headings) "Show videos from". */
+    @Test fun showVideosFromClassicAndModern() {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val names = listOf("Alpha", "Bravo", "Charlie", "Delta")
+        val prov = mapOf("Alpha" to "CloudStream", "Bravo" to "CloudStream", "Charlie" to "SkyStream", "Delta" to "SkyStream")
+        dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(ctx, true)
+        try {
+            rule.setContent {
+                dev.asfakul.yumeiro.ui.screens.online.SourceFilterSheet(
+                    names = names, selected = null, status = { dev.asfakul.yumeiro.ui.screens.online.SourceStatus.Idle },
+                    onPick = {}, onDismiss = {}, group = { prov[it] },
+                )
+            }
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("online_filter-sources", true).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue("classic: every row in one list", names.all { rule.onAllNodesWithTag("online_filter_$it", true).fetchSemanticsNodes().isNotEmpty() })
+            rule.onNodeWithTag("online_filter-source-SkyStream", true).performClick(); rule.waitForIdle()
+            assertTrue("chip narrows to SkyStream", rule.onAllNodesWithTag("online_filter_Alpha", true).fetchSemanticsNodes().isEmpty() &&
+                rule.onAllNodesWithTag("online_filter_Charlie", true).fetchSemanticsNodes().isNotEmpty())
+            dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(ctx, false); rule.waitForIdle()
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("online_filter_provider_CloudStream", true).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue("modern: no chips", rule.onAllNodesWithTag("online_filter-sources", true).fetchSemanticsNodes().isEmpty())
+            assertTrue("modern: provider headings", rule.onAllNodesWithTag("online_filter_provider_SkyStream", true).fetchSemanticsNodes().isNotEmpty())
+            Log.i("MTDeviceTest", "R48_24_RESULT PASS")
+        } finally { dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(ctx, false) }
     }
 }

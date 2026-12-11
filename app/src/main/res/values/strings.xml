@@ -5416,4 +5416,7 @@
     <string name="quick_skip_label">Skip ahead %1$d seconds</string>
     <string name="ym_cached">Cached</string>
     <string name="ym_cached_hint">Played before, plays offline until space is needed</string>
+    <string name="show_videos_layout">Show videos from layout</string>
+    <string name="show_videos_modern">Modern: grouped by provider</string>
+    <string name="show_videos_classic">Classic: one list with provider chips</string>
 </resources>
