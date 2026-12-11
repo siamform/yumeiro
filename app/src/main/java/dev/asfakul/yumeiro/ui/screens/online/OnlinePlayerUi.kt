@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.statusBars
 import dev.asfakul.yumeiro.ui.components.tabSwipe
 import androidx.compose.foundation.verticalScroll
 import dev.asfakul.yumeiro.l10n.tr
