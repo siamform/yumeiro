@@ -122,6 +122,8 @@ class MTApplication : Application(), ImageLoaderFactory {
             runCatching { dev.asfakul.yumeiro.online.NewEpisodesWorker.schedule(app) }
             // Feed (new extensions / playlists / news) and occasional suggestions (each switchable in Settings).
             runCatching { dev.asfakul.yumeiro.notify.DiscoveryWorker.schedule(app) }
+            // r48 item 28: Upcoming reminders survive restarts (WorkManager keeps the wake; this re-plans it).
+            runCatching { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.schedule(app) }
             // Instant notices (FCM): set up Firebase from BuildConfig and sync registration/topics in the background.
             runCatching { dev.asfakul.yumeiro.notify.FcmPush.start(app) }
             runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.resumeQueued(app) }

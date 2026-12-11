@@ -28,6 +28,7 @@ internal object PrefSections {
         "scrobble",              // Last.fm queue of plays not sent yet (and its on/off)
         "activity_log",          // F-17: per-day activity for the profile statistics
         "profiles",              // PR-1: the profiles themselves (names, colours, PIN hashes)
+        "release_reminders",     // r48 item 28: Upcoming reminders (per profile)
         "title_track_v1",        // r48 item 29: which tracker entry each title is linked to (was filed as a setting)
     )
 

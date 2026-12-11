@@ -193,4 +193,45 @@ class GroupR48DeviceTest {
         Log.i("MTDeviceTest", "R48_31_RESULT PASS")
     }
 
+
+    /**
+     * r48 item 28: the bell on an Upcoming row keeps a reminder, "Your reminders" shows it with a countdown, and at
+     * its air time one run of the reminder worker posts exactly one notice (a second run sends none).
+     */
+    @Test fun upcomingReminderBellShelfAndOneNotice() {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val day = java.time.LocalDate.now().plusDays(1)
+        val e = dev.asfakul.yumeiro.online.upcoming.Upcoming.Entry("YuR48 Remind Show", day, 1, null, 1, 4, 4, 987654L, time = java.time.LocalTime.of(20, 0))
+        java.io.File(ctx.cacheDir, "upcoming_${dev.asfakul.yumeiro.online.upcoming.Upcoming.Kind.SERIES.file}.json")
+            .writeText(dev.asfakul.yumeiro.online.upcoming.Upcoming.encodeCache(listOf(e)))
+        dev.asfakul.yumeiro.ui.screens.online.UpcomingPrefs.setKind(ctx, dev.asfakul.yumeiro.online.upcoming.Upcoming.Kind.SERIES)
+        val rr = dev.asfakul.yumeiro.online.upcoming.ReleaseReminders
+        rr.load(ctx)
+        val key = rr.keyOf(e, dev.asfakul.yumeiro.online.upcoming.Upcoming.Kind.SERIES)
+        if (rr.isOn(key)) rr.remove(ctx, key)
+        dev.asfakul.yumeiro.notify.Inbox.ensureLoaded(ctx)
+        dev.asfakul.yumeiro.notify.Inbox.items.value.filter { it.id.startsWith("rel-$key|") }.forEach { dev.asfakul.yumeiro.notify.Inbox.remove(ctx, it.id) }
+        rule.setContent { dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { dev.asfakul.yumeiro.ui.screens.online.UpcomingScreen(onBack = {}, onSearch = {}) } }
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("upcoming_remind", true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithTag("upcoming_remind", true)[0].performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("upcoming_reminder_$key", true).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodesWithTag("upcoming_remind_on", true).fetchSemanticsNodes().isNotEmpty())
+        val cd = rule.onAllNodesWithTag("upcoming_reminder_countdown", true).fetchSemanticsNodes()
+            .joinToString { n -> n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.joinToString { it.text } }
+        Log.i("MTDeviceTest", "R48_28 countdown=$cd")
+        assertTrue(cd, cd.contains("S1 E4") && cd.contains("in "))
+        // The worker run at 20:05 on the day: one notice, then none.
+        val zone = java.time.ZoneId.systemDefault()
+        dev.asfakul.yumeiro.notify.NotifySettings.set(ctx, dev.asfakul.yumeiro.notify.NotifySettings.Key.EPISODES, true)
+        val at = day.atTime(20, 5).atZone(zone).toInstant()
+        val sent1 = kotlinx.coroutines.runBlocking { rr.run(ctx, at, zone) }
+        val sent2 = kotlinx.coroutines.runBlocking { rr.run(ctx, at.plusSeconds(600), zone) }
+        dev.asfakul.yumeiro.notify.Inbox.ensureLoaded(ctx)
+        val inbox = dev.asfakul.yumeiro.notify.Inbox.items.value.count { it.id.startsWith("rel-$key|") }
+        Log.i("MTDeviceTest", "R48_28 sent1=$sent1 sent2=$sent2 inbox=$inbox")
+        assertEquals(1, sent1); assertEquals(0, sent2); assertEquals(1, inbox)
+        assertTrue("series reminder stays for the next episode", rr.isOn(key))
+        rr.remove(ctx, key)
+        Log.i("MTDeviceTest", "R48_28_RESULT PASS")
+    }
 }

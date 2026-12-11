@@ -32,6 +32,10 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -152,6 +156,25 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
     val loadKey = "${kind.name}|$source|${hubQuery?.let(UpcomingQuery::hubKey)}"
     val zone = remember { ZoneId.systemDefault() }
     val today = remember { LocalDate.now(zone) }
+    // r48 item 28: your release reminders (per profile; read off the main thread) and a one-minute tick for countdowns.
+    val reminders by dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.all.collectAsState()
+    var nowTick by remember { mutableStateOf(java.time.Instant.now()) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.load(context) }
+        while (true) { kotlinx.coroutines.delay(60_000); nowTick = java.time.Instant.now() }
+    }
+    val bellScope = androidx.compose.runtime.rememberCoroutineScope()
+    fun bell(e: Upcoming.Entry) {
+        bellScope.launch {
+            val on = withContext(Dispatchers.IO) { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.toggle(context, e, kind) }
+            if (on) {
+                val allowed = dev.asfakul.yumeiro.notify.AppNotifier.systemAllowed(context)
+                dev.asfakul.yumeiro.ui.components.AppMessages.show(context,
+                    if (allowed) tr(R.string.rr_added, "You'll get a notification when %1\$s is out", e.title)
+                    else tr(R.string.rr_notifications_off, "Reminder saved, but notifications are off for Yumeiro. Turn them on in Settings → Notifications."))
+            }
+        }
+    }
     var list by remember(loadKey) { mutableStateOf<List<Upcoming.Entry>?>(null) }
     var failed by remember(loadKey) { mutableStateOf(false) }
     var loading by remember(loadKey) { mutableStateOf(true) }
@@ -452,6 +475,31 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                 val highlights = remember(shown, kind) { dev.asfakul.yumeiro.online.upcoming.UpcomingSoon.picks(mapOf(kind to shown), today, days = 400, max = 12) }
                 val soon = sourcesIndex?.soon.orEmpty()
                 LazyColumn(Modifier.fillMaxSize().testTag("upcoming_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
+                // r48 item 28: your reminders first, each with its countdown; tap looks the title up, the bell removes it.
+                if (reminders.isNotEmpty()) item("reminders", contentType = "shelf") {
+                    Column(Modifier.padding(top = 8.dp).testTag("upcoming_reminders")) {
+                        Text(tr(R.string.rr_your_reminders, "Your reminders"), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() })
+                        androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(reminders, key = { it.key }) { r ->
+                                Column(Modifier.width(112.dp).clip(yuRound(10)).clickable { onSearch(r.title) }.testTag("upcoming_reminder_${r.key}")) {
+                                    Box {
+                                        PosterImage(r.poster, emptyMap(), Modifier.width(112.dp).height(160.dp).clip(yuRound(10)))
+                                        androidx.compose.material3.IconButton(
+                                            onClick = { bellScope.launch(Dispatchers.IO) { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.remove(context, r.key) } },
+                                            modifier = Modifier.align(Alignment.TopEnd).size(48.dp).testTag("upcoming_reminder_off_${r.key}"),
+                                        ) {
+                                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.NotificationsActive, tr(R.string.rr_reminder_on, "Reminder on"), tint = SpotifyGreen,
+                                                modifier = Modifier.size(28.dp).clip(yuRound(14)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)).padding(4.dp))
+                                        }
+                                    }
+                                    Text(r.title, color = TextPrimary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                                    Text(listOfNotNull(r.label, dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.countdown(r, nowTick, zone)).joinToString(" • "),
+                                        color = TextSecondary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("upcoming_reminder_countdown"))
+                                }
+                            }
+                        }
+                    }
+                }
                 if (highlights.size >= 3) item("highlights", contentType = "carousel") {
                     Column(Modifier.padding(top = 8.dp)) {
                         Text(stringResource(R.string.most_awaited), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() })
@@ -478,7 +526,8 @@ fun UpcomingScreen(onBack: () -> Unit, onSearch: (String) -> Unit) {
                         Text(if (sections) Upcoming.dayHeader(day, today, kind) else Upcoming.dayLabel(day, today), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp).semantics { heading() })
                     }
-                    items(entries, key = { "e_${it.simklId}_${it.day}_${it.season}" }) { e -> UpcomingRow(e, showTime = sections, showDay = day == null, today = today) { onSearch(e.title) } }
+                    items(entries, key = { "e_${it.simklId}_${it.day}_${it.season}" }) { e -> UpcomingRow(e, showTime = sections, showDay = day == null, today = today,
+                        reminded = reminders.any { it.key == dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.keyOf(e, kind) }, onBell = { bell(e) }) { onSearch(e.title) } }
                 }
                 item("credit") {
                     Text(when (from) {
@@ -560,7 +609,7 @@ internal object UpcomingCountries {
 }
 
 @Composable
-private fun UpcomingRow(e: Upcoming.Entry, showTime: Boolean = false, showDay: Boolean = false, today: LocalDate = LocalDate.now(), onClick: () -> Unit) {
+private fun UpcomingRow(e: Upcoming.Entry, showTime: Boolean = false, showDay: Boolean = false, today: LocalDate = LocalDate.now(), reminded: Boolean = false, onBell: (() -> Unit)? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(yuRound(14)).background(GlassFill)
             .clickable(onClick = onClick).padding(8.dp).testTag("upcoming_entry"),
@@ -583,6 +632,14 @@ private fun UpcomingRow(e: Upcoming.Entry, showTime: Boolean = false, showDay: B
                 if (e.onSources > 0) tr(R.string.up_on_n_sources, "On %1\$d of your sources", e.onSources) else null,
             ).joinToString(" • ")
             if (extra.isNotEmpty()) Text(extra, color = TextTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("upcoming_entry_more"))
+        }
+        // r48 item 28: the reminder bell (48 dp target).
+        if (onBell != null) androidx.compose.material3.IconButton(onClick = onBell, modifier = Modifier.size(48.dp).testTag(if (reminded) "upcoming_remind_on" else "upcoming_remind")) {
+            androidx.compose.material3.Icon(
+                if (reminded) androidx.compose.material.icons.Icons.Default.NotificationsActive else androidx.compose.material.icons.Icons.Default.NotificationsNone,
+                if (reminded) tr(R.string.rr_reminder_on, "Reminder on") else tr(R.string.rr_remind_me, "Remind me"),
+                tint = if (reminded) SpotifyGreen else TextSecondary,
+            )
         }
     }
 }
