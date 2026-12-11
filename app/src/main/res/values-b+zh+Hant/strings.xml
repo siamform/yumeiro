@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">已新增或更新 %1$d 部漫畫和 %2$d 部影集或電影。</string>
     <string name="fi_missing">安裝這些以開啟其作品：%1$s</string>
     <string name="vc_pass_expired">通行憑證已過期。下次需要時會重新進行網站驗證。</string>
+    <string name="la_resume_here">在此繼續 %1$s</string>
 </resources>

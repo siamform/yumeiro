@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">Добавлено или обновлено манги: %1$d, сериалов и фильмов: %2$d.</string>
     <string name="fi_missing">Установите их, чтобы открыть тайтлы: %1$s</string>
     <string name="vc_pass_expired">Пропуск истёк. Проверка сайта запустится снова, когда понадобится.</string>
+    <string name="la_resume_here">Продолжить %1$s здесь</string>
 </resources>

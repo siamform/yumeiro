@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">%1$d مانگا و %2$d سریال یا فیلم اضافه یا به‌روز شد.</string>
     <string name="fi_missing">برای باز کردن عنوان‌ها این‌ها را نصب کنید: %1$s</string>
     <string name="vc_pass_expired">مجوز منقضی شده است. بررسی سایت دفعهٔ بعد که لازم باشد دوباره اجرا می‌شود.</string>
+    <string name="la_resume_here">ادامهٔ %1$s در اینجا</string>
 </resources>

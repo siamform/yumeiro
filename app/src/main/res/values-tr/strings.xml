@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">%1$d manga ve %2$d dizi veya film eklendi ya da güncellendi.</string>
     <string name="fi_missing">Başlıklarını açmak için bunları yükleyin: %1$s</string>
     <string name="vc_pass_expired">Geçiş süresi doldu. Sitenin doğrulaması bir dahaki gerektiğinde yeniden çalışır.</string>
+    <string name="la_resume_here">%1$s burada devam et</string>
 </resources>

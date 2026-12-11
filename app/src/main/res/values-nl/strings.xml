@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">%1$d manga en %2$d series of films toegevoegd of bijgewerkt.</string>
     <string name="fi_missing">Installeer deze om hun titels te openen: %1$s</string>
     <string name="vc_pass_expired">De pas is verlopen. De controle van de site start opnieuw zodra die nodig is.</string>
+    <string name="la_resume_here">%1$s hier hervatten</string>
 </resources>

@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">เพิ่มหรืออัปเดตมังงะ %1$d เรื่องและซีรีส์หรือภาพยนตร์ %2$d เรื่องแล้ว</string>
     <string name="fi_missing">ติดตั้งสิ่งเหล่านี้เพื่อเปิดเรื่อง: %1$s</string>
     <string name="vc_pass_expired">สิทธิ์ผ่านหมดอายุแล้ว การตรวจสอบของเว็บไซต์จะทำงานอีกครั้งเมื่อจำเป็น</string>
+    <string name="la_resume_here">ดู %1$s ต่อที่นี่</string>
 </resources>

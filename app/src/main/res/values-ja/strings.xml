@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">マンガ%1$d件、シリーズ・映画%2$d件を追加または更新しました。</string>
     <string name="fi_missing">作品を開くにはこれらをインストールしてください：%1$s</string>
     <string name="vc_pass_expired">パスの有効期限が切れました。次に必要になったときにサイトの確認がもう一度行われます。</string>
+    <string name="la_resume_here">ここで %1$s を再開</string>
 </resources>

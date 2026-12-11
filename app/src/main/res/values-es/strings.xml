@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">%1$d mangas y %2$d series o películas añadidos o actualizados.</string>
     <string name="fi_missing">Instala estos para abrir sus títulos: %1$s</string>
     <string name="vc_pass_expired">El pase ha caducado. La comprobación del sitio se repetirá la próxima vez que haga falta.</string>
+    <string name="la_resume_here">Reanudar %1$s aquí</string>
 </resources>

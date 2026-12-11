@@ -5457,4 +5457,5 @@
     <string name="fi_done_text">%1$d मंगा और %2$d शो या फ़िल्में जोड़ी या अपडेट की गईं।</string>
     <string name="fi_missing">इनके टाइटल खोलने के लिए इन्हें इंस्टॉल करें: %1$s</string>
     <string name="vc_pass_expired">पास की अवधि खत्म हो गई। अगली बार ज़रूरत पड़ने पर साइट की जाँच फिर से चलेगी।</string>
+    <string name="la_resume_here">%1$s यहाँ से जारी रखें</string>
 </resources>
