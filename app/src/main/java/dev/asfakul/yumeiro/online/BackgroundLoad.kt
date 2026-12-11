@@ -11,7 +11,6 @@ import java.io.File
 import java.util.zip.ZipFile
 
 // Precompiled once (see docs/STABILITY-R15.md).
-private val RX_DEX_ENTRY = Regex("^classes\\d*\\.dex$")
 
 /**
  * r48 item 34: which extensions may load while the process runs only background work.
@@ -62,9 +61,13 @@ object BackgroundLoad {
     }
 
     internal fun referencesWebViewInit(file: File): Boolean = ZipFile(file).use { zip ->
-        zip.entries().asSequence().filter { RX_DEX_ENTRY.matches(it.name) }.any { e ->
+        zip.entries().asSequence().filter { isDexEntry(it.name) }.any { e ->
             val bytes = zip.getInputStream(e).use { it.readBytes() }
             WEBVIEW_INIT in ExtensionScanner.parseDex(bytes).methods
         }
     }
 }
+
+/** "classes.dex", "classes2.dex" …: the plugin's code (no Regex: this file's statics would compile it on main). */
+internal fun isDexEntry(name: String): Boolean =
+    name.startsWith("classes") && name.endsWith(".dex") && name.removePrefix("classes").removeSuffix(".dex").all(Char::isDigit)
