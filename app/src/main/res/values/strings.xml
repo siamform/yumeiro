@@ -5447,4 +5447,17 @@
     <string name="diag_copy">Copy</string>
     <string name="diag_clear">Clear</string>
     <string name="diag_share">Share diagnostics log</string>
+    <string name="fi_title">Import from another app</string>
+    <string name="fi_sub">Saved titles and reading progress from Mihon, Aniyomi or CloudStream</string>
+    <string name="fi_choose">Choose a backup from another app</string>
+    <string name="fi_hint">Adds to what\'s here and never removes anything. Titles open once their extension or plugin is installed.</string>
+    <string name="fi_unknown">That isn\'t a Mihon, Aniyomi or CloudStream backup</string>
+    <string name="fi_empty">That backup has no saved titles</string>
+    <string name="fi_confirm_title">Import from %1$s?</string>
+    <string name="fi_confirm_text">%1$d manga and %2$d shows or movies will be added to this profile.</string>
+    <string name="fi_importing">Importing</string>
+    <string name="fi_import">Import</string>
+    <string name="fi_done_title">Import finished</string>
+    <string name="fi_done_text">%1$d manga and %2$d shows or movies added or updated.</string>
+    <string name="fi_missing">Install these to open their titles: %1$s</string>
 </resources>

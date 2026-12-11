@@ -193,6 +193,41 @@ object OnlineBookmarks {
         return added
     }
 
+    /** r48 item 19: one title from another app's backup ([status] is a [Status] name). */
+    data class Imported(val api: String, val url: String, val name: String, val poster: String?, val type: String?, val status: String, val favorite: Boolean)
+
+    /**
+     * r48 item 19: adds titles from another app's backup in one write. A title already here keeps its status (one
+     * with no status takes the imported one) and only gains the Favorite mark. Returns how many were new or changed.
+     */
+    fun importAll(context: Context, incoming: List<Imported>): Int {
+        if (incoming.isEmpty()) return 0
+        ensureLoaded(context)
+        var changed = 0
+        val now = System.currentTimeMillis()
+        update { list ->
+            val byKey = LinkedHashMap<String, Bookmark>().apply { list.forEach { put(it.key, it) } }
+            val added = ArrayList<Bookmark>()
+            incoming.distinctBy { it.api + "|" + it.url }.forEach { n ->
+                val st = runCatching { Status.valueOf(n.status) }.getOrDefault(Status.PLAN)
+                val key = n.api + "|" + n.url
+                val cur = byKey[key]
+                if (cur == null) {
+                    if (byKey.size + added.size >= MAX) return@forEach
+                    added += Bookmark(n.api, n.url, n.name, n.poster, emptyMap(), n.type, st, now, -1, st != Status.NONE, 0, n.favorite)
+                    changed++
+                } else {
+                    val next = cur.copy(status = if (cur.status == Status.NONE) st else cur.status, favorite = cur.favorite || n.favorite,
+                        posterUrl = cur.posterUrl ?: n.poster)
+                    if (next != cur) { byKey[key] = next; changed++ }
+                }
+            }
+            // Titles already here stay first; the list cap (MAX) only ever drops imported extras.
+            byKey.values.toList() + added
+        }
+        return changed
+    }
+
     fun remove(context: Context, api: String, url: String) {
         ensureLoaded(context)
         update { list -> list.filterNot { it.api == api && it.url == url } }

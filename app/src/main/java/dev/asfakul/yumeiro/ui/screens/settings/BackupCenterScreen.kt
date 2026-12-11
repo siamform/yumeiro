@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.network.readAtMost
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -139,6 +140,20 @@ fun BackupScreen(onBack: () -> Unit) {
         if (uri != null) openPreview { BackupStore.open(context, uri) }
     }
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
+    // r48 item 19: a library from Mihon / Aniyomi / CloudStream.
+    var foreign by remember { mutableStateOf<dev.asfakul.yumeiro.backup.ForeignImport.Parsed?>(null) }
+    var foreignDone by remember { mutableStateOf<dev.asfakul.yumeiro.backup.ForeignImport.Result?>(null) }
+    val foreignFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) work(tr(R.string.reading_backup, "Reading backup")) {
+            val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                BackupStore.open(context, uri)?.use { input -> input.readAtMost(64 * 1024 * 1024 + 1).takeIf { it.size <= 64 * 1024 * 1024 } }
+                    ?.let { dev.asfakul.yumeiro.backup.ForeignImport.parse(it) }
+            }
+            if (parsed == null) AppMessages.error(context, tr(R.string.fi_unknown, "That isn't a Mihon, Aniyomi or CloudStream backup"))
+            else if (parsed.manga.isEmpty() && parsed.video.isEmpty()) AppMessages.info(context, tr(R.string.fi_empty, "That backup has no saved titles"))
+            else foreign = parsed
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         SubPageHeader(title = tr(R.string.backup_storage_reset, "Backup, storage & reset"), onBack = onBack)
@@ -181,6 +196,17 @@ fun BackupScreen(onBack: () -> Unit) {
                 }
                 Text(
                     stringResource(R.string.you_see_whats_inside_and_pick),
+                    color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+
+            Block(tr(R.string.fi_title, "Import from another app"), tr(R.string.fi_sub, "Saved titles and reading progress from Mihon, Aniyomi or CloudStream")) {
+                OutlinedButton(
+                    onClick = { foreignFile.launch(arrayOf("application/gzip", "application/x-gzip", "application/json", "application/octet-stream", "*/*")) },
+                    enabled = busy == null, shape = yuRound(20), modifier = Modifier.fillMaxWidth().testTag("import_foreign"),
+                ) { Text(tr(R.string.fi_choose, "Choose a backup from another app"), maxLines = 1) }
+                Text(
+                    tr(R.string.fi_hint, "Adds to what's here and never removes anything. Titles open once their extension or plugin is installed."),
                     color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp),
                 )
             }
@@ -359,6 +385,37 @@ fun BackupScreen(onBack: () -> Unit) {
                 Restart.now(context)
             }
         }
+    }
+    foreign?.let { p ->
+        TsukiDialog(
+            onDismissRequest = { foreign = null },
+            title = { Text(tr(R.string.fi_confirm_title, "Import from %1\$s?", p.format.label)) },
+            text = { Text(tr(R.string.fi_confirm_text, "%1\$d manga and %2\$d shows or movies will be added to this profile.", p.manga.size, p.video.size), modifier = Modifier.testTag("import_foreign_summary")) },
+            confirmButton = { TextButton(onClick = {
+                foreign = null
+                work(tr(R.string.fi_importing, "Importing")) {
+                    foreignDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.backup.ForeignImport.apply(context, p) }
+                }
+            }, modifier = Modifier.testTag("import_foreign_confirm")) { Text(tr(R.string.fi_import, "Import")) } },
+            dismissButton = { TextButton(onClick = { foreign = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    foreignDone?.let { r ->
+        TsukiDialog(
+            tone = DialogTone.SUCCESS,
+            onDismissRequest = { foreignDone = null },
+            title = { Text(tr(R.string.fi_done_title, "Import finished")) },
+            text = {
+                Column {
+                    Text(tr(R.string.fi_done_text, "%1\$d manga and %2\$d shows or movies added or updated.", r.manga, r.video), modifier = Modifier.testTag("import_foreign_done"))
+                    if (r.missing.isNotEmpty()) Text(
+                        tr(R.string.fi_missing, "Install these to open their titles: %1\$s", r.missing.take(12).joinToString(", ") + if (r.missing.size > 12) "…" else ""),
+                        color = TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).testTag("import_foreign_missing"),
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { foreignDone = null }, modifier = Modifier.testTag("import_foreign_ok")) { Text(tr(R.string.ok, "OK")) } },
+        )
     }
     deleting?.let { item ->
         TsukiDialog(
