@@ -105,6 +105,27 @@ class TgLibrary(private val client: TdClient) {
     }
 
     /**
+     * r48 item 22 (owner: "Telegram Home shows only 3-4 favourites"): the newest videos of one chat for the home rows,
+     * through Telegram's own video search (server side). The home used to read the chat's last [limit] messages of any
+     * kind (getChatHistory), so a starred chat whose recent posts are text, photos or links had no videos and no row;
+     * a first getChatHistory call on a chat not cached yet also often answers with a single message. Video files sent
+     * as documents are added from the document search when the video search finds fewer than [limit].
+     */
+    suspend fun newestVideos(chatId: Long, limit: Int): List<TgVideo> {
+        suspend fun search(filter: String): List<TgVideo> {
+            val answer = client.call("searchChatMessages", timeoutMs = 20_000) {
+                put("chat_id", chatId); put("query", ""); put("from_message_id", 0L); put("offset", 0); put("limit", limit.coerceIn(1, 100))
+                put("filter", tdObject(filter))
+            }
+            val messages = (answer["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+            return messages.mapNotNull { m -> parseVideo(m)?.also { fileOf(m)?.let(client::remember) } }
+        }
+        val videos = search("searchMessagesFilterVideo")
+        val docs = if (videos.size >= limit) emptyList() else runCatching { search("searchMessagesFilterDocument") }.getOrDefault(emptyList())
+        return (videos + docs).distinctBy { it.messageId }.sortedByDescending { it.date }.take(limit)
+    }
+
+    /**
      * r37 item 19: the newest videos across every chat (Telegram's own search with the video filter, one call), so
      * the home's cards and rows cover all channels and groups with videos, not only starred ones.
      */
