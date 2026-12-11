@@ -75,7 +75,7 @@ object TrackV2 {
         dev.asfakul.yumeiro.tracking.mal.MalTrack.ensureLoaded(app)
         if (dev.asfakul.yumeiro.tracking.mal.MalTrack.links.value.values.any { it.dirty }) dev.asfakul.yumeiro.tracking.mal.MalTrack.schedule(app)
         loadQueue(app)
-        if (_enabled.value && _queue.value.isNotEmpty()) schedule(app)
+        if (_queue.value.isNotEmpty()) schedule(app)
     }
 
     fun setEnabled(context: Context, on: Boolean) {
@@ -131,8 +131,13 @@ object TrackV2 {
     fun onNovelChapter(context: Context, source: String, url: String, title: String, chapterName: String, chapterNumber: Double?, index: Int) =
         reading(context, TrackKind.NOVEL, source, url, title, TrackQueue.chapterNumber(chapterName, chapterNumber) ?: (index + 1), null)
 
+    /**
+     * r48 item 26: a chapter read to its end goes to the signed-in trackers whether Tracking V2 is on or not.
+     * Classic tracking (V1) only ever sent video episodes, so with the default setting no manga or novel chapter
+     * reached AniList or MyAnimeList. The queue never lowers a tracker's count and sends each chapter once.
+     */
     private fun reading(context: Context, kind: TrackKind, source: String, url: String, title: String, unit: Int?, total: Int?) {
-        if (!_enabled.value || unit == null || title.isBlank()) return
+        if (unit == null || title.isBlank()) return
         add(context, TrackItem(key = "${kind.name}|$source|$url", kind = kind, title = title, unit = unit, total = total,
             pending = trackersFor(kind, false), at = System.currentTimeMillis()))
     }
@@ -255,8 +260,7 @@ object TrackV2 {
 /** Sends the Tracking V2 queue when the phone is online. */
 class TrackV2Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        if (!TrackV2.enabled.value) TrackV2.init(applicationContext)
-        if (!TrackV2.enabled.value) return Result.success()
+        // r48 item 26: chapters are queued in classic mode too, so the queue is sent either way.
         TrackV2.flush(applicationContext)
         return Result.success() // remaining items reschedule themselves with their own backoff
     }
