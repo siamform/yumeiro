@@ -59,7 +59,8 @@ object YtDownloads {
     fun options(info: StreamInfo): List<YtDownloadOptions.Choice> {
         val videos = (info.videoOnlyStreams + info.videoStreams).filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.mapNotNull { v ->
             val c = containerOf(v) ?: return@mapNotNull null
-            YtDownloadOptions.Video(v.itag, v.height, v.fps, c, v.codec.orEmpty(), sizeOf(v), v.isVideoOnly())
+            YtDownloadOptions.Video(v.itag, v.height, v.fps, c, v.codec.orEmpty(), sizeOf(v), v.isVideoOnly(),
+                runCatching { v.bitrate.takeIf { it > 0 } ?: v.itagItem?.bitrate ?: 0 }.getOrDefault(0).coerceAtLeast(0))
         }
         val audios = info.audioStreams.filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.mapNotNull { a ->
             val c = containerOf(a) ?: return@mapNotNull null
@@ -67,7 +68,7 @@ object YtDownloads {
             YtDownloadOptions.Audio(a.itag, audioBps(a.averageBitrate, a.bitrate), c, audioCodecOf(a.codec, a.format), sizeOf(a), original,
                 runCatching { a.itagItem?.sampleRate ?: 0 }.getOrDefault(0).coerceAtLeast(0))
         }
-        return YtDownloadOptions.build(videos, audios, Build.VERSION.SDK_INT, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref())
+        return YtDownloadOptions.build(videos, audios, Build.VERSION.SDK_INT, dev.asfakul.yumeiro.youtube.YtPrefs.downloadPref(), info.duration.coerceAtLeast(0))
     }
 
     suspend fun optionsFor(context: Context, id: String): Pair<StreamInfo, List<YtDownloadOptions.Choice>> = withContext(Dispatchers.IO) {
