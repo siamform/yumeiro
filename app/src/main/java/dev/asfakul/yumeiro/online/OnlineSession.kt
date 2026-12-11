@@ -203,6 +203,51 @@ object OnlineSession {
     }
 
     /**
+     * r48 item 38: a tap in Continue watching plays the episode being watched straight away, at the saved spot, in
+     * the player, instead of opening the title page from scratch. The details come from the cache when they are
+     * there (memory, then disk), so it is quick and works on a slow network; only when the episode can no longer be
+     * found (the source changed its list) or the source is gone does the title page open ([onShowTitle]).
+     */
+    fun resume(context: Context, entry: OnlineHistory.Entry, onShowTitle: (OnlineItem) -> Unit) {
+        val app = context.applicationContext
+        val item = entry.toItem()
+        job?.cancel()
+        _opening.value = item
+        job = scope.launch {
+            val provider = kotlinx.coroutines.withContext(Dispatchers.Default) { ExtensionManager.provider(entry.api) }
+            val detail = provider?.let { p -> runCatching { OnlineRepository.load(p, entry.url) }.onFailure { Log.w(TAG, "resume ${entry.name}", it) }.getOrNull() }
+            if (_opening.value != item) return@launch
+            _opening.value = null
+            OnlineHistory.ensureLoaded(app)
+            val target = detail?.let { d -> resumeTarget(d, entry, defaultVersion(d.versions)) { data -> OnlineHistory.progressOf(entry.api, data)?.finished == true } }
+            if (detail == null || target == null) { onShowTitle(item); return@launch }
+            play(app, detail, target.first, target.second)
+        }
+    }
+
+    /**
+     * r48 item 38: what Continue watching plays: (version, episode index; -1 = the movie). The saved version and
+     * episode when they are still listed (the episode is looked for in the other versions too); a finished episode
+     * goes on to the next one. Null when nothing fits (the title page opens instead). Pure.
+     */
+    internal fun resumeTarget(d: OnlineDetail, e: OnlineHistory.Entry, fallbackVersion: String, finished: (String) -> Boolean): Pair<String, Int>? {
+        val data = e.episodeData
+        if (data == null) {
+            val v = e.version.takeIf { it in d.versions } ?: fallbackVersion
+            return if (d.playData != null || episodesOf(d, v).isNotEmpty()) v to -1 else null
+        }
+        val order = listOf(e.version) + d.versions.filter { it != e.version }
+        for (v in order) {
+            if (v !in d.versions) continue
+            val eps = episodesOf(d, v)
+            val i = eps.indexOfFirst { it.data == data }
+            if (i < 0) continue
+            return v to (if (finished(data) && i + 1 < eps.size) i + 1 else i)
+        }
+        return null
+    }
+
+    /**
      * Round 13: the version that plays when the user didn't pick one, from Settings → Audio →
      * Quality and audio → Default audio (Sub unless the user chose Dub).
      */
