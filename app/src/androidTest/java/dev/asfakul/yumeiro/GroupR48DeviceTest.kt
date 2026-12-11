@@ -94,4 +94,38 @@ class GroupR48DeviceTest {
         rule.onNode(androidx.compose.ui.test.hasTestTag("video_up_next_art")).assertDoesNotExist()
         Log.i("MTDeviceTest", "R48_9_RESULT PASS")
     }
+
+    /**
+     * Item 15: a streamed YouTube Music song is written to the song cache as it plays; once it was read to the end it
+     * counts as cached (offline-playable) and Clear cache empties it. Real SimpleCache on the device's cache folder.
+     */
+    @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
+    @Test fun streamedSongIsCachedForOffline() {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val id = "r48CacheTst"
+        val body = ByteArray(300_000) { (it % 251).toByte() }
+        val upstream = androidx.media3.datasource.ByteArrayDataSource(body)
+        val src = dev.asfakul.yumeiro.youtube.music.SongCache.dataSource(ctx, upstream)
+        val spec = androidx.media3.datasource.DataSpec(android.net.Uri.parse(dev.asfakul.yumeiro.youtube.YouTubeAudioDataSource.uriFor(id)))
+        src.open(spec); val buf = ByteArray(16_384); var total = 0
+        while (true) { val n = src.read(buf, 0, buf.size); if (n == androidx.media3.common.C.RESULT_END_OF_INPUT) break; total += n }
+        src.close()
+        assertEquals(body.size, total)
+        assertTrue("whole song cached", dev.asfakul.yumeiro.youtube.music.SongCache.isComplete(ctx, id))
+        assertTrue(id in dev.asfakul.yumeiro.youtube.music.SongCache.cachedIds(ctx))
+        // Offline: a second play reads only the cache (the upstream would fail now).
+        val offline = dev.asfakul.yumeiro.youtube.music.SongCache.dataSource(ctx, object : androidx.media3.datasource.BaseDataSource(true) {
+            override fun open(dataSpec: androidx.media3.datasource.DataSpec): Long = throw java.io.IOException("offline")
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int = throw java.io.IOException("offline")
+            override fun getUri(): android.net.Uri? = null
+            override fun close() {}
+        })
+        offline.open(spec); var again = 0
+        while (true) { val n = offline.read(buf, 0, buf.size); if (n == androidx.media3.common.C.RESULT_END_OF_INPUT) break; again += n }
+        offline.close()
+        assertEquals(body.size, again)
+        kotlinx.coroutines.runBlocking { dev.asfakul.yumeiro.backup.ResetCenter.clearCache(ctx) }
+        assertTrue("cleared", id !in dev.asfakul.yumeiro.youtube.music.SongCache.cachedIds(ctx))
+        Log.i("MTDeviceTest", "R48_15_RESULT PASS bytes=$total")
+    }
 }

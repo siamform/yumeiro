@@ -45,8 +45,11 @@ object ResetCenter {
         if (tgOpen != null) freed += runCatching {
             dev.asfakul.yumeiro.online.telegram.td.TgCache.clear(c, tgOpen, dev.asfakul.yumeiro.online.telegram.td.TgAccounts.inUse())
         }.getOrDefault(0L)
+        // r48 item 15: the song cache is open while the app runs; it is emptied through its index.
+        val songs = File(c.cacheDir, "ym_song_cache")
+        freed += runCatching { val before = sizeOf(songs); dev.asfakul.yumeiro.youtube.music.SongCache.clear(c); before - sizeOf(songs) }.getOrDefault(0L)
         listOfNotNull(c.cacheDir, c.externalCacheDir, c.codeCacheDir.takeIf { false }).forEach { root ->
-            root.listFiles()?.forEach { f -> if (tgOpen != null && f == tg) return@forEach; freed += sizeOf(f); f.deleteRecursively() }
+            root.listFiles()?.forEach { f -> if ((tgOpen != null && f == tg) || f == songs) return@forEach; freed += sizeOf(f); f.deleteRecursively() }
         }
         runCatching { dev.asfakul.yumeiro.cache.DataCache.clearMemory() }
         runCatching { dev.asfakul.yumeiro.sources.manga.MangaTranslate.clear(c) } // F-11: in-memory page translations too

@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -155,6 +156,10 @@ internal fun ymSavedSong(i: dev.asfakul.yumeiro.online.download.OnlineDownloads.
     channel = i.episodeLabel.orEmpty(), thumbnail = i.posterUrl, music = true,
 )
 
+/** r48 item 15: cached songs (newest played first) that are not downloads; history gives their names and covers. Pure. */
+internal fun ymCachedSongs(history: List<YtItem>, cached: Set<String>, downloaded: Set<String>, max: Int = 40): List<YtItem> =
+    history.asSequence().filter { it.music && it.id in cached && it.id !in downloaded }.distinctBy { it.id }.take(max).toList()
+
 internal fun ymHomeStale(loadedUnder: String?, now: String): Boolean = loadedUnder != null && loadedUnder != now
 
 private const val CHIP_HOME = "home"
@@ -195,7 +200,14 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
     val savedSongs = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).take(40).map { ymSavedSong(it) } }
     val netOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
     // r44 music (offline): which songs have a saved copy, so they play with no connection.
-    val savedIds = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).mapNotNull { it.ytId }.toSet() }
+    val downloadedIds = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).mapNotNull { it.ytId }.toSet() }
+    // r48 item 15: songs streamed once and cached in full also play offline, and show under "Cached".
+    val cacheTick by dev.asfakul.yumeiro.youtube.music.SongCache.changed.collectAsState()
+    val cachedIds by androidx.compose.runtime.produceState(emptySet<String>(), cacheTick) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.youtube.music.SongCache.cachedIds(app) }.getOrDefault(emptySet()) }
+    }
+    val savedIds = remember(downloadedIds, cachedIds) { downloadedIds + cachedIds }
+    val cachedSongs = remember(history, cachedIds, downloadedIds) { ymCachedSongs(history, cachedIds, downloadedIds) }
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.youtube.music.SpeedDial.load(app) } }
     val pins by dev.asfakul.yumeiro.youtube.music.SpeedDial.pinned.collectAsState()
 
@@ -440,6 +452,16 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             itemsIndexed(savedSongs, key = { _, it -> "dl${it.id}" }) { _, it ->
                                 YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, onLong = { menu(it) }) { onPlay(it, savedSongs) }
+                            }
+                        }
+                    }
+                }
+                if (chip == CHIP_HOME && cachedSongs.isNotEmpty()) item("ym_cached") {
+                    Column(Modifier.testTag("ytmusic_cached")) {
+                        YmShelfHeader(tr(R.string.ym_cached, "Cached"), tr(R.string.ym_cached_hint, "Played before, plays offline until space is needed"), Icons.Default.OfflinePin, null)
+                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            itemsIndexed(cachedSongs, key = { _, it -> "c${it.id}" }) { _, it ->
+                                YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, onLong = { menu(it) }) { onPlay(it, cachedSongs) }
                             }
                         }
                     }
