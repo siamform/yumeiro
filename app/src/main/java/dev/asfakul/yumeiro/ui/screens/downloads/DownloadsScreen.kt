@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -329,6 +330,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
     val done = d.status == OnlineDownloads.Status.DONE
     val hideOn = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PRIVATE_DOWNLOADS) }
     val canHide = done && hideOn
+    var adding by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer)
             .clickable(enabled = done) { scope.launch { playDownload(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
@@ -377,6 +379,10 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
             OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, stringResource(R.string.widget_resume), tint = TextPrimary) }
             OnlineDownloads.Status.FAILED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = TextPrimary) }
         }
+        // Issue #91: a file saved from a website has no title page; "Add to a title" makes it an episode of one.
+        if (done && d.titleUrl.isBlank()) IconButton(onClick = { adding = true }, modifier = Modifier.testTag("download_add_to_title")) {
+            Icon(Icons.Default.VideoLibrary, tr(R.string.add_to_a_title_dots, "Add to a title…"), tint = TextTertiary)
+        }
         IconButton(onClick = {
             OnlineDownloads.setKeep(context, d.id, !d.keep)
             AppMessages.success(context, if (!d.keep) tr(R.string.permanent_kept_forever, "Permanent: kept forever") else tr(R.string.offline_the_auto_delete_timer_applies, "Offline: the auto-delete timer applies"))
@@ -384,6 +390,17 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
             Icon(if (d.keep) Icons.Default.PushPin else Icons.Outlined.PushPin, if (d.keep) tr(R.string.permanent_tap_to_make_offline, "Permanent (tap to make offline)") else tr(R.string.offline_tap_to_keep_forever, "Offline (tap to keep forever)"), tint = if (d.keep) SpotifyGreen else TextTertiary)
         }
         IconButton(onClick = { OnlineDownloads.delete(context, d.id) }) { Icon(Icons.Default.Delete, stringResource(R.string.delete), tint = TextTertiary) }
+    }
+    if (adding) {
+        // Linked by its file (D36: nothing moves). A download in a title is kept: the auto-delete timer would break it.
+        val file = remember(d.id) { if (d.fileName.isNotBlank()) android.net.Uri.fromFile(OnlineDownloads.fileOf(context, d)).toString() else d.publicUri }
+        if (file == null) LaunchedEffect(Unit) { adding = false; AppMessages.error(context, tr(R.string.this_file_was_moved_or_deleted, "This file was moved or deleted.")) }
+        else dev.asfakul.yumeiro.ui.screens.library.AddToTitleSheet(
+            files = listOf(dev.asfakul.yumeiro.library.LocalLibrary.Linked("download:${d.id}", file, listOfNotNull(d.title, d.episodeLabel).joinToString(" · "))),
+            suggestedName = d.folder.ifBlank { d.title },
+            onDismiss = { adding = false },
+            onAdded = { if (!d.keep) OnlineDownloads.setKeep(context, d.id, true) },
+        )
     }
 }
 
@@ -411,7 +428,7 @@ internal suspend fun playDownload(context: android.content.Context, d: OnlineDow
         dev.asfakul.yumeiro.stream.StreamRequest(url = uri, title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), subtitles = sidecars))
     if (uri != null) dev.asfakul.yumeiro.online.anime.AnimeSync.useOffline(dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf("download:${d.id}"), skips)
     if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
-    else AppMessages.error(context, "The file was removed")
+    else AppMessages.error(context, tr(R.string.this_file_was_moved_or_deleted, "This file was moved or deleted."))
 }
 
 /** OL-5: subtitle files saved next to [video] ("Ep 1.English.vtt"), for the player. Call off the main thread. */

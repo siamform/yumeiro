@@ -349,7 +349,11 @@ private fun VideoPlayerModalContent(
     // fullscreen button switches to landscape + immersive mode.
     // BUG-5 TV-5: TV layout always plays full screen (PlayerOrientationRule).
     val tvPlayer = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
-    var isFullscreen by rememberSaveable { mutableStateOf(PlayerOrientationRule.pinnedFullscreen(tvPlayer, minimized)) }
+    // Issue #91 (comment): "Start videos in full screen" opens phones straight in full screen (upright videos then
+    // switch to vertical mode as before).
+    var isFullscreen by rememberSaveable {
+        mutableStateOf(PlayerOrientationRule.startFullscreen(tvPlayer, minimized, PlayerSettings.startFullscreen.value))
+    }
     var isInPipMode by remember { mutableStateOf(false) }
     // Floating (minimised) or system PiP: only the picture is shown, no controls or watch page.
     val hideChrome = isInPipMode || minimized
@@ -2202,6 +2206,7 @@ private fun VideoPlayerModalContent(
             .testTag("video_player_root")
     ) {
         if (verticalMode) Box(Modifier.size(1.dp).testTag("video_vertical_mode"))
+        if (isFullscreen) Box(Modifier.size(1.dp).testTag("video_fullscreen_on"))
         // Video Surface via Media3 PlayerView
         AndroidView(
             factory = { ctx ->

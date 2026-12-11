@@ -413,6 +413,8 @@ object Profiles {
         "telegram_shelf", "telegram_cache", "telegram_account", "yumix_defaults",
         // r48 items 28 and 25: release reminders and the kept YouTube Music playlists are the profile's own.
         "release_reminders", "ym_downloaded_playlists",
+        // r48 #91: the local library's titles.
+        "local_library",
         // r36 N2 (#74): the bottom bar too.
         "yu_nav",
         // r36 B7 (#74-7): followed channels and own video playlists.

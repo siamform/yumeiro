@@ -37,6 +37,12 @@ object PlayerSettings {
     /** r48 item 42: the picture size chosen in Aspect ratio (Fit, Fill screen, Stretch, Original), kept for the next video. */
     private val _resizeMode = MutableStateFlow(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT)
     val resizeMode: StateFlow<Int> = _resizeMode.asStateFlow()
+    /** Issue #91 (comment): open every video straight in full screen (phones; the TV player always is). */
+    private val _startFullscreen = MutableStateFlow(false)
+    val startFullscreen: StateFlow<Boolean> = _startFullscreen.asStateFlow()
+    /** Issue #91 (comment): off hides the device's own videos; the local library's titles stay. */
+    private val _showDeviceVideos = MutableStateFlow(true)
+    val showDeviceVideos: StateFlow<Boolean> = _showDeviceVideos.asStateFlow()
     @Volatile private var loaded = false
 
     fun init(context: Context) {
@@ -49,6 +55,8 @@ object PlayerSettings {
         _backAction.value = backActionFrom(p.getString(KEY_BACK_ACTION, null), p.getString("back_action", null))
         _subtitleLanguage.value = p.getString("subtitle_language", "eng") ?: "eng"
         _resizeMode.value = resizeModeFrom(p.getInt(KEY_RESIZE, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT))
+        _startFullscreen.value = p.getBoolean("start_fullscreen", false)
+        _showDeviceVideos.value = p.getBoolean("show_device_videos", true)
         loaded = true
     }
 
@@ -81,5 +89,7 @@ object PlayerSettings {
         androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH -> v
         else -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
     }
+    fun setStartFullscreen(c: Context, v: Boolean) { _startFullscreen.value = v; put(c, "start_fullscreen", v) }
+    fun setShowDeviceVideos(c: Context, v: Boolean) { _showDeviceVideos.value = v; put(c, "show_device_videos", v) }
     fun setResizeMode(c: Context, v: Int) { val m = resizeModeFrom(v); _resizeMode.value = m; put(c, KEY_RESIZE, m) }
 }

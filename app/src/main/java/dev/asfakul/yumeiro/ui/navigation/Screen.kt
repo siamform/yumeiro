@@ -80,6 +80,12 @@ sealed class Screen(val route: String) {
         fun route(api: String, url: String, title: String): String =
             "videos/downloads/title?a=" + android.net.Uri.encode(api) + "&u=" + android.net.Uri.encode(url) + "&t=" + android.net.Uri.encode(title)
     }
+    /** Issue #91: the local library's titles ("My titles"). */
+    data object LocalTitles : Screen("videos/local")
+    /** Issue #91: one local title's page. */
+    data object LocalTitle : Screen("videos/local/title?id={id}") {
+        fun route(id: String): String = "videos/local/title?id=" + android.net.Uri.encode(id)
+    }
     /** Saved manga and continue reading (was Library's "Reading" tab). */
     data object ReadingLibrary : Screen("library/reading")
     data object Extensions : Screen("videos/online/extensions")

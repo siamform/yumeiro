@@ -119,14 +119,32 @@ fun VideoScreen(
     onHideFolder: (String) -> Unit,
     onManageHiddenFoldersClick: () -> Unit,
     onRescanClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Issue #91: every device video (for "My titles"), opening a title, and "Make this folder a title". */
+    allVideos: List<VideoItem> = videos,
+    onOpenLocalTitle: (String) -> Unit = {},
+    onFolderToTitle: ((VideoFolder) -> Unit)? = null,
+    /** Issue #91 (comment): Settings → Video → "Show device videos" off leaves only My titles here. */
+    showDeviceVideos: Boolean = dev.asfakul.yumeiro.ui.screens.library.rememberShowDeviceVideos(),
 ) {
+    if (!showDeviceVideos) {
+        Column(modifier.fillMaxSize().testTag("video_screen_root")) {
+            Text(
+                tr(R.string.device_videos_hidden_note, "Device videos are hidden (Settings → Video). Your titles stay here."),
+                color = TextTertiary, fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("device_videos_hidden_note"),
+            )
+            dev.asfakul.yumeiro.ui.screens.library.LocalTitlesGrid(allVideos, onOpen = onOpenLocalTitle, modifier = Modifier.weight(1f))
+        }
+        return
+    }
     val tabs = listOf(
         tr(R.string.all_videos, "All videos"),
         tr(R.string.folders, "Folders"),
         if (continueWatching.isEmpty()) tr(R.string.label_continue, "Continue") else "Continue · ${continueWatching.size}",
         if (recentlyWatched.isEmpty()) tr(R.string.recent, "Recent") else "Recent · ${recentlyWatched.size}",
-        if (favorites.isEmpty()) tr(R.string.favorites, "Favorites") else "Favorites · ${favorites.size}"
+        if (favorites.isEmpty()) tr(R.string.favorites, "Favorites") else "Favorites · ${favorites.size}",
+        tr(R.string.my_titles, "My titles"),
     )
 
     var showSortMenu by remember { mutableStateOf(false) }
@@ -149,8 +167,8 @@ fun VideoScreen(
             PillTabRow(tabs = tabs, selectedIndex = activeTab, onSelect = onTabChange, tagPrefix = "video_tab")
         }
 
-        // Subheader with Count, Sort, and View Mode Toggle
-        Row(
+        // Subheader with Count, Sort, and View Mode Toggle (My titles has its own page, no sort or count).
+        if (selectedFolder != null || activeTab != 5) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -471,7 +489,8 @@ fun VideoScreen(
                                     VideoFolderCard(
                                         folder = folder,
                                         onFolderClick = { onFolderClick(folder) },
-                                        onHideFolder = { onHideFolder(folder.path) }
+                                        onHideFolder = { onHideFolder(folder.path) },
+                                        onMakeTitle = onFolderToTitle?.let { f -> { f(folder) } },
                                     )
                                 }
                                 item {
@@ -522,6 +541,11 @@ fun VideoScreen(
                             onOptionsClick = onOptionsClick
                         )
                     }
+                }
+
+                // Tab 5: My titles (issue #91)
+                activeTab == 5 -> {
+                    dev.asfakul.yumeiro.ui.screens.library.LocalTitlesGrid(allVideos, onOpen = onOpenLocalTitle)
                 }
 
                 // Tab 4: Favorites
