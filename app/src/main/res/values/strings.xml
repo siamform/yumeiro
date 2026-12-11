@@ -5439,4 +5439,12 @@
     <string name="off_episodes_are_sent_once_while_r48">Off: episodes are sent once while you watch (classic tracking); manga and novel chapters you finish still go to AniList and MyAnimeList</string>
     <string name="rd_open_chapter_in_browser">Open this chapter in the browser</string>
     <string name="rd_cutout">Use the notch area in full screen</string>
+    <string name="diag_log">Diagnostics log</string>
+    <string name="diag_log_sub">%1$d recent events: errors, network, storage, freezes, app start</string>
+    <string name="diag_all">All (%1$d)</string>
+    <string name="diag_empty">Nothing recorded yet.</string>
+    <string name="diag_copied">Diagnostics log copied</string>
+    <string name="diag_copy">Copy</string>
+    <string name="diag_clear">Clear</string>
+    <string name="diag_share">Share diagnostics log</string>
 </resources>

@@ -1,0 +1,142 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.diagnostics
+
+import android.content.Context
+import android.util.Log
+import org.json.JSONObject
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.ArrayDeque
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+
+/**
+ * r48 item 30: one diagnostics log, by category, kept on the phone.
+ *
+ * Crash reports (CrashLog) say how the app died; this says what happened before: handled errors, network
+ * failures, storage errors, error messages the user saw, slow main thread, app start / background / screens.
+ * The last [KEEP] events live in memory and in `files/diag/events.jsonl` (written on one background thread;
+ * a crash writes them synchronously); every crash report ends with the latest ones. Settings → Crash reports
+ * shows the log by category to read, copy or share. Nothing leaves the phone by itself; text is scrubbed like
+ * crash reports (no query strings, keys, tokens, e-mail addresses), hosts are kept, paths are cut.
+ */
+object DiagLog {
+    enum class Cat(val label: String) {
+        CRASH("Crash"), FREEZE("Freeze"), ERROR("Error"), NETWORK("Network"), STORAGE("Storage"),
+        FEATURE("Feature"), UI("Shown error"), PERFORMANCE("Performance"), LIFECYCLE("App"),
+    }
+
+    data class Event(val at: Long, val cat: Cat, val where: String, val msg: String)
+
+    const val KEEP = 400
+    private const val TAG = "YuDiag"
+    private const val THROTTLE_MS = 30_000L
+    private val ring = ArrayDeque<Event>(KEEP)
+    private val lastSeen = ConcurrentHashMap<String, Long>()
+    private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "yu-diag").apply { priority = Thread.MIN_PRIORITY; isDaemon = true } }
+    @Volatile private var file: File? = null
+    private val pendingWrites = java.util.concurrent.atomic.AtomicInteger(0)
+
+    /** Application.onCreate, after CrashLog.install: reads what earlier runs left (background thread). */
+    fun install(context: Context) {
+        val f = File(File(context.filesDir, "diag").apply { mkdirs() }, "events.jsonl")
+        file = f
+        io.execute {
+            val old = runCatching { f.readLines().mapNotNull { decode(it) } }.getOrDefault(emptyList())
+            synchronized(ring) {
+                val now = ring.toList()
+                ring.clear()
+                (old + now).takeLast(KEEP).forEach { ring.addLast(it) }
+            }
+            compact(f)
+        }
+    }
+
+    /**
+     * Records one event. [key] throttles repeats (the same key at most once per 30 s, e.g. one host failing on
+     * every poster); null records every call.
+     */
+    fun log(cat: Cat, where: String, msg: String, key: String? = null, at: Long = System.currentTimeMillis()) {
+        if (key != null) {
+            val k = cat.name + "|" + key
+            val prev = lastSeen[k]
+            if (prev != null && at - prev < THROTTLE_MS) return
+            lastSeen[k] = at
+            if (lastSeen.size > 2_000) lastSeen.clear()
+        }
+        val e = Event(at, cat, clean(where, 80), clean(msg, 300))
+        synchronized(ring) {
+            if (ring.size >= KEEP) ring.removeFirst()
+            ring.addLast(e)
+        }
+        if (cat == Cat.CRASH || cat == Cat.FREEZE || cat == Cat.ERROR) Log.w(TAG, "${e.cat.name} ${e.where}: ${e.msg}")
+        val f = file ?: return
+        pendingWrites.incrementAndGet()
+        io.execute { runCatching { f.appendText(encode(e) + "\n") }; if (pendingWrites.decrementAndGet() == 0 && f.length() > 512 * 1024) compact(f) }
+    }
+
+    fun error(where: String, error: Throwable, cat: Cat = Cat.ERROR) =
+        log(cat, where, error.javaClass.simpleName + (error.message?.let { ": $it" } ?: ""), key = where + "|" + error.javaClass.name)
+
+    /** Newest last. */
+    fun events(): List<Event> = synchronized(ring) { ring.toList() }
+
+    fun clear(context: Context) {
+        synchronized(ring) { ring.clear() }
+        lastSeen.clear()
+        io.execute { runCatching { File(File(context.filesDir, "diag"), "events.jsonl").delete() } }
+    }
+
+    /** For crash reports: the last [n] events as text (oldest first). */
+    fun tail(n: Int = 60): String = format(events().takeLast(n))
+
+    /** Pure: one line per event, `time  CATEGORY  where: message`. */
+    fun format(list: List<Event>): String {
+        val df = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)
+        return list.joinToString("\n") { e -> df.format(Date(e.at)) + "  " + e.cat.name.padEnd(11) + " " + e.where + ": " + e.msg }
+    }
+
+    /** Pure: counts per category, for the Settings summary. */
+    fun counts(list: List<Event>): Map<Cat, Int> = list.groupingBy { it.cat }.eachCount()
+
+    /** Pure: scrubbed (CrashLog rules), on one line, at most [max] characters. */
+    internal fun clean(s: String, max: Int): String = CrashLog.scrub(s.replace('\n', ' ').replace('\r', ' ').trim()).take(max)
+
+    /** Pure: the part of a URL worth keeping (scheme + host + the first path segment), never the query. */
+    fun shortUrl(url: String): String {
+        val noQuery = url.substringBefore('?').substringBefore('#')
+        val scheme = noQuery.substringBefore("://", "")
+        val rest = noQuery.substringAfter("://")
+        val host = rest.substringBefore('/')
+        val first = rest.substringAfter('/', "").substringBefore('/')
+        return (if (scheme.isNotEmpty()) "$scheme://" else "") + host + if (first.isNotEmpty()) "/$first…" else ""
+    }
+
+    internal fun encode(e: Event): String = JSONObject().put("t", e.at).put("c", e.cat.name).put("w", e.where).put("m", e.msg).toString()
+
+    internal fun decode(line: String): Event? = runCatching {
+        val o = JSONObject(line)
+        Event(o.getLong("t"), Cat.valueOf(o.getString("c")), o.optString("w"), o.optString("m"))
+    }.getOrNull()
+
+    /** Writes everything now (the crash handler: the process is about to end). */
+    fun flushNow() {
+        val f = file ?: return
+        runCatching { f.writeText(events().joinToString("") { encode(it) + "\n" }) }
+    }
+
+    private fun compact(f: File) {
+        runCatching {
+            val keep = events()
+            val tmp = File(f.parentFile, f.name + ".tmp")
+            tmp.writeText(keep.joinToString("") { encode(it) + "\n" })
+            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        }
+    }
+}

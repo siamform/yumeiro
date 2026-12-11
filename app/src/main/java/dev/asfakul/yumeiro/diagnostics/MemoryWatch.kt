@@ -192,13 +192,18 @@ object MemoryWatch {
 object MainThreadWatchdog {
     private const val STALL_MS = 700L
     @Volatile private var running = false
+    @Volatile private var gen = 0
+
+    /** r48 item 30: release builds watch only while the app is on screen (DiagLife). */
+    fun stop() { running = false }
 
     fun start() {
         if (running) return
         running = true
+        val my = ++gen
         val main = Handler(Looper.getMainLooper())
         Thread({
-            while (running) {
+            while (running && gen == my) {
                 val posted = SystemClock.uptimeMillis()
                 val ran = java.util.concurrent.atomic.AtomicLong(0)
                 val lock = Object()
@@ -237,6 +242,11 @@ object MainThreadWatchdog {
                     val kind = kinds.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "app"
                     Log.w("YuStall", "main thread recovered after ${SystemClock.uptimeMillis() - posted}ms · kind=$kind · samples=${kinds.joinToString(",")} · ours=$oursSeen")
                     stallListener?.let { l -> runCatching { l(SystemClock.uptimeMillis() - posted, kind) } }
+                    // r48 item 30: a stall the user could feel (over 2 s) goes to the diagnostics log.
+                    val took = SystemClock.uptimeMillis() - posted
+                    if (took >= 2_000 && kind != "harness") runCatching {
+                        DiagLog.log(DiagLog.Cat.FREEZE, "main thread", "not responding for ${took} ms · $kind · $oursSeen", key = oursSeen.take(80))
+                    }
                 }
                 runCatching { Thread.sleep(1000) }
             }

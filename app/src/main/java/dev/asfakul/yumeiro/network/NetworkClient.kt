@@ -48,6 +48,8 @@ object NetworkClient {
                 .followSslRedirects(true)
                 .retryOnConnectionFailure(true)
                 .addInterceptor(AutoBypassInterceptor)
+                // r48 item 30: failed / refused / very slow requests go to the diagnostics log (host only).
+                .addInterceptor(dev.asfakul.yumeiro.diagnostics.DiagNetwork)
                 .addNetworkInterceptor(cookies)
                 .build()
                 .also { client = it }

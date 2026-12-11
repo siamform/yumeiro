@@ -68,5 +68,8 @@ object SafeJsonFile {
         }
     }
 
-    private fun log(line: String) { runCatching { android.util.Log.w(TAG, line) } }
+    private fun log(line: String) {
+        runCatching { android.util.Log.w(TAG, line) }
+        runCatching { dev.asfakul.yumeiro.diagnostics.DiagLog.log(dev.asfakul.yumeiro.diagnostics.DiagLog.Cat.STORAGE, "saved file", line, key = line.take(60)) }
+    }
 }

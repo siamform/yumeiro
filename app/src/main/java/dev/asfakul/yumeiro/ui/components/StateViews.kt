@@ -145,6 +145,10 @@ object AppMessages {
         actionLabel: String?, action: (() -> Unit)?, quiet: Boolean,
     ) {
         if (text.isBlank()) return
+        // r48 item 30: every error message the user sees goes to the diagnostics log (once per text per 30 s).
+        if (kind == Kind.ERROR && Looper.myLooper() === Looper.getMainLooper()) runCatching {
+            dev.asfakul.yumeiro.diagnostics.DiagLog.log(dev.asfakul.yumeiro.diagnostics.DiagLog.Cat.UI, "message", text, key = text.take(80))
+        }
         // FINAL-42 (run 44669673771, tv-api34): the Tachiyomi "add repository" job posted its error from a
         // worker thread. Writing the state there resumed the host's collector on that worker, which ran a
         // Compose frame off the main thread (CalledFromWrongThreadException, slot table left broken, crash
