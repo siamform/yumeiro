@@ -126,7 +126,11 @@ object ScriptRuntime {
                         for (m in modules) {
                             val code = m.code ?: m.file.readText()
                             q.evaluationTimeoutMillis = left()
-                            if (m.raw) q.evaluate<Any?>(code, "${m.name}.js", false)
+                            // r48 item 18: a plain script's last statement is its value, and QuickJS hands that value to
+                            // Kotlin; real SkyStream plugins often end with an object that refers to itself (e.g. an
+                            // assignment to globalThis), which failed every call with "TypeError: circular reference".
+                            // `void 0` ends the script with nothing to hand over; its globals stay as they are.
+                            if (m.raw) q.evaluate<Any?>(code + "\n;void 0;", "${m.name}.js", false)
                             else q.evaluate<Any?>("__defineModule(${quote(m.name)}, function (module, exports, require) {\n$code\n});", "${m.name}.js", false)
                         }
                         q.evaluationTimeoutMillis = left()
