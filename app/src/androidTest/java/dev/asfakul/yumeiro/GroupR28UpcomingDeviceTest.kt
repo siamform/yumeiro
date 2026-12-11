@@ -98,6 +98,9 @@ class GroupR28UpcomingDeviceTest {
         Upcoming.Entry(t, today.plusDays(day), rank, null, 1, 2, null, t.hashCode().toLong(), country = "US", genres = genres)
 
     @Before fun setUp() {
+        // r48 (TV api24 run 48828258410, full filter): a real TVmaze/hub cache left by an earlier class was shown
+        // instead of this test's list ("b_page_lists entries=2"). Each test starts with no Upcoming cache.
+        ctx.cacheDir.listFiles()?.filter { it.name.startsWith("upcoming_") }?.forEach { it.delete() }
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.url.encodedPath
