@@ -209,6 +209,39 @@ test("refresh with the release workflow's token: goes through while the shared I
   } finally { globalThis.fetch = real; gh.restore(); }
 });
 
+test("refresh with the 2026 Actions token format (ghs_ + 377 chars with dots): forwarded, not silently dropped", async () => {
+  // Real Actions tokens grew from 40 [A-Za-z0-9_] chars to ~377 with "." separators (measured 9 Dec 2026, run
+  // 48318266742+1: length=377, other chars "."). The old pattern dropped them, so every refresh fell back to the
+  // shared, already-spent anonymous limit and the v2.6.1 release check timed out. Made-up token, same shape.
+  const tok = "ghs_" + "A1b2_C3d4".repeat(13) + "." + "eFgH5iJ6-kL".repeat(15) + "." + "Mn7oP8qR9sT".repeat(13);
+  assert.ok(tok.length > 300 && tok.includes("."));
+  const gh = fakeGitHub([STABLE]);
+  const real = globalThis.fetch; const seen: (string | null)[] = [];
+  globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+    const auth = new Headers(init?.headers).get("authorization");
+    if (String(u).includes("/releases?")) { seen.push(auth); if (auth === `Bearer ${tok}`) { const was = gh.st.limited; gh.st.limited = false; try { return await real(u, init); } finally { gh.st.limited = was; } } }
+    return real(u, init);
+  }) as typeof fetch;
+  try {
+    const env = fakeEnv();
+    await worker.fetch(get("/v1/updates/stable.json"), env);
+    gh.st.limited = true; gh.st.etag = '"v2"';
+    const db = (env.DB as any);
+    const post = (h: Record<string, string> = {}) => worker.fetch(new Request("https://api.yumeiro.click/v1/updates/refresh", { method: "POST", headers: h }), env);
+    await db.prepare("UPDATE update_manifests SET checked_at = checked_at - 3600").run();
+    assert.equal(((await (await post()).json()) as any).result, "rate_limited", "shared IP parked");
+    await db.prepare("UPDATE update_manifests SET checked_at = checked_at - 3600").run();
+    assert.equal(((await (await post({ "x-github-token": tok })).json()) as any).result, "updated", "new-format token bypasses the park");
+    assert.equal(seen.at(-1), `Bearer ${tok}`);
+    assert.ok(!JSON.stringify((await db.prepare("SELECT * FROM update_manifests").all())).includes(tok), "token never stored");
+    for (const bad of ["ghs_x." + "a".repeat(5000), "ghs_abc def ghijklmnopqrstuvwxyz", "ghs_abcdefghijklmnop;drop/table"]) {
+      await db.prepare("UPDATE update_manifests SET checked_at = checked_at - 3600").run();
+      await post({ "x-github-token": bad });
+      assert.equal(seen.at(-1), null, "oversized or malformed token isn't forwarded");
+    }
+  } finally { globalThis.fetch = real; gh.restore(); }
+});
+
 test("GET manifest: GitHub unreachable and no copy yet → 503 with Retry-After (the app then uses its GitHub fallback)", async () => {
   const real = globalThis.fetch;
   globalThis.fetch = (async () => new Response("down", { status: 502 })) as typeof fetch;

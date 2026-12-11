@@ -256,7 +256,9 @@ async function updatesGet(req: Request, env: Env, ch: Channel, ctx?: ExecutionCo
  */
 async function updatesRefresh(req: Request, env: Env): Promise<Response> {
   const tok = (req.headers.get("x-github-token") ?? "").trim();
-  const r = await refreshManifests(env, false, /^[A-Za-z0-9_]{20,255}$/.test(tok) ? tok : undefined);
+  // Actions tokens are ghs_ + ~377 chars with "." separators since late 2026 (was 40 chars of [A-Za-z0-9_]); the old
+  // pattern dropped them silently and every refresh fell back to the spent anonymous limit. Still header-safe only.
+  const r = await refreshManifests(env, false, /^[A-Za-z0-9_.-]{20,1024}$/.test(tok) ? tok : undefined);
   const rows = await env.DB.prepare("SELECT channel, body FROM update_manifests").all<{ channel: string; body: string }>();
   const tags: Record<string, Record<string, string>> = {};
   for (const x of rows.results ?? []) {
