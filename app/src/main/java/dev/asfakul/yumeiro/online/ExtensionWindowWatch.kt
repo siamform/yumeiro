@@ -138,6 +138,7 @@ object ExtensionWindowWatch {
             ExtensionPopups.rateOk(ExtensionPopups.lastCard(key), System.currentTimeMillis()),
             userTyping = kind == ExtensionPopups.Kind.FUNCTIONAL &&
                 dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.EXT_HOLD_WHILE_TYPING) && appTyping(root),
+            sheetOnScreen = ExtensionPopups.sheetOnScreen,
         )
         Log.i(TAG, "window from $name: $kind -> $action texts=${snap.texts.take(3)}")
         when (action) {

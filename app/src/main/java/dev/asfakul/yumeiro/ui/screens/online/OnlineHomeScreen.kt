@@ -499,9 +499,12 @@ fun OnlineHomeScreen(
         var pullTop by remember { mutableStateOf(topInset) }
         dev.asfakul.yumeiro.ui.components.NextFramePage(feedNextFrame) {
         // r31 §3: nothing in Yumix until the Yumeiro extension is on (it is on by default).
-        val yumeiroOn = remember(engine.generation, hubAsk) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
+        // r48 item 33: also re-read when the switch flips elsewhere (Extensions page), and only gate the feed when
+        // nothing else could fill it; with Yumeiro off, the user's other extensions still make the mix.
+        val hubPublished by dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.collectAsState()
+        val yumeiroOn = remember(engine.generation, hubAsk, hubPublished) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
         when {
-            !yumeiroOn -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
+            YumixHeader.needsYumeiro(yumeiroOn, YumixHeader.thirdParty(providers.map { it.name }), engine.ready || engine.installed.isEmpty()) -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.yumix_needs_yumeiro, "Turn on the Yumeiro extension"),
                 message = tr(R.string.yumix_needs_yumeiro_message, "Yumix builds its feed from the Yumeiro extension. Turn it on to see what's new."),

@@ -67,7 +67,16 @@ object ExtensionScanner {
      * package (ending in `/`), `m:` `owner->method`, `s:` URI scheme, `u:` `scheme://authority`,
      * `h:` host and each parent domain, `w:` word, `x:` whole lower-cased string.
      */
-    class Dex(val types: Set<String>, val methods: Set<String>, val strings: List<String>) {
+    class Dex(
+        val types: Set<String>, val methods: Set<String>, val strings: List<String>,
+        /**
+         * r48: outer classes (no `$Inner`) whose code deletes files, and those whose code names shared storage.
+         * Null when the code couldn't be walked (synthetic test DEX or an odd file); the rule then falls back to
+         * the file-wide check. See [deletesSharedFiles].
+         */
+        val deleteClasses: Set<String>? = null,
+        val sharedClasses: Set<String>? = null,
+    ) {
         fun method(owner: String, vararg names: String) = names.any { "$owner->$it" in methods }
         fun ownerAny(prefix: String) = methods.any { it.startsWith(prefix) }
         fun str(vararg needles: String) = strings.any { s -> needles.any { s.contains(it, ignoreCase = true) } }
@@ -161,8 +170,7 @@ object ExtensionScanner {
         rule(Level.DANGER, "Reads your accounts", tr(R.string.reads_your_accounts, "Reads your accounts"), tr(R.string.lists_the_accounts_on_this_phone, "Lists the accounts on this phone.")),
         rule(Level.DANGER, "Crypto miner", tr(R.string.crypto_miner, "Crypto miner"), tr(R.string.contains_crypto_mining_code_or_pool, "Contains crypto-mining code or pool addresses.")),
         Rule(Level.DANGER, tr(R.string.deletes_files_on_your_storage, "Deletes files on your storage"), tr(R.string.deletes_files_in_shared_storage_not, "Deletes files in shared storage (not just its own cache).")) {
-            (it.method("Ljava/io/File;", "delete", "deleteRecursively") || it.ownerAny("Lkotlin/io/FilesKt") && it.str("deleteRecursively")) &&
-                (it.method("Landroid/os/Environment;", "getExternalStorageDirectory", "getExternalStoragePublicDirectory") || it.str("/sdcard/", "/storage/emulated/"))
+            deletesSharedFiles(it)
         },
         rule(Level.CAUTION, "Reads device identifiers", tr(R.string.reads_device_identifiers, "Reads device identifiers"), tr(R.string.reads_the_android_id_or_phone, "Reads the Android ID or phone details, which can identify your device.")) {
             it.method("Landroid/provider/Settings\$Secure;", "getString") && it.has(PRINTS.getValue("Android ID"))
@@ -177,6 +185,25 @@ object ExtensionScanner {
         rule(Level.CAUTION, "JavaScript bridge in a web page", tr(R.string.javascript_bridge_in_a_web_page, "JavaScript bridge in a web page"), "Exposes code to web pages (addJavascriptInterface)."),
         rule(Level.CAUTION, "Shows its own notifications or starts services", tr(R.string.shows_its_own_notifications_or_starts, "Shows its own notifications or starts services"), tr(R.string.posts_notifications_or_runs_background_work, "Posts notifications or runs background work.")),
     )
+
+    internal fun isDeleteRef(m: String) = m == "Ljava/io/File;->delete" || m == "Ljava/io/File;->deleteRecursively" ||
+        (m.startsWith("Lkotlin/io/FilesKt") && m.endsWith("->deleteRecursively"))
+    internal fun isSharedRef(m: String) = m == "Landroid/os/Environment;->getExternalStorageDirectory" ||
+        m == "Landroid/os/Environment;->getExternalStoragePublicDirectory"
+    internal fun isSharedPath(s: String) = s.contains("/sdcard/", true) || s.contains("/storage/emulated/", true)
+
+    /**
+     * r48 (Ultima false positive, round 18 of r46): a delete call and a shared-storage path count only when the same
+     * class (with its inner and lambda classes) has both. File-wide, Ultima's own plugin cleanup (app-private files)
+     * plus an unrelated debug picture written to /sdcard combined into "Deletes files on your storage".
+     * When the code couldn't be walked, the old file-wide check applies (never weaker than before for odd files).
+     */
+    internal fun deletesSharedFiles(d: Dex): Boolean {
+        val del = d.deleteClasses; val shared = d.sharedClasses
+        if (del != null && shared != null) return del.any { it in shared }
+        return (d.method("Ljava/io/File;", "delete", "deleteRecursively") || d.ownerAny("Lkotlin/io/FilesKt") && d.str("deleteRecursively")) &&
+            (d.method("Landroid/os/Environment;", "getExternalStorageDirectory", "getExternalStoragePublicDirectory") || d.str("/sdcard/", "/storage/emulated/"))
+    }
 
     private const val MAX_DEX = 48 * 1024 * 1024
 
@@ -215,7 +242,10 @@ object ExtensionScanner {
         if (parsed.isEmpty()) {
             return Report(Level.DANGER, entryFindings + Finding(Level.DANGER, tr(R.string.unreadable_code, "Unreadable code"), "classes.dex couldn't be read."), sizeBytes = bytes.size, readable = false)
         }
-        val dex = Dex(parsed.flatMap { it.types }.toSet(), parsed.flatMap { it.methods }.toSet(), parsed.flatMap { it.strings })
+        val walked = parsed.all { it.deleteClasses != null && it.sharedClasses != null }
+        val dex = Dex(parsed.flatMap { it.types }.toSet(), parsed.flatMap { it.methods }.toSet(), parsed.flatMap { it.strings },
+            deleteClasses = if (walked) parsed.flatMapTo(HashSet()) { it.deleteClasses!! } else null,
+            sharedClasses = if (walked) parsed.flatMapTo(HashSet()) { it.sharedClasses!! } else null)
         return report(dex, entryFindings, bytes.size)
     }
 
@@ -257,13 +287,105 @@ object ExtensionScanner {
         val types = ArrayList<String>(typeCount)
         for (i in 0 until typeCount) types += strings.getOrElse(u32(typeOff + i * 4)) { "" }
         val methods = HashSet<String>(methodCount * 2)
+        val methodRefs = arrayOfNulls<String>(methodCount)
         for (i in 0 until methodCount) {
             val o = methodOff + i * 8
             val cls = types.getOrElse(u16(o)) { "" }
             val name = strings.getOrElse(u32(o + 4)) { "" }
-            methods += "$cls->$name"
+            val ref = "$cls->$name"
+            methodRefs[i] = ref
+            methods += ref
         }
-        return Dex(types.toSet(), methods, strings)
+        val walk = runCatching { classFacts(d, types, strings, methodRefs) }.getOrNull()
+        return Dex(types.toSet(), methods, strings, walk?.first, walk?.second)
+    }
+
+    private fun outerClass(t: String) = t.substringBefore('$').removeSuffix(";")
+
+    /**
+     * Walks every method's bytecode once and records, per outer class, whether it calls a delete API and whether it
+     * names shared storage (Environment call or a /sdcard path string). Pure, bounded by the file size.
+     */
+    internal fun classFacts(d: ByteArray, types: List<String>, strings: List<String>, methodRefs: Array<String?>): Pair<Set<String>, Set<String>> {
+        fun u32(o: Int): Int = (d[o].toInt() and 0xff) or ((d[o + 1].toInt() and 0xff) shl 8) or
+            ((d[o + 2].toInt() and 0xff) shl 16) or ((d[o + 3].toInt() and 0xff) shl 24)
+        fun u16(o: Int): Int = (d[o].toInt() and 0xff) or ((d[o + 1].toInt() and 0xff) shl 8)
+        var p = 0
+        fun uleb(): Int {
+            var result = 0; var shift = 0
+            while (true) {
+                val b = d[p++].toInt() and 0xff
+                result = result or ((b and 0x7f) shl shift)
+                if (b and 0x80 == 0) return result
+                shift += 7
+                require(shift <= 28) { "bad uleb" }
+            }
+        }
+        val del = HashSet<String>(); val shared = HashSet<String>()
+        val sharedString = BooleanArray(strings.size) { isSharedPath(strings[it]) }
+        val classCount = u32(0x60); val classOff = u32(0x64)
+        require(classCount in 0..200_000) { "bad class count" }
+        for (c in 0 until classCount) {
+            val base = classOff + c * 32
+            val owner = outerClass(types.getOrElse(u32(base)) { "" })
+            val dataOff = u32(base + 24)
+            if (dataOff == 0) continue
+            p = dataOff
+            val sf = uleb(); val inf = uleb(); val dm = uleb(); val vm = uleb()
+            repeat(sf + inf) { uleb(); uleb() }
+            var deletes = false; var names = false
+            repeat(dm + vm) {
+                uleb(); uleb(); val codeOff = uleb()
+                if (codeOff != 0) {
+                    val size = u32(codeOff + 12)
+                    val start = codeOff + 16
+                    require(size >= 0 && start.toLong() + size * 2L <= d.size) { "bad code" }
+                    var i = 0
+                    while (i < size) {
+                        val at = start + i * 2
+                        val unit = u16(at)
+                        val op = unit and 0xff
+                        when (op) {
+                            0x1a -> { val s = u16(at + 2); if (s < sharedString.size && sharedString[s]) names = true }
+                            0x1b -> { val s = u32(at + 2); if (s in sharedString.indices && sharedString[s]) names = true }
+                            in 0x6e..0x72, in 0x74..0x78 -> {
+                                val ref = methodRefs.getOrNull(u16(at + 2))
+                                if (ref != null) { if (isDeleteRef(ref)) deletes = true; if (isSharedRef(ref)) names = true }
+                            }
+                        }
+                        i += insnUnits(d, at, unit, op)
+                    }
+                }
+            }
+            if (deletes) del += owner
+            if (names) shared += owner
+        }
+        return del to shared
+    }
+
+    /** Length in 16-bit code units of the instruction at [at] (Dalvik formats, incl. switch / array payloads). */
+    private fun insnUnits(d: ByteArray, at: Int, unit: Int, op: Int): Int {
+        fun u16(o: Int): Int = (d[o].toInt() and 0xff) or ((d[o + 1].toInt() and 0xff) shl 8)
+        fun u32(o: Int): Int = u16(o) or (u16(o + 2) shl 16)
+        if (op == 0x00) return when (unit) {
+            0x0100 -> u16(at + 2) * 2 + 4
+            0x0200 -> u16(at + 2) * 4 + 2
+            0x0300 -> { val w = u16(at + 2); val n = u32(at + 4); ((n.toLong() * w + 1) / 2 + 4).toInt().also { require(it > 0) { "bad payload" } } }
+            else -> 1
+        }
+        return INSN_UNITS[op]
+    }
+
+    private val INSN_UNITS = IntArray(256).also { u ->
+        fun set(r: IntRange, n: Int) { for (i in r) u[i] = n }
+        set(0x00..0xff, 1)
+        u[0x02] = 2; u[0x03] = 3; u[0x05] = 2; u[0x06] = 3; u[0x08] = 2; u[0x09] = 3
+        u[0x13] = 2; u[0x14] = 3; u[0x15] = 2; u[0x16] = 2; u[0x17] = 3; u[0x18] = 5; u[0x19] = 2
+        u[0x1a] = 2; u[0x1b] = 3; u[0x1c] = 2; u[0x1f] = 2; u[0x20] = 2; u[0x22] = 2; u[0x23] = 2
+        u[0x24] = 3; u[0x25] = 3; u[0x26] = 3; u[0x29] = 2; u[0x2a] = 3; u[0x2b] = 3; u[0x2c] = 3
+        set(0x2d..0x3d, 2); set(0x44..0x6d, 2); set(0x6e..0x72, 3); set(0x74..0x78, 3)
+        set(0x90..0xaf, 2); set(0xd0..0xe2, 2)
+        u[0xfa] = 4; u[0xfb] = 4; u[0xfc] = 3; u[0xfd] = 3; u[0xfe] = 2; u[0xff] = 2
     }
 
     // endregion

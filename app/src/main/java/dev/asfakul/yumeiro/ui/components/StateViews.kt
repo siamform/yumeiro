@@ -184,6 +184,9 @@ object AppMessages {
         _current.value = next?.copy(id = seq.incrementAndGet())
     }
 
+    /** r48: true when a quiet message with this text is waiting behind the one on screen. */
+    fun isWaiting(text: String): Boolean = waiting?.text == text.take(240)
+
     /** Drops a waiting quiet message with this text (its reason went away before it could show). */
     fun dropWaiting(text: String) {
         if (Looper.myLooper() !== Looper.getMainLooper()) { main.post { dropWaiting(text) }; return }

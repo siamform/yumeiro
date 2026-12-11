@@ -148,7 +148,7 @@ object ExtensionManager {
 
     /** Starts the engine once per process: restores state and loads enabled extensions. */
     fun start(context: Context) {
-        if (started) return
+        if (started) { loadWaiting(context.applicationContext); return }
         started = true
         val app = context.applicationContext
         scope.launch {
@@ -216,6 +216,31 @@ object ExtensionManager {
         if (failed == 0) dev.asfakul.yumeiro.backup.BackupMeta.clearPendingDownloads(context)
         if (ok > 0) OnlineRepository.refreshAfterExtensionChange()
         ok to failed
+    }
+
+    /**
+     * r48 item 34: loads the extensions [BackgroundLoad] held back while the process had no screen. Called when
+     * the UI starts the engine (every screen calls [start]); a no-op when nothing waits or the process is still
+     * in the background.
+     */
+    fun loadWaiting(context: Context) {
+        if (BackgroundLoad.waiting.isEmpty() || BackgroundLoad.mustWait(context)) return
+        scope.launch {
+            mutex.withLock {
+                val keys = BackgroundLoad.waiting.toList()
+                if (keys.isEmpty()) return@withLock
+                val added = HashMap<String, LoadInfo>()
+                keys.forEach { k ->
+                    BackgroundLoad.waiting -= k
+                    val ext = _state.value.installed.firstOrNull { it.key == k && it.enabled }
+                    if (ext != null) added[k] = runCatching { loadInternal(context, ext) }.getOrElse { LoadInfo(error = describeLoadError(it)) }
+                }
+                if (added.isNotEmpty()) {
+                    _state.update { it.copy(runtime = it.runtime + added, generation = it.generation + 1) }
+                    OnlineRepository.refreshAfterExtensionChange()
+                }
+            }
+        }
     }
 
     /** Waits until saved extensions are loaded. Safe to call many times. */
@@ -784,6 +809,15 @@ object ExtensionManager {
         if (!file.exists()) return LoadInfo(error = tr(R.string.file_missing_reinstall_it, "File missing — reinstall it"))
         synchronized(plugins) { plugins[ext.key] }?.let { p ->
             return LoadInfo(providersOf(p.filename), loaded = true)
+        }
+        // r48 item 34 (freeze-1796958075974, v2.6.1, OPPO Android 17): a background job (new-episode check) started
+        // the process with no screen, loaded StreamPlay, and its load posted `new WebView()` to the main thread.
+        // Chromium's cold start in a background-priority process held the main thread past the job's stop
+        // deadline → "No response to onStopJob" ANR. A plugin that builds WebViews now waits for the app's UI.
+        if (BackgroundLoad.mustWait(context) && BackgroundLoad.buildsWebViews(context, file)) {
+            BackgroundLoad.waiting += ext.key
+            Log.i(TAG, "${ext.internalName} builds WebViews: waits for the app to open (background process)")
+            return LoadInfo(error = null, loaded = false)
         }
         return try {
             runCatching { file.setReadOnly() }
