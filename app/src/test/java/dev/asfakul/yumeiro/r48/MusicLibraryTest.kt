@@ -27,6 +27,15 @@ class MusicLibraryTest {
         assertEquals(listOf("a", "c"), likedSongs(local, emptyList()).map { it.id })
     }
 
+    @Test fun addToPlaylistPickerHidesTheLikedList() {
+        val pl = listOf(
+            dev.asfakul.yumeiro.data.model.Playlist(id = "favorites_default", name = "Favorite Tracks", trackIds = listOf("a")),
+            dev.asfakul.yumeiro.data.model.Playlist(id = "p1", name = "Gym", trackIds = emptyList()),
+            dev.asfakul.yumeiro.data.model.Playlist(id = "p1", name = "Gym", trackIds = emptyList()),
+        )
+        assertEquals(listOf("p1"), dev.asfakul.yumeiro.ui.components.pickablePlaylists(pl).map { it.id })
+    }
+
     @Test fun downloadedPlaylistRoundTripsNewestFirstAndPlaysInOrder() {
         val e1 = DownloadedPlaylists.Entry("VL1", "Road trip", null, listOf("s1", "s2", "s3"), 1)
         val e2 = DownloadedPlaylists.Entry("VL2", "Focus", "https://i/x.jpg", listOf("s9"), 2)

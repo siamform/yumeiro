@@ -1434,6 +1434,9 @@ fun SheetActionRow(
     }
 }
 
+/** r48 item 25: playlists the user can add songs to (not the internal liked list), each once. */
+fun pickablePlaylists(playlists: List<Playlist>): List<Playlist> = playlists.filter { it.id != "favorites_default" }.distinctBy { it.id }
+
 @Composable
 fun AddToPlaylistDialog(
     playlists: List<Playlist>,
@@ -1441,6 +1444,8 @@ fun AddToPlaylistDialog(
     onCreateNewPlaylist: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    // r48 item 25: the liked list is a heart, not a playlist; adding to it here was lost on the next like.
+    @Suppress("NAME_SHADOWING") val playlists = pickablePlaylists(playlists)
     var isCreatingNew by remember { mutableStateOf(false) }
     var newPlaylistName by remember { mutableStateOf("") }
 
