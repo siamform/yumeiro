@@ -497,6 +497,9 @@ object ExtensionManager {
         // R28 item 43: a background update that adds no new danger to what the user already installed goes ahead.
         if (mode == ExtensionReview.Mode.AUTO && isUpdate && context != null && previous != null &&
             ExtensionReview.sameRisk(report, runCatching { reportFor(context, previous) }.getOrNull())) return
+        // r48 item 2: an update with no finding the installed build didn't have doesn't ask again (IF_RISKY).
+        if (mode == ExtensionReview.Mode.IF_RISKY && isUpdate && context != null && previous != null &&
+            ExtensionReview.nothingNew(report, runCatching { reportFor(context, previous) }.getOrNull())) return
         if (!ExtensionReview.decide(mode, name, version, source, isUpdate, report, key)) {
             if (mode == ExtensionReview.Mode.AUTO || !ExtensionReview.hostAttached) {
                 throw HeldBack(name, report.findings.firstOrNull()?.title ?: report.summary)
