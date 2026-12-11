@@ -1388,7 +1388,7 @@ internal fun pickAudio(context: android.content.Context, state: OnlineSession.St
         return
     }
     val current = state.links.getOrNull(state.linkIndex)
-    if (current != null && al.filterKey(al.classify(current.name + " " + current.source, state.version)) == key) return
+    if (current != null && al.prefers(al.classify(current.name + " " + current.source, state.version), key)) return
     dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.this_video_has_no_audio_track, "This video has no %1\$s audio track. Sources with it are listed first.", al.keyLabel(key)), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
 }
 

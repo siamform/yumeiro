@@ -800,11 +800,20 @@ object OnlineRepository {
      * Best first: real video before audio-only files, then quality (CloudStream's "unknown" is 400
      * or 0 — ranked like a typical 720p), adaptive formats, MP4 before other containers, then name.
      */
+    /**
+     * r48 item 39: prepared links (found before Play) keep their order except that links labelled with another
+     * audio than [preferAudio] go after the rest, so a prepared Sub link never starts first when Dub was chosen.
+     */
+    fun audioFirst(links: List<OnlineLink>, preferAudio: String?, version: String = ""): List<OnlineLink> {
+        if (preferAudio.isNullOrEmpty()) return links
+        return links.sortedBy { l -> AudioLanguages.classify(l.name + " " + l.source, version).let { a -> if (AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio)) 1 else 0 } }
+    }
+
     fun sortLinks(links: List<OnlineLink>, preferAudio: String? = null, version: String = "", maxHeight: Int = 0, memoryApi: String? = null): List<OnlineLink> {
         // Round 13: the audio key is worked out once per link, not inside the comparator (which
         // ran the language regexes thousands of times per re-sort).
         val unique = links.distinctBy { it.url }
-        val audioMiss = if (preferAudio == null) null else unique.associate { l -> l.url to AudioLanguages.filterKey(AudioLanguages.classify(l.name + " " + l.source, version)).let { k -> k.isNotEmpty() && k != preferAudio } }
+        val audioMiss = if (preferAudio == null) null else unique.associate { l -> l.url to AudioLanguages.classify(l.name + " " + l.source, version).let { a -> AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio) } }
         return unique.sortedWith(
             compareBy<OnlineLink> { it.audioOnly }
                 // Round 9: the user's remembered audio language plays first when a source has it.

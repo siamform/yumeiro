@@ -149,6 +149,30 @@ object AudioLanguages {
         else -> ""
     }
 
+    /**
+     * r48 item 39: does a link classified [a] fit the preferred audio [key]? "dub" (Settings → Default audio: Dub)
+     * is any dubbed link, whatever its language ("English Dub" is filed under "en", which never equalled "dub",
+     * so Dub links were not moved ahead of Sub ones); "orig" is Sub / original audio; a language code is that language.
+     */
+    fun prefers(a: Audio, key: String): Boolean = when (key) {
+        ORIG -> a.kind == Kind.SUB
+        DUB_OTHER -> a.kind == Kind.DUB || a.language == MULTI
+        MULTI -> a.language == MULTI
+        "" -> false
+        else -> a.language == key
+    }
+
+    /**
+     * r48 item 39: true while the links so far are all labelled with another audio than [key] (none fits): the
+     * start waits a moment for a fitting one instead of opening on Sub when Dub was chosen. Unlabelled links never
+     * make it wait.
+     */
+    fun waitForPreferred(texts: List<String>, version: String, key: String?): Boolean {
+        if (key.isNullOrEmpty() || texts.isEmpty()) return false
+        val audio = texts.map { classify(it, version) }
+        return audio.none { prefers(it, key) } && audio.any { filterKey(it).isNotEmpty() }
+    }
+
     /** 2-letter code for a track language ("jpn", "ja-JP", "en_US" → "ja", "ja", "en"). */
     fun normalizeTrackLanguage(lang: String?): String? {
         val l = lang?.trim()?.lowercase()?.replace('_', '-')?.substringBefore('-')?.takeIf { it.isNotBlank() && it != "und" } ?: return null
