@@ -5,6 +5,29 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
+## v2.6.4: steadier pages, bigger player buttons, less memory held
+
+A stability release. Every change below was checked in the real app on Android emulators (phone API 36, phone API 33
+low-RAM and Android TV API 34), each with a test that failed before the fix and passes after it. Checks that need a real
+low-end phone or a real TV are listed as open on [yumeiro.click/changelog](https://yumeiro.click/changelog).
+
+### Fixes
+- Going back to a page no longer freezes the app. When two remembered cards had changed size while you were away, the
+  page could keep jumping between them for minutes (seen on a low-RAM phone). It now lines up on one card and stops.
+- The player's tools row (Details, Subtitles, Download, Like, More) has 48 dp touch targets, up from 42 dp, so the
+  buttons are easier to hit and meet Android's accessibility size.
+- Less memory held: after the app's screen was rebuilt (for example after rotating or changing the theme), the old
+  screen stayed in memory through the scroll-position memory and a window listener. Both now let it go.
+- Security: the org.json library is updated to 20260719 in both editions (advisory GHSA-ghc9-756g-vrcv). The TV
+  edition keeps Jackson 2.13.5 because newer versions crash on Android 7 TVs; it is only used by extensions, and the
+  listed advisories are reviewed again by 20 January 2027.
+
+### Behind the scenes
+- Automatic checks for every pull request (code style, secret scan) and on a schedule (emulator regression run, memory
+  leak check, dependency advisories, weekly unit-test coverage report), plus one pre-release gate that runs the complete
+  suite before a stable release.
+- Device tests updated to the current app (Home, accessibility search, extensions, pinned extensions, online playback).
+
 ## v2.6.3: your own lossless music, a cleaner player, downloads that resume
 
 Every change below was checked in the real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV
