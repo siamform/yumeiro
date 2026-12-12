@@ -7,6 +7,8 @@ package dev.asfakul.yumeiro.online.telegram.td
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -45,6 +47,21 @@ class TdPlayWindowTest {
         assertNull(TdFileSource.resumeAt(1 * mb, 8 * mb, 32 * mb, 9 * mb, idle = true))    // on disk to the file end
         assertNull(TdFileSource.resumeAt(1 * mb, 2 * mb, -1, 900 * mb, idle = true))       // nothing asked yet
         assertNull(TdFileSource.resumeAt(40 * mb, 0, 32 * mb, 900 * mb, idle = true))      // outside: a probe or a seek
+    }
+
+    @Test fun startUpReadsWaitUntilTdlibFetchesPastTheOldRun() {
+        // A start-up resume found 2 MB on disk from 1 MB (run ends at 3 MB); hold until 6 s from t=0.
+        val end = 3 * mb; val until = TdFileSource.HOLD_MAX_MS
+        assertTrue(TdFileSource.holdOn(1 * mb, 2 * mb, end, until, now = 0))         // nothing new yet: wait
+        assertTrue(TdFileSource.holdOn(2 * mb, 1 * mb, end, until, now = 1_000))     // still the old run: wait
+        assertFalse(TdFileSource.holdOn(1 * mb, 2 * mb + 1, end, until, now = 1_000)) // TDLib wrote past it: go
+        assertFalse(TdFileSource.holdOn(3 * mb, 0, end, until, now = 1_000))         // reader past the run: go
+        assertFalse(TdFileSource.holdOn(1 * mb, 2 * mb, end, until, now = until))    // waited the longest: go
+        assertFalse(TdFileSource.holdOn(1 * mb, 2 * mb, -1, until, now = 0))         // no resume: never waits
+    }
+
+    @Test fun holdIsShort() {
+        assertTrue(TdFileSource.HOLD_MAX_MS in 1_000L..6_000L)
     }
 
     @Test fun playWindowIsBounded() {

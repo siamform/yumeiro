@@ -93,7 +93,12 @@ class TdFileSource(
             if (ready > 0) {
                 val path = f!!.obj("local")?.str("path").orEmpty()
                 if (path.isNotEmpty()) {
-                    if (window > 0 && !superseded()) topUp(f, position, ready)
+                    if (window > 0 && !superseded()) {
+                        topUp(f, position, ready)
+                        // r49 item 43, round 4: see [holding]. The player waits here, before its first frame,
+                        // instead of starting on the last bytes on disk and stalling while TDLib starts again.
+                        if (holding(position, ready)) { synchronized(client.fileLock) { client.fileLock.wait(200) }; continue }
+                    }
                     return readFile(path, position, buffer, offset, minOf(count.toLong(), ready).toInt())
                 }
             }
@@ -186,8 +191,30 @@ class TdFileSource(
         val resume = if (now - resumedAt >= RESUME_GAP_MS) resumeAt(position, ready, mainEnd, length, idle) else null
         val next = resume ?: slideAt(position, mainEnd, window, length, slideStep) ?: return
         if (askedAt == next) return
-        if (resume != null) resumedAt = now
+        if (resume != null) {
+            resumedAt = now
+            // Start-up only (the reader is still inside the first window): the bytes left on disk are the few the
+            // player read before it went to the index; hold them until TDLib is fetching again (see [holding]).
+            if (position < window) { holdEnd = position + ready; holdUntil = now + HOLD_MAX_MS }
+        }
         runCatching { request(next) }
+    }
+
+    /** r49 item 43, round 4: end of the on-disk run a start-up resume found, and until when reads wait past it. */
+    @Volatile private var holdEnd = -1L
+    @Volatile private var holdUntil = 0L
+
+    /**
+     * r49 item 43, round 4: after a start-up resume, reads wait until TDLib delivers bytes past [holdEnd] (it is
+     * fetching again) or [HOLD_MAX_MS] passed. A stopped TDLib download takes seconds to start again; serving the
+     * few bytes before [holdEnd] made the player start, play them, and stall right after its first frame.
+     */
+    private fun holding(position: Long, ready: Long): Boolean {
+        val end = holdEnd
+        if (end < 0) return false
+        val now = System.nanoTime() / 1_000_000
+        if (!holdOn(position, ready, end, holdUntil, now)) { holdEnd = -1L; return false }
+        return true
     }
 
     @Volatile private var resumedAt = Long.MIN_VALUE / 2
@@ -254,6 +281,8 @@ class TdFileSource(
         private const val SUPERSEDED_GRACE_MS = 2_000L
         /** r49 item 43, round 3: the shortest gap between two resumes of a window TDLib stopped short of. */
         private const val RESUME_GAP_MS = 500L
+        /** r49 item 43, round 4: the longest a start-up read waits for TDLib to fetch again after a resume. */
+        const val HOLD_MAX_MS = 6_000L
         /** r34 item 4: what a play source keeps ahead of the player. */
         const val PLAY_WINDOW = 32L * 1024 * 1024
         /** r34 item 29: a read far from the playhead (a file's index) fetches this much, not a whole window. */
@@ -297,6 +326,14 @@ class TdFileSource(
             if (!idle || mainEnd < 0 || position > mainEnd || position >= length) return null
             return if (position + ready.coerceAtLeast(0L) < minOf(mainEnd, length)) position else null
         }
+
+        /**
+         * r49 item 43, round 4 (pure): whether a read at [position] with [ready] bytes on disk still waits after a
+         * start-up resume that found the on-disk run ending at [holdEnd]: yes until bytes past it are on disk, the
+         * reader is past it, or [now] reached [holdUntil].
+         */
+        fun holdOn(position: Long, ready: Long, holdEnd: Long, holdUntil: Long, now: Long): Boolean =
+            holdEnd >= 0 && now < holdUntil && position < holdEnd && position + ready <= holdEnd
 
         /** How many bytes from [position] are on disk, from TDLib's file object alone. */
         fun readyFrom(f: JsonObject, position: Long): Long {
