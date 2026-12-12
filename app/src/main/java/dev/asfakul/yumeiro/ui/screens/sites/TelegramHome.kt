@@ -661,11 +661,19 @@ internal object TelegramHomeWords {
     }
 }
 
-/** The Telegram Home tab's list (banner, chats, Continue watching, newest videos). */
+/**
+ * The Telegram Home tab's list (banner, chats, Continue watching, newest videos).
+ *
+ * Q9 (r52, owner: "Telegram Home doesn't open at the top, it lands at Continue"): Continue watching comes from the
+ * phone at once, while the banner and the chat deck come from Telegram later and sit above it. A plain LazyColumn
+ * follows the key of its first visible item, so the inserted sections pushed the top out of view. The main Home had
+ * the same problem and was fixed in r33b with [dev.asfakul.yumeiro.ui.components.ScrollMemory.list] (stay on top until
+ * the person drags; come back to where they were within the page's memory). This list now uses it too.
+ */
 @Composable
 internal fun TelegramHomeColumn(content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().testTag("tg_home"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
+        Modifier.fillMaxSize().testTag("tg_home"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("telegram_home"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp), content = content,
     )
 }
