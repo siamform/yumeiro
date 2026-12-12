@@ -155,7 +155,7 @@ class DrmLinksDeviceTest {
             Thread.sleep(500)
         }
         if (!ok) FirstRun.shot("q1_drm_${what.replace(' ', '_')}")
-        assertTrue("$what (after $ms ms) · phase=${OnlineSession.state.value?.phase} msg=${OnlineSession.state.value?.message} skips=${OnlineSession.state.value?.skips} playback=${PlaybackDiagnostics.state.value}", ok)
+        assertTrue("$what (after $ms ms) · phase=${OnlineSession.state.value?.phase} msg=${OnlineSession.state.value?.message} skipped=${OnlineSession.state.value?.skipped} playback=${PlaybackDiagnostics.state.value}", ok)
     }
 
     private fun open(path: String) {
