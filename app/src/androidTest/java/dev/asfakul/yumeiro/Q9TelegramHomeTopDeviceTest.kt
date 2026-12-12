@@ -6,7 +6,6 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -41,15 +40,17 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class Q9TelegramHomeTopDeviceTest {
     @get:Rule val hang = HangDumpRule()
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    // r52: a blank test activity. On MainActivity the app's own first frame (set after a short delay on low-RAM
+    // phones) replaced this content, so the page under test never appeared (runs 49019293347 / 49019295855).
+    @get:Rule val rule = createComposeRule()
     private fun log(s: String) = Log.i("YuQ9", s)
     private var late by mutableStateOf(false)
 
     @Before fun fresh() { ScrollMemory.clear() }
 
     private fun show() {
-        rule.runOnUiThread {
-            rule.activity.setContent {
+        run {
+            rule.setContent {
                 dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
                     TelegramHomeColumn {
                         if (late) {

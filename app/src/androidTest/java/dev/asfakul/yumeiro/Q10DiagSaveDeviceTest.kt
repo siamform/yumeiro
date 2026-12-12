@@ -8,8 +8,7 @@ package dev.asfakul.yumeiro
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
-import androidx.activity.compose.setContent
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,13 +29,15 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class Q10DiagSaveDeviceTest {
     @get:Rule val hang = HangDumpRule()
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    // r52: a blank test activity. On MainActivity the app's own first frame (set after a short delay on low-RAM
+    // phones) replaced this content, so the page under test never appeared (runs 49019293347 / 49019295855).
+    @get:Rule val rule = createComposeRule()
     private fun log(s: String) = Log.i("YuQ10", s)
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
 
     /** The newest saved report, or null. Only the app's own entries are visible to it, which is what we want. */
     private fun newestReport(since: Long): String? {
-        val ctx = rule.activity.applicationContext
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         if (Build.VERSION.SDK_INT >= 29) {
             val cr = ctx.contentResolver
             cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -63,8 +64,8 @@ class Q10DiagSaveDeviceTest {
         DiagLog.log(DiagLog.Cat.NETWORK, "q10.example", "HTTP 503 · /feed?token=$secret")
         DiagLog.log(DiagLog.Cat.ERROR, "q10-player", "Source error Q10MARK")
         val since = System.currentTimeMillis()
-        rule.runOnUiThread {
-            rule.activity.setContent { dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { dev.asfakul.yumeiro.ui.screens.settings.CrashReportsCard() } }
+        run {
+            rule.setContent { dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { dev.asfakul.yumeiro.ui.screens.settings.CrashReportsCard() } }
         }
         rule.waitUntil(15_000) { has("diag_log_open") }
         rule.onAllNodesWithTag("diag_log_open", true)[0].performClick()
