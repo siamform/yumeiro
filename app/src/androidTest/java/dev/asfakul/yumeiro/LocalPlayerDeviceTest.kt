@@ -375,8 +375,8 @@ class LocalPlayerDeviceTest {
         FirstRun.touchMode()
         if (!has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
         wait("action row", 8_000) { has("video_action_row") }
-        // r44 N14: subtitles, CC and lock next to the title (portrait: in the row); details, rotate and sleep behind More.
-        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_screen_lock_btn", "video_more_btn")
+        // r44 N14 + r50 items 7/8: one Subtitles button (no CC button) in the row, lock next to the title (portrait: in the row); details, rotate and sleep behind More.
+        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_screen_lock_btn", "video_more_btn")
         val missing = bar.filterNot { has(it) }
         val seek = rule.onAllNodesWithTag("video_seekbar", true)[0].fetchSemanticsNode().boundsInRoot
         val row = rule.onAllNodesWithTag("video_action_row", true)[0].fetchSemanticsNode().boundsInRoot

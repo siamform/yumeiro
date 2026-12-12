@@ -975,8 +975,18 @@ object OnlineSession {
         val s = _state.value ?: return null
         if (!s.hasNext) return null
         val e = s.episodes[s.index + 1]
-        return VideoItem(id = "online-next:" + e.data.hashCode(), title = titleFor(s.detail, e), durationMs = 0L, uri = "", thumbnailUri = e.posterUrl ?: s.detail.posterUrl, resolution = "", folderName = s.detail.api)
+        return VideoItem(id = "online-next:" + e.data.hashCode(), title = titleFor(s.detail, e), durationMs = 0L, uri = "", thumbnailUri = upNextArt(e.posterUrl, s.detail.backgroundUrl, s.detail.posterUrl), resolution = "", folderName = s.detail.api)
     }
+
+    /**
+     * r50 item 9 (owner: "the next episode shows only its title, no banner"): the episode's still, else the show's wide
+     * banner, else its poster; blank links count as none. Pure, unit-tested.
+     */
+    fun upNextArt(episodeStill: String?, banner: String?, poster: String?): String? =
+        listOf(episodeStill, banner, poster).firstOrNull { !it.isNullOrBlank() && (it.startsWith("http") || it.startsWith("content:") || it.startsWith("file:")) }
+
+    /** r50 item 9: the headers the source's images need (Referer, cookies), for the up-next artwork. */
+    fun upNextHeaders(): Map<String, String> = _state.value?.detail?.posterHeaders.orEmpty()
 
     /** The player closed, or the user cancelled resolving. */
     fun end() {

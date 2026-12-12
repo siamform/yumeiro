@@ -1318,6 +1318,20 @@ private fun VideoPlayerModalContent(
         }
     }
 
+    // r50 items 6/13 (owner: "the status bar shows inside the player"): a dialog, a sheet, the notification shade or a
+    // trip to another app gives the window focus away and Android brings the bars back; the effect above only ran on a
+    // full-screen change, so they stayed. Every time the player window gets focus back in full screen, hide them again.
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(isFullscreen, isInPipMode, windowFocused) {
+        if (!PlayerImmersive.rehide(isFullscreen, isInPipMode, windowFocused)) return@LaunchedEffect
+        val win = activity?.window ?: return@LaunchedEffect
+        runCatching {
+            val c = WindowCompat.getInsetsController(win, win.decorView)
+            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     // r34 item 2: auto-rotate (phones only, when Android's auto-rotate is on). Sideways opens full screen, upright
     // leaves it. A button press disarms it until the phone agrees with the new state (see PlayerOrientationRule).
     var rotateArmed by remember { mutableStateOf(true) }
@@ -2993,7 +3007,8 @@ private fun VideoPlayerModalContent(
                 },
                 onSearchOnline = {
                     chrome.showSubtitleDialog = false
-                    chrome.showOnlineSubtitleDialog = true
+                    // r50 item 8: a stream's own subtitle search (every site, language and country filters) when there is one.
+                    PlayerSubtitleHooks.searchOnline.value?.invoke() ?: run { chrome.showOnlineSubtitleDialog = true }
                 },
                 onTranslate = {
                     chrome.showSubtitleDialog = false
@@ -3320,4 +3335,15 @@ internal object PlayerCutout {
         if (!fullscreen) saved = null
         if (cur != want) win.attributes = win.attributes.apply { layoutInDisplayCutoutMode = want }
     }
+}
+
+/** r50 items 6/13: when the full-screen player hides the system bars again. Pure, unit-tested (r50/PlayerR50Test). */
+object PlayerImmersive {
+    fun rehide(fullscreen: Boolean, inPip: Boolean, windowFocused: Boolean): Boolean = fullscreen && !inPip && windowFocused
+}
+
+/** r50 item 8: the online player's hooks into the shared subtitle dialog. */
+object PlayerSubtitleHooks {
+    /** Set by the online player while it is open: opens its own subtitle search panel. */
+    val searchOnline = androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
 }

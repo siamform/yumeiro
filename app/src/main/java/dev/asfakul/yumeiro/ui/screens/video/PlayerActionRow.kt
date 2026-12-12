@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Rotate90DegreesCcw
 import androidx.compose.material.icons.rounded.Rotate90DegreesCw
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.SubtitlesOff
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.outlined.Movie
@@ -90,7 +91,9 @@ object PlayerActionRowPlan {
             when (c) {
                 VideoPrefs.Control.QUALITY -> if (hasQuality) add(Item.QUALITY)
                 VideoPrefs.Control.AUDIO -> add(Item.AUDIO)
-                VideoPrefs.Control.SUBTITLES -> { add(Item.SUBTITLES); add(Item.CAPTIONS) }
+                // r50 item 8 (owner: "two CC icons, one for on/off and one for translation, is totally wrong"): one
+                // Subtitles button. Tap: tracks, Off, search, translate. Long press: captions on / off.
+                VideoPrefs.Control.SUBTITLES -> add(Item.SUBTITLES)
                 VideoPrefs.Control.SPEED -> add(Item.SPEED)
                 VideoPrefs.Control.ASPECT -> add(Item.ASPECT)
                 VideoPrefs.Control.PIP -> if (pipSupported) add(Item.PIP)
@@ -130,8 +133,9 @@ object PlayerActionRowPlan {
      */
     enum class Place { TOP, ROW, MORE }
     fun place(i: Item): Place = when (i) {
-        Item.SUBTITLES, Item.CAPTIONS, Item.PIP, Item.LOCK -> Place.TOP
-        Item.QUALITY, Item.AUDIO, Item.SPEED, Item.ASPECT -> Place.ROW
+        // r50 item 7 (owner: "bring 3/4 icons to the bottom, under the seek bar"): subtitles join the row.
+        Item.PIP, Item.LOCK -> Place.TOP
+        Item.SUBTITLES, Item.CAPTIONS, Item.QUALITY, Item.AUDIO, Item.SPEED, Item.ASPECT -> Place.ROW
         Item.INFO, Item.ROTATE, Item.ROTATE_RESET, Item.SLEEP, Item.ANIME4K, Item.OPEN_IN -> Place.MORE
     }
     fun at(items: List<Item>, where: Place): List<Item> = items.filter { place(it) == where }
@@ -207,7 +211,9 @@ fun VideoPlayerActionRow(
                     when (i) {
                         PlayerActionRowPlan.Item.QUALITY -> ActionButton(i, Icons.Rounded.HighQuality, qualityLabel ?: tr(R.string.quality, "Quality"), tr(R.string.quality, "Quality"), onClick = onQualityClick)
                         PlayerActionRowPlan.Item.AUDIO -> ActionButton(i, Icons.Rounded.Audiotrack, tr(R.string.pa_audio, "Audio"), tr(R.string.audio_tracks, "Audio tracks"), onClick = onAudioTrackClick)
-                        PlayerActionRowPlan.Item.SUBTITLES -> ActionButton(i, Icons.Rounded.Subtitles, tr(R.string.subtitles, "Subtitles"), tr(R.string.subtitles, "Subtitles"), onClick = onSubtitleClick)
+                        PlayerActionRowPlan.Item.SUBTITLES -> ActionButton(i, if (captionsOn) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff, tr(R.string.subtitles, "Subtitles"),
+                            tr(R.string.subtitles, "Subtitles"), active = captionsOn, onClick = onSubtitleClick, onLongClick = onCaptionsToggle,
+                            longLabel = if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"))
                         PlayerActionRowPlan.Item.CAPTIONS -> ActionButton(i, if (captionsOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
                             if (captionsOn) tr(R.string.pa_captions_on, "CC on") else tr(R.string.pa_captions_off, "CC off"),
                             if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"),

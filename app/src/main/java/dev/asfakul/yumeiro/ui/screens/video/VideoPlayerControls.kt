@@ -63,6 +63,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.SubtitlesOff
 import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -226,7 +227,6 @@ fun VideoPlayerTopBar(
             val hidden by dev.asfakul.yumeiro.player.VideoPrefs.hidden.collectAsState()
             val top = remember(order, hidden, isPipSupported, reserve > 0.dp) {
                 PlayerActionRowPlan.at(PlayerActionRowPlan.items(order, hidden, false, isPipSupported, false, false, false), PlayerActionRowPlan.Place.TOP)
-                    .filterNot { it == PlayerActionRowPlan.Item.SUBTITLES && reserve > 0.dp }
             }
             val topRoom = PlayerActionRowPlan.topRoom(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
             if (top.isNotEmpty() && topRoom) {
@@ -234,7 +234,9 @@ fun VideoPlayerTopBar(
                 PlayerTray(Modifier.testTag("video_top_tools")) {
                     top.forEach { i ->
                         when (i) {
-                            PlayerActionRowPlan.Item.SUBTITLES -> PlayerTile(Icons.Rounded.Subtitles, stringResource(R.string.subtitles), onSubtitleClick, PlayerActionRowPlan.tag(i), slot = 42.dp, slotHeight = 44.dp)
+                            PlayerActionRowPlan.Item.SUBTITLES -> PlayerTile(if (captionsOn) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff, stringResource(R.string.subtitles), onSubtitleClick, PlayerActionRowPlan.tag(i),
+                                active = captionsOn, slot = 42.dp, slotHeight = 44.dp, onLongClick = onCaptionsToggle,
+                                longLabel = if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"))
                             PlayerActionRowPlan.Item.CAPTIONS -> PlayerTile(if (captionsOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
                                 if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"),
                                 onCaptionsToggle, PlayerActionRowPlan.tag(i), active = captionsOn, slot = 42.dp, slotHeight = 44.dp)
@@ -318,32 +320,23 @@ fun VideoPlayerTopBar(
                         }
                     }
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.SUBTITLES -> {
-                        // CC on / off
-                        IconButton(
-                            onClick = onCaptionsToggle,
+                        // r50 item 8: one Subtitles button (tap: tracks, Off, search; long press: captions on / off).
+                        Box(
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .testTag("video_cc_btn")
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .combinedClickable(
+                                    onClick = onSubtitleClick,
+                                    onLongClick = onCaptionsToggle,
+                                    onLongClickLabel = if (captionsOn) tr(R.string.turn_captions_off, "Turn captions off") else tr(R.string.turn_captions_on, "Turn captions on"),
+                                )
+                                .testTag("video_subtitle_btn"),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = if (captionsOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionDisabled,
-                                contentDescription = if (captionsOn) tr(R.string.captions_on, "Captions on") else tr(R.string.captions_off, "Captions off"),
+                                imageVector = if (captionsOn) Icons.Rounded.Subtitles else Icons.Rounded.SubtitlesOff,
+                                contentDescription = stringResource(R.string.subtitles) + ", " + (if (captionsOn) tr(R.string.captions_on, "Captions on") else tr(R.string.captions_off, "Captions off")),
                                 tint = if (captionsOn) Color.White else Color.White.copy(alpha = 0.55f),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-
-                        // Subtitles
-                        IconButton(
-                            onClick = onSubtitleClick,
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("video_subtitle_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Subtitles,
-                                contentDescription = stringResource(R.string.subtitles),
-                                tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -732,8 +725,14 @@ fun UpNextCard(
             val art: Any? = upNextArtwork(next)
             Box(contentAlignment = Alignment.Center) {
                 if (art != null) {
+                    // r50 item 9: a source's artwork often needs its Referer / cookies (the same headers its posters use).
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    val model = remember(art, next.id) {
+                        val h = if (next.id.startsWith("online-next:")) dev.asfakul.yumeiro.online.OnlineSession.upNextHeaders() else emptyMap()
+                        if (h.isEmpty()) art else coil.request.ImageRequest.Builder(ctx).data(art).apply { h.forEach { (k, v) -> runCatching { addHeader(k, v) } } }.build()
+                    }
                     coil.compose.AsyncImage(
-                        model = art, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        model = model, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                         modifier = Modifier.width(96.dp).height(54.dp).clip(dev.asfakul.yumeiro.ui.theme.yuRound(12))
                             .background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary.copy(alpha = 0.12f)).testTag("video_up_next_art"),
                     )
