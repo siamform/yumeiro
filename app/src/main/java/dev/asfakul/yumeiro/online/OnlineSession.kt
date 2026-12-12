@@ -510,9 +510,13 @@ object OnlineSession {
             // here and handed to the UI in staggered batches, never one recomposition per link.
             var lastPublish = 0L
             var pendingPublish = false
-            fun publish(done: Boolean, error: String? = null) {
+            // r52 (run 49019290636 d_, api33-lowram): the list finished in 301 ms, before the picture started; the start that
+            // followed published again with done=false and the list stayed "not done" for good. Once gathered, it stays done.
+            var gathered = false
+            fun publish(doneNow: Boolean, error: String? = null) {
                 val t = System.currentTimeMillis()
-                if (!done && t - lastPublish < PUBLISH_GAP_MS) { pendingPublish = true; return }
+                if (!doneNow && t - lastPublish < PUBLISH_GAP_MS) { pendingPublish = true; return }
+                val done = doneNow || gathered
                 lastPublish = t; pendingPublish = false
                 val audio = AudioLanguages.preferred.value ?: defaultAudioKey()
                 val v = _state.value?.version.orEmpty()
@@ -620,7 +624,10 @@ object OnlineSession {
                 true
             }
             ticker.cancel()
+            // r52 (run 49016559367 d_): say when and how the gathering ended; a list that never reached "done" left no trace.
+            Log.i(TAG, "links gathered ok=$ok links=${links.size} subs=${subs.size} skipped=$skipped after ${System.currentTimeMillis() - begun} ms")
             need.complete(false)
+            gathered = true
             // Probes that found nothing are unloaded now; the one offered for install stays until the session ends.
             ExtensionManager.releaseProbes(keep = _state.value?.suggest?.remote?.key)
             if (ok == true && _state.value?.let { it.data == data && !it.linksDone } == true) publish(true, ownError)

@@ -3857,6 +3857,15 @@
     <string name="reading">Reading</string>
     <string name="rescan">Rescan</string>
     <string name="history">History</string>
+    <string name="history_tab_streams">Streams</string>
+    <string name="yumix_opens_on">Yumix opens on</string>
+    <string name="yumix_open_last">Last used</string>
+    <string name="yumix_open_last_detail">Opens on the source you browsed last</string>
+    <string name="yumix_open_all">All sources</string>
+    <string name="yumix_open_all_detail">Always opens on the mix of your default sources</string>
+    <string name="yumix_open_ask">Ask at start</string>
+    <string name="yumix_open_ask_detail">Shows the source list when Yumeiro starts, so you pick where to begin</string>
+    <string name="history_count">%1$d played</string>
     <string name="downloads">Downloads</string>
     <string name="together">Together</string>
     <string name="everything_you_watched">Everything you watched</string>
@@ -5456,6 +5465,9 @@
     <string name="diag_copied">Diagnostics log copied</string>
     <string name="diag_copy">Copy</string>
     <string name="diag_clear">Clear</string>
+    <string name="diag_save">Save .txt</string>
+    <string name="diag_saved">Saved to %1$s</string>
+    <string name="diag_save_failed">Couldn\'t save the report. Use Share or Copy instead.</string>
     <string name="diag_share">Share diagnostics log</string>
     <string name="fi_title">Import from another app</string>
     <string name="fi_sub">Saved titles and reading progress from Mihon, Aniyomi or CloudStream</string>

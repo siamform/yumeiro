@@ -5533,4 +5533,16 @@
     <string name="music_server_option_desc">FLAC / ALAC asal daripada pelayan Navidrome atau Subsonic anda</string>
     <string name="music_server_connected">Bersambung</string>
     <string name="music_server_not_set_up">Belum disediakan</string>
+    <string name="history_tab_streams">Strim</string>
+    <string name="yumix_opens_on">Yumix dibuka pada</string>
+    <string name="yumix_open_last">Terakhir digunakan</string>
+    <string name="yumix_open_last_detail">Dibuka pada sumber yang anda layari terakhir</string>
+    <string name="yumix_open_all">Semua sumber</string>
+    <string name="yumix_open_all_detail">Sentiasa dibuka pada gabungan sumber lalai anda</string>
+    <string name="yumix_open_ask">Tanya semasa mula</string>
+    <string name="yumix_open_ask_detail">Menunjukkan senarai sumber semasa Yumeiro bermula supaya anda pilih tempat bermula</string>
+    <string name="history_count">%1$d dimainkan</string>
+    <string name="diag_save">Simpan .txt</string>
+    <string name="diag_saved">Disimpan ke %1$s</string>
+    <string name="diag_save_failed">Laporan tidak dapat disimpan. Gunakan Kongsi atau Salin.</string>
 </resources>

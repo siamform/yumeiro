@@ -440,7 +440,7 @@
     <ID>CyclomaticComplexMethod:OnlineRepository.kt$OnlineRepository$fun search(query: String, apis: List&lt;MainAPI&gt;, retry: Boolean = false, lane: Int = PriorityGate.PICKED): Flow&lt;SearchUpdate&gt;</ID>
     <ID>CyclomaticComplexMethod:OnlineRepository.kt$OnlineRepository$fun typeLabel(t: TvType?): String</ID>
     <ID>CyclomaticComplexMethod:OnlineRepository.kt$OnlineRepository$internal fun map(api: MainAPI, r: LoadResponse): OnlineDetail</ID>
-    <ID>CyclomaticComplexMethod:OnlineRowScreen.kt$@Composable fun OnlineHistoryScreen(onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:OnlineRowScreen.kt$@Composable fun OnlineHistoryScreen(onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, tabRow: (@Composable () -&gt; Unit)? = null)</ID>
     <ID>CyclomaticComplexMethod:OnlineRowScreen.kt$@Composable fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:OnlineRuntime.kt$OnlineErrors$fun friendly(e: Throwable, fallback: String = tr(R.string.something_went_wrong, "Something went wrong")): String</ID>
     <ID>CyclomaticComplexMethod:OnlineSearchScreen.kt$@Composable fun OnlineSearchScreen(onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit)</ID>
@@ -982,7 +982,7 @@
     <ID>LongMethod:OnlinePlayerUi.kt$@Composable private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -&gt; Boolean = { false }, onPick: (Int) -&gt; Unit)</ID>
     <ID>LongMethod:OnlinePlayerUi.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -&gt; Long, onPick: (dev.asfakul.yumeiro.online.OnlineSubtitle) -&gt; Unit)</ID>
     <ID>LongMethod:OnlinePlayerUi.kt$@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?, onOpenItem: (dev.asfakul.yumeiro.online.OnlineItem) -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>LongMethod:OnlineRowScreen.kt$@Composable fun OnlineHistoryScreen(onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit)</ID>
+    <ID>LongMethod:OnlineRowScreen.kt$@Composable fun OnlineHistoryScreen(onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, tabRow: (@Composable () -&gt; Unit)? = null)</ID>
     <ID>LongMethod:OnlineRowScreen.kt$@Composable fun OnlineRowScreen(api: String, title: String, pageName: String, pageData: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit)</ID>
     <ID>LongMethod:OnlineSearchScreen.kt$@Composable fun OnlineSearchScreen(onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit)</ID>
     <ID>LongMethod:OnlineSession.kt$OnlineSession$fun failover(context: Context, positionMs: Long, fromVideoId: String? = null): Boolean</ID>

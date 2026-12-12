@@ -92,7 +92,11 @@ class HomeNavigationDeviceTest {
      * row. Something watched (earlier classes in the suite): a card resumes it, in the player at the saved spot, or
      * on its title page when it can't play (r48 item 38). Either way Back returns to the feed.
      */
-    private fun boundsOf(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true)[0].fetchSemanticsNode().boundsInRoot }.getOrNull()
+    private fun boundsOf(tag: String) = runCatching {
+        // The first placed node: a lazy list's prefetched item is in the tree with empty bounds.
+        val nodes = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
+        rule.runOnUiThread { nodes.map { it.boundsInRoot }.firstOrNull { it.width > 0f && it.height > 0f } }
+    }.getOrNull()
 
     /** Scrolls the feed so the first [tag] node is fully between the top header and the bottom dock. */
     private fun clearOfOverlays(tag: String) {
@@ -114,15 +118,19 @@ class HomeNavigationDeviceTest {
     @Test fun h2_continueWatchingCardResumes() {
         closeGuide()
         waitTag("online_home")
-        if (!has("online_continue_card")) runCatching {
+        // r52 (api36 run 49016559367): the card was in the tree but not placed (bounds 0,0,0,0: the feed had composed it
+        // ahead, below the screen), so "has" skipped the scroll and the tap went nowhere. Always scroll to it.
+        runCatching {
             rule.onNodeWithTag("online_home_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("online_continue")); rule.waitForIdle()
         }
         if (!has("online_continue_card")) { log("continue: nothing watched, no row (by design)"); return }
+        rule.waitUntil(10_000) { boundsOf("online_continue_card") != null }
         // r52 (api36 run 49011278197): the tap left no trace (no opening layer, no session line). performScrollToNode
         // only brings the card into the list's bounds, and the list runs under the dock (edge-to-edge on API 35+),
         // so the centre tap could land on the dock. Bring the card clear of the dock and the header, as a user would.
         clearOfOverlays("online_continue_card")
-        rule.onAllNodesWithTag("online_continue_card", true)[0].performClick()
+        log("online_continue_card tapped at ${boundsOf("online_continue_card")}")
+        tap("online_continue_card")
         val until = android.os.SystemClock.uptimeMillis() + 60_000
         while (android.os.SystemClock.uptimeMillis() < until && !has("video_player_root") && !has("online_detail_screen")) Thread.sleep(300)
         log("continue card → player=${has("video_player_root")} detail=${has("online_detail_screen")}")
