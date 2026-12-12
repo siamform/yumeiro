@@ -247,7 +247,13 @@ fun PlayerControlsCard() {
         Text(stringResource(R.string.middle_and_bottom), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.play_and_pause_always_stay), color = TextTertiary, fontSize = 12.5.sp)
         SettingsToggleRow(tr(R.string.previous_and_next_video, "Previous and next video"), VideoPrefs.Extra.PREV_NEXT.hint, VideoPrefs.Extra.PREV_NEXT !in off, { VideoPrefs.setExtra(context, VideoPrefs.Extra.PREV_NEXT, it) }, "qa_extra_prev_next")
-        SettingsToggleRow(tr(R.string.rewind_and_forward_10_s, "Rewind and forward 10 s"), VideoPrefs.Extra.SEEK.hint, VideoPrefs.Extra.SEEK !in off, { VideoPrefs.setExtra(context, VideoPrefs.Extra.SEEK, it) }, "qa_extra_seek")
+        SettingsToggleRow(tr(R.string.rewind_and_forward_buttons, "Rewind and forward buttons"), VideoPrefs.Extra.SEEK.hint, VideoPrefs.Extra.SEEK !in off, { VideoPrefs.setExtra(context, VideoPrefs.Extra.SEEK, it) }, "qa_extra_seek")
+        // r50 item 12: the seek length, 10 s unless the person picks another (any whole seconds).
+        val seekStep by VideoPrefs.seekStepSec.collectAsState()
+        Text(tr(R.string.seek_step, "Seek step"), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+        Text(tr(R.string.seek_step_hint, "How far double tap, the rewind and forward buttons and the left and right keys of a TV remote jump"), color = TextTertiary, fontSize = 12.5.sp)
+        SecondsChoice(seekStep, VideoPrefs.SEEK_STEP_CHOICES, VideoPrefs.SEEK_STEP_MIN, VideoPrefs.SEEK_STEP_MAX, "qa_seek_step",
+            label = { tr(R.string.seconds_n, "%1\$d s", it) }) { VideoPrefs.setSeekStep(context, it) }
         SettingsToggleRow(tr(R.string.fullscreen_button, "Fullscreen button"), VideoPrefs.Extra.FULLSCREEN.hint, VideoPrefs.Extra.FULLSCREEN !in off, { VideoPrefs.setExtra(context, VideoPrefs.Extra.FULLSCREEN, it) }, "qa_extra_fullscreen")
         TextButton(onClick = {
             VideoPrefs.setControls(context, VideoPrefs.Control.entries.toList(), emptySet())

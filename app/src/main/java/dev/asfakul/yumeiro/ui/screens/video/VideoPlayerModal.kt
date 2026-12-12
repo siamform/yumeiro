@@ -1814,9 +1814,9 @@ private fun VideoPlayerModalContent(
             override fun onReceive(c: Context?, intent: Intent?) {
                 when (intent?.getIntExtra(PipController.EXTRA_CONTROL, 0)) {
                     PipController.CONTROL_PLAY_PAUSE -> if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
-                    PipController.CONTROL_REWIND -> seekPlayer((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                    PipController.CONTROL_REWIND -> seekPlayer((exoPlayer.currentPosition - SEEK_STEP_MS).coerceAtLeast(0L))
                     PipController.CONTROL_FORWARD -> seekPlayer(
-                        dev.asfakul.yumeiro.player.SeekMath.forward(exoPlayer.currentPosition, 10_000L, dev.asfakul.yumeiro.player.SeekMath.known(exoPlayer.duration, durationMs)),
+                        dev.asfakul.yumeiro.player.SeekMath.forward(exoPlayer.currentPosition, SEEK_STEP_MS, dev.asfakul.yumeiro.player.SeekMath.known(exoPlayer.duration, durationMs)),
                     )
                 }
             }
@@ -3134,7 +3134,8 @@ private fun VideoPlayerModalContent(
     }
 }
 
-private const val SEEK_STEP_MS = 10_000L
+/** r50 item 12: the user's seek step (Settings → Quality and audio → Seek step), 10 s by default. */
+private val SEEK_STEP_MS: Long get() = dev.asfakul.yumeiro.player.VideoPrefs.seekStepMs()
 
 private fun queryDisplayName(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

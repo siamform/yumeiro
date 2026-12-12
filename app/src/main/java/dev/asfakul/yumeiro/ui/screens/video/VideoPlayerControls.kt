@@ -604,6 +604,7 @@ fun VideoPlayerCenterControls(
     val off by dev.asfakul.yumeiro.player.VideoPrefs.extrasOff.collectAsState()
     val skips = !compact && dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in off
     val seeks = dev.asfakul.yumeiro.player.VideoPrefs.Extra.SEEK !in off
+    val seekStep by dev.asfakul.yumeiro.player.VideoPrefs.seekStepSec.collectAsState() // r50 item 12
     // r42: AnymeX's centre controls: previous / next as 44 dp tiles (24 dp icons, 16 dp corners), play / pause an
     // 80 dp target with a 42 dp icon, 32 dp between them (20 dp when the seek buttons sit in the row too).
     Row(
@@ -619,7 +620,7 @@ fun VideoPlayerCenterControls(
             else PlayerTile(icon, label, onClick, tag, kind = PlayerKit.Kind.NORMAL, enabledLook = enabledLook, slot = 48.dp)
         }
         if (skips) side(Icons.Rounded.SkipPrevious, tr(R.string.previous_video, "Previous video"), onPrevious, "video_previous_btn", hasPrevious)
-        if (seeks) side(Icons.Rounded.FastRewind, tr(R.string.rewind_10s, "Rewind 10s"), onRewind10s, "video_rewind_10s_btn")
+        if (seeks) side(Icons.Rounded.FastRewind, tr(R.string.rewind_n_s, "Rewind %1\$d s", seekStep), onRewind10s, "video_rewind_10s_btn")
 
         // Play / Pause / Replay
         val playSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -660,7 +661,7 @@ fun VideoPlayerCenterControls(
             )
         }
 
-        if (seeks) side(Icons.Rounded.FastForward, tr(R.string.forward_10s, "Forward 10s"), onForward10s, "video_forward_10s_btn")
+        if (seeks) side(Icons.Rounded.FastForward, tr(R.string.forward_n_s, "Forward %1\$d s", seekStep), onForward10s, "video_forward_10s_btn")
         if (skips) side(Icons.Rounded.SkipNext, tr(R.string.next_video, "Next video"), onNext, "video_next_btn", hasNext)
     }
 }

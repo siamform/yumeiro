@@ -72,7 +72,7 @@ object VideoPrefs {
      */
     enum class Extra(val label: String, val hint: String) {
         PREV_NEXT(tr(R.string.previous_and_next_video, "Previous and next video"), tr(R.string.the_skip_buttons_beside_rewind_and, "The skip buttons beside rewind and forward")),
-        SEEK(tr(R.string.rewind_and_forward_10_s, "Rewind and forward 10 s"), tr(R.string.the_round_10_s_buttons_beside, "The round 10 s buttons beside play; double tap still seeks")),
+        SEEK(tr(R.string.rewind_and_forward_buttons, "Rewind and forward buttons"), tr(R.string.the_round_10_s_buttons_beside, "The round buttons beside play (they jump by the seek step); double tap still seeks")),
         FULLSCREEN(tr(R.string.fullscreen_button, "Fullscreen button"), tr(R.string.the_button_at_the_end_of, "The button at the end of the seek bar; turning the phone still works")),
     }
 
@@ -116,6 +116,17 @@ object VideoPrefs {
     private val _resume = MutableStateFlow(true); val resume: StateFlow<Boolean> = _resume.asStateFlow()
     private val _infoOverlay = MutableStateFlow(false); val infoOverlay: StateFlow<Boolean> = _infoOverlay.asStateFlow()
     private val _infoFields = MutableStateFlow(DEFAULT_INFO_FIELDS); val infoFields: StateFlow<Set<InfoField>> = _infoFields.asStateFlow()
+    /**
+     * r50 item 12: how far double tap, the round rewind / forward buttons, the TV remote's left / right and the
+     * picture-in-picture buttons jump. 10 s unless the person picks another length (any whole seconds in range).
+     */
+    const val SEEK_STEP_DEFAULT = 10
+    const val SEEK_STEP_MIN = 5
+    const val SEEK_STEP_MAX = 600
+    val SEEK_STEP_CHOICES = listOf(5, 10, 15, 30, 42, 85)
+    private val _seekStepSec = MutableStateFlow(SEEK_STEP_DEFAULT); val seekStepSec: StateFlow<Int> = _seekStepSec.asStateFlow()
+    /** The seek step in milliseconds (read on every jump, so a change applies to a player that is already open). */
+    fun seekStepMs(): Long = _seekStepSec.value * 1_000L
 
     @Volatile private var loaded = false
 
@@ -138,6 +149,7 @@ object VideoPrefs {
         _barCount.value = p.getInt("bar_count", BAR_DEFAULT).coerceIn(BAR_MIN, BAR_MAX)
         _resume.value = p.getBoolean("resume", true)
         _infoOverlay.value = p.getBoolean("info_overlay", false)
+        _seekStepSec.value = p.getInt("seek_step_sec", SEEK_STEP_DEFAULT).coerceIn(SEEK_STEP_MIN, SEEK_STEP_MAX)
         _infoFields.value = p.getString("info_fields", null)?.let { s -> s.split(',').mapNotNull { n -> InfoField.entries.firstOrNull { it.name == n } }.toSet() } ?: DEFAULT_INFO_FIELDS
         loaded = true
     }
@@ -159,6 +171,7 @@ object VideoPrefs {
         // The source lists and the audio track picker follow the same default.
         dev.asfakul.yumeiro.online.AudioLanguages.setPreferred(c, if (v == AudioDefault.SUB) dev.asfakul.yumeiro.online.AudioLanguages.ORIG else dev.asfakul.yumeiro.online.AudioLanguages.DUB_OTHER)
     }
+    fun setSeekStep(c: Context, sec: Int) { val v = sec.coerceIn(SEEK_STEP_MIN, SEEK_STEP_MAX); _seekStepSec.value = v; edit(c) { putInt("seek_step_sec", v) } }
     fun setSpeed(c: Context, v: Float) { _speed.value = v; edit(c) { putFloat("speed", v) } }
     fun setDecoder(c: Context, v: Decoder) { _decoder.value = v; edit(c) { putString("decoder", v.name) } }
     fun setRenderer(c: Context, v: Renderer) { _renderer.value = v; edit(c) { putString("renderer", v.name) } }

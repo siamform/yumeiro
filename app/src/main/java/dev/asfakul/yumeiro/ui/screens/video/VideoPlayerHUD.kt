@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -236,6 +237,9 @@ fun DoubleTapFeedback(
         exit = fadeOut() + scaleOut(targetScale = 0.8f),
         modifier = modifier
     ) {
+        // r50 item 12: shows the user's seek step.
+        val step by dev.asfakul.yumeiro.player.VideoPrefs.seekStepSec.collectAsState()
+        val stepLabel = if (isForward) "+${step}s" else "-${step}s"
         Surface(
             shape = CircleShape,
             color = Color.Black.copy(alpha = 0.70f),
@@ -250,12 +254,12 @@ fun DoubleTapFeedback(
             ) {
                 Icon(
                     imageVector = if (isForward) Icons.Default.FastForward else Icons.Default.FastRewind,
-                    contentDescription = if (isForward) "+10s" else "-10s",
+                    contentDescription = stepLabel,
                     tint = Color.White,
                     modifier = Modifier.size(30.dp)
                 )
                 Text(
-                    text = if (isForward) "+10s" else "-10s",
+                    text = stepLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = TextPrimary,
                     fontWeight = FontWeight.Bold,
