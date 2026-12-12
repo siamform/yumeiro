@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import dev.asfakul.yumeiro.ui.components.StateMessage
 import dev.asfakul.yumeiro.ui.components.SubPageHeader
 import dev.asfakul.yumeiro.ui.components.TrackItemRow
 import dev.asfakul.yumeiro.ui.components.VideoRowCard
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
 import dev.asfakul.yumeiro.ui.theme.TextTertiary
 
@@ -120,10 +122,13 @@ internal fun HistoryPage(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, 
     val row: (@Composable () -> Unit)? = if (tabs.size < 2) null else {
         { PillTabRow(tabs.map { historyTabLabel(it) }, index, { tabIndex = it }, "history_tab", Modifier.padding(horizontal = 8.dp)) }
     }
-    when (tabs[index]) {
-        HistoryTab.STREAMS -> OnlineHistoryScreen(onBack, onOpenTitle, row)
-        HistoryTab.DEVICE -> OtherHistory(device.videos.size, onBack, row) { DeviceVideoHistory(device.videos, device.onPlay, device.onFavorite, device.onOptions) }
-        HistoryTab.MUSIC -> OtherHistory(music.tracks.size, onBack, row) { MusicHistory(music.tracks, music.currentId, music.onPlay, music.onFavorite) }
+    // Like every tabbed page (r34 item 13), the tabs also switch with a left / right swipe.
+    Box(Modifier.fillMaxSize().tabSwipe(index, tabs.size, { tabIndex = it }, enabled = tabs.size > 1)) {
+        when (tabs[index]) {
+            HistoryTab.STREAMS -> OnlineHistoryScreen(onBack, onOpenTitle, row)
+            HistoryTab.DEVICE -> OtherHistory(device.videos.size, onBack, row) { DeviceVideoHistory(device.videos, device.onPlay, device.onFavorite, device.onOptions) }
+            HistoryTab.MUSIC -> OtherHistory(music.tracks.size, onBack, row) { MusicHistory(music.tracks, music.currentId, music.onPlay, music.onFavorite) }
+        }
     }
 }
 
