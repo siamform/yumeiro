@@ -5545,4 +5545,5 @@
     <string name="diag_save">Зберегти .txt</string>
     <string name="diag_saved">Збережено в %1$s</string>
     <string name="diag_save_failed">Не вдалося зберегти звіт. Скористайтеся «Поділитися» або «Копіювати».</string>
+    <string name="n_titles">Тайтлів: %1$d</string>
 </resources>

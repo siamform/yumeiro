@@ -5545,4 +5545,5 @@
     <string name="diag_save">.txt opslaan</string>
     <string name="diag_saved">Opgeslagen in %1$s</string>
     <string name="diag_save_failed">Het rapport kon niet worden opgeslagen. Gebruik Delen of Kopiëren.</string>
+    <string name="n_titles">%1$d titels</string>
 </resources>

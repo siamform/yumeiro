@@ -1228,6 +1228,7 @@ fun MTPlayerApp(
                                 onOpenDownloadedTitle = { a, u, t -> navigateSub(Screen.DownloadedTitle.route(a, u, t)) },
                                 onOpenTogether = { navigateSub(Screen.WatchTogether.route) },
                                 onOpenLocalTitles = { navigateSub(Screen.LocalTitles.route) },
+                                onOpenLocalTitle = { navigateSub(Screen.LocalTitle.route(it)) },
                                 onOpenTracking = { navigateSub(Screen.TrackedLists.route) },
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
                                 onOpenOnlineTitle = openOnline,

@@ -5545,4 +5545,5 @@
     <string name="diag_save">.txt で保存</string>
     <string name="diag_saved">%1$s に保存しました</string>
     <string name="diag_save_failed">レポートを保存できませんでした。代わりに共有かコピーを使ってください。</string>
+    <string name="n_titles">%1$d 作品</string>
 </resources>

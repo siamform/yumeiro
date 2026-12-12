@@ -5550,4 +5550,5 @@
     <string name="music_server_option_desc">Original FLAC / ALAC from your Navidrome or Subsonic server</string>
     <string name="music_server_connected">Connected</string>
     <string name="music_server_not_set_up">Not set up</string>
+    <string name="n_titles">%1$d titles</string>
 </resources>

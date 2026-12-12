@@ -5545,4 +5545,5 @@
     <string name="diag_save">Сохранить .txt</string>
     <string name="diag_saved">Сохранено в %1$s</string>
     <string name="diag_save_failed">Не удалось сохранить отчёт. Используйте «Поделиться» или «Копировать».</string>
+    <string name="n_titles">Тайтлов: %1$d</string>
 </resources>
