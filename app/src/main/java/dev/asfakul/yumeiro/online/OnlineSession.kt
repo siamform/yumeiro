@@ -110,7 +110,7 @@ object OnlineSession {
         val link: OnlineLink? get() = links.getOrNull(linkIndex)
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) } // lazy: pure helpers (upNextArt) stay usable off the main looper
     /**
      * Round 13: source gathering, de-duplication and sorting run here, one event at a time, so
      * the main thread only receives finished state (it used to do all of it, a cause of ANRs).

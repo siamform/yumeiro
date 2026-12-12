@@ -621,7 +621,8 @@ fun LibraryScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         // r50 item 48 (owner: "Library must show all liked items"): favourite titles and liked videos.
-                        likedVideoSection(likedVideos, onPlayVideo, onOpenTitle = { onOpenOnlineTitle(it) })
+                        // It belongs to the All tab: a picked category (Dropped, Planning…) shows only that category.
+                        if (catData.tabFor(catSelected) == null) likedVideoSection(likedVideos, onPlayVideo, onOpenTitle = { onOpenOnlineTitle(it) })
                         // r39 item 37: one list. Downloaded titles sit with the saved ones (marked, and they open their
                         // normal page, offline too); the Downloaded shelf is gone.
                         videoCategorySection(

@@ -69,7 +69,7 @@ object BrowserCheck {
 
     private val cleared = ConcurrentHashMap<String, Clearance>()
     private val locks = ConcurrentHashMap<String, Mutex>()
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) } // lazy: classify / retryBlocked stay usable off the main looper
     @Volatile private var appContext: Context? = null
     @Volatile private var ua: String? = null
     /** Hosts the user dismissed recently: don't ask again for a while. */
