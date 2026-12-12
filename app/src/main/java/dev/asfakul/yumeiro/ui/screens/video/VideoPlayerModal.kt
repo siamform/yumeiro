@@ -7,6 +7,8 @@
 
 package dev.asfakul.yumeiro.ui.screens.video
 
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.statusBars
 import dev.asfakul.yumeiro.ui.theme.pageBackground
 import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.l10n.tr
@@ -87,6 +89,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -327,7 +330,8 @@ private fun VideoPlayerModalContent(
     var activeAudioFormat by remember(video.id) { mutableStateOf<Format?>(null) }
 
     // Screen adjustments
-    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    // r48 item 42: the picture size the person chose last time (Fill screen stays Fill screen).
+    var resizeMode by remember { PlayerSettings.init(context); mutableIntStateOf(PlayerSettings.resizeMode.value) }
     remember(context) { dev.asfakul.yumeiro.player.SubtitleStyleSettings.init(context); 0 }
     val subtitleStyle by dev.asfakul.yumeiro.player.SubtitleStyleSettings.style.collectAsState()
     // DEX-REG-1: the player's chrome and dialog flags live in one remembered holder, not 24 locals, so
@@ -345,7 +349,11 @@ private fun VideoPlayerModalContent(
     // fullscreen button switches to landscape + immersive mode.
     // BUG-5 TV-5: TV layout always plays full screen (PlayerOrientationRule).
     val tvPlayer = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
-    var isFullscreen by rememberSaveable { mutableStateOf(PlayerOrientationRule.pinnedFullscreen(tvPlayer, minimized)) }
+    // Issue #91 (comment): "Start videos in full screen" opens phones straight in full screen (upright videos then
+    // switch to vertical mode as before).
+    var isFullscreen by rememberSaveable {
+        mutableStateOf(PlayerOrientationRule.startFullscreen(tvPlayer, minimized, PlayerSettings.startFullscreen.value))
+    }
     var isInPipMode by remember { mutableStateOf(false) }
     // Floating (minimised) or system PiP: only the picture is shown, no controls or watch page.
     val hideChrome = isInPipMode || minimized
@@ -1275,6 +1283,7 @@ private fun VideoPlayerModalContent(
                 val insetsController = WindowCompat.getInsetsController(win, win.decorView)
                 insetsController.show(WindowInsetsCompat.Type.systemBars())
                 insetsController.isAppearanceLightStatusBars = originalLightStatusBars
+                PlayerCutout.apply(win, fullscreen = false)
                 win.attributes = win.attributes.apply {
                     screenBrightness = originalBrightness
                 }
@@ -1298,11 +1307,13 @@ private fun VideoPlayerModalContent(
                 insetsController.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                PlayerCutout.apply(win, fullscreen = true)
             } else {
                 // BUG-7 run 43920651380 (api33-lowram): the same orientation set again is still a binder
                 // call to system_server on the main thread; it took 1.5 s there. Only call on a change.
                 PlayerOrientationRule.request(tvPlayer, fullscreen = false, verticalVideo = false, tablet = isTablet).let { o -> if (act.requestedOrientation != o) act.requestedOrientation = o }
                 insetsController.show(WindowInsetsCompat.Type.systemBars())
+                PlayerCutout.apply(win, fullscreen = false)
             }
         }
     }
@@ -1359,7 +1370,7 @@ private fun VideoPlayerModalContent(
         } else if (verticalMode && activeVideoFormat != null && !portraitVideo) {
             // The next item in the queue is a normal (landscape) video: back to the normal layout.
             verticalMode = false
-            if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            resizeMode = PlayerSettings.resizeMode.value
             isFullscreen = false
         }
     }
@@ -1367,7 +1378,7 @@ private fun VideoPlayerModalContent(
         if (!isFullscreen && verticalMode) {
             verticalMode = false
             verticalLeft = true
-            if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            resizeMode = PlayerSettings.resizeMode.value
             if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.i("YuF12V", "vertical mode off (left by the user)")
         }
     }
@@ -1534,6 +1545,7 @@ private fun VideoPlayerModalContent(
         }
     }
     // r34 item 2: Open in… (More menu). One sheet in the app's modal style; only installed players are listed.
+    if (chrome.showTogether) dev.asfakul.yumeiro.ui.screens.watch.WatchTogetherSheet(onDismiss = { chrome.showTogether = false })
     if (chrome.showOpenIn) {
         val installedPlayers = remember { dev.asfakul.yumeiro.player.ExternalPlayers.installed(context) }
         val openReq = remember(video.uri) { dev.asfakul.yumeiro.player.OpenIn.request(video.uri, exoPlayer.currentMediaItem?.localConfiguration?.uri?.toString() ?: video.uri, dev.asfakul.yumeiro.stream.StreamRepository::requestFor) }
@@ -1922,7 +1934,7 @@ private fun VideoPlayerModalContent(
     }
 
     // Auto-hide controls timer (3.5 seconds)
-    val isAnyDialogOpen = chrome.showSleepSheet || chrome.showOpenIn || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
+    val isAnyDialogOpen = chrome.showSleepSheet || chrome.showOpenIn || chrome.showTogether || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
     // Remote / keyboard (TV, Fire TV, Bluetooth keyboards): every key press keeps the controls up
     // a little longer, so walking along the buttons never races the auto-hide.
     val tvLayout = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
@@ -1994,7 +2006,7 @@ private fun VideoPlayerModalContent(
                 holdBack = dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.VERTICAL_BACK_LEAVES),
             )
             if (dev.asfakul.yumeiro.BuildConfig.DEBUG) android.util.Log.i("YuBack", "vertical back fullscreen=$isFullscreen -> vertical=${next.vertical}")
-            if (!next.vertical && resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            if (!next.vertical) resizeMode = PlayerSettings.resizeMode.value
             verticalMode = next.vertical; verticalLeft = next.userLeft; isFullscreen = next.fullscreen
             return@BackHandler
         }
@@ -2195,6 +2207,7 @@ private fun VideoPlayerModalContent(
             .testTag("video_player_root")
     ) {
         if (verticalMode) Box(Modifier.size(1.dp).testTag("video_vertical_mode"))
+        if (isFullscreen) Box(Modifier.size(1.dp).testTag("video_fullscreen_on"))
         // Video Surface via Media3 PlayerView
         AndroidView(
             factory = { ctx ->
@@ -2554,6 +2567,8 @@ private fun VideoPlayerModalContent(
                             )
                         )
                     )
+                    // r48 items 6/13: in full screen the picture reaches into the notch; the controls stay clear of it.
+                    .then(if (isFullscreen) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout) else Modifier)
             ) {
                 // r37 item 21: the same actions feed the top bar (docked) and the row under the seek bar (full screen).
                 val speedLongAction: () -> Unit = {
@@ -2619,6 +2634,7 @@ private fun VideoPlayerModalContent(
                     onRotateClick = { rotateVideo(dev.asfakul.yumeiro.player.VideoRotation.next(chrome.rotation)) },
                     onRotateReset = { rotateVideo(0) },
                     actionsBelow = true,
+                    onTogetherClick = { chrome.showTogether = true },
                 )
 
                 // Round 13: Settings → Player → Player info overlay ("Stats for nerds").
@@ -2711,6 +2727,7 @@ private fun VideoPlayerModalContent(
                             onSleepTimerClick = { chrome.showSleepSheet = true },
                             onEnhanceClick = { chrome.showEnhanceSheet = true },
                             onOpenInClick = if (tvPlayer) null else ({ chrome.showOpenIn = true }),
+                            onTogetherClick = { chrome.showTogether = true },
                         )
                     }),
                 )
@@ -2942,6 +2959,7 @@ private fun VideoPlayerModalContent(
                 currentResizeMode = resizeMode,
                 onResizeModeSelect = { mode, label ->
                     resizeMode = mode
+                    PlayerSettings.setResizeMode(context, mode)
                     videoZoom = dev.asfakul.yumeiro.player.VideoZoom.State()
                     showToast(tr(R.string.aspect, "Aspect: %1\$s", label))
                 },
@@ -3224,6 +3242,8 @@ internal class PlayerChromeState {
     var showSleepSheet by mutableStateOf(false)
     /** r34 item 2: the "Open in…" sheet. */
     var showOpenIn by mutableStateOf(false)
+    /** r48 item 41. */
+    var showTogether by mutableStateOf(false)
     var showEnhanceSheet by mutableStateOf(false)
     var isScrubHUDVisible by mutableStateOf(false)
     var scrubTargetTimeMs by mutableLongStateOf(0L)
@@ -3278,4 +3298,26 @@ internal object ResumeNotice {
     }
     fun dismiss(key: String) { shownAt.remove(key); done[key] = now() }
     @androidx.annotation.VisibleForTesting internal fun resetForTests() { shownAt.clear(); done.clear(); now = { android.os.SystemClock.uptimeMillis() } }
+}
+
+/**
+ * r48 items 6/13: below Android 15 a full-screen landscape video left a black band where the notch is (the default
+ * cutout mode keeps content out of it while the bars are hidden). Full screen asks for the short edges; leaving it
+ * puts back what the window had.
+ */
+internal object PlayerCutout {
+    private var saved: Int? = null
+
+    /** The cutout mode for [fullscreen], given the window's own [current] mode. Pure. */
+    fun modeFor(fullscreen: Boolean, current: Int, saved: Int?): Int =
+        if (fullscreen) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else saved ?: current
+
+    fun apply(win: android.view.Window, fullscreen: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 28) return
+        val cur = win.attributes.layoutInDisplayCutoutMode
+        if (fullscreen && saved == null) saved = cur
+        val want = modeFor(fullscreen, cur, saved)
+        if (!fullscreen) saved = null
+        if (cur != want) win.attributes = win.attributes.apply { layoutInDisplayCutoutMode = want }
+    }
 }

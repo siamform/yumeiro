@@ -158,8 +158,27 @@ object BackupMeta {
             append('.')
             if (plan.redownload) append(tr(R.string.extensions_are_downloading_again_from_their_2, " Extensions are downloading again from their sources."))
             if (r.secrets > 0) append(tr(R.string.a_sign_in_that_has_expired, " A sign-in that has expired since the backup needs signing in again."))
+            // r48 item 29: tracker links and progress came back but no tracker is signed in (a backup without a
+            // password has no sign-ins): say so, instead of syncing silently stopping.
+            if (needsTrackerSignIn(trackerDataOnDevice(c), trackerSignedIn(c))) append(tr(R.string.trackers_sign_in_again_after_restore, " Your tracker links are back; sign in again in Settings → Tracking to keep syncing (sign-ins are only kept in a backup with a password)."))
         }
         p(c).edit().putLong("last_restore_at", System.currentTimeMillis()).putString("last_restore_text", text).putBoolean("show_restore_note", true).commit()
+    }
+
+    private val TRACKER_TOKENS = listOf("anilist_token", "mal_token", "kitsu_token", "simkl_token", "trakt_token")
+
+    /** Pure: a note is needed when tracker data is on the phone and no tracker is signed in. */
+    internal fun needsTrackerSignIn(hasTrackerData: Boolean, anySignedIn: Boolean) = hasTrackerData && !anySignedIn
+
+    internal fun trackerDataOnDevice(c: Context): Boolean =
+        c.applicationContext.getSharedPreferences("title_track_v1", Context.MODE_PRIVATE).all.isNotEmpty() ||
+            java.io.File(c.filesDir, "mal_links.json").let { it.isFile && it.length() > 2 } ||
+            java.io.File(c.filesDir, "tracking_v2.json").let { it.isFile && it.length() > 2 }
+
+    /** Whether any tracker token is stored (names only; nothing is opened or read out). */
+    internal fun trackerSignedIn(c: Context): Boolean {
+        val p = c.applicationContext.getSharedPreferences("online_secrets", Context.MODE_PRIVATE)
+        return TRACKER_TOKENS.any { p.contains("secret:$it") }
     }
 
     fun recordReset(c: Context, scopes: Set<String>) {

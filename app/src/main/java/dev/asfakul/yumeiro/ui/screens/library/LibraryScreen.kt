@@ -126,11 +126,13 @@ fun LibraryScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenDownloadedTitle: (api: String, titleUrl: String, title: String) -> Unit = { _, _, _ -> },
     onOpenTogether: () -> Unit = {},
+    onOpenLocalTitles: (() -> Unit)? = null,
     onOpenTracking: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
     onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
     onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
     onOpenNovel: (dev.asfakul.yumeiro.sources.novel.NovelItem) -> Unit = {},
+    outsideFavorites: List<AudioTrack> = emptyList(),
 ) {
     var selectedPlaylistId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // kept across rotation
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -351,7 +353,7 @@ fun LibraryScreen(
         libraryShortcuts(
             scanning = stats.isScanning, onVideos = onOpenVideos, onReading = onOpenReading, onEqualizer = onNavigateToEqualizer,
             onNewPlaylist = { showCreateDialog = true }, onRescan = onRescanClick, onHistory = onOpenHistory,
-            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking, onActivity = onOpenStats,
+            onDownloads = onOpenDownloads, onTogether = onOpenTogether, onTracking = onOpenTracking, onActivity = onOpenStats, onLocalTitles = onOpenLocalTitles,
         ),
         onDismiss = { toolsOpen = false },
     )
@@ -622,7 +624,7 @@ fun LibraryScreen(
                             recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
                             onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
                             onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                            listenedMs = listenedMs,
+                            listenedMs = listenedMs, outsideFavorites = outsideFavorites,
                         )
                     }
                 }

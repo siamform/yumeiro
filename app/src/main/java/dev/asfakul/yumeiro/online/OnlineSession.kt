@@ -41,6 +41,8 @@ object OnlineSession {
      * before starting. Round 13: was 2 s; playback now starts almost the moment the user taps.
      */
     private const val GATHER_MS = 350L
+    /** r48 item 39: the longest a start waits for a link with the chosen audio once other links are in. */
+    internal const val AUDIO_WAIT_MS = 3_000L
     /** Sources are shown (and handed to the UI) ten at a time; "Load more" adds ten. */
     const val PAGE = 10
     /** Hard cap on waiting for any link. */
@@ -198,6 +200,51 @@ object OnlineSession {
                 else -> onShowTitle(item) // episodes to choose, or the title page explains the problem
             }
         }
+    }
+
+    /**
+     * r48 item 38: a tap in Continue watching plays the episode being watched straight away, at the saved spot, in
+     * the player, instead of opening the title page from scratch. The details come from the cache when they are
+     * there (memory, then disk), so it is quick and works on a slow network; only when the episode can no longer be
+     * found (the source changed its list) or the source is gone does the title page open ([onShowTitle]).
+     */
+    fun resume(context: Context, entry: OnlineHistory.Entry, onShowTitle: (OnlineItem) -> Unit) {
+        val app = context.applicationContext
+        val item = entry.toItem()
+        job?.cancel()
+        _opening.value = item
+        job = scope.launch {
+            val provider = kotlinx.coroutines.withContext(Dispatchers.Default) { ExtensionManager.provider(entry.api) }
+            val detail = provider?.let { p -> runCatching { OnlineRepository.load(p, entry.url) }.onFailure { Log.w(TAG, "resume ${entry.name}", it) }.getOrNull() }
+            if (_opening.value != item) return@launch
+            _opening.value = null
+            OnlineHistory.ensureLoaded(app)
+            val target = detail?.let { d -> resumeTarget(d, entry, defaultVersion(d.versions)) { data -> OnlineHistory.progressOf(entry.api, data)?.finished == true } }
+            if (detail == null || target == null) { onShowTitle(item); return@launch }
+            play(app, detail, target.first, target.second)
+        }
+    }
+
+    /**
+     * r48 item 38: what Continue watching plays: (version, episode index; -1 = the movie). The saved version and
+     * episode when they are still listed (the episode is looked for in the other versions too); a finished episode
+     * goes on to the next one. Null when nothing fits (the title page opens instead). Pure.
+     */
+    internal fun resumeTarget(d: OnlineDetail, e: OnlineHistory.Entry, fallbackVersion: String, finished: (String) -> Boolean): Pair<String, Int>? {
+        val data = e.episodeData
+        if (data == null) {
+            val v = e.version.takeIf { it in d.versions } ?: fallbackVersion
+            return if (d.playData != null || episodesOf(d, v).isNotEmpty()) v to -1 else null
+        }
+        val order = listOf(e.version) + d.versions.filter { it != e.version }
+        for (v in order) {
+            if (v !in d.versions) continue
+            val eps = episodesOf(d, v)
+            val i = eps.indexOfFirst { it.data == data }
+            if (i < 0) continue
+            return v to (if (finished(data) && i + 1 < eps.size) i + 1 else i)
+        }
+        return null
     }
 
     /**
@@ -378,7 +425,8 @@ object OnlineSession {
         if (p.links.none { !it.audioOnly }) return false
         job?.cancel() // the previous episode's gathering, if still running
         dev.asfakul.yumeiro.player.StartTimeline.mark("prepared", "${p.links.size} links")
-        val seeded = s.copy(links = p.links, subtitles = p.subtitles, others = p.others, linksDone = true, linkIndex = 0, offer = null)
+        // r48 item 39: the chosen audio first among the prepared links too.
+        val seeded = s.copy(links = OnlineRepository.audioFirst(p.links, AudioLanguages.preferred.value ?: defaultAudioKey(), s.version), subtitles = p.subtitles, others = p.others, linksDone = true, linkIndex = 0, offer = null)
         val via = p.via
         if (via != null && dev.asfakul.yumeiro.online.anticipation.AnticipationPrefs.askBeforeAlternative.value) {
             Log.i(TAG, "prepared alternative from $via for ${s.title}: asking first")
@@ -493,7 +541,11 @@ object OnlineSession {
                 val anyPlayable = links.values.any { !it.audioOnly }
                 val ready = force || when {
                     // Starts on the first link that has a picture (an audio-only link waits for the burst).
-                    ownPlayable -> now - firstOwnAt >= GATHER_MS
+                    // r48 item 39: with Dub (or a language) chosen, a start on only other-audio links waits up to
+                    // AUDIO_WAIT_MS for a fitting one from the same extension (Sub links often arrive first).
+                    ownPlayable -> now - firstOwnAt >= GATHER_MS && (ownDone || now - firstOwnAt >= AUDIO_WAIT_MS ||
+                        !AudioLanguages.waitForPreferred(links.values.filter { it.via == null && !it.audioOnly }.map { it.name + " " + it.source },
+                            _state.value?.version.orEmpty(), AudioLanguages.preferred.value ?: defaultAudioKey()))
                     // B17: the fastest working source wins once the own extension is slow or has nothing.
                     anyPlayable -> ownDone || now - begun >= OtherSources.OWN_HOLD_MS
                     else -> false

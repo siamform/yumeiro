@@ -72,4 +72,20 @@ class CaptionsAboveControlsTest {
     @Test fun captionLayerShiftIsCapped() {
         assertEquals((200 * SubtitleStyleSettings.MAX_BOTTOM_PADDING).toInt(), SubtitleStyleSettings.controlsShiftPx(0, 200, 20))
     }
+
+    // r48 issue #94: the user's height moves the layer, so cues with their own line position follow it too.
+    @Test fun usersHeightMovesTheLayer() {
+        val lifted = SubtitleStyle(followSystem = false, lift = 0.2f)
+        assertEquals((h * 0.2f).toInt(), SubtitleStyleSettings.layerShiftPx(lifted, top, h, null))
+        assertEquals(0, SubtitleStyleSettings.layerShiftPx(SubtitleStyle(), top, h, null))
+        assertEquals("system style ignores the slider", 0, SubtitleStyleSettings.layerShiftPx(SubtitleStyle(followSystem = true, lift = 0.2f), top, h, null))
+    }
+
+    @Test fun layerTakesTheHigherOfUserAndControls() {
+        val low = SubtitleStyle(followSystem = false, lift = 0.05f)
+        val barTop = h - 260
+        assertEquals(SubtitleStyleSettings.controlsShiftPx(top, h, barTop), SubtitleStyleSettings.layerShiftPx(low, top, h, barTop))
+        val high = SubtitleStyle(followSystem = false, lift = 0.30f)
+        assertEquals((h * 0.30f).toInt(), SubtitleStyleSettings.layerShiftPx(high, top, h, barTop))
+    }
 }

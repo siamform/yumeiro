@@ -650,6 +650,21 @@ object OnlineRepository {
         detail
     }
 
+    /**
+     * r48 item 11: some extensions put the very same episodes (same play data) under both Subbed and Dubbed, so the
+     * Sub and Dub chips opened one identical source list twice. A version whose episodes are exactly another's is
+     * dropped; its links still split into Sub / Dub groups by their own labels. Pure.
+     */
+    internal fun mergeSameVersions(versions: Map<String, List<OnlineEpisode>>): Map<String, List<OnlineEpisode>> {
+        if (versions.size < 2) return versions
+        val kept = LinkedHashMap<String, List<OnlineEpisode>>()
+        for ((k, list) in versions) {
+            val sig = list.map { it.data }
+            if (kept.values.none { it.size == sig.size && it.map { e -> e.data } == sig }) kept[k] = list
+        }
+        return kept
+    }
+
     internal fun map(api: MainAPI, r: LoadResponse): OnlineDetail {
         val seasonNames = (r as? EpisodeResponse)?.seasonNames.orEmpty()
             .mapNotNull { s -> s.name?.takeIf { it.isNotBlank() }?.let { s.season to it } }.toMap()
@@ -663,6 +678,7 @@ object OnlineRepository {
                 .filter { it.value.isNotEmpty() }
                 .sortedBy { when (it.key) { DubStatus.Subbed -> 0; DubStatus.Dubbed -> 1; else -> 2 } }
                 .associate { (status, list) -> versionLabel(status) to list.map { it.toEpisode() } }
+                .let { mergeSameVersions(it) }
             is TorrentLoadResponse -> { unsupported = tr(R.string.torrent_sources_arent_supported, "Torrent sources aren't supported"); emptyMap() }
             else -> { unsupported = tr(R.string.this_kind_of_title_isnt_supported, "This kind of title isn't supported yet"); emptyMap() }
         }
@@ -784,11 +800,20 @@ object OnlineRepository {
      * Best first: real video before audio-only files, then quality (CloudStream's "unknown" is 400
      * or 0 — ranked like a typical 720p), adaptive formats, MP4 before other containers, then name.
      */
+    /**
+     * r48 item 39: prepared links (found before Play) keep their order except that links labelled with another
+     * audio than [preferAudio] go after the rest, so a prepared Sub link never starts first when Dub was chosen.
+     */
+    fun audioFirst(links: List<OnlineLink>, preferAudio: String?, version: String = ""): List<OnlineLink> {
+        if (preferAudio.isNullOrEmpty()) return links
+        return links.sortedBy { l -> AudioLanguages.classify(l.name + " " + l.source, version).let { a -> if (AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio)) 1 else 0 } }
+    }
+
     fun sortLinks(links: List<OnlineLink>, preferAudio: String? = null, version: String = "", maxHeight: Int = 0, memoryApi: String? = null): List<OnlineLink> {
         // Round 13: the audio key is worked out once per link, not inside the comparator (which
         // ran the language regexes thousands of times per re-sort).
         val unique = links.distinctBy { it.url }
-        val audioMiss = if (preferAudio == null) null else unique.associate { l -> l.url to AudioLanguages.filterKey(AudioLanguages.classify(l.name + " " + l.source, version)).let { k -> k.isNotEmpty() && k != preferAudio } }
+        val audioMiss = if (preferAudio == null) null else unique.associate { l -> l.url to AudioLanguages.classify(l.name + " " + l.source, version).let { a -> AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio) } }
         return unique.sortedWith(
             compareBy<OnlineLink> { it.audioOnly }
                 // Round 9: the user's remembered audio language plays first when a source has it.

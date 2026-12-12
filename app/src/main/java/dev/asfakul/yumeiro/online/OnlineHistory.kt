@@ -41,6 +41,9 @@ object OnlineHistory {
         val updatedAt: Long,
         /** From an 18+ extension or an 18+ title (kept out of feeds when 18+ activity is private). */
         val adult: Boolean = false,
+        /** r48 item 40: season and episode number of [episodeData], so another source of the title can resume it. */
+        val season: Int? = null,
+        val number: Int? = null,
     ) {
         val key: String get() = "$api|$url"
         val fraction: Float get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
@@ -160,12 +163,35 @@ object OnlineHistory {
         val entry = Entry(
             detail.api, detail.url, detail.name, detail.posterUrl, detail.posterHeaders, detail.type, version,
             episode?.data, episode?.label, positionMs, durationMs, now,
-            adult = AdultContent.isAdult(detail.api, detail.type),
+            adult = AdultContent.isAdult(detail.api, detail.type), season = episode?.season, number = episode?.episode,
         )
         _entries.value = (if (finishedMovie) emptyList() else listOf(entry)) + _entries.value.filterNot { it.key == entry.key }.take(MAX_TITLES - 1)
         _version.value++
         save()
         dev.asfakul.yumeiro.widget.ContinueWidget.maybeRefresh(context, "${entry.key}|${entry.episodeData}")
+    }
+
+    /**
+     * r48 item 40: the newest activity on the same title from another source (another extension, or the same one under
+     * another address), matched by its folded name and kind (series vs movie). Pure.
+     */
+    fun elsewhere(list: List<Entry>, api: String, url: String, name: String, series: Boolean): Entry? {
+        fun fold(t: String) = SearchRanker.normalize(t.replace("'", "").replace("\u2019", ""))
+        val want = fold(name).ifEmpty { return null }
+        return list.filter { !(it.api == api && it.url == url) && (it.episodeData != null) == series && fold(it.name) == want }
+            .maxByOrNull { it.updatedAt }
+    }
+
+    /**
+     * r48 item 40: the episode of [episodes] (this page's list) that [e] was watching elsewhere: same season and
+     * number, or the same number when either has no season. -1 for a movie; null when this list does not have it. Pure.
+     */
+    fun episodeIndexFor(e: Entry, episodes: List<OnlineEpisode>): Int? {
+        if (e.episodeData == null) return -1
+        val n = e.number ?: return null
+        val exact = episodes.indexOfFirst { it.episode == n && it.season == e.season }
+        if (exact >= 0) return exact
+        return episodes.indexOfFirst { it.episode == n && (it.season == null || e.season == null) }.takeIf { it >= 0 }
     }
 
     /**
@@ -320,13 +346,14 @@ object OnlineHistory {
         runCatching { dev.asfakul.yumeiro.data.SafeJsonFile.write(f, o.toString()) }.onFailure { Log.w(TAG, "save", it) }
     }
 
-    private fun entryJson(e: Entry) = JSONObject()
+    internal fun entryJson(e: Entry) = JSONObject()
         .put("api", e.api).put("url", e.url).put("name", e.name).put("poster", e.posterUrl)
         .put("posterHeaders", JSONObject(e.posterHeaders)).put("type", e.type).put("version", e.version)
         .put("episodeData", e.episodeData).put("episodeLabel", e.episodeLabel)
         .put("position", e.positionMs).put("duration", e.durationMs).put("at", e.updatedAt).put("adult", e.adult)
+        .apply { e.season?.let { put("season", it) }; e.number?.let { put("epNo", it) } }
 
-    private fun entryFrom(o: JSONObject): Entry? {
+    internal fun entryFrom(o: JSONObject): Entry? {
         val api = o.optString("api").ifBlank { return null }
         val url = o.optString("url").ifBlank { return null }
         val headers = o.optJSONObject("posterHeaders")?.let { h -> h.keys().asSequence().associateWith { h.optString(it) } }.orEmpty()
@@ -335,6 +362,7 @@ object OnlineHistory {
             o.optString("type").ifBlank { null }, o.optString("version"), o.optString("episodeData").ifBlank { null },
             o.optString("episodeLabel").ifBlank { null }, o.optLong("position"), o.optLong("duration"), o.optLong("at"),
             adult = o.optBoolean("adult", false),
+            season = if (o.has("season")) o.optInt("season") else null, number = if (o.has("epNo")) o.optInt("epNo") else null,
         )
     }
 

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudDownload
@@ -138,9 +139,11 @@ internal fun libraryShortcuts(
     scanning: Boolean,
     onVideos: () -> Unit, onReading: () -> Unit, onEqualizer: () -> Unit, onNewPlaylist: () -> Unit,
     onRescan: () -> Unit, onHistory: () -> Unit, onDownloads: () -> Unit, onTogether: () -> Unit,
-    onTracking: () -> Unit = {}, onActivity: (() -> Unit)? = null,
+    onTracking: () -> Unit = {}, onActivity: (() -> Unit)? = null, onLocalTitles: (() -> Unit)? = null,
 ): List<LibraryShortcut> = listOfNotNull(
     LibraryShortcut(tr(R.string.videos, "Videos"), Icons.Default.VideoLibrary, Color(0xFFFF5F6D), Color(0xFFFF9A44), "lib_sc_videos", onClick = onVideos),
+    // Issue #91: the local library (your own videos as titles).
+    onLocalTitles?.let { LibraryShortcut(tr(R.string.my_titles, "My titles"), Icons.Default.Movie, Color(0xFFFF5F6D), Color(0xFFFF9A44), "lib_sc_local_titles", onClick = it) },
     LibraryShortcut(tr(R.string.reading, "Reading"), Icons.AutoMirrored.Filled.MenuBook, Color(0xFF8E5CFF), Color(0xFFC77DFF), "lib_sc_reading", onClick = onReading),
     LibraryShortcut(tr(R.string.equalizer, "Equalizer"), Icons.Default.Equalizer, Color(0xFF00B89C), Color(0xFF43E3A5), "lib_eq_card", onClick = onEqualizer),
     LibraryShortcut(tr(R.string.new_playlist, "New playlist"), Icons.Default.Add, Color(0xFFFFA41B), Color(0xFFFFD43B), "add_playlist_button", onClick = onNewPlaylist),

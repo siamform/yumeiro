@@ -166,21 +166,34 @@ object Simkl {
     /** Ids and names Simkl can match on. Any subset works; Simkl uses the first that resolves. */
     data class Match(val title: String, val year: Int?, val mal: Int? = null, val anilist: Int? = null, val imdb: String? = null, val tmdb: Int? = null)
 
+    /** r48 item 27: a title with a MAL or AniList id is an anime entry (one entry per season on those sites). */
+    internal fun isAnime(m: Match): Boolean = m.mal != null || m.anilist != null
+
     internal fun historyBody(m: Match, season: Int?, episode: Int?): JSONObject {
+        val anime = isAnime(m)
+        // r48 item 27: Simkl matches ids in priority order (imdb / tmdb before mal), and reads anime episodes as one
+        // flat season (AniDB order). A later season sent with the series' TMDB/IMDb id and its season number matched
+        // the wrong entry or nothing, so anime carries only its own per-season ids and season 1.
         val ids = JSONObject().apply {
             m.mal?.let { put("mal", it) }; m.anilist?.let { put("anilist", it) }
-            m.imdb?.takeIf { it.startsWith("tt") }?.let { put("imdb", it) }; m.tmdb?.let { put("tmdb", it) }
+            if (!anime) { m.imdb?.takeIf { it.startsWith("tt") }?.let { put("imdb", it) }; m.tmdb?.let { put("tmdb", it) } }
         }
         val item = JSONObject().put("title", m.title).apply { m.year?.let { put("year", it) }; if (ids.length() > 0) put("ids", ids) }
-        return if (episode == null) JSONObject().put("movies", JSONArray().put(item))
-        else JSONObject().put("shows", JSONArray().put(item.put("seasons", JSONArray().put(
-            JSONObject().put("number", season ?: 1).put("episodes", JSONArray().put(JSONObject().put("number", episode)))))))
+        if (episode == null) return JSONObject().put(if (anime) "anime" else "movies", JSONArray().put(item))
+        val seasonNo = if (anime) 1 else season ?: 1
+        return JSONObject().put(if (anime) "anime" else "shows", JSONArray().put(item.put("seasons", JSONArray().put(
+            JSONObject().put("number", seasonNo).put("episodes", JSONArray().put(JSONObject().put("number", episode)))))))
     }
 
-    /** True when Simkl reports at least one added item. */
+    /**
+     * True when Simkl matched the item. r48 item 27: Simkl answers 201 even when nothing matched, and an episode that
+     * was already watched adds nothing; success is "nothing in not_found" (as Simkl's docs say), not "added > 0".
+     */
     internal fun added(text: String): Boolean = runCatching {
-        val a = JSONObject(text).optJSONObject("added") ?: return false
-        a.optInt("movies") + a.optInt("shows") + a.optInt("episodes") > 0
+        val o = JSONObject(text)
+        val missed = o.optJSONObject("not_found")?.let { nf -> listOf("movies", "shows", "anime", "episodes").sumOf { nf.optJSONArray(it)?.length() ?: 0 } } ?: 0
+        val a = o.optJSONObject("added")
+        missed == 0 && (a != null || o.has("not_found"))
     }.getOrDefault(false)
 
     /** Marks a movie (episode == null) or an episode watched. */

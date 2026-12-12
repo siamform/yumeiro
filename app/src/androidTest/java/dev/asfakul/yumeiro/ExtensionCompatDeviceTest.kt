@@ -36,6 +36,9 @@ class ExtensionCompatDeviceTest {
                 if (generateSequence(t) { it.cause }.any { it is IOException }) Log.w("MTDeviceTest", "$name: download failed: $t")
                 // A safety hold is the scanner's decision about the author's latest build, not a compatibility
                 // problem (9 Dec 2026: Ultima's new build deletes files in /sdcard/Cloudstream3). Logged, not failed.
+                // r48: Ultima's hold was a scanner false positive (the delete and the /sdcard path live in different
+                // classes); it must load now.
+                else if (t is ExtensionManager.HeldBack && name == "Ultima") { failures += "$name: held back: ${t.message}"; Log.e("MTDeviceTest", "R48 Ultima still held back", t) }
                 else if (t is ExtensionManager.HeldBack) Log.w("MTDeviceTest", "$name: held back by the safety check: ${t.message}")
                 else { failures += "$name: ${t.message}"; Log.e("MTDeviceTest", "$name failed", t) }
             }

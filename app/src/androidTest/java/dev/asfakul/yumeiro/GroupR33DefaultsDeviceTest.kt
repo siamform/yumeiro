@@ -56,11 +56,31 @@ class GroupR33DefaultsDeviceTest {
         assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", done)
     }
 
+    /** r48 item 33: the ask fills Yumix only when no extension besides Yumeiro is on; this many others are on. */
+    private fun otherExtensionsOn(): Int {
+        runCatching { rule.waitUntil(60_000) { dev.asfakul.yumeiro.online.ExtensionManager.state.value.ready } }
+        val s = dev.asfakul.yumeiro.online.OnlineSettings
+        return dev.asfakul.yumeiro.ui.screens.online.YumixHeader.thirdParty(
+            dev.asfakul.yumeiro.online.ExtensionManager.feedProviders(s.adult.value, s.adultPrivate.value).map { it.name })
+    }
+
     @Test fun freshInstallStartsWithYumeiroAndBackgroundPlayOff() {
         FirstRun.toTabs(rule); settle()
         val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
         log("R33DEF install first=${pi.firstInstallTime} last=${pi.lastUpdateTime}")
         FirstRun.clickTag(rule, "nav_tab_yumix"); settle()
+        val others = otherExtensionsOn()
+        if (others > 0) {
+            // r48 item 33: with other extensions on, Yumix keeps their feed and does not ask; the defaults still hold.
+            settle(1_500)
+            assertFalse("no Turn on ask while $others other extensions are on", has("yumix_needs_yumeiro"))
+            val saved = ctx.getSharedPreferences("yumeiro_catalog", Context.MODE_PRIVATE)
+            assertFalse("Yumeiro starts off", dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(ctx))
+            assertFalse("background play for video is off", dev.asfakul.yumeiro.player.PlayerSettings.backgroundPlay.value)
+            log("R33DEF_RESULT PASS others=$others saved=${saved.contains("enabled")}")
+            dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
+            return
+        }
         wait("Yumix asks to turn the Yumeiro extension on", 60_000) { has("yumix_needs_yumeiro") }
         FirstRun.shot("r33_def_a_ask")
         val saved = ctx.getSharedPreferences("yumeiro_catalog", Context.MODE_PRIVATE)

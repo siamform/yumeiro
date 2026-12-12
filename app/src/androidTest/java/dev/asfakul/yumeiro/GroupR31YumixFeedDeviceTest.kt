@@ -46,6 +46,13 @@ class GroupR31YumixFeedDeviceTest {
         val v = if (on) "enable" else "disable"
         shell("svc wifi $v"); shell("svc data $v")
     }
+    /** r48 item 33: the ask fills Yumix only when no extension besides Yumeiro is on; this many others are on. */
+    private fun otherExtensionsOn(): Int {
+        runCatching { rule.waitUntil(60_000) { dev.asfakul.yumeiro.online.ExtensionManager.state.value.ready } }
+        val s = dev.asfakul.yumeiro.online.OnlineSettings
+        return dev.asfakul.yumeiro.ui.screens.online.YumixHeader.thirdParty(
+            dev.asfakul.yumeiro.online.ExtensionManager.feedProviders(s.adult.value, s.adultPrivate.value).map { it.name })
+    }
     private fun openYumix() {
         FirstRun.toTabs(rule); settle()
         FirstRun.clickTag(rule, "nav_tab_yumix"); settle()
@@ -58,6 +65,16 @@ class GroupR31YumixFeedDeviceTest {
             dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false)
             rule.activityRule.scenario.recreate()
             settle(1_500)
+            val others = otherExtensionsOn()
+            if (others > 0) {
+                // r48 item 33: other extensions still fill the mix, so the feed stays and the ask does not cover it.
+                wait("the feed from the other extensions", 60_000) { has("online_home_list") || has("online_hero") }
+                settle(1_500)
+                assertFalse("no Turn on ask while $others other extensions are on", has("yumix_needs_yumeiro"))
+                FirstRun.shot("r31_feed_a_others")
+                log("R31FEED_RESULT_A PASS others=$others")
+                return
+            }
             wait("the Turn on ask", 60_000) { has("yumix_needs_yumeiro") }
             settle()
             assertFalse("no banner while Yumeiro is off", has("online_hero"))

@@ -34,8 +34,15 @@ class GroupR31YumixHeaderTest {
     @Test fun a_extensionsIconRule() {
         assertTrue(YumixHeader.showExtensions(onYumixOnline = true, pickable = 1, yumeiroSelected = false))
         assertFalse("no extension besides Yumeiro", YumixHeader.showExtensions(true, 0, false))
-        assertFalse("Yumeiro extension selected", YumixHeader.showExtensions(true, 3, true))
+        // r48 item 32: stays while the Yumeiro extension is selected (way back to the others).
+        assertTrue("Yumeiro extension selected", YumixHeader.showExtensions(true, 3, true))
+        assertTrue("Yumeiro selected, nothing else on", YumixHeader.showExtensions(true, 0, true))
         assertFalse("Music or another link", YumixHeader.showExtensions(false, 3, false))
+        // r48 item 33: the Yumeiro gate only when nothing else can fill Yumix.
+        assertTrue(YumixHeader.needsYumeiro(yumeiroOn = false, otherExtensionsOn = 0, engineSettled = true))
+        assertFalse("other extensions fill the mix", YumixHeader.needsYumeiro(false, 2, true))
+        assertFalse("engine still loading", YumixHeader.needsYumeiro(false, 0, false))
+        assertFalse(YumixHeader.needsYumeiro(true, 0, true))
         assertEquals(2, YumixHeader.thirdParty(listOf("Yumeiro", "HiAnime", "Vega")))
         assertEquals(0, YumixHeader.thirdParty(listOf("Yumeiro")))
     }

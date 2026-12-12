@@ -31,6 +31,9 @@ internal object PlayerOrientationRule {
     /** TV layout plays full screen whenever the player is not floating; there is no watch-page layout to go back to. */
     fun pinnedFullscreen(tv: Boolean, minimized: Boolean): Boolean = tv && !minimized
 
+    /** Issue #91 (comment): how a player opens. TV: always full screen; phone: full screen when the setting is on. */
+    fun startFullscreen(tv: Boolean, minimized: Boolean, setting: Boolean): Boolean = !minimized && (tv || setting)
+
     /**
      * r34 item 2: auto-rotate. With Android's auto-rotate on, turning a phone sideways opens full screen and turning it
      * upright again leaves it (like the big video apps). The player pins its orientation, so the sensor angle is read

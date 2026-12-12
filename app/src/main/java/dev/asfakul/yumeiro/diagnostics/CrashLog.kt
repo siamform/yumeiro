@@ -50,6 +50,7 @@ object CrashLog {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             reserve = null
+            runCatching { DiagLog.log(DiagLog.Cat.CRASH, "thread ${thread.name}", error.javaClass.simpleName + (error.message?.let { ": $it" } ?: "")); DiagLog.flushNow() }
             val oom = generateSequence(error) { it.cause }.any { it is OutOfMemoryError }
             runCatching {
                 val f = write(d, if (oom) "Out of memory" else "Crash", "Thread: ${thread.name}", error,
@@ -67,6 +68,7 @@ object CrashLog {
 
     /** A problem that was caught (an extension crash the app survived), kept for the developer too. */
     fun nonFatal(where: String, error: Throwable) {
+        runCatching { DiagLog.error(where, error, if (where.contains("extension", true) || where.contains("plugin", true)) DiagLog.Cat.FEATURE else DiagLog.Cat.ERROR) }
         val d = dir ?: return
         runCatching { write(d, "Handled", where, error) }
     }
@@ -97,6 +99,8 @@ object CrashLog {
             append("ABI: ").append(Build.SUPPORTED_ABIS.joinToString()).append("\n\n")
             if (error != null) append(scrub(sw.toString()))
             if (body != null) append(scrub(body))
+            // r48 item 30: what happened before (the diagnostics log, already scrubbed).
+            runCatching { DiagLog.tail(60) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { append("\n\n--- Recent events (diagnostics log) ---\n").append(it).append('\n') }
         }
         val f = File(d, "${kind.lowercase()}-$at.txt")
         f.writeText(text.take(256_000))

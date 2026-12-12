@@ -73,14 +73,16 @@ internal fun SecurityChecksCard() {
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 16.sp,
             )
             sites.forEach { s ->
+                // r48 item 3: a pass whose cookies are gone is shown as expired, not as verified.
+                val present = remember(s.host, s.at, now) { s.state != VerificationCenter.State.CLEAR || runCatching { dev.asfakul.yumeiro.online.web.BrowserCheck.passPresent(s.host) }.getOrDefault(true) }
                 val (icon, tint) = when (s.state) {
-                    VerificationCenter.State.CLEAR -> Icons.Default.VerifiedUser to SpotifyGreen
+                    VerificationCenter.State.CLEAR -> if (present) Icons.Default.VerifiedUser to SpotifyGreen else Icons.Default.PauseCircle to TextSecondary
                     VerificationCenter.State.NEEDS_YOU -> Icons.Default.TouchApp to WarningTone
                     VerificationCenter.State.PAUSED -> Icons.Default.PauseCircle to TextSecondary
                     VerificationCenter.State.BLOCKED -> Icons.Default.Block to WarningTone
                     VerificationCenter.State.FAILED -> Icons.Default.ErrorOutline to TextSecondary
                 }
-                val line = VerificationPolicy.describe(s, now)
+                val line = VerificationPolicy.describe(s, now, present)
                 Row(
                     Modifier.fillMaxWidth().padding(top = 10.dp).testTag("security_check_${s.host}")
                         .semantics(mergeDescendants = false) { contentDescription = (if (s.label == s.host) s.host else "${s.label}, ${s.host}") + ". $line" },

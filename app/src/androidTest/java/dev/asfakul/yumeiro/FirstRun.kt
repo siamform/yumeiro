@@ -23,6 +23,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.test.platform.app.InstrumentationRegistry
 
 /**
@@ -396,11 +398,20 @@ object FirstRun {
             // (run 46233082492, api36, GroupR28RedditDeviceTest a_).
             val roots = rule.onAllNodes(isRoot(), true).fetchSemanticsNodes()
             val nodes = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
+            // r48 (run 48828252649, api36): performScrollToNode can stop with a Settings row behind the floating
+            // bottom bar; the real touch then hit the Library tab. A row whose centre is under the bar is not visible.
+            val dock = if (tag.startsWith("nav_")) emptyList() else rule.onAllNodesWithTag("app_dock", true).fetchSemanticsNodes()
             return rule.runOnUiThread {
                 val root = roots.maxByOrNull { it.size.height } ?: return@runOnUiThread -1
+                // Only a bar in the node's own window can cover it: a sheet or dialog is drawn above the bar
+                // (run 48884940222, api33-lowram: the Space sheet's Gallery tile sat over the bar's place and never counted).
+                fun top(n: androidx.compose.ui.semantics.SemanticsNode): Int { var x = n; while (true) { x = x.parent ?: return x.id } }
+                val bars = dock.map { top(it) to it.boundsInRoot }
                 nodes.indexOfFirst { n ->
                     val b = n.boundsInRoot
-                    b.width > 1f && b.height > 1f && b.left >= -1f && b.top >= -1f && b.right <= root.size.width + 1f && b.bottom <= root.size.height + 1f
+                    val own = top(n)
+                    b.width > 1f && b.height > 1f && b.left >= -1f && b.top >= -1f && b.right <= root.size.width + 1f && b.bottom <= root.size.height + 1f &&
+                        bars.none { (r, bar) -> r == own && bar.contains(b.center) }
                 }
             }
         }
@@ -413,7 +424,13 @@ object FirstRun {
         var ok = runCatching { rule.waitUntil(minOf(timeoutMs, 8_000)) { runCatching { visible() >= 0 }.getOrDefault(false) }; true }.getOrDefault(false)
         if (!ok) {
             dismissPrompts(rule); scrollTo(rule, tag)
-            ok = runCatching { rule.waitUntil(timeoutMs) { runCatching { visible() >= 0 }.getOrDefault(false) }; true }.getOrDefault(false)
+            ok = runCatching { rule.waitUntil(8_000) { runCatching { visible() >= 0 }.getOrDefault(false) }; true }.getOrDefault(false)
+            // Still behind the bar: lift the page a quarter screen with a real swipe, as a user would.
+            if (!ok && has(rule, tag)) runCatching {
+                rule.onAllNodes(isRoot(), true)[0].performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, height * 0.6f), androidx.compose.ui.geometry.Offset(centerX, height * 0.35f), 300) }
+                rule.waitForIdle()
+            }
+            if (!ok) ok = runCatching { rule.waitUntil(timeoutMs) { runCatching { visible() >= 0 }.getOrDefault(false) }; true }.getOrDefault(false)
         }
         if (!ok) { shot("missing_$tag"); throw AssertionError("no visible '$tag' after ${timeoutMs}ms · ${onScreen(rule)}") }
         // FINAL-19 (tv-api34 P1, runs 44613955120 and 44640840216): the tap is a real touch. When it lands

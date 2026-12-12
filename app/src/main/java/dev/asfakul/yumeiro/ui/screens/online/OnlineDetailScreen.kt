@@ -225,7 +225,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val versions = d.versions
     // F-01: a Dub / Sub chip tapped on the poster picks that version first.
     var version by rememberSaveable(d.url) {
-        mutableStateOf(dev.asfakul.yumeiro.online.VersionHint.pick(versions, dev.asfakul.yumeiro.online.VersionHint.take(d.url), dev.asfakul.yumeiro.online.OnlineSession.defaultVersion(versions)))
+        // r48 item 40: a title being watched opens on the version being watched, so Continue finds its episode.
+        mutableStateOf(dev.asfakul.yumeiro.online.VersionHint.pick(versions, dev.asfakul.yumeiro.online.VersionHint.take(d.url),
+            OnlineHistory.entry(d.api, d.url)?.version?.takeIf { it in versions } ?: dev.asfakul.yumeiro.online.OnlineSession.defaultVersion(versions)))
     }
     if (version !in versions && versions.isNotEmpty()) version = versions.first()
     val seasons = remember(d, version) { d.seasons(version) }
@@ -425,6 +427,9 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     if (canDownload) TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.height(50.dp), current = target, onVersion = { version = it }, compact = true)
                     FavoriteButton(d)
                 }
+                // r48 item 40: the last activity on this title, from this source or any other one (another extension
+                // or an old address), with a way to carry on from there on this page's source.
+                if (canPlay) LastActivity(d, version, resume, historyVersion)
                 // r31 §10: Rate moved to the Rate tab under the player.
                 d.plot?.takeIf { it.isNotBlank() }?.let { plot ->
                     Spacer(Modifier.height(14.dp))
@@ -804,4 +809,39 @@ internal fun richRequestOf(d: OnlineDetail): dev.asfakul.yumeiro.meta.MediaDetai
         kind = kind, title = d.name, year = d.year, altTitles = d.altTitles.take(4),
         aniListId = d.aniListId, malId = d.malId, tmdbId = ref?.id?.toInt() ?: d.tmdbId, imdbId = d.imdbId,
     )
+}
+
+/**
+ * r48 item 40: "Last watched" under the Play row: episode, spot, when and where. Watched on another source, it offers
+ * "Resume E3 here", which plays the same episode (by season and number) on this page's source from the same spot.
+ */
+@Composable
+private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.Entry?, historyVersion: Int) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val all by OnlineHistory.entries.collectAsState()
+    val series = d.playData == null || d.episodes.values.any { it.isNotEmpty() }
+    val other = remember(all, historyVersion, d.api, d.url) { if (own != null) null else OnlineHistory.elsewhere(all, d.api, d.url, d.name, series) }
+    val e = own ?: other ?: return
+    val eps = remember(d, version) { OnlineSession.episodesOf(d, version) }
+    val idx = remember(e, eps) { if (other != null) OnlineHistory.episodeIndexFor(other, eps) else null }
+    val spot = if (e.durationMs > 0 && e.positionMs > 0) formatClock(e.positionMs) + " / " + formatClock(e.durationMs) else null
+    val line = listOfNotNull(e.episodeLabel?.substringBefore(" · "), spot, dev.asfakul.yumeiro.ui.screens.stream.relativeTime(e.updatedAt), e.api.takeIf { other != null }).joinToString(" · ")
+    Surface(shape = yuRound(14), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("online_detail_last_activity")) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr(R.string.deck_last_watched, "Last watched"), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(line, color = TextPrimary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("online_detail_last_activity_text"))
+                if (e.fraction > 0f) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(yuRound(2)).background(Color.White.copy(alpha = 0.18f))) {
+                    Box(Modifier.fillMaxWidth(e.fraction).height(3.dp).background(SpotifyGreen))
+                }
+            }
+            if (other != null && idx != null) {
+                val label = e.episodeLabel?.substringBefore(" · ")?.takeIf { idx >= 0 }
+                TextButton(onClick = { OnlineSession.play(ctx, d, version, idx, resumeMs = other.positionMs.takeIf { it > 15_000 }) },
+                    modifier = Modifier.testTag("online_detail_resume_here")) {
+                    Text(if (label != null) tr(R.string.la_resume_here, "Resume %1\$s here", label) else tr(R.string.widget_resume, "Resume"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
 }

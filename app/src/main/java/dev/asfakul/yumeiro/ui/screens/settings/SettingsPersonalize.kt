@@ -170,6 +170,19 @@ internal fun TopNavSettingsSection() {
                 testTag = "top_nav_switch_${a.id}",
             )
         }
+        // r48 item 24: Classic or Modern "Show videos from" (Modern files extensions under provider headings).
+        val classic by dev.asfakul.yumeiro.online.OnlineSettings.showVideosClassic.collectAsState()
+        Spacer(Modifier.height(10.dp))
+        Text(tr(R.string.show_videos_layout, "Show videos from layout"), color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectChip(label = tr(R.string.show_videos_modern, "Modern: grouped by provider"), selected = !classic, tag = "show_videos_layout_modern") {
+                dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(context, false)
+            }
+            SelectChip(label = tr(R.string.show_videos_classic, "Classic: one list with provider chips"), selected = classic, tag = "show_videos_layout_classic") {
+                dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(context, true)
+            }
+        }
         // r34 item 34: like the bottom bar, a page can sit up here too (after the actions, in the order added).
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.nav_edit_more), color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,

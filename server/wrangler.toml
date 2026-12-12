@@ -58,6 +58,21 @@ crons = ["*/10 * * * *"]
 [observability]
 enabled = false
 
+# r48 item 41: Watch together internet rooms. One SQLite-backed Durable Object per room (free plan); WebSocket
+# Hibernation, nothing kept after the room empties. Production only (the beta env has no rooms).
+[[durable_objects.bindings]]
+name = "WATCH_ROOMS"
+class_name = "WatchRoom"
+
+[[migrations]]
+tag = "v1-watch-rooms"
+new_sqlite_classes = ["WatchRoom"]
+
+[[ratelimits]]
+name = "WATCH"
+namespace_id = "7006"
+simple = { limit = 20, period = 60 }
+
 # Group W: a separate test Worker on workers.dev (yumeiro-cloud-beta.yumeiro.workers.dev) for device tests with real
 # data before production is deployed. Catalog and BlackSource only: no domain, no database, no queues, no crons.
 # Deploy: `npx wrangler deploy --env beta` and `npx wrangler secret put TMDB_TOKEN --env beta`.
@@ -76,3 +91,4 @@ simple = { limit = 120, period = 60 }
 name = "BLACKSOURCE"
 namespace_id = "7105"
 simple = { limit = 30, period = 60 }
+

@@ -108,7 +108,8 @@ class TrackV2Test {
         assertEquals(100 to true, TrackReading.plan(100, 40, 100))
     }
 
-    @Test fun offByDefaultAndOffDoesNothing() {
+    /** r48 item 26: off by default; chapters are still queued in classic mode, but only for signed-in trackers. */
+    @Test fun offByDefaultAndQueuesNothingWithoutTrackers() {
         val c = ApplicationProvider.getApplicationContext<Context>()
         TrackV2.init(c)
         assertFalse(TrackV2.enabled.value)

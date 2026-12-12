@@ -48,6 +48,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.startup.PrefsWarmup.start(this)
         // Round 2: crash reports are written to the phone (Settings → Crash reports) before anything else can fail.
         runCatching { dev.asfakul.yumeiro.diagnostics.CrashLog.install(this) }
+        // r48 item 30: the categorized diagnostics log (Settings → Crash reports → Diagnostics log).
+        runCatching { dev.asfakul.yumeiro.diagnostics.DiagLog.install(this); dev.asfakul.yumeiro.diagnostics.DiagLife.install(this) }
         dev.asfakul.yumeiro.cache.DataCache.init(this)
         dev.asfakul.yumeiro.online.download.OfflineMeta.init(this)
         DeviceClass.init(this)
@@ -122,6 +124,8 @@ class MTApplication : Application(), ImageLoaderFactory {
             runCatching { dev.asfakul.yumeiro.online.NewEpisodesWorker.schedule(app) }
             // Feed (new extensions / playlists / news) and occasional suggestions (each switchable in Settings).
             runCatching { dev.asfakul.yumeiro.notify.DiscoveryWorker.schedule(app) }
+            // r48 item 28: Upcoming reminders survive restarts (WorkManager keeps the wake; this re-plans it).
+            runCatching { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.schedule(app) }
             // Instant notices (FCM): set up Firebase from BuildConfig and sync registration/topics in the background.
             runCatching { dev.asfakul.yumeiro.notify.FcmPush.start(app) }
             runCatching { dev.asfakul.yumeiro.online.download.OnlineDownloads.resumeQueued(app) }
@@ -145,6 +149,8 @@ class MTApplication : Application(), ImageLoaderFactory {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         runCatching { dev.asfakul.yumeiro.diagnostics.MemoryWatch.onTrim(this, level) }
+        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+            runCatching { dev.asfakul.yumeiro.diagnostics.DiagLog.log(dev.asfakul.yumeiro.diagnostics.DiagLog.Cat.PERFORMANCE, "memory", "Android asked to free memory while in use (level $level)", key = "trim$level") }
         // A closed player kept for its short reopen grace goes at once when memory is tight.
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) runCatching { dev.asfakul.yumeiro.player.PlaybackSession.releaseIfDetached() }
         // E4 part 2: background feed work steps back to one job for a minute when memory is short (FeedThrottle).

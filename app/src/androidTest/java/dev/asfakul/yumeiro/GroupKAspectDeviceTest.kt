@@ -22,6 +22,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.player.PlaybackDiagnostics
 import dev.asfakul.yumeiro.player.PlaybackSession
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -77,6 +78,8 @@ class GroupKAspectDeviceTest {
 
     @After fun tearDown() {
         runCatching { rule.runOnUiThread { PlaybackSession.releaseNow() } }
+        // r48 item 42: the choice is remembered now; leave the next class on the default.
+        runCatching { dev.asfakul.yumeiro.player.PlayerSettings.setResizeMode(ctx, AspectRatioFrameLayout.RESIZE_MODE_FIT) }
         clip?.let { TestClip.remove(ctx, it, NAME) }
     }
 
@@ -98,6 +101,15 @@ class GroupKAspectDeviceTest {
     }
 
     /** Videos → Device → the clip, then the full player with a frame on screen. */
+    /** The clip is on screen: its first frame was reported, or the player is ready with a picture. After
+     *  PlaybackSession.releaseNow() the diagnostics snapshot can stay IDLE while the reopened clip plays
+     *  (run 48890854817, api36: the shot shows it playing in Fill screen). */
+    private fun shownAgain(): Boolean = PlaybackDiagnostics.state.value.firstFrame || runCatching {
+        var ok = false
+        rule.runOnUiThread { PlaybackSession.playerForTest?.let { ok = it.playbackState == androidx.media3.common.Player.STATE_READY && it.videoSize.width > 0 } }
+        ok
+    }.getOrDefault(false)
+
     private fun openFullPlayer() {
         wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         tap("nav_tab_yumix")
@@ -114,7 +126,7 @@ class GroupKAspectDeviceTest {
         }
         wait("the clip in Videos → Device", 30_000) { hasText(title) }
         FirstRun.openClip(rule, title)
-        wait("first frame", 60_000) { PlaybackDiagnostics.state.value.firstFrame }
+        wait("first frame", 60_000) { shownAgain() }
         rule.runOnUiThread { PlaybackSession.playerForTest?.repeatMode = androidx.media3.common.Player.REPEAT_MODE_ONE }
         // Phones open docked; the TV player is always full screen.
         if (!Edition.isTv && !has("video_vertical_mode")) {
@@ -201,6 +213,61 @@ class GroupKAspectDeviceTest {
         assertTrue("Reset = 100 %: base=$base reset=$reset", near(reset.w, base.w, 0.01f))
         back()
         log("GROUPK_B_RESULT PASS")
+    }
+
+    /** r48 item 42 (owner: "Add a Fill Screen option ... fill the entire display, cropping edges, preserving the aspect
+     *  ratio"): the dialog names it Fill screen, the 4:3 picture keeps its shape and covers the whole display in full
+     *  screen, and the next time the player opens it is still Fill screen. */
+    @Test fun c_fillScreenCoversTheDisplayAndIsRemembered() {
+        openFullPlayer()
+        control("video_aspect_ratio_btn")
+        wait("aspect ratio dialog", 8_000) { has("aspect_ratio_item_${AspectRatioFrameLayout.RESIZE_MODE_ZOOM}") }
+        val named = hasText("Fill screen")
+        val others = listOf(AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_FILL, AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH).all { has("aspect_ratio_item_$it") }
+        FirstRun.shot("r48_42_dialog")
+        tap("aspect_ratio_item_${AspectRatioFrameLayout.RESIZE_MODE_ZOOM}")
+        wait("aspect dialog closed", 5_000) { !has("aspect_ratio_item_${AspectRatioFrameLayout.RESIZE_MODE_ZOOM}") }
+        pause(1_500)
+        val pic = picture()
+        var dispW = 0; var dispH = 0
+        rule.runOnUiThread {
+            val d = rule.activity.window.decorView
+            dispW = d.width; dispH = d.height
+        }
+        log("R48_42 fill $pic display=${dispW}x$dispH named=$named others=$others")
+        FirstRun.shot("r48_42_fill_screen")
+        assertTrue("the dialog says Fill screen", named)
+        assertTrue("Fit, Stretch and Original are still offered", others)
+        assertTrue("Fill screen keeps 4:3: $pic", near(pic.aspect, 320f / 240f))
+        assertTrue("Fill screen covers the player: $pic", pic.w >= pic.boxW - 2 && pic.h >= pic.boxH - 2)
+        assertTrue("the player is the whole display in full screen: $pic display=${dispW}x$dispH", pic.boxW >= dispW * 0.97f && pic.boxH >= dispH * 0.97f)
+        assertEquals(AspectRatioFrameLayout.RESIZE_MODE_ZOOM, dev.asfakul.yumeiro.player.PlayerSettings.resizeMode.value)
+
+        // Close the player and open the clip again: still Fill screen.
+        // Leave the player with its own back control first, as a viewer does, and only then free it (as
+        // DecoderFaultDeviceTest does). Freeing it while the page was still open left that page holding the old clip,
+        // so tapping the clip again showed the page with no player (runs 48890854817 and 48894546256, logcat: no new
+        // ExoPlayer after the tap). Back from full screen steps to the docked player first, so up to four steps.
+        repeat(4) {
+            if (!has("video_player_root")) return@repeat
+            runCatching { control("video_player_back_btn") }
+            pause(1_200)
+        }
+        wait("player closed", 15_000) { !has("video_player_root") }
+        rule.runOnUiThread { PlaybackSession.releaseNow() }
+        pause(1_500)
+        PlaybackDiagnostics.reset("")
+        val title = NAME.substringBeforeLast('.')
+        if (hasText(title)) {
+            FirstRun.openClip(rule, title)
+            wait("first frame again", 60_000) { shownAgain() }
+            if (!Edition.isTv && !has("video_vertical_mode")) { control("video_fullscreen_btn"); pause(2_000) }
+        } else openFullPlayer()
+        val again = picture()
+        log("R48_42 reopened $again")
+        assertTrue("Fill screen is remembered: $again", near(again.aspect, 320f / 240f) && again.w >= again.boxW - 2 && again.h >= again.boxH - 2 &&
+            again.w * again.h > again.boxW * again.boxH * 1.05f)
+        log("R48_42_RESULT PASS")
     }
 
     companion object { const val NAME = "yumeiro_groupk_clip.mp4" }

@@ -205,6 +205,53 @@ class GroupR29ReaderDeviceTest {
         log("RESULT_C PASS")
     }
 
+    /**
+     * r48 item 26: the chapter's actions are at the bottom, right above the page slider (thumb reach), the top bar
+     * keeps only Back and the titles, and "Open in browser" opens this chapter's own page.
+     */
+    @Test fun c2_actionsAboveSliderAndChapterBrowser() {
+        mangaPrefs(vertical = false, paged = "ltr")
+        val web = object : MangaProvider by provider {
+            override val id = "yu_r48_reader"
+            override fun chapterWebUrl(chapterUrl: String): String? = "https://example.org/chapter/" + chapterUrl.substringAfterLast('/')
+        }
+        MangaLibrary.load(ctx)
+        SourceHub.publishManga("yu_r48_reader_bridge", listOf(web))
+        compose.setContent { FirstRun.AppBackground { Box(Modifier.fillMaxSize()) { MangaReaderScreen(web.id, "r29://c2", "R48 c2", "r29://c2/1", "R29 Chapter 1", onBack = {}) } } }
+        compose.waitUntil(60_000) { pageOnScreen() != null }
+        if (!shown("reader_page_slider")) compose.onNodeWithTag("manga_reader", true).performTouchInput { click(Offset(width * 0.5f, height * 0.5f)) }
+        compose.waitUntil(5_000) { shown("reader_page_slider") && shown("reader_open_browser") }
+        val root = compose.onNodeWithTag("manga_reader", true).fetchSemanticsNode().boundsInRoot
+        fun b(tag: String) = compose.onNodeWithTag(tag, true).fetchSemanticsNode().boundsInRoot
+        val actions = b("reader_actions"); val slider = b("reader_page_slider"); val top = b("reader_top_bar")
+        FirstRun.shot("r48_26_reader_actions")
+        log("R48_26 root=$root top=$top actions=$actions slider=$slider")
+        assertTrue("actions not above the slider", actions.bottom <= slider.top + 1f)
+        assertTrue("actions not in the bottom part", actions.top > root.height * 0.6f)
+        for (t in listOf("reader_prev", "reader_next", "reader_mode", "reader_settings", "reader_open_browser")) {
+            val n = b(t)
+            assertTrue("$t not in the bottom actions", n.top >= actions.top - 1f && n.bottom <= actions.bottom + 1f)
+            assertTrue("$t under 48 dp", n.height >= 47f * ctx.resources.displayMetrics.density)
+        }
+        assertTrue("top bar still holds actions", b("reader_settings").top > top.bottom)
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            // The browser is not started: a monitor takes the intent (Android 8+ lets it answer in place of the start).
+            var opened: android.net.Uri? = null
+            val ins = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            val mon = object : android.app.Instrumentation.ActivityMonitor() {
+                override fun onStartActivity(intent: android.content.Intent): android.app.Instrumentation.ActivityResult? =
+                    if (intent.action == android.content.Intent.ACTION_VIEW) { opened = intent.data; android.app.Instrumentation.ActivityResult(0, null) } else null
+            }
+            ins.addMonitor(mon)
+            try {
+                compose.onNodeWithTag("reader_open_browser", true).performClick(); compose.waitForIdle()
+            } finally { ins.removeMonitor(mon) }
+            log("R48_26 opened=$opened")
+            assertTrue("opened $opened", opened?.toString() == "https://example.org/chapter/1")
+        }
+        log("R48_26_RESULT PASS")
+    }
+
     @Test fun d_dpadTurnsThePage() {
         mangaPrefs(vertical = false, paged = "ltr"); openManga("d")
         val inst = InstrumentationRegistry.getInstrumentation()

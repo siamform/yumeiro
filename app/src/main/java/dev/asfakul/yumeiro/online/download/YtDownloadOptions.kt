@@ -54,8 +54,19 @@ object YtDownloadOptions {
     /** r34 item 27: what Settings → YouTube asks for. [audioRate] in Hz, 0 = Auto (highest). */
     data class Pref(val codec: Codec = Codec.AUTO, val audioRate: Int = 0, val audioFormat: AudioFormat = AudioFormat.AUTO)
 
-    data class Video(val itag: Int, val height: Int, val fps: Int, val container: String, val codec: String, val size: Long, val videoOnly: Boolean)
+    /** [bitrate] in bits per second (0 = unknown): r48 item 23 estimates the size from it when YouTube sends none. */
+    data class Video(val itag: Int, val height: Int, val fps: Int, val container: String, val codec: String, val size: Long, val videoOnly: Boolean, val bitrate: Int = 0)
     data class Audio(val itag: Int, val bitrate: Int, val container: String, val codec: String, val size: Long, val original: Boolean = true, val sampleRate: Int = 0)
+
+    /** r48 item 23: the stream's real size, else bitrate × length (estimated = true), else 0. Pure. */
+    internal fun sizeOrEstimate(size: Long, bps: Int, durationSec: Long): Pair<Long, Boolean> = when {
+        size > 0 -> size to false
+        bps > 0 && durationSec > 0 -> (bps.toLong() * durationSec / 8) to true
+        else -> 0L to false
+    }
+
+    /** "123 MB", "≈123 MB" for an estimate, "" when unknown. */
+    internal fun sizeLabel(bytes: Long, estimated: Boolean): String = mb(bytes).let { if (it.isNotBlank() && estimated) "≈$it" else it }
 
     private fun khz(hz: Int): String = when {
         hz <= 0 -> ""
@@ -90,6 +101,8 @@ object YtDownloadOptions {
         val audioCodec: String = "",
         /** r44 N7: the audio's bitrate in kbps (0 = unknown). */
         val audioKbps: Int = 0,
+        /** r48 item 23: [sizeBytes] is worked out from the bitrate (YouTube sent no size). */
+        val sizeEstimated: Boolean = false,
     )
 
     internal fun codecName(c: String): String = c.lowercase().let {
@@ -117,7 +130,9 @@ object YtDownloadOptions {
         else -> String.format(java.util.Locale.US, "%.0f MB", bytes / 1e6)
     }
 
-    fun build(videos: List<Video>, audios: List<Audio>, sdk: Int, pref: Pref = Pref()): List<Choice> {
+    fun build(videos: List<Video>, audios: List<Audio>, sdk: Int, pref: Pref = Pref(), durationSec: Long = 0): List<Choice> {
+        fun vSize(v: Video) = sizeOrEstimate(v.size, v.bitrate, durationSec)
+        fun aSize(a: Audio) = sizeOrEstimate(a.size, a.bitrate, durationSec)
         val main = audios.filter { it.original }.ifEmpty { audios }
         val bestM4a = pickAudio(main.filter { it.container == "m4a" }, pref)
         val bestWebmA = pickAudio(main.filter { it.container == "webm" }, pref)
@@ -133,22 +148,26 @@ object YtDownloadOptions {
                 .distinctBy { codecName(it.codec) }
                 .forEach { pick ->
                 val a = if (pick.container == "mp4") bestM4a!! else bestWebmA!!
-                val total = if (pick.size > 0 && a.size > 0) pick.size + a.size else 0
+                // r48 item 23: video + its audio; a part YouTube sent no size for is worked out from its bitrate.
+                val (vs, ve) = vSize(pick); val (asz, ae) = aSize(a)
+                val total = if (vs > 0 && asz > 0) vs + asz else 0
+                val est = total > 0 && (ve || ae)
                 out += Choice(
                     label = "${key.first}p" + if (key.second == 60) "60" else "",
-                    detail = listOf(pick.container.uppercase(), codecName(pick.codec), "${codecName(a.codec)} ${khz(a.sampleRate)}".trim(), mb(total)).filter { it.isNotBlank() }.joinToString(" · "),
+                    detail = listOf(pick.container.uppercase(), codecName(pick.codec), "${codecName(a.codec)} ${khz(a.sampleRate)}".trim(), sizeLabel(total, est)).filter { it.isNotBlank() }.joinToString(" · "),
                     videoItag = pick.itag, audioItag = a.itag, container = pick.container, sizeBytes = total, audioOnly = false, height = key.first,
                     sampleRate = a.sampleRate, preferred = pref.codec == Codec.AUTO || codecRank(pick.codec, pref.codec) < 0,
-                    codec = codecName(pick.codec), audioCodec = codecName(a.codec), audioKbps = a.bitrate / 1000,
+                    codec = codecName(pick.codec), audioCodec = codecName(a.codec), audioKbps = a.bitrate / 1000, sizeEstimated = est,
                 )
                 }
             }
         // Ready-made (muxed) files cover qualities the split list lacks (usually 360p).
         videos.filter { !it.videoOnly && it.height > 0 }.sortedByDescending { it.height }.forEach { v ->
+            val (vs, ve) = vSize(v)
             if (out.none { !it.audioOnly && it.height == v.height }) out += Choice(
-                label = "${v.height}p", detail = listOf(v.container.uppercase(), codecName(v.codec), mb(v.size)).filter { it.isNotBlank() }.joinToString(" · "),
-                videoItag = v.itag, audioItag = -1, container = v.container, sizeBytes = v.size, audioOnly = false, height = v.height,
-                codec = codecName(v.codec), audioCodec = if (v.container == "mp4") "AAC" else "",
+                label = "${v.height}p", detail = listOf(v.container.uppercase(), codecName(v.codec), sizeLabel(vs, ve)).filter { it.isNotBlank() }.joinToString(" · "),
+                videoItag = v.itag, audioItag = -1, container = v.container, sizeBytes = vs, audioOnly = false, height = v.height,
+                codec = codecName(v.codec), audioCodec = if (v.container == "mp4") "AAC" else "", sizeEstimated = ve,
             )
         }
         out.sortByDescending { it.height } // stable: the preferred codec stays first within a height
@@ -159,10 +178,11 @@ object YtDownloadOptions {
         val formatPool = pref.audioFormat.container?.let { c -> audioPool.filter { it.container == c } }.orEmpty().ifEmpty { audioPool }
         val bestAudio = pickAudio(formatPool, pref)
         audioPool.sortedWith(compareByDescending<Audio> { it == bestAudio }.thenByDescending { it.bitrate }).forEach { a ->
+            val (asz, ae) = aSize(a)
             out += Choice(
                 label = "Audio ${(a.bitrate / 1000).coerceAtLeast(1)} kbps",
-                detail = listOf(if (a.container == "m4a") "M4A" else "WebM", codecName(a.codec), khz(a.sampleRate), mb(a.size)).filter { it.isNotBlank() }.joinToString(" · "),
-                videoItag = -1, audioItag = a.itag, container = a.container, sizeBytes = a.size, audioOnly = true,
+                detail = listOf(if (a.container == "m4a") "M4A" else "WebM", codecName(a.codec), khz(a.sampleRate), sizeLabel(asz, ae)).filter { it.isNotBlank() }.joinToString(" · "),
+                videoItag = -1, audioItag = a.itag, container = a.container, sizeBytes = asz, audioOnly = true, sizeEstimated = ae,
                 sampleRate = a.sampleRate, preferred = a == bestAudio && (pref.audioRate > 0 || pref.audioFormat != AudioFormat.AUTO),
                 audioCodec = codecName(a.codec), audioKbps = (a.bitrate / 1000).coerceAtLeast(1),
             )

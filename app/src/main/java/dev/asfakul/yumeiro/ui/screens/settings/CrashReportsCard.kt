@@ -71,6 +71,7 @@ internal fun CrashReportsCard() {
     }
     var open by remember { mutableStateOf<CrashLog.Report?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
+    var diagOpen by remember { mutableStateOf(false) }
     fun share(files: List<java.io.File>, subject: String) {
         val uris = files.mapNotNull { f ->
             runCatching { FileProvider.getUriForFile(context, context.packageName + ".files", f) }.getOrNull()
@@ -98,6 +99,10 @@ internal fun CrashReportsCard() {
             // Download/Yumeiro/Crash reports stay. Now it asks first and says what it removes.
             SettingsActionRow(tr(R.string.delete_all, "Delete all"), tr(R.string.remove_them_from_yumeiro_copies_in, "Remove them from Yumeiro; copies in Download stay"), "crash_clear", danger = true) { confirmClear = true }
         }
+        // r48 item 30: the categorized diagnostics log (what happened before a problem).
+        val diagCount = remember(version) { dev.asfakul.yumeiro.diagnostics.DiagLog.events().size }
+        SettingsActionRow(tr(R.string.diag_log, "Diagnostics log"),
+            tr(R.string.diag_log_sub, "%1\$d recent events: errors, network, storage, freezes, app start", diagCount), "diag_log_open") { diagOpen = true }
         Text(stringResource(R.string.reports_stay_on_this_phone_until),
             color = TextTertiary, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
     }
@@ -135,4 +140,56 @@ internal fun CrashReportsCard() {
             dismissButton = { TextButton(onClick = { open = null }, modifier = Modifier.testTag("crash_close")) { Text(stringResource(R.string.close)) } },
         )
     }
+    if (diagOpen) DiagLogDialog(onClose = { diagOpen = false; version++ })
+}
+
+/** r48 item 30: the diagnostics log by category; copy, share as text, or clear. */
+@Composable
+private fun DiagLogDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val all = remember { dev.asfakul.yumeiro.diagnostics.DiagLog.events().asReversed() }
+    val counts = remember(all) { dev.asfakul.yumeiro.diagnostics.DiagLog.counts(all) }
+    var cat by remember { mutableStateOf<dev.asfakul.yumeiro.diagnostics.DiagLog.Cat?>(null) }
+    val shown = remember(all, cat) { if (cat == null) all else all.filter { it.cat == cat } }
+    val text = remember(shown) { dev.asfakul.yumeiro.diagnostics.DiagLog.format(shown.take(400)) }
+    dev.asfakul.yumeiro.ui.components.TsukiDialog(
+        onDismissRequest = onClose,
+        title = { Text(tr(R.string.diag_log, "Diagnostics log")) },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp).testTag("diag_filters")) {
+                    dev.asfakul.yumeiro.ui.screens.online.OnlineChip(tr(R.string.diag_all, "All (%1\$d)", all.size), cat == null, { cat = null }, Modifier.padding(end = 6.dp).testTag("diag_cat_all"))
+                    dev.asfakul.yumeiro.diagnostics.DiagLog.Cat.entries.filter { (counts[it] ?: 0) > 0 }.forEach { c ->
+                        dev.asfakul.yumeiro.ui.screens.online.OnlineChip("${c.label} (${counts[c]})", cat == c, { cat = c }, Modifier.padding(end = 6.dp).testTag("diag_cat_${c.name}"))
+                    }
+                }
+                SelectionContainer {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()).testTag("diag_text")) {
+                        Row(Modifier.horizontalScroll(rememberScrollState())) {
+                            Text(text.ifBlank { tr(R.string.diag_empty, "Nothing recorded yet.") }, color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp)
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 6.dp)) {
+                    TextButton(onClick = {
+                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("Yumeiro diagnostics", text))
+                        dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.diag_copied, "Diagnostics log copied"))
+                    }, modifier = Modifier.testTag("diag_copy")) { Text(tr(R.string.diag_copy, "Copy")) }
+                    TextButton(onClick = {
+                        dev.asfakul.yumeiro.diagnostics.DiagLog.clear(context); onClose()
+                    }, modifier = Modifier.testTag("diag_clear")) { Text(tr(R.string.diag_clear, "Clear")) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Yumeiro diagnostics log")
+                    .putExtra(Intent.EXTRA_TEXT, "Yumeiro ${dev.asfakul.yumeiro.BuildConfig.VERSION_NAME} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}\n\n" + text.take(200_000))
+                runCatching { context.startActivity(Intent.createChooser(send, tr(R.string.diag_share, "Share diagnostics log")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }, modifier = Modifier.testTag("diag_share")) { Text(stringResource(R.string.share)) }
+        },
+        dismissButton = { TextButton(onClick = onClose, modifier = Modifier.testTag("diag_close")) { Text(stringResource(R.string.close)) } },
+    )
 }

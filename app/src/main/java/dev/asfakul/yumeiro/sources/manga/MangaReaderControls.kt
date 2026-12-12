@@ -111,6 +111,8 @@ object MangaReaderPrefs {
         val tapZones: Boolean = true,
         val volumeKeys: Boolean = false,
         val keepScreenOn: Boolean = true,
+        /** r48 item 26: pages use the notch / punch-hole area in full screen (off: they stay below it). */
+        val cutout: Boolean = true,
         val pageNumber: Boolean = true,
         val background: Background = Background.BLACK,
         val webtoonGap: Boolean = false,
@@ -179,6 +181,7 @@ object MangaReaderPrefs {
             tapZones = p.getBoolean("tap_zones", true),
             volumeKeys = p.getBoolean("volume_keys", false),
             keepScreenOn = p.getBoolean("keep_on", true),
+            cutout = p.getBoolean("cutout", true),
             pageNumber = p.getBoolean("page_number", true),
             background = Background.entries.firstOrNull { it.key == p.getString("background", null) } ?: Background.BLACK,
             webtoonGap = p.getBoolean("webtoon_gap", false),
@@ -190,7 +193,7 @@ object MangaReaderPrefs {
     }
 
     fun save(c: Context, s: Settings) {
-        prefs(c).edit().putBoolean("tap_zones", s.tapZones).putBoolean("volume_keys", s.volumeKeys).putBoolean("keep_on", s.keepScreenOn)
+        prefs(c).edit().putBoolean("tap_zones", s.tapZones).putBoolean("volume_keys", s.volumeKeys).putBoolean("keep_on", s.keepScreenOn).putBoolean("cutout", s.cutout)
             .putBoolean("page_number", s.pageNumber).putString("background", s.background.key).putBoolean("webtoon_gap", s.webtoonGap)
             .putInt("auto_speed", s.autoSpeed.coerceIn(1, 10)).putInt("dim", s.dim.coerceIn(0, 80))
             .putBoolean("grayscale", s.grayscale).putBoolean("invert", s.invert).apply()

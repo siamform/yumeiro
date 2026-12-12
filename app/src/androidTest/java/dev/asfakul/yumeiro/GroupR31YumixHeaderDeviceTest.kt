@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.performTouchInput
@@ -98,7 +99,18 @@ class GroupR31YumixHeaderDeviceTest {
     @Test fun c_settingsOpensExtensionsAndMarket() {
         FirstRun.toTabs(rule); settle()
         FirstRun.clickTag(rule, "nav_tab_settings")
-        wait("Settings") { has("settings_home") }
+        // The pager keeps neighbour pages composed, so "settings_home exists" is not "Settings is on screen".
+        // Run 48815015854 (api36, feeds loading) landed on Library once; check the page really shows, tap again once.
+        fun settingsOnScreen() = runCatching { rule.onAllNodesWithTag("settings_home", false)[0].assertIsDisplayed(); true }.getOrDefault(false)
+        fun barLog() = runCatching {
+            rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("nav") { n ->
+                n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("nav_") == true }, true)
+                .fetchSemanticsNodes().joinToString { n -> n.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag] + "=" + rule.runOnUiThread { n.boundsInRoot.toString() } }
+        }.getOrDefault("?")
+        log("R31HEADER c bar: ${barLog()}")
+        val first = runCatching { rule.waitUntil(8_000) { settingsOnScreen() }; true }.getOrDefault(false)
+        if (!first) { log("R31HEADER c: Settings not on screen after the tap · bar ${barLog()} · ${FirstRun.onScreen(rule)}"); FirstRun.shot("r31_header_c_not_settings"); FirstRun.clickTag(rule, "nav_tab_settings") }
+        wait("Settings") { settingsOnScreen() }
         FirstRun.scrollTo(rule, "settings_cat_extensions")
         FirstRun.clickTag(rule, "settings_cat_extensions")
         wait("Extensions page from Settings") { has("extensions_screen") }

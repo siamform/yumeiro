@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -155,6 +156,10 @@ internal fun ymSavedSong(i: dev.asfakul.yumeiro.online.download.OnlineDownloads.
     channel = i.episodeLabel.orEmpty(), thumbnail = i.posterUrl, music = true,
 )
 
+/** r48 item 15: cached songs (newest played first) that are not downloads; history gives their names and covers. Pure. */
+internal fun ymCachedSongs(history: List<YtItem>, cached: Set<String>, downloaded: Set<String>, max: Int = 40): List<YtItem> =
+    history.asSequence().filter { it.music && it.id in cached && it.id !in downloaded }.distinctBy { it.id }.take(max).toList()
+
 internal fun ymHomeStale(loadedUnder: String?, now: String): Boolean = loadedUnder != null && loadedUnder != now
 
 private const val CHIP_HOME = "home"
@@ -195,7 +200,21 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
     val savedSongs = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).take(40).map { ymSavedSong(it) } }
     val netOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
     // r44 music (offline): which songs have a saved copy, so they play with no connection.
-    val savedIds = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).mapNotNull { it.ytId }.toSet() }
+    val dlPlaylistList by dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.all.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.load(context) } }
+    // r48 item 25: downloaded playlists with at least one song on the device, in the playlist's order.
+    val dlPlaylists = remember(dlAll, dlPlaylistList) {
+        val byId = dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).mapNotNull { d -> d.ytId?.let { it to ymSavedSong(d) } }.toMap()
+        dlPlaylistList.map { e -> e to dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.onDevice(e, byId) }.filter { it.second.isNotEmpty() }
+    }
+    val downloadedIds = remember(dlAll) { dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlAll).mapNotNull { it.ytId }.toSet() }
+    // r48 item 15: songs streamed once and cached in full also play offline, and show under "Cached".
+    val cacheTick by dev.asfakul.yumeiro.youtube.music.SongCache.changed.collectAsState()
+    val cachedIds by androidx.compose.runtime.produceState(emptySet<String>(), cacheTick) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.youtube.music.SongCache.cachedIds(app) }.getOrDefault(emptySet()) }
+    }
+    val savedIds = remember(downloadedIds, cachedIds) { downloadedIds + cachedIds }
+    val cachedSongs = remember(history, cachedIds, downloadedIds) { ymCachedSongs(history, cachedIds, downloadedIds) }
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.youtube.music.SpeedDial.load(app) } }
     val pins by dev.asfakul.yumeiro.youtube.music.SpeedDial.pinned.collectAsState()
 
@@ -440,6 +459,29 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             itemsIndexed(savedSongs, key = { _, it -> "dl${it.id}" }) { _, it ->
                                 YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, onLong = { menu(it) }) { onPlay(it, savedSongs) }
+                            }
+                        }
+                    }
+                }
+                if (chip == CHIP_HOME && dlPlaylists.isNotEmpty()) item("ym_downloaded_playlists") {
+                    Column(Modifier.testTag("ytmusic_downloaded_playlists")) {
+                        YmShelfHeader(tr(R.string.ym_downloaded_playlists, "Downloaded playlists"), tr(R.string.ym_plays_offline, "Plays offline"), Icons.Default.DownloadDone, null)
+                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            itemsIndexed(dlPlaylists, key = { _, it -> "dp" + it.first.browseId }) { _, (e, songs) ->
+                                Box(Modifier.testTag("ytmusic_dl_playlist_" + e.browseId)) {
+                                    YmCover(e.title, tr(R.string.ym_saved_of, "%1\$d of %2\$d saved", songs.size, e.ids.size), e.thumbnail, 132.dp, round = false,
+                                        onLong = { open(YmBrowse(e.browseId)) }) { songs.firstOrNull()?.let { onPlay(it, songs) } }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (chip == CHIP_HOME && cachedSongs.isNotEmpty()) item("ym_cached") {
+                    Column(Modifier.testTag("ytmusic_cached")) {
+                        YmShelfHeader(tr(R.string.ym_cached, "Cached"), tr(R.string.ym_cached_hint, "Played before, plays offline until space is needed"), Icons.Default.OfflinePin, null)
+                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            itemsIndexed(cachedSongs, key = { _, it -> "c${it.id}" }) { _, it ->
+                                YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, onLong = { menu(it) }) { onPlay(it, cachedSongs) }
                             }
                         }
                     }
@@ -831,7 +873,10 @@ private fun YmDetail(target: YmBrowse, onBack: () -> Unit, onOpen: (YmBrowse) ->
                 // OWN-18: songs x their length at 128 kbps (YouTube Music's usual best audio).
                 sizeFor = { _ -> dev.asfakul.yumeiro.online.download.DownloadSize.songsEstimate(all.filter { s -> left.any { it.id == s.videoId } }.map { it.durationSec }) },
                 facts = listOf("YouTube Music", tr(R.string.audio_only, "Audio only")),
-            ) { keep -> if (dev.asfakul.yumeiro.online.download.OnlineDownloads.enqueueYouTubeBatch(context, left, keep) == 0) tr(R.string.already_downloaded_or_queued, "Already downloaded or queued") else null })
+            ) { keep ->
+                // r48 item 25: keep the playlist itself, so it can be found and played again as a playlist.
+                dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.remember(context, target.browseId, header?.title ?: tr(R.string.playlist, "Playlist"), header?.thumbnail ?: tracks.firstOrNull()?.thumbnail, tracks.map { it.id })
+                if (dev.asfakul.yumeiro.online.download.OnlineDownloads.enqueueYouTubeBatch(context, left, keep) == 0) tr(R.string.already_downloaded_or_queued, "Already downloaded or queued") else null })
         }
     }
     LazyColumn(Modifier.fillMaxSize().testTag("ytmusic_detail"), state = listState, contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {

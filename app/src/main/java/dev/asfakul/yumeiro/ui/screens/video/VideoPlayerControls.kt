@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -147,6 +148,8 @@ fun VideoPlayerTopBar(
     onRotateReset: () -> Unit = {},
     /** r37 item 21: the actions sit in [VideoPlayerActionRow] under the seek bar; the top bar keeps Back and the title. */
     actionsBelow: Boolean = false,
+    /** r48 item 41: "Watch together" in the More menu (null = not offered). */
+    onTogetherClick: (() -> Unit)? = null,
 ) {
     // OL-7: the buttons get exactly the room they use, at the trailing edge; the title takes the rest.
     val aligned = dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PLAYER_TOPBAR_ALIGN)
@@ -485,6 +488,7 @@ fun VideoPlayerTopBar(
                     rotationDegrees = rotationDegrees,
                     onRotateClick = onRotateClick,
                     onRotateReset = onRotateReset,
+                    onTogetherClick = onTogetherClick,
                 )
             }
         }
@@ -516,6 +520,7 @@ private fun VideoPlayerMoreMenu(
     rotationDegrees: Int = 0,
     onRotateClick: () -> Unit = {},
     onRotateReset: () -> Unit = {},
+    onTogetherClick: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -580,6 +585,7 @@ private fun VideoPlayerMoreMenu(
             item(tr(R.string.sleep_timer, "Sleep timer"), "video_sleep_timer_menu", Icons.Rounded.Bedtime, sleepLabel, onSleepTimerClick)
             if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Rounded.AutoFixHigh, enhanceLabel, onEnhanceClick)
             if (onOpenInClick != null) item(tr(R.string.oi_open_in, "Open in…"), "video_open_in_menu", Icons.AutoMirrored.Rounded.OpenInNew, onClick = onOpenInClick)
+            if (onTogetherClick != null) item(tr(R.string.watch_together, "Watch together"), "video_together_menu", Icons.Rounded.Groups, onClick = onTogetherClick)
         }
     }
 }
@@ -694,6 +700,13 @@ private fun CenterRoundButton(
     }
 }
 
+/** r48 item 9: what the Up next card shows as artwork for [next]; null when there is none. Pure. */
+internal fun upNextArtwork(next: dev.asfakul.yumeiro.data.model.VideoItem): Any? {
+    next.thumbnailUri?.takeIf { it.isNotBlank() }?.let { return it }
+    val u = next.uri
+    return if (u.startsWith("content:") || u.startsWith("file:") || u.startsWith("/")) dev.asfakul.yumeiro.ui.image.VideoThumb(u) else null
+}
+
 /** Shown when a video ends and the queue has a next video: counts down 3 s, then plays it. */
 @Composable
 fun UpNextCard(
@@ -714,17 +727,31 @@ fun UpNextCard(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = secondsLeft.toString(),
-                    color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp,
-                    modifier = Modifier.testTag("video_up_next_countdown")
-                )
+            // r48 item 9: the next episode's artwork (episode still, else the show's poster; local files their frame),
+            // with the countdown on top. Without artwork the plain countdown circle stays.
+            val art: Any? = upNextArtwork(next)
+            Box(contentAlignment = Alignment.Center) {
+                if (art != null) {
+                    coil.compose.AsyncImage(
+                        model = art, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.width(96.dp).height(54.dp).clip(dev.asfakul.yumeiro.ui.theme.yuRound(12))
+                            .background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary.copy(alpha = 0.12f)).testTag("video_up_next_art"),
+                    )
+                }
+                Box(
+                    Modifier.size(if (art != null) 34.dp else 44.dp).clip(CircleShape)
+                        .background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textPrimary.copy(alpha = if (art != null) 0.85f else 1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = secondsLeft.toString(),
+                        // Theme ink on the theme's ink circle (the card follows the theme; r31c item 7).
+                        color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = if (art != null) 16.sp else 20.sp,
+                        modifier = Modifier.testTag("video_up_next_countdown")
+                    )
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

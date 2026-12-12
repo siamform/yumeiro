@@ -101,11 +101,15 @@ class GroupR42PlayerDeviceTest {
             }
         }
         rule.waitForIdle()
+        // captureToImage needs Android 8 (API 26); TV api24 (run 48828258410) could never capture. The same row is
+        // measured on TV api34 and the phones.
+        org.junit.Assume.assumeTrue("captureToImage needs API 26+", android.os.Build.VERSION.SDK_INT >= 26)
         // PixelCopy now and then reports "Failed to capture a node to bitmap" on the TV emulator while the window
         // settles (seen once in r46 TV sweep 48168043875); capture again, at most 3 times.
         var shot: androidx.compose.ui.graphics.ImageBitmap? = null
         for (attempt in 1..3) {
-            shot = runCatching { rule.onNodeWithTag("video_cc_btn", useUnmergedTree = true).captureToImage() }.getOrNull()
+            shot = runCatching { rule.onNodeWithTag("video_cc_btn", useUnmergedTree = true).captureToImage() }
+                .onFailure { log("GR42_PLAYER capture $attempt failed: ${it.javaClass.simpleName}: ${it.message?.take(120)}") }.getOrNull()
             if (shot != null) break
             Thread.sleep(500); rule.waitForIdle()
         }

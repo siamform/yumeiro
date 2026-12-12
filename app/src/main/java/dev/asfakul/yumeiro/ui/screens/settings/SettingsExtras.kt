@@ -384,6 +384,17 @@ fun VideoPlayerSettingsCard() {
         SettingsToggleRow(tr(R.string.picture_in_picture_2, "Picture-in-picture"), tr(R.string.show_the_pip_button_and_shrink, "Show the PiP button and shrink the video into a floating window when you leave the app. Off: PiP is disabled"), pip,
             { PlayerSettings.setAutoPip(context, it) }, "toggle_auto_pip")
         SettingsDivider()
+        // Issue #91 (comments): start videos in full screen, and hide the device's own videos.
+        if (!dev.asfakul.yumeiro.Edition.isTv) {
+            val fs by PlayerSettings.startFullscreen.collectAsState()
+            SettingsToggleRow(tr(R.string.start_videos_full_screen, "Start videos in full screen"), tr(R.string.start_videos_full_screen_desc, "Every video, online or on the phone, opens in full screen landscape. Upright videos stay upright"), fs,
+                { PlayerSettings.setStartFullscreen(context, it) }, "toggle_start_fullscreen")
+            SettingsDivider()
+        }
+        val deviceOn by PlayerSettings.showDeviceVideos.collectAsState()
+        SettingsToggleRow(tr(R.string.show_device_videos, "Show device videos"), tr(R.string.show_device_videos_desc, "Off hides the videos on this device from Videos and Continue watching. Your titles in My titles stay"), deviceOn,
+            { PlayerSettings.setShowDeviceVideos(context, it) }, "toggle_show_device_videos")
+        SettingsDivider()
         if (!dev.asfakul.yumeiro.Edition.isTv) {
             val boostOn by PlayerSettings.volumeBoost.collectAsState()
             SettingsToggleRow(tr(R.string.volume_boost_up_to_200, "Volume boost up to 200 %"), tr(R.string.swipe_up_past_full_volume_to, "Swipe up past full volume to make quiet videos louder. It resets for every video. Loud sound can damage your hearing and small speakers"), boostOn,

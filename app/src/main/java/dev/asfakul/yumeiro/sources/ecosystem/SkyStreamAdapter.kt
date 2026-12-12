@@ -51,7 +51,7 @@ import java.util.zip.ZipInputStream
  * up as normal sources. Same sandbox as Vega and Nuvio (ADR-047): a fresh QuickJS per call,
  * 48 / 32 MB, 25 s, 30 requests, SRC-2 guard. Written from SkyStream's public developer guide and
  * SDK type list; no SkyStream code is used. Not supported (reported, not faked): captchas,
- * sub-providers (`providers` in plugin.json), generated playlists (`magic_m3u8:`), DRM and torrents.
+ * generated playlists (`magic_m3u8:`), DRM and torrents.
  */
 object SkyStreamAdapter : RuntimeAdapter {
     override val ecosystem = SourceHub.Ecosystem.SKYSTREAM
@@ -63,6 +63,7 @@ object SkyStreamAdapter : RuntimeAdapter {
     const val MAX_ITEMS = 60
     const val MAX_EPISODES = 2000
     const val MAX_STREAMS = 100
+    const val MAX_SUB_PROVIDERS = 24
 
     override fun required(p: PluginEntry): Set<String> = setOf(SkyStreamRepoParser.SKY_FILE)
 
@@ -118,11 +119,36 @@ object SkyStreamAdapter : RuntimeAdapter {
         return buildJsonObject { put("manifest", JsonObject(manifestOf(m).filterKeys { it in keep || it == "languages" || it == "categories" })) }
     }
 
-    override fun build(context: Context, plugin: EcosystemRegistry.Installed, dir: File, displayName: String): MainAPI {
+    override fun build(context: Context, plugin: EcosystemRegistry.Installed, dir: File, displayName: String): MainAPI =
+        buildAll(context, plugin, dir) { displayName }.first()
+
+    /**
+     * r48 item 18: a plugin.json with `providers` (one plugin.js, several feeds) used to be refused
+     * ("sub-providers aren't supported yet"), so the plugin installed but never showed. Now each
+     * entry is its own source, as in SkyStream: an entry's `baseUrl` replaces the manifest's, and
+     * `providerId` is set so a plugin that resolves its feed at runtime knows which one it is.
+     */
+    override fun buildAll(context: Context, plugin: EcosystemRegistry.Installed, dir: File, nameOf: (String) -> String): List<MainAPI> {
         val sky = File(dir, SkyStreamRepoParser.SKY_FILE)
         val pkg = readPackage(sky)
-        require(!pkg.manifest.containsKey("providers")) { "SkyStream sub-providers aren't supported yet" }
-        return SkyStreamProvider(context.applicationContext, plugin, sky, displayName, manifestOf(pkg.manifest))
+        return subManifests(pkg.manifest).map { (label, m) ->
+            SkyStreamProvider(context.applicationContext, plugin, sky, nameOf(label?.let { "${plugin.name} · $it" } ?: plugin.name), m)
+        }
+    }
+
+    /** The manifest each source runs with, and the sub-provider's name (null for a plain plugin). Pure. */
+    fun subManifests(m: JsonObject): List<Pair<String?, JsonObject>> {
+        val root = manifestOf(m)
+        val subs = (m["providers"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+            .filter { it.str("id") != null }.distinctBy { it.str("id") }.take(MAX_SUB_PROVIDERS)
+        if (subs.isEmpty()) return listOf(null to JsonObject(root - "providers"))
+        return subs.map { e ->
+            val id = e.str("id")!!
+            val fields = (root - "providers").toMutableMap()
+            fields["providerId"] = JsonPrimitive(id)
+            e.str("baseUrl")?.let { fields["baseUrl"] = JsonPrimitive(it) }
+            (e.str("name") ?: id) to JsonObject(fields)
+        }
     }
 
     // region mapping (pure, unit-tested)

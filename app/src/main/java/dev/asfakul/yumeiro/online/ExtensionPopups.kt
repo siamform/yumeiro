@@ -69,7 +69,33 @@ object ExtensionPopups {
     @Volatile var testPlayerOnScreen: Boolean? = null
         set(value) { val was = playerOnScreen; field = value; afterPlayerChange(was) }
 
-    private fun afterPlayerChange(was: Boolean) { if (was && !playerOnScreen) main.post { flushDeferred() } }
+    private fun afterPlayerChange(was: Boolean) { if (was && !playerOnScreen && !sheetOnScreen) main.post { flushDeferred() } }
+
+    /**
+     * r48 (r46 follow-up): how many Yumeiro sheets are open (YuSheet counts itself in and out). An extension's
+     * "… has a message · Show" card drew over an open sheet ("Show videos from") and took taps meant for its rows.
+     * While a sheet is open the card waits, like it does while a video plays, and shows once the last sheet closes.
+     */
+    private val openSheets = java.util.concurrent.atomic.AtomicInteger(0)
+    val sheetOnScreen: Boolean get() = openSheets.get() > 0
+
+    /** Main thread. A card already on screen when the sheet opens steps back and waits too. */
+    fun sheetOpened() {
+        if (openSheets.incrementAndGet() != 1) return
+        _held.value.forEach { h -> if (!h.functional && cardShowing(h)) { dropCard(h); deferred[h.extKey] = h } }
+    }
+
+    fun sheetClosed() {
+        if (openSheets.decrementAndGet() <= 0) {
+            openSheets.set(0)
+            if (!playerOnScreen) main.post { if (!sheetOnScreen && !playerOnScreen) flushDeferred() }
+        }
+    }
+
+    private fun cardShowing(h: Held): Boolean {
+        val m = dev.asfakul.yumeiro.ui.components.AppMessages.current.value
+        return m?.text == cardText(h) || dev.asfakul.yumeiro.ui.components.AppMessages.isWaiting(cardText(h))
+    }
 
     /** Device tests mark their fake extension classes as extension code (no dex is loaded for them). */
     @Volatile var testExtensionPrefix: String? = null
@@ -133,13 +159,13 @@ object ExtensionPopups {
      * focus, so the filter-sheet keyboard closed 2 s after it opened. A functional window met while
      * typing waits behind a card ("Show" opens it) instead; at any other time it opens as before.
      */
-    fun decide(kind: Kind, mode: Mode, playerOnScreen: Boolean, rateOk: Boolean, userTyping: Boolean = false): Action = when {
+    fun decide(kind: Kind, mode: Mode, playerOnScreen: Boolean, rateOk: Boolean, userTyping: Boolean = false, sheetOnScreen: Boolean = false): Action = when {
         mode == Mode.SHOW -> Action.SHOW_FRAMED
         kind == Kind.FUNCTIONAL && userTyping -> Action.HOLD_AND_CARD
         kind == Kind.FUNCTIONAL -> Action.SHOW_FRAMED
         mode == Mode.BLOCK_PROMOTIONAL -> Action.DROP
         !rateOk -> Action.DROP
-        playerOnScreen -> Action.HOLD_DEFERRED
+        playerOnScreen || sheetOnScreen -> Action.HOLD_DEFERRED
         else -> Action.HOLD_AND_CARD
     }
 

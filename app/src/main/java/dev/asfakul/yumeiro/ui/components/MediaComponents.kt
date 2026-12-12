@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.PushPin
@@ -818,7 +819,9 @@ fun VideoFolderCard(
     folder: VideoFolder,
     onFolderClick: () -> Unit,
     onHideFolder: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Issue #91: "Make this folder a title" (null hides the button). */
+    onMakeTitle: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier
@@ -882,6 +885,17 @@ fun VideoFolderCard(
                 }
             }
 
+            if (onMakeTitle != null) IconButton(
+                onClick = onMakeTitle,
+                modifier = Modifier.minimumInteractiveComponentSize().testTag("folder_to_title_btn_${folder.id}")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.VideoLibrary,
+                    contentDescription = tr(R.string.make_folder_a_title, "Make this folder a title"),
+                    tint = TextTertiary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
             IconButton(
                 onClick = onHideFolder,
                 modifier = Modifier
@@ -905,7 +919,9 @@ fun VideoDetailsDialog(
     onDismiss: () -> Unit,
     onPlay: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onHideFolder: () -> Unit
+    onHideFolder: () -> Unit,
+    /** Issue #91: "Add to a title…" (null hides it). */
+    onAddToTitle: (() -> Unit)? = null,
 ) {
     TsukiDialog(
         onDismissRequest = onDismiss,
@@ -940,6 +956,14 @@ fun VideoDetailsDialog(
                     )
                 }
                 DetailItem(label = tr(R.string.favorite, "Favorite"), value = if (video.isFavorite) tr(R.string.yes, "Yes ★") else "No")
+                if (onAddToTitle != null) TextButton(
+                    onClick = { onDismiss(); onAddToTitle() },
+                    modifier = Modifier.testTag("dialog_add_to_title_btn")
+                ) {
+                    Icon(Icons.Default.VideoLibrary, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(tr(R.string.add_to_a_title_dots, "Add to a title…"), color = SpotifyGreen)
+                }
             }
         },
         confirmButton = {
@@ -1434,6 +1458,9 @@ fun SheetActionRow(
     }
 }
 
+/** r48 item 25: playlists the user can add songs to (not the internal liked list), each once. */
+fun pickablePlaylists(playlists: List<Playlist>): List<Playlist> = playlists.filter { it.id != "favorites_default" }.distinctBy { it.id }
+
 @Composable
 fun AddToPlaylistDialog(
     playlists: List<Playlist>,
@@ -1441,6 +1468,8 @@ fun AddToPlaylistDialog(
     onCreateNewPlaylist: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    // r48 item 25: the liked list is a heart, not a playlist; adding to it here was lost on the next like.
+    @Suppress("NAME_SHADOWING") val playlists = pickablePlaylists(playlists)
     var isCreatingNew by remember { mutableStateOf(false) }
     var newPlaylistName by remember { mutableStateOf("") }
 

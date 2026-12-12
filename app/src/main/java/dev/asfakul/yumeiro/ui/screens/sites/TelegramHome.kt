@@ -207,7 +207,7 @@ fun TelegramHome(onBack: () -> Unit) {
         val lib = library
         value = if (!ready || lib == null) null else if (starred.isEmpty()) emptyMap() else coroutineScope {
             val gate = kotlinx.coroutines.sync.Semaphore(4)
-            starred.distinct().map { id -> async { gate.acquire(); try { id to runCatching { lib.videos(id, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } finally { gate.release() } } }.awaitAll()
+            starred.distinct().map { id -> async { gate.acquire(); try { id to runCatching { lib.newestVideos(id, TgHomeFeed.READ_PER_CHAT) }.recoverCatching { lib.videos(id, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } finally { gate.release() } } }.awaitAll()
         }.toMap()
     }
     val recent = remember(starredPages, starred) { starredPages?.let { p -> TgHomeFeed.fromStarred(p.values.flatten(), starred) } }

@@ -95,7 +95,38 @@ class YouTubeAudioDataSource private constructor(
             )
         }
 
-        override fun createDataSource(): DataSource = YouTubeAudioDataSource(context.applicationContext, upstream.createDataSource())
+        override fun createDataSource(): DataSource = CachingRouter(context.applicationContext, YouTubeAudioDataSource(context.applicationContext, upstream.createDataSource()))
+    }
+
+    /**
+     * r48 item 15: streamed songs go through [dev.asfakul.yumeiro.youtube.music.SongCache] (a song played once plays
+     * again offline). Downloaded songs and every other scheme skip the cache.
+     */
+    private class CachingRouter(private val context: Context, private val direct: YouTubeAudioDataSource) : DataSource {
+        private val cached: DataSource by lazy { dev.asfakul.yumeiro.youtube.music.SongCache.dataSource(context, direct) }
+        private var opened: DataSource? = null
+        private var openedId: String? = null
+        override fun addTransferListener(transferListener: TransferListener) { direct.addTransferListener(transferListener) }
+        override fun open(dataSpec: DataSpec): Long {
+            val id = videoIdOf(dataSpec.uri)
+            val useCache = id != null && dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongUri(context, id) == null &&
+                runCatching { dev.asfakul.yumeiro.youtube.music.SongCache.get(context) }.isSuccess
+            val src = if (useCache) cached else direct
+            opened = src; openedId = id.takeIf { useCache }
+            return src.open(dataSpec)
+        }
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int = (opened ?: direct).read(buffer, offset, length)
+        override fun getUri(): Uri? = (opened ?: direct).uri
+        override fun getResponseHeaders(): Map<String, List<String>> = (opened ?: direct).responseHeaders
+        override fun close() {
+            val id = openedId
+            try { (opened ?: direct).close() } finally {
+                opened = null; openedId = null
+                if (id != null && runCatching { dev.asfakul.yumeiro.youtube.music.SongCache.isComplete(context, id) }.getOrDefault(false)) {
+                    dev.asfakul.yumeiro.youtube.music.SongCache.notifyChanged()
+                }
+            }
+        }
     }
 
     companion object {

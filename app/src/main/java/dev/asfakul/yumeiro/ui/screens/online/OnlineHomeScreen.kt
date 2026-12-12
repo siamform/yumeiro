@@ -497,11 +497,21 @@ fun OnlineHomeScreen(
         var hubAsk by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         // The spinner comes down below what floats over the feed (header and chips).
         var pullTop by remember { mutableStateOf(topInset) }
+        // r48 item 4: sections turned off from the logo's long press (Customize home).
+        remember(context) { YumixLayout.load(context); 0 }
+        val yumixHidden by YumixLayout.hidden.collectAsState()
+        val yx: (String) -> Boolean = { key -> YumixLayout.shows(yumixHidden, key) }
+        val yumixAsk by YumixLayout.asks.collectAsState()
+        var yumixAskSeen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(YumixLayout.asks.value) }
+        if (yumixAsk != yumixAskSeen) YumixCustomizeSheet(onDismiss = { yumixAskSeen = yumixAsk })
         dev.asfakul.yumeiro.ui.components.NextFramePage(feedNextFrame) {
         // r31 §3: nothing in Yumix until the Yumeiro extension is on (it is on by default).
-        val yumeiroOn = remember(engine.generation, hubAsk) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
+        // r48 item 33: also re-read when the switch flips elsewhere (Extensions page), and only gate the feed when
+        // nothing else could fill it; with Yumeiro off, the user's other extensions still make the mix.
+        val hubPublished by dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.collectAsState()
+        val yumeiroOn = remember(engine.generation, hubAsk, hubPublished) { dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(context) }
         when {
-            !yumeiroOn -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
+            YumixHeader.needsYumeiro(yumeiroOn, YumixHeader.thirdParty(providers.map { it.name }), engine.ready || engine.installed.isEmpty()) -> androidx.compose.foundation.layout.Box(Modifier.padding(top = topInset, bottom = bottomInset)) { StateMessage(
                 icon = Icons.Default.Extension,
                 title = tr(R.string.yumix_needs_yumeiro, "Turn on the Yumeiro extension"),
                 message = tr(R.string.yumix_needs_yumeiro_message, "Yumix builds its feed from the Yumeiro extension. Turn it on to see what's new."),
@@ -726,7 +736,7 @@ fun OnlineHomeScreen(
                     val onDeck: (YumixDeck.Card) -> Unit = { card ->
                         when (card) {
                             YumixDeck.Card.COMING_UP -> onOpenUpcoming?.invoke()
-                            YumixDeck.Card.LAST_WATCHED -> continueItems.firstOrNull()?.let { onOpenTitle(it.toItem()) }
+                            YumixDeck.Card.LAST_WATCHED -> continueItems.firstOrNull()?.let { e -> dev.asfakul.yumeiro.online.OnlineSession.resume(context, e) { onOpenTitle(it) } }
                             YumixDeck.Card.RANDOM_FOR_YOU -> deckRec?.let { r -> onOpenRec?.invoke(r) }
                             else -> YumixDeck.page(card)?.let(YumixDeck::open)
                                 ?: YumixDeck.targetKey(card)?.let { key -> Discover.section = Discover.Section.DISCOVER; scope.launch { YumixDeck.scrollToKey(listState, key) } }
@@ -749,31 +759,31 @@ fun OnlineHomeScreen(
                                 dev.asfakul.yumeiro.ui.components.SkeletonBlock(196.dp, 294.dp, shape = yuRound(20))
                             }
                         }
-                        if (deckFaces.isNotEmpty()) st.item("yumix_deck") { YumixDeckRow(deckFaces, onDeck) }
-                        if (continueItems.isNotEmpty()) st.item("continue") {
+                        if (deckFaces.isNotEmpty() && yx("deck")) st.item("yumix_deck") { YumixDeckRow(deckFaces, onDeck) }
+                        if (continueItems.isNotEmpty() && yx("continue")) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
                         }
                         // r31 §3 order: resume, latest, coming up, picks, genres and services, source rows, YouTube, YT Music.
-                        if (latest.isNotEmpty()) st.item("latest") {
+                        if (latest.isNotEmpty() && yx("latest")) st.item("latest") {
                             PosterShelf(tr(R.string.latest_episodes, "Latest episodes"), "New from ${ready.count { (_, rows) -> rows.any { YumixFeed.isLatestRow(it.title) } }} extension(s)", latest, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         // F-08: one compact entry to the release calendar (kill switch FeatureFlags.UPCOMING).
-                        if (onOpenUpcoming != null && upcomingOn) st.item("upcoming_entry") {
+                        if (onOpenUpcoming != null && upcomingOn && yx("upcoming")) st.item("upcoming_entry") {
                             // UP-BANNER-1 (R21 item 16A): a rotating "Coming up" card; the plain entry when nothing is due.
                             UpcomingBanner(onOpenUpcoming, onSearch = { q -> OnlineSearchPending.query = q; onOpenSearch() })
                         }
                         // B20: this profile's own picks (anime, movies, series each from its own taste); empty until honest.
-                        if (onOpenRec != null) {
+                        if (onOpenRec != null && yx("for_you")) {
                             st.item("completion_prompt") { dev.asfakul.yumeiro.ui.screens.intel.CompletionPrompt(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                             listOf(dev.asfakul.yumeiro.intel.MediaCategory.ANIME, dev.asfakul.yumeiro.intel.MediaCategory.MOVIE, dev.asfakul.yumeiro.intel.MediaCategory.SERIES).forEach { c ->
                                 st.item("for_you_${c.code}", contentType = "for_you") { dev.asfakul.yumeiro.ui.screens.intel.ForYouShelf(c, onOpen = onOpenRec, gutter = 16.dp) }
                             }
                         }
-                        if (picks.isNotEmpty()) st.item("feed_label") {
+                        if (picks.isNotEmpty() && yx("picks")) st.item("feed_label") {
                             PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         // Group O (F5, F6, F9): Discover (section bar, then that section's shelves, one list item each).
-                        if (discoverOn) {
+                        if (discoverOn && yx("discover")) {
                             st.item("discover_bar") { DiscoverBar(Discover.section, onPick = { Discover.section = it }) }
                             Discover.shelves(Discover.section).forEach { sh ->
                                 st.item("discover_${Discover.section.name}_${sh.key}", contentType = "discover") {
@@ -785,13 +795,13 @@ fun OnlineHomeScreen(
                         // F-09: My List holds listed titles; Favorites get their own shelf (a Favorite can be in both).
                         val mine = saved.filter { it.listed }
                         val favorites = saved.filter { it.favorite }
-                        if (mine.isNotEmpty()) st.item("mylist") {
+                        if (mine.isNotEmpty() && yx("mylist")) st.item("mylist") {
                             PosterShelf(tr(R.string.my_list, "My List"), null, mine.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
-                        if (favorites.isNotEmpty()) st.item("favorites") {
+                        if (favorites.isNotEmpty() && yx("favorites")) st.item("favorites") {
                             PosterShelf(tr(R.string.favorites, "Favorites"), null, favorites.map { it.toItem() }, horizontal = false, onClick = { onOpenTitle(it) }, onSeeAll = onOpenLibrary)
                         }
-                        groups.forEach { g ->
+                        if (yx("shelves")) groups.forEach { g ->
                             // Round 2, order 4: no "extension name + View" header between sections; the
                             // shelf's small subtitle says which extension it is from.
                             g.rows.forEachIndexed { i, row ->
@@ -804,10 +814,10 @@ fun OnlineHomeScreen(
                             }
                         }
                         if (onPlayYouTube != null) {
-                            if (ytVideos.isNotEmpty()) st.item("yumix_youtube") { YumixYouTubeRow(ytVideos, music = false, onPlay = onPlayYouTube, onSeeAll = onOpenYouTube) }
-                            if (ytSongs.isNotEmpty()) st.item("yumix_ytmusic") { YumixYouTubeRow(ytSongs, music = true, onPlay = onPlayYouTube, onSeeAll = onOpenYtMusic) }
+                            if (ytVideos.isNotEmpty() && yx("youtube")) st.item("yumix_youtube") { YumixYouTubeRow(ytVideos, music = false, onPlay = onPlayYouTube, onSeeAll = onOpenYouTube) }
+                            if (ytSongs.isNotEmpty() && yx("ytmusic")) st.item("yumix_ytmusic") { YumixYouTubeRow(ytSongs, music = true, onPlay = onPlayYouTube, onSeeAll = onOpenYtMusic) }
                         }
-                        if (groupsDone && exploreSnap.isNotEmpty()) {
+                        if (groupsDone && exploreSnap.isNotEmpty() && yx("explore")) {
                             st.item("explore_h") {
                                 dev.asfakul.yumeiro.ui.components.YuSection("探索", "More to explore", "From all ${ready.size} sources", modifier = Modifier.padding(horizontal = 16.dp).testTag("online_explore"))
                             }

@@ -326,6 +326,13 @@ object BrowserCheck {
         }.toMap()
     }
 
+    /**
+     * r48 item 3: false when the browser holds no cookie at all for [host] any more (the pass expired or was
+     * cleared), so Security checks can say so instead of "Verified". Any cookie left counts as still present: this
+     * never calls a working pass expired.
+     */
+    fun passPresent(host: String): Boolean = webCookies("https://$host/").isNotEmpty()
+
     private fun hasClearance(cookies: Map<String, String>) =
         cookies.keys.any { it == "cf_clearance" || it.startsWith("__ddg") || it == "__ddgid_" }
 

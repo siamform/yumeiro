@@ -5,6 +5,10 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.combinedClickable
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -133,6 +137,8 @@ fun MTTopBar(
     titleTag: String? = null,
     /** r31 §5: the title is the Yumix logo and name; [onTitleClick] opens Yumeiro Space (no source menu, no chevron). */
     titleIsLogo: Boolean = false,
+    /** r48 item 4: long press (or TV Menu key) on the logo; null = none. */
+    onTitleLongClick: (() -> Unit)? = null,
     /** With [onTitleClick]: the current source, shown as a translucent pill next to the title ("Music  Mix ⌄"). */
     sourceLabel: String? = null,
     /** Replaces the inline library search (e.g. Yumix opens the all-extension search page). */
@@ -306,7 +312,7 @@ fun MTTopBar(
                     // Narrow phones (≤ 380dp) get one step smaller so "Good morning" never clips.
                     val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 380
                     val titleStyle = if (narrow) dev.asfakul.yumeiro.ui.theme.PageTitleCompactStyle else dev.asfakul.yumeiro.ui.theme.PageTitleStyle
-                    if (titleIsLogo && onTitleClick != null) LogoTitle(title, titleStyle, onTitleClick, titleTag)
+                    if (titleIsLogo && onTitleClick != null) LogoTitle(title, titleStyle, onTitleClick, titleTag, onTitleLongClick)
                     else if (onTitleClick == null) Text(
                         text = title,
                         modifier = if (titleTag != null) Modifier.testTag(titleTag) else Modifier,
@@ -425,12 +431,23 @@ private fun signatureOverline(text: String): androidx.compose.ui.text.AnnotatedS
 }
 
 /** r31 §5 + corrections item 1: the Yumeiro mark and name; one tap opens Yumeiro Space. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun LogoTitle(title: String, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit, tag: String?) {
+private fun LogoTitle(title: String, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit, tag: String?, onLongClick: (() -> Unit)? = null) {
     Row(
         Modifier.clip(yuRound(14))
             .tourTarget("topbar_yumix_logo")
-            .clickable(role = Role.Button, onClickLabel = tr(R.string.open_yumeiro_space, "Open Yumeiro Space"), onClick = onClick)
+            .then(
+                if (onLongClick == null) Modifier.clickable(role = Role.Button, onClickLabel = tr(R.string.open_yumeiro_space, "Open Yumeiro Space"), onClick = onClick)
+                else Modifier.onPreviewKeyEvent { e ->
+                    // TV: the Menu key on the focused logo is its long press.
+                    if (e.key == androidx.compose.ui.input.key.Key.Menu && e.type == androidx.compose.ui.input.key.KeyEventType.KeyUp) { onLongClick(); true }
+                    else e.key == androidx.compose.ui.input.key.Key.Menu
+                }.combinedClickable(
+                    role = Role.Button, onClickLabel = tr(R.string.open_yumeiro_space, "Open Yumeiro Space"), onClick = onClick,
+                    onLongClickLabel = tr(R.string.customize_home, "Customize home"), onLongClick = onLongClick,
+                )
+            )
             .then(if (tag != null) Modifier.testTag(tag) else Modifier)
             .padding(end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

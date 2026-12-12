@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -58,30 +59,52 @@ import kotlin.math.abs
  */
 // The swipe rule itself lives in TabSwipe.kt (one object with the older pure helpers).
 
-/** Swipe left / right on a tab's content to switch tabs (see [TabSwipe]). */
+/**
+ * Swipe left / right on a tab's content to switch tabs (see [TabSwipe]).
+ *
+ * r48 item 31: a sideways swipe always drifts a little up or down; once that drift passed the touch slop the
+ * vertical list under the finger started scrolling and consumed the drag, and the old rule ("anything below
+ * consumed it") then dropped the swipe, so switching tabs by swiping mostly did nothing on list pages. Who
+ * consumed is now told apart through nested scrolling: a sideways row or pager reports horizontal scroll and
+ * keeps its drag; a vertical list reports vertical scroll and the swipe still counts if it was clearly
+ * sideways ([TabSwipe.claimedByChild]); a slider or other non-scrolling consumer keeps the drag too.
+ */
 fun Modifier.tabSwipe(index: Int, count: Int, onSelect: (Int) -> Unit, enabled: Boolean = true): Modifier = composed {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pick by rememberUpdatedState(onSelect)
     val at by rememberUpdatedState(index)
-    if (!enabled || count < 2) this else this.testTag("tab_swipe").pointerInput(count, rtl) {
+    val seen = androidx.compose.runtime.remember { TabSwipe.Seen() }
+    val watch = androidx.compose.runtime.remember(seen) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                if (available.x != 0f) seen.horizontal = true
+                if (available.y != 0f) seen.vertical = true
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+    if (!enabled || count < 2) this else this.testTag("tab_swipe")
+        .nestedScroll(watch)
+        .pointerInput(count, rtl) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+            seen.horizontal = false; seen.vertical = false
             val tracker = VelocityTracker()
             tracker.addPosition(down.uptimeMillis, down.position)
             var dx = 0f; var dy = 0f
-            var taken = false
+            var multi = false
+            var consumed = false
             while (true) {
                 val ev = awaitPointerEvent(PointerEventPass.Final)
-                if (ev.changes.size > 1) { taken = true }
+                if (ev.changes.size > 1) multi = true
                 val c = ev.changes.firstOrNull { it.id == down.id } ?: break
-                // Something below (a sideways row, a pager, a slider, a vertical list) used this drag.
-                if (c.isConsumed && c.pressed) taken = true
+                if (c.isConsumed && c.pressed) consumed = true
                 if (!c.pressed) break
                 dx = c.position.x - down.position.x
                 dy = c.position.y - down.position.y
                 tracker.addPosition(c.uptimeMillis, c.position)
             }
-            if (!taken) {
+            if (!multi && !TabSwipe.claimedByChild(consumed, seen.horizontal, seen.vertical)) {
                 val next = TabSwipe.target(at, count, dx, dy, tracker.calculateVelocity().x, size.width.toFloat(), rtl)
                 if (next != at) pick(next)
             }

@@ -43,6 +43,10 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.library.LocalLibrary", // r48 #91 episode numbers from file names
+        "dev.asfakul.yumeiro.library.LocalLibrary\$NaturalOrder",
+        "dev.asfakul.yumeiro.library.LocalDetails", // r48 #91 AniList episode names, plain text
+        "dev.asfakul.yumeiro.ui.screens.library.LocalTitlesUiKt", // r48 #91 poster file names
         "dev.asfakul.yumeiro.online.telegram.TgTitle", // r42 Telegram title guess
         "dev.asfakul.yumeiro.meta.ArtSize", // r42 TMDB art sizes
         "dev.asfakul.yumeiro.tracking.mal.MalTrack", // r39 item 32 MAL id:/link override

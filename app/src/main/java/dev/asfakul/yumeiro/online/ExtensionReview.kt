@@ -58,6 +58,17 @@ object ExtensionReview {
         return installed.findings.isNotEmpty() && danger(installed).containsAll(danger(update))
     }
 
+    /**
+     * r48 item 2: an update that flags nothing the installed version (already accepted by the user) didn't flag
+     * goes ahead without the "worth knowing" popup, in any mode but the user's own explicit Update/Install with
+     * "Always ask". Before, IF_RISKY asked again on every update of an extension with a known info-level finding
+     * (most CloudStream extensions: a JS engine, a WebView bridge), which read as a new warning each time. Pure.
+     */
+    fun nothingNew(update: ExtensionScanner.Report, installed: ExtensionScanner.Report?): Boolean {
+        if (installed == null || !update.readable || !installed.readable) return false
+        return installed.findings.map { it.title }.toSet().containsAll(update.findings.map { it.title })
+    }
+
     fun needsAsking(mode: Mode, report: ExtensionScanner.Report): Boolean = when (mode) {
         Mode.ALWAYS -> true
         Mode.IF_RISKY -> report.level != ExtensionScanner.Level.SAFE || !report.readable

@@ -77,4 +77,11 @@ class ExtensionGuardSetViewTest {
         assertTrue(ExtensionGuard.isFromExtension(badToken))
         assertTrue(ExtensionGuard.unwoundThroughFrame(err("android.view.ViewRootImpl" to "performTraversals", "com.example.Provider" to "onDraw")))
     }
+
+    /** r48: a promotional card waits while a sheet is open; functional windows still open. */
+    @Test fun promotionalWaitsWhileASheetIsOpen() {
+        assertEquals(Action.HOLD_DEFERRED, ExtensionPopups.decide(Kind.PROMOTIONAL, Mode.QUIET, playerOnScreen = false, rateOk = true, sheetOnScreen = true))
+        assertEquals(Action.HOLD_AND_CARD, ExtensionPopups.decide(Kind.PROMOTIONAL, Mode.QUIET, playerOnScreen = false, rateOk = true, sheetOnScreen = false))
+        assertEquals(Action.SHOW_FRAMED, ExtensionPopups.decide(Kind.FUNCTIONAL, Mode.QUIET, playerOnScreen = false, rateOk = true, sheetOnScreen = true))
+    }
 }

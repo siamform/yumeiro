@@ -364,6 +364,11 @@ fun MTPlayerApp(
     val mostPlayed by viewModel.mostPlayedTracks.collectAsStateWithLifecycle()
 
     val filteredVideos by viewModel.filteredVideoItems.collectAsStateWithLifecycle()
+    // Issue #91: the local library groups device videos into titles (hidden folders too).
+    val allDeviceVideos by viewModel.rawVideoItems.collectAsStateWithLifecycle()
+    LaunchedEffect(allDeviceVideos) { dev.asfakul.yumeiro.library.LocalLibrary.deviceVideos.value = allDeviceVideos }
+    val showDeviceVideos = dev.asfakul.yumeiro.ui.screens.library.rememberShowDeviceVideos()
+    var addToTitle by remember { mutableStateOf<Pair<List<dev.asfakul.yumeiro.library.LocalLibrary.Linked>, String>?>(null) }
     val videoFolders by viewModel.videoFolders.collectAsStateWithLifecycle()
     val continueWatchingVideos by viewModel.continueWatchingVideos.collectAsStateWithLifecycle()
     val recentlyWatchedVideos by viewModel.recentlyWatchedVideos.collectAsStateWithLifecycle()
@@ -608,7 +613,7 @@ fun MTPlayerApp(
     // 600 titles (Unicode normalise + two regex passes each) and reads the recent-search prefs,
     // which ran in composition on the main thread on every keystroke (StrictMode, run 43683520404).
     val onlineSearchFlag = remember(context) { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.TV4_ONLINE_SEARCH) }
-    val topBarSuggestions by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.ui.components.Suggestion>(), searchQuery, filteredTracks, albums, artists, filteredVideos, recentTick) {
+    val topBarSuggestions by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.ui.components.Suggestion>(), searchQuery, filteredTracks, albums, artists, filteredVideos, recentTick, showDeviceVideos) {
         if (searchQuery.isBlank()) { value = emptyList(); return@produceState }
         kotlinx.coroutines.delay(120)
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -617,7 +622,7 @@ fun MTPlayerApp(
                 filteredTracks.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.SONG, it.artist.takeIf { a -> a.isNotBlank() && !a.startsWith("<") })) }
                 artists.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ARTIST, tr(R.string.artist, "Artist"))) }
                 albums.take(100).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.name, SuggestionKind.ALBUM, tr(R.string.album_2, "Album · %1\$s", it.artist))) }
-                filteredVideos.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.VIDEO, it.folderName.takeIf { f -> f.isNotBlank() })) }
+                if (showDeviceVideos) filteredVideos.take(200).forEach { add(dev.asfakul.yumeiro.ui.components.Suggestion(it.title, SuggestionKind.VIDEO, it.folderName.takeIf { f -> f.isNotBlank() })) }
             }
             dev.asfakul.yumeiro.ui.components.SearchSuggest.rank(searchQuery, c, limit = 7)
         }
@@ -718,6 +723,8 @@ fun MTPlayerApp(
                         titleExpanded = false,
                         titleTag = if (barTitle != null) "bar_page_title" else when (tabRoute) { Screen.Music.route -> "music_title"; Screen.Videos.route -> "yumix_logo"; else -> null },
                         titleIsLogo = barTitle == null && tabRoute == Screen.Videos.route,
+                        // r48 item 4: long-press the logo for Home (Yumix) customization.
+                        onTitleLongClick = if (barTitle == null && tabRoute == Screen.Videos.route) ({ dev.asfakul.yumeiro.ui.screens.online.YumixLayout.ask() }) else null,
                         searchQuery = searchQuery,
                         onSearchQueryChange = viewModel::onSearchQueryChange,
                         suggestions = topBarSuggestions,
@@ -1167,7 +1174,14 @@ fun MTPlayerApp(
                                 onBackFromFolder = { viewModel.selectVideoFolder(null) },
                                 onHideFolder = viewModel::hideVideoFolder,
                                 onManageHiddenFoldersClick = { viewModel.setShowManageHiddenFolders(true) },
-                                onRescanClick = viewModel::scanMedia
+                                onRescanClick = viewModel::scanMedia,
+                                allVideos = allDeviceVideos,
+                                showDeviceVideos = showDeviceVideos,
+                                onOpenLocalTitle = { navigateSub(Screen.LocalTitle.route(it)) },
+                                onFolderToTitle = { f ->
+                                    val id = dev.asfakul.yumeiro.library.LocalLibrary.create(context, f.name, folder = f.path)
+                                    navigateSub(Screen.LocalTitle.route(id))
+                                },
                             )
                             }
                             }
@@ -1177,6 +1191,7 @@ fun MTPlayerApp(
                         Screen.Library.route -> {
                             OpaquePage {
                             LibraryScreen(
+                                outsideFavorites = viewModel.favoriteOutsideTracks.collectAsState().value,
                                 stats = stats,
                                 playlists = playlists,
                                 allTracks = rawTracks,
@@ -1207,6 +1222,7 @@ fun MTPlayerApp(
                                 onOpenDownloads = { navigateSub(Screen.Downloads.route) },
                                 onOpenDownloadedTitle = { a, u, t -> navigateSub(Screen.DownloadedTitle.route(a, u, t)) },
                                 onOpenTogether = { navigateSub(Screen.WatchTogether.route) },
+                                onOpenLocalTitles = { navigateSub(Screen.LocalTitles.route) },
                                 onOpenTracking = { navigateSub(Screen.TrackedLists.route) },
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
                                 onOpenOnlineTitle = openOnline,
@@ -1618,6 +1634,22 @@ fun MTPlayerApp(
                     page(subPad, Screen.Backup.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.BackupScreen(onBack = popSub) }
                     }
+                    page(subPad, Screen.LocalTitles.route) {
+                        OpaquePage {
+                            Column(Modifier.fillMaxSize()) {
+                                dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.my_titles, "My titles"), onBack = popSub)
+                                dev.asfakul.yumeiro.ui.screens.library.LocalTitlesGrid(allDeviceVideos, onOpen = { navigateSub(Screen.LocalTitle.route(it)) })
+                            }
+                        }
+                    }
+                    page(subPad, Screen.LocalTitle.route, arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" })) { entry ->
+                        OpaquePage {
+                            dev.asfakul.yumeiro.ui.screens.library.LocalTitleScreen(
+                                id = entry.arguments?.getString("id").orEmpty(), videos = allDeviceVideos, onBack = popSub,
+                                onPlay = { v, q -> viewModel.playVideo(v, q) },
+                            )
+                        }
+                    }
                     page(subPad, Screen.WatchTogether.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.watch.WatchTogetherScreen(onBack = popSub) }
                     }
@@ -1651,7 +1683,7 @@ fun MTPlayerApp(
                             Column(Modifier.fillMaxSize()) {
                                 dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.my_videos, "My videos"), onBack = popSub)
                                 dev.asfakul.yumeiro.ui.screens.library.VideoLibraryContent(
-                                    deviceContinue = continueWatchingVideos,
+                                    deviceContinue = if (showDeviceVideos) continueWatchingVideos else emptyList(),
                                     onOpenTitle = openOnline,
                                     onPlayVideo = viewModel::playVideo,
                                     onBrowseOnline = popSub,
@@ -1944,8 +1976,14 @@ fun MTPlayerApp(
                 onDismiss = viewModel::dismissVideoDetails,
                 onPlay = { viewModel.playVideo(video) },
                 onToggleFavorite = { viewModel.toggleVideoFavorite(video.id) },
-                onHideFolder = { viewModel.hideVideoFolder(video.folderPath) }
+                onHideFolder = { viewModel.hideVideoFolder(video.folderPath) },
+                onAddToTitle = {
+                    addToTitle = listOf(dev.asfakul.yumeiro.library.LocalLibrary.Linked(video.id, video.uri, video.title)) to video.folderName
+                },
             )
+        }
+        addToTitle?.let { (files, name) ->
+            dev.asfakul.yumeiro.ui.screens.library.AddToTitleSheet(files, name, allDeviceVideos, onDismiss = { addToTitle = null })
         }
 
         // Manage Hidden Folders Dialog
@@ -2068,7 +2106,7 @@ fun MTPlayerApp(
                     overlay = when {
                         online != null -> { visible, player -> OnlinePlayerOverlay(visible, player, closePlayer) }
                         // r37 item 22: a downloaded episode / movie skips its intro and outro offline.
-                        video.id.startsWith("download:") -> { _, player -> OfflineSkipOverlay(player, video.id) }
+                        video.id.startsWith("download:") -> { visible, player -> OfflineSkipOverlay(player, video.id, visible) }
                         // G8-TV7A: Download for links / website videos when no watch page is docked (TV, landscape).
                         isStream -> { visible, _ -> StreamPlayerOverlay(visible, video.uri) }
                         else -> null

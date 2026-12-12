@@ -455,6 +455,7 @@ class Segmented(
     private suspend fun whole(r: okhttp3.Response, out: File, progress: (Long, Long) -> Unit): Long {
         val total = r.body.contentLength().takeIf { it > 0 } ?: -1L
         if (total > 0) checkSpace(total)
+        File(out.parentFile, out.name + ".size").let { f -> if (total > 0) runCatching { f.writeText(total.toString()) } else f.delete() } // r48 item 16
         var done = 0L
         FileOutputStream(out, false).use { fos ->
             r.body.byteStream().use { input ->
@@ -520,6 +521,10 @@ class Segmented(
     /** One connection, resumable with Range when the host allows it. */
     private suspend fun single(url: String, headers: Map<String, String>, out: File, progress: (Long, Long) -> Unit): Long {
         val have = if (out.exists()) out.length() else 0L
+        // r48 item 16: the full size this part belongs to, so a fresh link (expired one replaced) resumes it only
+        // when it serves the same file.
+        val sizeRecord = File(out.parentFile, out.name + ".size")
+        val knownTotal = if (have > 0) runCatching { sizeRecord.readText().trim().toLongOrNull() }.getOrNull() else { sizeRecord.delete(); null }
         val b = Request.Builder().url(url)
         headers.forEach { (k, v) -> runCatching { b.header(k, v) } }
         if (have > 0) b.header("Range", "bytes=$have-")
@@ -528,9 +533,9 @@ class Segmented(
             // 416 for "bytes=<size>-": the file is already complete. R16 (G8): only when the server's
             // size matches; a changed file (other size) or a range at another offset starts over.
             if (have > 0 && (r.code == 416 || r.code == 206)) {
-                when (RangeResume.decide(have, r.code, r.header("Content-Range"))) {
+                when (RangeResume.decide(have, r.code, r.header("Content-Range"), knownTotal)) {
                     RangeResume.Action.COMPLETE -> { progress(have, have); return have }
-                    RangeResume.Action.RESTART -> { r.close(); out.delete(); return single(url, headers, out, progress) }
+                    RangeResume.Action.RESTART -> { r.close(); out.delete(); sizeRecord.delete(); return single(url, headers, out, progress) }
                     RangeResume.Action.APPEND -> Unit
                 }
             }
@@ -540,6 +545,7 @@ class Segmented(
             val total = if (length > 0) length + (if (resumed) have else 0) else -1
             var done = if (resumed) have else 0L
             if (total > 0) checkSpace(total - done)
+            if (total > 0) runCatching { sizeRecord.writeText(total.toString()) }
             FileOutputStream(out, resumed).use { fos ->
                 r.body.byteStream().use { input ->
                     val buf = ByteArray(64 * 1024)

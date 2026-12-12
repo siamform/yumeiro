@@ -100,6 +100,33 @@ object MangaLibrary {
         runCatching { dev.asfakul.yumeiro.intel.TasteSignals.setSaved(context, dev.asfakul.yumeiro.intel.TasteRefs.manga(item.providerId, item.url, item.title, item.cover), now) }
     }
 
+    /**
+     * r48 item 19: titles from another app's backup (ForeignImport). New titles are added; for one already here the
+     * read chapters are joined, saved stays on, and the reading spot is only filled in when there is none.
+     * Returns how many titles were new or changed.
+     */
+    fun importAll(context: Context, incoming: List<Entry>): Int {
+        if (incoming.isEmpty()) return 0
+        load(context)
+        val now = System.currentTimeMillis()
+        val byKey = LinkedHashMap<String, Entry>().apply { _entries.value.forEach { put(it.key, it) } }
+        var changed = 0
+        incoming.distinctBy { it.key }.forEach { n ->
+            val cur = byKey[n.key]
+            val next = if (cur == null) n.copy(readChapters = n.readChapters.takeLast(5000), updatedAt = now) else cur.copy(
+                saved = cur.saved || n.saved,
+                cover = cur.cover ?: n.cover,
+                readChapters = (cur.readChapters + n.readChapters.filterNot { it in cur.readChapters }).takeLast(5000),
+                lastChapterUrl = cur.lastChapterUrl ?: n.lastChapterUrl,
+                lastChapterName = if (cur.lastChapterUrl == null) n.lastChapterName else cur.lastChapterName,
+                lastPage = if (cur.lastChapterUrl == null) n.lastPage else cur.lastPage,
+            )
+            if (next != cur) { byKey[n.key] = next; changed++ }
+        }
+        if (changed > 0) { _entries.value = byKey.values.toList(); save(context) }
+        return changed
+    }
+
     /** Keeps a stored entry's title / cover current once the title page has loaded (no reorder). */
     fun refreshMeta(context: Context, providerId: String, url: String, title: String?, cover: String?) {
         load(context)

@@ -35,13 +35,22 @@ object YumixHeader {
     fun askTop() { topAsks.value = topAsks.value + 1; hidden.value = false }
 
     /**
+     * r48 item 33: "Turn on the Yumeiro extension" fills Yumix only when Yumeiro is off and no other extension is on
+     * (once the engine has finished loading, so a slow start doesn't flash it). It used to block the whole feed
+     * whenever Yumeiro was off, even with other extensions on.
+     */
+    fun needsYumeiro(yumeiroOn: Boolean, otherExtensionsOn: Int, engineSettled: Boolean): Boolean =
+        !yumeiroOn && otherExtensionsOn == 0 && engineSettled
+
+    /**
      * The Extensions icon rule (spec §3, reading recorded in AUDIT_R31_C): only on the Yumix online
      * page, never on Music or another link (YouTube, Gallery, Live TV opened in the Yumix slot);
-     * hidden when no extension besides the built-in Yumeiro one is on, and while the Yumeiro
-     * extension is the one selected (its page has its own switcher).
+     * hidden only when no extension besides the built-in Yumeiro one is on and nothing is narrowed.
+     * r48 item 32: it used to hide while the Yumeiro extension was selected, which left no way back to
+     * the other extensions; it now stays while Yumeiro (or anything else) is picked.
      */
     fun showExtensions(onYumixOnline: Boolean, pickable: Int, yumeiroSelected: Boolean): Boolean =
-        onYumixOnline && pickable > 0 && !yumeiroSelected
+        onYumixOnline && (pickable > 0 || yumeiroSelected)
 
     /**
      * r31 corrections item 1 (replaces r31 §3 "back when scrolling stops"): the header hides as soon as

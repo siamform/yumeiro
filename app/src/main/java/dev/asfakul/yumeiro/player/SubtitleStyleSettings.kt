@@ -144,6 +144,18 @@ object SubtitleStyleSettings {
     }
 
     /**
+     * r48 issue #94 ("The position of subtitle isn't work"): the user's height used to go into the bottom padding,
+     * which cues carrying their own line position (most stream WebVTT, ASS/SSA) ignore, so the slider did nothing on
+     * those streams. The height now moves the whole caption layer, like the controls lift: every cue follows it. While
+     * the controls show, the layer sits at whichever is higher, the user's height or just above the controls. Pure.
+     */
+    fun layerShiftPx(s: SubtitleStyle, subtitleTopPx: Int, subtitleHeightPx: Int, obstructionTopPx: Int?): Int {
+        if (subtitleHeightPx <= 0) return 0
+        val user = if (s.followSystem) 0 else (subtitleHeightPx * s.lift.coerceIn(0f, SubtitleStyle.MAX_LIFT)).toInt()
+        return maxOf(user, controlsShiftPx(subtitleTopPx, subtitleHeightPx, obstructionTopPx))
+    }
+
+    /**
      * Applies [s] to the player's subtitle view. Cheap; safe to call on every recomposition.
      * [obstructionTopPx]: window y of the top of the visible controls, null while they are hidden.
      */
@@ -151,14 +163,15 @@ object SubtitleStyleSettings {
         val sv = view.subtitleView ?: return
         // Not laid out yet (player just opened with the controls up): its size is 0 and the lift would be lost
         // until the controls change, leaving captions over the buttons. Apply once it has its real size.
-        if (obstructionTopPx != null && (!sv.isLaidOut || sv.height <= 0)) {
+        if ((obstructionTopPx != null || (!s.followSystem && s.lift > 0f)) && (!sv.isLaidOut || sv.height <= 0)) {
             sv.doOnLayout { if (it.height > 0) applyTo(view, s, obstructionTopPx) }
             return
         }
         val loc = IntArray(2).also { sv.getLocationInWindow(it) }
-        val padding = bottomPaddingFraction(s, loc[1], sv.height, null)
+        // r48 #94: the user's height is a layer move (see layerShiftPx); the padding stays Media3's default.
+        val padding = SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
         // loc[1] includes the current translation; measure from the layer's resting place.
-        val shift = controlsShiftPx(loc[1] - sv.translationY.toInt(), sv.height, obstructionTopPx)
+        val shift = layerShiftPx(s, loc[1] - sv.translationY.toInt(), sv.height, obstructionTopPx)
         if (sv.getTag(dev.asfakul.yumeiro.R.id.subtitle_style_tag) != shift) {
             sv.setTag(dev.asfakul.yumeiro.R.id.subtitle_style_tag, shift)
             sv.animate().translationY(-shift.toFloat()).setDuration(160).start()

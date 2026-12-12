@@ -104,6 +104,11 @@ fun YuSheet(
     frost: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // r48: extension message cards wait while a sheet is open (they drew over "Show videos from" and took its taps).
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        dev.asfakul.yumeiro.online.ExtensionPopups.sheetOpened()
+        onDispose { dev.asfakul.yumeiro.online.ExtensionPopups.sheetClosed() }
+    }
     CompositionLocalProvider(LocalMtPalette provides palette) {
         // r42: frosted glass for every modal, blurred in the app like the dock (see ModalGlass): the sheet draws a
         // blurred copy of the page under a dim and the glass fill. r41's window-manager blur is gone (many phones
