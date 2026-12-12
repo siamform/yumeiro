@@ -373,10 +373,7 @@ fun TelegramHome(onBack: () -> Unit) {
                 .tabSwipe(current, if (accountEnabled) TelegramNav.lastTab(ownDock) + 1 else 0, { tab = it; query = ""; searchOpen = false }),
         ) { t ->
             when (t) {
-                0 -> LazyColumn(
-                    Modifier.fillMaxSize().testTag("tg_home"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                0 -> TelegramHomeColumn {
                     when {
                         ready && s != null && library != null -> {
                             telegramHomeSignedIn(
@@ -662,4 +659,13 @@ internal object TelegramHomeWords {
         if (bad > 0) append(", $bad not channel links")
         if (overLimit > 0) append(", $overLimit over the 200 limit")
     }
+}
+
+/** The Telegram Home tab's list (banner, chats, Continue watching, newest videos). */
+@Composable
+internal fun TelegramHomeColumn(content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    LazyColumn(
+        Modifier.fillMaxSize().testTag("tg_home"), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp), content = content,
+    )
 }
