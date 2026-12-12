@@ -26,7 +26,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.File
-import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
@@ -174,9 +173,8 @@ object MusicServer {
         return withScheme.toHttpUrlOrNull()?.let { withScheme }
     }
 
-    /** Subsonic token auth: t = md5(password + salt). Pure, unit-tested. */
-    fun token(password: String, salt: String): String =
-        MessageDigest.getInstance("MD5").digest((password + salt).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    /** Subsonic token auth: t = md5(password + salt), as the protocol defines it ([SubsonicToken]). Pure, unit-tested. */
+    fun token(password: String, salt: String): String = SubsonicToken.of(password, salt)
 
     private fun password(c: Config): String = plain ?: (SecretBox.open(c.secret).orEmpty().also { plain = it })
 
