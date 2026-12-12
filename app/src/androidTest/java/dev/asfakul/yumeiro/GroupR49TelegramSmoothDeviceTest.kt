@@ -50,8 +50,8 @@ class GroupR49TelegramSmoothDeviceTest {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val fake = TdLikeFiles(bytes, File(ctx.cacheDir, "tg-r49-${System.nanoTime()}.mp4"), bytesPerSecond = ratePerSecond, honorLimit = true, restartMs = restartMs).also { td = it }
         val client = TdHub(fake, pollSeconds = 0.2).newClient()
-        // The real play window's proportions (32 MB window, 12 MB low water), scaled to the test video.
-        val src = TdFileSource(client, TdLikeFiles.FILE_ID, bytes.size.toLong(), "video/mp4", window = 1 * mb, lowWater = 384 * 1024)
+        // The real play window's proportions (32 MB window), scaled to the test video.
+        val src = TdFileSource(client, TdLikeFiles.FILE_ID, bytes.size.toLong(), "video/mp4", window = 1 * mb)
         val url = LocalStreamServer.shared.publish(src)
         PlaybackDiagnostics.reset("")
         rule.runOnUiThread {
