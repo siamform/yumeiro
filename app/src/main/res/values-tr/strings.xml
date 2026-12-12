@@ -5533,4 +5533,16 @@
     <string name="music_server_option_desc">Navidrome veya Subsonic sunucundan özgün FLAC / ALAC</string>
     <string name="music_server_connected">Bağlandı</string>
     <string name="music_server_not_set_up">Kurulmadı</string>
+    <string name="history_tab_streams">Yayınlar</string>
+    <string name="yumix_opens_on">Yumix şununla açılır</string>
+    <string name="yumix_open_last">Son kullanılan</string>
+    <string name="yumix_open_last_detail">En son göz attığın kaynakla açılır</string>
+    <string name="yumix_open_all">Tüm kaynaklar</string>
+    <string name="yumix_open_all_detail">Her zaman varsayılan kaynaklarının karışımıyla açılır</string>
+    <string name="yumix_open_ask">Başlangıçta sor</string>
+    <string name="yumix_open_ask_detail">Yumeiro başlarken kaynak listesini gösterir, nereden başlayacağını sen seçersin</string>
+    <string name="history_count">%1$d oynatıldı</string>
+    <string name="diag_save">.txt olarak kaydet</string>
+    <string name="diag_saved">%1$s konumuna kaydedildi</string>
+    <string name="diag_save_failed">Rapor kaydedilemedi. Bunun yerine Paylaş veya Kopyala\'yı kullan.</string>
 </resources>

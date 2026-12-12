@@ -5533,4 +5533,16 @@
     <string name="music_server_option_desc">आपके Navidrome या Subsonic सर्वर से असली FLAC / ALAC</string>
     <string name="music_server_connected">कनेक्टेड</string>
     <string name="music_server_not_set_up">सेट अप नहीं है</string>
+    <string name="history_tab_streams">स्ट्रीम</string>
+    <string name="yumix_opens_on">Yumix खुलता है</string>
+    <string name="yumix_open_last">पिछला इस्तेमाल किया</string>
+    <string name="yumix_open_last_detail">उसी सोर्स पर खुलता है जिसे आपने पिछली बार देखा था</string>
+    <string name="yumix_open_all">सभी सोर्स</string>
+    <string name="yumix_open_all_detail">हमेशा आपके डिफ़ॉल्ट सोर्स के मिश्रण पर खुलता है</string>
+    <string name="yumix_open_ask">शुरू में पूछें</string>
+    <string name="yumix_open_ask_detail">Yumeiro शुरू होने पर सोर्स की सूची दिखाता है, ताकि आप चुनें कहाँ से शुरू करना है</string>
+    <string name="history_count">%1$d चलाए गए</string>
+    <string name="diag_save">.txt सेव करें</string>
+    <string name="diag_saved">%1$s में सेव हुआ</string>
+    <string name="diag_save_failed">रिपोर्ट सेव नहीं हो सकी। इसकी जगह शेयर या कॉपी इस्तेमाल करें।</string>
 </resources>

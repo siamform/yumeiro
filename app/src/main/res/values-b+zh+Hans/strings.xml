@@ -5533,4 +5533,16 @@
     <string name="music_server_option_desc">来自你的 Navidrome 或 Subsonic 服务器的原始 FLAC / ALAC</string>
     <string name="music_server_connected">已连接</string>
     <string name="music_server_not_set_up">未设置</string>
+    <string name="history_tab_streams">在线串流</string>
+    <string name="yumix_opens_on">Yumix 启动时打开</string>
+    <string name="yumix_open_last">上次使用的</string>
+    <string name="yumix_open_last_detail">打开你上次浏览的来源</string>
+    <string name="yumix_open_all">所有来源</string>
+    <string name="yumix_open_all_detail">始终打开你的默认来源合集</string>
+    <string name="yumix_open_ask">启动时询问</string>
+    <string name="yumix_open_ask_detail">Yumeiro 启动时显示来源列表，由你选择从哪里开始</string>
+    <string name="history_count">已播放 %1$d 个</string>
+    <string name="diag_save">保存为 .txt</string>
+    <string name="diag_saved">已保存到 %1$s</string>
+    <string name="diag_save_failed">无法保存报告。请改用分享或复制。</string>
 </resources>

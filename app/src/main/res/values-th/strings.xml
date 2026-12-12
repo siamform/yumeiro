@@ -5533,4 +5533,16 @@
     <string name="music_server_option_desc">FLAC / ALAC ต้นฉบับจากเซิร์ฟเวอร์ Navidrome หรือ Subsonic ของคุณ</string>
     <string name="music_server_connected">เชื่อมต่อแล้ว</string>
     <string name="music_server_not_set_up">ยังไม่ได้ตั้งค่า</string>
+    <string name="history_tab_streams">สตรีม</string>
+    <string name="yumix_opens_on">Yumix เปิดที่</string>
+    <string name="yumix_open_last">ที่ใช้ล่าสุด</string>
+    <string name="yumix_open_last_detail">เปิดที่แหล่งที่คุณเรียกดูล่าสุด</string>
+    <string name="yumix_open_all">ทุกแหล่ง</string>
+    <string name="yumix_open_all_detail">เปิดที่รวมแหล่งเริ่มต้นของคุณเสมอ</string>
+    <string name="yumix_open_ask">ถามตอนเริ่ม</string>
+    <string name="yumix_open_ask_detail">แสดงรายการแหล่งเมื่อ Yumeiro เริ่มทำงาน เพื่อให้คุณเลือกว่าจะเริ่มที่ไหน</string>
+    <string name="history_count">เล่นแล้ว %1$d รายการ</string>
+    <string name="diag_save">บันทึก .txt</string>
+    <string name="diag_saved">บันทึกไปที่ %1$s แล้ว</string>
+    <string name="diag_save_failed">บันทึกรายงานไม่ได้ ใช้แชร์หรือคัดลอกแทน</string>
 </resources>
