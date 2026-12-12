@@ -3,6 +3,9 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+// The test plays the part of an extension, which may use CloudStream's prerelease DRM constants.
+@file:OptIn(com.lagradost.cloudstream3.Prerelease::class, kotlin.uuid.ExperimentalUuidApi::class)
+
 package dev.asfakul.yumeiro.online
 
 import com.lagradost.cloudstream3.utils.CLEARKEY_DRM_UUID

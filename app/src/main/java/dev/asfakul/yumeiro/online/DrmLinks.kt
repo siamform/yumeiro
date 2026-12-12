@@ -5,10 +5,7 @@
  */
 package dev.asfakul.yumeiro.online
 
-import com.lagradost.cloudstream3.utils.CLEARKEY_DRM_UUID
 import com.lagradost.cloudstream3.utils.DrmExtractorLink
-import com.lagradost.cloudstream3.utils.PLAYREADY_DRM_UUID
-import com.lagradost.cloudstream3.utils.WIDEVINE_DRM_UUID
 import dev.asfakul.yumeiro.stream.DrmScheme
 
 /**
@@ -72,7 +69,9 @@ object DrmLinks {
         }
     }
 
-    private val CLEARKEY = CLEARKEY_DRM_UUID.toString().lowercase()
-    private val WIDEVINE = WIDEVINE_DRM_UUID.toString().lowercase()
-    private val PLAYREADY = PLAYREADY_DRM_UUID.toString().lowercase()
+    // The standard DRM system ids (the same values as Media3's C.CLEARKEY_UUID / C.WIDEVINE_UUID / C.PLAYREADY_UUID).
+    // CloudStream's own *_DRM_UUID constants are marked prerelease-only and must not be used against the stable API.
+    private const val CLEARKEY = "e2719d58-a985-b3c9-781a-b030af78d30e"
+    private const val WIDEVINE = "edef8ba9-79d6-4ace-a3c8-27dcd51d21ed"
+    private const val PLAYREADY = "9a04f079-9840-4286-ab92-e65be0885f95"
 }
