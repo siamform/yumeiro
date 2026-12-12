@@ -36,6 +36,8 @@ API 34 and API 24). Checks that need a real TV, a real Telegram account or your 
 - The updater no longer offers the same update again and no longer shows a "Nothing harmful found" message every time.
 - Downloads keep their progress when a link expires (the saved part resumes) and use several connections on slow hosts.
 - Background loading no longer slows the player or freezes the app.
+- Low-end phones start without the long freeze: extensions that open a web view (such as StreamPlay) now load once the
+  first screen is ready, and a freeze report names the extension that caused it.
 - Stream details show the right Sub/Dub and season, and watch progress matches your history.
 - Many fixes for StreamPlay, CineStream and other extensions.
 
