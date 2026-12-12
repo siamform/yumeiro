@@ -1,0 +1,10 @@
+# OSV-Scanner (weekly, codeql.yml job "Dependency vulnerabilities (OSV-Scanner)").
+# Every ignore needs: the advisory, why it does not affect users, and an ignoreUntil date (at most ~5 weeks),
+# so it comes back on its own if the fix has not landed. Review: main-repo-docs/docs/quality/SECURITY-SCANS.md.
+
+[[IgnoredVulns]]
+id = "GHSA-37g9-w4hg-h9qr"
+ignoreUntil = 2027-01-20T00:00:00Z
+reason = """ws 8.21.0 (pong flood DoS), server/ dev tooling only: pinned exactly by miniflare, which wrangler uses
+for `wrangler dev`. Nothing of ws is in the deployed Worker bundle or the app. Fix arrives with the grouped monthly
+Dependabot npm update of wrangler/miniflare (r51, 2026-12-12)."""
