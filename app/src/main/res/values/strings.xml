@@ -5522,4 +5522,6 @@
     <string name="seek_step">Seek step</string>
     <string name="seek_step_hint">How far double tap, the rewind and forward buttons and the left and right keys of a TV remote jump</string>
     <string name="rewind_and_forward_buttons">Rewind and forward buttons</string>
+    <string name="show_videos_switch_modern">Classic layout. Switch to Modern</string>
+    <string name="show_videos_switch_classic">Modern layout. Switch to Classic</string>
 </resources>

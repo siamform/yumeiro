@@ -421,7 +421,10 @@ fun OnlineHomeScreen(
 
     // r31 §3 (C2a): the old "拡張 · N sources on" strip is gone. Market and Extensions moved to Settings
     // (Sources & accounts); the filter is the Extensions icon of the floating Yumix header.
-    LaunchedEffect(providers) { YumixHeader.pickable.value = YumixHeader.thirdParty(providers.map { it.name }) }
+    // r50 items 21/32: every extension on counts, the built-in Yumeiro one too. Counting only the others hid
+    // "Show videos from" for anyone whose extensions all live inside Yumeiro (Yumeiro Stream, the built-in sources), so
+    // the layout switch and the picker were out of reach.
+    LaunchedEffect(providers) { YumixHeader.pickable.value = YumixHeader.pickableCount(providers.map { it.name }) }
     LaunchedEffect(selected) {
         YumixHeader.narrowed.value = selected != null
         YumixHeader.yumeiroSelected.value = selected == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME
