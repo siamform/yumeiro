@@ -60,6 +60,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.foundation.lazy.items
@@ -427,15 +428,18 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
         val kind = g.kind
         val idx = g.indices
         val gk = g.key.ifBlank { "all" }
-        val isFolded = kind != null && groups.size > 1 && ((gk == defaultOpen) == (gk in folded))
-        if (kind != null) item(key = "hdr_$gk") {
+        // r50 item 11: sources not tied to Sub or Dub ("More sources", kind null) get their own header when other
+        // groups are shown; without one they looked like part of the Dub (or Sub) group above them.
+        val header = kind != null || groups.size > 1
+        val isFolded = header && groups.size > 1 && ((gk == defaultOpen) == (gk in folded))
+        if (header) item(key = "hdr_$gk") {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
                     .clickable(onClickLabel = if (isFolded) tr(R.string.show_sources, "Show %1\$s sources", g.label) else tr(R.string.hide_sources, "Hide %1\$s sources", g.label)) { if (gk in folded) folded.remove(gk) else folded.add(gk) }
                     .padding(horizontal = 8.dp, vertical = 6.dp).testTag("online_player_source_group"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(if (kind == dev.asfakul.yumeiro.ui.screens.watch.AudioSplit.Kind.DUB) Icons.Default.Mic else Icons.Default.ClosedCaption, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
+                Icon(when (kind) { dev.asfakul.yumeiro.ui.screens.watch.AudioSplit.Kind.DUB -> Icons.Default.Mic; null -> Icons.Default.Language; else -> Icons.Default.ClosedCaption }, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("${g.label} · ${idx.size}", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Icon(if (isFolded) Icons.Default.ExpandMore else Icons.Default.ExpandLess, null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
