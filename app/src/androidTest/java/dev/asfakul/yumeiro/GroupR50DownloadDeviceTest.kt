@@ -103,7 +103,7 @@ class GroupR50DownloadDeviceTest {
         return f
     }
 
-    @Test fun a_freshLinkResumesTheSavedPart() = runBlocking {
+    @Test fun a_freshLinkResumesTheSavedPart(): Unit = runBlocking {
         throttleBps = 0
         val part = partOf("/old", 120_000)
         served.set(0); ranges.set(0)
@@ -121,7 +121,7 @@ class GroupR50DownloadDeviceTest {
         log("R50DL_RESULT_A PASS")
     }
 
-    @Test fun b_aThrottledHostUsesSeveralConnections() = runBlocking {
+    @Test fun b_aThrottledHostUsesSeveralConnections(): Unit = runBlocking {
         throttleBps = 2_000_000L // 2 MB/s per connection
         val one = File(ctx.cacheDir, "r50dl_one.bin").also { it.delete() }
         maxOpen.set(0)
