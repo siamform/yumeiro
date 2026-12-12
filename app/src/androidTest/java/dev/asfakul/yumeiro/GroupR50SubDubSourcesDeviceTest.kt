@@ -158,6 +158,8 @@ class GroupR50SubDubSourcesDeviceTest {
         var ok = false
         while (android.os.SystemClock.uptimeMillis() < end) {
             if (runCatching { cond() }.getOrDefault(false)) { ok = true; break }
+            // Let Compose draw (a plain sleep runs no frames in a compose test: the player only appeared after the timeout).
+            runCatching { rule.waitForIdle() }
             Thread.sleep(500)
         }
         if (!ok) FirstRun.shot("r50_subdub_${what.replace(' ', '_')}")
