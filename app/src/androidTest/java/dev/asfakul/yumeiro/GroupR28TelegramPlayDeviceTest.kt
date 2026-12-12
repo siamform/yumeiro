@@ -94,13 +94,25 @@ class GroupR28TelegramPlayDeviceTest {
  * downloaded parts stay on disk, every finished part sends `updateFile`, `cancelDownloadFile` stops. Answers carry
  * the file object, as TDLib's do.
  */
-internal class TdLikeFiles(private val data: ByteArray, private val target: File, private val bytesPerSecond: Long) : TdTransport {
+internal class TdLikeFiles(
+    private val data: ByteArray,
+    private val target: File,
+    private val bytesPerSecond: Long,
+    /** r49 item 43: stop at the end of `limit`, as TDLib does (false: fetch on to the end, the R28 behaviour). */
+    private val honorLimit: Boolean = false,
+    /** r49 item 43: a download that had stopped needs this long before its first part arrives again (a new request to the DC). */
+    private val restartMs: Long = 0L,
+) : TdTransport {
     companion object { const val FILE_ID = 77; const val PART = 128 * 1024 }
     private val queue = LinkedBlockingQueue<String>()
     private val have = BooleanArray((data.size + PART - 1) / PART)
     private val lock = Object()
     @Volatile private var cursor = -1
     @Volatile private var offset = 0L
+    @Volatile private var limitEnd = Long.MAX_VALUE
+    @Volatile private var startAt = 0L
+    /** r49 item 43: downloads that had stopped and were started again (each one waits [restartMs]). */
+    val restarts = AtomicInteger()
     @Volatile private var running = true
     private var clientId = 0
     val requests = AtomicInteger()
@@ -125,10 +137,15 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
                 // From the download position on, the next part not on disk yet.
                 var p = c
                 while (p < have.size && have[p]) p++
-                if (p >= have.size) { p = have.indexOfFirst { !it } }
+                if (p >= have.size) { p = if (honorLimit) -1 else have.indexOfFirst { !it } }
+                // TDLib stops at the end of the asked range and reports itself idle.
+                if (honorLimit && (p < 0 || p.toLong() * PART >= limitEnd)) { cursor = -1; p = -2 }
                 p
             }
+            if (part == -2) { queue.put(update().toString()); continue }
             if (part < 0) continue
+            val wait = startAt - SystemClock.elapsedRealtime()
+            if (wait > 0) SystemClock.sleep(wait)
             SystemClock.sleep(partMs)
             val start = part.toLong() * PART
             val len = minOf(PART.toLong(), data.size - start).toInt()
@@ -177,7 +194,10 @@ internal class TdLikeFiles(private val data: ByteArray, private val target: File
                 }
                 val off = o.long("offset").coerceIn(0, data.size.toLong() - 1)
                 synchronized(lock) { if (have[(off / PART).toInt()]) refetch.incrementAndGet() }
+                val lim = o.long("limit")
                 synchronized(lock) {
+                    limitEnd = if (lim > 0) off + lim else Long.MAX_VALUE
+                    if (cursor < 0 && restartMs > 0 && !have.all { it }) { startAt = SystemClock.elapsedRealtime() + restartMs; restarts.incrementAndGet() }
                     if (off != offset || cursor < 0) { if (off != offset) moves.incrementAndGet(); offset = off; cursor = (off / PART).toInt() }
                     lock.notifyAll()
                 }
