@@ -217,7 +217,16 @@ class OnlinePlaybackDeviceTest {
         assertTrue("title did not play first: $first", first.firstFrame)
         // r52 (main v2.6.3 run 48988792767: not done 74 s after start): other sources keep answering after the first
         // picture; the session marks the list done when all have answered or at its own bound. Wait for that bound.
-        rule.waitUntil(dev.asfakul.yumeiro.online.OnlineSession.LINKS_DONE_BOUND_MS + 10_000) { dev.asfakul.yumeiro.online.OnlineSession.state.value?.linksDone == true }
+        val listed = runCatching {
+            rule.waitUntil(dev.asfakul.yumeiro.online.OnlineSession.LINKS_DONE_BOUND_MS + 10_000) { dev.asfakul.yumeiro.online.OnlineSession.state.value?.linksDone == true }
+        }.isSuccess
+        if (!listed) {
+            // r52 (run 49016559367, both phones): the list never reached "done"; record where every thread was.
+            val s0 = dev.asfakul.yumeiro.online.OnlineSession.state.value
+            Log.i("MTDeviceTest", "links not done: phase=${s0?.phase} links=${s0?.links?.size} message=${s0?.message}")
+            HangDumpRule.dump("d_ links never done")
+        }
+        assertTrue("the source list never finished after the first picture", listed)
         val dead = "http://127.0.0.1:9/yumeiro-dead-source.mp4"
         val deadIndex = dev.asfakul.yumeiro.online.OnlineSession.addLinkForTest(
             dev.asfakul.yumeiro.online.OnlineLink("Dead source", "test", dead, null, 720, isHls = false, isDash = false, headers = emptyMap()),

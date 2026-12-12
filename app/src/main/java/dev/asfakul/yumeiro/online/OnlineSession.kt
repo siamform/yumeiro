@@ -608,6 +608,8 @@ object OnlineSession {
                 true
             }
             ticker.cancel()
+            // r52 (run 49016559367 d_): say when and how the gathering ended; a list that never reached "done" left no trace.
+            Log.i(TAG, "links gathered ok=$ok links=${links.size} subs=${subs.size} skipped=$skipped after ${System.currentTimeMillis() - begun} ms")
             need.complete(false)
             // Probes that found nothing are unloaded now; the one offered for install stays until the session ends.
             ExtensionManager.releaseProbes(keep = _state.value?.suggest?.remote?.key)
