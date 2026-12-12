@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d 个不支持的链接</string>
     <string name="skip_part_failed">%1$d 个在其扩展中失败</string>
     <string name="skip_part_timeout">%1$d 个响应太慢</string>
+    <string name="the_site_sent_an_empty_answer">网站返回了空内容。它可能已关闭或屏蔽了你的网络。请稍后再试，或换一个来源</string>
 </resources>

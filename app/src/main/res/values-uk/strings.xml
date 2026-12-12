@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d непідтримуване посилання</string>
     <string name="skip_part_failed">%1$d з помилкою в розширенні</string>
     <string name="skip_part_timeout">%1$d надто повільно відповідають</string>
+    <string name="the_site_sent_an_empty_answer">Сайт надіслав порожню відповідь. Можливо, він не працює або блокує вашу мережу. Спробуйте пізніше або виберіть інше джерело</string>
 </resources>

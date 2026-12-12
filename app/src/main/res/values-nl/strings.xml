@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d niet-ondersteunde link</string>
     <string name="skip_part_failed">%1$d mislukt in hun extensie</string>
     <string name="skip_part_timeout">%1$d te traag met antwoorden</string>
+    <string name="the_site_sent_an_empty_answer">De site stuurde een leeg antwoord. Hij is misschien offline of blokkeert je netwerk. Probeer het later opnieuw of kies een andere bron</string>
 </resources>

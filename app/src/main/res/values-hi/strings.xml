@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d असमर्थित लिंक</string>
     <string name="skip_part_failed">%1$d अपने एक्सटेंशन में विफल रहे</string>
     <string name="skip_part_timeout">%1$d जवाब देने में बहुत धीमे</string>
+    <string name="the_site_sent_an_empty_answer">साइट ने खाली जवाब भेजा। साइट बंद हो सकती है या आपका नेटवर्क ब्लॉक कर रही है। बाद में फिर कोशिश करें, या कोई दूसरा सोर्स आज़माएं</string>
 </resources>

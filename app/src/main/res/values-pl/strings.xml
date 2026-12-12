@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d nieobsługiwany link</string>
     <string name="skip_part_failed">%1$d z błędem w rozszerzeniu</string>
     <string name="skip_part_timeout">%1$d zbyt wolno odpowiada</string>
+    <string name="the_site_sent_an_empty_answer">Strona wysłała pustą odpowiedź. Może nie działać albo blokować twoją sieć. Spróbuj później lub wybierz inne źródło</string>
 </resources>

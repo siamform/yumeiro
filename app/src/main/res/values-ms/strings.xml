@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d pautan tidak disokong</string>
     <string name="skip_part_failed">%1$d gagal dalam sambungannya</string>
     <string name="skip_part_timeout">%1$d terlalu lambat menjawab</string>
+    <string name="the_site_sent_an_empty_answer">Laman itu menghantar jawapan kosong. Ia mungkin tidak berfungsi atau menyekat rangkaian anda. Cuba lagi nanti, atau cuba sumber lain</string>
 </resources>

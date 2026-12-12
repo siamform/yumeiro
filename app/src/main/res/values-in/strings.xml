@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d tautan tak didukung</string>
     <string name="skip_part_failed">%1$d gagal di ekstensinya</string>
     <string name="skip_part_timeout">%1$d terlalu lambat menjawab</string>
+    <string name="the_site_sent_an_empty_answer">Situs mengirim jawaban kosong. Situs mungkin sedang mati atau memblokir jaringanmu. Coba lagi nanti, atau coba sumber lain</string>
 </resources>

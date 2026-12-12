@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d link non supportato</string>
     <string name="skip_part_failed">%1$d non riuscite nella loro estensione</string>
     <string name="skip_part_timeout">%1$d troppo lente a rispondere</string>
+    <string name="the_site_sent_an_empty_answer">Il sito ha inviato una risposta vuota. Potrebbe essere offline o bloccare la tua rete. Riprova più tardi o prova un\'altra fonte</string>
 </resources>

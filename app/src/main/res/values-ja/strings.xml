@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">非対応のリンク %1$d 件</string>
     <string name="skip_part_failed">%1$d 件は拡張機能内で失敗</string>
     <string name="skip_part_timeout">%1$d 件は応答が遅すぎ</string>
+    <string name="the_site_sent_an_empty_answer">サイトから空の応答が返されました。サイトが停止しているか、お使いのネットワークをブロックしている可能性があります。後でもう一度試すか、別のソースを試してください</string>
 </resources>

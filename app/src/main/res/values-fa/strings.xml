@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d پیوند پشتیبانی‌نشده</string>
     <string name="skip_part_failed">%1$d در افزونهٔ خود ناموفق بودند</string>
     <string name="skip_part_timeout">%1$d برای پاسخ بیش از حد کند</string>
+    <string name="the_site_sent_an_empty_answer">سایت پاسخ خالی فرستاد. ممکن است از دسترس خارج باشد یا شبکه‌ی شما را مسدود کرده باشد. بعداً دوباره امتحان کنید یا منبع دیگری را امتحان کنید</string>
 </resources>

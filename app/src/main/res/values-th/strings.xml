@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">ลิงก์ที่ไม่รองรับ %1$d</string>
     <string name="skip_part_failed">%1$d ล้มเหลวในส่วนขยาย</string>
     <string name="skip_part_timeout">%1$d ตอบช้าเกินไป</string>
+    <string name="the_site_sent_an_empty_answer">เว็บไซต์ส่งคำตอบว่างเปล่า เว็บอาจล่มหรือบล็อกเครือข่ายของคุณ ลองใหม่ภายหลัง หรือลองแหล่งอื่น</string>
 </resources>

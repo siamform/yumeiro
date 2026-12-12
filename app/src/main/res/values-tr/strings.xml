@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d desteklenmeyen bağlantı</string>
     <string name="skip_part_failed">%1$d tanesi eklentisinde başarısız oldu</string>
     <string name="skip_part_timeout">%1$d tanesi yanıt vermekte çok yavaş</string>
+    <string name="the_site_sent_an_empty_answer">Site boş bir yanıt gönderdi. Site çalışmıyor ya da ağınızı engelliyor olabilir. Daha sonra tekrar deneyin veya başka bir kaynak deneyin</string>
 </resources>

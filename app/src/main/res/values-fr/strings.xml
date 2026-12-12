@@ -5557,4 +5557,5 @@
     <string name="skip_part_unsupported">%1$d lien non pris en charge</string>
     <string name="skip_part_failed">%1$d en échec dans leur extension</string>
     <string name="skip_part_timeout">%1$d trop lentes à répondre</string>
+    <string name="the_site_sent_an_empty_answer">Le site a renvoyé une réponse vide. Il est peut-être en panne ou bloque votre réseau. Réessayez plus tard ou essayez une autre source</string>
 </resources>
