@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d bab baru</string>
     <string name="a_new_chapter_is_out">Bab baru sudah keluar. Ketuk untuk membaca.</string>
     <string name="new_chapters_are_out">%1$d bab baru sudah keluar. Ketuk untuk membaca.</string>
+    <string name="one_source_skipped">1 sumber dilewati</string>
+    <string name="n_sources_skipped">%1$d sumber dilewati</string>
+    <string name="skip_part_drm">%1$d dengan DRM yang tak bisa dibuka Android</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d tautan tak didukung</string>
+    <string name="skip_part_failed">%1$d gagal di ekstensinya</string>
+    <string name="skip_part_timeout">%1$d terlalu lambat menjawab</string>
 </resources>

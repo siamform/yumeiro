@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: ตอนใหม่ %2$d ตอน</string>
     <string name="a_new_chapter_is_out">มีตอนใหม่แล้ว แตะเพื่ออ่าน</string>
     <string name="new_chapters_are_out">มีตอนใหม่ %1$d ตอน แตะเพื่ออ่าน</string>
+    <string name="one_source_skipped">ข้ามแหล่ง 1 แหล่ง</string>
+    <string name="n_sources_skipped">ข้ามแหล่ง %1$d แหล่ง</string>
+    <string name="skip_part_drm">%1$d มี DRM ที่ Android เปิดไม่ได้</string>
+    <string name="skip_part_torrent">ทอร์เรนต์ %1$d</string>
+    <string name="skip_part_unsupported">ลิงก์ที่ไม่รองรับ %1$d</string>
+    <string name="skip_part_failed">%1$d ล้มเหลวในส่วนขยาย</string>
+    <string name="skip_part_timeout">%1$d ตอบช้าเกินไป</string>
 </resources>

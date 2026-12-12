@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: فصول جديدة: %2$d</string>
     <string name="a_new_chapter_is_out">صدر فصل جديد. انقر للقراءة.</string>
     <string name="new_chapters_are_out">صدرت فصول جديدة: %1$d. انقر للقراءة.</string>
+    <string name="one_source_skipped">تم تخطي مصدر واحد</string>
+    <string name="n_sources_skipped">تم تخطي %1$d مصادر</string>
+    <string name="skip_part_drm">%1$d بحماية DRM لا يستطيع Android فتحها</string>
+    <string name="skip_part_torrent">%1$d تورنت</string>
+    <string name="skip_part_unsupported">%1$d رابط غير مدعوم</string>
+    <string name="skip_part_failed">%1$d فشلت في إضافتها</string>
+    <string name="skip_part_timeout">%1$d بطيئة جدًا في الرد</string>
 </resources>

@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d nieuwe hoofdstukken</string>
     <string name="a_new_chapter_is_out">Er is een nieuw hoofdstuk. Tik om te lezen.</string>
     <string name="new_chapters_are_out">Er zijn %1$d nieuwe hoofdstukken. Tik om te lezen.</string>
+    <string name="one_source_skipped">1 bron overgeslagen</string>
+    <string name="n_sources_skipped">%1$d bronnen overgeslagen</string>
+    <string name="skip_part_drm">%1$d met DRM dat Android niet kan openen</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d niet-ondersteunde link</string>
+    <string name="skip_part_failed">%1$d mislukt in hun extensie</string>
+    <string name="skip_part_timeout">%1$d te traag met antwoorden</string>
 </resources>

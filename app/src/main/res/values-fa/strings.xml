@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d فصل تازه</string>
     <string name="a_new_chapter_is_out">فصل تازه‌ای منتشر شد. برای خواندن بزنید.</string>
     <string name="new_chapters_are_out">%1$d فصل تازه منتشر شد. برای خواندن بزنید.</string>
+    <string name="one_source_skipped">۱ منبع رد شد</string>
+    <string name="n_sources_skipped">%1$d منبع رد شد</string>
+    <string name="skip_part_drm">%1$d با DRM که Android نمی‌تواند باز کند</string>
+    <string name="skip_part_torrent">%1$d تورنت</string>
+    <string name="skip_part_unsupported">%1$d پیوند پشتیبانی‌نشده</string>
+    <string name="skip_part_failed">%1$d در افزونهٔ خود ناموفق بودند</string>
+    <string name="skip_part_timeout">%1$d برای پاسخ بیش از حد کند</string>
 </resources>

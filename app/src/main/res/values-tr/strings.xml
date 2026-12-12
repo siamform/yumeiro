@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d yeni bölüm</string>
     <string name="a_new_chapter_is_out">Yeni bölüm çıktı. Okumak için dokunun.</string>
     <string name="new_chapters_are_out">%1$d yeni bölüm çıktı. Okumak için dokunun.</string>
+    <string name="one_source_skipped">1 kaynak atlandı</string>
+    <string name="n_sources_skipped">%1$d kaynak atlandı</string>
+    <string name="skip_part_drm">%1$d tanesi Android\'in açamadığı DRM\'li</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d desteklenmeyen bağlantı</string>
+    <string name="skip_part_failed">%1$d tanesi eklentisinde başarısız oldu</string>
+    <string name="skip_part_timeout">%1$d tanesi yanıt vermekte çok yavaş</string>
 </resources>

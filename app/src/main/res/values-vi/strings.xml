@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d chương mới</string>
     <string name="a_new_chapter_is_out">Đã có chương mới. Chạm để đọc.</string>
     <string name="new_chapters_are_out">Đã có %1$d chương mới. Chạm để đọc.</string>
+    <string name="one_source_skipped">Đã bỏ qua 1 nguồn</string>
+    <string name="n_sources_skipped">Đã bỏ qua %1$d nguồn</string>
+    <string name="skip_part_drm">%1$d có DRM mà Android không mở được</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d liên kết không hỗ trợ</string>
+    <string name="skip_part_failed">%1$d lỗi trong tiện ích</string>
+    <string name="skip_part_timeout">%1$d phản hồi quá chậm</string>
 </resources>

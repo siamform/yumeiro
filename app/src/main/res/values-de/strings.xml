@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d neue Kapitel</string>
     <string name="a_new_chapter_is_out">Ein neues Kapitel ist da. Zum Lesen tippen.</string>
     <string name="new_chapters_are_out">%1$d neue Kapitel sind da. Zum Lesen tippen.</string>
+    <string name="one_source_skipped">1 Quelle übersprungen</string>
+    <string name="n_sources_skipped">%1$d Quellen übersprungen</string>
+    <string name="skip_part_drm">%1$d mit DRM, das Android nicht öffnen kann</string>
+    <string name="skip_part_torrent">%1$d Torrent</string>
+    <string name="skip_part_unsupported">%1$d nicht unterstützter Link</string>
+    <string name="skip_part_failed">%1$d in ihrer Erweiterung fehlgeschlagen</string>
+    <string name="skip_part_timeout">%1$d zu langsam</string>
 </resources>

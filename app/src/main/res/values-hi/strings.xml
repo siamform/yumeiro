@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: %2$d नए अध्याय</string>
     <string name="a_new_chapter_is_out">नया अध्याय आ गया है। पढ़ने के लिए टैप करें।</string>
     <string name="new_chapters_are_out">%1$d नए अध्याय आ गए हैं। पढ़ने के लिए टैप करें।</string>
+    <string name="one_source_skipped">1 सोर्स छोड़ा गया</string>
+    <string name="n_sources_skipped">%1$d सोर्स छोड़े गए</string>
+    <string name="skip_part_drm">%1$d में ऐसा DRM जिसे Android नहीं खोल सकता</string>
+    <string name="skip_part_torrent">%1$d टॉरेंट</string>
+    <string name="skip_part_unsupported">%1$d असमर्थित लिंक</string>
+    <string name="skip_part_failed">%1$d अपने एक्सटेंशन में विफल रहे</string>
+    <string name="skip_part_timeout">%1$d जवाब देने में बहुत धीमे</string>
 </resources>

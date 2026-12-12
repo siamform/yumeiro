@@ -5550,4 +5550,11 @@
     <string name="title_n_new_chapters">%1$s: 새 챕터 %2$d개</string>
     <string name="a_new_chapter_is_out">새 챕터가 나왔어요. 탭해서 읽기.</string>
     <string name="new_chapters_are_out">새 챕터 %1$d개가 나왔어요. 탭해서 읽기.</string>
+    <string name="one_source_skipped">소스 1개를 건너뜀</string>
+    <string name="n_sources_skipped">소스 %1$d개를 건너뜀</string>
+    <string name="skip_part_drm">%1$d개는 Android가 열 수 없는 DRM</string>
+    <string name="skip_part_torrent">토렌트 %1$d개</string>
+    <string name="skip_part_unsupported">지원되지 않는 링크 %1$d개</string>
+    <string name="skip_part_failed">%1$d개는 확장 프로그램에서 실패</string>
+    <string name="skip_part_timeout">%1$d개는 응답이 너무 느림</string>
 </resources>
