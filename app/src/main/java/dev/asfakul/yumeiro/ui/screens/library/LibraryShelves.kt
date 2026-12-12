@@ -297,3 +297,57 @@ internal fun TitlePoster(api: String, url: String, posterUrl: String?, headers: 
     }.value
     dev.asfakul.yumeiro.ui.screens.online.PosterImage(shown, headers, Modifier.fillMaxSize())
 }
+
+/**
+ * r50 item 48 (owner: "the Library must show all liked items: songs, videos, titles; all are missing"): the Video
+ * tab opens with one Liked row: favourite titles (any extension; Favorite-only ones too, which My List leaves out)
+ * and liked videos on the device. Nothing liked: no row.
+ */
+internal sealed interface LikedEntry {
+    val key: String
+    data class Title(val b: OnlineBookmarks.Bookmark) : LikedEntry { override val key get() = "t_" + b.key }
+    data class Video(val v: dev.asfakul.yumeiro.data.model.VideoItem) : LikedEntry { override val key get() = "v_" + v.id }
+}
+
+/** Favourite titles (newest first), then liked device videos. Pure. */
+internal fun likedEntries(bookmarks: List<OnlineBookmarks.Bookmark>, videos: List<dev.asfakul.yumeiro.data.model.VideoItem>): List<LikedEntry> =
+    bookmarks.filter { it.favorite }.sortedByDescending { it.addedAt }.map { LikedEntry.Title(it) } +
+        videos.distinctBy { it.id }.map { LikedEntry.Video(it) }
+
+internal fun androidx.compose.foundation.lazy.LazyListScope.likedVideoSection(
+    videos: List<dev.asfakul.yumeiro.data.model.VideoItem>,
+    onPlayVideo: (dev.asfakul.yumeiro.data.model.VideoItem, List<dev.asfakul.yumeiro.data.model.VideoItem>) -> Unit,
+    onOpenTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit,
+) {
+    item(key = "liked_video") {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OnlineBookmarks.ensureLoaded(ctx) } }
+        val marks = OnlineBookmarks.items.collectAsState().value
+        val entries = androidx.compose.runtime.remember(marks, videos) { likedEntries(marks, videos) }
+        if (entries.isEmpty()) return@item
+        Column(Modifier.fillMaxWidth().testTag("lib_liked_videos")) {
+            LibrarySectionHeader(tr(R.string.liked, "Liked"), tr(R.string.liked_count_n, "%1\$d liked", entries.size))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 4.dp)) {
+                items(entries, key = { it.key }) { e ->
+                    when (e) {
+                        is LikedEntry.Title -> Column(Modifier.width(112.dp).clip(yuRound(14)).clickable(role = Role.Button) { onOpenTitle(e.b.toItem()) }.testTag("lib_liked_title")) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(yuRound(14)).background(GlassFill)) {
+                                TitlePoster(e.b.api, e.b.url, e.b.posterUrl, e.b.posterHeaders, local = false)
+                            }
+                            Text(e.b.name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        }
+                        is LikedEntry.Video -> Column(Modifier.width(168.dp).clip(yuRound(14)).clickable(role = Role.Button) { onPlayVideo(e.v, videos) }.testTag("lib_liked_video")) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(yuRound(14)).background(GlassFill)) {
+                                coil.compose.AsyncImage(
+                                    model = e.v.thumbnailUri?.takeIf { it.isNotBlank() } ?: dev.asfakul.yumeiro.ui.image.VideoThumb(e.v.uri),
+                                    contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                            Text(e.v.title, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

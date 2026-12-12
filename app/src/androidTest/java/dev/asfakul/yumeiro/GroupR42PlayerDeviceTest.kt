@@ -81,7 +81,7 @@ class GroupR42PlayerDeviceTest {
         assertTrue("play / pause is an 80 dp target: $play", abs(play.first - 80f) <= 1f)
     }
 
-    /** The CC button is on (accent); under its tile (the slot's bottom 4 dp) no accent pixel may show: no dot. */
+    /** The Subtitles button is on (accent; r50 item 8 merged CC into it); under its tile (the slot's bottom 4 dp) no accent pixel may show: no dot. */
     @Test fun b_noDotUnderAnActiveButton() {
         rule.setContent {
             // r44 N14: on wide screens (TV) CC sits in the top bar, not in this row; measure the row at phone width.
@@ -108,12 +108,12 @@ class GroupR42PlayerDeviceTest {
         // settles (seen once in r46 TV sweep 48168043875); capture again, at most 3 times.
         var shot: androidx.compose.ui.graphics.ImageBitmap? = null
         for (attempt in 1..3) {
-            shot = runCatching { rule.onNodeWithTag("video_cc_btn", useUnmergedTree = true).captureToImage() }
+            shot = runCatching { rule.onNodeWithTag("video_subtitle_btn", useUnmergedTree = true).captureToImage() }
                 .onFailure { log("GR42_PLAYER capture $attempt failed: ${it.javaClass.simpleName}: ${it.message?.take(120)}") }.getOrNull()
             if (shot != null) break
             Thread.sleep(500); rule.waitForIdle()
         }
-        val img = requireNotNull(shot) { "the CC button could not be captured in 3 tries" }
+        val img = requireNotNull(shot) { "the Subtitles button could not be captured in 3 tries" }
         val px = IntArray(img.width * img.height); img.readPixels(px)
         val accent = Palettes.Dark.accent.toArgb()
         fun near(c: Int) = abs(((c shr 16) and 255) - ((accent shr 16) and 255)) < 40 &&

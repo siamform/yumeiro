@@ -104,6 +104,9 @@ class GroupR48SourcesDeviceTest {
             Triple("CineStream", "https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CineStream.cs3", "Inception"),
             Triple("AniKoto", "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/AniKoto.cs3", "Frieren"),
             Triple("MovieBox", "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/MovieBoxProvider.cs3", "Inception"),
+            // r50 item 14: the rest of the owner's list that is public (PenguPlay needs a personal signed-in URL: manual).
+            Triple("Eclipsia", "https://cs.eclipsia.dpdns.org/eclipsia.cs3", "Inception"),
+            Triple("Way2Movies", "https://raw.githubusercontent.com/kotlinsyd/plaviohd/builds/Way2Movies.cs3", "Inception"),
         )
     }
 }

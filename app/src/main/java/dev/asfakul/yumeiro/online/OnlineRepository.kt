@@ -169,7 +169,17 @@ data class OnlineLink(
     val audioTracks: List<Pair<String, Map<String, String>>> = emptyList(),
     /** B17: the other extension this link came from (null = the title's own extension). Not compared. */
     val via: String? = null,
+    /**
+     * r50 item 11 (owner: "in source, sub and dub show the same source"): true when the link's audio is not tied to
+     * the Sub / Dub version that is playing (stream add-ons, another extension's title with one unnamed version).
+     * Such a link is labelled only by what its own name says, never by the version. Not compared.
+     */
+    val audioUnknown: Boolean = false,
 ) {
+    /** r50 item 11: the version a link's audio is judged by: [version], or "" when the link isn't tied to it. */
+    fun audioVersion(version: String): String = if (audioUnknown) "" else version
+    /** What the link says about itself (name + source), the text its audio is read from. */
+    val audioText: String get() = "$name $source"
     override fun equals(other: Any?): Boolean = other is OnlineLink && other.url == url && other.name == name && other.source == source &&
         other.referer == referer && other.quality == quality && other.isHls == isHls && other.isDash == isDash && other.headers == headers
     override fun hashCode(): Int = listOf(name, source, url, referer, quality, isHls, isDash, headers).hashCode()
@@ -806,14 +816,14 @@ object OnlineRepository {
      */
     fun audioFirst(links: List<OnlineLink>, preferAudio: String?, version: String = ""): List<OnlineLink> {
         if (preferAudio.isNullOrEmpty()) return links
-        return links.sortedBy { l -> AudioLanguages.classify(l.name + " " + l.source, version).let { a -> if (AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio)) 1 else 0 } }
+        return links.sortedBy { l -> AudioLanguages.classify(l.audioText, l.audioVersion(version)).let { a -> if (AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio)) 1 else 0 } }
     }
 
     fun sortLinks(links: List<OnlineLink>, preferAudio: String? = null, version: String = "", maxHeight: Int = 0, memoryApi: String? = null): List<OnlineLink> {
         // Round 13: the audio key is worked out once per link, not inside the comparator (which
         // ran the language regexes thousands of times per re-sort).
         val unique = links.distinctBy { it.url }
-        val audioMiss = if (preferAudio == null) null else unique.associate { l -> l.url to AudioLanguages.classify(l.name + " " + l.source, version).let { a -> AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio) } }
+        val audioMiss = if (preferAudio == null) null else unique.associate { l -> l.url to AudioLanguages.classify(l.audioText, l.audioVersion(version)).let { a -> AudioLanguages.filterKey(a).isNotEmpty() && !AudioLanguages.prefers(a, preferAudio) } }
         return unique.sortedWith(
             compareBy<OnlineLink> { it.audioOnly }
                 // Round 9: the user's remembered audio language plays first when a source has it.

@@ -69,7 +69,7 @@ object BrowserCheck {
 
     private val cleared = ConcurrentHashMap<String, Clearance>()
     private val locks = ConcurrentHashMap<String, Mutex>()
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) } // lazy: classify / retryBlocked stay usable off the main looper
     @Volatile private var appContext: Context? = null
     @Volatile private var ua: String? = null
     /** Hosts the user dismissed recently: don't ask again for a while. */
@@ -349,10 +349,8 @@ object BrowserCheck {
             cleared[host]?.takeIf { it !== before }?.let { return@withLock it }
             // ADR-059: a site whose firewall refuses this network fails at once (also after a restart):
             // no WebView is opened for a check that cannot be passed.
-            if (centerOn() && VerificationCenter.isBlocked(host)) {
-                Log.i(TAG, "$host blocks this network (verification center) — not opening a WebView")
-                return@withLock null
-            }
+            // r50 item 1: a site marked blocked is no longer skipped for good: the firewall page apps get is often one a
+            // browser passes. [declined] (FAILED_RETRY_MS) still keeps a failing site from opening a WebView per request.
             webCookies(url).takeIf { hasClearance(it) && before == null }?.let { c ->
                 return@withLock Clearance(c, userAgent()).also { cleared[host] = it }
             }
@@ -503,6 +501,9 @@ object BrowserCheck {
             VerificationCenter.report(host, VerificationCenter.Outcome.BLOCKED)
             if (already) return
         }
+        // r50 item 1 (owner): like CloudStream, AnymeX and Zangetsu, a blocked site shows no message; it is only listed in
+        // Settings › Security checks and the source is skipped quietly.
+        if (QUIET_BLOCKS) return
         val now = System.currentTimeMillis()
         val last = blockedNoticeAt[host] ?: 0L
         val quietFor = if (accurateNotes()) BLOCK_NOTE_QUIET_MS else 5 * 60_000L
@@ -528,6 +529,16 @@ object BrowserCheck {
             }
         }, BLOCK_NOTE_GATHER_MS)
     }
+
+    /** r50 item 1: firewall blocks are recorded, never announced. */
+    const val QUIET_BLOCKS = true
+
+    /**
+     * r50 item 1 (pure): a firewall page worth one silent WebView pass: a Cloudflare 403 or 503 (CloudStream's rule for
+     * its WebView). Other servers' blocks are left as they are.
+     */
+    fun retryBlocked(code: Int, server: String?, hasCfRay: Boolean): Boolean =
+        code in setOf(403, 503) && (server.orEmpty().lowercase().startsWith("cloudflare") || hasCfRay)
 
     private val pendingBlocks = LinkedHashSet<String>()
     const val BLOCK_NOTE_GATHER_MS = 2_000L
@@ -652,7 +663,21 @@ object BrowserCheck {
             when (verdict(response)) {
                 Verdict.NONE -> return response
                 Verdict.BLOCKED -> {
-                    Log.w(TAG, "$host refused the request with a firewall block (not a captcha) — not opening the check page")
+                    // r50 item 1: Cloudflare answers apps' HTTP clients with "Sorry, you have been blocked" (403) on sites
+                    // a browser on the same network passes (checked on animepahe.pw: curl 403 block page, Chrome a
+                    // check it passes). CloudStream sends every Cloudflare 403/503 to its WebView; Yumeiro gave up
+                    // here. Now the silent WebView pass is tried once (it never shows a page); only when that fails too
+                    // is the site marked blocked.
+                    if (!onMainThread() && retryBlocked(response.code, response.header("Server"), response.header("cf-ray") != null)) {
+                        val page = challengePage(request.url.toString(), request.method, request.header("Accept"))
+                        val clearance = solveBlocking(request.url.toString(), interactive = false, page = page)
+                        if (clearance != null) {
+                            Log.i(TAG, "$host: the firewall page cleared in the WebView")
+                            response.close()
+                            return chain.proceed(withClearance(chain.request(), clearance))
+                        }
+                    }
+                    Log.w(TAG, "$host refused the request with a firewall block, also in the WebView")
                     noteBlocked(host, request.url.toString())
                     return response
                 }

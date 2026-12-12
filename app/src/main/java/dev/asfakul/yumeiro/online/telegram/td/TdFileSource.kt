@@ -20,9 +20,15 @@ import java.io.RandomAccessFile
  * Runs on the local server's threads, never on the main thread.
  *
  * r34 item 4: a play source ([window] > 0) asks TDLib for a bounded window ahead of the read position (like Hikari's
- * 64 MB read-ahead; ours is [window]) and tops it up when the player gets within [lowWater] of its end, instead of
- * asking for the whole rest of the file (`limit 0`). Stopping or leaving the player therefore leaves at most one
- * window on disk, and [TgAccounts.released] deletes that too. Downloads use window 0 (the whole file).
+ * 64 MB read-ahead; ours is [window]) instead of asking for the whole rest of the file (`limit 0`). Stopping or
+ * leaving the player therefore leaves at most one window on disk, and [TgAccounts.released] deletes that too.
+ * Downloads use window 0 (the whole file).
+ *
+ * r49 item 43: the window slides with the reader. Every [slideStep] the player reads, the window is asked again from
+ * the read position, while TDLib is still fetching, so its download never runs out and never has to start again.
+ * Before, the next window was asked only after TDLib had stopped at the end of the last one (and the player was
+ * within 12 MB of it): every 32 MB the download stopped and restarted, and on a link not far above the video's
+ * bitrate the player stalled at each window end ("buffers most of the time").
  *
  * r34 item 29 (studied from how TMPlayer starts Telegram videos, our own code): the player reads far from where it
  * plays all the time (an MP4's moov or an MKV's Cues at the end of the file, index lookups). Such a read used to aim
@@ -46,8 +52,9 @@ class TdFileSource(
     private val refresh: (suspend () -> JsonObject?)? = null,
     /** r34 item 4: bytes TDLib fetches ahead of the read position; 0 = the whole rest of the file (downloads). */
     val window: Long = 0L,
-    private val lowWater: Long = 12L * 1024 * 1024,
 ) : ByteSource {
+    /** r49 item 43: how far the reader moves before the window is asked again from it (a quarter window: 8 MB). */
+    private val slideStep: Long = (window / 4).coerceAtLeast(1L)
     /** r34 item 4: when the player last read from this source (monotonic ms); a released link waits for quiet. */
     @Volatile var lastReadAt: Long = System.nanoTime() / 1_000_000
         private set
@@ -86,7 +93,12 @@ class TdFileSource(
             if (ready > 0) {
                 val path = f!!.obj("local")?.str("path").orEmpty()
                 if (path.isNotEmpty()) {
-                    if (window > 0 && !superseded()) topUp(f, position)
+                    if (window > 0 && !superseded()) {
+                        topUp(f, position, ready)
+                        // r49 item 43, round 4: see [holding]. The player waits here, before its first frame,
+                        // instead of starting on the last bytes on disk and stalling while TDLib starts again.
+                        if (holding(position, ready)) { synchronized(client.fileLock) { client.fileLock.wait(200) }; continue }
+                    }
                     return readFile(path, position, buffer, offset, minOf(count.toLong(), ready).toInt())
                 }
             }
@@ -132,13 +144,14 @@ class TdFileSource(
     /** r34 item 29: end of the last main window asked for (-1 before the first), and the probe run past it. */
     @Volatile private var mainEnd = -1L
     @Volatile private var probeEnd = -1L
+    @Volatile private var probeStart = -1L
     @Volatile private var probeRun = 0
 
     private fun request(position: Long) {
         askedAt = position
         val plan = planAt(position, length, window, mainEnd, probeEnd, probeRun)
-        if (plan.probe) { probeRun = if (position == probeEnd) probeRun + 1 else 1; probeEnd = position + plan.limit }
-        else { if (window > 0) mainEnd = position + plan.limit; probeRun = 0; probeEnd = -1L }
+        if (plan.probe) { probeRun = if (position == probeEnd) probeRun + 1 else 1; probeStart = position; probeEnd = position + plan.limit }
+        else { if (window > 0) mainEnd = position + plan.limit; probeRun = 0; probeEnd = -1L; probeStart = -1L }
         ask(position, plan.limit)
     }
 
@@ -162,13 +175,56 @@ class TdFileSource(
         client.remember(f, authoritative = true)
     }
 
-    /** r34 item 4: the window is nearly used up and TDLib stopped at its end: ask for the next one from there. */
-    private fun topUp(f: JsonObject, position: Long) {
-        // r34 item 29: only the main window is topped up; a probe (the file's index far away) stays small.
-        if (mainEnd >= 0 && position > mainEnd) return
-        val next = nextWindowAt(f, position, length, lowWater) ?: return
+    /** r49 item 43: the reader moved [slideStep] into the window: ask it again from here, so TDLib never stops. */
+    private fun topUp(f: JsonObject, position: Long, ready: Long) {
+        // r34 item 29: only the main window slides; a probe (the file's index far away) stays small.
+        if (mainEnd < 0 || position > mainEnd) return
+        // A probe TDLib is still fetching finishes first (the player is waiting for it); the window slides after.
+        if (probing(f)) return
+        val local = f.obj("local")
+        val idle = local != null && !local.bool("is_downloading_active") && !local.bool("is_downloading_completed")
+        // r49 item 43 (round 3): TDLib went idle with a gap before the window's end (it was sent to the file's index
+        // and stopped there). Resume from the reader at once, while the player still has bytes on disk, instead of
+        // when they run out: a stopped download needs seconds to start again, and that was the last stall.
+        val now = System.nanoTime() / 1_000_000
+        // At most one resume every RESUME_GAP_MS: a download TDLib keeps refusing must not cost a call per read.
+        val resume = if (now - resumedAt >= RESUME_GAP_MS) resumeAt(position, ready, mainEnd, length, idle) else null
+        val next = resume ?: slideAt(position, mainEnd, window, length, slideStep) ?: return
         if (askedAt == next) return
+        if (resume != null) {
+            resumedAt = now
+            // Start-up only (the reader is still inside the first window): the bytes left on disk are the few the
+            // player read before it went to the index; hold them until TDLib is fetching again (see [holding]).
+            if (position < window) { holdEnd = position + ready; holdUntil = now + HOLD_MAX_MS }
+        }
         runCatching { request(next) }
+    }
+
+    /** r49 item 43, round 4: end of the on-disk run a start-up resume found, and until when reads wait past it. */
+    @Volatile private var holdEnd = -1L
+    @Volatile private var holdUntil = 0L
+
+    /**
+     * r49 item 43, round 4: after a start-up resume, reads wait until TDLib delivers bytes past [holdEnd] (it is
+     * fetching again) or [HOLD_MAX_MS] passed. A stopped TDLib download takes seconds to start again; serving the
+     * few bytes before [holdEnd] made the player start, play them, and stall right after its first frame.
+     */
+    private fun holding(position: Long, ready: Long): Boolean {
+        val end = holdEnd
+        if (end < 0) return false
+        val now = System.nanoTime() / 1_000_000
+        if (!holdOn(position, ready, end, holdUntil, now)) { holdEnd = -1L; return false }
+        return true
+    }
+
+    @Volatile private var resumedAt = Long.MIN_VALUE / 2
+
+    /** r49 item 43: TDLib is fetching the last probe right now. */
+    private fun probing(f: JsonObject): Boolean {
+        val local = f.obj("local") ?: return false
+        if (probeEnd < 0 || !local.bool("is_downloading_active")) return false
+        val at = local.long("download_offset")
+        return at >= probeStart && at < probeEnd
     }
 
     private fun onTheWay(f: JsonObject, position: Long): Boolean {
@@ -223,6 +279,10 @@ class TdFileSource(
 
     companion object {
         private const val SUPERSEDED_GRACE_MS = 2_000L
+        /** r49 item 43, round 3: the shortest gap between two resumes of a window TDLib stopped short of. */
+        private const val RESUME_GAP_MS = 500L
+        /** r49 item 43, round 4: the longest a start-up read waits for TDLib to fetch again after a resume. */
+        const val HOLD_MAX_MS = 6_000L
         /** r34 item 4: what a play source keeps ahead of the player. */
         const val PLAY_WINDOW = 32L * 1024 * 1024
         /** r34 item 29: a read far from the playhead (a file's index) fetches this much, not a whole window. */
@@ -244,17 +304,36 @@ class TdFileSource(
         }
 
         /**
-         * r34 item 4 (pure): where the next window starts, or null. Only when TDLib is idle on this file (not
-         * downloading, not complete), the read is inside the part it fetched, and fewer than [lowWater] bytes are left.
+         * r49 item 43 (pure): where the window is asked again from, or null. When the reader at [position] (inside the
+         * main window that ends at [mainEnd]) has moved [step] or more since it was asked, and the window does not
+         * reach the end of the file yet: the window is asked again from [position], whether TDLib is still fetching
+         * or not, so the download runs on without a stop at the window's end. TDLib keeps the parts it has; only
+         * the new end is fetched.
          */
-        fun nextWindowAt(f: JsonObject, position: Long, length: Long, lowWater: Long): Long? {
-            val local = f.obj("local") ?: return null
-            if (local.bool("is_downloading_completed") || local.bool("is_downloading_active")) return null
-            val start = local.long("download_offset")
-            val end = start + local.long("downloaded_prefix_size")
-            if (position < start || position >= end || end >= length) return null
-            return if (end - position < lowWater) end else null
+        fun slideAt(position: Long, mainEnd: Long, window: Long, length: Long, step: Long): Long? {
+            if (window <= 0 || mainEnd < 0 || mainEnd >= length || position > mainEnd) return null
+            return if (position + window - mainEnd >= step) position else null
         }
+
+        /**
+         * r49 item 43, round 3 (pure): where the main window is asked again because TDLib stopped short of it, or
+         * null. The reader at [position] has [ready] bytes on disk ahead; the window was asked up to [mainEnd]. When
+         * TDLib is [idle] (not fetching, file not complete) and those bytes end before the window's end (or the file's
+         * end), TDLib was moved away (a probe for the index) and did not come back: ask again from [position]. A
+         * window TDLib filled to its end is left to [slideAt], so a fast link never re-asks on every read.
+         */
+        fun resumeAt(position: Long, ready: Long, mainEnd: Long, length: Long, idle: Boolean): Long? {
+            if (!idle || mainEnd < 0 || position > mainEnd || position >= length) return null
+            return if (position + ready.coerceAtLeast(0L) < minOf(mainEnd, length)) position else null
+        }
+
+        /**
+         * r49 item 43, round 4 (pure): whether a read at [position] with [ready] bytes on disk still waits after a
+         * start-up resume that found the on-disk run ending at [holdEnd]: yes until bytes past it are on disk, the
+         * reader is past it, or [now] reached [holdUntil].
+         */
+        fun holdOn(position: Long, ready: Long, holdEnd: Long, holdUntil: Long, now: Long): Boolean =
+            holdEnd >= 0 && now < holdUntil && position < holdEnd && position + ready <= holdEnd
 
         /** How many bytes from [position] are on disk, from TDLib's file object alone. */
         fun readyFrom(f: JsonObject, position: Long): Long {

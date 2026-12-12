@@ -223,8 +223,9 @@ object AudioSplit {
      * language (most sources first; [preferred] first of all), unlabelled dubs, then the rest.
      * One group only when the links don't say anything different.
      */
-    fun groups(texts: List<String>, version: String, preferred: String? = null, onlyVersion: Boolean = true): List<Group> {
-        val audio = texts.map { AL.classify(it, version) }
+    fun groups(texts: List<String>, version: String, preferred: String? = null, onlyVersion: Boolean = true, unknown: Set<Int> = emptySet()): List<Group> {
+        // r50 item 11: a link in [unknown] (audio not tied to the version) is judged by its own text only.
+        val audio = texts.mapIndexed { i, t -> AL.classify(t, if (i in unknown) "" else version) }
         val byKey = texts.indices.groupBy { AL.filterKey(audio[it]) }
         if (byKey.size <= 1) {
             val key = byKey.keys.firstOrNull().orEmpty()

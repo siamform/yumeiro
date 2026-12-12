@@ -65,6 +65,9 @@ object YumixHeader {
     /** Called when Yumix leaves the screen, so another page never opens under a hidden header. */
     fun reset() { hidden.value = false; scrolled.value = false }
 
+    /** r50 items 21/32: what "Show videos from" can pick among [names] (every extension, the built-in Yumeiro one too). */
+    fun pickableCount(names: List<String>): Int = names.distinct().size
+
     /** Extensions besides the built-in Yumeiro one among [names]. */
     fun thirdParty(names: List<String>): Int = names.count { it != dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME }
 }

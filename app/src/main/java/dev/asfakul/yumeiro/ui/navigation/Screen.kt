@@ -27,6 +27,8 @@ sealed class Screen(val route: String) {
     data object Library : Screen("library")
     data object Settings : Screen("settings")
     data object Equalizer : Screen("equalizer")
+    /** r50 item 41: Music → Music server (lossless, the user's Subsonic-compatible server). */
+    data object MusicServer : Screen("music/server")
     /** One stream playlist on its own page; slug = playlist id or "opened" for an unsaved list. */
     data object PlaylistDetail : Screen("stream/playlist/{slug}") {
         const val ARG = "slug"

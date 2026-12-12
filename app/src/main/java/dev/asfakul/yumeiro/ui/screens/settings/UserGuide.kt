@@ -413,7 +413,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
         tr(R.string.the_player_is_controlled_with_simple, "The player is controlled with simple swipes on the picture."),
         listOf(
             tr(R.string.swipe_up_or_down_on_the, "Swipe up or down on the left side for brightness, on the right side for volume."),
-            tr(R.string.drag_sideways_to_seek_double_tap_2, "Drag sideways to seek; double-tap the left or right side to jump 10 seconds."),
+            tr(R.string.drag_sideways_to_seek_double_tap_2, "Drag sideways to seek; double-tap the left or right side to jump by the seek step (10 seconds unless you change it in Settings → Quality and audio)."),
             tr(R.string.swipe_down_from_the_middle_to, "Swipe down from the middle to shrink the video (or leave fullscreen)."),
         ),
     ) { GestureDiagram() },

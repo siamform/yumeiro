@@ -31,7 +31,7 @@ echo "## Yumeiro v$version"
 echo
 # The written notes for this version in CHANGELOG.md win over the commit list. v1.9.0 had 1,150 commits since
 # v1.8.1 and the commit list passed GitHub's 125,000-character limit for a release body (run 44694112925).
-notes="$(awk -v v="## v$version" 'index($0, v) == 1 { on = 1; next } on && /^## v/ { exit } on' CHANGELOG.md 2>/dev/null || true)"
+notes="$(awk -v v="## v$version" 'index($0, v) == 1 { on = 1; next } on && /^## / { exit } on' CHANGELOG.md 2>/dev/null || true)"
 if [ -n "$notes" ]; then
   printf '%s\n\n' "$notes"
 else

@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -173,6 +175,18 @@ internal fun SourceFilterSheet(
                 ) {
                     Icon(if (searching) Icons.Default.Close else Icons.Default.Search, if (searching) tr(R.string.close_search, "Close search") else t.searchHint, tint = if (searching) p.accent else p.textSecondary)
                 }
+                // r50 items 24/44: Classic / Modern switch right here (was only in Settings → Personalize → Top navigation).
+                if (group != null && !editingDefaults) {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    IconButton(
+                        onClick = { dev.asfakul.yumeiro.online.OnlineSettings.setShowVideosClassic(ctx, !classic); source = null },
+                        modifier = Modifier.size(48.dp).testTag("${t.tag}-layout"),
+                    ) {
+                        Icon(if (classic) Icons.AutoMirrored.Filled.ViewList else Icons.Default.ViewAgenda,
+                            if (classic) tr(R.string.show_videos_switch_modern, "Classic layout. Switch to Modern") else tr(R.string.show_videos_switch_classic, "Modern layout. Switch to Classic"),
+                            tint = p.textSecondary)
+                    }
+                }
                 if (selected != null) TextButton(onClick = { onPick(null) }, modifier = Modifier.testTag("${t.tag}_clear")) {
                     Text(stringResource(R.string.clear), color = p.accent, fontWeight = FontWeight.SemiBold)
                 }
@@ -199,7 +213,7 @@ internal fun SourceFilterSheet(
             }
             // r44 N8 (owner): no source chips; each provider (CloudStream, Vega, Nuvio, Yumeiro…) is a heading that opens
             // to its own extensions, with how many it has, so every installed extension is one tap away.
-            if (classic && groups.size >= 2) FlowRow(
+            if (classic && groups.isNotEmpty()) FlowRow( // r50 item 44: one provider still shows its chip (was ≥ 2: Classic looked like Modern)
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).testTag("${t.tag}-sources"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -274,7 +288,7 @@ internal fun SourceFilterSheet(
                         }
                     }
                 }
-                val byProvider = !classic && group != null && groups.size >= 2 && query.isBlank()
+                val byProvider = !classic && group != null && groups.isNotEmpty() && query.isBlank() // r50 item 44 (was ≥ 2)
                 if (sectioned) rows(shown.take(pinnedShown), "p")
                 val rest = if (sectioned) shown.drop(pinnedShown) else shown
                 if (byProvider) {

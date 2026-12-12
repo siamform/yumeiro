@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.music
 
+import androidx.compose.material.icons.filled.Headphones
 import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -759,7 +760,21 @@ enum class MusicMode(val key: String) { DEVICE("device"), ONLINE("online"), MIX(
 fun musicSourceTitle(mode: MusicMode): String = when (mode) { MusicMode.DEVICE -> tr(R.string.on_device, "On device"); MusicMode.ONLINE -> tr(R.string.online, "Online"); MusicMode.MIX -> tr(R.string.mix, "Mix") }
 
 /** The Music source menu: where songs come from, each with its live status. */
-fun musicSourceOptions(songCount: Int, online: Boolean): List<dev.asfakul.yumeiro.ui.components.SourceOption> = listOf(
+fun musicSourceOptions(songCount: Int, online: Boolean, server: String? = null, withServer: Boolean = false): List<dev.asfakul.yumeiro.ui.components.SourceOption> =
+    musicSourceBase(songCount, online) + if (!withServer) emptyList() else listOf(
+        // r50 item 41: lossless streaming from the user's own Subsonic-compatible server (opens its page).
+        dev.asfakul.yumeiro.ui.components.SourceOption(
+            MUSIC_SERVER_KEY, tr(R.string.music_server_option, "Music server · Lossless"),
+            tr(R.string.music_server_option_desc, "Original FLAC / ALAC from your Navidrome or Subsonic server"),
+            server ?: tr(R.string.music_server_not_set_up, "Not set up"),
+            androidx.compose.material.icons.Icons.Default.Headphones, "music_source_server",
+        ),
+    )
+
+/** The sheet key that opens the Music server page instead of switching the Music tab. */
+const val MUSIC_SERVER_KEY = "server"
+
+private fun musicSourceBase(songCount: Int, online: Boolean): List<dev.asfakul.yumeiro.ui.components.SourceOption> = listOf(
     // r31 corrections item 3: the Online / Offline sheet (the Mix of both stays as the third choice).
     dev.asfakul.yumeiro.ui.components.SourceOption(
         "online", tr(R.string.online, "Online"), tr(R.string.search_and_stream_from_youtube_music, "Search and stream from YouTube Music"),

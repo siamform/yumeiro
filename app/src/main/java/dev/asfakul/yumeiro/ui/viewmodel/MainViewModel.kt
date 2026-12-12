@@ -598,6 +598,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _showAddToPlaylistDialog.value = true
     }
 
+    /** r50 item 25: a song outside the library (YouTube Music, Telegram) keeps its details, so the playlist shows it. */
+    fun openAddToPlaylistTracks(tracks: List<AudioTrack>) {
+        viewModelScope.launch { repository.rememberOutsideTracks(tracks) }
+        openAddToPlaylist(tracks.map { it.id })
+    }
+
+    /** r50 item 25: playlist songs that are not in the library. */
+    val playlistOutsideTracks: StateFlow<List<AudioTrack>> = repository.playlistOutsideTracks
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     fun closeAddToPlaylist() {
         _showAddToPlaylistDialog.value = false
         _pendingPlaylistTrackIds.value = emptyList()

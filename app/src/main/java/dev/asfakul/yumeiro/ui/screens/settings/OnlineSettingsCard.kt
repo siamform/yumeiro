@@ -133,18 +133,8 @@ fun OnlineSettingsCard(part: OnlinePart) {
                 val quick by OnlineSettings.quickSkipSec.collectAsState()
                 Text(tr(R.string.quick_skip_length, "Quick skip button"), color = TextPrimary, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
                 Text(tr(R.string.quick_skip_length_hint, "When no intro times are known, the player offers a button that jumps ahead this far."), color = TextTertiary, fontSize = 12.sp)
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 6.dp).testTag("setting_quick_skip"),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                ) {
-                    OnlineSettings.QUICK_SKIP_CHOICES.forEach { sec ->
-                        androidx.compose.material3.FilterChip(
-                            selected = quick == sec, onClick = { OnlineSettings.setQuickSkip(context, sec) },
-                            label = { Text(if (sec == 0) tr(R.string.off, "Off") else tr(R.string.quick_skip_seconds, "+%1\$d s", sec)) },
-                            modifier = Modifier.testTag("setting_quick_skip_$sec"),
-                        )
-                    }
-                }
+                SecondsChoice(quick, OnlineSettings.QUICK_SKIP_CHOICES, 5, 600, "setting_quick_skip",
+                    label = { tr(R.string.quick_skip_seconds, "+%1\$d s", it) }) { OnlineSettings.setQuickSkip(context, it) } // r50 item 12: any length (42 s, 85 s, …)
                 if (skip) SettingsToggleRow(tr(R.string.skip_automatically, "Skip automatically"), if (auto) tr(R.string.jumps_past_them_by_itself_same, "Jumps past them by itself (same as Skip intros in the player)") else tr(R.string.shows_a_skip_button_instead, "Shows a Skip button instead"), auto, { OnlineSettings.setAutoSkip(context, it) }, "setting_auto_skip")
             }
             OnlinePart.SUBTITLES -> {

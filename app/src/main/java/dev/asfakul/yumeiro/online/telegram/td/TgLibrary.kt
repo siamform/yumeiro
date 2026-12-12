@@ -112,6 +112,7 @@ class TgLibrary(private val client: TdClient) {
      * as documents are added from the document search when the video search finds fewer than [limit].
      */
     suspend fun newestVideos(chatId: Long, limit: Int): List<TgVideo> {
+        dev.asfakul.yumeiro.online.PlayingNow.awaitUncovered() // r50 item 38: the video first
         suspend fun search(filter: String): List<TgVideo> {
             val answer = client.call("searchChatMessages", timeoutMs = 20_000) {
                 put("chat_id", chatId); put("query", ""); put("from_message_id", 0L); put("offset", 0); put("limit", limit.coerceIn(1, 100))
@@ -130,6 +131,7 @@ class TgLibrary(private val client: TdClient) {
      * the home's cards and rows cover all channels and groups with videos, not only starred ones.
      */
     suspend fun recentVideos(limit: Int = 100): List<TgVideo> {
+        dev.asfakul.yumeiro.online.PlayingNow.awaitUncovered() // r50 item 38: the video first
         val answer = client.call("searchMessages", timeoutMs = 20_000) {
             put("chat_list", tdObject("chatListMain")); put("query", ""); put("offset", ""); put("limit", limit.coerceIn(1, 100))
             put("filter", tdObject("searchMessagesFilterVideo")); put("min_date", 0); put("max_date", 0)
@@ -183,6 +185,7 @@ class TgLibrary(private val client: TdClient) {
      * as audio, like the list below.
      */
     suspend fun counts(chatId: Long): TgCounts = coroutineScope {
+        dev.asfakul.yumeiro.online.PlayingNow.awaitUncovered() // r50 item 38: the video first
         fun count(vararg filters: String) = async {
             filters.sumOf { f ->
                 runCatching {
@@ -200,6 +203,7 @@ class TgLibrary(private val client: TdClient) {
 
     /** Local path of a small file (thumbnail, chat photo), downloading it first at low priority. Null if it can't. */
     suspend fun smallFile(fileId: Int): String? {
+        dev.asfakul.yumeiro.online.PlayingNow.awaitUncovered() // r50 item 38: the video first
         if (fileId == 0) return null
         val f = runCatching {
             client.call("downloadFile", timeoutMs = 30_000) { put("file_id", fileId); put("priority", 1); put("offset", 0); put("limit", 0); put("synchronous", true) }

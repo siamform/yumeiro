@@ -28,6 +28,16 @@ object FavoriteLook {
     fun outside(saved: List<AudioTrack>, favs: Set<String>, libraryIds: Set<String>): List<AudioTrack> =
         saved.filter { it.id in favs && it.id !in libraryIds }.map { if (it.isFavorite) it else it.copy(isFavorite = true) }
 
+    /** r50 item 25: playlist songs outside the library, only those still in a playlist and not in the library. Pure. */
+    fun inPlaylists(saved: List<AudioTrack>, playlistIds: Set<String>, libraryIds: Set<String>): List<AudioTrack> =
+        saved.filter { it.id in playlistIds && it.id !in libraryIds }.map { if (it.isFavorite) it.copy(isFavorite = false) else it }
+
+    /** r50 item 25: [add] first (fresh details), then the rest without them; at most [max]. Pure. */
+    fun keep(cur: List<AudioTrack>, add: List<AudioTrack>, max: Int = 2_000): List<AudioTrack> {
+        val ids = add.mapTo(HashSet()) { it.id }
+        return (add.distinctBy { it.id } + cur.filter { it.id !in ids }).take(max)
+    }
+
     fun toJson(list: List<AudioTrack>): String = JSONArray().apply {
         list.forEach { t ->
             put(JSONObject().put("id", t.id).put("title", t.title).put("artist", t.artist).put("album", t.album)

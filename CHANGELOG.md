@@ -5,6 +5,42 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
+## v2.6.3: your own lossless music, a cleaner player, downloads that resume
+
+Every change below was checked in the real app on Android emulators (phone API 36, phone API 33 low-RAM, Android TV
+API 34 and API 24). Checks that need a real TV, a real Telegram account or your own music server are listed as open on
+[yumeiro.click/changelog](https://yumeiro.click/changelog).
+
+### New
+- Lossless music from your own server: connect a Navidrome, Airsonic or other Subsonic-compatible server under Music →
+  source → Music server. FLAC and hi-res files (up to 24-bit/96 kHz) play untouched; lower quality tiers ask the server
+  for a smaller MP3. Your password is stored encrypted on the device.
+- "Show videos from" offers both Classic and Modern layouts, in Yumix and after opening Yumeiro Stream.
+- Seek step is yours to choose (for example 10, 42 or 85 seconds) for double-tap and the seek buttons.
+- Library shows everything you liked: songs, videos and titles, in one place (the separate "Liked songs" section is gone).
+- Telegram Home lists all your favourite (starred) channels.
+- Long-press the logo to customise Home.
+- Diagnostics log now records network requests (with private parts removed) to make bug reports useful.
+
+### Player
+- One Subtitles button (the second CC button is gone); online subtitle search opens the stream's own search.
+- The button row sits under the seek bar; full screen has no extra Next button.
+- Full screen stays full screen: the status bar no longer comes back after a dialog, the shade or another app.
+- The up-next card shows the next episode's picture.
+- The Sources panel names Sub, Dub and other sources clearly, so sub and dub no longer look like the same source.
+- Continue watching opens the player at your saved spot; Dub as default audio plays Dub first.
+- Telegram videos no longer buffer constantly: Telegram lists wait while a video plays full screen.
+
+### Fixes
+- Extensions no longer show a firewall error, and run silently in the background.
+- The updater no longer offers the same update again and no longer shows a "Nothing harmful found" message every time.
+- Downloads keep their progress when a link expires (the saved part resumes) and use several connections on slow hosts.
+- Background loading no longer slows the player or freezes the app.
+- Low-end phones start without the long freeze: extensions that open a web view (such as StreamPlay) now load once the
+  first screen is ready, and a freeze report names the extension that caused it.
+- Stream details show the right Sub/Dub and season, and watch progress matches your history.
+- Many fixes for StreamPlay, CineStream and other extensions.
+
 ## Beta 2.4.0 (in testing on `beta-main`, not a Stable release)
 
 Yumeiro Beta installs next to the stable app with its own data (yumeiro.click/beta). Every item was checked with the

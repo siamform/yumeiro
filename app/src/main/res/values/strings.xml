@@ -717,7 +717,7 @@
     <string name="illustrated_guide_to_every_section_gesture">Illustrated guide to every section, gesture and fix</string>
     <string name="the_app_at_a_glance">The app at a glance</string>
     <string name="four_tabs_in_the_floating_dock">Four tabs in the floating dock at the bottom. The bar above it is the music player.</string>
-    <string name="drag_sideways_to_seek_double_tap">"← drag sideways to seek →   ·   double-tap a side: ±10 s"</string>
+    <string name="drag_sideways_to_seek_double_tap">"← drag sideways to seek →   ·   double-tap a side: jump back or ahead"</string>
     <string name="label_continue">Continue</string>
     <string name="spaces">Spaces</string>
     <string name="yumix_random_keeps_loading_as_you">"Yumix random  ·  keeps loading as you scroll ↓"</string>
@@ -2865,7 +2865,7 @@
     <string name="the_music_fades_out_gently_over">The music fades out gently over the last 20 seconds of a sleep timer.</string>
     <string name="the_player_is_controlled_with_simple">The player is controlled with simple swipes on the picture.</string>
     <string name="swipe_up_or_down_on_the">Swipe up or down on the left side for brightness, on the right side for volume.</string>
-    <string name="drag_sideways_to_seek_double_tap_2">Drag sideways to seek; double-tap the left or right side to jump 10 seconds.</string>
+    <string name="drag_sideways_to_seek_double_tap_2">Drag sideways to seek; double-tap the left or right side to jump by the seek step (10 seconds unless you change it in Settings → Quality and audio).</string>
     <string name="swipe_down_from_the_middle_to">Swipe down from the middle to shrink the video (or leave fullscreen).</string>
     <string name="keep_watching_while_you_browse_just">Keep watching while you browse — just like YouTube.</string>
     <string name="press_back_while_a_video_plays">Press Back while a video plays: it pops out into picture-in-picture.</string>
@@ -3049,6 +3049,9 @@
     <string name="turn_off_new_episode_alerts">Turn off new-episode alerts</string>
     <string name="alert_me_about_new_episodes">Alert me about new episodes</string>
     <string name="your_music">Your music</string>
+    <string name="liked">Liked</string>
+    <string name="see_all_n">See all %1$d</string>
+    <string name="liked_count_n">%1$d liked</string>
     <string name="liked_songs">Liked songs</string>
     <string name="tap_the_heart_on_any_song">Tap the heart on any song to keep it here</string>
     <string name="same_wi_fi_room">Same Wi-Fi room</string>
@@ -3412,7 +3415,7 @@
     <string name="choose_yumeiro_or_another_app_for">Choose Yumeiro or another app for each video</string>
     <string name="hand_videos_to_an_installed_player">Hand videos to an installed player such as VLC or MX Player</string>
     <string name="the_skip_buttons_beside_rewind_and">The skip buttons beside rewind and forward</string>
-    <string name="the_round_10_s_buttons_beside">The round 10 s buttons beside play; double tap still seeks</string>
+    <string name="the_round_10_s_buttons_beside">The round buttons beside play (they jump by the seek step); double tap still seeks</string>
     <string name="the_button_at_the_end_of">The button at the end of the seek bar; turning the phone still works</string>
     <string name="audio_boost">Audio boost</string>
     <string name="turn_on_app_lock">Turn on app lock</string>
@@ -5511,4 +5514,28 @@
     <string name="over_the_internet">Over the internet</string>
     <string name="on_this_wifi">On this Wi-Fi</string>
     <string name="no_account_needed">No account needed</string>
+    <string name="rewind_n_s">Rewind %1$d s</string>
+    <string name="forward_n_s">Forward %1$d s</string>
+    <string name="seconds_n">%1$d s</string>
+    <string name="custom_seconds_value">Custom: %1$d s</string>
+    <string name="seconds_between">Seconds (%1$d–%2$d)</string>
+    <string name="seek_step">Seek step</string>
+    <string name="seek_step_hint">How far double tap, the rewind and forward buttons and the left and right keys of a TV remote jump</string>
+    <string name="rewind_and_forward_buttons">Rewind and forward buttons</string>
+    <string name="show_videos_switch_modern">Classic layout. Switch to Modern</string>
+    <string name="show_videos_switch_classic">Modern layout. Switch to Classic</string>
+    <!-- r50 item 41: lossless music from the user's own Subsonic-compatible server -->
+    <string name="music_server">Music server</string>
+    <string name="music_server_lossless_from">Lossless from %1$s</string>
+    <string name="music_server_disconnect">Disconnect</string>
+    <string name="music_server_intro">Stream your own music library in its original quality (FLAC, ALAC, WAV) from a Navidrome, Gonic, Airsonic or other Subsonic-compatible server. On mobile data your Audio quality limit still applies.</string>
+    <string name="music_server_address">Server address</string>
+    <string name="music_server_failed">Could not connect</string>
+    <string name="music_server_connect">Connect</string>
+    <string name="music_server_search">Search albums</string>
+    <string name="music_server_no_albums">No albums found</string>
+    <string name="music_server_option">Music server · Lossless</string>
+    <string name="music_server_option_desc">Original FLAC / ALAC from your Navidrome or Subsonic server</string>
+    <string name="music_server_connected">Connected</string>
+    <string name="music_server_not_set_up">Not set up</string>
 </resources>

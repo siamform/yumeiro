@@ -159,6 +159,7 @@ object NuvioAdapter : RuntimeAdapter {
                     isHls = type == "hls" || path.endsWith(".m3u8") || path.contains(".m3u8"),
                     isDash = type == "dash" || path.endsWith(".mpd"),
                     headers = headers,
+                    audioUnknown = true, // r50 item 11: an add-on stream is the same for Sub and Dub
                 ),
             )
             (s["subtitles"] as? JsonArray)?.forEach { st ->

@@ -167,11 +167,20 @@ object AudioLanguages {
      * start waits a moment for a fitting one instead of opening on Sub when Dub was chosen. Unlabelled links never
      * make it wait.
      */
-    fun waitForPreferred(texts: List<String>, version: String, key: String?): Boolean {
-        if (key.isNullOrEmpty() || texts.isEmpty()) return false
-        val audio = texts.map { classify(it, version) }
+    fun waitForPreferred(texts: List<String>, version: String, key: String?): Boolean =
+        waitForPreferredAudio(texts.map { classify(it, version) }, key)
+
+    /** r50 item 11: [waitForPreferred] for links, each judged by its own [OnlineLink.audioVersion]. */
+    fun waitForPreferredLinks(links: List<OnlineLink>, version: String, key: String?): Boolean =
+        waitForPreferredAudio(links.map { classify(it.audioText, it.audioVersion(version)) }, key)
+
+    private fun waitForPreferredAudio(audio: List<Audio>, key: String?): Boolean {
+        if (key.isNullOrEmpty() || audio.isEmpty()) return false
         return audio.none { prefers(it, key) } && audio.any { filterKey(it).isNotEmpty() }
     }
+
+    /** r50 item 11: the audio of [link] while [version] plays (the version counts only when the link is tied to it). */
+    fun ofLink(link: OnlineLink, version: String): Audio = classify(link.audioText, link.audioVersion(version))
 
     /** 2-letter code for a track language ("jpn", "ja-JP", "en_US" → "ja", "ja", "en"). */
     fun normalizeTrackLanguage(lang: String?): String? {

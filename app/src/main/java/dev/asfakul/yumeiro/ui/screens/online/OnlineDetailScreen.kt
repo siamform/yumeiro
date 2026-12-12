@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.ui.platform.LocalContext
@@ -233,11 +234,24 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val seasons = remember(d, version) { d.seasons(version) }
     // r31 §9: the picked season is kept by its number, so switching Sub / Dub stays on the same season when it has one.
     var pickedSeason by rememberSaveable(d.url) { mutableIntStateOf(NO_SEASON) }
-    val seasonIndex = seasons.indexOfFirst { (it.number ?: UNNUMBERED) == pickedSeason }.coerceAtLeast(0)
-    val season = seasons.getOrNull(seasonIndex) ?: seasons.firstOrNull()
     // NBUG-5: a list that mixes language runs keeps each run together and labels its tiles.
     val labelled = remember(d, version) { OnlineSession.labelledEpisodes(d, version) }
     val ordered = remember(labelled) { labelled.map { it.first } }
+    val historyVersion by OnlineHistory.version.collectAsState()
+    // r50 items 46 / 47: the whole watch history of this title (this source in any version, other sources too).
+    val allHistory by OnlineHistory.entries.collectAsState()
+    val titleSeries = d.playData == null || d.episodes.values.any { it.isNotEmpty() }
+    val titleHistory = remember(allHistory, historyVersion, d.api, d.url, d.name) { dev.asfakul.yumeiro.online.DetailProgress.sameTitle(allHistory, d.api, d.url, d.name, titleSeries) }
+    val newestHistory = remember(titleHistory) { titleHistory.maxByOrNull { it.updatedAt } }
+    // Episode to continue: the one in history (by its data; else watched in the other version / on another source:
+    // the same season and number), else none.
+    val resumeIndex = remember(newestHistory, ordered) { dev.asfakul.yumeiro.online.DetailProgress.resumeIndex(newestHistory, ordered) }
+    // r50 item 46: nothing picked yet → the page opens on the season being watched, not always the first one.
+    val seasonIndex = if (pickedSeason == NO_SEASON) {
+        val rs = resumeIndex?.let { ordered.getOrNull(it) }?.season
+        seasons.indexOfFirst { rs != null && it.number == rs }.coerceAtLeast(0)
+    } else seasons.indexOfFirst { (it.number ?: UNNUMBERED) == pickedSeason }.coerceAtLeast(0)
+    val season = seasons.getOrNull(seasonIndex) ?: seasons.firstOrNull()
     // r36 R1 (#33 "one card per episode, change the source inside"): when one list holds several language / source
     // runs, the page shows one run (one card per episode) and a picker switches runs. Play indexes stay the full ones.
     val runs = remember(labelled) { labelled.mapNotNull { it.second }.distinct() }
@@ -246,7 +260,6 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val episodes = remember(ordered, season, run) {
         ordered.withIndex().filter { (season == null || it.value.season == season.number) && (run == null || labelled[it.index].second == run) }
     }
-    val historyVersion by OnlineHistory.version.collectAsState()
     // NF-1: what was the newest episode last time? Read once per title + version off the main thread, then remember
     // what this visit shows (the stored value only grows). Episodes newer than the old value are "Fresh".
     val ctxNf1 = androidx.compose.ui.platform.LocalContext.current
@@ -266,8 +279,6 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val stillsMap by dev.asfakul.yumeiro.online.EpisodeStills.stills.collectAsState()
     val stills = stillsMap[dev.asfakul.yumeiro.online.EpisodeStills.keyOf(d)]
     val resume = remember(historyVersion, d.url) { OnlineHistory.entry(d.api, d.url) }
-    // Episode to continue: the one in history (same version when possible), else the first.
-    val resumeIndex = remember(resume, ordered) { resume?.episodeData?.let { ed -> ordered.indexOfFirst { it.data == ed } }?.takeIf { it >= 0 } }
     var gridMode by rememberSaveable(d.url) { mutableStateOf(true) }
     val tileCols = (gridColumns() + 2).coerceAtLeast(5)
     var plotExpanded by remember { mutableStateOf(false) }
@@ -299,10 +310,17 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     // r41 item 63: the rich details (AniList for anime; TMDB Cast & Crew for films and series), saved for offline.
     val richRequest = remember(d.api, d.url) { richRequestOf(d) }
     val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
-    val watched = remember(historyVersion, ordered) { ordered.count { e -> OnlineHistory.progressOf(d.api, e.data)?.finished == true } }
-    val richProgress = remember(watched, rich, ordered.size, d.kind) {
+    // r50 items 46 / 47: the overview counts the season on screen (when there are several) against the whole watch
+    // history of the title: finished here, or watched past on any source / version (DetailProgress).
+    val overviewEps = remember(ordered, seasons.size, season) { dev.asfakul.yumeiro.online.DetailProgress.overviewEpisodes(ordered, seasons.size, season?.number) }
+    val watched = remember(historyVersion, overviewEps, titleHistory) {
+        dev.asfakul.yumeiro.online.DetailProgress.watchedCount(overviewEps, { e -> OnlineHistory.progressOf(d.api, e.data)?.finished == true }, titleHistory)
+    }
+    val richProgress = remember(watched, rich, ordered.size, overviewEps.size, seasons.size, d.kind) {
         if (d.kind == OnlineKind.MOVIE || (ordered.size <= 1 && rich?.kind == dev.asfakul.yumeiro.meta.MediaDetails.Kind.MOVIE)) null
-        else dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(watched, rich?.episodes ?: ordered.size.takeIf { it > 0 }, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.EPISODE)
+        else dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(watched,
+            if (seasons.size > 1) overviewEps.size.takeIf { it > 0 } else (rich?.episodes ?: ordered.size.takeIf { it > 0 }),
+            dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.EPISODE)
     }
     val richRelations = relations.isEmpty() && rich?.relations?.isNotEmpty() == true
     val tabs = DetailTab.available(
@@ -390,7 +408,8 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 d.unsupportedReason?.let {
                     StateMessage(Icons.Default.ErrorOutline, tr(R.string.cant_play_this_title, "Can't play this title"), it, tint = WarnColor, testTag = "online_detail_unsupported")
                 }
-                val target = resumeIndex ?: if (ordered.isNotEmpty()) 0 else null
+                // r50 item 46: a picked season that history is not in plays its own first episode.
+                val target = dev.asfakul.yumeiro.online.DetailProgress.playTarget(resumeIndex, ordered.size, pickedSeason != NO_SEASON && seasons.size > 1, episodes.map { it.index })
                 val targetEp = target?.let { ordered.getOrNull(it) }
                 val canPlay = (d.playData != null || targetEp != null) && d.unsupportedReason == null
                 // R28-12: sources for the Play button's episode are found while the page is read, so Play is instant.
@@ -403,7 +422,12 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     if (canPlay) {
                         val resumeText = resume?.takeIf { it.positionMs > 15_000 }?.let { r -> " · " + formatClock(r.positionMs) + " left of " + formatClock(r.durationMs) }
                         Button(
-                            onClick = { if (targetEp != null) onPlay(version, target) else onPlay(version, -1) },
+                            onClick = {
+                                // r50 item 46/47: continued from the other version or another source: same episode, same spot.
+                                val at = dev.asfakul.yumeiro.online.DetailProgress.crossResumeMs(newestHistory, targetEp, target == resumeIndex)
+                                if (targetEp != null && at != null && dev.asfakul.yumeiro.network.Connectivity.isOnline(ctx)) OnlineSession.play(ctx, d, version, target!!, resumeMs = at)
+                                else if (targetEp != null) onPlay(version, target!!) else onPlay(version, -1)
+                            },
                             shape = yuRound(24), colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                             contentPadding = PaddingValues(horizontal = 14.dp),
                             modifier = Modifier.weight(1f).height(50.dp).testTag("online_detail_play"),
@@ -414,7 +438,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                             Text(
                                 when {
                                     d.playData != null && d.kind == OnlineKind.LIVE -> tr(R.string.watch_live, "Watch live")
-                                    resume != null && targetEp != null && resumeIndex != null -> tr(R.string.label_continue_2, "Continue %1\$s", epLabel)
+                                    newestHistory != null && targetEp != null && resumeIndex != null && target == resumeIndex -> tr(R.string.label_continue_2, "Continue %1\$s", epLabel)
                                     resume != null && targetEp == null && resume.positionMs > 15_000 -> tr(R.string.widget_resume, "Resume")
                                     targetEp != null -> tr(R.string.play_3, "Play %1\$s", epLabel)
                                     else -> tr(R.string.play, "Play")
@@ -490,7 +514,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 line.forEach { (i, e) ->
                                     val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                                    EpisodeTile(e, tag = if (runs.size > 1) null else labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
+                                    EpisodeTile(e, tag = if (runs.size > 1) null else labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true || titleHistory.any { h -> dev.asfakul.yumeiro.online.DetailProgress.watchedBy(e, h) }, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                                 }
                                 repeat(tileCols - line.size) { Spacer(Modifier.weight(1f)) }
                             }
@@ -498,7 +522,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     } else {
                         items(shownEpisodes, key = { "ep_" + it.index + it.value.data }) { (i, e) ->
                             val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                            EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
+                            EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true || titleHistory.any { h -> dev.asfakul.yumeiro.online.DetailProgress.watchedBy(e, h) }, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                         }
                     }
                     if (EpisodeWindow.hasMore(epLimit, episodes.size)) item("ep_more") {
@@ -540,7 +564,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
 
 @Composable
 private fun EpisodeRow(e: OnlineEpisode, d: OnlineDetail, stills: Map<String, String>?, progress: Float = 0f, watched: Boolean = false, status: dev.asfakul.yumeiro.online.EpisodeStatus? = null, trailing: @Composable () -> Unit = {}, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(yuRound(16)).combinedClickable(onLongClick = onLongClick, onClick = onClick).testTag("online_episode")) {
+    Surface(shape = yuRound(16), color = GlassFill, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(yuRound(16)).combinedClickable(onLongClick = onLongClick, onClick = onClick).semantics { if (watched) stateDescription = "Watched" }.testTag("online_episode")) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(yuRound(10))) {
                 EpisodeThumb(d, e, stills, Modifier.fillMaxSize())
@@ -662,7 +686,9 @@ private fun DetailHero(
 @Composable
 private fun EpisodeTile(e: OnlineEpisode, tag: String? = null, current: Boolean, progress: Float, watched: Boolean, modifier: Modifier, downloaded: Boolean = false, fresh: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val bg = when { current -> SpotifyGreen.copy(alpha = 0.24f); watched -> TextPrimary.copy(alpha = 0.04f); else -> GlassFill }
-    Box(modifier.aspectRatio(1.25f).clip(yuRound(12)).background(bg).combinedClickable(onLongClick = onLongClick, onClick = onClick).testTag("online_episode"), contentAlignment = Alignment.Center) {
+    Box(modifier.aspectRatio(1.25f).clip(yuRound(12)).background(bg).combinedClickable(onLongClick = onLongClick, onClick = onClick)
+        // r50 item 47: the watched state is read out (TalkBack), the same one the overview counts.
+        .semantics { if (watched) stateDescription = "Watched" }.testTag("online_episode"), contentAlignment = Alignment.Center) {
         Text(e.episode?.toString() ?: "•", color = if (watched) TextTertiary else TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         if (tag != null) Text(tag, color = TextSecondary, fontSize = 9.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 5.dp, top = 3.dp, end = 14.dp).testTag("online_episode_tag"))
@@ -822,7 +848,9 @@ private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.En
     val series = d.playData == null || d.episodes.values.any { it.isNotEmpty() }
     val other = remember(all, historyVersion, d.api, d.url) { if (own != null) null else OnlineHistory.elsewhere(all, d.api, d.url, d.name, series) }
     val e = own ?: other ?: return
-    val eps = remember(d, version) { OnlineSession.episodesOf(d, version) }
+    // r50 items 40/46: a watch on another source resumes in the version it was watched in (Dub stays Dub).
+    val playVersion = remember(other, d.versions, version) { other?.let { OnlineHistory.resumeVersion(it.version, d.versions, version) } ?: version }
+    val eps = remember(d, playVersion) { OnlineSession.episodesOf(d, playVersion) }
     val idx = remember(e, eps) { if (other != null) OnlineHistory.episodeIndexFor(other, eps) else null }
     val spot = if (e.durationMs > 0 && e.positionMs > 0) formatClock(e.positionMs) + " / " + formatClock(e.durationMs) else null
     val line = listOfNotNull(e.episodeLabel?.substringBefore(" · "), spot, dev.asfakul.yumeiro.ui.screens.stream.relativeTime(e.updatedAt), e.api.takeIf { other != null }).joinToString(" · ")
@@ -837,7 +865,7 @@ private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.En
             }
             if (other != null && idx != null) {
                 val label = e.episodeLabel?.substringBefore(" · ")?.takeIf { idx >= 0 }
-                TextButton(onClick = { OnlineSession.play(ctx, d, version, idx, resumeMs = other.positionMs.takeIf { it > 15_000 }) },
+                TextButton(onClick = { OnlineSession.play(ctx, d, playVersion, idx, resumeMs = other.positionMs.takeIf { it > 15_000 }) },
                     modifier = Modifier.testTag("online_detail_resume_here")) {
                     Text(if (label != null) tr(R.string.la_resume_here, "Resume %1\$s here", label) else tr(R.string.widget_resume, "Resume"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }

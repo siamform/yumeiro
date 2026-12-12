@@ -375,8 +375,8 @@ class LocalPlayerDeviceTest {
         FirstRun.touchMode()
         if (!has("video_action_row")) runCatching { rule.onAllNodesWithTag("video_player_root", true)[0].performClick() }
         wait("action row", 8_000) { has("video_action_row") }
-        // r44 N14: subtitles, CC and lock next to the title (portrait: in the row); details, rotate and sleep behind More.
-        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_cc_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_screen_lock_btn", "video_more_btn")
+        // r44 N14 + r50 items 7/8: one Subtitles button (no CC button) in the row, lock next to the title (portrait: in the row); details, rotate and sleep behind More.
+        val bar = listOf("video_audio_track_btn", "video_subtitle_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_screen_lock_btn", "video_more_btn")
         val missing = bar.filterNot { has(it) }
         val seek = rule.onAllNodesWithTag("video_seekbar", true)[0].fetchSemanticsNode().boundsInRoot
         val row = rule.onAllNodesWithTag("video_action_row", true)[0].fetchSemanticsNode().boundsInRoot
@@ -384,8 +384,9 @@ class LocalPlayerDeviceTest {
         FirstRun.shot("r37_21_fullscreen_row")
         assertTrue("item 21: every action is in the row, missing $missing", missing.isEmpty())
         assertTrue("item 21: the row is under the seek bar ($row vs $seek)", row.top >= seek.bottom - 1f)
-        // The buttons work from the row: Speed opens the speed list.
-        tap("video_speed_btn")
+        // The buttons work from the row: Speed opens the speed list. The controls hide themselves after a few
+        // seconds (the shot above takes time), so bring them back the way a person does before tapping.
+        control("video_speed_btn")
         wait("speed list from the row", 5_000) { hasText("2.0x") || hasText("2x") || hasText("1.5") }
         FirstRun.shot("r37_21_speed_from_row")
         back()
@@ -489,7 +490,7 @@ class LocalPlayerDeviceTest {
             val brightBefore = brightness()
             openClipFromDevice()
             loopClip()
-            pause(5_000); wait("controls hidden", 10_000) { !has("video_play_pause_btn") } // let the controls hide so the swipes land on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
+            pause(5_000); wait("controls hidden", 10_000) { stepComposeClock(); !has("video_play_pause_btn") } // let the controls hide so the swipes land on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
             val r = playerBox()
             log("P8 player box $r, volume ${am.getStreamVolume(music)}/$max, brightness $brightBefore")
             val v0 = am.getStreamVolume(music)
@@ -536,7 +537,7 @@ class LocalPlayerDeviceTest {
         loopClip()
         wait("player root") { has("video_player_root") }
         wait("playing", 20_000) { onPlayer { it.isPlaying } == true }
-        pause(5_000); wait("controls hidden", 10_000) { !has("video_play_pause_btn") } // let the controls hide so the hold lands on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
+        pause(5_000); wait("controls hidden", 10_000) { stepComposeClock(); !has("video_play_pause_btn") } // let the controls hide so the hold lands on the gesture layer (r46: on TV they hide after exactly 5 s, so wait for it)
         val before = onPlayer { it.playbackParameters.speed } ?: -1f
         val r = playerBox()
         // FINAL-16b (run 44651167737, api36 P1/P2 still 1.0 after FINAL-16): say what is under the finger.
@@ -577,6 +578,11 @@ class LocalPlayerDeviceTest {
      * the gesture's long-press timeout is a coroutine delay on the Compose test clock, and that clock only moves
      * when the test thread lets Compose run. A plain SystemClock.sleep froze it, so the hold never fired in the
      * test although it does on a phone (real clock). Move the test clock with the wall clock, 100 ms per step.
+     */
+    /**
+     * The controls hide through the app's own delay(), which in a Compose test runs on the test clock: it moves
+     * only with frames. api36 runs 48930918376 / 48934014957: the hide check started (playing, no dialog) and the
+     * clock did not reach 3.5 s in 15 s of a still 320x240 clip. Stepping it here lets the app's timer run.
      */
     private fun stepComposeClock() {
         android.os.SystemClock.sleep(100)

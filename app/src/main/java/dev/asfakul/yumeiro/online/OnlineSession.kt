@@ -110,7 +110,7 @@ object OnlineSession {
         val link: OnlineLink? get() = links.getOrNull(linkIndex)
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) } // lazy: pure helpers (upNextArt) stay usable off the main looper
     /**
      * Round 13: source gathering, de-duplication and sorting run here, one event at a time, so
      * the main thread only receives finished state (it used to do all of it, a cause of ANRs).
@@ -544,7 +544,7 @@ object OnlineSession {
                     // r48 item 39: with Dub (or a language) chosen, a start on only other-audio links waits up to
                     // AUDIO_WAIT_MS for a fitting one from the same extension (Sub links often arrive first).
                     ownPlayable -> now - firstOwnAt >= GATHER_MS && (ownDone || now - firstOwnAt >= AUDIO_WAIT_MS ||
-                        !AudioLanguages.waitForPreferred(links.values.filter { it.via == null && !it.audioOnly }.map { it.name + " " + it.source },
+                        !AudioLanguages.waitForPreferredLinks(links.values.filter { it.via == null && !it.audioOnly },
                             _state.value?.version.orEmpty(), AudioLanguages.preferred.value ?: defaultAudioKey()))
                     // B17: the fastest working source wins once the own extension is slow or has nothing.
                     anyPlayable -> ownDone || now - begun >= OtherSources.OWN_HOLD_MS
@@ -588,7 +588,8 @@ object OnlineSession {
                             val now = System.currentTimeMillis()
                             if (links.isEmpty()) { firstAt = now; dev.asfakul.yumeiro.player.StartTimeline.mark("first link", ev.link.name) }
                             if (via == null && firstOwnAt == 0L) firstOwnAt = now
-                            links.putIfAbsent(ev.link.url, if (via == null) ev.link else ev.link.copy(via = via))
+                            val unknown = ev.link.audioUnknown || (hit as OtherSources.Hit.Event).audioUnknown
+                            links.putIfAbsent(ev.link.url, if (via == null && !unknown) ev.link else ev.link.copy(via = via ?: ev.link.via, audioUnknown = unknown))
                             if (via != null && !ev.link.audioOnly) probeApis[via]?.let { p -> offerInstall(data, p, via) }
                             if (started) publish(false) else startIfReady(false)
                         }
@@ -975,8 +976,18 @@ object OnlineSession {
         val s = _state.value ?: return null
         if (!s.hasNext) return null
         val e = s.episodes[s.index + 1]
-        return VideoItem(id = "online-next:" + e.data.hashCode(), title = titleFor(s.detail, e), durationMs = 0L, uri = "", thumbnailUri = e.posterUrl ?: s.detail.posterUrl, resolution = "", folderName = s.detail.api)
+        return VideoItem(id = "online-next:" + e.data.hashCode(), title = titleFor(s.detail, e), durationMs = 0L, uri = "", thumbnailUri = upNextArt(e.posterUrl, s.detail.backgroundUrl, s.detail.posterUrl), resolution = "", folderName = s.detail.api)
     }
+
+    /**
+     * r50 item 9 (owner: "the next episode shows only its title, no banner"): the episode's still, else the show's wide
+     * banner, else its poster; blank links count as none. Pure, unit-tested.
+     */
+    fun upNextArt(episodeStill: String?, banner: String?, poster: String?): String? =
+        listOf(episodeStill, banner, poster).firstOrNull { !it.isNullOrBlank() && (it.startsWith("http") || it.startsWith("content:") || it.startsWith("file:")) }
+
+    /** r50 item 9: the headers the source's images need (Referer, cookies), for the up-next artwork. */
+    fun upNextHeaders(): Map<String, String> = _state.value?.detail?.posterHeaders.orEmpty()
 
     /** The player closed, or the user cancelled resolving. */
     fun end() {

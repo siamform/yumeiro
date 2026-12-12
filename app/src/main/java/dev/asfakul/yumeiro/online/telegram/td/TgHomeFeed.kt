@@ -5,6 +5,9 @@
  */
 package dev.asfakul.yumeiro.online.telegram.td
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+
 /**
  * r36 N4 (owner: "see TMPlayer, add the same feature to the Telegram home, look like our current home, the banners
  * are the Yumix playing-card carousel"). What the signed-in Telegram home shows, built from one read of each
@@ -84,6 +87,25 @@ object TgHomeFeed {
         val ids = starred.toSet()
         return videos.filter { it.chatId in ids }
     }
+
+    /**
+     * r44 N10 / r50 item 22: each starred chat read once (its newest videos, [parallel] chats at a time), for the
+     * home's rows, cards and spotlight. A chat whose search fails falls back to its history; one that fails both
+     * gives no videos (and no row) without stopping the others.
+     */
+    suspend fun starredPages(lib: TgLibrary, starred: List<Long>, parallel: Int = 4): Map<Long, List<TgVideo>> =
+        if (starred.isEmpty()) emptyMap() else kotlinx.coroutines.coroutineScope {
+            val gate = kotlinx.coroutines.sync.Semaphore(parallel)
+            starred.distinct().map { id ->
+                async {
+                    gate.acquire()
+                    try {
+                        id to runCatching { lib.newestVideos(id, READ_PER_CHAT) }
+                            .recoverCatching { lib.videos(id, "", 0, READ_PER_CHAT).videos }.getOrDefault(emptyList())
+                    } finally { gate.release() }
+                }
+            }.awaitAll().toMap()
+        }
 
     /** Pure: one row per starred chat that has videos, in [starred] order. */
     fun chatRows(starred: List<Long>, pages: Map<Long, List<TgVideo>>, limit: Int = ROW_LIMIT): List<ChatRow> =

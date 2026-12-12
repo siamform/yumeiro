@@ -30,7 +30,7 @@ class SettingsSearchCoverageTest {
         put(Category.WHOS_WATCHING, "Ask who's watching at start", "Locked profiles ask to unlock")
         put(Category.PLAYER, "Background play", "Picture-in-picture", "Volume boost up to 200 %", "Player info overlay", "Back button while a video plays",
             // PC-1: player controls moved here from Video quality.
-            "Previous and next video", "Rewind and forward 10 s", "Fullscreen button",
+            "Previous and next video", "Rewind and forward buttons", "Seek step", "Fullscreen button",
             // r48 #91: open in full screen, hide the phone's own videos.
             "Start videos in full screen", "Show device videos")
         put(Category.VIDEO_QUALITY, "Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer",

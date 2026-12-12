@@ -590,6 +590,8 @@ fun MTPlayerApp(
     val topPageNav = remember { arrayOfNulls<(String) -> Unit>(1) }
     val appPage by dev.asfakul.yumeiro.ui.screens.extras.AppPages.page.collectAsStateWithLifecycle()
     val isOnline by dev.asfakul.yumeiro.network.Connectivity.online.collectAsStateWithLifecycle()
+    val musicServerConfig by dev.asfakul.yumeiro.music.server.MusicServer.config.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.music.server.MusicServer.load(context) } }
     val sourceExtCount = dev.asfakul.yumeiro.online.ExtensionManager.state.collectAsStateWithLifecycle().value.installed.count { it.enabled }
     val updateDialogOpen by remember { dev.asfakul.yumeiro.update.UpdateManager.get(context).dialogVisible }.collectAsStateWithLifecycle()
     val inPip by dev.asfakul.yumeiro.player.PipController.inPip.collectAsStateWithLifecycle()
@@ -1192,6 +1194,9 @@ fun MTPlayerApp(
                             OpaquePage {
                             LibraryScreen(
                                 outsideFavorites = viewModel.favoriteOutsideTracks.collectAsState().value,
+                                playlistOutside = viewModel.playlistOutsideTracks.collectAsState().value,
+                                likedVideos = favoriteVideos,
+                                onPlayVideo = { v, q -> viewModel.playVideo(v, q) },
                                 stats = stats,
                                 playlists = playlists,
                                 allTracks = rawTracks,
@@ -1794,6 +1799,11 @@ fun MTPlayerApp(
                         }
                     }
 
+                    page(subPad, Screen.MusicServer.route) {
+                        OpaquePage {
+                            dev.asfakul.yumeiro.ui.screens.music.MusicServerScreen(onBack = popSub, onPlay = { t, q -> viewModel.playTrack(t, q) })
+                        }
+                    }
                     page(subPad, Screen.Equalizer.route) {
                         OpaquePage {
                         EqualizerScreen(
@@ -1816,9 +1826,14 @@ fun MTPlayerApp(
                 // r31 corrections item 3: the Music icon opens Online / Offline (and the Mix) as the one sheet.
                 if (musicSourceOpen) dev.asfakul.yumeiro.ui.components.SourceSheet(
                     heading = tr(R.string.play_music_from, "Play music from"),
-                    options = dev.asfakul.yumeiro.ui.screens.music.musicSourceOptions(rawTracks.size, isOnline),
+                    options = dev.asfakul.yumeiro.ui.screens.music.musicSourceOptions(rawTracks.size, isOnline,
+                        server = musicServerConfig?.let { it.name.ifBlank { it.url } }, withServer = true),
                     selectedKey = musicMode.key,
-                    onSelect = { key -> musicSourceOpen = false; pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.of(key)) },
+                    onSelect = { key ->
+                        musicSourceOpen = false
+                        if (key == dev.asfakul.yumeiro.ui.screens.music.MUSIC_SERVER_KEY) navigateSub(Screen.MusicServer.route)
+                        else pickMusic(dev.asfakul.yumeiro.ui.screens.music.MusicMode.of(key))
+                    },
                     onDismiss = { musicSourceOpen = false },
                     sheetTag = "music_source_sheet",
                 )
@@ -1915,7 +1930,7 @@ fun MTPlayerApp(
                 onDismiss = viewModel::closeTrackOptions,
                 onPlayNext = { viewModel.playNext(track) },
                 onAddToQueue = { viewModel.addToQueue(track) },
-                onAddToPlaylist = { viewModel.openAddToPlaylist(listOf(track.id)) },
+                onAddToPlaylist = { viewModel.openAddToPlaylistTracks(listOf(track)) },
                 onToggleFavorite = { viewModel.onToggleFavorite(track) },
                 onShowDetails = { trackForDetailsDialog = track },
                 onDownload = if (yt != null) ({

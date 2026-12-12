@@ -16,6 +16,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import dev.asfakul.yumeiro.data.model.VideoItem
@@ -51,8 +53,10 @@ class PlayerActionRowTest {
         val all = Control.entries.toList()
         val items = PlayerActionRowPlan.items(all, emptySet(), hasQuality = true, pipSupported = true, rotated = false, hasEnhance = true, hasOpenIn = true)
         assertEquals(Item.QUALITY, items.first())
-        assertTrue(items.containsAll(listOf(Item.AUDIO, Item.SUBTITLES, Item.CAPTIONS, Item.SPEED, Item.ASPECT, Item.PIP, Item.INFO, Item.ROTATE, Item.LOCK, Item.SLEEP, Item.ANIME4K, Item.OPEN_IN)))
+        assertTrue(items.containsAll(listOf(Item.AUDIO, Item.SUBTITLES, Item.SPEED, Item.ASPECT, Item.PIP, Item.INFO, Item.ROTATE, Item.LOCK, Item.SLEEP, Item.ANIME4K, Item.OPEN_IN)))
         assertFalse("upright only once turned", Item.ROTATE_RESET in items)
+        // r50 item 8: one Subtitles button, no second CC button.
+        assertFalse("no separate CC button", Item.CAPTIONS in items)
         val few = PlayerActionRowPlan.items(listOf(Control.SPEED, Control.LOCK) + all.filter { it != Control.SPEED && it != Control.LOCK },
             setOf(Control.INFO, Control.QUALITY), hasQuality = true, pipSupported = false, rotated = true, hasEnhance = false, hasOpenIn = false)
         assertEquals(listOf(Item.SPEED, Item.LOCK), few.take(2))
@@ -85,9 +89,9 @@ class PlayerActionRowTest {
     }
 
     /**
-     * r44 N14 (owner: "too many buttons under the seek bar; AnymeX and Zangetsu organise them"): subtitles, CC, PiP and
-     * lock sit level with the title; the row under the seek bar keeps quality, audio, speed, aspect and one More button
-     * holding details, rotate, sleep, Anime4K and Open in.
+     * r44 N14 (owner: "too many buttons under the seek bar; AnymeX and Zangetsu organise them"): PiP and lock sit level
+     * with the title; the row under the seek bar keeps subtitles (r50 items 7/8: one button, moved down), quality, audio,
+     * speed, aspect and one More button holding details, rotate, sleep, Anime4K and Open in. No CC button (r50 item 8).
      */
     @Test fun fullScreenTopToolsShortRowAndMore() {
         val clicks = mutableListOf<String>()
@@ -96,12 +100,13 @@ class PlayerActionRowTest {
         assertTrue(has("video_player_back_btn")); assertTrue(has("video_player_title"))
         val seek = rule.onNodeWithTag("video_seekbar", true).getUnclippedBoundsInRoot()
         val title = rule.onNodeWithTag("video_player_title", true).getUnclippedBoundsInRoot()
-        for (t in listOf("video_subtitle_btn", "video_cc_btn", "video_pip_btn", "video_screen_lock_btn")) {
+        assertFalse("r50 item 8: no second CC button", has("video_cc_btn"))
+        for (t in listOf("video_pip_btn", "video_screen_lock_btn")) {
             assertEquals("$t once, at the top", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
             val b = rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot()
             assertTrue("$t level with the title ($b vs $title)", b.top < title.bottom && b.bottom > title.top && b.left > title.right)
         }
-        val row = listOf("video_quality_btn", "video_audio_track_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_more_btn")
+        val row = listOf("video_subtitle_btn", "video_quality_btn", "video_audio_track_btn", "video_speed_btn", "video_aspect_ratio_btn", "video_more_btn")
         for (t in row) {
             assertEquals("$t once, in the row", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
             val b = rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot()
@@ -112,24 +117,27 @@ class PlayerActionRowTest {
             assertFalse("$t is in More, not on screen", has(t))
         val r = rule.onNodeWithTag("video_action_row", true).getUnclippedBoundsInRoot()
         assertTrue("one slim row (${r.bottom - r.top})", (r.bottom - r.top) <= 45.dp)
-        for (t in listOf("video_subtitle_btn", "video_cc_btn", "video_pip_btn", "video_screen_lock_btn", "video_quality_btn", "video_audio_track_btn", "video_speed_btn", "video_aspect_ratio_btn"))
+        for (t in listOf("video_pip_btn", "video_screen_lock_btn", "video_subtitle_btn", "video_quality_btn", "video_audio_track_btn", "video_speed_btn", "video_aspect_ratio_btn"))
             rule.onNodeWithTag(t, true).performClick()
+        // r50 item 8: a long press on Subtitles turns captions on / off.
+        rule.onNodeWithTag("video_subtitle_btn", true).performTouchInput { longClick() }; rule.waitForIdle()
         for (m in listOf("video_info_btn_menu", "video_rotate_btn_menu", "video_sleep_timer_menu", "video_anime4k_menu", "video_open_in_menu")) {
             rule.onNodeWithTag("video_more_btn", true).performClick(); rule.waitForIdle()
             assertTrue("More menu open", has("video_more_menu"))
             rule.onNodeWithTag(m, true).performClick(); rule.waitForIdle()
         }
-        assertEquals(listOf("subs", "cc", "pip", "lock", "quality", "audio", "speed", "aspect", "info", "rotate", "sleep", "a4k", "open"), clicks)
+        assertEquals(listOf("pip", "lock", "subs", "quality", "audio", "speed", "aspect", "cc", "info", "rotate", "sleep", "a4k", "open"), clicks)
     }
 
-    /** r44 N14: a narrow portrait screen has no room next to the title; subtitles, CC, PiP and lock stay in the row. */
+    /** r44 N14: a narrow portrait screen has no room next to the title; subtitles, PiP and lock stay in the row. */
     @Config(sdk = [36], qualifiers = "w411dp-h891dp-port-xxhdpi")
     @Test fun portraitKeepsTopToolsInTheRow() {
         fullScreen(mutableListOf())
         rule.waitForIdle()
         assertFalse(has("video_top_tools"))
         val seek = rule.onNodeWithTag("video_seekbar", true).getUnclippedBoundsInRoot()
-        for (t in listOf("video_subtitle_btn", "video_cc_btn", "video_pip_btn", "video_screen_lock_btn", "video_more_btn")) {
+        assertFalse("r50 item 8: no second CC button", has("video_cc_btn"))
+        for (t in listOf("video_subtitle_btn", "video_pip_btn", "video_screen_lock_btn", "video_more_btn")) {
             assertEquals("$t once", 1, rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size)
             assertTrue("$t in the row", rule.onNodeWithTag(t, true).getUnclippedBoundsInRoot().top >= seek.bottom)
         }

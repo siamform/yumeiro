@@ -60,6 +60,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.foundation.lazy.items
@@ -71,6 +72,8 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Button
@@ -191,7 +194,14 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
         dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp
         dev.asfakul.yumeiro.ui.screens.video.PlayerBottomExtras.items.value = emptyList()
     } }
-    androidx.compose.runtime.LaunchedEffect(barShown) { if (!barShown) dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = 0.dp }
+    // r50 item 6 (owner: "the buttons beside the title collapse while the controls hide"): the reserved width used to
+    // drop to 0 the moment the controls started hiding, so the title and its buttons jumped sideways while fading. It
+    // is kept until the player closes.
+    // r50 item 8: the shared Subtitles dialog's "Search online" opens this player's own subtitle search.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        dev.asfakul.yumeiro.ui.screens.video.PlayerSubtitleHooks.searchOnline.value = { panel = Panel.SUBTITLES }
+        onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerSubtitleHooks.searchOnline.value = null }
+    }
     AnimatedVisibility(visible = barShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopEnd)) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)).padding(top = 12.dp, end = 16.dp)) { // r48 items 6/13: clear of the notch
         dev.asfakul.yumeiro.ui.screens.video.PlayerTray(
@@ -203,9 +213,13 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
             val actions = buildList {
                 if (state.episodes.size > 1) add(PlayerAction(PlayerActions.EPISODES, Icons.AutoMirrored.Filled.List, state.episode?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { tr(R.string.episodes, "Episodes") } } ?: tr(R.string.episodes, "Episodes"), "online_player_episodes") { panel = Panel.EPISODES })
                 if (state.hasNext) add(PlayerAction(PlayerActions.NEXT, Icons.Default.SkipNext, tr(R.string.next, "Next"), "online_player_next") { OnlineSession.next(context) })
-                if (state.links.isNotEmpty()) add(PlayerAction(PlayerActions.SOURCES, Icons.Default.HighQuality, tr(R.string.source_2, "Source %1\$s/%2\$s", state.linkIndex + 1, state.links.size), "online_player_sources") { panel = Panel.SOURCES })
-                add(PlayerAction(PlayerActions.SUBTITLES, Icons.Default.ClosedCaption, tr(R.string.subtitles, "Subtitles"), "online_player_subtitles") { panel = Panel.SUBTITLES })
-                if (other != null) add(PlayerAction(PlayerActions.VERSION, Icons.Default.Translate, "${state.version.ifBlank { "Default" }} → ${other.ifBlank { "Default" }}", "online_player_version") { OnlineSession.switchVersion(context, other) })
+                // r50 item 8 (owner: "quality and source share one icon; source doesn't tell dub from sub; subtitles have two CC
+                // icons"): Sources has its own icon and names the Sub / Dub it plays; Sub / Dub switching has a voice icon (it
+                // looked like translation); subtitles are the one Subtitles button of the player (tracks, search, translate).
+                if (state.links.isNotEmpty()) add(PlayerAction(PlayerActions.SOURCES, Icons.Default.VideoLibrary,
+                    PlayerActions.sourceLabel(tr(R.string.source_2, "Source %1\$s/%2\$s", state.linkIndex + 1, state.links.size), state.version, state.detail.versions.size),
+                    "online_player_sources") { panel = Panel.SOURCES })
+                if (other != null) add(PlayerAction(PlayerActions.VERSION, Icons.Default.RecordVoiceOver, "${state.version.ifBlank { "Default" }} → ${other.ifBlank { "Default" }}", "online_player_version") { OnlineSession.switchVersion(context, other) })
                 if (castOk && state.link != null) add(PlayerAction(PlayerActions.CAST, Icons.Default.Cast, tr(R.string.cast, "Cast"), "online_player_cast") { castCurrent(context, state, player) })
                 if (state.link != null && state.detail.kind != dev.asfakul.yumeiro.online.OnlineKind.LIVE) add(PlayerAction(PlayerActions.DOWNLOAD, Icons.Default.Download, tr(R.string.download, "Download"), "online_player_download") { askDownloadCurrent(context, state) })
             }
@@ -215,7 +229,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
                 // r48 item 10: full screen already has the Next button beside play; the row's second Next went.
                 val extrasOff by dev.asfakul.yumeiro.player.VideoPrefs.extrasOff.collectAsState()
                 val (down, up) = PlayerActions.rowActions(actions, centreNextShown = dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in extrasOff)
-                    .partition { it.key in PlayerActions.ON_SCREEN }
+                    .partition { it.key in PlayerActions.ROW_BOTTOM }
                 up.forEach { a -> PlayerBarTile(a.icon, a.label, a.tag, a.onClick) }
                 val extras = down.map { dev.asfakul.yumeiro.ui.screens.video.PlayerExtra(it.icon, it.label, it.tag, it.onClick) }
                 androidx.compose.runtime.SideEffect {
@@ -273,11 +287,24 @@ internal class PlayerAction(val key: String, val icon: androidx.compose.ui.graph
 internal object PlayerActions {
     const val EPISODES = "episodes"; const val NEXT = "next"; const val SOURCES = "sources"; const val SUBTITLES = "subtitles"
     const val VERSION = "version"; const val CAST = "cast"; const val DOWNLOAD = "download"
-    /** On screen: what people use while watching a series. Subtitles are already on the top bar. */
+    /**
+     * In the row under the seek bar: what people use while watching. r50 item 7 (owner: "bring 3/4 icons to the bottom
+     * under the seek bar"): Sources and Sub / Dub joined Episodes and Next; Cast and Download stay by the title.
+     */
+    val ROW_BOTTOM = setOf(EPISODES, NEXT, SOURCES, VERSION)
+    /** OWN-19 (row kill switch off): what stays on the bar; the rest is under More. */
     val ON_SCREEN = setOf(EPISODES, NEXT)
-    /** r48 item 10: the actions the full-screen row draws; Next is left out while the centre Next button shows. Pure. */
+    /** r50 item 8: the Sources label names the Sub / Dub it plays when the title has both. Pure. */
+    fun sourceLabel(base: String, version: String, versions: Int): String =
+        if (versions > 1 && version.isNotBlank()) "$base · $version" else base
+    /**
+     * r48 item 10, r50 (owner: "remove the Next button under the seekbar in full screen"): the full-screen row never
+     * draws Next. The centre Next (and the remote's Next key, and Episodes) still move on; with the centre buttons
+     * switched off in Settings, Episodes is the way. [centreNextShown] stays for callers; it no longer matters. Pure.
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun rowActions(actions: List<PlayerAction>, centreNextShown: Boolean): List<PlayerAction> =
-        if (centreNextShown) actions.filterNot { it.key == NEXT } else actions
+        actions.filterNot { it.key == NEXT }
     /** The row before OWN-19 (kill switch off). */
     val OLD_ORDER = listOf(EPISODES, SOURCES, SUBTITLES, CAST, VERSION, NEXT, DOWNLOAD)
 
@@ -386,7 +413,7 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
     val visibleLinks = remember(state.links, state.shownLinks) { state.links.subList(0, state.shownLinks) }
     val audioOptions = remember(visibleLinks, state.version) { audioOptionsFor(visibleLinks, state.version) }
     val allGroups = remember(visibleLinks, state.version, audioPref) {
-        split.groups(visibleLinks.map { it.name + " " + it.source }, state.version, audioPref).let { g -> if (g.size == 1) listOf(g[0].copy(kind = null)) else g }
+        split.groups(visibleLinks.map { it.audioText }, state.version, audioPref, unknown = visibleLinks.indices.filterTo(HashSet()) { visibleLinks[it].audioUnknown }).let { g -> if (g.size == 1) listOf(g[0].copy(kind = null)) else g }
     }
     val activeAudio = audioPref?.takeIf { sel -> audioOptions.any { it.key == sel } }
     val groups = allGroups.filter { activeAudio == null || allGroups.size == 1 || it.key == activeAudio }
@@ -401,15 +428,18 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
         val kind = g.kind
         val idx = g.indices
         val gk = g.key.ifBlank { "all" }
-        val isFolded = kind != null && groups.size > 1 && ((gk == defaultOpen) == (gk in folded))
-        if (kind != null) item(key = "hdr_$gk") {
+        // r50 item 11: sources not tied to Sub or Dub ("More sources", kind null) get their own header when other
+        // groups are shown; without one they looked like part of the Dub (or Sub) group above them.
+        val header = kind != null || groups.size > 1
+        val isFolded = header && groups.size > 1 && ((gk == defaultOpen) == (gk in folded))
+        if (header) item(key = "hdr_$gk") {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(yuRound(12))
                     .clickable(onClickLabel = if (isFolded) tr(R.string.show_sources, "Show %1\$s sources", g.label) else tr(R.string.hide_sources, "Hide %1\$s sources", g.label)) { if (gk in folded) folded.remove(gk) else folded.add(gk) }
                     .padding(horizontal = 8.dp, vertical = 6.dp).testTag("online_player_source_group"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(if (kind == dev.asfakul.yumeiro.ui.screens.watch.AudioSplit.Kind.DUB) Icons.Default.Mic else Icons.Default.ClosedCaption, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
+                Icon(when (kind) { dev.asfakul.yumeiro.ui.screens.watch.AudioSplit.Kind.DUB -> Icons.Default.Mic; null -> Icons.Default.Language; else -> Icons.Default.ClosedCaption }, null, tint = SpotifyGreen, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("${g.label} · ${idx.size}", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Icon(if (isFolded) Icons.Default.ExpandMore else Icons.Default.ExpandLess, null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
@@ -427,7 +457,7 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(l.name.ifBlank { l.source }, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, state.version) }
+                    val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(state.version)) }
                     Text(listOf(facts.line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.takeIf { it != dev.asfakul.yumeiro.online.OnlineSession.SAVED_VIA }?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
                         color = when { failed -> errInk; facts.low -> dev.asfakul.yumeiro.ui.theme.WarnTone; else -> ink.copy(alpha = 0.55f) }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("online_player_source_detail"))
@@ -732,7 +762,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
         }
         item(key = "facts") {
             val al = dev.asfakul.yumeiro.online.AudioLanguages
-            val srcAudio = state.link?.let { l -> al.filterKey(al.classify(l.name + " " + l.source, state.version)).takeIf { it.isNotEmpty() }?.let { al.keyLabel(it) } }
+            val srcAudio = state.link?.let { l -> al.filterKey(al.ofLink(l, state.version)).takeIf { it.isNotEmpty() }?.let { al.keyLabel(it) } }
             dev.asfakul.yumeiro.ui.screens.watch.PlaybackFactsRow(sourceAudio = srcAudio, failed = state.phase == OnlineSession.Phase.FAILED)
         }
         item(key = "servers") {
@@ -761,7 +791,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                     ))
                     // Round 9: grouped per audio language ("Sub · original audio", "Dub · English",
                     // "Dub · Hindi"…), so dubs in different languages no longer pile into one row.
-                    val groups = split.groups(visibleLinks.map { l -> l.name + " " + l.source }, v, audioPref, onlyVersion = versions.size == 1)
+                    val groups = split.groups(visibleLinks.map { l -> l.audioText }, v, audioPref, onlyVersion = versions.size == 1, unknown = visibleLinks.indices.filterTo(HashSet()) { visibleLinks[it].audioUnknown })
                     groups.map { g ->
                         dev.asfakul.yumeiro.ui.screens.watch.WatchServerRow(
                             g.label,
@@ -770,7 +800,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                                 val l = state.links[i]
                                 val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
-                                val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, v)
+                                val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(v))
                                 dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = facts.line.ifBlank { null }, low = facts.low, extension = l.via) { OnlineSession.switchSource(context, i, pos()) }
                             },
                             filterKey = if (groups.size > 1) g.key else null,
@@ -1082,8 +1112,8 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
         hub.filter(all, countryLangs, site, hideHi, hideMachine)
     }
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("online_subtitle_panel")) {
-        // B20 S6: translate this episode's English subtitles.
-        item(key = "translate") { TranslateSubtitlesCard(positionMs) }
+        // r50 item 8 (owner: "the subtitle button shows the translation feature, an advanced feature, first"): the
+        // translation is one folded row at the end of the panel; picking a subtitle comes first.
         item {
             Text(
                 if (state.subtitles.isEmpty()) tr(R.string.no_subtitles_came_with_this_source, "No subtitles came with this source.") else "${state.subtitles.size} subtitle track${if (state.subtitles.size == 1) "" else "s"} from the source — pick them in Captions.",
@@ -1137,6 +1167,20 @@ private fun SubtitlesPanel(state: OnlineSession.State, positionMs: () -> Long, o
                         color = ink.copy(alpha = 0.55f), fontSize = 11.sp, modifier = Modifier.testTag("online_subtitle_meta"))
                 }
                 if (fetching == r.key) CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            }
+        }
+        item(key = "translate") {
+            var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            if (open) TranslateSubtitlesCard(positionMs)
+            else Row(
+                Modifier.fillMaxWidth().clip(yuRound(12)).background(ink.copy(alpha = 0.06f)).clickable { open = true }
+                    .padding(12.dp).testTag("online_subtitle_translate_open"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Default.Translate, null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.st_title), color = ink, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Icon(Icons.Default.ExpandMore, null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -1367,7 +1411,7 @@ private fun castCurrent(context: android.content.Context, state: OnlineSession.S
 /** Round 9: audio-language chips for the current links (only when they really differ). */
 internal fun audioOptionsFor(links: List<dev.asfakul.yumeiro.online.OnlineLink>, version: String): List<dev.asfakul.yumeiro.ui.screens.watch.AudioFilterOption> {
     val al = dev.asfakul.yumeiro.online.AudioLanguages
-    val keys = links.map { al.filterKey(al.classify(it.name + " " + it.source, version)) }
+    val keys = links.map { al.filterKey(al.ofLink(it, version)) }
     val counts = keys.groupingBy { it }.eachCount()
     if (counts.size <= 1) return emptyList()
     return counts.entries.sortedWith(compareBy<Map.Entry<String, Int>> { when (it.key) { al.ORIG -> 0; "" -> 3; al.DUB_OTHER -> 2; else -> 1 } }.thenByDescending { it.value })
@@ -1388,7 +1432,7 @@ internal fun pickAudio(context: android.content.Context, state: OnlineSession.St
         return
     }
     val current = state.links.getOrNull(state.linkIndex)
-    if (current != null && al.prefers(al.classify(current.name + " " + current.source, state.version), key)) return
+    if (current != null && al.prefers(al.ofLink(current, state.version), key)) return
     dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.this_video_has_no_audio_track, "This video has no %1\$s audio track. Sources with it are listed first.", al.keyLabel(key)), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
 }
 

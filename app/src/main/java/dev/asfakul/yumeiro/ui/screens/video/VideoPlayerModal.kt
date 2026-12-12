@@ -1318,6 +1318,20 @@ private fun VideoPlayerModalContent(
         }
     }
 
+    // r50 items 6/13 (owner: "the status bar shows inside the player"): a dialog, a sheet, the notification shade or a
+    // trip to another app gives the window focus away and Android brings the bars back; the effect above only ran on a
+    // full-screen change, so they stayed. Every time the player window gets focus back in full screen, hide them again.
+    val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(isFullscreen, isInPipMode, windowFocused) {
+        if (!PlayerImmersive.rehide(isFullscreen, isInPipMode, windowFocused)) return@LaunchedEffect
+        val win = activity?.window ?: return@LaunchedEffect
+        runCatching {
+            val c = WindowCompat.getInsetsController(win, win.decorView)
+            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     // r34 item 2: auto-rotate (phones only, when Android's auto-rotate is on). Sideways opens full screen, upright
     // leaves it. A button press disarms it until the phone agrees with the new state (see PlayerOrientationRule).
     var rotateArmed by remember { mutableStateOf(true) }
@@ -1800,9 +1814,9 @@ private fun VideoPlayerModalContent(
             override fun onReceive(c: Context?, intent: Intent?) {
                 when (intent?.getIntExtra(PipController.EXTRA_CONTROL, 0)) {
                     PipController.CONTROL_PLAY_PAUSE -> if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
-                    PipController.CONTROL_REWIND -> seekPlayer((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                    PipController.CONTROL_REWIND -> seekPlayer((exoPlayer.currentPosition - SEEK_STEP_MS).coerceAtLeast(0L))
                     PipController.CONTROL_FORWARD -> seekPlayer(
-                        dev.asfakul.yumeiro.player.SeekMath.forward(exoPlayer.currentPosition, 10_000L, dev.asfakul.yumeiro.player.SeekMath.known(exoPlayer.duration, durationMs)),
+                        dev.asfakul.yumeiro.player.SeekMath.forward(exoPlayer.currentPosition, SEEK_STEP_MS, dev.asfakul.yumeiro.player.SeekMath.known(exoPlayer.duration, durationMs)),
                     )
                 }
             }
@@ -2993,7 +3007,8 @@ private fun VideoPlayerModalContent(
                 },
                 onSearchOnline = {
                     chrome.showSubtitleDialog = false
-                    chrome.showOnlineSubtitleDialog = true
+                    // r50 item 8: a stream's own subtitle search (every site, language and country filters) when there is one.
+                    PlayerSubtitleHooks.searchOnline.value?.invoke() ?: run { chrome.showOnlineSubtitleDialog = true }
                 },
                 onTranslate = {
                     chrome.showSubtitleDialog = false
@@ -3119,7 +3134,8 @@ private fun VideoPlayerModalContent(
     }
 }
 
-private const val SEEK_STEP_MS = 10_000L
+/** r50 item 12: the user's seek step (Settings → Quality and audio → Seek step), 10 s by default. */
+private val SEEK_STEP_MS: Long get() = dev.asfakul.yumeiro.player.VideoPrefs.seekStepMs()
 
 private fun queryDisplayName(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
@@ -3320,4 +3336,15 @@ internal object PlayerCutout {
         if (!fullscreen) saved = null
         if (cur != want) win.attributes = win.attributes.apply { layoutInDisplayCutoutMode = want }
     }
+}
+
+/** r50 items 6/13: when the full-screen player hides the system bars again. Pure, unit-tested (r50/PlayerR50Test). */
+object PlayerImmersive {
+    fun rehide(fullscreen: Boolean, inPip: Boolean, windowFocused: Boolean): Boolean = fullscreen && !inPip && windowFocused
+}
+
+/** r50 item 8: the online player's hooks into the shared subtitle dialog. */
+object PlayerSubtitleHooks {
+    /** Set by the online player while it is open: opens its own subtitle search panel. */
+    val searchOnline = androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
 }

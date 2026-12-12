@@ -20,6 +20,7 @@ class FullscreenNextTest {
     @Test fun rowDropsNextWhileTheCentreNextShows() =
         assertEquals(listOf(PlayerActions.EPISODES, PlayerActions.SOURCES), PlayerActions.rowActions(all, centreNextShown = true).map { it.key })
 
-    @Test fun rowKeepsNextWhenTheCentreButtonIsSwitchedOff() =
-        assertEquals(listOf(PlayerActions.EPISODES, PlayerActions.NEXT, PlayerActions.SOURCES), PlayerActions.rowActions(all, centreNextShown = false).map { it.key })
+    // r50 (owner, D52): the row under the seek bar never shows Next in full screen, even with the centre buttons off.
+    @Test fun rowNeverShowsNextInFullScreen() =
+        assertEquals(listOf(PlayerActions.EPISODES, PlayerActions.SOURCES), PlayerActions.rowActions(all, centreNextShown = false).map { it.key })
 }

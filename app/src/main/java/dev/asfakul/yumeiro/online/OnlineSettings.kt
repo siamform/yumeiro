@@ -36,7 +36,7 @@ object OnlineSettings {
     private val _quickSkipSec = MutableStateFlow(QUICK_SKIP_DEFAULT)
     val quickSkipSec: StateFlow<Int> = _quickSkipSec.asStateFlow()
     const val QUICK_SKIP_DEFAULT = 85
-    val QUICK_SKIP_CHOICES = listOf(0, 30, 60, 85, 90, 120)
+    val QUICK_SKIP_CHOICES = listOf(0, 30, 42, 60, 85, 90, 120)
     fun setQuickSkip(context: Context, sec: Int) {
         init(context); val v = sec.coerceIn(0, 600); _quickSkipSec.value = v; prefs?.edit()?.putInt("quick_skip_sec", v)?.apply()
     }

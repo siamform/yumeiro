@@ -183,6 +183,21 @@ object OnlineHistory {
     }
 
     /**
+     * r50 items 40/46 (finA 48938910422: "Resume here" played Sub episode 2 of a Dub watch). The version to resume a
+     * watch from another source in: the same name when this title offers it, else the same kind (Dub / Sub / Raw by
+     * name), else [current]. Pure, unit-tested (r50/ResumeVersionTest).
+     */
+    fun resumeVersion(saved: String, offered: List<String>, current: String): String {
+        if (saved.isBlank() || offered.isEmpty()) return current
+        offered.firstOrNull { it == saved }?.let { return it }
+        offered.firstOrNull { it.equals(saved, ignoreCase = true) }?.let { return it }
+        val kinds = listOf("dub", "sub", "raw")
+        val kind = kinds.firstOrNull { saved.contains(it, ignoreCase = true) } ?: return current
+        return offered.firstOrNull { o -> o.contains(kind, ignoreCase = true) && kinds.none { it != kind && o.contains(it, ignoreCase = true) } }
+            ?: offered.firstOrNull { it.contains(kind, ignoreCase = true) } ?: current
+    }
+
+    /**
      * r48 item 40: the episode of [episodes] (this page's list) that [e] was watching elsewhere: same season and
      * number, or the same number when either has no season. -1 for a movie; null when this list does not have it. Pure.
      */
