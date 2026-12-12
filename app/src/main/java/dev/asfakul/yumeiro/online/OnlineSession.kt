@@ -69,6 +69,8 @@ object OnlineSession {
         val linkIndex: Int = 0,
         val linksDone: Boolean = false,
         val skipped: Int = 0,
+        /** Q1 (r52): [skipped] split by the real reason (the player used to call them all "protected"). */
+        val skips: Map<SkipKind, Int> = emptyMap(),
         val message: String? = null,
         val videoId: String? = null,
         /** Links that already failed in this session (skipped by automatic fallback). */
@@ -123,6 +125,8 @@ object OnlineSession {
     private var failoverJob: kotlinx.coroutines.Job? = null
     private const val FAILOVER_GAP_MS = 900L
     private const val PUBLISH_GAP_MS = 700L
+    /** Q1 (r52): at most this many distinct skip reasons per title reach the diagnostics log. */
+    private const val SKIP_LOG_MAX = 24
     private val _state = MutableStateFlow<State?>(null)
     /** BUG-1 (D4): the session that just closed, for the player's final position save. */
     @Volatile private var ended: State? = null
@@ -491,6 +495,8 @@ object OnlineSession {
             val subs = LinkedHashMap<String, OnlineSubtitle>()
             val matched = LinkedHashSet<String>()
             var skipped = 0
+            val skipKinds = java.util.EnumMap<SkipKind, Int>(SkipKind::class.java)
+            val skipNoted = HashSet<String>()
             // B17: other extensions join at once (PARALLEL), or once the own one is slow, empty or refused (WHEN_NEEDED).
             val mode = OtherSources.mode.value
             val need = CompletableDeferred<Boolean>()
@@ -526,7 +532,7 @@ object OnlineSession {
                     // Keep the link in use at the same position when the list re-sorts.
                     val keep = cur.link?.url
                     val idx = keep?.let { u -> sorted.indexOfFirst { it.url == u } }?.takeIf { it >= 0 } ?: cur.linkIndex
-                    cur.copy(links = sorted, subtitles = subList, linkIndex = idx, linksDone = done, skipped = skipped, others = matched.toList(),
+                    cur.copy(links = sorted, subtitles = subList, linkIndex = idx, linksDone = done, skipped = skipped, skips = skipKinds.toMap(), others = matched.toList(),
                         focused = focused, held = held, ownDone = ownDone, fallback = (fallback || (cur.fallback && !show)) && !startedOutside,
                         message = if (done && sorted.isEmpty() && held.isEmpty()) error ?: tr(R.string.no_playable_sources_were_found, "No playable sources were found.") else cur.message)
                 }
@@ -596,7 +602,13 @@ object OnlineSession {
                             if (started) publish(false) else startIfReady(false)
                         }
                         is LinkEvent.Subtitle -> { subs.putIfAbsent(ev.subtitle.url, ev.subtitle); if (started) publish(false) }
-                        is LinkEvent.Skipped -> skipped++
+                        is LinkEvent.Skipped -> {
+                            skipped++
+                            skipKinds[ev.kind] = (skipKinds[ev.kind] ?: 0) + 1
+                            // Q1 (r52): the reason reaches the diagnostics log once per extension and reason (scrubbed).
+                            val from = via ?: start.api
+                            if (skipNoted.add("$from|${ev.kind}|${ev.reason}") && skipNoted.size <= SKIP_LOG_MAX) SkipReport.log(from, ev)
+                        }
                         is LinkEvent.Done -> if (via == null && !ownDone) {
                             ownDone = true; ownError = ev.error
                             // WHEN_NEEDED: an own extension that gave a picture skips the sweep; one that gave nothing starts it.
@@ -911,7 +923,7 @@ object OnlineSession {
         // B20 S6: another episode starts, so the last one's translation files go (and its translation stops).
         dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.cancel()
         dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.keepOnly(context, dev.asfakul.yumeiro.subtitles.translate.SubtitleTemp.keyFor(s.api, s.detail.url, s.episodes[index].data))
-        _state.value = s.copy(index = index, videoId = null, phase = Phase.RESOLVING, links = emptyList(), subtitles = emptyList(), linkIndex = 0, linksDone = false, skipped = 0, message = null, failed = emptySet(), visible = PAGE,
+        _state.value = s.copy(index = index, videoId = null, phase = Phase.RESOLVING, links = emptyList(), subtitles = emptyList(), linkIndex = 0, linksDone = false, skipped = 0, skips = emptyMap(), message = null, failed = emptySet(), visible = PAGE,
             // NBUG-12 NB12-5: each episode gets its own refresh and page step.
             refreshed = false, captured = false, offer = null)
         if (playSaved(context.applicationContext, _state.value ?: return, null)) return

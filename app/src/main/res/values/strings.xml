@@ -1166,6 +1166,13 @@
     <string name="new_episodes_are_out_tap_to">%1$s new episodes are out. Tap to watch.</string>
     <string name="torrent_sources_arent_supported">Torrent sources aren\'t supported</string>
     <string name="this_kind_of_title_isnt_supported">This kind of title isn\'t supported yet</string>
+    <string name="one_source_skipped">1 source skipped</string>
+    <string name="n_sources_skipped">%1$d sources skipped</string>
+    <string name="skip_part_drm">%1$d with DRM Android can\'t open</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d unsupported link</string>
+    <string name="skip_part_failed">%1$d failed in their extension</string>
+    <string name="skip_part_timeout">%1$d too slow to answer</string>
     <string name="drm_protected_source_skipped">DRM-protected source skipped</string>
     <string name="torrent_source_skipped">Torrent source skipped</string>
     <string name="unsupported_link">Unsupported link</string>
