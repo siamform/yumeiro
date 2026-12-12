@@ -82,8 +82,11 @@ jobs:
           category: /language:${{ matrix.language }}
 
   # r51 P1 item 3. Gradle has no committed lockfiles, so the job writes them from what Gradle really resolves
-  # (.github/osv/lock-all.init.gradle) and scans those plus server/package-lock.json. Fails on any known
-  # vulnerability not ignored (with a reason and an expiry date) in osv-scanner.toml.
+  # (.github/osv/lock-all.init.gradle), in two scopes:
+  #   shipping = the release runtime classpaths (inside the published APKs) + server/package-lock.json: the job FAILS
+  #              on any known vulnerability here that osv-scanner.toml does not ignore (with a reason and an expiry);
+  #   all      = every configuration incl. build tools, lint, tests and the Gradle plugin classpath: reported only.
+  # The CycloneDX SBOM of the shipping scope is uploaded with the reports.
   osv-scanner:
     name: Dependency vulnerabilities (OSV-Scanner)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -98,16 +101,23 @@ jobs:
           distribution: temurin
           java-version: "21.0.13"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - name: Write Gradle lockfiles (resolved versions, all configurations)
+      - name: Write Gradle lockfiles (resolved versions)
         run: |
-          ./gradlew --no-daemon --no-configuration-cache -I .github/osv/lock-all.init.gradle \
-            :app:dependencies :benchmark:dependencies --write-locks > "$RUNNER_TEMP/write-locks.log" 2>&1 \
-            || { tail -60 "$RUNNER_TEMP/write-locks.log"; exit 1; }
-          mkdir -p osv-out
-          for f in $(git ls-files --others --exclude-standard -- '*gradle.lockfile'); do
-            echo "$f: $(grep -vc -e '^#' -e '^empty=' "$f") dependencies"; cp --parents "$f" osv-out/
-          done | tee osv-out/lockfiles.txt
-          [ -s osv-out/lockfiles.txt ] || { echo "::error::no Gradle lockfile was written"; exit 1; }
+          locks() { # scope, tasks...
+            local scope=$1; shift
+            ./gradlew --no-daemon --no-configuration-cache -I .github/osv/lock-all.init.gradle -PosvScope="$scope" \
+              "$@" --write-locks > "$RUNNER_TEMP/write-locks-$scope.log" 2>&1 \
+              || { tail -60 "$RUNNER_TEMP/write-locks-$scope.log"; exit 1; }
+            for f in $(git ls-files --others --exclude-standard -- '*gradle.lockfile'); do
+              N=$(grep -vc -e '^#' -e '^empty=' "$f" || true)
+              [ "$N" -gt 0 ] && { echo "$scope: $f: $N dependencies"; cp --parents "$f" "osv-out/$scope/"; }
+              rm "$f"
+            done | tee -a osv-out/lockfiles.txt
+          }
+          mkdir -p osv-out/shipping osv-out/all
+          locks shipping :app:dependencies
+          grep -q '^shipping: app/gradle.lockfile' osv-out/lockfiles.txt || { echo "::error::no shipping lockfile"; exit 1; }
+          locks all :app:dependencies :benchmark:dependencies
       - name: Install OSV-Scanner (checksum-verified)
         env:
           OSV_VERSION: 2.7.1
@@ -116,16 +126,21 @@ jobs:
           curl -sSfL -o "$RUNNER_TEMP/osv-scanner" "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64"
           echo "${OSV_SHA256}  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/osv-scanner"
-      - name: Scan
+      - name: Scan (fails on shipping dependencies)
         run: |
-          OSV="$RUNNER_TEMP/osv-scanner"; ARGS=(scan source -r --config osv-scanner.toml --x-exclude osv-out .)
-          "$OSV" "${ARGS[@]}" --format cyclonedx-1-6 --all-packages --output-file osv-out/sbom.cdx.json || true
-          "$OSV" "${ARGS[@]}" --format json --output-file osv-out/osv.json && RC=0 || RC=$?
-          { echo "## OSV-Scanner"; cat osv-out/lockfiles.txt | sed 's/^/- /'; echo;
-            "$OSV" "${ARGS[@]}" --format markdown 2>/dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
-          # 0 = clean, 1 = vulnerabilities found, anything else = the scan itself failed.
-          [ "$RC" -eq 0 ] || { echo "::error::OSV-Scanner exit $RC (1 = known vulnerabilities, see the summary)"; exit 1; }
-      - name: Upload report and SBOM
+          OSV="$RUNNER_TEMP/osv-scanner"
+          SHIP=(scan source -r --config osv-scanner.toml osv-out/shipping server)
+          ALL=(scan source -r --config osv-scanner.toml osv-out/all)
+          "$OSV" "${SHIP[@]}" --format cyclonedx-1-6 --all-packages --output-file osv-out/sbom-shipping.cdx.json || true
+          "$OSV" "${ALL[@]}" --format json --output-file osv-out/osv-all.json || true
+          "$OSV" "${SHIP[@]}" --format json --output-file osv-out/osv-shipping.json && RC=0 || RC=$?
+          { echo "## OSV-Scanner"; sed 's/^/- /' osv-out/lockfiles.txt; echo
+            echo "### Shipping (release APKs + server): exit $RC (0 clean, 1 vulnerabilities, other = scan error)"
+            "$OSV" "${SHIP[@]}" --format markdown 2>/dev/null || true
+            echo; echo "### All configurations incl. build tools, lint, tests (report only)"
+            "$OSV" "${ALL[@]}" --format markdown 2>/dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$RC" -eq 0 ] || { echo "::error::OSV-Scanner exit $RC on shipping dependencies (1 = known vulnerabilities, see the summary)"; exit 1; }
+      - name: Upload reports and SBOM
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
