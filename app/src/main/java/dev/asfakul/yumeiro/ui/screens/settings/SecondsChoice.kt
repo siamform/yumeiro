@@ -5,8 +5,6 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
-package dev.asfakul.yumeiro.ui.screens.settings
-
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
