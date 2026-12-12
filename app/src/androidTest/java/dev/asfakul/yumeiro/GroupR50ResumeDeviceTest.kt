@@ -160,6 +160,15 @@ class GroupR50ResumeDeviceTest {
     private fun has(t: String) = runCatching { rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun count(t: String) = runCatching { rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().size }.getOrDefault(0)
     private fun bounds(t: String): Rect? = runCatching { rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().first().boundsInRoot }.getOrNull()
+    private fun closePlayer() {
+        repeat(4) {
+            if (!has("video_player_root") && !has("floating_close")) return
+            if (has("floating_close")) runCatching { rule.onAllNodesWithTag("floating_close", true)[0].performClick() }
+            else rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+            settle(1_000)
+        }
+        wait("player closed", 10_000) { !has("video_player_root") && !has("floating_close") }
+    }
     private fun settle(ms: Long = 600) { Thread.sleep(ms); runCatching { rule.waitForIdle() } }
     private fun wait(what: String, ms: Long, cond: () -> Boolean) {
         val end = android.os.SystemClock.uptimeMillis() + ms
@@ -264,6 +273,9 @@ class GroupR50ResumeDeviceTest {
         clearTitle(d)
         val other = d.copy(api = "R50 Other Source", url = d.url + "#r50-other")
         OnlineHistory.record(ctx, other, dub, eps[1], at, at * 2)
+        // The probe's player is still on screen (v49p 48937081995: it covered the page, so the tap on "Resume here"
+        // landed on the player). Close it the way a person does: Back to the floating player, then its close button.
+        closePlayer()
         // The title page inside the real app (its player host is part of the app's scaffold; a bare
         // setContent with the page alone has no player, so a tap went to PLAYING and nothing played: p1b 48933471206).
         wait("app open", 30_000) { com.lagradost.cloudstream3.utils.AppContextUtils.opener != null }
