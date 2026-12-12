@@ -51,6 +51,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Star
@@ -407,7 +409,10 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 if (ratings.isNotEmpty()) RatingChips(ratings)
                 val now = remember { System.currentTimeMillis() }
                 dev.asfakul.yumeiro.online.meta.DetailFacts.nextAiringText(d.nextAiring, now)?.let {
-                    Text(it, color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.padding(top = 4.dp).testTag("online_detail_next_airing"))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(it, color = SpotifyGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f, fill = false).padding(top = 4.dp).testTag("online_detail_next_airing"))
+                        NextEpisodeBell(d)
+                    }
                 }
             }
         }
@@ -886,5 +891,44 @@ private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.En
                 }
             }
         }
+    }
+}
+
+/**
+ * Q12 (r52): a reminder for the next episode this title's source lists (any extension). One reminder with the
+ * Upcoming page's bell for the same title; the notification follows Settings → Notifications → New episodes.
+ */
+@Composable
+private fun NextEpisodeBell(d: OnlineDetail) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val zone = remember { java.time.ZoneId.systemDefault() }
+    val r = remember(d.name, d.kind, d.nextAiring) {
+        dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.fromSource(d.name, d.kind == OnlineKind.ANIME, d.posterUrl, d.nextAiring, zone)
+    } ?: return
+    val all by dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.all.collectAsState()
+    LaunchedEffect(r) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.noteSource(context, r) } }
+    }
+    val on = all.any { it.key == r.key }
+    val label = if (on) tr(R.string.rr_reminder_on, "Reminder on") else tr(R.string.rr_remind_me, "Remind me")
+    androidx.compose.material3.IconButton(
+        onClick = {
+            scope.launch {
+                val now = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.upcoming.ReleaseReminders.toggle(context, r) }
+                if (now) {
+                    val allowed = dev.asfakul.yumeiro.notify.AppNotifier.systemAllowed(context)
+                    dev.asfakul.yumeiro.ui.components.AppMessages.show(context,
+                        if (allowed) tr(R.string.rr_added, "You'll get a notification when %1\$s is out", d.name)
+                        else tr(R.string.rr_notifications_off, "Reminder saved, but notifications are off for Yumeiro. Turn them on in Settings → Notifications."))
+                }
+            }
+        },
+        modifier = Modifier.testTag("online_detail_remind").semantics { stateDescription = label },
+    ) {
+        Icon(
+            if (on) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, label,
+            tint = if (on) SpotifyGreen else TextSecondary, modifier = Modifier.size(20.dp),
+        )
     }
 }
