@@ -384,8 +384,9 @@ class LocalPlayerDeviceTest {
         FirstRun.shot("r37_21_fullscreen_row")
         assertTrue("item 21: every action is in the row, missing $missing", missing.isEmpty())
         assertTrue("item 21: the row is under the seek bar ($row vs $seek)", row.top >= seek.bottom - 1f)
-        // The buttons work from the row: Speed opens the speed list.
-        tap("video_speed_btn")
+        // The buttons work from the row: Speed opens the speed list. The controls hide themselves after a few
+        // seconds (the shot above takes time), so bring them back the way a person does before tapping.
+        control("video_speed_btn")
         wait("speed list from the row", 5_000) { hasText("2.0x") || hasText("2x") || hasText("1.5") }
         FirstRun.shot("r37_21_speed_from_row")
         back()
