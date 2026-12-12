@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.online
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 
 /**
  * FE-P (docs/FEED-ENGINE-2.1.md, owner order: playing > picked > on screen > background): whether a video or a song
@@ -40,7 +41,19 @@ object PlayingNow {
      */
     @Volatile var covered = false
         private set
-    fun cover(on: Boolean) { covered = on }
+    private val _covered = MutableStateFlow(false)
+    fun cover(on: Boolean) { covered = on; _covered.value = on }
+
+    /**
+     * r50 item 38 (owner: Telegram videos buffer, mostly on low-RAM phones; "pause background home loading during
+     * playback"): background loads that share the player's connection (Telegram's feed rows, thumbnails and chat
+     * counts all go through the one TDLib client that streams the video) wait here while the full-screen player covers
+     * the app, then go on. Returns at once when nothing covers it.
+     */
+    suspend fun awaitUncovered() {
+        if (!_covered.value) return
+        _covered.first { !it }
+    }
 
     private fun publish() { _active.value = video || music }
 }
