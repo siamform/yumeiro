@@ -223,6 +223,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21.0.13
+      - name: Actions pinned to commit SHAs (r52 B2)
+        run: scripts/ci/check_pinned_actions.sh
       - name: detekt (fails on findings not in the baseline)
         run: scripts/lint/detekt.sh
       - name: ktlint (check-only; fails on findings in changed lines)
