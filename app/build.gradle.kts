@@ -518,6 +518,17 @@ configurations.matching { it.name.startsWith("tv") && it.name.endsWith("Classpat
   }
 }
 
+// r52: org.json:json arrives transitively in both editions; 20251224 ships GHSA-ghc9-756g-vrcv (unbounded numeric
+// string DoS in JSONTokener). Force the first fixed release on every classpath (OSV gate, codeql.yml).
+configurations.configureEach {
+  resolutionStrategy.eachDependency {
+    if (requested.group == "org.json" && requested.name == "json") {
+      useVersion(libs.versions.orgJson.get())
+      because("GHSA-ghc9-756g-vrcv fixed in 20260719")
+    }
+  }
+}
+
 // X13-6 (ADR-035): the phone build stays on one Jackson line (2.18.11, no open OSV advisories) even when a
 // library asks for a newer one; the TV rule above keeps 2.13.x. JacksonPhoneVersion test in WsFBugBatch1Test.
 configurations.matching { (it.name.startsWith("mobile") || it.name.startsWith("debug") || it.name.startsWith("release")) && it.name.endsWith("Classpath") }.configureEach {

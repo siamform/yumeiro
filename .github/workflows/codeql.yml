@@ -127,6 +127,10 @@ jobs:
           for c in mobileReleaseRuntimeClasspath tvReleaseRuntimeClasspath; do
             grep -q "$c" "$L" || { echo "::error::$L has no $c entries"; exit 1; }
           done
+          # The TV-only Jackson exceptions in osv-scanner.toml are safe only while 2.13.x is on the TV classpath alone.
+          if grep -E '^com\.fasterxml\.jackson[^:]*:[^:]+:2\.13\.' "$L" | grep -E '=(.*,)?mobile' ; then
+            echo "::error::Jackson 2.13.x reached the phone release classpath; the TV-only OSV ignores would hide it"; exit 1
+          fi
           if find osv-out/shipping -name '*.lockfile' ! -path osv-out/shipping/app/gradle.lockfile | grep -q .; then
             echo "::error::shipping scope has lockfiles other than app/gradle.lockfile:"; find osv-out/shipping -name '*.lockfile'; exit 1
           fi
