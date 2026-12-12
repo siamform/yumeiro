@@ -1956,7 +1956,6 @@ private fun VideoPlayerModalContent(
     val keyDriven = tvLayout || inputModeManager.inputMode == androidx.compose.ui.input.InputMode.Keyboard
     var keyTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(isControlsVisible, isPlaying, isAnyDialogOpen, isScreenLocked, keyTick) {
-        if (isControlsVisible) android.util.Log.d("YuPlayerChrome", "auto-hide check playing=$isPlaying dialog=$isAnyDialogOpen locked=$isScreenLocked keys=$keyDriven err=${playerError != null}")
         if (isControlsVisible && isPlaying && !isAnyDialogOpen && !isScreenLocked) {
             delay(if (keyDriven) 5000L else 3500L)
             isControlsVisible = false

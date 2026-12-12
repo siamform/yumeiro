@@ -12,7 +12,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.activity.compose.setContent
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -265,13 +264,10 @@ class GroupR50ResumeDeviceTest {
         clearTitle(d)
         val other = d.copy(api = "R50 Other Source", url = d.url + "#r50-other")
         OnlineHistory.record(ctx, other, dub, eps[1], at, at * 2)
-        rule.runOnUiThread {
-            rule.activity.setContent {
-                dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
-                    dev.asfakul.yumeiro.ui.screens.online.OnlineDetailScreen(d.api, d.url, onBack = {}, onOpenTitle = {}, onOpenExtensions = {})
-                }
-            }
-        }
+        // The title page inside the real app (its player host is part of the app's scaffold; a bare
+        // setContent with the page alone has no player, so a tap went to PLAYING and nothing played: p1b 48933471206).
+        wait("app open", 30_000) { com.lagradost.cloudstream3.utils.AppContextUtils.opener != null }
+        rule.runOnUiThread { com.lagradost.cloudstream3.utils.AppContextUtils.opener?.invoke(d.url, d.api, "") }
         wait("title page", 30_000) { has("online_detail_list") }
         runCatching { rule.onAllNodesWithTag("online_detail_list", true)[0].performScrollToNode(androidx.compose.ui.test.hasTestTag("online_detail_resume_here")) }
         settle(800)
