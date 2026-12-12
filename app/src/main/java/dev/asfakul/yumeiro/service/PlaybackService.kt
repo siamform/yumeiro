@@ -69,10 +69,9 @@ class PlaybackService : MediaSessionService() {
         private val warmNext = Runnable {
             val p = sharedPlayer ?: return@Runnable
             val ctx = warmContext ?: return@Runnable
-            val next = p.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET }
-            val id = next?.let { dev.asfakul.yumeiro.youtube.YouTubeAudioDataSource.videoIdOf(p.getMediaItemAt(it).localConfiguration?.uri) }
-            android.util.Log.i("YuWarmNext", "next=$next id=$id of ${p.mediaItemCount} online=${dev.asfakul.yumeiro.network.Connectivity.online.value}")
-            if (id != null) dev.asfakul.yumeiro.youtube.YouTube.warm(ctx, id)
+            val next = p.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET } ?: return@Runnable
+            val id = dev.asfakul.yumeiro.youtube.YouTubeAudioDataSource.videoIdOf(p.getMediaItemAt(next).localConfiguration?.uri) ?: return@Runnable
+            dev.asfakul.yumeiro.youtube.YouTube.warm(ctx, id)
         }
 
         fun getOrCreatePlayer(context: android.content.Context): ExoPlayer {

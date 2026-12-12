@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro
 
+import kotlinx.coroutines.launch
 import android.media.RingtoneManager
 import android.os.SystemClock
 import android.util.Log
@@ -299,6 +300,14 @@ class GroupR44MusicDeviceTest {
         }
         scrollToPicks()
         val target = ids[3]
+        // Every song the player makes current, in order, recorded as it happens: on API 36 the idle wait after the
+        // tap can outlast the 12 s test song, so "what is current now" may already be the song after it.
+        val played = java.util.Collections.synchronizedList(mutableListOf<String?>())
+        val watch = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            model.playbackState.collect { st -> val id = st.currentTrack?.id; synchronized(played) { if (played.lastOrNull() != id) played += id } }
+        }
+        SystemClock.sleep(200)
+        val before = synchronized(played) { played.size }
         if (tv()) {
             quickPick(3).performSemanticsAction(SemanticsActions.RequestFocus)
             settle(400)
@@ -315,15 +324,10 @@ class GroupR44MusicDeviceTest {
             quickPick(3).performTouchInput { up() }
         }
         settle()
-        var seen = ""
         try {
-            wait("the tapped song is the one playing") {
-                val st = vm().playbackState.value
-                val now = "current=${st.currentTrack?.id} playing=${st.isPlaying} queue=${st.queue.map { it.id }}"
-                if (now != seen) { seen = now; log("e state $now") }
-                st.currentTrack?.id == "yt:$target"
-            }
-        } finally { log("e wanted yt:$target last $seen calls=${calls.mapValues { it.value.get() }}") }
+            wait("the tapped song is the one playing") { synchronized(played) { played.drop(before).any { it != null } } }
+        } finally { watch.cancel(); log("e played since the tap ${synchronized(played) { played.drop(before) }} (before ${synchronized(played) { played.take(before) }})") }
+        assertEquals("the first song to play after the tap is the tapped one", "yt:$target", synchronized(played) { played.drop(before).first { it != null } })
         wait("the next song is looked up while this one plays", 20_000) { (calls[ids[4]]?.get() ?: 0) >= 1 }
         log("e calls=${calls.mapValues { it.value.get() }} most=$most currentAt=$currentAt")
         assertEquals("one lookup for the tapped song: the player shared the warm-up", 1, calls[target]?.get())
