@@ -639,7 +639,8 @@ object OnlineRepository {
         val key = "${api.name}|$url"
         detailCache[key]?.takeIf { !force && System.currentTimeMillis() - it.at < CACHE_MS }?.let { return@withContext it.value }
         val dk = diskKey(api, "detail", url)
-        if (!force) dev.asfakul.yumeiro.cache.DataCache.read("detail", dk)?.let(dev.asfakul.yumeiro.cache.OnlineCodec::detail)?.let { saved ->
+        // Q6 (r52): a saved copy with no episodes (written by an older build) is not served; the site is asked again.
+        if (!force) dev.asfakul.yumeiro.cache.DataCache.read("detail", dk)?.let(dev.asfakul.yumeiro.cache.OnlineCodec::detail)?.takeUnless(::isHollow)?.let { saved ->
             detailCache[key] = Timed(System.currentTimeMillis(), saved)
             return@withContext saved
         }
@@ -655,10 +656,33 @@ object OnlineRepository {
             throw e
         }
         val detail = map(api, resp)
+        if (isHollow(detail)) {
+            // Q6 (r52): one empty answer (the site was busy, or a version list came back blank) used to be kept for 15
+            // minutes in memory and 6 hours on the phone, so the series looked gone (also as another source) until the
+            // copy expired. It is shown this once and never kept; the next open asks the site again.
+            Log.i(TAG, "${api.name}: details came back with no episodes; not kept")
+            detailCache.remove(key)
+            return@withContext detail
+        }
         detailCache[key] = Timed(System.currentTimeMillis(), detail)
         if (detail.unsupportedReason == null) dev.asfakul.yumeiro.cache.DataCache.write("detail", dk, dev.asfakul.yumeiro.cache.OnlineCodec.detail(detail))
         detail
     }
+
+    /** Q6 (r52): a series / anime answer with nothing to play (no episodes in any version, no movie data). Pure. */
+    internal fun isHollow(d: OnlineDetail): Boolean =
+        d.unsupportedReason == null && d.playData.isNullOrBlank() && d.episodes.values.all { it.isEmpty() } &&
+            (d.kind == OnlineKind.SERIES || d.kind == OnlineKind.ANIME)
+
+    /** Q6 (r52): how old the phone's saved copy of this title page is (null when none). Disk read: call off main. */
+    fun detailAgeMs(api: MainAPI, url: String): Long? = dev.asfakul.yumeiro.cache.DataCache.ageOf("detail", diskKey(api, "detail", url))
+
+    /**
+     * Q6 (r52): a title page opened from a saved copy older than this is refreshed in the background, so new episodes
+     * and new dub versions show without a pull to refresh (they used to wait up to 6 hours). Pure.
+     */
+    internal fun shouldRevalidate(ageMs: Long?): Boolean = ageMs != null && ageMs > REVALIDATE_MS
+    private const val REVALIDATE_MS = 20 * 60 * 1000L
 
     /**
      * r48 item 11: some extensions put the very same episodes (same play data) under both Subbed and Dubbed, so the
