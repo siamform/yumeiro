@@ -82,3 +82,14 @@ paths = [
 regexes = [
   '''(dqbGXF6nYgRr10mi5jLMuw|p-YcNz4hkDPCEJH6YHvzuA|76a6c65c5ea762046bd749a2e632ccbb|a7e61c373e219033c21091fa607bf3b8)''',
 ]
+
+[[allowlists]]
+description = "Public DRM system ids (DASH-IF / Media3 C.CLEARKEY_UUID, C.WIDEVINE_UUID, C.PLAYREADY_UUID), not secrets"
+condition = "AND"
+regexTarget = "line"
+paths = [
+  '''^app/src/main/java/dev/asfakul/yumeiro/online/DrmLinks\.kt$''',
+]
+regexes = [
+  '''"(e2719d58-a985-b3c9-781a-b030af78d30e|edef8ba9-79d6-4ace-a3c8-27dcd51d21ed|9a04f079-9840-4286-ab92-e65be0885f95)"''',
+]
