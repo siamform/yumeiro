@@ -11,7 +11,36 @@ A stability release. Every change below was checked in the real app on Android e
 low-RAM and Android TV API 34), each with a test that failed before the fix and passes after it. Checks that need a real
 low-end phone or a real TV are listed as open on [yumeiro.click/changelog](https://yumeiro.click/changelog).
 
+### New
+- Yumix opening choice: Settings > Video quality & playback > "Yumix opens on" offers Last used (as before), All
+  sources, or Ask at start (the source list opens once per app start when there is more than one source).
+- History keeps finished movies (marked "Watched") and has separate tabs for phone videos and music. Finished movies
+  still leave Continue watching, Home rows and the widget.
+- Saving a manga, novel or stream now asks which library categories to put it in. Closing the sheet keeps the usual
+  default.
+- New chapters for saved manga and novels: the background check compares each title's chapter count on the source it
+  was saved from (like Mihon) and posts a notice in the Inbox. Chapters that show up only on other sources are not
+  checked.
+- Library shows your own (local) titles in a "My titles" row, and a local title's page has a three-dot menu for find,
+  cover, rename and remove (issue #97).
+- A bell next to "next episode" on a stream's title page sets a reminder for any extension that lists the next
+  episode. It is the same reminder as the Upcoming calendar, and it moves on when the source lists a newer episode.
+- Diagnostics can be saved as a .txt report (Download/Yumeiro/Diagnostics) with the device details, filter and a
+  scrubbed event list.
+
 ### Fixes
+- "Protected sources skipped" now names the real reasons, for example "1 with DRM Android can't open, 1 torrent, 1
+  unsupported link". Extension links protected with ClearKey or Widevine are handed to the player instead of being
+  skipped. Widevine playback has not yet been checked on a real phone.
+- A stream title that disappears after switching source: an empty answer from a site was kept for up to 15 minutes
+  (6 hours on disk). Empty answers are now never kept, and a saved page older than 20 minutes refreshes in the
+  background. Which episodes have a dub is still up to the site; the app cannot add a dub the site does not list.
+- Telegram Home and other "stay at the top" pages open at the top again. The check used to read an item laid out
+  above the screen.
+- Images are decoded on their own lower-priority threads (two on low-end phones, three otherwise), so a fast scroll
+  does not drop frames for posters (an idea from
+  the streamlah audit; no code taken).
+
 - Going back to a page no longer freezes the app. When two remembered cards had changed size while you were away, the
   page could keep jumping between them for minutes (seen on a low-RAM phone). It now lines up on one card and stops.
 - The player's tools row (Details, Subtitles, Download, Like, More) has 48 dp touch targets, up from 42 dp, so the
