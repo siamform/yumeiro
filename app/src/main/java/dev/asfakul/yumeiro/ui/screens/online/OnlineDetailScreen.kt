@@ -278,7 +278,8 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     LaunchedEffect(d.api, d.url) { dev.asfakul.yumeiro.online.EpisodeStills.ensure(ctx, d) }
     val stillsMap by dev.asfakul.yumeiro.online.EpisodeStills.stills.collectAsState()
     val stills = stillsMap[dev.asfakul.yumeiro.online.EpisodeStills.keyOf(d)]
-    val resume = remember(historyVersion, d.url) { OnlineHistory.entry(d.api, d.url) }
+    // Q3 (r52): a movie watched to the end stays in History but plays from the start here, as before.
+    val resume = remember(historyVersion, d.url) { OnlineHistory.entry(d.api, d.url)?.takeIf { !it.finished } }
     var gridMode by rememberSaveable(d.url) { mutableStateOf(true) }
     val tileCols = (gridColumns() + 2).coerceAtLeast(5)
     var plotExpanded by remember { mutableStateOf(false) }

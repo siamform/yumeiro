@@ -1487,7 +1487,15 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.OnlineHistory.route) {
                         OpaquePage {
-                        dev.asfakul.yumeiro.ui.screens.online.OnlineHistoryScreen(onBack = popSub, onOpenTitle = openOnline)
+                        // Q3 (r52): videos played from the phone and songs have their own tabs here.
+                        dev.asfakul.yumeiro.ui.screens.online.HistoryPage(onBack = popSub, onOpenTitle = openOnline,
+                            device = dev.asfakul.yumeiro.ui.screens.online.DeviceHistory(
+                                if (showDeviceVideos) recentlyWatchedVideos else emptyList(), viewModel::playVideo,
+                                { viewModel.toggleVideoFavorite(it.id) }, viewModel::showVideoDetails,
+                            ),
+                            music = dev.asfakul.yumeiro.ui.screens.online.MusicHistoryData(
+                                recentlyPlayed, playbackState.currentTrack?.id, { t, q -> viewModel.playTrack(t, q) }, { viewModel.onToggleFavorite(it) },
+                            ))
                         }
                     }
                     page(subPad, Screen.Extensions.route) {

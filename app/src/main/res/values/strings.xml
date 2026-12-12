@@ -3850,6 +3850,8 @@
     <string name="reading">Reading</string>
     <string name="rescan">Rescan</string>
     <string name="history">History</string>
+    <string name="history_tab_streams">Streams</string>
+    <string name="history_count">%1$d played</string>
     <string name="downloads">Downloads</string>
     <string name="together">Together</string>
     <string name="everything_you_watched">Everything you watched</string>
