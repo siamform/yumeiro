@@ -30,7 +30,7 @@ import java.io.File
  */
 @RunWith(AndroidJUnit4::class)
 class Q8ImageThreadsDeviceTest {
-    @Test fun a_postersAreDecodedBelowTheUi() = runBlocking {
+    @Test fun a_postersAreDecodedBelowTheUi(): Unit = runBlocking {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File(ctx.cacheDir, "q8_probe.bin").apply { writeBytes(ByteArray(64) { it.toByte() }) }
         var thread = ""; var nice = Int.MIN_VALUE
