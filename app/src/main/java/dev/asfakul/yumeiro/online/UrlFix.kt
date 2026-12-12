@@ -54,8 +54,10 @@ object UrlFix {
         val v = u?.trim().orEmpty()
         if (v.isEmpty()) return "empty link"
         val i = v.indexOf(':')
-        return if (i in 1..15 && v.substring(0, i).all { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' }) v.substring(0, i).lowercase() + ":" else "no scheme"
+        return if (i in 1..15 && v.substring(0, i).all(::isSchemeChar)) v.substring(0, i).lowercase() + ":" else "no scheme"
     }
+
+    private fun isSchemeChar(c: Char): Boolean = c.isLetterOrDigit() || c in "+-."
 }
 
 /** The extension whose code is running, so relative links can be resolved against its site. */

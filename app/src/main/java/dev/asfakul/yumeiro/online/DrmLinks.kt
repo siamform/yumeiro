@@ -60,15 +60,16 @@ object DrmLinks {
      * extensions pass hex. Null when it is neither.
      */
     internal fun toHex(v: String?): String? {
-        val s = v?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (HEX32.matches(s)) return s.lowercase()
-        // kotlin.io.encoding (not java.util.Base64, which needs API 26; the TV minSdk is 24).
-        val bytes = runCatching {
-            kotlin.io.encoding.Base64.UrlSafe.withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT_OPTIONAL)
-                .decode(s.replace('+', '-').replace('/', '_').trimEnd('='))
-        }.getOrNull() ?: return null
-        if (bytes.size != 16) return null
-        return bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        val s = v?.trim().orEmpty()
+        return when {
+            s.isEmpty() -> null
+            HEX32.matches(s) -> s.lowercase()
+            // kotlin.io.encoding (not java.util.Base64, which needs API 26; the TV minSdk is 24).
+            else -> runCatching {
+                kotlin.io.encoding.Base64.UrlSafe.withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT_OPTIONAL)
+                    .decode(s.replace('+', '-').replace('/', '_').trimEnd('='))
+            }.getOrNull()?.takeIf { it.size == 16 }?.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        }
     }
 
     private val CLEARKEY = CLEARKEY_DRM_UUID.toString().lowercase()

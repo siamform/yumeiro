@@ -154,14 +154,14 @@ object StreamMediaFactory {
                         .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
                         .setKeyRequestParameters(request.drmKeyRequestParameters.takeIf { it.isNotEmpty() })
                         .build(LocalMediaDrmCallback(clearKeyJson(request.clearKeys).toByteArray()))
-                } else if (request != null && request.drmScheme != DrmScheme.NONE && request.drmKeyRequestParameters.isNotEmpty() && !request.drmLicenseUrl.isNullOrBlank()) {
+                } else if (request != null && request.licenseWithKeyParams()) {
                     // Q1 (r52): a source that asks for key-request parameters (CloudStream keyRequestParameters) gets them.
                     val uuid = if (request.drmScheme == DrmScheme.WIDEVINE) C.WIDEVINE_UUID else C.CLEARKEY_UUID
                     DefaultDrmSessionManager.Builder()
                         .setUuidAndExoMediaDrmProvider(uuid, FrameworkMediaDrm.DEFAULT_PROVIDER)
                         .setMultiSession(request.drmScheme == DrmScheme.WIDEVINE)
                         .setKeyRequestParameters(request.drmKeyRequestParameters)
-                        .build(androidx.media3.exoplayer.drm.HttpMediaDrmCallback(request.drmLicenseUrl, http).apply {
+                        .build(androidx.media3.exoplayer.drm.HttpMediaDrmCallback(request.drmLicenseUrl.orEmpty(), http).apply {
                             request.requestHeaders().forEach { (k, v) -> setKeyRequestProperty(k, v) }
                         })
                 } else defaultDrm.get(item)
@@ -373,3 +373,7 @@ internal class PerUrlHeadersDataSource(
     }
     override fun addTransferListener(transferListener: TransferListener) = delegate.addTransferListener(transferListener)
 }
+
+/** Q1 (r52): a DRM stream with a license server whose source asked for key-request parameters. */
+private fun StreamRequest.licenseWithKeyParams(): Boolean =
+    drmScheme != DrmScheme.NONE && drmKeyRequestParameters.isNotEmpty() && !drmLicenseUrl.isNullOrBlank()
