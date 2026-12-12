@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
@@ -72,7 +73,13 @@ class Q10DiagSaveDeviceTest {
         rule.waitUntil(10_000) { has("diag_text") }
         FirstRun.shot("q10_diag_dialog")
         assertTrue("the log has a Save .txt button", has("diag_save"))
-        rule.onAllNodesWithTag("diag_save", true)[0].performClick()
+        // r52 TV: Save must be on screen inside the dialog (a remote can't reach a button pushed out of it).
+        val save = rule.onAllNodesWithTag("diag_save", true)[0]
+        val b = save.fetchSemanticsNode().boundsInWindow
+        log("diag_save bounds=$b")
+        save.assertIsDisplayed()
+        assertTrue("Save .txt is inside the dialog: $b", b.height >= 24f)
+        save.performClick()
         var body: String? = null
         val found = runCatching { rule.waitUntil(15_000) { body = newestReport(since); body != null } }.isSuccess
         if (!found) {

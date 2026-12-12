@@ -154,6 +154,9 @@ private fun DiagLogDialog(onClose: () -> Unit) {
     val text = remember(shown) { dev.asfakul.yumeiro.diagnostics.DiagLog.format(shown.take(400)) }
     // Q10 (r52): what Save and Share send: a report with the app, device and filter on top, not bare lines.
     fun report(): String = dev.asfakul.yumeiro.diagnostics.DiagLog.report(diagMeta(context), shown.take(400), cat)
+    // r52 Q10 TV: a fixed 380 dp log pushed Copy / Save .txt / Clear out of the dialog on a 1080p TV (about 540 dp tall),
+    // so they could not be reached. The log takes at most 40 % of the screen height.
+    val logMax = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.4f).coerceIn(120f, 380f).dp
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onClose,
         title = { Text(tr(R.string.diag_log, "Diagnostics log")) },
@@ -166,7 +169,7 @@ private fun DiagLogDialog(onClose: () -> Unit) {
                     }
                 }
                 SelectionContainer {
-                    Column(Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()).testTag("diag_text")) {
+                    Column(Modifier.fillMaxWidth().heightIn(max = logMax).verticalScroll(rememberScrollState()).testTag("diag_text")) {
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
                             Text(text.ifBlank { tr(R.string.diag_empty, "Nothing recorded yet.") }, color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp)
                         }

@@ -83,7 +83,8 @@ object CrashExport {
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val cr = context.contentResolver
-            val uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return@runCatching null
+            val uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: return@runCatching null.also { android.util.Log.w("CrashExport", "saveText: Downloads refused the file") }
             val ok = runCatching { cr.openOutputStream(uri, "w")?.use { it.write(bytes) } != null }.getOrDefault(false)
             if (!ok) { runCatching { cr.delete(uri, null, null) }; return@runCatching null }
             cr.update(uri, ContentValues().apply {
