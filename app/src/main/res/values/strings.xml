@@ -5449,6 +5449,9 @@
     <string name="diag_copied">Diagnostics log copied</string>
     <string name="diag_copy">Copy</string>
     <string name="diag_clear">Clear</string>
+    <string name="diag_save">Save .txt</string>
+    <string name="diag_saved">Saved to %1$s</string>
+    <string name="diag_save_failed">Couldn\'t save the report. Use Share or Copy instead.</string>
     <string name="diag_share">Share diagnostics log</string>
     <string name="fi_title">Import from another app</string>
     <string name="fi_sub">Saved titles and reading progress from Mihon, Aniyomi or CloudStream</string>
