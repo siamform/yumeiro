@@ -349,8 +349,10 @@ class MusicPlayerManager(
         val m = item.mediaMetadata
         return AudioTrack(
             id = item.mediaId, title = m.title?.toString().orEmpty(), artist = m.artist?.toString().orEmpty(),
-            album = m.albumTitle?.toString().orEmpty(), durationMs = 0L, uri = item.localConfiguration?.uri?.toString().orEmpty(),
-            albumArtUri = m.artworkUri?.toString(),
+            album = m.albumTitle?.toString().orEmpty(), durationMs = 0L,
+            // r50 item 41: a music-server song keeps its unsigned yusub: id / art (the signed URLs carry a token).
+            uri = if (item.mediaId.startsWith("${dev.asfakul.yumeiro.music.server.MusicServer.SCHEME}:")) item.mediaId else item.localConfiguration?.uri?.toString().orEmpty(),
+            albumArtUri = m.extras?.getString(ART_EXTRA) ?: m.artworkUri?.toString(),
         )
     }
 
@@ -372,15 +374,17 @@ class MusicPlayerManager(
             .setTitle(track.title)
             .setArtist(track.artist)
             .setAlbumTitle(track.album)
+            .apply { track.albumArtUri?.let { setExtras(android.os.Bundle().apply { putString(ART_EXTRA, it) }) } }
             .apply {
                 track.albumArtUri?.let { artUri ->
-                    setArtworkUri(Uri.parse(artUri))
+                    // r50 item 41: music-server art / streams are signed only here, never stored.
+                    setArtworkUri(Uri.parse(dev.asfakul.yumeiro.music.server.MusicServer.resolve(context, artUri)))
                 }
             }
             .build()
 
         return MediaItem.Builder()
-            .setUri(Uri.parse(track.uri))
+            .setUri(Uri.parse(dev.asfakul.yumeiro.music.server.MusicServer.resolve(context, track.uri)))
             .setMediaId(track.id)
             .setMediaMetadata(metadata)
             .build()
@@ -570,6 +574,8 @@ class MusicPlayerManager(
     }
 
     internal companion object {
+        /** r50 item 41: the unsigned art URI kept with a queue entry. */
+        const val ART_EXTRA = "yu_art"
         @Volatile private var processQueue: List<AudioTrack> = emptyList()
         private const val TAG = "MusicPlayerManager"
 

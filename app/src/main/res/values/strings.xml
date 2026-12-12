@@ -5524,4 +5524,18 @@
     <string name="rewind_and_forward_buttons">Rewind and forward buttons</string>
     <string name="show_videos_switch_modern">Classic layout. Switch to Modern</string>
     <string name="show_videos_switch_classic">Modern layout. Switch to Classic</string>
+    <!-- r50 item 41: lossless music from the user's own Subsonic-compatible server -->
+    <string name="music_server">Music server</string>
+    <string name="music_server_lossless_from">Lossless from %1$s</string>
+    <string name="music_server_disconnect">Disconnect</string>
+    <string name="music_server_intro">Stream your own music library in its original quality (FLAC, ALAC, WAV) from a Navidrome, Gonic, Airsonic or other Subsonic-compatible server. On mobile data your Audio quality limit still applies.</string>
+    <string name="music_server_address">Server address</string>
+    <string name="music_server_failed">Could not connect</string>
+    <string name="music_server_connect">Connect</string>
+    <string name="music_server_search">Search albums</string>
+    <string name="music_server_no_albums">No albums found</string>
+    <string name="music_server_option">Music server · Lossless</string>
+    <string name="music_server_option_desc">Original FLAC / ALAC from your Navidrome or Subsonic server</string>
+    <string name="music_server_connected">Connected</string>
+    <string name="music_server_not_set_up">Not set up</string>
 </resources>
