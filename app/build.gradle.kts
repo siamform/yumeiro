@@ -8,6 +8,12 @@ plugins {
   id("yumeiro.jsoup-doctype-fix")
 }
 
+// r52 B1 (P3): code coverage is a report, not a gate, and stays out of the PR checks. Kover is applied only when
+// -Pyumeiro.coverage=true is passed (coverage.yml, weekly + manual); every other build is unchanged.
+if (providers.gradleProperty("yumeiro.coverage").orNull == "true") {
+  pluginManager.apply("org.jetbrains.kotlinx.kover")
+}
+
 // ---------------------------------------------------------------------------------------------
 // Version — single source of truth lives in /version.properties (bumped by the Release workflow)
 // ---------------------------------------------------------------------------------------------
