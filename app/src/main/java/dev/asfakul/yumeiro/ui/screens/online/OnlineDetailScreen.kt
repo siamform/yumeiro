@@ -736,11 +736,17 @@ private fun MyListCorner(d: OnlineDetail) {
     // F-09: a Favorite-only title is saved but not in My List.
     val b = saved.firstOrNull { it.api == d.api && it.url == d.url }?.takeIf { it.listed }
     var menu by remember { mutableStateOf(false) }
+    // Q4 (r52): a title just added asks for its categories (closing keeps it in Planning).
+    var askCategories by remember { mutableStateOf(false) }
     fun toggle() {
         val item = OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type)
         val now = dev.asfakul.yumeiro.online.OnlineBookmarks.toggle(context, item, dev.asfakul.yumeiro.online.NewEpisodesWorker.episodeCount(d))
         dev.asfakul.yumeiro.ui.components.AppMessages.show(context, if (now) tr(R.string.added_to_my_list, "Added to My List") else tr(R.string.removed_from_my_list, "Removed from My List"))
+        askCategories = now
     }
+    if (askCategories) dev.asfakul.yumeiro.ui.screens.library.SaveCategoryPrompt(
+        dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, d.name, d.api + "|" + d.url,
+    ) { askCategories = false }
     val label = if (b != null) tr(R.string.in_my_list, "In My List") else tr(R.string.my_list, "My List")
     Box {
         Row(
