@@ -76,7 +76,7 @@ class Q4SaveCategoryDeviceTest {
         runCatching { MangaLibrary.remove(ctx, "$pid|$url") }
         LibraryCategories.Store.ensureLoaded(ctx, Domain.READING)
         var shelf: LibraryCategories.Category? = null
-        LibraryCategories.Store.update(ctx, Domain.READING) { d -> d.create("YuQ4 Shelf") { it.name }.also { shelf = it.second }.first }
+        LibraryCategories.Store.update(ctx, Domain.READING) { d -> d.create("YuQ4 Shelf") { it.name.orEmpty() }.also { shelf = it.second }.first }
         val id = shelf?.id
         log("Q4 shelf=$id")
         SourceHub.publishManga("yu_test_q4_bridge", listOf(fake))
