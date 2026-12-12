@@ -121,6 +121,39 @@ class ContinueWidgetUpdatesTest {
         }
     }
 
+    /**
+     * r51 FAIL-BEFORE probe 2 (not for merge): shows the mechanism directly. While each update is applied on the
+     * widget's IO render thread, the main thread reads title + subtitle in a tight loop; any read that mixes two
+     * states (empty title with an episode subtitle, or "Frieren" with the hidden subtitle) is a torn read, which is
+     * exactly what incognitoHidesAndRestores tripped over in CI 48948066107.
+     */
+    @Test fun widgetReadsCanBeTornWhileAnUpdateIsApplied() {
+        val empty = ctx.getString(R.string.widget_empty_title)
+        OnlineHistory.record(ctx, detail("Frieren"), "", ep(1), 300_000, 1_200_000)
+        awaitTitle("Frieren")
+        val torn = mutableListOf<String>()
+        var reads = 0L
+        val budget = System.currentTimeMillis() + 90_000
+        repeat(1_000) { cycle ->
+            if (System.currentTimeMillis() > budget) return@repeat
+            for (on in listOf(true, false)) {
+                Privacy.setIncognito(ctx, on)
+                val end = System.currentTimeMillis() + 2_000
+                while (System.currentTimeMillis() < end) {
+                    if (reads % 64 == 0L) shadowOf(Looper.getMainLooper()).idle()
+                    val t = title(); val st = subtitle(); reads++
+                    val mixed = (t == empty && st.startsWith("E1")) || (t == "Frieren" && st.contains("Hidden"))
+                    if (mixed && torn.size < 20) torn += "cycle $cycle incognito=$on: title=\"$t\" subtitle=\"$st\""
+                    if (mixed) torn += ""
+                    if ((on && t == empty && st.contains("Hidden")) || (!on && t == "Frieren" && st.startsWith("E1"))) break
+                }
+            }
+        }
+        val count = torn.count { it.isEmpty() }
+        println("r51 probe: reads=$reads torn=$count first=${torn.filter { it.isNotEmpty() }}")
+        assertEquals("torn widget reads seen (first: ${torn.filter { it.isNotEmpty() }.take(5)})", 0, count)
+    }
+
     @Test fun aSlowPosterNeverPaintsAnOlderStateOverANewerOne() {
         // A server that accepts and never answers: the poster load waits for its 8 s timeout.
         ServerSocket(0).use { server ->
