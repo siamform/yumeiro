@@ -27,6 +27,8 @@ class LeakDetectionDeviceTest {
     @get:Rule val hang = HangDumpRule()
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    companion object { @JvmStatic val probeLeak = mutableListOf<Any>() }
+
     private fun log(s: String) = Log.i("YuLeakTest", s)
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
 
@@ -43,6 +45,9 @@ class LeakDetectionDeviceTest {
             rule.waitUntil(15_000) { has("settings_layer_home") }
             FirstRun.shell("input keyevent 4")
             rule.waitUntil(15_000) { !has("settings_layer_home") }
+            // FAIL-BEFORE PROBE (branch claude-opus-5.5-r51-p1p2-leakprobe only, never merged): keep the activity that
+            // recreate() destroys in a static field, a real leak. assertNoLeaks() must fail with its leak trace.
+            rule.activityRule.scenario.onActivity { probeLeak.add(it) }
             // Destroy and recreate the activity (as on a configuration change): the old instance must be collectable.
             rule.activityRule.scenario.recreate()
             FirstRun.toTabs(rule)
