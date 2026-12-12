@@ -105,10 +105,14 @@ jobs:
         run: |
           locks() { # scope, tasks...
             local scope=$1; shift
-            ./gradlew --no-daemon --no-configuration-cache -I .github/osv/lock-all.init.gradle -PosvScope="$scope" \
+            # OSV_SCOPE is an environment variable, not -P: project properties do not reach the included
+            # build-logic build, which then locked everything into the shipping scope (run 48992205276).
+            OSV_SCOPE="$scope" ./gradlew --no-daemon --no-configuration-cache -I .github/osv/lock-all.init.gradle \
               "$@" --write-locks > "$RUNNER_TEMP/write-locks-$scope.log" 2>&1 \
               || { tail -60 "$RUNNER_TEMP/write-locks-$scope.log"; exit 1; }
-            for f in $(git ls-files --others --exclude-standard -- '*gradle.lockfile'); do
+            # osv-out/ is excluded: without it the second scope picked up and deleted the first scope's copies, so
+            # the shipping gate scanned only server/ and passed (false green, run 48992205276).
+            for f in $(git ls-files --others --exclude-standard -- '*gradle.lockfile' ':(exclude)osv-out/**'); do
               N=$(grep -vc -e '^#' -e '^empty=' "$f" || true)
               [ "$N" -gt 0 ] && { echo "$scope: $f: $N dependencies"; cp --parents "$f" "osv-out/$scope/"; }
               rm "$f"
@@ -118,6 +122,14 @@ jobs:
           locks shipping :app:dependencies
           grep -q '^shipping: app/gradle.lockfile' osv-out/lockfiles.txt || { echo "::error::no shipping lockfile"; exit 1; }
           locks all :app:dependencies :benchmark:dependencies
+          # The gate must really cover the release classpaths: both editions' runtime deps in app/gradle.lockfile.
+          L=osv-out/shipping/app/gradle.lockfile
+          for c in mobileReleaseRuntimeClasspath tvReleaseRuntimeClasspath; do
+            grep -q "$c" "$L" || { echo "::error::$L has no $c entries"; exit 1; }
+          done
+          if find osv-out/shipping -name '*.lockfile' ! -path osv-out/shipping/app/gradle.lockfile | grep -q .; then
+            echo "::error::shipping scope has lockfiles other than app/gradle.lockfile:"; find osv-out/shipping -name '*.lockfile'; exit 1
+          fi
       - name: Install OSV-Scanner (checksum-verified)
         env:
           OSV_VERSION: 2.7.1
