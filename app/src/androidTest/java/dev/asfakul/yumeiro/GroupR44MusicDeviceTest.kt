@@ -315,7 +315,15 @@ class GroupR44MusicDeviceTest {
             quickPick(3).performTouchInput { up() }
         }
         settle()
-        wait("the tapped song is the one playing") { vm().playbackState.value.currentTrack?.id == "yt:$target" }
+        var seen = ""
+        try {
+            wait("the tapped song is the one playing") {
+                val st = vm().playbackState.value
+                val now = "current=${st.currentTrack?.id} playing=${st.isPlaying} queue=${st.queue.map { it.id }}"
+                if (now != seen) { seen = now; log("e state $now") }
+                st.currentTrack?.id == "yt:$target"
+            }
+        } finally { log("e wanted yt:$target last $seen calls=${calls.mapValues { it.value.get() }}") }
         wait("the next song is looked up while this one plays", 20_000) { (calls[ids[4]]?.get() ?: 0) >= 1 }
         log("e calls=${calls.mapValues { it.value.get() }} most=$most currentAt=$currentAt")
         assertEquals("one lookup for the tapped song: the player shared the warm-up", 1, calls[target]?.get())
