@@ -321,7 +321,7 @@ object YouTube {
     fun warm(context: Context, id: String) {
         if (id.isBlank()) return
         if (infoCache[id]?.let { fresh(it.at, INFO_TTL_MS) } == true || inFlight.containsKey(id)) return
-        if (!dev.asfakul.yumeiro.network.Connectivity.online.value) return
+        if (!dev.asfakul.yumeiro.network.Connectivity.online.value) { android.util.Log.i(TAG, "warm $id skipped: offline"); return }
         if (warmPending.getAndSet(context.applicationContext to id) == null) warmer.execute(::drainWarm)
     }
 
@@ -329,7 +329,9 @@ object YouTube {
         while (true) {
             val (app, id) = warmPending.getAndSet(null) ?: return
             if (dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongUri(app, id) != null) continue
-            runCatching { init(app); infoBlocking(id, false) }
+            val t0 = android.os.SystemClock.uptimeMillis()
+            val ok = runCatching { init(app); infoBlocking(id, false) }.isSuccess
+            android.util.Log.i(TAG, "warmed $id ok=$ok in ${android.os.SystemClock.uptimeMillis() - t0}ms")
         }
     }
 
