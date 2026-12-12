@@ -9,7 +9,10 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lagradost.cloudstream3.LoadResponse
@@ -161,6 +164,10 @@ class DrmLinksDeviceTest {
         assertTrue("$what (after $ms ms) · phase=${OnlineSession.state.value?.phase} msg=${OnlineSession.state.value?.message} skipped=${OnlineSession.state.value?.skipped} playback=${PlaybackDiagnostics.state.value}", ok)
     }
 
+    /** The whole text of every error line on screen (the full card and the in-player one), not a 30-char preview. */
+    private fun errorLine(): String = rule.onAllNodesWithTag("online_resolve_error", useUnmergedTree = true).fetchSemanticsNodes()
+        .joinToString(" | ") { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "" }
+
     private fun open(path: String) {
         val base = "http://127.0.0.1:${server.localPort}"
         val api = DrmSite(base)
@@ -188,7 +195,7 @@ class DrmLinksDeviceTest {
         wait("failed", 60_000) { OnlineSession.state.value?.phase == OnlineSession.Phase.FAILED }
         assertEquals("three skipped", 3, OnlineSession.state.value?.skipped)
         var text = ""
-        wait("error line", 15_000) { text = FirstRun.onScreen(rule); text.contains("skipped", ignoreCase = true) }
+        wait("error line", 15_000) { text = errorLine(); text.contains("skipped", ignoreCase = true) }
         log("Q1_BAD screen=$text")
         FirstRun.shot("q1_drm_reasons")
         assertFalse("never 'protected sources skipped': $text", text.contains("protected source", ignoreCase = true))

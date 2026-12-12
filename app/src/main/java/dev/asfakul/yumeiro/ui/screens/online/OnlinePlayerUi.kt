@@ -496,7 +496,7 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
                 Icon(Icons.Default.ErrorOutline, null, tint = WarnColor, modifier = Modifier.size(34.dp))
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    listOfNotNull(state.message ?: tr(R.string.couldnt_play_this, "Couldn't play this."), if (state.skipped > 0) "${state.skipped} protected or torrent source${if (state.skipped == 1) " was" else "s were"} skipped." else null).joinToString("\n"),
+                    listOfNotNull(state.message ?: tr(R.string.couldnt_play_this, "Couldn't play this."), dev.asfakul.yumeiro.online.SkipReport.summary(state.skips, state.skipped)).joinToString("\n"),
                     color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.testTag("online_resolve_error"),
                 )
                 Spacer(Modifier.height(12.dp))
