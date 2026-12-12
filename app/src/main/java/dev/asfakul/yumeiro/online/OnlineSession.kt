@@ -544,7 +544,7 @@ object OnlineSession {
                     // r48 item 39: with Dub (or a language) chosen, a start on only other-audio links waits up to
                     // AUDIO_WAIT_MS for a fitting one from the same extension (Sub links often arrive first).
                     ownPlayable -> now - firstOwnAt >= GATHER_MS && (ownDone || now - firstOwnAt >= AUDIO_WAIT_MS ||
-                        !AudioLanguages.waitForPreferred(links.values.filter { it.via == null && !it.audioOnly }.map { it.name + " " + it.source },
+                        !AudioLanguages.waitForPreferredLinks(links.values.filter { it.via == null && !it.audioOnly },
                             _state.value?.version.orEmpty(), AudioLanguages.preferred.value ?: defaultAudioKey()))
                     // B17: the fastest working source wins once the own extension is slow or has nothing.
                     anyPlayable -> ownDone || now - begun >= OtherSources.OWN_HOLD_MS
@@ -588,7 +588,8 @@ object OnlineSession {
                             val now = System.currentTimeMillis()
                             if (links.isEmpty()) { firstAt = now; dev.asfakul.yumeiro.player.StartTimeline.mark("first link", ev.link.name) }
                             if (via == null && firstOwnAt == 0L) firstOwnAt = now
-                            links.putIfAbsent(ev.link.url, if (via == null) ev.link else ev.link.copy(via = via))
+                            val unknown = ev.link.audioUnknown || (hit as OtherSources.Hit.Event).audioUnknown
+                            links.putIfAbsent(ev.link.url, if (via == null && !unknown) ev.link else ev.link.copy(via = via ?: ev.link.via, audioUnknown = unknown))
                             if (via != null && !ev.link.audioOnly) probeApis[via]?.let { p -> offerInstall(data, p, via) }
                             if (started) publish(false) else startIfReady(false)
                         }

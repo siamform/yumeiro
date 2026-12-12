@@ -412,7 +412,7 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
     val visibleLinks = remember(state.links, state.shownLinks) { state.links.subList(0, state.shownLinks) }
     val audioOptions = remember(visibleLinks, state.version) { audioOptionsFor(visibleLinks, state.version) }
     val allGroups = remember(visibleLinks, state.version, audioPref) {
-        split.groups(visibleLinks.map { it.name + " " + it.source }, state.version, audioPref).let { g -> if (g.size == 1) listOf(g[0].copy(kind = null)) else g }
+        split.groups(visibleLinks.map { it.audioText }, state.version, audioPref, unknown = visibleLinks.indices.filterTo(HashSet()) { visibleLinks[it].audioUnknown }).let { g -> if (g.size == 1) listOf(g[0].copy(kind = null)) else g }
     }
     val activeAudio = audioPref?.takeIf { sel -> audioOptions.any { it.key == sel } }
     val groups = allGroups.filter { activeAudio == null || allGroups.size == 1 || it.key == activeAudio }
@@ -453,7 +453,7 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(l.name.ifBlank { l.source }, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, state.version) }
+                    val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(state.version)) }
                     Text(listOf(facts.line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.takeIf { it != dev.asfakul.yumeiro.online.OnlineSession.SAVED_VIA }?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
                         color = when { failed -> errInk; facts.low -> dev.asfakul.yumeiro.ui.theme.WarnTone; else -> ink.copy(alpha = 0.55f) }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("online_player_source_detail"))
@@ -758,7 +758,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
         }
         item(key = "facts") {
             val al = dev.asfakul.yumeiro.online.AudioLanguages
-            val srcAudio = state.link?.let { l -> al.filterKey(al.classify(l.name + " " + l.source, state.version)).takeIf { it.isNotEmpty() }?.let { al.keyLabel(it) } }
+            val srcAudio = state.link?.let { l -> al.filterKey(al.ofLink(l, state.version)).takeIf { it.isNotEmpty() }?.let { al.keyLabel(it) } }
             dev.asfakul.yumeiro.ui.screens.watch.PlaybackFactsRow(sourceAudio = srcAudio, failed = state.phase == OnlineSession.Phase.FAILED)
         }
         item(key = "servers") {
@@ -787,7 +787,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                     ))
                     // Round 9: grouped per audio language ("Sub · original audio", "Dub · English",
                     // "Dub · Hindi"…), so dubs in different languages no longer pile into one row.
-                    val groups = split.groups(visibleLinks.map { l -> l.name + " " + l.source }, v, audioPref, onlyVersion = versions.size == 1)
+                    val groups = split.groups(visibleLinks.map { l -> l.audioText }, v, audioPref, onlyVersion = versions.size == 1, unknown = visibleLinks.indices.filterTo(HashSet()) { visibleLinks[it].audioUnknown })
                     groups.map { g ->
                         dev.asfakul.yumeiro.ui.screens.watch.WatchServerRow(
                             g.label,
@@ -796,7 +796,7 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                                 val l = state.links[i]
                                 val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
-                                val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, v)
+                                val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(v))
                                 dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = facts.line.ifBlank { null }, low = facts.low, extension = l.via) { OnlineSession.switchSource(context, i, pos()) }
                             },
                             filterKey = if (groups.size > 1) g.key else null,
@@ -1407,7 +1407,7 @@ private fun castCurrent(context: android.content.Context, state: OnlineSession.S
 /** Round 9: audio-language chips for the current links (only when they really differ). */
 internal fun audioOptionsFor(links: List<dev.asfakul.yumeiro.online.OnlineLink>, version: String): List<dev.asfakul.yumeiro.ui.screens.watch.AudioFilterOption> {
     val al = dev.asfakul.yumeiro.online.AudioLanguages
-    val keys = links.map { al.filterKey(al.classify(it.name + " " + it.source, version)) }
+    val keys = links.map { al.filterKey(al.ofLink(it, version)) }
     val counts = keys.groupingBy { it }.eachCount()
     if (counts.size <= 1) return emptyList()
     return counts.entries.sortedWith(compareBy<Map.Entry<String, Int>> { when (it.key) { al.ORIG -> 0; "" -> 3; al.DUB_OTHER -> 2; else -> 1 } }.thenByDescending { it.value })
@@ -1428,7 +1428,7 @@ internal fun pickAudio(context: android.content.Context, state: OnlineSession.St
         return
     }
     val current = state.links.getOrNull(state.linkIndex)
-    if (current != null && al.prefers(al.classify(current.name + " " + current.source, state.version), key)) return
+    if (current != null && al.prefers(al.ofLink(current, state.version), key)) return
     dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.this_video_has_no_audio_track, "This video has no %1\$s audio track. Sources with it are listed first.", al.keyLabel(key)), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.INFO)
 }
 

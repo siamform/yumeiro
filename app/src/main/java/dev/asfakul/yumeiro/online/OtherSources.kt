@@ -141,6 +141,17 @@ object OtherSources {
         return versions.firstOrNull { !it.contains("dub", true) } ?: versions.first()
     }
 
+    /**
+     * r50 item 11: true when [other]'s links can't be said to be the playing [want] Sub / Dub version: the other title
+     * has a single unnamed version (a site without Sub / Dub) while a Sub or Dub version plays. Pure.
+     */
+    fun audioUnknownFor(want: String, versions: List<String>): Boolean {
+        val kind = want.contains("dub", true) || want.contains("sub", true)
+        if (!kind) return false
+        val v = versionFor(want, versions) ?: return false
+        return !(v.contains("dub", true) || v.contains("sub", true))
+    }
+
     /** What to ask [other]'s loadLinks for: its film, or its copy of [episode] in the matching version. */
     fun dataFor(other: OnlineDetail, version: String, episode: OnlineEpisode?): String? {
         if (episode == null) return other.playData ?: other.episodes.values.singleOrNull()?.singleOrNull()?.data
@@ -160,7 +171,8 @@ object OtherSources {
     sealed interface Hit {
         val api: String
         data class Matched(override val api: String, val title: String, val url: String = "") : Hit
-        data class Event(override val api: String, val event: LinkEvent) : Hit
+        /** [audioUnknown] (r50 item 11): the other title has no Sub / Dub split, so its links' audio isn't the version's. */
+        data class Event(override val api: String, val event: LinkEvent, val audioUnknown: Boolean = false) : Hit
     }
 
     /**
@@ -204,7 +216,8 @@ object OtherSources {
         if (data == null) { Log.i(TAG, "$apiName: \"${m.name}\" has no matching episode"); return }
         Log.i(TAG, "$apiName: matched \"${m.name}\"")
         send(Hit.Matched(apiName, m.name, m.url))
-        OnlineRepository.links(api, data).collect { send(Hit.Event(apiName, it)) }
+        val shared = audioUnknownFor(version, other.versions)
+        OnlineRepository.links(api, data).collect { send(Hit.Event(apiName, it, shared)) }
     }
 
     /** A search page this size or larger may have more on the next page. */
