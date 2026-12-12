@@ -407,8 +407,8 @@ object ExtensionManager {
     ): InstalledExtension = withContext(Dispatchers.IO) {
         ensureLoaded(context)
         if (remote.apiVersion > OnlineRuntime.API_VERSION) throw ExtensionException("${remote.name} needs a newer app version")
-        // r37 item 25: a silenced update is skipped before anything downloads.
-        if (ExtensionReview.silenced(review, _state.value.installed.any { it.key == remote.key }, remote.key)) throw ExtensionReview.Declined(remote.name)
+        // r50 item 2: "Never show again" (r37 item 25) is applied in [gate], after the quiet check: it hides the popup
+        // and no longer stops updates that need no popup.
         markBusy(remote.key, true)
         try {
             val bytes = downloadFirst(listOfNotNull(remote.url, remote.sourceUrl).distinct())
@@ -490,10 +490,14 @@ object ExtensionManager {
         mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray,
         context: Context? = null, previous: InstalledExtension? = null, key: String? = null,
     ) {
-        // r37 item 25: "Never show again" — this extension's update is skipped without a popup or a note.
-        if (ExtensionReview.silenced(mode, isUpdate, key)) throw ExtensionReview.Declined(name)
         val report = ExtensionScanner.scan(bytes)
         lastReports[name] = report
+        // r50 items 2/3/5: automatic updates always go ahead and harmless findings never ask (see quietGate).
+        val installedReport = if (isUpdate && context != null && previous != null && mode != ExtensionReview.Mode.AUTO)
+            runCatching { reportFor(context, previous) }.getOrNull() else null
+        if (ExtensionReview.quietGate(mode, isUpdate, report, installedReport)) return
+        // r37 item 25: "Never show again" — this extension's update is skipped without a popup or a note.
+        if (ExtensionReview.silenced(mode, isUpdate, key)) throw ExtensionReview.Declined(name)
         // R28 item 43: a background update that adds no new danger to what the user already installed goes ahead.
         if (mode == ExtensionReview.Mode.AUTO && isUpdate && context != null && previous != null &&
             ExtensionReview.sameRisk(report, runCatching { reportFor(context, previous) }.getOrNull())) return
@@ -761,8 +765,7 @@ object ExtensionManager {
             if (updatesForTests(listOf(now), listOf(remote)).isEmpty()) continue
             // R28 item 43: Settings → Add-ons & libraries → "Update add-ons automatically" covers CloudStream too.
             if (!ext.autoUpdate || !dev.asfakul.yumeiro.addons.AddonManager.autoAll(context)) continue
-            // r37 item 25: the user chose "Never show again" for this extension's update popup.
-            if (ExtensionReview.updateMuted(ext.key)) continue
+            // r50 item 2: "Never show again" (r37 item 25) hides the popup; it no longer stops automatic updates.
             runCatching { install(context, remote, ExtensionReview.Mode.AUTO) }.onSuccess { updated += it.name }.onFailure {
                 // NBUG-16 NB16-6: a refused update used to vanish into `failed`, which nothing showed.
                 // Reported once per extension version per app run; the Update button stays.

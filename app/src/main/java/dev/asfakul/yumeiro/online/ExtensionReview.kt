@@ -69,6 +69,25 @@ object ExtensionReview {
         return installed.findings.map { it.title }.toSet().containsAll(update.findings.map { it.title })
     }
 
+    /**
+     * r50 items 2, 3, 5 (owner: "most extensions don't auto-update; the 'Nothing harmful found, but some things are
+     * worth knowing' warning is annoying; verification should be automatic like competitors; no extension should show
+     * error messages"). CloudStream, Mihon and AnymeX install and update without a code report. True = go ahead with
+     * no popup; the report is still listed under Security checks:
+     *  - an automatic update ([Mode.AUTO]) with auto-update on: always (it was held back by any red finding),
+     *  - any other update that flags nothing dangerous the installed build (already accepted) didn't flag,
+     *  - a first install with nothing dangerous (the "worth knowing" level no longer asks).
+     * Still asked: a first install flagged dangerous, an update adding a new dangerous finding; a file that can't be
+     * read is never installed. Pure, unit-tested (r50/ExtensionQuietGateTest).
+     */
+    fun quietGate(mode: Mode, isUpdate: Boolean, report: ExtensionScanner.Report, installed: ExtensionScanner.Report?): Boolean {
+        if (!report.readable) return false
+        if (isUpdate && mode == Mode.AUTO) return true
+        fun danger(r: ExtensionScanner.Report) = r.findings.filter { it.level == ExtensionScanner.Level.DANGER }.map { it.title }.toSet()
+        if (isUpdate && installed != null && installed.readable && danger(installed).containsAll(danger(report))) return true
+        return report.level != ExtensionScanner.Level.DANGER
+    }
+
     fun needsAsking(mode: Mode, report: ExtensionScanner.Report): Boolean = when (mode) {
         Mode.ALWAYS -> true
         Mode.IF_RISKY -> report.level != ExtensionScanner.Level.SAFE || !report.readable
