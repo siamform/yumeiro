@@ -97,7 +97,7 @@ class LibraryLayoutTest {
         assertTrue("Video / Music tabs", has("library_tab_video") && has("library_tab_music"))
         // r37 item 5: manga / novels stay on Reading; the Video tab shows the saved titles under category tabs.
         assertFalse("Video tab: no Reading shelf", has("lib_shelf_reading") || has("lib_shelf_book"))
-        assertFalse("music is not on the Video tab", has("lib_fav_card"))
+        assertFalse("music is not on the Video tab", has("lib_music_card"))
         assertTrue("layout sheet on the Video tab", has("shelf_layout_open"))
         assertTrue("category tabs", has("lib_cat_video"))
         assertFalse("vertical grid by default: no shelf plank", has("lib_shelf_cat_plank"))
@@ -105,7 +105,8 @@ class LibraryLayoutTest {
         click("shelf_layout_open"); click("shelf_scroll_horizontal")
         assertTrue("horizontal shelves on request", has("lib_shelf_cat_plank"))
         click("library_tab_music")
-        assertTrue("Music tab: liked songs", has("lib_fav_card"))
+        // r50 D53 (owner item 25): the "Liked songs" hero became the "Your music" overview card.
+        assertTrue("Music tab: overview card", has("lib_music_card"))
         assertFalse(has("lib_shelf_cat"))
         assertEquals("Reading keeps its own pick", ShelfLayout.Scroll.VERTICAL, ShelfLayout.state(ShelfLayout.Page.READING).value.scroll)
     }

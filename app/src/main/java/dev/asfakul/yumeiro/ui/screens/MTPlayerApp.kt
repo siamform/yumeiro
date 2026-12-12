@@ -1192,6 +1192,9 @@ fun MTPlayerApp(
                             OpaquePage {
                             LibraryScreen(
                                 outsideFavorites = viewModel.favoriteOutsideTracks.collectAsState().value,
+                                playlistOutside = viewModel.playlistOutsideTracks.collectAsState().value,
+                                likedVideos = favoriteVideos,
+                                onPlayVideo = { v, q -> viewModel.playVideo(v, q) },
                                 stats = stats,
                                 playlists = playlists,
                                 allTracks = rawTracks,
@@ -1915,7 +1918,7 @@ fun MTPlayerApp(
                 onDismiss = viewModel::closeTrackOptions,
                 onPlayNext = { viewModel.playNext(track) },
                 onAddToQueue = { viewModel.addToQueue(track) },
-                onAddToPlaylist = { viewModel.openAddToPlaylist(listOf(track.id)) },
+                onAddToPlaylist = { viewModel.openAddToPlaylistTracks(listOf(track)) },
                 onToggleFavorite = { viewModel.onToggleFavorite(track) },
                 onShowDetails = { trackForDetailsDialog = track },
                 onDownload = if (yt != null) ({

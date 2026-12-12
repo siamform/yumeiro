@@ -3049,6 +3049,9 @@
     <string name="turn_off_new_episode_alerts">Turn off new-episode alerts</string>
     <string name="alert_me_about_new_episodes">Alert me about new episodes</string>
     <string name="your_music">Your music</string>
+    <string name="liked">Liked</string>
+    <string name="see_all_n">See all %1$d</string>
+    <string name="liked_count_n">%1$d liked</string>
     <string name="liked_songs">Liked songs</string>
     <string name="tap_the_heart_on_any_song">Tap the heart on any song to keep it here</string>
     <string name="same_wi_fi_room">Same Wi-Fi room</string>

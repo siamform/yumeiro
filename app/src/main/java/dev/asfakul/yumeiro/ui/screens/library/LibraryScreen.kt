@@ -133,6 +133,11 @@ fun LibraryScreen(
     onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
     onOpenNovel: (dev.asfakul.yumeiro.sources.novel.NovelItem) -> Unit = {},
     outsideFavorites: List<AudioTrack> = emptyList(),
+    /** r50 item 25: playlist songs outside the library (YouTube Music, Telegram), so playlists list and play them. */
+    playlistOutside: List<AudioTrack> = emptyList(),
+    /** r50 item 48: liked device videos, shown with the favourite titles in the Video tab's Liked row. */
+    likedVideos: List<dev.asfakul.yumeiro.data.model.VideoItem> = emptyList(),
+    onPlayVideo: (dev.asfakul.yumeiro.data.model.VideoItem, List<dev.asfakul.yumeiro.data.model.VideoItem>) -> Unit = { _, _ -> },
 ) {
     var selectedPlaylistId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) } // kept across rotation
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -143,7 +148,22 @@ fun LibraryScreen(
 
     var playlistToDelete by remember { mutableStateOf<Playlist?>(null) }
 
-    val trackMap = remember(allTracks) { allTracks.associateBy { it.id } }
+    val trackMap = remember(allTracks, outsideFavorites, playlistOutside) { libraryTrackMap(allTracks, outsideFavorites, playlistOutside) }
+    // r50 item 25: playlists downloaded from YouTube Music (kept by DownloadedPlaylists), with their songs on the device.
+    val libCtx = androidx.compose.ui.platform.LocalContext.current
+    val dlItems by dev.asfakul.yumeiro.online.download.OnlineDownloads.items.collectAsState()
+    val dlPlaylistEntries by dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.all.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(libCtx)
+            dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.load(libCtx)
+        }
+    }
+    val downloadedPlaylists = remember(dlItems, dlPlaylistEntries) {
+        val byId = dev.asfakul.yumeiro.online.download.OnlineDownloads.savedSongs(dlItems)
+            .mapNotNull { d -> d.ytId?.let { it to dev.asfakul.yumeiro.youtube.YouTubePlayback.toTrack(dev.asfakul.yumeiro.ui.screens.youtube.ymSavedSong(d)) } }.toMap()
+        libraryDownloadedPlaylists(dlPlaylistEntries, byId)
+    }
     val selectedPlaylist = playlists.firstOrNull { it.id == selectedPlaylistId }
     val listenedMs by dev.asfakul.yumeiro.player.ListeningTime.total.collectAsState()
     // r31 §8 (F1): the shelves read the saved shows and books (loaded off the main thread).
@@ -600,6 +620,8 @@ fun LibraryScreen(
                         contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 140.dp)),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
+                        // r50 item 48 (owner: "Library must show all liked items"): favourite titles and liked videos.
+                        likedVideoSection(likedVideos, onPlayVideo, onOpenTitle = { onOpenOnlineTitle(it) })
                         // r39 item 37: one list. Downloaded titles sit with the saved ones (marked, and they open their
                         // normal page, offline too); the Downloaded shelf is gone.
                         videoCategorySection(
@@ -624,7 +646,7 @@ fun LibraryScreen(
                             recentlyPlayed = recentlyPlayed, mostPlayed = mostPlayed, currentPlayingTrack = currentPlayingTrack,
                             onPlay = onTrackClick, onOpenMusic = onNavigateToMusic, onOpenEqualizer = onNavigateToEqualizer,
                             onRescan = onRescanClick, onCreatePlaylist = { showCreateDialog = true }, onOpenPlaylist = { selectedPlaylistId = it },
-                            listenedMs = listenedMs, outsideFavorites = outsideFavorites,
+                            listenedMs = listenedMs, outsideFavorites = outsideFavorites, downloadedPlaylists = downloadedPlaylists,
                         )
                     }
                 }
@@ -632,6 +654,26 @@ fun LibraryScreen(
         }
     }
 }
+
+/**
+ * r50 item 25: every song a playlist can hold, by id: the library's, then liked ones outside it, then other playlist
+ * songs outside it (YouTube Music, Telegram). Before, only library songs were found, so an online song added to a
+ * playlist never showed. Pure.
+ */
+internal fun libraryTrackMap(library: List<AudioTrack>, likedOutside: List<AudioTrack>, playlistOutside: List<AudioTrack>): Map<String, AudioTrack> {
+    val m = LinkedHashMap<String, AudioTrack>(library.size + likedOutside.size + playlistOutside.size)
+    library.forEach { m[it.id] = it }
+    likedOutside.forEach { m.putIfAbsent(it.id, it) }
+    playlistOutside.forEach { m.putIfAbsent(it.id, it) }
+    return m
+}
+
+/** r50 item 25: the downloaded playlists that have songs on the device, newest first, songs in the playlist's order. Pure. */
+internal fun libraryDownloadedPlaylists(entries: List<dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.Entry>, saved: Map<String, AudioTrack>): List<LibraryDownloadedPlaylist> =
+    entries.mapNotNull { e ->
+        val tracks = dev.asfakul.yumeiro.youtube.music.DownloadedPlaylists.onDevice(e, saved)
+        if (tracks.isEmpty()) null else LibraryDownloadedPlaylist(e.browseId, e.title, e.thumbnail, tracks, e.ids.size)
+    }
 
 /** r36 B4: the Library's two tabs; [tag] is used in test tags. */
 enum class LibraryTab(val tag: String) { VIDEO("video"), MUSIC("music") }

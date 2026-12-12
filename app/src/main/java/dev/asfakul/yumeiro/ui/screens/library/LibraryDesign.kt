@@ -219,6 +219,12 @@ internal fun likedSongs(allTracks: List<AudioTrack>, outside: List<AudioTrack>):
     return local + outside.filter { ids.add(it.id) }
 }
 
+/** r50 items 25 / 48: liked songs listed in Library before "See all". */
+internal const val LIKED_SHOWN = 5
+
+/** r50 item 25: a playlist downloaded from YouTube Music, with the songs that are on the device (in order). */
+data class LibraryDownloadedPlaylist(val id: String, val title: String, val thumbnail: String?, val tracks: List<AudioTrack>, val total: Int)
+
 internal fun LazyListScope.musicOverview(
     stats: StorageStats,
     playlists: List<Playlist>,
@@ -239,6 +245,7 @@ internal fun LazyListScope.musicOverview(
     statsEntry: (@Composable () -> Unit)? = null,
     shelves: (LazyListScope.() -> Unit)? = null,
     outsideFavorites: List<AudioTrack> = emptyList(),
+    downloadedPlaylists: List<LibraryDownloadedPlaylist> = emptyList(),
 ) {
     // Round 2: only what the user did. Liked = songs they hearted; playlists = ones they made
     // (the internal liked list is shown as the hero, not counted twice); play time = measured.
@@ -250,16 +257,14 @@ internal fun LazyListScope.musicOverview(
     if (statsEntry != null) item(key = "stats_entry") { statsEntry() }
     // r31 §8 (F1): the cover shelves (My List, Reading) stand right under the shortcuts.
     shelves?.invoke(this)
+    // r50 items 25 / 48 (owner: "remove the redundant Liked songs section; all liked items must show in Library"):
+    // the "Liked songs" hero is gone. A plain overview card keeps the counts, and the liked songs themselves are
+    // listed in a "Liked" section below (device, YouTube Music and Telegram songs, the same list as Music > Favorites).
     item(key = "hero") {
         LibraryHero(
-            overline = tr(R.string.your_music, "Your music"), title = tr(R.string.liked_songs, "Liked songs"),
-            subtitle = if (favorites.isEmpty()) tr(R.string.tap_the_heart_on_any_song, "Tap the heart on any song to keep it here") else songsLabel(favorites.size, favorites.sumOf { it.durationMs }),
-            glyph = "夢", testTag = "lib_fav_card", onClick = onOpenMusic,
-            trailing = {
-                RoundAction(Icons.Default.PlayArrow, tr(R.string.play_liked_songs, "Play liked songs"), filled = true, testTag = "lib_play_liked") {
-                    if (favorites.isEmpty()) onOpenMusic() else onPlay(favorites.first(), favorites)
-                }
-            },
+            overline = tr(R.string.library, "Library"), title = tr(R.string.your_music, "Your music"),
+            subtitle = songsLabel(stats.audioCount + favorites.count { f -> allTracks.none { it.id == f.id } }, allTracks.sumOf { it.durationMs }),
+            glyph = "夢", testTag = "lib_music_card", onClick = onOpenMusic,
             bottom = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("storage_stat_banner")) {
                     HeroStat("${stats.audioCount}", "songs", Modifier.weight(1f))
@@ -269,6 +274,45 @@ internal fun LazyListScope.musicOverview(
                 }
             },
         )
+    }
+    item(key = "liked_h") {
+        LibrarySectionHeader(tr(R.string.liked, "Liked"),
+            if (favorites.isEmpty()) tr(R.string.tap_the_heart_on_any_song, "Tap the heart on any song to keep it here") else songsLabel(favorites.size, favorites.sumOf { it.durationMs }),
+            if (favorites.isEmpty()) null else tr(R.string.play_all, "Play all"),
+            if (favorites.isEmpty()) null else ({ onPlay(favorites.first(), favorites) }), testTag = "lib_play_liked")
+    }
+    if (favorites.isNotEmpty()) {
+        itemsIndexed(favorites.take(LIKED_SHOWN), key = { _, t -> "lk_" + t.id }) { _, t ->
+            Row(Modifier.fillMaxWidth().clip(yuRound(16)).clickable { onPlay(t, favorites) }.testTag("lib_liked_song_${t.id}").padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                TrackArtwork(t.albumArtUri, t.albumId, 48.dp, 12.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t.title, color = if (currentPlayingTrack?.id == t.id) SpotifyGreen else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(t.artist, color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(Icons.Default.Favorite, null, tint = SpotifyGreen, modifier = Modifier.size(18.dp))
+            }
+        }
+        if (favorites.size > LIKED_SHOWN) item(key = "liked_more") {
+            Text(tr(R.string.see_all_n, "See all %1\$d", favorites.size), color = SpotifyGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.clip(yuRound(12)).clickable(onClick = onOpenMusic).testTag("lib_liked_more").padding(horizontal = 8.dp, vertical = 6.dp))
+        }
+    }
+    // r50 item 25: playlists downloaded from YouTube Music stand in Library too (they play offline, in order).
+    if (downloadedPlaylists.isNotEmpty()) {
+        item(key = "dlpl_h") { LibrarySectionHeader(tr(R.string.ym_downloaded_playlists, "Downloaded playlists"), tr(R.string.ym_plays_offline, "Plays offline")) }
+        item(key = "dlpl") {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.testTag("lib_downloaded_playlists")) {
+                items(downloadedPlaylists, key = { "dp_" + it.id }) { pl ->
+                    Column(Modifier.width(132.dp).clip(yuRound(16)).clickable { pl.tracks.firstOrNull()?.let { onPlay(it, pl.tracks) } }.testTag("lib_dl_playlist_${pl.id}").padding(bottom = 10.dp)) {
+                        TrackArtwork(pl.thumbnail ?: pl.tracks.firstOrNull()?.albumArtUri, pl.id, 132.dp, 16.dp)
+                        Spacer(Modifier.height(8.dp))
+                        Text(pl.title, color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(tr(R.string.ym_saved_of, "%1\$d of %2\$d saved", pl.tracks.size, pl.total), color = TextTertiary, fontSize = 11.sp, maxLines = 1)
+                    }
+                }
+            }
+        }
     }
     if (recentlyPlayed.isNotEmpty()) {
         item(key = "recent_h") { LibrarySectionHeader("Jump back in", tr(R.string.recently_played, "Recently played")) }
