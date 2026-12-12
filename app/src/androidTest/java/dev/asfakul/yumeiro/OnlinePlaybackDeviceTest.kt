@@ -195,7 +195,9 @@ class OnlinePlaybackDeviceTest {
         rule.runOnUiThread { dev.asfakul.yumeiro.online.OnlineSession.play(ctx, detail) }
         val first = waitForPlayback("dead_pick_first", 120_000)
         assertTrue("title did not play first: $first", first.firstFrame)
-        rule.waitUntil(60_000) { dev.asfakul.yumeiro.online.OnlineSession.state.value?.linksDone == true }
+        // r52 (main v2.6.3 run 48988792767: not done 74 s after start): other sources keep answering after the first
+        // picture; the session marks the list done when all have answered or at its own bound. Wait for that bound.
+        rule.waitUntil(dev.asfakul.yumeiro.online.OnlineSession.LINKS_DONE_BOUND_MS + 10_000) { dev.asfakul.yumeiro.online.OnlineSession.state.value?.linksDone == true }
         val dead = "http://127.0.0.1:9/yumeiro-dead-source.mp4"
         val deadIndex = dev.asfakul.yumeiro.online.OnlineSession.addLinkForTest(
             dev.asfakul.yumeiro.online.OnlineLink("Dead source", "test", dead, null, 720, isHls = false, isDash = false, headers = emptyMap()),

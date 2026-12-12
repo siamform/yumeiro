@@ -47,6 +47,8 @@ object OnlineSession {
     const val PAGE = 10
     /** Hard cap on waiting for any link. */
     private const val FIRST_LINK_TIMEOUT_MS = 80_000L
+    /** Longest the link gathering runs before [State.linksDone] is set (all sources answered, or this bound). */
+    internal const val LINKS_DONE_BOUND_MS = FIRST_LINK_TIMEOUT_MS + 60_000L
 
     enum class Phase { RESOLVING, PLAYING, FAILED }
 
@@ -574,7 +576,7 @@ object OnlineSession {
             val market = MarketProbe.sweep(context, start.detail, start.version, start.episode, AdultContent.isAdult(start.detail.api, start.detail.type), begun,
                 anyPlayable = { started || links.values.any { !it.audioOnly } },
                 loaded = { p -> p.apis.forEach { a -> probeApis[a.name] = p } })
-            val ok = withTimeoutOrNull(FIRST_LINK_TIMEOUT_MS + 60_000L) {
+            val ok = withTimeoutOrNull(LINKS_DONE_BOUND_MS) {
                 merge(ownFlow, sweep, market).transformWhile { ev ->
                     emit(ev)
                     // Round 2 (heat): once a video plays and enough backups are in, stop asking the
