@@ -19,9 +19,6 @@ import dev.asfakul.yumeiro.online.telegram.td.TgLibrary
 import dev.asfakul.yumeiro.online.telegram.td.TgChat
 import dev.asfakul.yumeiro.online.telegram.td.TgVideo
 import dev.asfakul.yumeiro.ui.components.PillTabRow
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -205,10 +202,7 @@ fun TelegramHome(onBack: () -> Unit) {
     // is read once (its newest videos, four chats at a time); nothing from other chats or groups. No stars: a hint.
     val starredPages by produceState<Map<Long, List<TgVideo>>?>(null, ready, library, chatsTick, starred) {
         val lib = library
-        value = if (!ready || lib == null) null else if (starred.isEmpty()) emptyMap() else coroutineScope {
-            val gate = kotlinx.coroutines.sync.Semaphore(4)
-            starred.distinct().map { id -> async { gate.acquire(); try { id to runCatching { lib.newestVideos(id, TgHomeFeed.READ_PER_CHAT) }.recoverCatching { lib.videos(id, "", 0, TgHomeFeed.READ_PER_CHAT).videos }.getOrDefault(emptyList()) } finally { gate.release() } } }.awaitAll()
-        }.toMap()
+        value = if (!ready || lib == null) null else TgHomeFeed.starredPages(lib, starred)
     }
     val recent = remember(starredPages, starred) { starredPages?.let { p -> TgHomeFeed.fromStarred(p.values.flatten(), starred) } }
     val chatList = chats.toList()
