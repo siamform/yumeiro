@@ -2,6 +2,9 @@
 # check: weekly on Monday plus manual. Kover is applied only here (-Pyumeiro.coverage=true, app/build.gradle.kts).
 name: Coverage
 on:
+  # Before this file is on main it cannot be dispatched: push a throwaway branch coverage-run/<name> to run it.
+  push:
+    branches: ["coverage-run/**"]
   schedule:
     - cron: "40 3 * * 1"
   workflow_dispatch:

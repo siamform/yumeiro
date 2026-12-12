@@ -4,6 +4,10 @@
 # Note: device-check cancels an in-progress run of the same kind on the same branch (its concurrency group).
 name: Pre-release gate
 on:
+  # A branch gate-run/<release-branch> pushed at the release head runs the gate on <release-branch> (dispatch needs
+  # this file on main, which a release PR doesn't have yet).
+  push:
+    branches: ["gate-run/**"]
   workflow_dispatch:
     inputs:
       ref:
@@ -13,7 +17,7 @@ permissions:
   contents: read
   actions: write
 concurrency:
-  group: pre-release-gate-${{ inputs.ref }}
+  group: pre-release-gate-${{ inputs.ref || github.ref_name }}
   cancel-in-progress: false
 jobs:
   gate:
@@ -27,5 +31,7 @@ jobs:
       - name: Dispatch and wait
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: ${{ inputs.ref }}
-        run: scripts/ci/pre_release_gate.sh "$REF" | tee -a "$GITHUB_STEP_SUMMARY"
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          REF=${INPUT_REF:-${GITHUB_REF_NAME#gate-run/}}
+          scripts/ci/pre_release_gate.sh "$REF" | tee -a "$GITHUB_STEP_SUMMARY"
