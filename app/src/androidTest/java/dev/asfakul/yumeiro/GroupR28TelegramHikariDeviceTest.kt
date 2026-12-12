@@ -80,13 +80,13 @@ class GroupR28TelegramHikariDeviceTest {
         return played to (SystemClock.elapsedRealtime() - t0)
     }
 
-    /** The source with a "read the post again" hook when this build has one (the old build has no such parameter). */
-    private fun source(client: TdClient, size: Long, fresh: suspend () -> JsonObject?): TdFileSource {
-        val withRefresh = TdFileSource::class.java.constructors.firstOrNull { it.parameterCount == 7 && it.parameterTypes[6] == Function1::class.java }
-        return if (withRefresh != null) {
-            withRefresh.newInstance(client, TdLikeFiles.FILE_ID, size, "video/mp4", 25_000L, 4L * 1024 * 1024, fresh) as TdFileSource
-        } else TdFileSource(client, TdLikeFiles.FILE_ID, size, "video/mp4")
-    }
+    /**
+     * The source with its "read the post again" hook. r49: this used to look the constructor up by reflection (7
+     * parameters, for the pre-R28 build); since r34 added the play window it has more, so the lookup found nothing and
+     * the check silently ran without the hook.
+     */
+    private fun source(client: TdClient, size: Long, fresh: suspend () -> JsonObject?): TdFileSource =
+        TdFileSource(client, TdLikeFiles.FILE_ID, size, "video/mp4", refresh = fresh)
 
     @Test fun a_telegramPlaysWhatHikariPlays() {
         val inst = InstrumentationRegistry.getInstrumentation()

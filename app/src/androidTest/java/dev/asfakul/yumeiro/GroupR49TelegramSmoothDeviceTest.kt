@@ -68,13 +68,18 @@ class GroupR49TelegramSmoothDeviceTest {
         val (url, src) = open(bytes(), ratePerSecond = 320L * 1024, restartMs = 4_000)
         val started = runCatching { rule.waitUntil(45_000) { PlaybackDiagnostics.state.value.firstFrame }; true }.getOrDefault(false)
         assertTrue("never reached the first frame · error=${PlaybackDiagnostics.state.value.error}", started)
-        // Watch 40 s of the 60 s video; count every time it went back to buffering.
+        // Start-up ends at the player's first READY; from then on, watch 40 s and count every return to buffering.
+        rule.waitUntil(20_000) { onUi { it.playbackState } == Player.STATE_READY }
         var stalls = 0; var stalledMs = 0L; var wasBuffering = false
-        val until = SystemClock.elapsedRealtime() + 40_000
+        val t0 = SystemClock.elapsedRealtime()
+        val until = t0 + 40_000
         while (SystemClock.elapsedRealtime() < until) {
             val st = onUi { it.playbackState } ?: Player.STATE_IDLE
             val buffering = st == Player.STATE_BUFFERING
-            if (buffering && !wasBuffering) stalls++
+            if (buffering && !wasBuffering) {
+                stalls++
+                log("GR49_TG_A stall at ${SystemClock.elapsedRealtime() - t0} ms position=${onUi { it.currentPosition }} buffered=${onUi { it.bufferedPosition }} restarts=${td?.restarts?.get()}")
+            }
             if (buffering) stalledMs += 200
             wasBuffering = buffering
             if (st == Player.STATE_ENDED) break
