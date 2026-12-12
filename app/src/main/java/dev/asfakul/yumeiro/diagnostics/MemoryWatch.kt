@@ -224,6 +224,7 @@ object MainThreadWatchdog {
                     var nextSample = SystemClock.uptimeMillis() + 1000
                     val kinds = ArrayList<String>().apply { add(kindOf(Looper.getMainLooper().thread.stackTrace)) }
                     var oursSeen = appFrames(Looper.getMainLooper().thread.stackTrace)
+                    var extSeen = extensionFrames(Looper.getMainLooper().thread.stackTrace)
                     while (ran.get() == 0L && running) {
                         runCatching { Thread.sleep(100) }
                         if (ran.get() == 0L && SystemClock.uptimeMillis() >= nextSample) {
@@ -231,6 +232,7 @@ object MainThreadWatchdog {
                             val trace = Looper.getMainLooper().thread.stackTrace
                             kinds += kindOf(trace)
                             appFrames(trace).takeIf { !it.startsWith("(") }?.let { oursSeen = it }
+                            if (extSeen.isEmpty()) extSeen = extensionFrames(trace)
                             Log.w("YuStall", "still stalled ${SystemClock.uptimeMillis() - posted}ms, ours: " + appFrames(trace) +
                                 " | top: " + trace.take(3).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName })
                         }
@@ -245,7 +247,8 @@ object MainThreadWatchdog {
                     // r48 item 30: a stall the user could feel (over 2 s) goes to the diagnostics log.
                     val took = SystemClock.uptimeMillis() - posted
                     if (took >= 2_000 && kind != "harness") runCatching {
-                        DiagLog.log(DiagLog.Cat.FREEZE, "main thread", "not responding for ${took} ms · $kind · $oursSeen", key = oursSeen.take(80))
+                        val where = stallWhere(oursSeen, extSeen)
+                        DiagLog.log(DiagLog.Cat.FREEZE, "main thread", "not responding for ${took} ms · $kind · $where", key = where.take(80))
                     }
                 }
                 runCatching { Thread.sleep(1000) }
@@ -268,6 +271,20 @@ object MainThreadWatchdog {
             else -> "app"
         }
     }
+
+    /**
+     * r50 item 49: an extension's frames (its dex classes), innermost first, so a freeze names the extension
+     * instead of "(framework only)" (v2.6.2 TECNO KC2 report).
+     */
+    internal fun extensionFrames(trace: Array<StackTraceElement>, max: Int = 3): String =
+        trace.asSequence()
+            .filter { runCatching { dev.asfakul.yumeiro.online.ExtensionWindowWatch.isExtensionClass(it.className) }.getOrDefault(false) }
+            .map { it.className + "." + it.methodName }
+            .distinct().take(max).joinToString(" < ")
+
+    /** Pure → unit tested: what a freeze entry names; our frames first, else the extension's. */
+    internal fun stallWhere(ours: String, ext: String): String =
+        if (ours.startsWith("(") && ext.isNotEmpty()) "extension code: $ext" else ours
 
     /** The first frames that belong to the app (composables included), innermost first. */
     internal fun appFrames(trace: Array<StackTraceElement>, max: Int = 8): String =

@@ -55,4 +55,31 @@ class GroupR50BackgroundLoadDeviceTest {
         sp.delete()
         log("R50BG_RESULT PASS")
     }
+
+    /**
+     * r50 item 49 (v2.6.2 TECNO KC2 · Android 9: first screen after 13435 ms, then 6748 ms not responding · extension).
+     * On screen, StreamPlay still waits until the first screen has settled; after that it loads. The settle is
+     * measured on this device: at least the delay after the first screen. R50BG49_RESULT PASS.
+     */
+    @Test fun webViewPluginWaitsForTheFirstScreenToSettle() {
+        val ctx = rule.activity
+        val sp = fetch("https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/StreamPlay.cs3", "r50bg49_streamplay.cs3")
+        assumeTrue("StreamPlay's file could not be downloaded (network)", sp != null && sp.length() > 10_000)
+        BackgroundLoad.testBackground = null
+        try {
+            BackgroundLoad.testSettled = false
+            assertTrue("before the first screen settles StreamPlay waits", BackgroundLoad.holdsBack(ctx, sp!!))
+            BackgroundLoad.testSettled = null
+            val end = android.os.SystemClock.uptimeMillis() + 30_000
+            while (!BackgroundLoad.isSettled() && android.os.SystemClock.uptimeMillis() < end) { rule.waitForIdle(); Thread.sleep(200) }
+            val first = BackgroundLoad.firstScreenAt; val at = BackgroundLoad.settledAt
+            val delay = BackgroundLoad.settleDelayMs(DeviceClass.lowEnd)
+            log("first screen at $first, settled at $at (+${at - first} ms, delay $delay, lowEnd=${DeviceClass.lowEnd})")
+            assertTrue("the first screen was seen", first > 0)
+            assertTrue("the app settled within 30 s", BackgroundLoad.isSettled())
+            assertTrue("settled no sooner than the delay after the first screen", at - first >= delay)
+            assertFalse("once settled StreamPlay loads", BackgroundLoad.holdsBack(ctx, sp))
+        } finally { BackgroundLoad.testSettled = null; sp?.delete() }
+        log("R50BG49_RESULT PASS")
+    }
 }

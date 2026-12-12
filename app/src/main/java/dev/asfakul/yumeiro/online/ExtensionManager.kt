@@ -224,7 +224,7 @@ object ExtensionManager {
      * in the background.
      */
     fun loadWaiting(context: Context) {
-        if (BackgroundLoad.waiting.isEmpty() || BackgroundLoad.mustWait(context)) return
+        if (BackgroundLoad.waiting.isEmpty() || BackgroundLoad.mustWait(context) || !BackgroundLoad.isSettled()) return
         scope.launch {
             mutex.withLock {
                 val keys = BackgroundLoad.waiting.toList()
@@ -820,9 +820,9 @@ object ExtensionManager {
         // the process with no screen, loaded StreamPlay, and its load posted `new WebView()` to the main thread.
         // Chromium's cold start in a background-priority process held the main thread past the job's stop
         // deadline → "No response to onStopJob" ANR. A plugin that builds WebViews now waits for the app's UI.
-        if (BackgroundLoad.mustWait(context) && BackgroundLoad.buildsWebViews(context, file)) {
+        if (BackgroundLoad.holdsBack(context, file)) {
             BackgroundLoad.waiting += ext.key
-            Log.i(TAG, "${ext.internalName} builds WebViews: waits for the app to open (background process)")
+            Log.i(TAG, "${ext.internalName} builds WebViews: waits for the app's first screen to settle")
             return LoadInfo(error = null, loaded = false)
         }
         return try {

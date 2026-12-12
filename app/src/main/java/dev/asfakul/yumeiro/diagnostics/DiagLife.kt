@@ -35,6 +35,7 @@ object DiagLife : Application.ActivityLifecycleCallbacks {
     override fun onActivityResumed(activity: Activity) {
         if (firstShown) return
         firstShown = true
+        runCatching { dev.asfakul.yumeiro.online.BackgroundLoad.onFirstScreen(activity) } // r50 item 49
         val ms = SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()
         DiagLog.log(if (ms > 5_000) DiagLog.Cat.PERFORMANCE else DiagLog.Cat.LIFECYCLE, "startup", "first screen after $ms ms")
     }
