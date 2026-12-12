@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro
 
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.util.Log
@@ -91,6 +92,25 @@ class HomeNavigationDeviceTest {
      * row. Something watched (earlier classes in the suite): a card resumes it, in the player at the saved spot, or
      * on its title page when it can't play (r48 item 38). Either way Back returns to the feed.
      */
+    private fun boundsOf(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true)[0].fetchSemanticsNode().boundsInRoot }.getOrNull()
+
+    /** Scrolls the feed so the first [tag] node is fully between the top header and the bottom dock. */
+    private fun clearOfOverlays(tag: String) {
+        repeat(3) {
+            val card = boundsOf(tag) ?: return
+            val dockTop = boundsOf("app_dock")?.top ?: Float.MAX_VALUE
+            val headerBottom = boundsOf("hide_on_scroll_header")?.bottom ?: 0f
+            log("$tag bounds=$card dockTop=$dockTop headerBottom=$headerBottom")
+            val dy = when {
+                card.bottom > dockTop - 16f -> card.bottom - dockTop + 48f
+                card.top < headerBottom + 16f -> card.top - headerBottom - 48f
+                else -> return
+            }
+            rule.onNodeWithTag("online_home_list", true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, dy) }
+            rule.waitForIdle()
+        }
+    }
+
     @Test fun h2_continueWatchingCardResumes() {
         closeGuide()
         waitTag("online_home")
@@ -98,6 +118,10 @@ class HomeNavigationDeviceTest {
             rule.onNodeWithTag("online_home_list", true).performScrollToNode(androidx.compose.ui.test.hasTestTag("online_continue")); rule.waitForIdle()
         }
         if (!has("online_continue_card")) { log("continue: nothing watched, no row (by design)"); return }
+        // r52 (api36 run 49011278197): the tap left no trace (no opening layer, no session line). performScrollToNode
+        // only brings the card into the list's bounds, and the list runs under the dock (edge-to-edge on API 35+),
+        // so the centre tap could land on the dock. Bring the card clear of the dock and the header, as a user would.
+        clearOfOverlays("online_continue_card")
         rule.onAllNodesWithTag("online_continue_card", true)[0].performClick()
         val until = android.os.SystemClock.uptimeMillis() + 60_000
         while (android.os.SystemClock.uptimeMillis() < until && !has("video_player_root") && !has("online_detail_screen")) Thread.sleep(300)

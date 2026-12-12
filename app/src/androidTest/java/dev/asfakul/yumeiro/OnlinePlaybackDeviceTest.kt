@@ -112,26 +112,38 @@ class OnlinePlaybackDeviceTest {
     @Test fun b_extensionLinkPlays() {
         installArchive()
         val api = ExtensionManager.provider("Internet Archive")!!
-        val (title, link, subs) = runBlocking {
-            // Archive's featured list changes daily and may lead with restricted (403) TV recordings,
-            // so search public-domain films as well and skip links the host refuses.
-            // Known public-domain films come first; the live home list (often podcasts today) is a fallback.
-            val urls = listOf("https://archive.org/details/his_girl_friday", "https://archive.org/details/f20110625mad") +
-                runCatching { OnlineRepository.home(api, force = true).flatMap { it.items }.map { it.url } }.getOrDefault(emptyList()).take(15)
-            for (url in urls) {
-                val d = runCatching { OnlineRepository.load(api, url) }.getOrNull() ?: continue
-                val data = d.playData ?: d.episodes.values.firstOrNull()?.firstOrNull()?.data ?: continue
+        // Archive's featured list changes daily and may lead with restricted (403) TV recordings, so known
+        // public-domain films come first; the live home list (often podcasts today) is a fallback.
+        // r52 (api33-lowram run 49011278197): every his_girl_friday video file answered 502 after 10 s, so one
+        // title is not enough. A title is skipped only when its link is dead again right after the attempt (the
+        // host's fault, logged); a link that answers but does not play still fails the test.
+        val urls = listOf(
+            "https://archive.org/details/his_girl_friday",
+            "https://archive.org/details/house_on_haunted_hill_ipod",
+            "https://archive.org/details/charlie_chaplin_film_fest",
+            "https://archive.org/details/JungleBook",
+        ) + runCatching { runBlocking { OnlineRepository.home(api, force = true) }.flatMap { it.items }.map { it.url } }.getOrDefault(emptyList()).take(10)
+        val tried = mutableListOf<String>()
+        for (url in urls) {
+            val found = runBlocking {
+                val d = runCatching { OnlineRepository.load(api, url) }.getOrNull() ?: return@runBlocking null
+                val data = d.playData ?: d.episodes.values.firstOrNull()?.firstOrNull()?.data ?: return@runBlocking null
                 val events = OnlineRepository.links(api, data).toList()
                 Log.i("MTDeviceTest", "links for ${d.name}: ${events.joinToString { it.toString().take(200) }}")
                 val links = OnlineRepository.sortLinks(events.filterIsInstance<LinkEvent.Link>().map { it.link })
-                val ok = links.firstOrNull { !it.audioOnly && reachable(it.url) }
-                if (ok != null) { playableTitle = d.name; playableUrl = url; return@runBlocking Triple(d.name, ok, events.filterIsInstance<LinkEvent.Subtitle>().map { it.subtitle }) }
-            }
-            error("no links")
+                links.firstOrNull { !it.audioOnly && reachable(it.url) }?.let { Triple(d, it, events.filterIsInstance<LinkEvent.Subtitle>().map { e -> e.subtitle }) }
+            } ?: continue
+            val (d, link, subs) = found
+            PlaybackDiagnostics.reset("")
+            rule.runOnUiThread { OnlinePlayback.play(ctx, d.name, link, subs) }
+            val s = waitForPlayback("extension_link")
+            if (s.firstFrame) { playableTitle = d.name; playableUrl = url; return }
+            val deadNow = !reachable(link.url)
+            Log.i("MTDeviceTest", "extension link did not play: ${link.url} deadNow=$deadNow state=$s")
+            assertTrue("extension link answers but did not play: $s / $link", deadNow)
+            tried += link.url
         }
-        rule.runOnUiThread { OnlinePlayback.play(ctx, title, link, subs) }
-        val s = waitForPlayback("extension_link")
-        assertTrue("extension link: $s / $link", s.firstFrame)
+        error("no reachable extension link played; every chosen link was dead on the host: $tried")
     }
 
     @Test fun c_uiFlowPlays() {
