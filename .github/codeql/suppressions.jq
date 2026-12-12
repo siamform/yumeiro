@@ -69,6 +69,10 @@
 #     allowFileAccess/allowContentAccess = false where the WebView is created. JavaScript (rule 3/4 shape):
 #     RedditBrowserFeed.kt loads only https://www.reddit.com/robots.txt off screen so the feed request carries
 #     Reddit's own browser check; no JS bridge, SafeWebView.harden, destroyed after one read.
+# 13. (2026-12-12, r50, CQ-138..139) Pinning (rule 2): watch/WatchTogether.kt opens internet watch rooms on our own
+#     Worker (BuildConfig.CLOUD_HOST, https/wss only) on Cloudflare, the same host as notify/CloudAlerts.kt; Cloudflare
+#     issues and rotates its edge certificates automatically, so a pin would break rooms at each rotation. Only a room
+#     code, a display name and play/pause/seek/episode messages are sent; nothing is stored after the room empties.
 #  7. java/unsafe-cert-trust in network/DnsMessage.kt (DNS-over-TLS): the socket comes from the system
 #     SSLSocketFactory (system CAs, no custom TrustManager), sets endpointIdentificationAlgorithm = "HTTPS" via
 #     setSSLParameters before the handshake and then checks the name with the system HostnameVerifier. The
@@ -79,7 +83,7 @@ def suppressed:
   | ((($r == "java/weak-cryptographic-algorithm") or ($r == "java/potentially-weak-cryptographic-algorithm"))
       and ($u | test("^app/src/main/java/(eu/kanade/|dev/asfakul/yumeiro/sources/js/JsCrypto\\.kt$|dev/asfakul/yumeiro/sources/ecosystem/ScriptCrypto\\.kt$|dev/asfakul/yumeiro/youtube/YtAuthHash\\.kt$|dev/asfakul/yumeiro/scrobble/LastFmSignature\\.kt$|com/lagradost/cloudstream3/extractors/(Vidplay|VidSrcTo)\\.kt$)")))
     or (($r == "java/android/missing-certificate-pinning")
-      and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(tracking/(Kitsu|Trakt|Simkl)|scrobble/LastFm|lyrics/LrcLib|sources/servers/PlexProvider|notify/(PushWake|CloudAlerts)|youtube/YtAccount|online/subtitles/(OpenSubtitles|SubDL|SubSource)|online/anime/(AniList|AniSkip|AnimeIds)|youtube/music/YtMusicApi|notify/FcmPush|online/ExtensionMarket|sources/UniversalAdd|subtitles/OnlineSubtitles|online/EpisodeStills|online/upcoming/Upcoming|stream/TeraBoxApi|stream/torrent/TorrentEngine|online/telegram/td/TdEngine|tracking/v2/TrackReading|online/meta/TitleFacts|online/anime/IntroDb|network/AppProxy|online/subtitles/FreeSubtitles|sports/SportsScores|tracking/mal/MalTrack|addons/BlocklistDiscovery)\\.kt$")))
+      and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(tracking/(Kitsu|Trakt|Simkl)|scrobble/LastFm|lyrics/LrcLib|sources/servers/PlexProvider|notify/(PushWake|CloudAlerts)|watch/WatchTogether|youtube/YtAccount|online/subtitles/(OpenSubtitles|SubDL|SubSource)|online/anime/(AniList|AniSkip|AnimeIds)|youtube/music/YtMusicApi|notify/FcmPush|online/ExtensionMarket|sources/UniversalAdd|subtitles/OnlineSubtitles|online/EpisodeStills|online/upcoming/Upcoming|stream/TeraBoxApi|stream/torrent/TorrentEngine|online/telegram/td/TdEngine|tracking/v2/TrackReading|online/meta/TitleFacts|online/anime/IntroDb|network/AppProxy|online/subtitles/FreeSubtitles|sports/SportsScores|tracking/mal/MalTrack|addons/BlocklistDiscovery)\\.kt$")))
     or (($r == "java/android/websettings-javascript-enabled")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/settings/YouTubeAccountScreen.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt")
