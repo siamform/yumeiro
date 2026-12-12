@@ -32,7 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     # 40 was hit on 46323695435 (build 11 min, unit 13 min, phone lint 10 min, TV lint cut at 4 min); the last
     # green run took 39m22s (46269011108), so the job had no headroom left.
-    timeout-minutes: 55
+    # 55 was hit on 48981622455 (TV lint cut at 11 min): main ran 47-49 min (48968916906), and the LeakCanary
+    # debug dependency adds about 1-2 min each to assemble, unit tests and both lint passes. No step is dropped.
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
