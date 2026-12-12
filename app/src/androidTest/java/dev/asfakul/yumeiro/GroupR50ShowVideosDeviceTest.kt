@@ -45,13 +45,14 @@ class GroupR50ShowVideosDeviceTest {
     private fun has(tag: String) = count(tag) > 0
     private fun tagsWith(prefix: String): List<String> = runCatching {
         rule.onAllNodesWithTag(prefix, true).fetchSemanticsNodes().size // keeps the tree fresh
-        val root = rule.onRoot(true).fetchSemanticsNode()
+        // The sheet is its own window: walk every root (onRoot() throws when there are two).
+        val roots = rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes()
         val out = ArrayList<String>()
         fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
             n.config.getOrNull(SemanticsProperties.TestTag)?.let { if (it.startsWith(prefix)) out += it }
             n.children.forEach(::walk)
         }
-        walk(root); out
+        roots.forEach(::walk); out
     }.getOrDefault(emptyList())
     private fun settle(ms: Long = 900) { rule.waitForIdle(); SystemClock.sleep(ms); rule.waitForIdle() }
     private fun wait(what: String, ms: Long = 20_000, ok: () -> Boolean) {

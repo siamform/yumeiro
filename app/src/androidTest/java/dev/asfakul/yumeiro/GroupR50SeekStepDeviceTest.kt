@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -215,6 +216,12 @@ class GroupR50SeekStepDeviceTest {
     private fun typeCustom(tag: String, value: String) {
         rule.onAllNodesWithTag("${tag}_custom", true)[0].performScrollTo().performClick()
         settle()
+        // The chip can sit past the right edge of its sideways-scrolling row; then the tap lands beside it.
+        if (!has("${tag}_field")) {
+            rule.onAllNodesWithTag("${tag}_custom", true)[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            settle()
+        }
+        wait("${tag} field", 5_000) { has("${tag}_field") }
         rule.onAllNodesWithTag("${tag}_field", true)[0].performTextInput(value)
         settle(300)
         rule.onAllNodesWithTag("${tag}_set", true)[0].performClick()

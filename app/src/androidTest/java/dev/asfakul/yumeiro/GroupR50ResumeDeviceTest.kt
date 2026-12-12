@@ -100,7 +100,7 @@ class GroupR50ResumeDeviceTest {
     }
 
     @Before fun setUp() {
-        clip = inst.context.assets.open("yumeiro_test_clip.mp4").use { it.readBytes() }
+        clip = inst.context.assets.open("seek_plain60.mp4") /* 60 s: the saved spot (30 s) is past the app's 15 s resume floor, so a start from 0 cannot reach it in the wait */.use { it.readBytes() }
         banner = ByteArrayOutputStream().also { o ->
             Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF3366CC.toInt()) }.compress(Bitmap.CompressFormat.PNG, 100, o)
         }.toByteArray()
@@ -206,6 +206,11 @@ class GroupR50ResumeDeviceTest {
     private fun stop() { runCatching { rule.runOnUiThread { OnlineSession.end(); PlaybackSession.releaseNow() } }; settle(800) }
 
     /** Plays once to learn the clip's length; a spot in its middle (well past the start). */
+    /** Each test serves the title on a new port; the app matches its history across hosts, so clear every copy. */
+    private fun clearTitle(d: OnlineDetail) {
+        repeat(20) { OnlineHistory.entry(d.api, d.url)?.let { OnlineHistory.remove(ctx, it.api, it.url) } ?: return }
+    }
+
     private fun spot(d: OnlineDetail): Long {
         rule.runOnUiThread { OnlineSession.play(ctx, d, version = d.versions.first(), episodeIndex = 0, resumeMs = 0L) }
         wait("length known", 60_000) { PlaybackDiagnostics.state.value.firstFrame && duration() > 0 }
@@ -236,7 +241,7 @@ class GroupR50ResumeDeviceTest {
         val dub = d.versions.first { it.contains("Dub", true) }
         val eps = OnlineSession.episodesOf(d, dub)
         OnlineHistory.ensureLoaded(ctx)
-        OnlineHistory.remove(ctx, d.api, d.url)
+        clearTitle(d)
         OnlineHistory.record(ctx, d, dub, eps[1], at, duration().takeIf { it > 0 } ?: (at * 2))
         val entry = OnlineHistory.entry(d.api, d.url)!!
         var titlePage = false
@@ -257,7 +262,7 @@ class GroupR50ResumeDeviceTest {
         val dub = d.versions.first { it.contains("Dub", true) }
         val eps = OnlineSession.episodesOf(d, dub)
         OnlineHistory.ensureLoaded(ctx)
-        OnlineHistory.remove(ctx, d.api, d.url)
+        clearTitle(d)
         val other = d.copy(api = "R50 Other Source", url = d.url + "#r50-other")
         OnlineHistory.record(ctx, other, dub, eps[1], at, at * 2)
         rule.runOnUiThread {

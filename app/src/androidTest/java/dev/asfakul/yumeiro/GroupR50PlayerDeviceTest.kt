@@ -247,7 +247,9 @@ class GroupR50PlayerDeviceTest {
 
     @Test fun c_upNextCardShowsTheBanner() {
         open()
-        artHits.clear()
+        // The player may load the banner once (media session / notification art) before the card shows; Coil then
+        // serves the card from its memory cache, so count every banner request since the title opened.
+        log("art requests at open=$artHits")
         rule.runOnUiThread {
             val p = PlaybackSession.playerForTest!!
             p.seekTo((p.duration - 400L).coerceAtLeast(0L)); p.play()
@@ -255,7 +257,7 @@ class GroupR50PlayerDeviceTest {
         wait("up-next card", 20_000) { has("video_up_next_card") }
         FirstRun.shot("r50_player_up_next")
         assertTrue("the up-next card has artwork (item 9)", has("video_up_next_art"))
-        wait("the banner was fetched with the source's Referer", 10_000) { artHits.any { "yu-r50" in it } }
+        wait("the banner was fetched with the source's Referer (requests=$artHits)", 10_000) { artHits.any { "yu-r50" in it } }
         log("art requests=$artHits R50_PLAYER_C_RESULT PASS")
     }
 
