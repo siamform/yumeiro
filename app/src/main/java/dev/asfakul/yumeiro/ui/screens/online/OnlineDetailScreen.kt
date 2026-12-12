@@ -848,7 +848,9 @@ private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.En
     val series = d.playData == null || d.episodes.values.any { it.isNotEmpty() }
     val other = remember(all, historyVersion, d.api, d.url) { if (own != null) null else OnlineHistory.elsewhere(all, d.api, d.url, d.name, series) }
     val e = own ?: other ?: return
-    val eps = remember(d, version) { OnlineSession.episodesOf(d, version) }
+    // r50 items 40/46: a watch on another source resumes in the version it was watched in (Dub stays Dub).
+    val playVersion = remember(other, d.versions, version) { other?.let { OnlineHistory.resumeVersion(it.version, d.versions, version) } ?: version }
+    val eps = remember(d, playVersion) { OnlineSession.episodesOf(d, playVersion) }
     val idx = remember(e, eps) { if (other != null) OnlineHistory.episodeIndexFor(other, eps) else null }
     val spot = if (e.durationMs > 0 && e.positionMs > 0) formatClock(e.positionMs) + " / " + formatClock(e.durationMs) else null
     val line = listOfNotNull(e.episodeLabel?.substringBefore(" · "), spot, dev.asfakul.yumeiro.ui.screens.stream.relativeTime(e.updatedAt), e.api.takeIf { other != null }).joinToString(" · ")
@@ -863,7 +865,7 @@ private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.En
             }
             if (other != null && idx != null) {
                 val label = e.episodeLabel?.substringBefore(" · ")?.takeIf { idx >= 0 }
-                TextButton(onClick = { OnlineSession.play(ctx, d, version, idx, resumeMs = other.positionMs.takeIf { it > 15_000 }) },
+                TextButton(onClick = { OnlineSession.play(ctx, d, playVersion, idx, resumeMs = other.positionMs.takeIf { it > 15_000 }) },
                     modifier = Modifier.testTag("online_detail_resume_here")) {
                     Text(if (label != null) tr(R.string.la_resume_here, "Resume %1\$s here", label) else tr(R.string.widget_resume, "Resume"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }

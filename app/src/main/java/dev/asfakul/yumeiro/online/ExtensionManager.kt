@@ -75,7 +75,8 @@ object ExtensionManager {
     data class RepoRef(val url: String, val name: String, val addedAt: Long)
 
     /** Runtime state of one installed extension. */
-    data class LoadInfo(val providers: List<String> = emptyList(), val error: String? = null, val loaded: Boolean = false)
+    /** [waiting]: held back by [BackgroundLoad] (loads by itself later via [loadWaiting]); not a failure. */
+    data class LoadInfo(val providers: List<String> = emptyList(), val error: String? = null, val loaded: Boolean = false, val waiting: Boolean = false)
 
     data class Snapshot(
         val ready: Boolean = false,
@@ -577,7 +578,9 @@ object ExtensionManager {
         // Unload the old version first so its providers don't show up twice.
         if (previous != null) unloadInternal(previous.key)
         val info = if (installed.enabled) loadInternal(context, installed) else LoadInfo()
-        if (installed.enabled && !info.loaded) {
+        // r50 item 49 (finA 48938910422): a plugin held back until the first screen settles is installed, not broken;
+        // it used to be reported as "can't run in this app: unknown error" and its file deleted.
+        if (installed.enabled && !info.loaded && !info.waiting) {
             // Keep the previous working version when the new one can't load.
             if (previous != null && previous.fileName != file.name) {
                 File(pluginDir(context), previous.fileName).takeIf { it.exists() }?.let { loadInternal(context, previous) }
@@ -823,7 +826,7 @@ object ExtensionManager {
         if (BackgroundLoad.holdsBack(context, file)) {
             BackgroundLoad.waiting += ext.key
             Log.i(TAG, "${ext.internalName} builds WebViews: waits for the app's first screen to settle")
-            return LoadInfo(error = null, loaded = false)
+            return LoadInfo(error = null, loaded = false, waiting = true)
         }
         return try {
             runCatching { file.setReadOnly() }
