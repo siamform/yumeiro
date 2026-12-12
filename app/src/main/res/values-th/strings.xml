@@ -5545,4 +5545,11 @@
     <string name="diag_save">บันทึก .txt</string>
     <string name="diag_saved">บันทึกไปที่ %1$s แล้ว</string>
     <string name="diag_save_failed">บันทึกรายงานไม่ได้ ใช้แชร์หรือคัดลอกแทน</string>
+    <string name="one_source_skipped">ข้ามแหล่ง 1 แหล่ง</string>
+    <string name="n_sources_skipped">ข้ามแหล่ง %1$d แหล่ง</string>
+    <string name="skip_part_drm">%1$d มี DRM ที่ Android เปิดไม่ได้</string>
+    <string name="skip_part_torrent">ทอร์เรนต์ %1$d</string>
+    <string name="skip_part_unsupported">ลิงก์ที่ไม่รองรับ %1$d</string>
+    <string name="skip_part_failed">%1$d ล้มเหลวในส่วนขยาย</string>
+    <string name="skip_part_timeout">%1$d ตอบช้าเกินไป</string>
 </resources>

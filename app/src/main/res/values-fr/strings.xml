@@ -5545,4 +5545,11 @@
     <string name="diag_save">Enregistrer en .txt</string>
     <string name="diag_saved">Enregistré dans %1$s</string>
     <string name="diag_save_failed">Impossible d’enregistrer le rapport. Utilisez Partager ou Copier.</string>
+    <string name="one_source_skipped">1 source ignorée</string>
+    <string name="n_sources_skipped">%1$d sources ignorées</string>
+    <string name="skip_part_drm">%1$d avec un DRM qu’Android ne peut pas ouvrir</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d lien non pris en charge</string>
+    <string name="skip_part_failed">%1$d en échec dans leur extension</string>
+    <string name="skip_part_timeout">%1$d trop lentes à répondre</string>
 </resources>

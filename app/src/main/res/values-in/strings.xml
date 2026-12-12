@@ -5545,4 +5545,11 @@
     <string name="diag_save">Simpan .txt</string>
     <string name="diag_saved">Disimpan ke %1$s</string>
     <string name="diag_save_failed">Laporan tidak bisa disimpan. Gunakan Bagikan atau Salin.</string>
+    <string name="one_source_skipped">1 sumber dilewati</string>
+    <string name="n_sources_skipped">%1$d sumber dilewati</string>
+    <string name="skip_part_drm">%1$d dengan DRM yang tak bisa dibuka Android</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d tautan tak didukung</string>
+    <string name="skip_part_failed">%1$d gagal di ekstensinya</string>
+    <string name="skip_part_timeout">%1$d terlalu lambat menjawab</string>
 </resources>

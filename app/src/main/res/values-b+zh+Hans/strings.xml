@@ -5545,4 +5545,11 @@
     <string name="diag_save">保存为 .txt</string>
     <string name="diag_saved">已保存到 %1$s</string>
     <string name="diag_save_failed">无法保存报告。请改用分享或复制。</string>
+    <string name="one_source_skipped">已跳过 1 个来源</string>
+    <string name="n_sources_skipped">已跳过 %1$d 个来源</string>
+    <string name="skip_part_drm">%1$d 个使用 Android 无法打开的 DRM</string>
+    <string name="skip_part_torrent">%1$d 个种子</string>
+    <string name="skip_part_unsupported">%1$d 个不支持的链接</string>
+    <string name="skip_part_failed">%1$d 个在其扩展中失败</string>
+    <string name="skip_part_timeout">%1$d 个响应太慢</string>
 </resources>

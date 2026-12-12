@@ -5545,4 +5545,11 @@
     <string name="diag_save">Lưu .txt</string>
     <string name="diag_saved">Đã lưu vào %1$s</string>
     <string name="diag_save_failed">Không lưu được báo cáo. Hãy dùng Chia sẻ hoặc Sao chép.</string>
+    <string name="one_source_skipped">Đã bỏ qua 1 nguồn</string>
+    <string name="n_sources_skipped">Đã bỏ qua %1$d nguồn</string>
+    <string name="skip_part_drm">%1$d có DRM mà Android không mở được</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d liên kết không hỗ trợ</string>
+    <string name="skip_part_failed">%1$d lỗi trong tiện ích</string>
+    <string name="skip_part_timeout">%1$d phản hồi quá chậm</string>
 </resources>

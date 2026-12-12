@@ -5545,4 +5545,11 @@
     <string name="diag_save">Salvar .txt</string>
     <string name="diag_saved">Salvo em %1$s</string>
     <string name="diag_save_failed">Não foi possível salvar o relatório. Use Compartilhar ou Copiar.</string>
+    <string name="one_source_skipped">1 fonte ignorada</string>
+    <string name="n_sources_skipped">%1$d fontes ignoradas</string>
+    <string name="skip_part_drm">%1$d com DRM que o Android não abre</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d link não suportado</string>
+    <string name="skip_part_failed">%1$d falharam na extensão</string>
+    <string name="skip_part_timeout">%1$d lentas demais para responder</string>
 </resources>

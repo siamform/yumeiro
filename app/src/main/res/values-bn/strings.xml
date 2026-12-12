@@ -5545,4 +5545,11 @@
     <string name="diag_save">.txt সেভ করুন</string>
     <string name="diag_saved">%1$s-এ সেভ হয়েছে</string>
     <string name="diag_save_failed">রিপোর্ট সেভ করা যায়নি। এর বদলে শেয়ার বা কপি ব্যবহার করুন।</string>
+    <string name="one_source_skipped">১টি সোর্স বাদ দেওয়া হয়েছে</string>
+    <string name="n_sources_skipped">%1$dটি সোর্স বাদ দেওয়া হয়েছে</string>
+    <string name="skip_part_drm">%1$dটিতে এমন DRM যা Android খুলতে পারে না</string>
+    <string name="skip_part_torrent">%1$dটি টরেন্ট</string>
+    <string name="skip_part_unsupported">%1$dটি অসমর্থিত লিংক</string>
+    <string name="skip_part_failed">%1$dটি তাদের এক্সটেনশনে ব্যর্থ হয়েছে</string>
+    <string name="skip_part_timeout">%1$dটি উত্তর দিতে খুব ধীর</string>
 </resources>

@@ -5545,4 +5545,11 @@
     <string name="diag_save">Сохранить .txt</string>
     <string name="diag_saved">Сохранено в %1$s</string>
     <string name="diag_save_failed">Не удалось сохранить отчёт. Используйте «Поделиться» или «Копировать».</string>
+    <string name="one_source_skipped">Пропущен 1 источник</string>
+    <string name="n_sources_skipped">Пропущено источников: %1$d</string>
+    <string name="skip_part_drm">%1$d с DRM, который Android не открывает</string>
+    <string name="skip_part_torrent">%1$d торрент</string>
+    <string name="skip_part_unsupported">%1$d неподдерживаемая ссылка</string>
+    <string name="skip_part_failed">%1$d с ошибкой в расширении</string>
+    <string name="skip_part_timeout">%1$d слишком долго отвечают</string>
 </resources>

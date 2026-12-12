@@ -5545,4 +5545,11 @@
     <string name="diag_save">.txt सेव करें</string>
     <string name="diag_saved">%1$s में सेव हुआ</string>
     <string name="diag_save_failed">रिपोर्ट सेव नहीं हो सकी। इसकी जगह शेयर या कॉपी इस्तेमाल करें।</string>
+    <string name="one_source_skipped">1 सोर्स छोड़ा गया</string>
+    <string name="n_sources_skipped">%1$d सोर्स छोड़े गए</string>
+    <string name="skip_part_drm">%1$d में ऐसा DRM जिसे Android नहीं खोल सकता</string>
+    <string name="skip_part_torrent">%1$d टॉरेंट</string>
+    <string name="skip_part_unsupported">%1$d असमर्थित लिंक</string>
+    <string name="skip_part_failed">%1$d अपने एक्सटेंशन में विफल रहे</string>
+    <string name="skip_part_timeout">%1$d जवाब देने में बहुत धीमे</string>
 </resources>

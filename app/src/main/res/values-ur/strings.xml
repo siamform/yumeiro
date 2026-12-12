@@ -5545,4 +5545,11 @@
     <string name="diag_save">.txt محفوظ کریں</string>
     <string name="diag_saved">%1$s میں محفوظ ہو گیا</string>
     <string name="diag_save_failed">رپورٹ محفوظ نہیں ہو سکی۔ اس کی بجائے شیئر یا کاپی استعمال کریں۔</string>
+    <string name="one_source_skipped">1 سورس چھوڑ دیا گیا</string>
+    <string name="n_sources_skipped">%1$d سورسز چھوڑ دیے گئے</string>
+    <string name="skip_part_drm">%1$d میں ایسا DRM جو Android نہیں کھول سکتا</string>
+    <string name="skip_part_torrent">%1$d ٹورینٹ</string>
+    <string name="skip_part_unsupported">%1$d غیر معاون لنک</string>
+    <string name="skip_part_failed">%1$d اپنی ایکسٹینشن میں ناکام ہوئے</string>
+    <string name="skip_part_timeout">%1$d جواب دینے میں بہت سست</string>
 </resources>

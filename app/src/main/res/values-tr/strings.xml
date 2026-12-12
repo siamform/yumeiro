@@ -5545,4 +5545,11 @@
     <string name="diag_save">.txt olarak kaydet</string>
     <string name="diag_saved">%1$s konumuna kaydedildi</string>
     <string name="diag_save_failed">Rapor kaydedilemedi. Bunun yerine Paylaş veya Kopyala\'yı kullan.</string>
+    <string name="one_source_skipped">1 kaynak atlandı</string>
+    <string name="n_sources_skipped">%1$d kaynak atlandı</string>
+    <string name="skip_part_drm">%1$d tanesi Android\'in açamadığı DRM\'li</string>
+    <string name="skip_part_torrent">%1$d torrent</string>
+    <string name="skip_part_unsupported">%1$d desteklenmeyen bağlantı</string>
+    <string name="skip_part_failed">%1$d tanesi eklentisinde başarısız oldu</string>
+    <string name="skip_part_timeout">%1$d tanesi yanıt vermekte çok yavaş</string>
 </resources>

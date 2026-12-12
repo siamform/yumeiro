@@ -5545,4 +5545,11 @@
     <string name="diag_save">ذخیره .txt</string>
     <string name="diag_saved">در %1$s ذخیره شد</string>
     <string name="diag_save_failed">گزارش ذخیره نشد. به‌جای آن از اشتراک‌گذاری یا کپی استفاده کنید.</string>
+    <string name="one_source_skipped">۱ منبع رد شد</string>
+    <string name="n_sources_skipped">%1$d منبع رد شد</string>
+    <string name="skip_part_drm">%1$d با DRM که Android نمی‌تواند باز کند</string>
+    <string name="skip_part_torrent">%1$d تورنت</string>
+    <string name="skip_part_unsupported">%1$d پیوند پشتیبانی‌نشده</string>
+    <string name="skip_part_failed">%1$d در افزونهٔ خود ناموفق بودند</string>
+    <string name="skip_part_timeout">%1$d برای پاسخ بیش از حد کند</string>
 </resources>
