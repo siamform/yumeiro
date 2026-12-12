@@ -62,14 +62,22 @@ class OnlinePlaybackDeviceTest {
     }
 
     /** Waits while letting Compose run (Thread.sleep would freeze the test clock). */
-    private fun waitForPlayback(name: String, timeoutMs: Long = 75_000): PlaybackDiagnostics.Snapshot {
+    /**
+     * Waits for the first picture, or for playback to have really failed. With [viaSession] the session rotates
+     * sources on its own: an error on one source is only a step (r52, api33-lowram run 49006360919: the .ogv source
+     * errored, the session moved on to the 512 kb mp4, and the old check returned IDLE 4 s later). Then only the
+     * session giving up ([OnlineSession.Phase.FAILED]) ends the wait early.
+     */
+    private fun waitForPlayback(name: String, timeoutMs: Long = 75_000, viaSession: Boolean = false): PlaybackDiagnostics.Snapshot {
         val start = System.currentTimeMillis()
         var shotTaken = false
         runCatching {
             rule.waitUntil(timeoutMs) {
                 if (!shotTaken && System.currentTimeMillis() - start > 8_000) { shotTaken = true; runCatching { shot("${name}_8s") } }
                 val s = PlaybackDiagnostics.state.value
-                s.firstFrame || (s.error != null && s.state == "IDLE")
+                val failed = s.error != null && s.state == "IDLE"
+                val sessionGaveUp = dev.asfakul.yumeiro.online.OnlineSession.state.value?.phase == dev.asfakul.yumeiro.online.OnlineSession.Phase.FAILED
+                s.firstFrame || (failed && (!viaSession || sessionGaveUp))
             }
         }
         val settleUntil = System.currentTimeMillis() + 3_000
@@ -165,20 +173,20 @@ class OnlinePlaybackDeviceTest {
         val t0 = System.currentTimeMillis()
         while (System.currentTimeMillis() - t0 < 20_000 && !PlaybackDiagnostics.state.value.firstFrame) {
             runCatching {
-                rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes().forEach { root ->
-                    fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
-                        n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }
-                            ?.forEach { t -> if (':' in t.text && t.text.length <= 12) seen += t.text }
-                        n.children.forEach { walk(it) }
-                    }
-                    walk(root)
+                val roots = rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes()
+                fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                    n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }
+                        ?.forEach { t -> if (':' in t.text && t.text.length <= 12) seen += t.text }
+                    n.children.forEach { walk(it) }
                 }
+                // The live semantics tree is read on the UI thread (r52 BUG-TV-MLD-1, as in StabilityStressDeviceTest.onScreen).
+                rule.runOnUiThread { roots.forEach { walk(it) } }
             }
             Thread.sleep(150)
         }
         Log.i("MTDeviceTest", "time labels while opening: $seen")
         assertTrue("time row showed --:-- while opening: $seen", seen.none { "--:--" in it })
-        val s = waitForPlayback("ui_flow")
+        val s = waitForPlayback("ui_flow", viaSession = true)
         assertTrue("ui flow: $s", s.firstFrame)
     }
 
@@ -193,7 +201,7 @@ class OnlinePlaybackDeviceTest {
         val url = playableUrl ?: "https://archive.org/details/his_girl_friday"
         val detail = runBlocking { OnlineRepository.load(api, url) }
         rule.runOnUiThread { dev.asfakul.yumeiro.online.OnlineSession.play(ctx, detail) }
-        val first = waitForPlayback("dead_pick_first", 120_000)
+        val first = waitForPlayback("dead_pick_first", 120_000, viaSession = true)
         assertTrue("title did not play first: $first", first.firstFrame)
         // r52 (main v2.6.3 run 48988792767: not done 74 s after start): other sources keep answering after the first
         // picture; the session marks the list done when all have answered or at its own bound. Wait for that bound.
