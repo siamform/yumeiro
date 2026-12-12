@@ -92,12 +92,13 @@ object CrashExport {
             }, null, null)
             "Download/$folder/$name"
         } else {
-            val base = context.getExternalFilesDir(null) ?: return@runCatching null
+            val base = context.getExternalFilesDir(null)
+                ?: return@runCatching null.also { android.util.Log.w("CrashExport", "saveText: no app external folder") }
             val dir = File(base, folder.substringAfterLast('/')).apply { mkdirs() }
             File(dir, name).writeBytes(bytes)
             "Android/data/${context.packageName}/files/${dir.name}/$name"
         }
-    }.getOrNull()
+    }.onFailure { android.util.Log.w("CrashExport", "saveText failed: ${it.javaClass.simpleName}: ${it.message}") }.getOrNull()
 
     /** On start: anything not exported yet (a crash that killed the process before the copy finished). */
     fun exportPending(context: Context) {

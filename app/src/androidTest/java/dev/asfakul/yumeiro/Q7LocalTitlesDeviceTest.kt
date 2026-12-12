@@ -70,7 +70,11 @@ class Q7LocalTitlesDeviceTest {
         FirstRun.shot("q7_a_library_row")
         assertTrue("a_ the Library shows a My titles row", row)
         assertTrue("a_ the own title is in the row", card)
-        rule.onAllNodes(hasTestTag("lib_my_title_card") and androidx.compose.ui.test.hasAnyDescendant(hasText(name, substring = true)), true)[0].performClick()
+        val cardNode = rule.onAllNodes(hasTestTag("lib_my_title_card") and androidx.compose.ui.test.hasAnyDescendant(hasText(name, substring = true)), true)[0]
+        // TV (run 49031279610, tv-api24): a touch at the card's centre lands on the expanded rail floating over the
+        // row; a remote presses the focused card, which is the click action (as FirstRun.openClip does).
+        if (dev.asfakul.yumeiro.Edition.isTv) cardNode.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        else cardNode.performClick()
         assertTrue("a_ the card opens the title page", waitOk { has("local_title") })
         log("Q7_A_RESULT PASS")
     }

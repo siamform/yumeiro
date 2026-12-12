@@ -74,7 +74,15 @@ class Q10DiagSaveDeviceTest {
         assertTrue("the log has a Save .txt button", has("diag_save"))
         rule.onAllNodesWithTag("diag_save", true)[0].performClick()
         var body: String? = null
-        rule.waitUntil(15_000) { body = newestReport(since); body != null }
+        val found = runCatching { rule.waitUntil(15_000) { body = newestReport(since); body != null } }.isSuccess
+        if (!found) {
+            val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+            val ext = ctx.getExternalFilesDir(null)
+            log("no report: since=$since ext=$ext state=${android.os.Environment.getExternalStorageState()} " +
+                "files=${File(ext, "Diagnostics").listFiles()?.joinToString { "${it.name}@${it.lastModified()}" }}")
+            FirstRun.shot("q10_no_report")
+        }
+        assertTrue("a report file was saved", found)
         val r = body.orEmpty()
         log("report head: ${r.take(500).replace('\n', '|')}")
         FirstRun.shot("q10_diag_saved")
