@@ -79,6 +79,35 @@ object ScrollMemory {
         return null
     }
 
+    /**
+     * r52 STRESS-ANCHOR-1 (main v2.6.3 run 48990210398, api33-lowram, StabilityStressDeviceTest): with two
+     * remembered cards whose sizes changed while the page was away, [anchorShift] picked whichever came first on
+     * screen. Scrolling to fit card B brought card A back into view, the next layout anchored on A and scrolled
+     * back, and so on: the main thread stayed in this loop for minutes (YuStall at Anchor emit, heap 146 → 435 MB,
+     * Choreographer skipped 1,785 frames). The follower keeps the first card it lines up and gives up after
+     * [MAX_ANCHOR_MOVES] moves, so a list that cannot settle is left where it is.
+     */
+    class AnchorFollow(private val left: List<Pair<String, Int>>) {
+        private var key: String? = null
+        private var moves = 0
+        var done = false; private set
+
+        /** Pixels to scroll for this layout, or null for none (no remembered card on screen, lined up, or given up). */
+        fun next(now: List<Pair<String, Int>>): Int? {
+            if (done) return null
+            val k = key ?: left.firstOrNull { (c, _) -> now.any { it.first == c } }?.first
+            key = k
+            val want = left.firstOrNull { it.first == k }?.second
+            val at = now.firstOrNull { it.first == k }?.second
+            val shift = if (want == null || at == null) 0 else at - want
+            if (shift != 0 && moves >= MAX_ANCHOR_MOVES) done = true
+            val move = shift != 0 && !done
+            if (move) moves++
+            return shift.takeIf { move }
+        }
+    }
+    const val MAX_ANCHOR_MOVES = 4
+
     private fun onScreen(state: LazyListState): List<Pair<String, Int>> =
         state.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.let { it to i.offset } }
 
@@ -94,10 +123,12 @@ object ScrollMemory {
             // Watch the layouts of the first seconds back; stop as soon as the person drags the list.
             kotlinx.coroutines.coroutineScope {
                 val watch = launch {
+                    val follow = AnchorFollow(left)
                     withTimeoutOrNull(ANCHOR_WATCH_MS) {
                         snapshotFlow { onScreen(state) }.collect { now ->
-                            val shift = anchorShift(left, now) ?: return@collect
-                            if (shift != 0) state.scrollBy(shift.toFloat())
+                            val shift = follow.next(now)
+                            if (shift != null) state.scrollBy(shift.toFloat())
+                            else if (follow.done) throw kotlinx.coroutines.CancellationException("anchor gave up")
                         }
                     }
                 }
