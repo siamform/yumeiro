@@ -107,6 +107,20 @@ class ContinueWidgetUpdatesTest {
         awaitTitle("Frieren")
     }
 
+    /** r51 FAIL-BEFORE probe (not for merge): incognitoHidesAndRestores' exact read pattern, 200 times. */
+    @Test fun incognitoOnOffManyTimesOldReadPattern() {
+        OnlineHistory.record(ctx, detail("Frieren"), "", ep(1), 300_000, 1_200_000)
+        awaitTitle("Frieren")
+        repeat(200) { cycle ->
+            Privacy.setIncognito(ctx, true)
+            awaitTitle(ctx.getString(R.string.widget_empty_title))
+            assertTrue("cycle $cycle: ${subtitle()}", subtitle().contains("Hidden"))
+            Privacy.setIncognito(ctx, false)
+            awaitTitle("Frieren")
+            assertTrue("cycle $cycle: ${subtitle()}", subtitle().startsWith("E1"))
+        }
+    }
+
     @Test fun aSlowPosterNeverPaintsAnOlderStateOverANewerOne() {
         // A server that accepts and never answers: the poster load waits for its 8 s timeout.
         ServerSocket(0).use { server ->
