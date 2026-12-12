@@ -188,7 +188,19 @@ object ScrollMemory {
         return type.cast(k.state)
     }
 
-    @Synchronized private fun hold(key: String, state: Any) {
+    /**
+     * r52 LEAK-SCROLL-1 (device-check 49004671702, LeakDetectionDeviceTest): a kept LazyListState keeps its last
+     * layout (LazyListState.remeasurement -> LayoutNode -> modifiers -> lambdas holding MainActivity), so a state
+     * kept across the activity being destroyed pinned the old activity (LeakCanary: ScrollMemory.kept ->
+     * Kept.state -> LazyListState.remeasurement -> ... -> MainActivity, Leaking: YES). The states are dropped when
+     * the activity goes; the positions ([spots], [seen]) stay, so a page still comes back to its card.
+     */
+    @Synchronized fun onHostDestroyed() { kept.clear() }
+
+    @Synchronized internal fun keptCount(): Int = kept.size
+
+    @androidx.annotation.VisibleForTesting
+    @Synchronized internal fun hold(key: String, state: Any) {
         val k = kept[key]
         if (k != null && k.state === state) k.users++ else if (k == null || k.users == 0) kept[key] = Kept(state, System.currentTimeMillis(), 1)
     }
