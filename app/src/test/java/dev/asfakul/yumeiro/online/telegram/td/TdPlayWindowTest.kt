@@ -32,6 +32,21 @@ class TdPlayWindowTest {
         assertNull(TdFileSource.slideAt(10 * mb, 32 * mb, 0, 900 * mb, step))  // downloads (whole file) never slide
     }
 
+    @Test fun resumesAtOnceWhenTdlibStoppedShortOfTheWindow() {
+        // Window asked to 32 MB; TDLib went to the index at the end and stopped; 2 MB on disk ahead of the reader.
+        assertEquals(1 * mb, TdFileSource.resumeAt(1 * mb, 2 * mb, 32 * mb, 900 * mb, idle = true))
+        // Same, but the window reaches past the file's end (short file): still resumes.
+        assertEquals(1 * mb, TdFileSource.resumeAt(1 * mb, 2 * mb, 32 * mb, 9 * mb, idle = true))
+    }
+
+    @Test fun noResumeWhileFetchingOrWhenTheWindowIsFull() {
+        assertNull(TdFileSource.resumeAt(1 * mb, 2 * mb, 32 * mb, 900 * mb, idle = false)) // TDLib still fetching
+        assertNull(TdFileSource.resumeAt(1 * mb, 31 * mb, 32 * mb, 900 * mb, idle = true)) // filled: slideAt decides
+        assertNull(TdFileSource.resumeAt(1 * mb, 8 * mb, 32 * mb, 9 * mb, idle = true))    // on disk to the file end
+        assertNull(TdFileSource.resumeAt(1 * mb, 2 * mb, -1, 900 * mb, idle = true))       // nothing asked yet
+        assertNull(TdFileSource.resumeAt(40 * mb, 0, 32 * mb, 900 * mb, idle = true))      // outside: a probe or a seek
+    }
+
     @Test fun playWindowIsBounded() {
         assertEquals(32 * mb, TdFileSource.PLAY_WINDOW)
     }

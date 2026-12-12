@@ -93,7 +93,7 @@ class TdFileSource(
             if (ready > 0) {
                 val path = f!!.obj("local")?.str("path").orEmpty()
                 if (path.isNotEmpty()) {
-                    if (window > 0 && !superseded()) topUp(f, position)
+                    if (window > 0 && !superseded()) topUp(f, position, ready)
                     return readFile(path, position, buffer, offset, minOf(count.toLong(), ready).toInt())
                 }
             }
@@ -171,15 +171,26 @@ class TdFileSource(
     }
 
     /** r49 item 43: the reader moved [slideStep] into the window: ask it again from here, so TDLib never stops. */
-    private fun topUp(f: JsonObject, position: Long) {
+    private fun topUp(f: JsonObject, position: Long, ready: Long) {
         // r34 item 29: only the main window slides; a probe (the file's index far away) stays small.
         if (mainEnd < 0 || position > mainEnd) return
         // A probe TDLib is still fetching finishes first (the player is waiting for it); the window slides after.
         if (probing(f)) return
-        val next = slideAt(position, mainEnd, window, length, slideStep) ?: return
+        val local = f.obj("local")
+        val idle = local != null && !local.bool("is_downloading_active") && !local.bool("is_downloading_completed")
+        // r49 item 43 (round 3): TDLib went idle with a gap before the window's end (it was sent to the file's index
+        // and stopped there). Resume from the reader at once, while the player still has bytes on disk, instead of
+        // when they run out: a stopped download needs seconds to start again, and that was the last stall.
+        val now = System.nanoTime() / 1_000_000
+        // At most one resume every RESUME_GAP_MS: a download TDLib keeps refusing must not cost a call per read.
+        val resume = if (now - resumedAt >= RESUME_GAP_MS) resumeAt(position, ready, mainEnd, length, idle) else null
+        val next = resume ?: slideAt(position, mainEnd, window, length, slideStep) ?: return
         if (askedAt == next) return
+        if (resume != null) resumedAt = now
         runCatching { request(next) }
     }
+
+    @Volatile private var resumedAt = Long.MIN_VALUE / 2
 
     /** r49 item 43: TDLib is fetching the last probe right now. */
     private fun probing(f: JsonObject): Boolean {
@@ -241,6 +252,8 @@ class TdFileSource(
 
     companion object {
         private const val SUPERSEDED_GRACE_MS = 2_000L
+        /** r49 item 43, round 3: the shortest gap between two resumes of a window TDLib stopped short of. */
+        private const val RESUME_GAP_MS = 500L
         /** r34 item 4: what a play source keeps ahead of the player. */
         const val PLAY_WINDOW = 32L * 1024 * 1024
         /** r34 item 29: a read far from the playhead (a file's index) fetches this much, not a whole window. */
@@ -271,6 +284,18 @@ class TdFileSource(
         fun slideAt(position: Long, mainEnd: Long, window: Long, length: Long, step: Long): Long? {
             if (window <= 0 || mainEnd < 0 || mainEnd >= length || position > mainEnd) return null
             return if (position + window - mainEnd >= step) position else null
+        }
+
+        /**
+         * r49 item 43, round 3 (pure): where the main window is asked again because TDLib stopped short of it, or
+         * null. The reader at [position] has [ready] bytes on disk ahead; the window was asked up to [mainEnd]. When
+         * TDLib is [idle] (not fetching, file not complete) and those bytes end before the window's end (or the file's
+         * end), TDLib was moved away (a probe for the index) and did not come back: ask again from [position]. A
+         * window TDLib filled to its end is left to [slideAt], so a fast link never re-asks on every read.
+         */
+        fun resumeAt(position: Long, ready: Long, mainEnd: Long, length: Long, idle: Boolean): Long? {
+            if (!idle || mainEnd < 0 || position > mainEnd || position >= length) return null
+            return if (position + ready.coerceAtLeast(0L) < minOf(mainEnd, length)) position else null
         }
 
         /** How many bytes from [position] are on disk, from TDLib's file object alone. */
