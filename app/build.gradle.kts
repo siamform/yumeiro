@@ -471,9 +471,15 @@ dependencies {
   androidTestImplementation(libs.androidx.uiautomator)
   androidTestImplementation(libs.androidx.test.runner)
   androidTestImplementation(libs.okhttp.mockwebserver)
+  // r51 P2 item 8: LeakAssertions.assertNoLeaks() in LeakDetectionDeviceTest (weekly device check).
+  androidTestImplementation(libs.leakcanary.android.instrumentation)
 
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
+  // r51 P2 item 8: LeakCanary watches destroyed activities, view models and views in debug builds only (never in
+  // preview/release). Under instrumentation it does not dump on its own (JUnit is on the classpath); the device test
+  // asserts instead. Its launcher icon is off (src/debug/res/values/leakcanary.xml).
+  debugImplementation(libs.leakcanary.android)
   // GATE-1-RENDER: composable names in system traces of debug builds (scripts/gate-trace.pbtxt).
   debugImplementation(libs.androidx.compose.runtime.tracing)
   // PERF-A1: composable names in macrobenchmark traces of the preview build (macrobenchmark.yml what=jank-trace,
