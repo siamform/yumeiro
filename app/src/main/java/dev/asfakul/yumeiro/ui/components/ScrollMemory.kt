@@ -60,6 +60,9 @@ object ScrollMemory {
      * item now. True = the same item moved down because rows were inserted above it, so go back to the top.
      * A scroll by the person or by the app shows a different first item, which is left alone.
      */
+    /** Pure rule (r52 Q9): index in the laid-out items of the first one whose end ([ends], px) is below the top edge. */
+    fun firstOnScreen(ends: List<Int>): Int = ends.indexOfFirst { it > 0 }.let { if (it < 0) 0 else it }
+
     fun pushedFromTop(was: Triple<Int, Int, Any?>?, nowIndex: Int, nowKey: Any?): Boolean =
         was != null && was.first == 0 && was.second == 0 && was.third != null && nowIndex > 0 && nowKey == was.third
 
@@ -149,7 +152,11 @@ object ScrollMemory {
                     // Index and key both come from the same layout pass: scrollToItem() moves firstVisibleItemIndex a
                     // frame before the layout, and mixing the two looked like "pushed down" on every programmatic jump.
                     snapshotFlow {
-                        val first = state.layoutInfo.visibleItemsInfo.firstOrNull()
+                        // r52 Q9: visibleItemsInfo can start with an item that already ended above the top (it sits in
+                        // the spacing / content padding: run 49023897139 had tg_chats@-715+683 before cw_head@0), so
+                        // the first item that still reaches the top edge is the one on screen.
+                        val items = state.layoutInfo.visibleItemsInfo
+                        val first = items.getOrNull(firstOnScreen(items.map { it.offset + it.size }))
                         val atTop = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
                         Triple(first?.index ?: -1, if (atTop) 0 else 1, first?.key)
                     }
