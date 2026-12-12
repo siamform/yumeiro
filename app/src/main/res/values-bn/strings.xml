@@ -5546,4 +5546,8 @@
     <string name="diag_saved">%1$s-এ সেভ হয়েছে</string>
     <string name="diag_save_failed">রিপোর্ট সেভ করা যায়নি। এর বদলে শেয়ার বা কপি ব্যবহার করুন।</string>
     <string name="n_titles">%1$dটি টাইটেল</string>
+    <string name="title_has_a_new_chapter">%1$s-এ নতুন অধ্যায়</string>
+    <string name="title_n_new_chapters">%1$s: %2$dটি নতুন অধ্যায়</string>
+    <string name="a_new_chapter_is_out">নতুন অধ্যায় এসেছে। পড়তে ট্যাপ করুন।</string>
+    <string name="new_chapters_are_out">%1$dটি নতুন অধ্যায় এসেছে। পড়তে ট্যাপ করুন।</string>
 </resources>

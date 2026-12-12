@@ -5546,4 +5546,8 @@
     <string name="diag_saved">%1$s में सेव हुआ</string>
     <string name="diag_save_failed">रिपोर्ट सेव नहीं हो सकी। इसकी जगह शेयर या कॉपी इस्तेमाल करें।</string>
     <string name="n_titles">%1$d टाइटल</string>
+    <string name="title_has_a_new_chapter">%1$s में नया अध्याय</string>
+    <string name="title_n_new_chapters">%1$s: %2$d नए अध्याय</string>
+    <string name="a_new_chapter_is_out">नया अध्याय आ गया है। पढ़ने के लिए टैप करें।</string>
+    <string name="new_chapters_are_out">%1$d नए अध्याय आ गए हैं। पढ़ने के लिए टैप करें।</string>
 </resources>

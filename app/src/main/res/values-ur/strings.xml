@@ -5546,4 +5546,8 @@
     <string name="diag_saved">%1$s میں محفوظ ہو گیا</string>
     <string name="diag_save_failed">رپورٹ محفوظ نہیں ہو سکی۔ اس کی بجائے شیئر یا کاپی استعمال کریں۔</string>
     <string name="n_titles">%1$d ٹائٹلز</string>
+    <string name="title_has_a_new_chapter">%1$s میں نیا باب</string>
+    <string name="title_n_new_chapters">%1$s: %2$d نئے ابواب</string>
+    <string name="a_new_chapter_is_out">نیا باب آ گیا ہے۔ پڑھنے کے لیے ٹیپ کریں۔</string>
+    <string name="new_chapters_are_out">%1$d نئے ابواب آ گئے ہیں۔ پڑھنے کے لیے ٹیپ کریں۔</string>
 </resources>

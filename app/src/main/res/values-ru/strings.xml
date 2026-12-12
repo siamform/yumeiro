@@ -5546,4 +5546,8 @@
     <string name="diag_saved">Сохранено в %1$s</string>
     <string name="diag_save_failed">Не удалось сохранить отчёт. Используйте «Поделиться» или «Копировать».</string>
     <string name="n_titles">Тайтлов: %1$d</string>
+    <string name="title_has_a_new_chapter">%1$s: новая глава</string>
+    <string name="title_n_new_chapters">%1$s: новых глав: %2$d</string>
+    <string name="a_new_chapter_is_out">Вышла новая глава. Нажмите, чтобы читать.</string>
+    <string name="new_chapters_are_out">Вышло новых глав: %1$d. Нажмите, чтобы читать.</string>
 </resources>

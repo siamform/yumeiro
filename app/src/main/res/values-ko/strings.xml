@@ -5546,4 +5546,8 @@
     <string name="diag_saved">%1$s에 저장했습니다</string>
     <string name="diag_save_failed">보고서를 저장하지 못했습니다. 대신 공유나 복사를 사용하세요.</string>
     <string name="n_titles">작품 %1$d개</string>
+    <string name="title_has_a_new_chapter">%1$s 새 챕터</string>
+    <string name="title_n_new_chapters">%1$s: 새 챕터 %2$d개</string>
+    <string name="a_new_chapter_is_out">새 챕터가 나왔어요. 탭해서 읽기.</string>
+    <string name="new_chapters_are_out">새 챕터 %1$d개가 나왔어요. 탭해서 읽기.</string>
 </resources>

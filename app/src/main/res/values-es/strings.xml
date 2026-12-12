@@ -5546,4 +5546,8 @@
     <string name="diag_saved">Guardado en %1$s</string>
     <string name="diag_save_failed">No se pudo guardar el informe. Usa Compartir o Copiar.</string>
     <string name="n_titles">%1$d títulos</string>
+    <string name="title_has_a_new_chapter">%1$s tiene un capítulo nuevo</string>
+    <string name="title_n_new_chapters">%1$s: %2$d capítulos nuevos</string>
+    <string name="a_new_chapter_is_out">Hay un capítulo nuevo. Toca para leer.</string>
+    <string name="new_chapters_are_out">Hay %1$d capítulos nuevos. Toca para leer.</string>
 </resources>

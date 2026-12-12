@@ -5546,4 +5546,8 @@
     <string name="diag_saved">Disimpan ke %1$s</string>
     <string name="diag_save_failed">Laporan tidak dapat disimpan. Gunakan Kongsi atau Salin.</string>
     <string name="n_titles">%1$d tajuk</string>
+    <string name="title_has_a_new_chapter">%1$s ada bab baharu</string>
+    <string name="title_n_new_chapters">%1$s: %2$d bab baharu</string>
+    <string name="a_new_chapter_is_out">Bab baharu sudah keluar. Ketik untuk membaca.</string>
+    <string name="new_chapters_are_out">%1$d bab baharu sudah keluar. Ketik untuk membaca.</string>
 </resources>

@@ -5551,4 +5551,8 @@
     <string name="music_server_connected">Connected</string>
     <string name="music_server_not_set_up">Not set up</string>
     <string name="n_titles">%1$d titles</string>
+    <string name="title_has_a_new_chapter">%1$s has a new chapter</string>
+    <string name="title_n_new_chapters">%1$s: %2$d new chapters</string>
+    <string name="a_new_chapter_is_out">A new chapter is out. Tap to read.</string>
+    <string name="new_chapters_are_out">%1$d new chapters are out. Tap to read.</string>
 </resources>

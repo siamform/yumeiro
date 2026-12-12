@@ -5546,4 +5546,8 @@
     <string name="diag_saved">تم الحفظ في %1$s</string>
     <string name="diag_save_failed">تعذّر حفظ التقرير. استخدم المشاركة أو النسخ بدلًا من ذلك.</string>
     <string name="n_titles">%1$d عناوين</string>
+    <string name="title_has_a_new_chapter">%1$s: فصل جديد</string>
+    <string name="title_n_new_chapters">%1$s: فصول جديدة: %2$d</string>
+    <string name="a_new_chapter_is_out">صدر فصل جديد. انقر للقراءة.</string>
+    <string name="new_chapters_are_out">صدرت فصول جديدة: %1$d. انقر للقراءة.</string>
 </resources>
