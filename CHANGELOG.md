@@ -35,6 +35,8 @@ low-end phone or a real TV are listed as open on [yumeiro.click/changelog](https
 - A stream title that disappears after switching source: an empty answer from a site was kept for up to 15 minutes
   (6 hours on disk). Empty answers are now never kept, and a saved page older than 20 minutes refreshes in the
   background. Which episodes have a dub is still up to the site; the app cannot add a dub the site does not list.
+- Closing the picture-in-picture window now stops the video when Background play is off. Before, it kept playing in
+  the background until Yumeiro was removed from Recents.
 - "DoFlix didn't load: No content to map due to end-of-input" now reads "The site sent an empty answer. It may be down
   or blocking your network". In our tests DoFlix's server sent an empty page to the test network, and the extension
   makes its own requests, so Yumeiro cannot make that server answer. Only the message changed.
