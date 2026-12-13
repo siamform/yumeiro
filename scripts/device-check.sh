@@ -4,6 +4,11 @@
 set -u
 adb logcat -c || true
 (adb logcat -v time > logcat.txt &) ; sleep 1
+# EMU-LOST-1 (weekly 49089869690: the 4 GB TV34 and api36 emulators vanished mid-StabilityStress, "Connection refused"
+# on the console port, nothing in logcat): host memory and the largest processes every 20 s, and the kernel log when
+# adb is lost, so the next loss names its cause (host OOM killer, or the emulator itself).
+mkdir -p stress
+( while :; do echo "== $(date -u +%H:%M:%S) $(free -m | awk 'NR==2{print "used="$3"M avail="$7"M"}') swap=$(free -m | awk 'NR==3{print $3"M"}')"; ps -eo rss=,comm= --sort=-rss | head -6 | awk '{printf "  %dM %s\n", $1/1024, $2}'; sleep 20; done ) > stress/host-mem.txt 2>&1 &
 # R16: other processes' crash/ANR dialogs (run 43676915487: "System UI isn't responding" on api33)
 # sit above the app and swallow test input. Hide them; every ANR is still in logcat ("ANR in")
 # and /data/anr, which the evidence step below collects.
@@ -95,6 +100,8 @@ adb_alive() {
   timeout 20 adb shell dumpsys deviceidle unforce > /dev/null 2>&1 || true
   if timeout 20 adb shell true > /dev/null 2>&1; then echo "HARNESS adb back after reconnect"; return 0; fi
   echo "HARNESS adb lost before $C (run $N): stopping; the remaining classes are not run"
+  { sudo -n dmesg -T 2>/dev/null | tail -60; echo "-- host memory now"; free -m; pgrep -a -f 'qemu|emulator' | cut -c1-160; } > stress/host-dmesg.txt 2>&1 || true
+  grep -iE 'out of memory|oom-kill|killed process' stress/host-dmesg.txt | sed 's/^/HARNESS host: /' | head -5
   ADB_LOST=1; return 1
 }
 # GATE-1-QUIET (gate 44982381315, api33-lowram): during the walk Google Maps'
