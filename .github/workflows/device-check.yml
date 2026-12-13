@@ -198,6 +198,8 @@ jobs:
           SUITE: ${{ matrix.device.suite || '' }}
           TEST_FILTER: ${{ !matrix.device.suite && (github.event.inputs.test || (inputs.tv && 'dev.asfakul.yumeiro.HomeNavigationDeviceTest,dev.asfakul.yumeiro.BackNavigationDeviceTest,dev.asfakul.yumeiro.StabilityStressDeviceTest' || '')) || '' }}
           FLAVOR: ${{ matrix.device.flavor }}
+          # Q18: the extension sweep splits the market index by shard.
+          SHARD: ${{ matrix.shard }}
           REPEAT: ${{ github.event.inputs.repeat || '1' }}
           HPROF: ${{ inputs.hprof && 'true' || 'false' }}
           GATE1_BASELINE: ${{ inputs.gate1_baseline && 'true' || 'false' }}
