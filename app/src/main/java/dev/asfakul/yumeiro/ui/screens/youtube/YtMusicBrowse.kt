@@ -437,7 +437,11 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                 if (chip == CHIP_EXPLORE) item("explore_tiles") { ExploreTiles(open) }
                 // r44 music (Echo-style Home): the speed dial, then the hero carousel, then the shelves.
                 if (chip == CHIP_HOME) item("ym_speed_dial") {
-                    val picks = remember(home.page) {
+                    // FEEDPOS-MUSIC-1 (weekly 49089869690, api33-lowram): keyed on the page's first shelf, not the page.
+                    // Endless loading appends shelves to the same page; when the first song list arrived in a later
+                    // page, the dial above grew from 5 to 9 tiles and pushed the hero 338 px down under the reader.
+                    // A refresh builds new shelves, so the dial still follows a new Home.
+                    val picks = remember(home.page?.shelves?.firstOrNull()) {
                         home.page?.shelves?.firstOrNull { it.style == YmShelf.Style.LIST }?.items?.filterIsInstance<YmItem.Song>()?.map { it.toYt() }.orEmpty()
                     }
                     val tiles = remember(pins, listened, picks) { dev.asfakul.yumeiro.youtube.music.SpeedDial.tiles(pins, listened, picks) }
