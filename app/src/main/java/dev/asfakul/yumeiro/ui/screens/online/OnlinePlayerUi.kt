@@ -248,7 +248,22 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
 
     // Switching episode / version inside the player.
     if (state.phase != OnlineSession.Phase.PLAYING) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f)).clickable(remember { MutableInteractionSource() }, null) {}, contentAlignment = Alignment.Center) {
+        // r53 item 13 (owner: "switching episode in the player shows only the number and title, no banner"): the
+        // episode's still (else the show's banner, else its poster) sits behind the card, fetched with the source's
+        // image headers — the same picture the up-next card uses.
+        val ep = state.episode
+        val art = remember(ep?.data, ep?.posterUrl, state.detail.url) { OnlineSession.upNextArt(ep?.posterUrl, state.detail.backgroundUrl, state.detail.posterUrl) }
+        val ctx = LocalContext.current
+        val model = remember(art, state.detail.posterHeaders) {
+            val h = state.detail.posterHeaders
+            if (art == null || h.isEmpty()) art else coil.request.ImageRequest.Builder(ctx).data(art).apply { h.forEach { (k, v) -> runCatching { addHeader(k, v) } } }.build()
+        }
+        Box(Modifier.fillMaxSize().background(Color.Black).clickable(remember { MutableInteractionSource() }, null) {}, contentAlignment = Alignment.Center) {
+            if (model != null) coil.compose.AsyncImage(
+                model = model, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().testTag("online_switch_art"),
+            )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (model != null) 0.62f else 0.72f)))
             if (docked) CompactResolve(state, onClose = onClosePlayer) else ResolveCard(state, onClose = onClosePlayer, inPlayer = true)
         }
     }

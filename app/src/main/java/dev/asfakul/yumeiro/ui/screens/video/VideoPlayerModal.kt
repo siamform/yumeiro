@@ -318,7 +318,7 @@ private fun VideoPlayerModalContent(
     var isControlsVisible by remember { mutableStateOf(true) }
     // Window y of the seek bar row's top; captions are lifted above it while the controls show.
     var seekBarTopPx by remember { mutableStateOf<Int?>(null) }
-    var isUserSeeking by remember { mutableStateOf(false) }
+    var isUserSeeking by remember(video.id) { mutableStateOf(false) }
     var sliderProgress by remember(video.id) { mutableFloatStateOf(0f) }
     // Target of the last slider seek, held on screen until the player reports it (no snap back).
     var pendingSeekMs by remember(video.id) { mutableStateOf<Long?>(null) }
@@ -395,6 +395,9 @@ private fun VideoPlayerModalContent(
     var isEnded by remember(video.id) { mutableStateOf(false) }
     var autoNextCountdown by remember(video.id) { mutableIntStateOf(-1) }
     var autoNextCancelled by remember(video.id) { mutableStateOf(false) }
+    // r53 items 5 + 12: this open has already moved on to the next video (countdown, Play now or Next after the end).
+    // Keyed on video.id: it resets only when the next video is really on screen (AutoNextGate).
+    var autoNextAdvanced by remember(video.id) { mutableStateOf(false) }
     // R28 item 35: the resume notice is shown once per open at a resume point and leaves by itself after
     // ResumeNotice.SHOW_MS on screen. Its deadline lives outside the composition, so a recomposition, a new
     // player state or the window coming back from floating can't bring it back or keep it up.
@@ -1942,8 +1945,9 @@ private fun VideoPlayerModalContent(
         }
     }
 
-    // Progress updates ticker
-    LaunchedEffect(isPlaying, isUserSeeking) {
+    // Progress updates ticker. r53 item 11: keyed on the lease too, so it reads the player that plays now (another
+    // video can get a new ExoPlayer from PlaybackSession; the old block kept reading the released one).
+    LaunchedEffect(isPlaying, isUserSeeking, lease) {
         var ticks = 0
         while (true) {
             // Duration also while paused/buffering (it used to wait for the first playing tick).
@@ -1976,24 +1980,35 @@ private fun VideoPlayerModalContent(
     val inputModeManager = androidx.compose.ui.platform.LocalInputModeManager.current
     val keyDriven = tvLayout || inputModeManager.inputMode == androidx.compose.ui.input.InputMode.Keyboard
     var keyTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(isControlsVisible, isPlaying, isAnyDialogOpen, isScreenLocked, keyTick) {
-        if (isControlsVisible && isPlaying && !isAnyDialogOpen && !isScreenLocked) {
+    // r53 item 11: never hide the controls under a finger that is dragging the seek bar. Hiding them removed the
+    // slider mid-drag, its onValueChangeFinished never ran, isUserSeeking stayed true and the progress ticker stopped
+    // for the rest of the video (owner: "timer stuck at 00:03 while the video is at 18:24").
+    LaunchedEffect(isControlsVisible, isPlaying, isAnyDialogOpen, isScreenLocked, keyTick, isUserSeeking) {
+        if (dev.asfakul.yumeiro.player.SeekBarSync.mayAutoHide(isControlsVisible, isPlaying, isAnyDialogOpen, isScreenLocked, isUserSeeking)) {
             delay(if (keyDriven) 5000L else 3500L)
             isControlsVisible = false
         }
+    }
+    // r53 item 11: if the seek bar leaves the screen anyway during a drag (lock, PiP, docked ↔ full screen, a dialog),
+    // the drag is over: release it so the bar follows the video again.
+    LaunchedEffect(isControlsVisible, isScreenLocked, hideChrome) {
+        if (dev.asfakul.yumeiro.player.SeekBarSync.dragLost(isUserSeeking, isControlsVisible && !hideChrome, isScreenLocked)) isUserSeeking = false
     }
 
     // Video finished: keep the controls visible and count down to the next video of the queue.
     val currentOnNextVideo by rememberUpdatedState(onNextVideo)
     LaunchedEffect(isEnded) { if (isEnded) { isControlsVisible = true; showResumePill = false; ResumeNotice.dismiss(resumeKey) } }
-    LaunchedEffect(isEnded, nextVideo?.id, autoNextCancelled, autoNextOn) {
-        if (isEnded && nextVideo != null && !autoNextCancelled && autoNextOn) {
+    LaunchedEffect(isEnded, nextVideo?.id, autoNextCancelled, autoNextOn, autoNextAdvanced) {
+        if (dev.asfakul.yumeiro.player.AutoNextGate.mayCount(isEnded, nextVideo != null, autoNextCancelled, autoNextOn, autoNextAdvanced)) {
             for (sec in 3 downTo 1) {
                 autoNextCountdown = sec
                 delay(1000L)
             }
             autoNextCountdown = -1
-            currentOnNextVideo()
+            if (dev.asfakul.yumeiro.player.AutoNextGate.tryAdvance(autoNextAdvanced)) {
+                autoNextAdvanced = true
+                currentOnNextVideo()
+            }
         } else {
             autoNextCountdown = -1
         }
@@ -2688,7 +2703,12 @@ private fun VideoPlayerModalContent(
                         else { exoPlayer.seekTo(0L); currentPositionMs = 0L; showToast(tr(R.string.start_of_the_list, "Start of the list")) }
                     },
                     onNext = {
-                        if (nextVideo != null) onNextVideo() else showToast(tr(R.string.no_next_video, "No next video"))
+                        when {
+                            nextVideo == null -> showToast(tr(R.string.no_next_video, "No next video"))
+                            // r53 items 5 + 12: after the end, Next is the same single move as Play now / the countdown.
+                            isEnded -> if (dev.asfakul.yumeiro.player.AutoNextGate.tryAdvance(autoNextAdvanced)) { autoNextAdvanced = true; autoNextCountdown = -1; onNextVideo() }
+                            else -> onNextVideo()
+                        }
                     },
                     onRewind10s = {
                         seekPlayer(dev.asfakul.yumeiro.player.SeekMath.rewind(exoPlayer.currentPosition, SEEK_STEP_MS))
@@ -2816,7 +2836,10 @@ private fun VideoPlayerModalContent(
             UpNextCard(
                 next = nextVideo,
                 secondsLeft = autoNextCountdown,
-                onPlayNow = { autoNextCountdown = -1; onNextVideo() },
+                onPlayNow = {
+                    autoNextCountdown = -1
+                    if (dev.asfakul.yumeiro.player.AutoNextGate.tryAdvance(autoNextAdvanced)) { autoNextAdvanced = true; onNextVideo() }
+                },
                 onCancel = { autoNextCancelled = true },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
