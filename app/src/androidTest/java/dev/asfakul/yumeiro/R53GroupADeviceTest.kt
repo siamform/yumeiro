@@ -12,7 +12,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -177,10 +179,11 @@ class R53GroupADeviceTest {
     private fun position(): Long { var p = 0L; rule.runOnUiThread { p = PlaybackSession.playerForTest?.currentPosition ?: 0L }; return p }
     /** The seek bar's shown value (0..1). */
     private fun barValue(): Float? = runCatching {
-        rule.onAllNodesWithTag("video_seekbar", true).fetchSemanticsNodes().first().let { n ->
-            n.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)?.let { r -> (r.current - r.range.start) / (r.range.endInclusive - r.range.start) }
-                ?: n.children.firstNotNullOfOrNull { c -> c.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)?.let { r -> (r.current - r.range.start) / (r.range.endInclusive - r.range.start) } }
-        }
+        fun frac(r: ProgressBarRangeInfo): Float = (r.current - r.range.start) / (r.range.endInclusive - r.range.start)
+        val n = rule.onAllNodesWithTag("video_seekbar", true).fetchSemanticsNodes().first()
+        val own: ProgressBarRangeInfo? = n.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)
+        val r: ProgressBarRangeInfo? = own ?: n.children.firstNotNullOfOrNull { c -> c.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo) }
+        r?.let { frac(it) }
     }.getOrNull()
 
     private fun open(api: Show, index: Int = 0) {
