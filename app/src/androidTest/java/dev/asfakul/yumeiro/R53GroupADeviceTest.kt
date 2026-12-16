@@ -158,14 +158,14 @@ class R53GroupADeviceTest {
     }
 
     private fun has(t: String) = runCatching { rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
-    private fun settle(ms: Long = 600) { Thread.sleep(ms); runCatching { rule.waitForIdle() } }
+    // The player's countdowns and auto-hide run on the compose clock; move it with real time (as GroupR44PlayerDeviceTest).
+    private fun settle(ms: Long = 600) { Thread.sleep(ms); runCatching { rule.mainClock.advanceTimeBy(ms) }; runCatching { rule.waitForIdle() } }
     private fun wait(what: String, ms: Long, cond: () -> Boolean) {
         val end = android.os.SystemClock.uptimeMillis() + ms
         var ok = false
         while (android.os.SystemClock.uptimeMillis() < end) {
             if (runCatching { cond() }.getOrDefault(false)) { ok = true; break }
-            runCatching { rule.waitForIdle() }
-            Thread.sleep(300)
+            settle(300)
         }
         if (!ok) FirstRun.shot("r53a_${what.replace(' ', '_')}")
         assertTrue("$what (after $ms ms) · index=${OnlineSession.state.value?.index} phase=${OnlineSession.state.value?.phase} · ${FirstRun.onScreen(rule)}", ok)
