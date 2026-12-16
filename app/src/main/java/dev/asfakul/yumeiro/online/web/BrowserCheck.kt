@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -69,6 +70,13 @@ object BrowserCheck {
 
     private val cleared = ConcurrentHashMap<String, Clearance>()
     private val locks = ConcurrentHashMap<String, Mutex>()
+    /**
+     * r53 item 14: each site has its own [locks] entry, but nothing limited the total, so a page meeting checks on
+     * eight sites built eight off-screen WebViews on the main thread at once (Xiaomi freeze of 25 Nov, PSS 924 MB).
+     * At most [MAX_HEADLESS] hidden check pages run together; the others wait their turn.
+     */
+    private const val MAX_HEADLESS = 2
+    private val headlessSlots = kotlinx.coroutines.sync.Semaphore(MAX_HEADLESS)
     private val main by lazy { Handler(Looper.getMainLooper()) } // lazy: classify / retryBlocked stay usable off the main looper
     @Volatile private var appContext: Context? = null
     @Volatile private var ua: String? = null
@@ -364,7 +372,7 @@ object BrowserCheck {
                 return@withLock null
             }
             Log.i(TAG, "Checking $host in a WebView")
-            headless(page)?.let { return@withLock it.also { cleared[host] = it; VerificationCenter.report(host, VerificationCenter.Outcome.PASSED) } }
+            headlessSlots.withPermit { headless(page) }?.let { return@withLock it.also { cleared[host] = it; VerificationCenter.report(host, VerificationCenter.Outcome.PASSED) } }
             // Round 13: the interactive captcha page is gone. It only ever showed a blank screen
             // (Turnstile / hCaptcha refuse to render inside an app WebView), so a check that the
             // silent pass can't clear now just fails this source and playback moves to the next.
