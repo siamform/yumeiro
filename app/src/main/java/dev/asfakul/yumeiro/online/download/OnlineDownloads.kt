@@ -194,10 +194,25 @@ object OnlineDownloads {
      * Issue #79: the finished download of this episode in the open profile (not the private vault), or null. In
      * memory only; the caller checks the file (off the main thread).
      */
-    fun savedEpisode(api: String, titleUrl: String, data: String?): Item? = savedEpisodeOf(items.value, api, titleUrl, data)
+    fun savedEpisode(api: String, titleUrl: String, data: String?, version: String? = null, label: String? = null): Item? =
+        savedEpisodeOf(items.value, api, titleUrl, data, version, label)
 
-    internal fun savedEpisodeOf(list: List<Item>, api: String, titleUrl: String, data: String?): Item? =
-        list.firstOrNull { !it.hidden && it.status == Status.DONE && it.api == api && it.titleUrl == titleUrl && it.data == data }
+    /**
+     * The saved file of one episode: the exact episode data first. r53 item 28a: many extensions put a token or a
+     * timestamp in the episode data, so after the next load of the title the exact match failed and a downloaded
+     * episode streamed from the network again (slow to open, nothing offline). Then the same title (host-free
+     * address) + the same Sub / Dub version + the same episode label ("E3 · Name") is the match. Pure.
+     */
+    internal fun savedEpisodeOf(list: List<Item>, api: String, titleUrl: String, data: String?, version: String? = null, label: String? = null): Item? {
+        val done = list.filter { !it.hidden && it.status == Status.DONE && it.api == api }
+        done.firstOrNull { it.titleUrl == titleUrl && it.data == data }?.let { return it }
+        if (label.isNullOrBlank() || titleUrl.isBlank()) return null
+        val t = dev.asfakul.yumeiro.online.OnlineHistory.hostFree(titleUrl)
+        return done.firstOrNull {
+            it.kind == Kind.EPISODE && it.episodeLabel == label && (it.version ?: "") == (version ?: "") &&
+                dev.asfakul.yumeiro.online.OnlineHistory.hostFree(it.titleUrl) == t
+        }
+    }
 
     fun ensureLoaded(context: Context) {
         if (loaded) return
@@ -295,6 +310,8 @@ object OnlineDownloads {
             val id = episodeId(detail.api, detail.url, version, ep.data)
             val old = get(id)
             if (old != null && (old.active || isSaved(context, old))) return@mapNotNull null
+            // r53 item 28a: already saved under the episode's older data (a token that changed): not twice.
+            if (old == null && savedEpisodeOf(items.value, detail.api, detail.url, ep.data, version.ifBlank { null }, ep.label)?.let { isSaved(context, it) } == true) return@mapNotNull null
             Item(
                 id = id, title = detail.name, api = detail.api, titleUrl = detail.url,
                 episodeLabel = ep.label,

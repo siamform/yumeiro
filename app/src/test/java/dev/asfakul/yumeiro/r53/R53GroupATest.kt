@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro.r53
 
 import dev.asfakul.yumeiro.online.OnlineEpisode
 import dev.asfakul.yumeiro.online.OnlineHistory
+import dev.asfakul.yumeiro.online.download.OnlineDownloads
 import dev.asfakul.yumeiro.player.AutoNextGate
 import dev.asfakul.yumeiro.player.SeekBarSync
 import org.junit.Assert.assertEquals
@@ -49,5 +50,23 @@ class R53GroupATest {
         assertNull("no number → nothing stable", OnlineHistory.stableKey("Api", "https://a.example/title/9", ep(null)))
         assertEquals("a movie keys on the title", "#m|Api|/title/9", OnlineHistory.stableKey("Api", "https://a.example/title/9", null))
         assertNull(OnlineHistory.stableKey("Api", "", ep(1)))
+    }
+
+    private fun saved(data: String, label: String?, version: String? = "Sub", titleUrl: String = "https://a.example/t/1") = OnlineDownloads.Item(
+        id = "i$data", title = "T", api = "A", titleUrl = titleUrl, episodeLabel = label, posterUrl = null, posterHeaders = emptyMap(),
+        url = "", isHls = false, headers = emptyMap(), fileName = "f.mp4", status = OnlineDownloads.Status.DONE,
+        kind = OnlineDownloads.Kind.EPISODE, data = data, version = version,
+    )
+
+    @Test fun downloadedEpisodeFoundAfterItsDataChanged() {
+        val list = listOf(saved("ep3?token=1", "E3 · Name"), saved("ep4?token=1", "E4 · Next", version = "Dub"))
+        val D = OnlineDownloads
+        assertEquals("exact data still wins", "ep3?token=1", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=1")?.data)
+        assertEquals("item 28a: new token, same title / version / label", "ep3?token=1",
+            D.savedEpisodeOf(list, "A", "https://b.example/t/1", "ep3?token=9", "Sub", "E3 · Name")?.data)
+        assertNull("other version", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=9", "Dub", "E3 · Name"))
+        assertNull("other episode", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep5?token=9", "Sub", "E5 · Name"))
+        assertNull("other title", D.savedEpisodeOf(list, "A", "https://a.example/t/2", "ep3?token=9", "Sub", "E3 · Name"))
+        assertNull("no label, no fallback", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=9", "Sub", null))
     }
 }

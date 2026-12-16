@@ -379,7 +379,7 @@ object OnlineSession {
      */
     private fun playSaved(app: Context, s: State, resumeMs: Long?): Boolean {
         dev.asfakul.yumeiro.online.download.OnlineDownloads.ensureLoaded(app)
-        val saved = dev.asfakul.yumeiro.online.download.OnlineDownloads.savedEpisode(s.api, s.detail.url, s.data) ?: return false
+        val saved = dev.asfakul.yumeiro.online.download.OnlineDownloads.savedEpisode(s.api, s.detail.url, s.data, s.version.ifBlank { null }, s.episode?.label) ?: return false
         job?.cancel()
         job = scope.launch {
             val local = kotlinx.coroutines.withContext(Dispatchers.IO) { savedLink(app, saved) }
