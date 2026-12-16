@@ -110,6 +110,8 @@ class R53GroupADeviceTest {
                 thread(isDaemon = true) { serve(s) }
             }
         }
+        // Android's one-time "Viewing full screen" prompt covers the player and holds the countdown (run 49870015064).
+        runCatching { inst.uiAutomation.executeShellCommand("settings put secure immersive_mode_confirmations confirmed").close() }
         rule.runOnUiThread { PlaybackSession.releaseNow() }
         OtherSources.init(ctx); OtherSources.setMode(ctx, OtherSources.Mode.OFF)
         hubWasOn = dev.asfakul.yumeiro.sources.hub.YumeiroHub.enabled.value
@@ -251,7 +253,7 @@ class R53GroupADeviceTest {
         settle(4_000)
         showControls()
         val v2 = barValue(); val p2 = position()
-        log("R53A d bar $v1 → $v2 player $p1 → $p2 duration=${PlaybackSession.playerForTest?.duration}")
+        log("R53A d bar $v1 → $v2 player $p1 → $p2")
         val dur = 60_000f
         assertTrue("item 11: the video plays ($p1 → $p2)", p2 > p1 + 2_000)
         assertTrue("item 11: the seek bar follows the video: bar $v1 → $v2, player ${p2 / dur}", v2 != null && v1 != null && v2 > v1 && kotlin.math.abs(v2 - p2 / dur) < 0.08f)
