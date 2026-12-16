@@ -113,6 +113,8 @@ class NewEpisodesWorker(context: Context, params: WorkerParameters) : CoroutineW
                         title = "${b.name} has a new episode".let { if (n > 1) "${b.name}: $n new episodes" else it },
                         body = if (n == 1) tr(R.string.a_new_episode_is_out_tap, "A new episode is out. Tap to watch.") else tr(R.string.new_episodes_are_out_tap_to, "%1\$s new episodes are out. Tap to watch.", n),
                         at = now,
+                        // r53 item 23: the tap opens this title (it used to open only the inbox).
+                        link = dev.asfakul.yumeiro.notify.TitleLinks.online(b.key),
                     ),
                     notificationId = 0x6000 + (b.key.hashCode() and 0xfff),
                 )

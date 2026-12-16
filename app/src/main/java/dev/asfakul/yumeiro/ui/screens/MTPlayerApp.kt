@@ -2173,6 +2173,7 @@ fun MTPlayerApp(
         }
 
         // One handler for in-app actions from the inbox and from tapped notifications (deep links).
+        val titleLinkScope = rememberCoroutineScope()
         val runInboxAction: (String) -> Unit = { link ->
             when (link) {
                 "update" -> dev.asfakul.yumeiro.update.UpdateManager.get(context).showDialog()
@@ -2184,6 +2185,17 @@ fun MTPlayerApp(
                 "support" -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.SUPPORT)
                 // F19: back on Settings after the restart a language change makes.
                 "settings" -> navigateSub(Screen.Settings.route)
+                // r53 item 23: "Tap to read" / "Tap to watch" opens that title; gone from the library → the inbox.
+                else -> if (dev.asfakul.yumeiro.notify.TitleLinks.isTitleLink(link)) titleLinkScope.launch {
+                    val target = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { dev.asfakul.yumeiro.notify.TitleLinks.resolve(context, link) }.getOrNull()
+                    }
+                    when (target) {
+                        is dev.asfakul.yumeiro.notify.TitleLinks.Target.Route -> navigateSub(target.route)
+                        is dev.asfakul.yumeiro.notify.TitleLinks.Target.Online -> openOnline(target.item)
+                        null -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
+                    }
+                }
             }
         }
         val pendingAction by dev.asfakul.yumeiro.ui.screens.extras.AppPages.action.collectAsState()

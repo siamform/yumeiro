@@ -218,7 +218,10 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
             }
             // A notice with a deep link opens its target straight away (validated again here: the
             // intent could come from an old notification). Anything else lands in the inbox.
-            val link = dev.asfakul.yumeiro.notify.FcmPlan.safeLink(intent.getStringExtra(dev.asfakul.yumeiro.notify.AppNotifier.EXTRA_LINK))
+            // r53 item 23: a title link (resolved against this profile's own library) or a checked https/action link.
+            val raw = intent.getStringExtra(dev.asfakul.yumeiro.notify.AppNotifier.EXTRA_LINK)
+            val link = raw?.takeIf { dev.asfakul.yumeiro.notify.TitleLinks.isTitleLink(it) }
+                ?: dev.asfakul.yumeiro.notify.FcmPlan.safeLink(raw)
             val pages = dev.asfakul.yumeiro.ui.screens.extras.AppPages
             when {
                 link == null || link == "inbox" -> pages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
