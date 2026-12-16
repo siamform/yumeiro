@@ -92,6 +92,10 @@ class ExtensionSweepDeviceTest {
         val from = args.getString("from")?.toIntOrNull() ?: 0
         val count = args.getString("count")?.toIntOrNull() ?: 10
         val shard = args.getString("shard") ?: "0"
+        // r53 Q18: the r52 sweep (49094612986) ran headless, so BackgroundLoad held back every plugin that builds a
+        // WebView (82 of 160) until a first screen that never came. A user opens the app first: load them as it does.
+        dev.asfakul.yumeiro.online.BackgroundLoad.testBackground = false
+        dev.asfakul.yumeiro.online.BackgroundLoad.testSettled = true
         ExtensionManager.start(ctx); runBlocking { ExtensionManager.ensureLoaded(ctx) }
         OnlineRuntime.init(ctx)
         val plain = OnlineRuntime.extensionClient(ctx)
