@@ -25,15 +25,24 @@ object DrmLinks {
         uuid = runCatching { link.uuid.toString() }.getOrNull(),
         kid = link.kid, key = link.key, licenseUrl = link.licenseUrl,
         params = runCatching { link.keyRequestParameters.toMap() }.getOrDefault(emptyMap()),
+        kty = runCatching { link.kty }.getOrNull(),
     )
 
-    internal fun of(uuid: String?, kid: String?, key: String?, licenseUrl: String?, params: Map<String, String>): OnlineDrm? {
+    internal fun of(
+        uuid: String?,
+        kid: String?,
+        key: String?,
+        licenseUrl: String?,
+        params: Map<String, String>,
+        kty: String? = null,
+    ): OnlineDrm? {
         val license = licenseUrl?.trim()?.takeIf { UrlFix.isHttp(it) }
         return when (uuid?.lowercase()) {
             CLEARKEY -> {
                 val k = toHex(kid); val v = toHex(key)
+                val pairs = if (k != null && v != null) "$k:$v" else packedPairs(kty, kid, key)
                 when {
-                    k != null && v != null -> OnlineDrm(DrmScheme.CLEARKEY, clearKeys = "$k:$v", keyRequestParameters = params)
+                    pairs != null -> OnlineDrm(DrmScheme.CLEARKEY, clearKeys = pairs, keyRequestParameters = params)
                     license != null -> OnlineDrm(DrmScheme.CLEARKEY, licenseUrl = license, keyRequestParameters = params)
                     else -> null
                 }
@@ -41,6 +50,26 @@ object DrmLinks {
             WIDEVINE -> license?.let { OnlineDrm(DrmScheme.WIDEVINE, licenseUrl = it, keyRequestParameters = params) }
             else -> null
         }
+    }
+
+    /**
+     * r53 item 7 (Star Sports via JioTV Plus): CloudStream builds its ClearKey JSON by putting `kty`, `key` and `kid`
+     * into `{"keys":[{"kty":"…","k":"…","kid":"…"}],"type":"temporary"}` as plain text. Extensions whose streams use
+     * several keys (video and audio keyed separately) rely on that and pack extra entries into the fields, e.g.
+     * key = `k1","kid":"id1"},{"kty":"oct","k":"k2`. Yumeiro read each field as one 16-byte value and skipped the
+     * link. Here the same text is assembled and read as JSON; every valid pair is kept ("kid:key,kid:key" hex).
+     * Null when the text isn't a key set or holds no valid pair.
+     */
+    internal fun packedPairs(kty: String?, kid: String?, key: String?): String? {
+        if (kid.isNullOrBlank() || key.isNullOrBlank()) return null
+        val text = "{\"keys\":[{\"kty\":\"${kty ?: "oct"}\",\"k\":\"$key\",\"kid\":\"$kid\"}],\"type\":\"temporary\"}"
+        val keys = runCatching { org.json.JSONObject(text).optJSONArray("keys") }.getOrNull() ?: return null
+        val pairs = (0 until keys.length()).mapNotNull { i ->
+            val o = keys.optJSONObject(i) ?: return@mapNotNull null
+            val k = toHex(o.optString("kid")); val v = toHex(o.optString("k"))
+            if (k != null && v != null) "$k:$v" else null
+        }.distinct()
+        return pairs.takeIf { it.isNotEmpty() }?.joinToString(",")
     }
 
     fun schemeName(link: DrmExtractorLink): String = schemeName(runCatching { link.uuid.toString() }.getOrNull())
