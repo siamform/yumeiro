@@ -213,7 +213,7 @@ class Round2PlayerFeaturesDeviceTest {
         rule.onAllNodesWithTag("subtitle_time_by_speech", true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick()
         rule.waitForIdle()
         val started = System.currentTimeMillis()
-        val ok = runCatching { rule.waitUntil(150_000) { SubtitleTiming.offsetUs != 0L } ; true }.getOrDefault(false)
+        val ok = runCatching { rule.waitUntil(150_000) { SubtitleTiming.offsetUs != 0L }; true }.getOrDefault(false)
         val gotMs = SubtitleTiming.offsetUs / 1000
         log("Q16 offset=${gotMs}ms after ${System.currentTimeMillis() - started}ms (want ${-lateMs})")
         FirstRun.shot("round2_q16_timed")

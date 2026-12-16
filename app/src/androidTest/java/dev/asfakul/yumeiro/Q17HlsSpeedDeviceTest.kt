@@ -89,7 +89,7 @@ class Q17HlsSpeedDeviceTest {
         val t0 = System.nanoTime()
         val n = save(out)
         val ms = (System.nanoTime() - t0) / 1_000_000
-        log("a: $seg segments × ${delayMs} ms in $ms ms, max in flight ${maxInFlight.get()}")
+        log("a: $seg segments × $delayMs ms in $ms ms, max in flight ${maxInFlight.get()}")
         assertEquals(expected.size.toLong(), n)
         assertArrayEquals("the file is the segments in order", expected, out.readBytes())
         assertTrue("segments were fetched one at a time (max in flight ${maxInFlight.get()})", maxInFlight.get() >= 3)
@@ -118,5 +118,4 @@ class Q17HlsSpeedDeviceTest {
         assertEquals("each new segment once", (6 until seg).map { 1 }, (6 until seg).map { hits[it]?.get() ?: 0 })
         out.delete()
     }
-
 }

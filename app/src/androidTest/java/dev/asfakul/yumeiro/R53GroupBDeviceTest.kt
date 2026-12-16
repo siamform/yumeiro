@@ -74,19 +74,24 @@ class R53GroupBDeviceTest {
     @Test fun checksOnManySitesDoNotOpenAWebViewEach() {
         // Main-thread watchdog: the longest gap between 50 ms ticks while the checks start.
         val main = Handler(Looper.getMainLooper())
-        val last = AtomicLong(SystemClock.elapsedRealtime()); val worst = AtomicLong(0)
+        val last = AtomicLong(SystemClock.elapsedRealtime())
+        val worst = AtomicLong(0)
         val ticking = java.util.concurrent.atomic.AtomicBoolean(true)
-        val tick = object : Runnable { override fun run() {
-            val now = SystemClock.elapsedRealtime(); worst.set(maxOf(worst.get(), now - last.get())); last.set(now)
-            if (ticking.get()) main.postDelayed(this, 50)
-        } }
+        val tick = object : Runnable {
+            override fun run() {
+                val now = SystemClock.elapsedRealtime()
+                worst.set(maxOf(worst.get(), now - last.get()))
+                last.set(now)
+                if (ticking.get()) main.postDelayed(this, 50)
+            }
+        }
         main.post(tick)
 
         val pool = Executors.newFixedThreadPool(hosts.size)
         val t0 = SystemClock.elapsedRealtime()
-        val calls = hosts.map { h -> pool.submit<Int> {
-            client.newCall(Request.Builder().url("http://$h:${server.port}/api/search?q=a").build()).execute().use { it.code }
-        } }
+        val calls = hosts.map { h ->
+            pool.submit<Int> { client.newCall(Request.Builder().url("http://$h:${server.port}/api/search?q=a").build()).execute().use { it.code } }
+        }
         Thread.sleep(8_000)
         ticking.set(false)
         val early = synchronized(pageAt) { pageAt.filter { it.second - t0 <= 8_000 }.map { it.first }.distinct() }

@@ -91,8 +91,7 @@ object HikariHost {
 
     /** The page's DOM after it ran its scripts, in an off-screen WebView; null on timeout. */
     suspend fun rendered(url: String, timeoutMs: Long): String? {
-        val ctx = app ?: return null
-        if (!isWebUrl(url)) return null
+        val ctx = app?.takeIf { isWebUrl(url) } ?: return null
         return pages.withPermit { renderedNow(ctx, url, timeoutMs) }
     }
 

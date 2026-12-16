@@ -109,11 +109,12 @@ object OnlineHistory {
      * uses the title alone. Null for an episode without a number (nothing stable to match on). Pure.
      */
     internal fun stableKey(api: String, titleUrl: String, episode: OnlineEpisode?): String? {
-        if (titleUrl.isBlank()) return null
-        val t = hostFree(titleUrl)
-        if (episode == null) return "#m|$api|$t"
-        val n = episode.episode ?: return null
-        return "#e|$api|$t|${episode.season ?: 0}|$n"
+        val t = titleUrl.takeIf { it.isNotBlank() }?.let(::hostFree)
+        return when {
+            t == null -> null
+            episode == null -> "#m|$api|$t"
+            else -> episode.episode?.let { n -> "#e|$api|$t|${episode.season ?: 0}|$n" }
+        }
     }
 
     /** Saved spot of one episode (or movie): the exact data first, then [stableKey]. */

@@ -195,7 +195,7 @@ object OnlineDownloads {
      * memory only; the caller checks the file (off the main thread).
      */
     fun savedEpisode(api: String, titleUrl: String, data: String?, version: String? = null, label: String? = null): Item? =
-        savedEpisodeOf(items.value, api, titleUrl, data, version, label)
+        savedEpisodeOf(items.value, api, titleUrl, data, EpisodeAlt(version, label))
 
     /**
      * The saved file of one episode: the exact episode data first. r53 item 28a: many extensions put a token or a
@@ -203,16 +203,20 @@ object OnlineDownloads {
      * episode streamed from the network again (slow to open, nothing offline). Then the same title (host-free
      * address) + the same Sub / Dub version + the same episode label ("E3 · Name") is the match. Pure.
      */
-    internal fun savedEpisodeOf(list: List<Item>, api: String, titleUrl: String, data: String?, version: String? = null, label: String? = null): Item? {
+    internal fun savedEpisodeOf(list: List<Item>, api: String, titleUrl: String, data: String?, alt: EpisodeAlt? = null): Item? {
         val done = list.filter { !it.hidden && it.status == Status.DONE && it.api == api }
-        done.firstOrNull { it.titleUrl == titleUrl && it.data == data }?.let { return it }
-        if (label.isNullOrBlank() || titleUrl.isBlank()) return null
-        val t = dev.asfakul.yumeiro.online.OnlineHistory.hostFree(titleUrl)
-        return done.firstOrNull {
-            it.kind == Kind.EPISODE && it.episodeLabel == label && (it.version ?: "") == (version ?: "") &&
-                dev.asfakul.yumeiro.online.OnlineHistory.hostFree(it.titleUrl) == t
-        }
+        return done.firstOrNull { it.titleUrl == titleUrl && it.data == data }
+            ?: alt?.takeIf { !it.label.isNullOrBlank() && titleUrl.isNotBlank() }?.let { a ->
+                val t = dev.asfakul.yumeiro.online.OnlineHistory.hostFree(titleUrl)
+                done.firstOrNull {
+                    it.kind == Kind.EPISODE && it.episodeLabel == a.label && (it.version ?: "") == (a.version ?: "") &&
+                        dev.asfakul.yumeiro.online.OnlineHistory.hostFree(it.titleUrl) == t
+                }
+            }
     }
+
+    /** The Sub / Dub version and episode label used by [savedEpisodeOf] when the exact data no longer matches. */
+    data class EpisodeAlt(val version: String?, val label: String?)
 
     fun ensureLoaded(context: Context) {
         if (loaded) return
@@ -311,7 +315,7 @@ object OnlineDownloads {
             val old = get(id)
             if (old != null && (old.active || isSaved(context, old))) return@mapNotNull null
             // r53 item 28a: already saved under the episode's older data (a token that changed): not twice.
-            if (old == null && savedEpisodeOf(items.value, detail.api, detail.url, ep.data, version.ifBlank { null }, ep.label)?.let { isSaved(context, it) } == true) return@mapNotNull null
+            if (old == null && savedEpisodeOf(items.value, detail.api, detail.url, ep.data, EpisodeAlt(version.ifBlank { null }, ep.label))?.let { isSaved(context, it) } == true) return@mapNotNull null
             Item(
                 id = id, title = detail.name, api = detail.api, titleUrl = detail.url,
                 episodeLabel = ep.label,

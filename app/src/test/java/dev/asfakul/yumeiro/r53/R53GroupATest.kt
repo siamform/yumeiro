@@ -60,13 +60,13 @@ class R53GroupATest {
 
     @Test fun downloadedEpisodeFoundAfterItsDataChanged() {
         val list = listOf(saved("ep3?token=1", "E3 · Name"), saved("ep4?token=1", "E4 · Next", version = "Dub"))
-        val D = OnlineDownloads
-        assertEquals("exact data still wins", "ep3?token=1", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=1")?.data)
+        val downloads = OnlineDownloads
+        assertEquals("exact data still wins", "ep3?token=1", downloads.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=1")?.data)
         assertEquals("item 28a: new token, same title / version / label", "ep3?token=1",
-            D.savedEpisodeOf(list, "A", "https://b.example/t/1", "ep3?token=9", "Sub", "E3 · Name")?.data)
-        assertNull("other version", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=9", "Dub", "E3 · Name"))
-        assertNull("other episode", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep5?token=9", "Sub", "E5 · Name"))
-        assertNull("other title", D.savedEpisodeOf(list, "A", "https://a.example/t/2", "ep3?token=9", "Sub", "E3 · Name"))
-        assertNull("no label, no fallback", D.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=9", "Sub", null))
+            downloads.savedEpisodeOf(list, "A", "https://b.example/t/1", "ep3?token=9", OnlineDownloads.EpisodeAlt("Sub", "E3 · Name"))?.data)
+        assertNull("other version", downloads.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=9", OnlineDownloads.EpisodeAlt("Dub", "E3 · Name")))
+        assertNull("other episode", downloads.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep5?token=9", OnlineDownloads.EpisodeAlt("Sub", "E5 · Name")))
+        assertNull("other title", downloads.savedEpisodeOf(list, "A", "https://a.example/t/2", "ep3?token=9", OnlineDownloads.EpisodeAlt("Sub", "E3 · Name")))
+        assertNull("no label, no fallback", downloads.savedEpisodeOf(list, "A", "https://a.example/t/1", "ep3?token=9", OnlineDownloads.EpisodeAlt("Sub", null)))
     }
 }
