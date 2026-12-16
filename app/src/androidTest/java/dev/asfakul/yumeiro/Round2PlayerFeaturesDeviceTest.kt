@@ -151,7 +151,7 @@ class Round2PlayerFeaturesDeviceTest {
     }
 
     private fun open(path: String, subs: List<StreamSubtitle> = emptyList()) {
-        rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = "$base$path", title = "Round 2 $path", subtitles = subs), id = id) }
+        rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = "$base$path", title = "Round 2 $path", subtitles = subs), id = id.toString()) }
         wait("first frame", 60_000) { PlaybackDiagnostics.state.value.firstFrame }
         rule.runOnUiThread { PlaybackSession.playerForTest?.apply { repeatMode = Player.REPEAT_MODE_ONE; playWhenReady = true } }
     }
