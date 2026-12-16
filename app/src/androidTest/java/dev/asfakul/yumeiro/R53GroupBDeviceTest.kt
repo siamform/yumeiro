@@ -11,6 +11,10 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.asfakul.yumeiro.online.web.BrowserCheck
+import dev.asfakul.yumeiro.sources.ecosystem.HikariHost
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -51,6 +55,11 @@ class R53GroupBDeviceTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (request.url.encodedPath == "/") pageAt += request.url.host to SystemClock.elapsedRealtime()
+                // Hikari pages: a tiny page the renderer keeps waiting on (never long enough to count as rendered).
+                if (request.url.encodedPath == "/hk") {
+                    pageAt += ("hk:" + request.url.host) to SystemClock.elapsedRealtime()
+                    return MockResponse.Builder().code(200).addHeader("Content-Type", "text/html").body("<html><body>wait</body></html>").build()
+                }
                 return MockResponse.Builder().code(403).addHeader("cf-mitigated", "challenge").addHeader("Server", "cloudflare")
                     .addHeader("Content-Type", "text/html").body("<html><head><title>Just a moment...</title></head><body>cf_chl_opt</body></html>").build()
             }
@@ -88,6 +97,23 @@ class R53GroupBDeviceTest {
         Log.i(TAG, "R53B_CASE all done in ${SystemClock.elapsedRealtime() - t0}ms pages=${all.size}")
         assertTrue("at most 2 hidden check pages at once, got ${early.size}: $early", early.size in 1..2)
         Log.i(TAG, "R53B_RESULT PASS")
+    }
+
+    /** Same pattern in the Hikari host: one off-screen WebView per extension page, all at once. */
+    @Test fun hikariPagesDoNotOpenAWebViewEach() {
+        HikariHost.app = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val t0 = SystemClock.elapsedRealtime()
+        val done = java.util.concurrent.CountDownLatch(1)
+        Thread {
+            runBlocking { hosts.take(6).map { h -> async { HikariHost.rendered("http://$h:${server.port}/hk", 6_000) } }.awaitAll() }
+            done.countDown()
+        }.start()
+        Thread.sleep(4_000)
+        val early = synchronized(pageAt) { pageAt.filter { it.first.startsWith("hk:") && it.second - t0 <= 4_000 }.map { it.first }.distinct() }
+        Log.i(TAG, "R53B_CASE hikari pages opened in first 4 s=${early.size} $early")
+        done.await(60, TimeUnit.SECONDS)
+        assertTrue("at most 2 hidden Hikari pages at once, got ${early.size}: $early", early.size in 1..2)
+        Log.i(TAG, "R53B_RESULT PASS hikari")
     }
 
     private companion object { const val TAG = "YuR53B" }
