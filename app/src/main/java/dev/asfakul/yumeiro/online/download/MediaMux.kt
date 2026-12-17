@@ -11,6 +11,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.os.Build
 import androidx.annotation.OptIn
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.FileDataSource
 import androidx.media3.extractor.DefaultExtractorsFactory
@@ -34,6 +35,13 @@ import java.nio.ByteBuffer
 object MediaMux {
     /** True when this device needs Media3's reader and writer for an MP4 join (ADR-022). */
     fun useMedia3(sdk: Int = Build.VERSION.SDK_INT, webm: Boolean): Boolean = !webm && sdk < Build.VERSION_CODES.P
+
+    /**
+     * r56 item 4: the platform MP4 writer refuses Opus and Vorbis ("Unsupported mime 'audio/opus'"), so a DASH
+     * stream with H.264 video and only Opus audio never finished. Media3's MP4 writer takes them. Pure.
+     */
+    fun mp4NeedsMedia3Writer(audioMimes: List<String?>): Boolean =
+        audioMimes.any { it == MimeTypes.AUDIO_OPUS || it == MimeTypes.AUDIO_VORBIS }
 
     /** The few MediaExtractor calls the join needs, so both readers can drive it. */
     private interface Reader {
@@ -139,7 +147,8 @@ object MediaMux {
         }
         var muxer: Writer? = null
         try {
-            val w: Writer = if (media3) Media3Writer(out.absolutePath) else PlatformWriter(out.absolutePath, webm)
+            val media3Writer = media3 || (!webm && mp4NeedsMedia3Writer(sources.drop(1).map { it.second.getString(MediaFormat.KEY_MIME) }))
+            val w: Writer = if (media3Writer) Media3Writer(out.absolutePath) else PlatformWriter(out.absolutePath, webm)
             muxer = w
             val ids = sources.map { (_, format) -> w.addTrack(format) }
             val durationUs = sources.maxOf { (_, f) -> if (f.containsKey(MediaFormat.KEY_DURATION)) f.getLong(MediaFormat.KEY_DURATION) else 0L }

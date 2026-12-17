@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.r56
 
 import dev.asfakul.yumeiro.online.download.HlsDownloader
+import dev.asfakul.yumeiro.online.download.MediaMux
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -71,5 +72,12 @@ vo.m3u8
         assertFalse(HlsDownloader.variantHasAudio("#EXT-X-STREAM-INF:BANDWIDTH=1"))
         // SUPPLEMENTAL-CODECS is not CODECS.
         assertFalse(HlsDownloader.variantHasAudio("#EXT-X-STREAM-INF:CODECS=\"dvh1.08.07\",SUPPLEMENTAL-CODECS=\"mp4a.40.2\""))
+    }
+
+    @Test fun opusOrVorbisInMp4UsesMedia3Writer() {
+        assertTrue(MediaMux.mp4NeedsMedia3Writer(listOf("audio/opus")))
+        assertTrue(MediaMux.mp4NeedsMedia3Writer(listOf("audio/mp4a-latm", "audio/vorbis")))
+        assertFalse(MediaMux.mp4NeedsMedia3Writer(listOf("audio/mp4a-latm", null)))
+        assertFalse(MediaMux.mp4NeedsMedia3Writer(emptyList()))
     }
 }
