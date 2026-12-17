@@ -74,14 +74,17 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
         // r55 item 33: a series page that lists one link per episode page ("Episode 6"): each episode plays the
         // links of its own page. A page with its own player (a frame or a video file) keeps playing as a movie;
         // buttons alone do not make one (r56: a "Trailer" or a "Watch" card on a series page made every series a movie).
+        val player = SiteLinks.from(doc, page).any { l -> l.frame || SiteLinks.isMedia(l.url) }
         val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }
-            .takeIf { it.size >= 2 && SiteLinks.from(doc, page).none { l -> l.frame || SiteLinks.isMedia(l.url) } }.orEmpty()
+            .takeIf { it.size >= 2 && !player }.orEmpty()
         val eps = when {
             d.episodes.isNotEmpty() -> d.episodes.map { e -> newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season } }
             else -> list.map { e -> newEpisode(json.encodeToString(Play(e.url))) { name = e.name; episode = e.number.toInt().takeIf { n -> n.toFloat() == e.number } } }
         }
         return if (eps.isNotEmpty()) newTvSeriesLoadResponse(d.title, page, TvType.TvSeries, eps) { fill(d) }
-        else newMovieLoadResponse(d.title, page, TvType.Movie, json.encodeToString(Play(page))) { fill(d) }
+        // r57: a one-part title's page with no player of its own plays the one page it links to (kissasian: a movie
+        // under /series/ links only its /movie-name/ page, which holds the servers).
+        else newMovieLoadResponse(d.title, page, TvType.Movie, json.encodeToString(Play(SitePages.part(doc, page)?.takeIf { !player } ?: page))) { fill(d) }
     }
 
     private fun LoadResponse.fill(d: SiteDetail.Detail) {

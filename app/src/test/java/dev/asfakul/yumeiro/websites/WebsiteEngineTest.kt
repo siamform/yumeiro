@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.websites
 import dev.asfakul.yumeiro.sources.websites.SiteCards
 import dev.asfakul.yumeiro.sources.websites.SiteDetail
 import dev.asfakul.yumeiro.sources.websites.SiteLinks
+import dev.asfakul.yumeiro.sources.websites.SitePages
 import dev.asfakul.yumeiro.sources.websites.SiteProbe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -133,5 +134,29 @@ class WebsiteEngineTest {
             <option value="/show-episode-1/v/3/">Server 3</option></select></body></html>"""
         val servers = SiteLinks.of(episode, "https://drama.example.org/show-episode-1/").map { it.url }
         assertTrue("server picker: $servers", "https://drama.example.org/show-episode-1/v/2/" in servers && "https://drama.example.org/show-episode-1/v/3/" in servers)
+    }
+
+    /** r57 (TV24 run 50089710153): a movie under /series/ got 9 "episodes" from the sidebar; an embed page named .mp4 played as a file. */
+    @Test fun h_oneTitleNeverBorrowsTheSidebar() {
+        val movie = """<html><body><main><h1>Angkinin mo Ako (2026)</h1>
+            <a href="https://drama.example.org/angkinin-mo-ako-2026/" title="Angkinin mo Ako (2026)">Angkinin mo Ako (2026)</a></main>
+            <a href="https://drama.example.org/series/angkinin-mo-ako-2026/feed/">Feed</a>
+            <aside><a href="https://drama.example.org/crash-season-2-episode-10/">Crash Season 2 Episode 10</a>
+            <a href="https://drama.example.org/liao-zhai-episode-6/">Liao Zhai Episode 6</a>
+            <a href="https://drama.example.org/nine-to-six-episode-7/">Nine to Six Episode 7</a></aside></body></html>"""
+        val page = "https://drama.example.org/series/angkinin-mo-ako-2026/"
+        val doc = org.jsoup.Jsoup.parse(movie, page)
+        assertEquals(emptyList<SitePages.Numbered>(), SitePages.numbered(doc, page))
+        assertEquals("https://drama.example.org/angkinin-mo-ako-2026/", SitePages.part(doc, page))
+        val series = """<html><body><ul><li><a href="https://drama.example.org/cheer-up-episode-1/">Episode 1</a></li>
+            <li><a href="https://drama.example.org/cheer-up-episode-2/">Episode 2</a></li></ul>
+            <aside><a href="https://drama.example.org/liao-zhai-episode-6/">Liao Zhai Episode 6</a></aside></body></html>"""
+        val sp = "https://drama.example.org/series/cheer-up/"
+        val eps = SitePages.numbered(org.jsoup.Jsoup.parse(series, sp), sp).map { it.url }
+        assertEquals(listOf("https://drama.example.org/cheer-up-episode-1/", "https://drama.example.org/cheer-up-episode-2/"), eps)
+        assertEquals(null, SitePages.part(org.jsoup.Jsoup.parse(series, sp), sp))
+        assertFalse(SiteLinks.isMedia("https://strcloud.in/e/dZ008XkVDdFgY1/A.LOVER.IN.THE.MORTAL.WORLD.E01.mp4"))
+        assertTrue(SiteLinks.isMedia("https://cdn.example.net/videos/2026/show.e01.mp4?token=1"))
+        assertTrue(SiteLinks.isMedia("https://s15.example.com/hls/ymStp8UIRSNk/master.m3u8"))
     }
 }

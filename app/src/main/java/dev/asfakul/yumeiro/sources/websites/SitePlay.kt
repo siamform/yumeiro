@@ -33,7 +33,10 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
     /** r56 item 33: a page on the way asked for copy protection (see [SiteTraits.drm]). */
     @Volatile private var drm = drmSeen
 
-    private class Hop(val link: SiteLinks.Link, val referer: String)
+    /** r57: the start link each stream came from, so the site's own player is known to have given none. */
+    private val gave = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    private class Hop(val link: SiteLinks.Link, val referer: String, val root: String = link.url)
 
     suspend fun run(links: List<SiteLinks.Link>, subs: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
         val emit: (ExtractorLink) -> Unit = { found++; callback(it) }
@@ -45,7 +48,10 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
             level = if (found > 0 || depth >= MAX_HOPS) emptyList() else read(fresh.filter { !SiteLinks.isMedia(it.link.url) && !known(it.link.url) })
             depth++
         }
-        if (found == 0) capture(links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }?.url ?: page, emit)
+        // The site's own player frame (its default server) that gave no stream is opened off-screen: also when another
+        // server gave one (r57 kissasian: Server 1 is a script-only player, Servers 2/3 were dead mirrors).
+        val own = links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }
+        if (found == 0 || (own != null && own.url !in gave && found < ENOUGH)) capture(own?.url ?: page, emit)
         Log.i(TAG, "$source: ${links.size} links, ${seen.size} looked at, $found streams${if (drm) ", copy-protected player" else ""}")
         // r56 item 33: honest about copy protection: the reason, not "No playable sources".
         if (found == 0 && drm) throw dev.asfakul.yumeiro.online.ExtensionManager.ExtensionException(SiteReader.drmProtected())
@@ -55,8 +61,8 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
     /** A video file plays as is; a page of a host an extractor knows gives that extractor's streams. */
     private suspend fun play(h: Hop, subs: (SubtitleFile) -> Unit, emit: (ExtractorLink) -> Unit) {
         if (found >= ENOUGH) return
-        if (SiteLinks.isMedia(h.link.url)) emit(direct(h.link, h.referer))
-        else if (known(h.link.url)) withTimeoutOrNull(EXTRACTOR_MS) { runCatching { loadExtractor(h.link.url, h.referer, subs) { emit(it) } } }
+        if (SiteLinks.isMedia(h.link.url)) { gave += h.root; emit(direct(h.link, h.referer)) }
+        else if (known(h.link.url)) withTimeoutOrNull(EXTRACTOR_MS) { runCatching { loadExtractor(h.link.url, h.referer, subs) { gave += h.root; emit(it) } } }
     }
 
     /** The next level: the player links of every page of this level, read together. */
@@ -65,7 +71,7 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
             async(Dispatchers.IO) {
                 val html = withTimeoutOrNull(READ_MS) { runCatching { SiteHttp.fetch(h.link.url, h.referer) }.getOrNull() }
                 if (html != null && SiteTraits.drm(html)) drm = true
-                html?.let { SiteLinks.of(it, h.link.url).take(MAX_NEXT).map { n -> Hop(n.copy(label = n.label.ifBlank { h.link.label }), h.link.url) } }.orEmpty()
+                html?.let { SiteLinks.of(it, h.link.url).take(MAX_NEXT).map { n -> Hop(n.copy(label = n.label.ifBlank { h.link.label }), h.link.url, h.root) } }.orEmpty()
             }
         }.awaitAll().flatten()
     }
@@ -87,7 +93,9 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
     /** Last resort: the site's own player, in an off-screen page; its video request is played with its headers. */
     private suspend fun capture(frame: String, emit: (ExtractorLink) -> Unit) {
         val ctx = WebsiteSources.contextOrNull() ?: return
-        val req = dev.asfakul.yumeiro.online.web.HeadlessCapture.capture(ctx, frame, source, referer = page) ?: return
+        val req = dev.asfakul.yumeiro.online.web.HeadlessCapture.capture(ctx, frame, source, referer = page)
+        Log.i(TAG, "$source: off-screen player ${SiteText.host(frame)}: ${if (req == null) "no stream" else "stream"}")
+        if (req == null) return
         val type = if (req.url.contains(".m3u8", true)) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
         emit(newExtractorLink(source, "$source · " + (SiteText.host(frame) ?: "player"), req.url, type) {
             referer = req.referer ?: frame

@@ -125,13 +125,18 @@ class R55Item33WebsiteDeviceTest {
         val tried = ArrayList<String>()
         var series = false
         var played = false
-        for (item in items.take(8)) {
+        // r57: movies (one part, no episodes) are passed over, so up to 16 titles are opened and up to 5 series tried.
+        var tries = 0
+        for (item in items.take(16)) {
+            if (tries >= 5) break
             val detail = runCatching { runBlocking { OnlineRepository.load(site, item.url, force = true) } }
                 .onFailure { tried += "${item.name}: load ${it.message?.take(80)}" }.getOrNull() ?: continue
             val eps = detail.episodes.values.flatten()
-            tried += "${item.name}: episodes=${eps.size}"
+            tried += "${item.name}: episodes=${eps.size} first=${eps.firstOrNull()?.name?.take(40)}"
+            log("b load: ${tried.last()}")
             if (eps.size < 2) continue
             series = true
+            tries++
             PlaybackDiagnostics.reset("")
             val at = SystemClock.elapsedRealtime()
             rule.runOnUiThread { OnlineSession.play(ctx, detail, episodeIndex = 0) }
