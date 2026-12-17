@@ -14,6 +14,7 @@ private val RX_LINKS_JS_NAV = Regex("""(?:location(?:\.href)?\s*=|location\.(?:a
 private val RX_LINKS_ESCAPED = Regex(""""(https?:\\?/\\?/[^"\s<>]{6,400})"""")
 private val RX_LINKS_QUALITY = Regex("""(2160|1440|1080|720|576|480|360)\s*[pP]""")
 private val RX_LINKS_WORDS = Regex("""watch|stream|play|server|download|continue|link|mirror|embed|দেখুন|ডাউনলোড""", RegexOption.IGNORE_CASE)
+private val RX_LINKS_SERVER = Regex("""\b(?:server|mirror)\b""", RegexOption.IGNORE_CASE)
 private val RX_LINKS_TRAILER = Regex("""\b(?:trailer|teaser)\b""", RegexOption.IGNORE_CASE)
 
 /**
@@ -51,15 +52,17 @@ object SiteLinks {
         }
         collect(root, ::add)
         return out.values.sortedWith(
-            compareByDescending<Link> { it.frame || isMedia(it.url) }.thenByDescending { SiteText.host(it.url)?.let(SiteText::bare) != site }.thenByDescending { it.quality ?: 0 },
+            compareByDescending<Link> { it.frame || isMedia(it.url) }.thenByDescending { RX_LINKS_SERVER.containsMatchIn(it.label) }.thenByDescending { SiteText.host(it.url)?.let(SiteText::bare) != site }.thenByDescending { it.quality ?: 0 },
         )
     }
 
-    /** Every place a page puts a link: frames, video tags, anchors, onclick handlers and script values. */
+    /** Every place a page puts a link: frames, video tags, anchors, server pickers, onclick handlers and script values. */
     private fun collect(root: Element, add: (String, String, Boolean) -> Unit) {
         root.select("iframe[src], iframe[data-src], iframe[data-lazy-src]").forEach { f -> add(f.attr("data-src").ifBlank { f.attr("data-lazy-src") }.ifBlank { f.attr("src") }, f.attr("title").ifBlank { "Player" }, true) }
         root.select("video[src], video source[src]").forEach { v -> add(v.attr("src"), v.attr("label").ifBlank { v.attr("title") }, true) }
         root.select("a[href]").forEach { a -> a.attr("href").takeIf { it.isNotBlank() }?.let { add(it, a.text().ifBlank { a.attr("title") }, false) } }
+        // r56: a server picker (`<select><option value="…/v/2/">Server 2</option>`) names each mirror's page.
+        root.select("option[value]").forEach { o -> o.attr("value").takeIf { it.startsWith("http") || it.startsWith("/") }?.let { add(it, o.text(), false) } }
         root.select("[onclick]").forEach { b -> RX_LINKS_JS_NAV.find(b.attr("onclick"))?.let { add(it.groupValues[1], b.text(), false) } }
         root.select("script:not([type=application/ld+json])").forEach { s ->
             val js = s.data()

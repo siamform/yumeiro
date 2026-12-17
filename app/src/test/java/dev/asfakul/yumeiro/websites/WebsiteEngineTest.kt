@@ -128,5 +128,10 @@ class WebsiteEngineTest {
         val links = SiteLinks.of(series, "https://drama.example.org/series/show/")
         assertTrue("a trailer is not a player: $links", links.none { "youtube" in it.url })
         assertTrue("no frame on a series page", links.none { it.frame })
+        val episode = """<html><body><iframe src="https://player.example.com/e/abc"></iframe><select class="mirror">
+            <option value="">Select Server</option><option value="https://drama.example.org/show-episode-1/v/2/">Server 2</option>
+            <option value="/show-episode-1/v/3/">Server 3</option></select></body></html>"""
+        val servers = SiteLinks.of(episode, "https://drama.example.org/show-episode-1/").map { it.url }
+        assertTrue("server picker: $servers", "https://drama.example.org/show-episode-1/v/2/" in servers && "https://drama.example.org/show-episode-1/v/3/" in servers)
     }
 }
