@@ -70,7 +70,8 @@ object Backup {
     /** Top-level files that are device-specific. */
     private val excludedFiles = setOf("online_downloads.json", dev.asfakul.yumeiro.player.LastPlayed.QUEUE_FILE) // G6-QP: device URIs, refills on play
     /** Folders under filesDir that hold user data. */
-    internal val dataDirs = listOf("streams", "servers", "manga", "novel", "stremio", "js", "lyrics", "extensions", "tachiyomi", "profiles", "scripts", "intel")
+    internal val dataDirs = listOf("streams", "servers", "manga", "novel", "stremio", "js", "lyrics", "extensions", "tachiyomi", "profiles", "scripts", "intel",
+        "reading", "local_covers")
     private const val PHOTO = "backdrop_photo.jpg"
     private const val SCRIPT_LIST = "scripts/registry.json"
 
@@ -91,6 +92,9 @@ object Backup {
         return when {
             isCode(name) -> Section.EXTENSION_FILES
             top == "manga" || top == "novel" || top == "lyrics" -> Section.LIBRARY // B20-A1: novels were never backed up
+            // r53 item 3 (lossless): saved titles' chapter counts (new-chapter alerts) and the covers picked for the
+            // phone's own titles were never in a backup.
+            top == "reading" || top == "local_covers" -> Section.LIBRARY
             top == "intel" -> if (rel.endsWith(".json")) Section.LIBRARY else null // B20: taste, picks, AI context, chats
             top == "profiles" -> if (rel.endsWith(".json")) Section.LIBRARY else null // PR-1: each profile's lists
             top == "tachiyomi" && rel.startsWith("tachiyomi/memo/") -> Section.LIBRARY

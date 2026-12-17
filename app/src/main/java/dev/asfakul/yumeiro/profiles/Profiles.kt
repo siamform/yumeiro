@@ -41,6 +41,8 @@ object Profiles {
     val PROFILE_FILES = listOf("online_history.json", "online_bookmarks.json",
         // B20-A1: the reading libraries are the profile's own too (a locked default profile kept them in backups made elsewhere).
         "manga/library.json", "novel/library.json",
+        // r53 item 3: saved titles' chapter counts (ChapterUpdates) are per profile too.
+        "reading/chapter_counts.json",
         // B20: taste signals, Discovery picks, AI context and assistant chats.
         "intel/signals.json", "intel/feed.json", "intel/ai_context.json", "intel/chats.json")
 
