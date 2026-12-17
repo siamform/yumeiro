@@ -210,6 +210,7 @@ fun VideoPlayerTopBar(
                 ) {
                     val shown = badges.ifEmpty { listOfNotNull(video.resolution.takeIf { it.isNotBlank() }) }
                     shown.forEachIndexed { i, b -> PlayerInfoChip(b, if (i == 0) "video_player_chip_quality" else "video_player_badge_$i") }
+                    if (video.folderName.isNotBlank()) PlayerInfoChip(video.folderName, "video_player_chip_folder", Modifier.weight(1f, fill = false))
                     PlayerStatusChips()
                 }
             }
@@ -502,8 +503,8 @@ fun VideoPlayerTopBar(
 }
 
 /**
- * r55 item 21: the title in one glass pill: an info mark, then the title on one line. A tap (or OK on TV) opens the
- * video details. 44 dp high (53 dp on TV), fully round, no second box inside it.
+ * r55 item 21: the title in one glass pill: an info mark, then the title on one line. On a phone a tap opens the same
+ * video details as More > Details; on TV it is not a focus stop (D-pad order unchanged). 44 dp high (53 dp on TV).
  */
 @Composable
 internal fun PlayerTitlePill(title: String, onInfoClick: () -> Unit) {
@@ -511,16 +512,20 @@ internal fun PlayerTitlePill(title: String, onInfoClick: () -> Unit) {
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    // TV: the pill is not a focus stop, so the D-pad walks the top row exactly as before (Details stays in More).
+    val tv = dev.asfakul.yumeiro.Edition.isTv
     Row(
         Modifier.height(PlayerKit.TitlePillHeight * k)
             .playerGlass(shape, focused)
-            .clickable(interactionSource = source, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onInfoClick)
-            .padding(start = 12.dp, end = 18.dp)
+            .then(if (tv) Modifier else Modifier.clickable(interactionSource = source, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onInfoClick))
+            .padding(start = if (tv) 18.dp else 12.dp, end = 18.dp)
             .testTag("video_player_title_pill"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.video_details), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(20.dp * k))
-        Spacer(Modifier.width(10.dp))
+        if (!tv) {
+            Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.video_details), tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(20.dp * k))
+            Spacer(Modifier.width(10.dp))
+        }
         Text(
             text = title,
             color = Color.White,
@@ -884,9 +889,8 @@ fun VideoPlayerBottomBar(
         val displayPos = if (isUserSeeking) {
             dev.asfakul.yumeiro.player.SeekMath.positionFor(sliderProgress, known) ?: currentPositionMs
         } else currentPositionMs
-        // r55 item 21 (owner reference): elapsed on the left of the bar, remaining on the right; a tap on the right
-        // label switches it to the full length and back. Plain text with a soft shadow, no chip around it.
-        var showTotal by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+        // r55 item 21: elapsed on the left of the bar, the same "-left  /  length" label as before on the right (owner:
+        // visual redesign only, so the label keeps its text and has no new tap). Plain text with a soft shadow, no chip.
         val fullscreenTile: @Composable () -> Unit = {
             if (showFullscreenButton) PlayerTile(
                 icon = if (isFullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
@@ -912,8 +916,8 @@ fun VideoPlayerBottomBar(
                     .onGloballyPositioned { onSeekTrackTop(it.positionInWindow().y.toInt()) }
             )
             Spacer(Modifier.width(12.dp))
-            if (known != null) Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).clickable { showTotal = !showTotal }) {
-                PlayerTimeChip(PlayerTimeLabels.right(displayPos, known, showTotal), TextPrimary, "video_time_duration")
+            if (known != null) {
+                PlayerTimeChip(PlayerTimeLabels.right(displayPos, known), TextPrimary, "video_time_duration")
             } else DurationPending(isLive = isLive, isLoading = isLoading)
         }
         if (actionRow != null) {
@@ -927,9 +931,9 @@ fun VideoPlayerBottomBar(
 /** r55 item 21: the seek row's two labels. Pure. */
 internal object PlayerTimeLabels {
     fun elapsed(posMs: Long): String = formatDuration(posMs.coerceAtLeast(0L))
-    /** Right of the bar: "-12:34" (time left), or the full length when [total]. */
-    fun right(posMs: Long, durationMs: Long, total: Boolean): String =
-        if (total) formatDuration(durationMs) else "-" + formatDuration((durationMs - posMs).coerceAtLeast(0L))
+    /** Right of the bar, unchanged from r42: "-12:34  /  24:00" (time left, then the length). */
+    fun right(posMs: Long, durationMs: Long): String =
+        "-${formatDuration((durationMs - posMs).coerceAtLeast(0L))}  /  ${formatDuration(durationMs)}"
 }
 
 /**

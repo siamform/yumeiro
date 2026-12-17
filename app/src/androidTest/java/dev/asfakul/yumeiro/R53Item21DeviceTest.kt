@@ -172,13 +172,9 @@ class R53Item21DeviceTest {
         val moved = runCatching { rule.waitUntil(8_000) { showControls("video_time_position"); e1 = text("video_time_position"); r1 = text("video_time_duration"); e1 != e0 && r1 != r0 }; true }.getOrDefault(false)
         log("elapsed $e0 -> $e1, remaining $r0 -> $r1")
         assertTrue("elapsed and remaining move while playing ($e0 -> $e1, $r0 -> $r1)", moved)
-        fun secs(t: String) = t.trimStart('-').split(':').fold(0) { a, p -> a * 60 + (p.toIntOrNull() ?: 0) }
+        fun secs(t: String) = t.substringBefore("  /").trimStart('-').split(':').fold(0) { a, p -> a * 60 + (p.toIntOrNull() ?: 0) }
         assertTrue("elapsed grows", secs(e1) > secs(e0)); assertTrue("remaining shrinks", secs(r1) < secs(r0))
-        // A tap on the right label switches to the full length.
-        rule.runOnUiThread { PlaybackSession.playerForTest?.pause() }
-        showControls("video_time_duration")
-        rule.onAllNodesWithTag("video_time_duration", true)[0].performClick(); rule.waitForIdle()
-        assertTrue("tap shows the length (${text("video_time_duration")})", !text("video_time_duration").startsWith("-"))
+        assertTrue("right label keeps '-left  /  length' (${text("video_time_duration")})", text("video_time_duration").contains("  /  "))
     }
 
     @Test fun r55_everyActionIsReachable() {
@@ -245,7 +241,7 @@ class R53Item21DeviceTest {
         runCatching { rule.waitUntil(6_000) { focusedTag() == "video_play_pause_btn" } }
         val seen = mutableListOf<String?>(focusedTag())
         // Up from the centre reaches the top row (Back, title pill or a top tool).
-        val top = setOf("video_player_back_btn", "video_player_title_pill", "video_pip_btn", "video_screen_lock_btn", "video_top_tools")
+        val top = setOf("video_player_back_btn", "video_pip_btn", "video_screen_lock_btn", "video_top_tools")
         var reachedTop = false
         repeat(4) { if (!reachedTop) { press(android.view.KeyEvent.KEYCODE_DPAD_UP); showControls("video_seek_row"); val t = focusedTag(); seen += t; if (t in top) reachedTop = true } }
         FirstRun.shot("r55_item21_dpad_top")

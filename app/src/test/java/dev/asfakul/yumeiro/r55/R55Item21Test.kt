@@ -46,9 +46,8 @@ class R55Item21Test {
 
     @Test fun seekRowLabels() {
         assertEquals("01:05", PlayerTimeLabels.elapsed(65_000))
-        assertEquals("-00:55", PlayerTimeLabels.right(65_000, 120_000, total = false))
-        assertEquals("02:00", PlayerTimeLabels.right(65_000, 120_000, total = true))
-        assertEquals("-00:00", PlayerTimeLabels.right(130_000, 120_000, total = false))
+        assertEquals("-00:55  /  02:00", PlayerTimeLabels.right(65_000, 120_000))
+        assertEquals("-00:00  /  02:00", PlayerTimeLabels.right(130_000, 120_000))
     }
 
     @Test fun mediaBadges() {
