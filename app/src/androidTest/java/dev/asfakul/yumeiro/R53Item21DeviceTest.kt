@@ -110,7 +110,7 @@ class R53Item21DeviceTest {
         FirstRun.shot("r53_item21_controls")
         for (tag in listOf("video_previous_btn_tile", "video_next_btn_tile")) {
             val (w, h) = sizeDp(tag)
-            assertTrue("$tag is a 52 dp circle tile (was ${w}x$h dp)", kotlin.math.abs(w - 52f) < 1.5f && kotlin.math.abs(h - 52f) < 1.5f)
+            assertTrue("$tag is a 52 dp circle tile, x1.2 on TV (was ${w}x$h dp)", kotlin.math.abs(w - 52f * k) < 1.5f && kotlin.math.abs(h - 52f * k) < 1.5f)
         }
         val (pw, ph) = sizeDp("video_play_pause_btn")
         assertTrue("play / pause is an 80 dp circle (was ${pw}x$ph dp)", kotlin.math.abs(pw - 80f) < 1.5f && kotlin.math.abs(ph - 80f) < 1.5f)
@@ -234,7 +234,7 @@ class R53Item21DeviceTest {
             val n = rule.onAllNodes(androidx.compose.ui.test.isFocused(), true).fetchSemanticsNodes().firstOrNull() ?: return null
             var cur: androidx.compose.ui.semantics.SemanticsNode? = n
             while (cur != null) {
-                cur.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.let { return it }
+                cur.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.let { return it }
                 cur = cur.parent
             }
             return null
