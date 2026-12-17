@@ -30,6 +30,22 @@ object AccountCookies {
 
     fun isAccountUrl(url: String): Boolean = isAccountHost(runCatching { java.net.URI(url.trim()).host }.getOrNull())
 
+    /**
+     * r56 SEC3: the cookie jar is not the only way cookies reach a request. The shared client's [SessionCookies] store
+     * (cookies Google set on the app's own YouTube Music answers) and app-level interceptors (a site's sign-in or
+     * browser-check cookies) put a `Cookie` header on the request itself. As the last network interceptor of a
+     * script / plugin client, this drops every `Cookie` sent to an account host and every `Set-Cookie` it answers
+     * (so nothing from a script's request lands in the shared store or reaches the script). Other hosts: unchanged.
+     */
+    object Strip : okhttp3.Interceptor {
+        override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+            val request = chain.request()
+            if (!isAccountHost(request.url.host)) return chain.proceed(request)
+            val response = chain.proceed(request.newBuilder().removeHeader("Cookie").build())
+            return response.newBuilder().removeHeader("Set-Cookie").build()
+        }
+    }
+
     /** [inner] for every host except the account hosts, which neither read nor write cookies. */
     class ScriptJar(private val inner: CookieJar) : CookieJar {
         override fun loadForRequest(url: HttpUrl): List<Cookie> = if (isAccountHost(url.host)) emptyList() else inner.loadForRequest(url)

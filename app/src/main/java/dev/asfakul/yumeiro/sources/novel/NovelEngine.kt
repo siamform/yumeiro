@@ -42,7 +42,11 @@ class NovelEngine(
     private val mutex = Mutex()
     private var js: QuickJs? = null
     /** r55 SEC (SRC-2 sweep): a plugin's requests never reach the user's own network (router, NAS, loopback servers). */
-    private val guarded: OkHttpClient by lazy { client.newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build() }
+    // r56 SEC3: and, like script sources, a plugin never sends or receives cookies of the Google / YouTube session.
+    private val guarded: OkHttpClient by lazy {
+        client.newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly)
+            .addNetworkInterceptor(dev.asfakul.yumeiro.network.AccountCookies.Strip).build()
+    }
     @Volatile private var result: String? = null
     @Volatile private var failure: String? = null
     @Volatile var site: String = plugin.site

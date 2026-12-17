@@ -162,6 +162,7 @@ class JsBridge(
      */
     private val guarded: OkHttpClient by lazy {
         client.newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly)
+            .addNetworkInterceptor(dev.asfakul.yumeiro.network.AccountCookies.Strip) // r56 SEC3: header cookies too
             .cookieJar(dev.asfakul.yumeiro.network.AccountCookies.ScriptJar(client.cookieJar)).build()
     }
 
