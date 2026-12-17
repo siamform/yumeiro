@@ -85,7 +85,7 @@
     querySelector: function (css) { return skyOne(this.__s.find(str(css)).first()); },
     querySelectorAll: function (css) { return skyAll(this.__s.find(str(css))); },
     getElementsByTagName: function (t) { return this.querySelectorAll(t); },
-    getElementById: function (id) { return this.querySelector("[id=\"" + str(id).replace(/"/g, "\\\"") + "\"]"); },
+    getElementById: function (id) { return this.querySelector("[id=\"" + str(id).replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\"]"); },
     getAttribute: function (k) { var v = this.__s.attr(str(k)); return v === undefined ? null : v; },
     hasAttribute: function (k) { return this.__s.attr(str(k)) !== undefined; },
     matches: function (css) { return this.__s.is(str(css)); },

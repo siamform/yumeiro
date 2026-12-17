@@ -75,6 +75,8 @@
 #     Worker (BuildConfig.CLOUD_HOST, https/wss only) on Cloudflare, the same host as notify/CloudAlerts.kt; Cloudflare
 #     issues and rotates its edge certificates automatically, so a pin would break rooms at each rotation. Only a room
 #     code, a display name and play/pause/seek/episode messages are sent; nothing is stored after the room empties.
+# 14. (2026-12-17, r54, CQ-143) js/weak-cryptographic-algorithm in server/test/lastfm.test.ts: the test checks the
+#     Worker's own MD5 against Node's MD5 (Last.fm's api_sig is MD5 by Last.fm's definition, rule 1); test code only.
 #  7. java/unsafe-cert-trust in network/DnsMessage.kt (DNS-over-TLS): the socket comes from the system
 #     SSLSocketFactory (system CAs, no custom TrustManager), sets endpointIdentificationAlgorithm = "HTTPS" via
 #     setSSLParameters before the handshake and then checks the name with the system HostnameVerifier. The
@@ -103,6 +105,8 @@ def suppressed:
       and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(ui/screens/stream/PageStreamFinderDialog|ui/screens/settings/YouTubeAccountScreen|online/web/HeadlessCapture|online/ExtensionCheckWindows|sources/ecosystem/HikariHost|online/web/AdGate|online/reddit/RedditBrowserFeed)\\.kt$")))
     or ((($r == "java/weak-cryptographic-algorithm") or ($r == "java/potentially-weak-cryptographic-algorithm"))
       and ($u == "app/src/main/java/dev/asfakul/yumeiro/online/download/HlsDownloader.kt"))
+    or (($r == "js/weak-cryptographic-algorithm")
+      and ($u == "server/test/lastfm.test.ts"))
     or (($r == "java/unsafe-cert-trust")
       and ($u == "app/src/main/java/dev/asfakul/yumeiro/network/DnsMessage.kt"));
 .runs |= map(.results |= map(select(suppressed | not)))

@@ -242,7 +242,9 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         val incomingName = incoming?.takeIf { it.scheme == "content" }?.let { u ->
             runCatching { contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull()
         }
-        if (incoming != null && dev.asfakul.yumeiro.ui.screens.sources.UniversalAddInbox.offer(incoming, incomingName)) return
+        // r54: the same private-storage guard as IncomingMedia (another app must not hand us our own files).
+        if (incoming != null && !IncomingMedia.pointsIntoPrivateStorage(this, incoming) &&
+            dev.asfakul.yumeiro.ui.screens.sources.UniversalAddInbox.offer(incoming, incomingName)) return
         IncomingMedia.handle(this, intent)
     }
 }
