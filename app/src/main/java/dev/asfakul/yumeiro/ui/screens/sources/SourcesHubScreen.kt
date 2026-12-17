@@ -162,12 +162,10 @@ internal fun HubCard(
     modifier: Modifier = Modifier,
     badge: String? = null,
     warning: String? = null,
-    leading: (@Composable () -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
 ) {
     Surface(shape = yuRound(18), color = GlassFill, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (leading != null) { leading(); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(title, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))

@@ -71,22 +71,15 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
         val page = BridgeIds.unfix(mainUrl, url).let { if (it.startsWith("http")) it else "$mainUrl/$it" }
         val doc = org.jsoup.Jsoup.parse(SiteHttp.read(profile, page), page)
         val d = SiteDetail.parse(doc, page)
-        if (d.episodes.isNotEmpty()) {
-            val eps = d.episodes.map { e ->
-                newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season }
-            }
-            return newTvSeriesLoadResponse(d.title, page, TvType.TvSeries, eps) { fill(d) }
-        }
         // r55 item 33: a series page that lists one link per episode page ("Episode 6"): each episode plays the
         // links of its own page. A page with its own player keeps playing as a movie.
-        val list = SitePages.numbered(doc, page).sortedBy { it.number }
-        if (list.size >= 2 && SiteLinks.from(doc, page).isEmpty()) {
-            val eps = list.map { e ->
-                newEpisode(json.encodeToString(Play(e.url))) { name = e.name; episode = e.number.toInt().takeIf { n -> n.toFloat() == e.number } }
-            }
-            return newTvSeriesLoadResponse(d.title, page, TvType.TvSeries, eps) { fill(d) }
+        val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }.takeIf { it.size >= 2 && SiteLinks.from(doc, page).isEmpty() }.orEmpty()
+        val eps = when {
+            d.episodes.isNotEmpty() -> d.episodes.map { e -> newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season } }
+            else -> list.map { e -> newEpisode(json.encodeToString(Play(e.url))) { name = e.name; episode = e.number.toInt().takeIf { n -> n.toFloat() == e.number } } }
         }
-        return newMovieLoadResponse(d.title, page, TvType.Movie, json.encodeToString(Play(page))) { fill(d) }
+        return if (eps.isNotEmpty()) newTvSeriesLoadResponse(d.title, page, TvType.TvSeries, eps) { fill(d) }
+        else newMovieLoadResponse(d.title, page, TvType.Movie, json.encodeToString(Play(page))) { fill(d) }
     }
 
     private fun LoadResponse.fill(d: SiteDetail.Detail) {
@@ -115,7 +108,7 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
             val doc = org.jsoup.Jsoup.parse(SiteHttp.read(this, url), url)
             val cards = SiteCards.parse(doc, url, series = media != SiteProbe.Media.VIDEO)
             if (kind == SiteProbe.Kind.WORDPRESS) return cards to cards.isNotEmpty()
-            val next = SitePages.next(doc, url, page)?.takeIf { cards.isNotEmpty() }
+            val next = SitePaging.next(doc, url, page)?.takeIf { cards.isNotEmpty() }
             if (next != null) nextPages["$listing#${page + 1}"] = next
             return cards to (next != null)
         }

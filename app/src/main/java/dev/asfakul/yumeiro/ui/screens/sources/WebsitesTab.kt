@@ -5,6 +5,20 @@
  */
 package dev.asfakul.yumeiro.ui.screens.sources
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import dev.asfakul.yumeiro.online.web.BrowserCheck
+import dev.asfakul.yumeiro.ui.theme.yuRound
+import kotlinx.coroutines.CoroutineScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +67,7 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.online.OnlineErrors
 import dev.asfakul.yumeiro.online.OnlineRepository
 import dev.asfakul.yumeiro.sources.websites.SiteProbe
+import dev.asfakul.yumeiro.sources.websites.SiteTraits
 import dev.asfakul.yumeiro.sources.websites.WebsiteSources
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.components.Icon
@@ -99,6 +114,16 @@ internal fun WebsitesTab(nav: SourcesPageNav) {
     )
 }
 
+/** r55 item 33: what one site row has open (its menus and dialogs) and is doing. */
+private class SiteRowState(signedIn: Boolean) {
+    var menu by mutableStateOf(false)
+    var kinds by mutableStateOf(false)
+    var naming by mutableStateOf(false)
+    var removing by mutableStateOf(false)
+    var busy by mutableStateOf(false)
+    var signedIn by mutableStateOf(signedIn)
+}
+
 /**
  * r55 item 33: one added website, managed like an extension: its icon, name, address and content type, and a menu to
  * refresh what Yumeiro learned about it, rename it, change its content type, sign in, pin it to Yumeiro Space,
@@ -107,83 +132,104 @@ internal fun WebsitesTab(nav: SourcesPageNav) {
 @Composable
 private fun SiteRow(s: SiteProbe.Profile) {
     val context = LocalContext.current
+    val host = hostOf(s.base)
+    val st = remember(host) { SiteRowState(dev.asfakul.yumeiro.online.web.SiteLogins.has(context, host)) }
+    Surface(shape = yuRound(18), color = GlassFill, modifier = Modifier.fillMaxWidth().testTag("hub_website_$host")) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            dev.asfakul.yumeiro.ui.screens.online.ExtensionIcon(s.icon, 40.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(s.shown, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(host + " · " + mediaLabel(s.media), color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (st.signedIn) Text(tr(R.string.signed_in, "Signed in"), color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            if (st.busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = SpotifyGreen, strokeWidth = 2.dp)
+            else IconButton(onClick = { st.menu = true }, modifier = Modifier.testTag("hub_website_more_$host")) {
+                Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = TextSecondary)
+                SiteMenu(s, st)
+                KindMenu(s, st)
+            }
+        }
+    }
+    SiteDialogs(s, st)
+}
+
+@Composable
+private fun SiteMenu(s: SiteProbe.Profile, st: SiteRowState) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val host = hostOf(s.base)
-    var menu by remember { mutableStateOf(false) }
-    var kinds by remember { mutableStateOf(false) }
-    var naming by remember { mutableStateOf(false) }
-    var removing by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var signedIn by remember(host) { mutableStateOf(dev.asfakul.yumeiro.online.web.SiteLogins.has(context, host)) }
-    fun changed() = OnlineRepository.clearCaches()
-    fun refresh() {
-        busy = true
-        scope.launch {
-            WebsiteSources.refresh(context, s.base)
-                .onSuccess { AppMessages.success(context, tr(R.string.updated_2, "Updated") + " · " + it.shown); changed() }
-                .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
-            busy = false
+    fun pick(action: () -> Unit) { st.menu = false; action() }
+    YuMenu(expanded = st.menu, onDismissRequest = { st.menu = false }, title = s.shown) {
+        YuMenuItem(text = { Text(stringResource(R.string.refresh)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { pick { refresh(context, scope, s, st) } })
+        YuMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { pick { st.naming = true } })
+        YuMenuItem(text = { Text(tr(R.string.ws_content_type, "Content type")) }, leadingIcon = { Icon(Icons.Default.Category, null) },
+            trailingIcon = { Text(mediaLabel(s.media), color = TextSecondary) }, onClick = { pick { st.kinds = true } }, modifier = Modifier.testTag("hub_website_type_$host"))
+        YuMenuItem(
+            text = { Text(if (s.pinned) tr(R.string.ws_unpin, "Remove from Space") else tr(R.string.ws_pin, "Pin to Space")) },
+            leadingIcon = { Icon(Icons.Default.PushPin, null) }, modifier = Modifier.testTag("hub_website_pin_$host"),
+            onClick = { pick { WebsiteSources.setPinned(context, s.base, !s.pinned) } },
+        )
+        YuMenuItem(text = { Text(stringResource(R.string.sign_in_to_site)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Login, null) }, onClick = {
+            pick { BrowserCheck.openSite(s.base + "/", BrowserCheck.Purpose.LOGIN) { ok -> if (ok) { st.signedIn = true; OnlineRepository.clearCaches() } } }
+        })
+        if (st.signedIn) YuMenuItem(text = { Text(stringResource(R.string.sign_out_of_site)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null) }, onClick = {
+            pick { dev.asfakul.yumeiro.online.web.SiteLogins.remove(context, host); st.signedIn = false; OnlineRepository.clearCaches() }
+        })
+        YuMenuItem(text = { Text(stringResource(R.string.open_in_browser)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) }, onClick = {
+            pick { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.base + "/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+        })
+        YuMenuItem(text = { Text(stringResource(R.string.remove_2), color = ErrorColor) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = ErrorColor) },
+            onClick = { pick { st.removing = true } }, modifier = Modifier.testTag("hub_website_remove_$host"))
+    }
+}
+
+private fun refresh(context: Context, scope: CoroutineScope, s: SiteProbe.Profile, st: SiteRowState) {
+    st.busy = true
+    scope.launch {
+        WebsiteSources.refresh(context, s.base)
+            .onSuccess { AppMessages.success(context, tr(R.string.updated_2, "Updated") + " · " + it.shown); OnlineRepository.clearCaches() }
+            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it)) }
+        st.busy = false
+    }
+}
+
+/** Video, manga or novels: how Yumeiro opens the site's titles (detected when added, the user can correct it). */
+@Composable
+private fun KindMenu(s: SiteProbe.Profile, st: SiteRowState) {
+    val context = LocalContext.current
+    YuMenu(expanded = st.kinds, onDismissRequest = { st.kinds = false }, title = tr(R.string.ws_content_type, "Content type")) {
+        SiteProbe.Media.entries.forEach { m ->
+            YuMenuItem(
+                text = { Text(mediaLabel(m)) }, modifier = Modifier.testTag("hub_website_type_${m.name.lowercase()}"),
+                trailingIcon = if (m == s.media) ({ Icon(Icons.Default.Check, null, tint = SpotifyGreen) }) else null,
+                onClick = { st.kinds = false; WebsiteSources.edit(context, s.base) { it.copy(media = m, mediaSet = true) }; OnlineRepository.clearCaches() },
+            )
         }
     }
-    HubCard(
-        s.shown, host + " · " + mediaLabel(s.media), Modifier.testTag("hub_website_$host"),
-        badge = if (signedIn) tr(R.string.signed_in, "Signed in") else null,
-        leading = { dev.asfakul.yumeiro.ui.screens.online.ExtensionIcon(s.icon, 40.dp) },
-    ) {
-        if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = SpotifyGreen, strokeWidth = 2.dp)
-        else IconButton(onClick = { menu = true }, modifier = Modifier.testTag("hub_website_more_$host")) {
-            Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = TextSecondary)
-            YuMenu(expanded = menu, onDismissRequest = { menu = false }, title = s.shown) {
-                YuMenuItem(text = { Text(stringResource(R.string.refresh)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; refresh() })
-                YuMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; naming = true })
-                YuMenuItem(text = { Text(tr(R.string.ws_content_type, "Content type")) }, leadingIcon = { Icon(Icons.Default.Category, null) },
-                    trailingIcon = { Text(mediaLabel(s.media), color = TextSecondary) }, onClick = { menu = false; kinds = true }, modifier = Modifier.testTag("hub_website_type_$host"))
-                YuMenuItem(
-                    text = { Text(if (s.pinned) tr(R.string.ws_unpin, "Remove from Space") else tr(R.string.ws_pin, "Pin to Space")) },
-                    leadingIcon = { Icon(Icons.Default.PushPin, null) }, modifier = Modifier.testTag("hub_website_pin_$host"),
-                    onClick = { menu = false; WebsiteSources.setPinned(context, s.base, !s.pinned) },
-                )
-                YuMenuItem(text = { Text(stringResource(R.string.sign_in_to_site)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Login, null) }, onClick = {
-                    menu = false
-                    dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(s.base + "/", dev.asfakul.yumeiro.online.web.BrowserCheck.Purpose.LOGIN) { ok ->
-                        if (ok) { signedIn = true; changed() }
-                    }
-                })
-                if (signedIn) YuMenuItem(text = { Text(stringResource(R.string.sign_out_of_site)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null) }, onClick = {
-                    menu = false; dev.asfakul.yumeiro.online.web.SiteLogins.remove(context, host); signedIn = false; changed()
-                })
-                YuMenuItem(text = { Text(stringResource(R.string.open_in_browser)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) }, onClick = {
-                    menu = false
-                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(s.base + "/")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                })
-                YuMenuItem(text = { Text(stringResource(R.string.remove_2), color = ErrorColor) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = ErrorColor) },
-                    onClick = { menu = false; removing = true }, modifier = Modifier.testTag("hub_website_remove_$host"))
-            }
-            YuMenu(expanded = kinds, onDismissRequest = { kinds = false }, title = tr(R.string.ws_content_type, "Content type")) {
-                SiteProbe.Media.entries.forEach { m ->
-                    YuMenuItem(
-                        text = { Text(mediaLabel(m)) }, modifier = Modifier.testTag("hub_website_type_${m.name.lowercase()}"),
-                        trailingIcon = if (m == s.media) ({ Icon(Icons.Default.Check, null, tint = SpotifyGreen) }) else null,
-                        onClick = { kinds = false; WebsiteSources.setMedia(context, s.base, m); changed() },
-                    )
-                }
-            }
-        }
-    }
-    if (naming) dev.asfakul.yumeiro.ui.screens.online.InputDialog(
-        title = stringResource(R.string.rename), label = stringResource(R.string.name), hint = s.shown, confirm = tr(R.string.save, "Save"), onDismiss = { naming = false },
-    ) { text, done -> WebsiteSources.rename(context, s.base, text); done(null); naming = false; changed() }
-    if (removing) TsukiDialog(
+}
+
+@Composable
+private fun SiteDialogs(s: SiteProbe.Profile, st: SiteRowState) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    if (st.naming) dev.asfakul.yumeiro.ui.screens.online.InputDialog(
+        title = stringResource(R.string.rename), label = stringResource(R.string.name), hint = s.shown, confirm = tr(R.string.save, "Save"), onDismiss = { st.naming = false },
+    ) { text, done -> WebsiteSources.edit(context, s.base) { SiteTraits.renamed(it, text) }; done(null); st.naming = false; OnlineRepository.clearCaches() }
+    if (st.removing) TsukiDialog(
         tone = DialogTone.DANGER,
-        onDismissRequest = { removing = false },
+        onDismissRequest = { st.removing = false },
         title = { Text(stringResource(R.string.remove, s.shown), fontWeight = FontWeight.Bold, color = TextPrimary) },
         confirmButton = {
             TextButton(onClick = {
-                removing = false
-                scope.launch { withContext(Dispatchers.IO) { WebsiteSources.remove(context, s.base) }; changed(); AppMessages.info(context, tr(R.string.removed_2, "Removed %1\$s", s.shown)) }
+                st.removing = false
+                scope.launch {
+                    withContext(Dispatchers.IO) { WebsiteSources.remove(context, s.base) }
+                    OnlineRepository.clearCaches(); AppMessages.info(context, tr(R.string.removed_2, "Removed %1\$s", s.shown))
+                }
             }, modifier = Modifier.testTag("hub_website_remove_ok")) { Text(stringResource(R.string.remove_2), color = ErrorColor, fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = { removing = false }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = { st.removing = false }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
     )
 }
 

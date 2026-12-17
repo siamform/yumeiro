@@ -288,7 +288,7 @@ object UniversalAdd {
      */
     private suspend fun website(context: Context, url: String): Outcome? {
         val r = dev.asfakul.yumeiro.sources.websites.WebsiteSources.add(context, url)
-        val browserCheck = dev.asfakul.yumeiro.sources.websites.WebsiteSources.reason(dev.asfakul.yumeiro.sources.websites.SiteProbe.Why.BROWSER_CHECK)
+        val browserCheck = dev.asfakul.yumeiro.sources.websites.SiteReader.reason(dev.asfakul.yumeiro.sources.websites.SiteProbe.Why.BROWSER_CHECK)
         if (r.exceptionOrNull()?.message == browserCheck) error(browserCheck)
         return r.getOrNull()?.let { Outcome(Kind.WEBSITE, tr(R.string.ua_website_added, "%1\$s added as a source. Its titles are in Browse and Search", it.name)) }
     }
@@ -358,7 +358,7 @@ object UniversalAdd {
         Kind.HIKARI_REPO -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.count { p -> !p.disabled }.toString())) }
         Kind.SKY_PLUGIN -> error(notYetMessage(kind))
-        Kind.WEBSITE -> website(context, url) ?: error(dev.asfakul.yumeiro.sources.websites.WebsiteSources.reason(dev.asfakul.yumeiro.sources.websites.SiteProbe.Why.NO_TITLES))
+        Kind.WEBSITE -> website(context, url) ?: error(dev.asfakul.yumeiro.sources.websites.SiteReader.reason(dev.asfakul.yumeiro.sources.websites.SiteProbe.Why.NO_TITLES))
         Kind.JELLYFIN, Kind.EMBY, Kind.PLEX -> {
             val base = url.substringBefore("/System/Info/Public").substringBefore("/identity").removeSuffix("/manifest.json")
             val sk = when (kind) { Kind.EMBY -> HomeServers.Kind.EMBY; Kind.PLEX -> HomeServers.Kind.PLEX; else -> HomeServers.Kind.JELLYFIN }

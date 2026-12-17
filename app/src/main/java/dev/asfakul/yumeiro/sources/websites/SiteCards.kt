@@ -42,14 +42,19 @@ object SiteCards {
         val host = SiteText.host(pageUrl) ?: return emptyList()
         val out = LinkedHashMap<String, Card>()
         for (img in doc.select("a[href] img, article img, li img, .item img, .post img, div img")) {
-            var a = img.closest("a[href]") ?: blockLink(img) ?: continue
-            if (series && SitePages.chapterLike(a)) a = seriesLink(img, host) ?: continue
-            val url = a.absUrl("href").substringBefore('#').takeIf { isTitlePage(it, host) } ?: continue
-            val title = (if (a.selectFirst("img") == null) cleanTitle(a.text()).takeIf { it.length >= 2 } else null) ?: titleOf(a, img) ?: continue
-            val prev = out[url]
-            if (prev == null || (prev.poster == null && posterOf(img) != null)) out[url] = Card(url, title, posterOf(img) ?: prev?.poster)
+            val c = cardOf(img, host, series) ?: continue
+            val prev = out[c.url]
+            if (prev == null || (prev.poster == null && c.poster != null)) out[c.url] = c
         }
         return out.values.toList()
+    }
+
+    private fun cardOf(img: Element, host: String, series: Boolean): Card? {
+        val first = img.closest("a[href]") ?: blockLink(img)
+        val a = if (first != null && series && SitePages.chapterLike(first)) seriesLink(img, host) else first
+        val url = a?.absUrl("href")?.substringBefore('#')?.takeIf { isTitlePage(it, host) } ?: return null
+        val title = (if (a.selectFirst("img") == null) cleanTitle(a.text()).takeIf { it.length >= 2 } else null) ?: titleOf(a, img)
+        return title?.let { Card(url, it, posterOf(img)) }
     }
 
     /**
@@ -57,15 +62,11 @@ object SiteCards {
      * enclosing element with links. Outside a post / list item the picture's own name must match the link's.
      */
     private fun blockLink(img: Element): Element? {
-        for (p in img.parents().take(BLOCK_UP)) {
-            val links = p.select("a[href]").distinctBy { it.absUrl("href") }
-            if (links.isEmpty()) continue
-            val one = links.filterNot(SitePages::chapterLike).singleOrNull() ?: return null
-            val block = p.tagName() in setOf("article", "li") || p.hasClass("item") || p.hasClass("post")
-            val named = img.attr("alt").let { alt -> alt.length >= 2 && (one.attr("title").equals(alt, true) || one.text().equals(alt, true)) }
-            return one.takeIf { block || named }
-        }
-        return null
+        val p = img.parents().take(BLOCK_UP).firstOrNull { it.selectFirst("a[href]") != null } ?: return null
+        val one = p.select("a[href]").distinctBy { it.absUrl("href") }.filterNot(SitePages::chapterLike).singleOrNull()
+        val block = p.tagName() in setOf("article", "li") || p.hasClass("item") || p.hasClass("post")
+        val named = img.attr("alt").let { alt -> one != null && alt.length >= 2 && (one.attr("title").equals(alt, true) || one.text().equals(alt, true)) }
+        return one?.takeIf { block || named }
     }
 
     /** The series link beside a chapter card's picture (same small block), or null. */
@@ -108,6 +109,9 @@ object SiteText {
     fun host(url: String): String? = runCatching { URI(url.trim()).host }.getOrNull()?.lowercase()
 
     fun bare(host: String): String = host.lowercase().removePrefix("www.")
+
+    /** Whether [url] is on the site [site] (a host, with or without www.). */
+    fun sameSite(url: String, site: String): Boolean = host(url)?.let(::bare) == bare(site)
 
     fun resolve(base: String, href: String): String? = runCatching { URI(base).resolve(href.trim().replace(" ", "%20")).toString() }.getOrNull()
 

@@ -55,7 +55,6 @@ fun SpaceSeal(
     kanji: String? = null,
     badge: String? = null,
     busy: Boolean = false,
-    glyph: (@Composable () -> Unit)? = null,
 ) {
     val p = LocalMtPalette.current
     val pressed by interaction.collectIsPressedAsState()
@@ -80,7 +79,6 @@ fun SpaceSeal(
         )
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.45f to Color.Transparent)))
         if (busy) CircularProgressIndicator(Modifier.size(size * 0.4f), color = Color.White, strokeWidth = 2.5.dp)
-        else if (glyph != null) Box(Modifier.size(size * 0.5f), contentAlignment = Alignment.Center) { glyph() }
         else Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.45f))
         if (badge != null) Text(
             badge, color = hue, fontSize = 10.sp, fontWeight = FontWeight.Bold,

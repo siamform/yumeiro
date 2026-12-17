@@ -119,8 +119,8 @@ fun SpaceSheet(onDismiss: () -> Unit, onOpen: (Shortcut) -> Unit, onOpenRoute: (
                     }
                     sites.filter { it.pinned }.forEach { site ->
                         val host = dev.asfakul.yumeiro.sources.websites.SiteText.host(site.base).orEmpty()
-                        ToolTile(site.shown, Icons.Default.Language, ToolLooks.of("websites"), "space_site_$host", Modifier.width(tileW), glyph = { SiteGlyph(site.icon) }) {
-                            val route = siteRoute(ctx, site) ?: return@ToolTile
+                        SiteTile(site, host, tileW) {
+                            val route = siteRoute(ctx, site) ?: return@SiteTile
                             onOpenRoute(route)
                             scope.launch { state.hide() }.invokeOnCompletion { onDismiss() }
                         }

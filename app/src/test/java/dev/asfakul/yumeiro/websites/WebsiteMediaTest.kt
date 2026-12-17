@@ -7,7 +7,9 @@ package dev.asfakul.yumeiro.websites
 
 import dev.asfakul.yumeiro.sources.websites.SiteCards
 import dev.asfakul.yumeiro.sources.websites.SitePages
+import dev.asfakul.yumeiro.sources.websites.SitePaging
 import dev.asfakul.yumeiro.sources.websites.SiteProbe
+import dev.asfakul.yumeiro.sources.websites.SiteTraits
 import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,10 +85,10 @@ class WebsiteMediaTest {
         val chapters = SitePages.numbered(doc, doc.location())
         assertEquals(50, chapters.size)
         assertEquals(1f, chapters.first().number)
-        val (last, link) = SitePages.lastPage(doc, doc.location())
+        val (last, link) = SitePaging.lastPage(doc, doc.location())
         assertEquals(123, last)
-        assertEquals("$novel/martial-peak.html?page=7", link?.let { SitePages.pageOf(it, 7) })
-        assertEquals("$novel/martial-peak.html?page=2", SitePages.next(doc, doc.location(), 1))
+        assertEquals("$novel/martial-peak.html?page=7", link?.let { SitePaging.pageOf(it, 7) })
+        assertEquals("$novel/martial-peak.html?page=2", SitePaging.next(doc, doc.location(), 1))
         val text = SitePages.text(Jsoup.parse(novelChapter, "$novel/martial-peak/chapter-1-part-1.html"))
         assertNotNull(text)
         assertTrue(text!!, text.contains("Yang Kai swept") && text.contains("black book"))
@@ -116,18 +118,18 @@ class WebsiteMediaTest {
     }
 
     @Test fun e_whatKindOfSite() {
-        assertEquals(SiteProbe.Media.MANGA, SiteProbe.mediaOf(Jsoup.parse(mangaDetail(3))))
-        assertEquals(SiteProbe.Media.NOVEL, SiteProbe.mediaOf(Jsoup.parse(novelDetail(1, 2))))
+        assertEquals(SiteProbe.Media.MANGA, SiteTraits.mediaOf(Jsoup.parse(mangaDetail(3))))
+        assertEquals(SiteProbe.Media.NOVEL, SiteTraits.mediaOf(Jsoup.parse(novelDetail(1, 2))))
         val movies = "<html><head><title>Watch Movies and TV Series Online</title><meta property=\"og:site_name\" content=\"Movie Hub\"/></head><body></body></html>"
-        assertEquals(SiteProbe.Media.VIDEO, SiteProbe.mediaOf(Jsoup.parse(movies)))
+        assertEquals(SiteProbe.Media.VIDEO, SiteTraits.mediaOf(Jsoup.parse(movies)))
     }
 
     @Test fun f_searchCandidatesAndScriptOnlyPages() {
         val c = SiteProbe.searchCandidates(novelDetail(1, 2), "$novel/")
         assertEquals("the site's own search form comes first", "$novel/search?keyword=%s", c.first())
         val spa = "<html><head><script src=\"/assets/app.4f2a.js\"></script></head><body><div id=\"root\"></div><noscript>You need to enable JavaScript to run this app.</noscript></body></html>"
-        assertTrue(SiteProbe.scriptOnly(spa))
-        assertFalse(SiteProbe.scriptOnly(mangaDetail(3)))
+        assertTrue(SiteTraits.scriptOnly(spa))
+        assertFalse(SiteTraits.scriptOnly(mangaDetail(3)))
         assertNull(SitePages.numberIn("Privacy"))
         assertEquals(12.5f, SitePages.numberIn("Chapter 12.5"))
     }

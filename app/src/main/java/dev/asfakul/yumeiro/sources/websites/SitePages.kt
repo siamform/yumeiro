@@ -14,7 +14,6 @@ private val RX_PAGES_NUMBERED = Regex(
     RegexOption.IGNORE_CASE,
 )
 private val RX_PAGES_URL_NUMBER = Regex("""(?<![a-z])(?:episode|ep|chapter|chap|ch)[-_]?(\d{1,5}(?:[.-]\d{1,2})?)(?![\d])|/c(\d{2,5}(?:\.\d)?)/?$""", RegexOption.IGNORE_CASE)
-private val RX_PAGES_PAGE_PARAM = Regex("""([?&](?:page|p|pg)=)(\d+)|(/page/)(\d+)""", RegexOption.IGNORE_CASE)
 private val RX_PAGES_SCRIPT_IMAGE = Regex("""https?:\\?/\\?/[^"'\s<>]+?\.(?:jpe?g|png|webp|avif)(?:\?[^"'\s<>]*)?""", RegexOption.IGNORE_CASE)
 private val RX_PAGES_NOT_PAGE_IMAGE = Regex("""logo|avatar|icon|banner|emoji|sprite|/ads?/|loading|spinner|placeholder|thumb_|-150x|-300x""", RegexOption.IGNORE_CASE)
 
@@ -24,7 +23,7 @@ private val RX_PAGES_NOT_PAGE_IMAGE = Regex("""logo|avatar|icon|banner|emoji|spr
  * - [numbered]: a list of links that each open one numbered episode or chapter ("Episode 6", "Chapter 264", `/c012/`).
  * - [images]: the pictures of one manga chapter, in reading order.
  * - [text]: the story text of one novel chapter.
- * - [next] / [lastPage] / [pageOf]: the site's own paging links.
+ * - paging links are read by [SitePaging].
  *
  * Every list is taken from the one part of the page that holds most of them (so a sidebar of other titles'
  * latest chapters never mixes in). Pure (Jsoup only), unit tested on saved pages.
@@ -41,20 +40,21 @@ object SitePages {
         val host = SiteText.host(pageUrl) ?: return emptyList()
         val self = pageUrl.substringBefore('#').trimEnd('/')
         val found = LinkedHashMap<Element, Numbered>()
-        for (a in root.select("a[href]")) {
-            val url = a.absUrl("href").substringBefore('#')
-            if (url.trimEnd('/') == self || !sameSite(url, host) || !SiteCards.isTitlePage(url, host)) continue
-            val label = SiteCards.cleanTitle(a.text().ifBlank { a.attr("title") })
-            val n = numberIn(label) ?: numberIn(a.attr("title")) ?: urlNumber(url) ?: continue
-            found[a] = Numbered(url, label.take(80).ifBlank { "#" + fmt(n) }, n)
-        }
-        if (found.size < MIN_ITEMS) return emptyList()
+        root.select("a[href]").forEach { a -> numberedLink(a, self, host)?.let { found[a] = it } }
         // Links of this title only (their address holds the title page's name), when enough do.
         val slug = slugOf(pageUrl)
         val own = if (slug == null) found else found.filterValues { it.url.lowercase().contains(slug) }.takeIf { it.size >= MIN_ITEMS } ?: found
         val inside = mostOf(own.keys.toList())
         return own.filterKeys { k -> inside == null || k.parents().contains(inside) }.values
-            .distinctBy { it.url }.distinctBy { it.number }.toList().takeIf { it.size >= MIN_ITEMS }.orEmpty()
+            .distinctBy { it.url }.distinctBy { it.number }.toList().takeIf { found.size >= MIN_ITEMS && it.size >= MIN_ITEMS }.orEmpty()
+    }
+
+    private fun numberedLink(a: Element, self: String, host: String): Numbered? {
+        val url = a.absUrl("href").substringBefore('#')
+        val label = SiteCards.cleanTitle(a.text().ifBlank { a.attr("title") })
+        val ok = url.trimEnd('/') != self && SiteText.sameSite(url, host) && SiteCards.isTitlePage(url, host)
+        return (numberIn(label) ?: numberIn(a.attr("title")) ?: urlNumber(url))?.takeIf { ok }
+            ?.let { n -> Numbered(url, label.take(80).ifBlank { "#" + fmt(n) }, n) }
     }
 
     /** The number of an episode / chapter label ("Made in Korea Episode 6 Soft Sub" → 6), or null. */
@@ -84,8 +84,7 @@ object SitePages {
     private fun mostOf(items: List<Element>): Element? {
         val counts = HashMap<Element, Int>()
         for (e in items) e.parents().take(UP).forEach { p -> if (p.tagName() != "body" && p.tagName() != "html") counts[p] = (counts[p] ?: 0) + 1 }
-        val best = counts.values.maxOrNull() ?: return null
-        if (best < MIN_ITEMS) return null
+        val best = counts.values.maxOrNull()?.takeIf { it >= MIN_ITEMS } ?: return null
         return counts.filterValues { it >= best * SHARE }.keys.maxByOrNull { it.parents().size }
     }
 
@@ -115,41 +114,4 @@ object SitePages {
 
     private const val MIN_TEXT = 200
 
-    /** The address of the listing's page [page] + 1, from its own paging links; null on the last page. */
-    fun next(doc: Document, pageUrl: String, page: Int): String? {
-        val host = SiteText.host(pageUrl) ?: return null
-        val self = pageUrl.trimEnd('/')
-        fun ok(u: String?) = u?.takeIf { it.isNotBlank() && it.trimEnd('/') != self && sameSite(it, host) }
-        ok(doc.selectFirst("link[rel=next], a[rel=next]")?.absUrl("href"))?.let { return it }
-        val links = doc.select("a[href]")
-        ok(links.firstOrNull { a -> a.className().contains("next", true) || a.text().trim().lowercase() in NEXT_WORDS }?.absUrl("href"))?.let { return it }
-        val want = (page + 1).toString()
-        return ok(links.firstOrNull { a -> a.text().trim() == want && a.parents().take(3).any { p -> p.className().contains("pag", true) || p.tagName() == "nav" } }?.absUrl("href"))
-    }
-
-    private val NEXT_WORDS = setOf("next", "next »", "next ›", "next page", "›", "»", ">", "older posts", "next >", "next>>")
-
-    /** The highest page number the paging links of [doc] go to (1 when there are none) and one such link. */
-    fun lastPage(doc: Document, pageUrl: String): Pair<Int, String?> {
-        val host = SiteText.host(pageUrl) ?: return 1 to null
-        var best = 1
-        var link: String? = null
-        for (a in doc.select("a[href]")) {
-            val u = a.absUrl("href")
-            if (!sameSite(u, host)) continue
-            val m = RX_PAGES_PAGE_PARAM.find(u) ?: continue
-            val n = (m.groupValues[2].ifEmpty { m.groupValues[4] }).toIntOrNull() ?: continue
-            if (n > best && n < MAX_PAGES) { best = n; link = u }
-        }
-        return best to link
-    }
-
-    private const val MAX_PAGES = 5_000
-
-    /** [link] (a paging link) turned into page [n]. */
-    fun pageOf(link: String, n: Int): String = RX_PAGES_PAGE_PARAM.replace(link) { m ->
-        if (m.groupValues[1].isNotEmpty()) m.groupValues[1] + n else m.groupValues[3] + n
-    }
-
-    private fun sameSite(url: String, host: String): Boolean = SiteText.host(url)?.let(SiteText::bare) == SiteText.bare(host)
 }

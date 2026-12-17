@@ -34,12 +34,12 @@ import java.util.concurrent.ConcurrentHashMap
  * engine as video sites: cards for lists, [SitePages.numbered] for chapters, [SitePages.images] for pages.
  */
 internal class WebsiteManga(private val context: Context, private val profile: SiteProbe.Profile) : MangaProvider {
-    override val id = WebsiteSources.idOf(profile)
+    override val id = SiteTraits.idOf(profile)
     override val name = profile.shown
     override val lang = "all"
     override val ecosystem = SourceHub.Ecosystem.WEBSITE.label
     override val nsfw = false
-    override val supportsLatest = WebsiteSources.latestOf(profile) != null
+    override val supportsLatest = SiteTraits.latestOf(profile) != null
     override val baseUrl: String = profile.base
 
     override fun coverHeaders(): Map<String, String> = mapOf("Referer" to profile.base + "/")
@@ -51,7 +51,7 @@ internal class WebsiteManga(private val context: Context, private val profile: S
     }
 
     override suspend fun popular(page: Int) = list(profile.base + "/", page)
-    override suspend fun latest(page: Int) = list(WebsiteSources.latestOf(profile) ?: (profile.base + "/"), page)
+    override suspend fun latest(page: Int) = list(SiteTraits.latestOf(profile) ?: (profile.base + "/"), page)
     override suspend fun search(query: String, page: Int): MangaListPage =
         SiteProbe.searchUrl(profile, query)?.let { list(it, page) } ?: MangaListPage(emptyList(), false)
 
@@ -65,7 +65,7 @@ internal class WebsiteManga(private val context: Context, private val profile: S
         SitePages.numbered(doc(url), url).sortedByDescending { it.number }.map { MangaChapter(it.url, it.name, it.number) }
 
     override suspend fun pages(chapterUrl: String): List<MangaPageRef> =
-        SitePages.images(doc(chapterUrl)).mapIndexed { i, u -> MangaPageRef(i, chapterUrl, u) }.ifEmpty { error(WebsiteSources.noPages()) }
+        SitePages.images(doc(chapterUrl)).mapIndexed { i, u -> MangaPageRef(i, chapterUrl, u) }.ifEmpty { error(SiteReader.noPages()) }
 
     override suspend fun image(page: MangaPageRef): MangaImage = withContext(Dispatchers.IO) {
         val url = page.imageUrl ?: error("No image")
@@ -84,20 +84,19 @@ internal class WebsiteManga(private val context: Context, private val profile: S
  * ("1 2 3 … Last") are read page by page through [chapterPage].
  */
 internal class WebsiteNovel(private val profile: SiteProbe.Profile) : NovelBackend {
-    private val pid = WebsiteSources.idOf(profile)
+    private val pid = SiteTraits.idOf(profile)
     private val pagingLink = ConcurrentHashMap<String, String>()
 
     private fun item(c: SiteCards.Card) = NovelItem(pid, c.title, c.url, c.poster)
 
     override suspend fun popular(page: Int, latest: Boolean): List<NovelItem> {
-        val listing = (if (latest) WebsiteSources.latestOf(profile) else null) ?: (profile.base + "/")
+        val listing = (if (latest) SiteTraits.latestOf(profile) else null) ?: (profile.base + "/")
         val url = profile.pageOf(listing, page) ?: return emptyList()
         return profile.listing(url, page, listing).first.map(::item)
     }
 
     override suspend fun search(query: String, page: Int): List<NovelItem> {
-        val listing = SiteProbe.searchUrl(profile, query) ?: return emptyList()
-        val url = profile.pageOf(listing, page) ?: return emptyList()
+        val (listing, url) = SiteProbe.searchUrl(profile, query)?.let { l -> profile.pageOf(l, page)?.let { l to it } } ?: return emptyList()
         return profile.listing(url, page, listing).first.map(::item)
     }
 
@@ -105,21 +104,21 @@ internal class WebsiteNovel(private val profile: SiteProbe.Profile) : NovelBacke
         val doc = doc(path)
         val d = SiteDetail.parse(doc, path)
         val chapters = chaptersOf(doc, path)
-        val (last, link) = if (chapters.isEmpty()) 1 to null else SitePages.lastPage(doc, path)
+        val (last, link) = if (chapters.isEmpty()) 1 to null else SitePaging.lastPage(doc, path)
         if (link != null) pagingLink[path] = link
         return NovelDetails(pid, path, d.title, d.poster, null, null, d.plot, emptyList(), chapters, totalPages = if (link != null) last else 1)
     }
 
     override suspend fun chapterPage(path: String, page: Int): List<NovelChapter> {
-        val link = pagingLink[path] ?: SitePages.lastPage(doc(path), path).second?.also { pagingLink[path] = it } ?: return emptyList()
-        val url = SitePages.pageOf(link, page)
+        val link = pagingLink[path] ?: SitePaging.lastPage(doc(path), path).second?.also { pagingLink[path] = it } ?: return emptyList()
+        val url = SitePaging.pageOf(link, page)
         return chaptersOf(doc(url), path)
     }
 
     private fun chaptersOf(doc: Document, path: String): List<NovelChapter> =
         NovelParse.readingOrder(SitePages.numbered(doc, path).map { NovelChapter(it.name, it.url, it.number.toDouble(), null) })
 
-    override suspend fun chapterHtml(path: String): String = SitePages.text(doc(path)) ?: error(WebsiteSources.noText())
+    override suspend fun chapterHtml(path: String): String = SitePages.text(doc(path)) ?: error(SiteReader.noText())
 
     override fun webUrl(path: String): String? = path.takeIf { it.startsWith("http") }
 

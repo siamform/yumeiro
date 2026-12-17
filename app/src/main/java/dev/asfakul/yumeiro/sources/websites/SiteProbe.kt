@@ -12,9 +12,6 @@ import java.net.URLEncoder
 
 /** Adult menu groups are not made into home rows (their titles still show in the site's own listing). */
 private val RX_PROBE_ADULT = Regex("""18\+|\badult|\bxxx|\bporn|\berotic|\bmature\b|\bhentai|\becchi|\bsmut""", RegexOption.IGNORE_CASE)
-private val RX_PROBE_MANGA = Regex("""\b(?:manga|manhwa|manhua|comics?|webtoons?|scans?)\b""", RegexOption.IGNORE_CASE)
-private val RX_PROBE_NOVEL = Regex("""\b(?:novels?|light ?novels?|web ?novels?|lightnovel|webnovel)\b""", RegexOption.IGNORE_CASE)
-private val RX_PROBE_VIDEO = Regex("""\b(?:movies?|films?|series|tv|drama|anime|watch|stream(?:ing)?|episodes?)\b""", RegexOption.IGNORE_CASE)
 private val RX_PROBE_LISTING = Regex(
     """(?:^|/)(?:category|genre|genres|type|movies?|series|tv-?shows?|tv|anime|drama|dramas|manga|manhwa|manhua|novels?|latest|popular|ongoing|completed|hot|new|trending|top|list|browse|directory)(?:[-/.?]|$)""",
     RegexOption.IGNORE_CASE,
@@ -80,16 +77,6 @@ object SiteProbe {
         }
     }
 
-    /** r55 item 33: a page that is an empty shell for its scripts (React / Vue / Next apps): almost no text, a mount point. */
-    fun scriptOnly(html: String): Boolean {
-        val doc = Jsoup.parse(html)
-        val mount = doc.selectFirst("#root, #app, #__next, #__nuxt, [data-reactroot], app-root") != null
-        return doc.body().text().length < SHELL_TEXT && (mount || doc.select("script[src]").size >= SHELL_SCRIPTS)
-    }
-
-    private const val SHELL_TEXT = 400
-    private const val SHELL_SCRIPTS = 3
-
     /** Cloudflare / DDoS-Guard "checking your browser" pages carry no titles. */
     fun challenge(doc: Document): Boolean =
         doc.title().let { it.contains("Just a moment", true) || it.contains("Attention Required", true) || it.contains("DDoS-Guard", true) } ||
@@ -99,26 +86,7 @@ object SiteProbe {
         val base = SiteText.origin(doc.location().ifBlank { pageUrl })
         val wp = doc.selectFirst("meta[name=generator][content^=WordPress]") != null || doc.html().contains("/wp-content/")
         val icon = doc.selectFirst("link[rel~=(?i)apple-touch-icon], link[rel~=(?i)icon]")?.absUrl("href")?.takeIf { it.isNotBlank() }
-        return Profile(base, nameOf(doc, base), if (wp) Kind.WORDPRESS else Kind.GENERIC, if (wp) "$base/?s=%s" else searchForm(doc), groups(doc, base), icon, mediaOf(doc))
-    }
-
-    /**
-     * r55 item 33: manga / novel sites say so in their name, title or description ("Read Manga Online",
-     * "Light Novel"); everything else is read as video. The user can change it in the site's menu.
-     */
-    fun mediaOf(doc: Document): Media {
-        val words = listOf(
-            doc.title(), doc.selectFirst("meta[property=og:site_name]")?.attr("content"),
-            doc.selectFirst("meta[name=description]")?.attr("content"), doc.selectFirst("meta[property=og:description]")?.attr("content"),
-        ).filterNotNull().joinToString(" ")
-        val manga = RX_PROBE_MANGA.findAll(words).count()
-        val novel = RX_PROBE_NOVEL.findAll(words).count()
-        val video = RX_PROBE_VIDEO.findAll(words).count()
-        return when {
-            novel > 0 && novel >= manga && novel >= video -> Media.NOVEL
-            manga > 0 && manga >= video -> Media.MANGA
-            else -> Media.VIDEO
-        }
+        return Profile(base, nameOf(doc, base), if (wp) Kind.WORDPRESS else Kind.GENERIC, if (wp) "$base/?s=%s" else searchForm(doc), groups(doc, base), icon, SiteTraits.mediaOf(doc))
     }
 
     /**
@@ -163,13 +131,10 @@ object SiteProbe {
         .map { Group(SiteCards.cleanTitle(it.text()), it.absUrl("href").substringBefore('#')) }
         .filter { g ->
             val path = runCatching { java.net.URI(g.url).path }.getOrNull().orEmpty()
-            g.name.length in 2..30 && sameSite(g.url, base) && path.trim('/').isNotEmpty() && RX_PROBE_LISTING.containsMatchIn(path) &&
+            g.name.length in 2..30 && SiteText.sameSite(g.url, SiteText.host(base).orEmpty()) && path.trim('/').isNotEmpty() && RX_PROBE_LISTING.containsMatchIn(path) &&
                 !RX_PROBE_ADULT.containsMatchIn(g.name + " " + g.url)
         }
         .distinctBy { it.url }.distinctBy { it.name.lowercase() }.take(MAX_GROUPS)
-
-    private fun sameSite(url: String, base: String): Boolean =
-        SiteText.host(url)?.let(SiteText::bare).let { it != null && it == SiteText.host(base)?.let(SiteText::bare) }
 
     /** The search link for [query]. */
     fun searchUrl(p: Profile, query: String): String? = p.search?.replace("%s", URLEncoder.encode(query.trim(), "UTF-8"))
