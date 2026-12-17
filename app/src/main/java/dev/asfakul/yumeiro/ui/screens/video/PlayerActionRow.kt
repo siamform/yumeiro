@@ -45,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -191,8 +193,9 @@ fun VideoPlayerActionRow(
                 Modifier.fillMaxWidth().testTag("video_action_tray"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+            val leftScroll = rememberScrollState()
             Row(
-                Modifier.weight(1f).horizontalScroll(rememberScrollState()).testTag("video_action_left"),
+                Modifier.weight(1f).scrollFade(leftScroll).horizontalScroll(leftScroll).testTag("video_action_left"),
                 horizontalArrangement = Arrangement.spacedBy(PlayerKit.ToolGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -324,3 +327,30 @@ object ActionRowSize {
     val Tile = PlayerKit.Kind.COMPACT.tile
     val Icon = PlayerKit.Kind.COMPACT.icon
 }
+
+/**
+ * r56 item 21: when the left cluster scrolls, its cut edge fades out (32 dp) instead of slicing a circle in half, so it
+ * reads as "more this way". Draw phase only (no recomposition while scrolling); off when everything fits.
+ */
+private fun Modifier.scrollFade(state: androidx.compose.foundation.ScrollState): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val w = 32.dp.toPx().coerceAtMost(size.width / 2f)
+        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val opaque = androidx.compose.ui.graphics.Color.Black
+        val clear = androidx.compose.ui.graphics.Color.Transparent
+        // In RTL the scroll's "forward" end is on the left.
+        val fadeRight = if (rtl) state.canScrollBackward else state.canScrollForward
+        val fadeLeft = if (rtl) state.canScrollForward else state.canScrollBackward
+        if (fadeRight) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(opaque, clear), startX = size.width - w, endX = size.width),
+            topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+        if (fadeLeft) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(clear, opaque), startX = 0f, endX = w),
+            size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }

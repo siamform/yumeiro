@@ -169,12 +169,14 @@ class R53Item21DeviceTest {
         openPaused("Times update")
         rule.runOnUiThread { PlaybackSession.playerForTest?.seekTo(0L); PlaybackSession.playerForTest?.play() }
         showControls("video_time_position")
+        fun secs(t: String) = t.substringBefore("  /").trimStart('-').split(':').fold(0) { a, p -> a * 60 + (p.toIntOrNull() ?: 0) }
+        // r56: a slow phone (api33-lowram) still showed the pre-seek "00:02" for a frame; start from the seek's label.
+        runCatching { rule.waitUntil(5_000) { showControls("video_time_position"); secs(text("video_time_position")) <= 1 } }
         val e0 = text("video_time_position"); val r0 = text("video_time_duration")
         var e1 = e0; var r1 = r0
-        val moved = runCatching { rule.waitUntil(8_000) { showControls("video_time_position"); e1 = text("video_time_position"); r1 = text("video_time_duration"); e1 != e0 && r1 != r0 }; true }.getOrDefault(false)
+        val moved = runCatching { rule.waitUntil(8_000) { showControls("video_time_position"); e1 = text("video_time_position"); r1 = text("video_time_duration"); secs(e1) > secs(e0) && secs(r1) < secs(r0) }; true }.getOrDefault(false)
         log("elapsed $e0 -> $e1, remaining $r0 -> $r1")
         assertTrue("elapsed and remaining move while playing ($e0 -> $e1, $r0 -> $r1)", moved)
-        fun secs(t: String) = t.substringBefore("  /").trimStart('-').split(':').fold(0) { a, p -> a * 60 + (p.toIntOrNull() ?: 0) }
         assertTrue("elapsed grows", secs(e1) > secs(e0)); assertTrue("remaining shrinks", secs(r1) < secs(r0))
         assertTrue("right label keeps '-left  /  length' (${text("video_time_duration")})", text("video_time_duration").contains("  /  "))
     }
@@ -272,6 +274,8 @@ class R53Item21DeviceTest {
         openPaused("Oppenheimer (2023) IMAX 1080p 10bit BluRay HEVC x265 Hindi English 5.1 a very long title")
         checkLayout(if (tv) "tv" else "portrait")
         if (tv) return
+        // The system's one-time "Viewing full screen" card would cover the landscape screenshot.
+        runCatching { inst.uiAutomation.executeShellCommand("settings put secure immersive_mode_confirmations confirmed").close() }
         tap("video_fullscreen_btn")
         val wide = runCatching {
             rule.waitUntil(10_000) { ctx.resources.displayMetrics.let { it.widthPixels > it.heightPixels } }; true
