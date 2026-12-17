@@ -48,26 +48,21 @@ jobs:
     steps:
       - run: echo "Encrypted value for a running sealed probe; nothing to do here."
       - name: Relay the login code to the YTG Cloud session probe (r54, steps "code relay")
-        # The owner's code / 2-step password sit in the temporary TG_LOGIN_CODE / TG_LOGIN_PASS secrets; they leave
-        # this job only sealed with PROBE_SEAL_KEY, as a commit status that the probe (scripts/r54-tg-session.sh) reads.
+        # The owner's login code sits in the temporary TG_LOGIN_CODE secret; it leaves this job only sealed with
+        # PROBE_SEAL_KEY, as a commit status that the probe (scripts/r54-tg-session.sh) reads. r57 SEC4: the 2-step
+        # password is never relayed (the "p" path is removed); an account with one is signed in by hand.
         if: ${{ inputs.steps == 'code relay' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PROBE_SEAL_KEY: ${{ secrets.PROBE_SEAL_KEY }}
           TG_LOGIN_CODE: ${{ secrets.TG_LOGIN_CODE }}
-          TG_LOGIN_PASS: ${{ secrets.TG_LOGIN_PASS }}
         run: |
           [ -n "$PROBE_SEAL_KEY" ] || { echo "PROBE_SEAL_KEY missing"; exit 1; }
-          sent=0
-          for k in c p; do
-            if [ $k = c ]; then v=$TG_LOGIN_CODE; else v=$TG_LOGIN_PASS; fi
-            [ -n "$v" ] || continue
-            b=$(printf '%s:%s' "$k" "$v" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:PROBE_SEAL_KEY | base64 -w0)
-            [ ${#b} -le 140 ] || { echo "sealed $k too long for a status"; exit 1; }
-            gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f context="r54-relay-$k" -f description="$b" > /dev/null
-            echo "relayed $k (sealed)"; sent=$((sent + 1))
-          done
-          [ $sent -gt 0 ] || { echo "neither TG_LOGIN_CODE nor TG_LOGIN_PASS is set"; exit 1; }
+          [ -n "$TG_LOGIN_CODE" ] || { echo "TG_LOGIN_CODE is not set"; exit 1; }
+          b=$(printf 'c:%s' "$TG_LOGIN_CODE" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:PROBE_SEAL_KEY | base64 -w0)
+          [ ${#b} -le 140 ] || { echo "sealed code too long for a status"; exit 1; }
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f context="r54-relay-c" -f description="$b" > /dev/null
+          echo "relayed c (sealed)"
   probe:
     if: ${{ !startsWith(inputs.steps || '', 'code ') }}
     runs-on: ubuntu-latest
