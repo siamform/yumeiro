@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">Hesap %1$d</string>
     <string name="tg_account_add">Başka hesap ekle</string>
     <string name="cloud_other_account">Başka bir Telegram hesabıyla kaydedildi. YTG Cloud ayarlarında varsayılan yapın.</string>
+    <string name="ua_kind_website">Web sitesi</string>
+    <string name="ua_website_added">%1$s kaynak olarak eklendi. İçerikleri Göz At ve Ara bölümünde</string>
+    <string name="ws_about">Kaynak olarak eklenen film ve dizi siteleri</string>
+    <string name="ws_add">Web sitesi ekle</string>
+    <string name="ws_add_hint">Sitenin adresi, örneğin example.com</string>
+    <string name="ws_browser_check">Bu site önce bir tarayıcı doğrulaması gösteriyor, bu yüzden Yumeiro sayfalarını henüz okuyamıyor.</string>
+    <string name="ws_help">Bir film veya dizi sitesinin adresini ekleyin. Yumeiro sayfalarını okur ve içeriklerini Göz At ile Ara\'da gösterir; bir içerik oynatıldığında sitenin kendi oynatıcı bağlantıları Yumeiro oynatıcısında açılır.</string>
+    <string name="ws_help_title">Web sitesi kaynakları hakkında</string>
+    <string name="ws_latest">En yeniler</string>
+    <string name="ws_no_titles">Yumeiro bu sitenin ana sayfasında film veya dizi bulamadı.</string>
+    <string name="ws_none">Henüz web sitesi yok.</string>
+    <string name="ws_title">Web sitesi kaynakları</string>
+    <string name="ws_yours">Web siteleriniz</string>
 </resources>

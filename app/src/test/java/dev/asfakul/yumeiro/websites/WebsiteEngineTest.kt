@@ -58,6 +58,9 @@ class WebsiteEngineTest {
         assertEquals("https://www.example-movies.site/?s=dune", SiteProbe.searchUrl(p, "dune"))
         assertEquals(listOf("Bollywood", "Action"), p.groups.map { it.name })
         assertEquals("https://www.example-movies.site/page/2/", SiteProbe.pageUrl(p, p.base + "/", 2))
+        // The site answered without "www." while its menu links keep it (emwbd.site, run 50036340237).
+        val bare = (SiteProbe.probe(home, "https://example-movies.site/") as SiteProbe.Result.Ok).profile
+        assertEquals(listOf("Bollywood", "Action"), bare.groups.map { it.name })
     }
 
     @Test fun c_notASite() {

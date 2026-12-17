@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">الحساب %1$d</string>
     <string name="tg_account_add">إضافة حساب آخر</string>
     <string name="cloud_other_account">محفوظ بحساب تيليجرام آخر. اجعله الافتراضي في إعدادات YTG Cloud.</string>
+    <string name="ua_kind_website">موقع ويب</string>
+    <string name="ua_website_added">تمت إضافة %1$s كمصدر. عناوينه في التصفح والبحث</string>
+    <string name="ws_about">مواقع أفلام ومسلسلات مضافة كمصادر</string>
+    <string name="ws_add">إضافة موقع</string>
+    <string name="ws_add_hint">عنوان الموقع، مثل example.com</string>
+    <string name="ws_browser_check">يعرض هذا الموقع فحصًا للمتصفح أولًا، لذا لا يستطيع Yumeiro قراءة صفحاته بعد.</string>
+    <string name="ws_help">أضف عنوان موقع أفلام أو مسلسلات. يقرأ Yumeiro صفحاته ويعرض عناوينه في التصفح والبحث؛ وعند تشغيل عنوان تُفتح روابط مشغّل الموقع نفسه في مشغّل Yumeiro.</string>
+    <string name="ws_help_title">حول مصادر المواقع</string>
+    <string name="ws_latest">الأحدث</string>
+    <string name="ws_no_titles">لم يجد Yumeiro أفلامًا أو مسلسلات في الصفحة الرئيسية لهذا الموقع.</string>
+    <string name="ws_none">لا توجد مواقع بعد.</string>
+    <string name="ws_title">مصادر المواقع</string>
+    <string name="ws_yours">مواقعك</string>
 </resources>

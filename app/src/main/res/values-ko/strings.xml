@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">계정 %1$d</string>
     <string name="tg_account_add">다른 계정 추가</string>
     <string name="cloud_other_account">다른 텔레그램 계정으로 저장되었습니다. YTG Cloud 설정에서 기본 계정으로 지정하세요.</string>
+    <string name="ua_kind_website">웹사이트</string>
+    <string name="ua_website_added">%1$s을(를) 소스로 추가했습니다. 작품은 둘러보기와 검색에 있습니다</string>
+    <string name="ws_about">소스로 추가한 영화·시리즈 웹사이트</string>
+    <string name="ws_add">웹사이트 추가</string>
+    <string name="ws_add_hint">웹사이트 주소 (예: example.com)</string>
+    <string name="ws_browser_check">이 웹사이트는 먼저 브라우저 확인을 표시하므로 Yumeiro가 아직 페이지를 읽을 수 없습니다.</string>
+    <string name="ws_help">영화·시리즈 웹사이트 주소를 추가하세요. Yumeiro가 페이지를 읽어 작품을 둘러보기와 검색에 보여 주며, 작품을 재생하면 웹사이트 자체 플레이어 링크가 Yumeiro 플레이어에서 열립니다.</string>
+    <string name="ws_help_title">웹사이트 소스 정보</string>
+    <string name="ws_latest">최신</string>
+    <string name="ws_no_titles">Yumeiro가 이 웹사이트 첫 페이지에서 영화나 시리즈를 찾지 못했습니다.</string>
+    <string name="ws_none">아직 웹사이트가 없습니다.</string>
+    <string name="ws_title">웹사이트 소스</string>
+    <string name="ws_yours">내 웹사이트</string>
 </resources>

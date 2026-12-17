@@ -89,8 +89,11 @@ object SiteProbe {
     /** Menu links to categories / genres (WordPress and most video themes), as extra home rows. */
     private fun groups(doc: Document, base: String): List<Group> = doc.select("nav a[href], .menu a[href], header a[href]")
         .map { Group(SiteCards.cleanTitle(it.text()), it.absUrl("href")) }
-        .filter { g -> g.name.length in 2..30 && g.url.startsWith(base) && (g.url.contains("/category/") || g.url.contains("/genre/")) && !RX_PROBE_ADULT.containsMatchIn(g.name + " " + g.url) }
+        .filter { g -> g.name.length in 2..30 && sameSite(g.url, base) && (g.url.contains("/category/") || g.url.contains("/genre/")) && !RX_PROBE_ADULT.containsMatchIn(g.name + " " + g.url) }
         .distinctBy { it.url }.take(MAX_GROUPS)
+
+    private fun sameSite(url: String, base: String): Boolean =
+        SiteText.host(url)?.let(SiteText::bare).let { it != null && it == SiteText.host(base)?.let(SiteText::bare) }
 
     /** The search link for [query]. */
     fun searchUrl(p: Profile, query: String): String? = p.search?.replace("%s", URLEncoder.encode(query.trim(), "UTF-8"))

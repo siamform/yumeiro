@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">Аккаунт %1$d</string>
     <string name="tg_account_add">Добавить ещё аккаунт</string>
     <string name="cloud_other_account">Сохранено в другом аккаунте Telegram. Сделайте его основным в настройках YTG Cloud.</string>
+    <string name="ua_kind_website">Сайт</string>
+    <string name="ua_website_added">%1$s добавлен как источник. Его тайтлы — в Обзоре и Поиске</string>
+    <string name="ws_about">Сайты фильмов и сериалов, добавленные как источники</string>
+    <string name="ws_add">Добавить сайт</string>
+    <string name="ws_add_hint">Адрес сайта, например example.com</string>
+    <string name="ws_browser_check">Этот сайт сначала показывает проверку браузера, поэтому Yumeiro пока не может читать его страницы.</string>
+    <string name="ws_help">Добавьте адрес сайта с фильмами или сериалами. Yumeiro читает его страницы и показывает тайтлы в Обзоре и Поиске; при воспроизведении ссылки собственного плеера сайта открываются в плеере Yumeiro.</string>
+    <string name="ws_help_title">О сайтах-источниках</string>
+    <string name="ws_latest">Новое</string>
+    <string name="ws_no_titles">Yumeiro не нашёл фильмов или сериалов на главной странице этого сайта.</string>
+    <string name="ws_none">Сайтов пока нет.</string>
+    <string name="ws_title">Сайты-источники</string>
+    <string name="ws_yours">Ваши сайты</string>
 </resources>

@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">Tài khoản %1$d</string>
     <string name="tg_account_add">Thêm tài khoản khác</string>
     <string name="cloud_other_account">Đã lưu bằng tài khoản Telegram khác. Hãy đặt tài khoản đó làm mặc định trong cài đặt YTG Cloud.</string>
+    <string name="ua_kind_website">Trang web</string>
+    <string name="ua_website_added">Đã thêm %1$s làm nguồn. Các tựa phim nằm trong Duyệt và Tìm kiếm</string>
+    <string name="ws_about">Các trang phim và chương trình đã thêm làm nguồn</string>
+    <string name="ws_add">Thêm trang web</string>
+    <string name="ws_add_hint">Địa chỉ trang web, ví dụ example.com</string>
+    <string name="ws_browser_check">Trang này hiện bước kiểm tra trình duyệt trước, nên Yumeiro chưa đọc được các trang của nó.</string>
+    <string name="ws_help">Thêm địa chỉ của một trang phim hoặc chương trình. Yumeiro đọc các trang và hiển thị tựa phim trong Duyệt và Tìm kiếm; khi phát, các liên kết trình phát của chính trang đó mở trong trình phát của Yumeiro.</string>
+    <string name="ws_help_title">Về nguồn trang web</string>
+    <string name="ws_latest">Mới nhất</string>
+    <string name="ws_no_titles">Yumeiro không tìm thấy phim hay chương trình nào trên trang chủ của trang web này.</string>
+    <string name="ws_none">Chưa có trang web nào.</string>
+    <string name="ws_title">Nguồn trang web</string>
+    <string name="ws_yours">Trang web của bạn</string>
 </resources>

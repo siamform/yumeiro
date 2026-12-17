@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">アカウント %1$d</string>
     <string name="tg_account_add">別のアカウントを追加</string>
     <string name="cloud_other_account">別の Telegram アカウントで保存されています。YTG Cloud の設定でそのアカウントをデフォルトにしてください。</string>
+    <string name="ua_kind_website">ウェブサイト</string>
+    <string name="ua_website_added">%1$s をソースとして追加しました。作品は「ブラウズ」と「検索」にあります</string>
+    <string name="ws_about">ソースとして追加した映画・番組サイト</string>
+    <string name="ws_add">ウェブサイトを追加</string>
+    <string name="ws_add_hint">サイトのアドレス（例: example.com）</string>
+    <string name="ws_browser_check">このサイトは最初にブラウザ確認を表示するため、Yumeiro はまだページを読めません。</string>
+    <string name="ws_help">映画・番組サイトのアドレスを追加します。Yumeiro がページを読み取り、作品を「ブラウズ」と「検索」に表示します。再生するとサイト自身のプレーヤーリンクが Yumeiro のプレーヤーで開きます。</string>
+    <string name="ws_help_title">ウェブサイトソースについて</string>
+    <string name="ws_latest">最新</string>
+    <string name="ws_no_titles">このサイトのトップページに映画や番組が見つかりませんでした。</string>
+    <string name="ws_none">まだウェブサイトはありません。</string>
+    <string name="ws_title">ウェブサイトソース</string>
+    <string name="ws_yours">あなたのウェブサイト</string>
 </resources>
