@@ -9,13 +9,17 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.backup.Backup
+import dev.asfakul.yumeiro.backup.TachiExport
 import dev.asfakul.yumeiro.backup.PendingRestore
+import dev.asfakul.yumeiro.online.OnlineBookmarks
+import dev.asfakul.yumeiro.sources.manga.MangaLibrary
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipInputStream
 
 /**
@@ -51,6 +55,33 @@ class R53Item3DeviceTest {
         } finally {
             file.delete(); cover.delete()
             if (hadCounts != null) counts.writeBytes(hadCounts) else counts.delete()
+        }
+    }
+
+    /**
+     * r56 item 3 (.tachibk): the file the Settings button writes, from a real library, kept in shots/R53Item3 so the
+     * run's artifact can be decoded against the Mihon / Aniyomi backup schema outside the app (not with
+     * ForeignImport, which shares this code's field numbers). Also an Aniyomi-shaped file with one anime.
+     */
+    @Test fun tachibkExportIsKeptForSchemaCheck() = runBlocking<Unit> {
+        val probe = MangaLibrary.Entry(
+            "mihon:2499283573021220255", "/manga/r56-probe", "R56 Probe", cover = "https://example.org/c.jpg", saved = true,
+            lastChapterUrl = "/chapter/3", lastChapterName = "Chapter 3", lastPage = 7, readChapters = listOf("/chapter/1", "/chapter/2"),
+        )
+        MangaLibrary.importAll(ctx, listOf(probe))
+        val dir = File(ctx.getExternalFilesDir(null), "shots/R53Item3").apply { mkdirs() }
+        try {
+            val res = File(dir, "export.tachibk").outputStream().use { TachiExport.export(ctx, it) }
+            val bookmark = OnlineBookmarks.Bookmark("R56Anime", "/anime/r56", "R56 Anime", "https://example.org/a.jpg", emptyMap(), "Anime",
+                OnlineBookmarks.Status.PLAN, 1_700_000_000_000)
+            val raw = TachiExport.build(listOf(probe), mapOf(2499283573021220255L to "Probe Source"),
+                listOf(TachiExport.Anime(5084723949128934L, "R56Anime", bookmark)))
+            GZIPOutputStream(File(dir, "aniyomi.tachibk").outputStream()).use { it.write(raw) }
+            val line = "R56_I3_TACHI manga=${res.manga} anime=${res.anime} skipped=${res.skipped} bytes=${File(dir, "export.tachibk").length()}"
+            Log.i("YuR53i3", line)
+            assertTrue(line, res.manga >= 1)
+        } finally {
+            MangaLibrary.remove(ctx, probe.key)
         }
     }
 }
