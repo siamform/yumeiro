@@ -14,7 +14,7 @@
 	</ServiceDescription>
 	<Period id="0" start="PT0.0S">
 		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="25/1" maxWidth="320" maxHeight="180" par="16:9">
-			<Representation id="0" mimeType="video/webm" codecs="vp09.01.11.08" bandwidth="120000" width="320" height="180" sar="1:1">
+			<Representation id="0" mimeType="video/webm" codecs="vp09.00.11.08" bandwidth="120000" width="320" height="180" sar="1:1">
 				<SegmentTemplate timescale="1000000" duration="4000000" initialization="dw_init_$RepresentationID$.webm" media="dw_$RepresentationID$_$Number$.webm" startNumber="1">
 				</SegmentTemplate>
 			</Representation>
