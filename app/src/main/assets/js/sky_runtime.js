@@ -39,7 +39,7 @@
         return { status: r.status, statusCode: r.status, ok: r.ok, body: text, headers: plainHeaders(r.headers), url: r.url };
       });
     }, function (e) {
-      return { status: 0, statusCode: 0, ok: false, body: str(e && e.message), headers: {}, url: str(url) };
+      return { status: 0, statusCode: 0, ok: false, body: str(e && e.message), error: str(e && e.message), headers: {}, url: str(url) };
     });
   }
   function withCb(p, cb) {
@@ -134,8 +134,14 @@
       return list.map(function (o) { return new G.StreamResult(o); });
     });
   };
-  G.solveCaptcha = function () {
-    return Promise.reject(new Error("This source needs a captcha. Yumeiro doesn't solve captchas for sources"));
+  // r56 item 30: SkyStream's solveCaptcha(siteKey, pageUrl) -> the token of the site's own Turnstile check, run by
+  // Yumeiro (off screen first, then the Verify card if a tap is needed). Rejects with the reason it did not pass.
+  G.solveCaptcha = function (siteKey, pageUrl) {
+    var name = str(G.manifest && (G.manifest.name || G.manifest.id));
+    return G.__hostAsync("sky_captcha", [str(siteKey), str(pageUrl), name]).then(function (r) {
+      if (r && r.body) return str(r.body);
+      throw new Error(str(r && r.error) || "The check did not pass");
+    });
   };
   G.registerSettings = function () {};
 

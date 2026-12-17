@@ -100,7 +100,7 @@ internal class ScriptHost(
         } else {
             val p = pool ?: java.util.concurrent.Executors.newFixedThreadPool(PARALLEL).also { pool = it }
             p.execute {
-                answers[id] = runCatching { bridge.handle(ch, args)?.toString() }.getOrNull() ?: FAILED
+                answers[id] = runCatching { if (ch == "sky_captcha") captcha(args) else bridge.handle(ch, args)?.toString() }.getOrNull() ?: FAILED
                 // offer, not put: put() throws InterruptedException on a thread close() interrupted, and that crashed
                 // the app (uncaught on a pool thread) when a call ended with requests still running.
                 finished.offer(id)
@@ -157,6 +157,30 @@ internal class ScriptHost(
         "web_check" -> webCheck(a.s(0))
         "web_cookies" -> JsonObject(webCookies(a.s(0)).mapValues { JsonPrimitive(it.value) }).toString()
         else -> { Log.w(TAG, "$tag: unsupported channel $ch"); "" }
+    }
+
+    /**
+     * r56 item 30: SkyStream's `solveCaptcha(siteKey, pageUrl)` ([dev.asfakul.yumeiro.online.web.CaptchaTokens]), run on
+     * the request pool so the script's event loop keeps going. Answers `{statusCode:200, body:token}` or
+     * `{statusCode:200, body:"", error:why}`; private addresses are refused like any request.
+     */
+    private fun captcha(raw: String): String {
+        val a = RepoFormats.json.parseToJsonElement(raw) as JsonArray
+        val url = a.s(1)
+        val left = deadline - System.currentTimeMillis() - 1_000
+        val why = when {
+            webUrl(url) == null -> dev.asfakul.yumeiro.network.PublicOnly.MESSAGE
+            left <= 5_000 -> "This call ran out of time"
+            else -> null
+        }
+        val answer = if (why != null) dev.asfakul.yumeiro.online.web.CaptchaTokens.Answer()
+            else captchaSolver(a.s(0), url, a.s(2).ifBlank { tag }, minOf(left, CAPTCHA_MS))
+        Log.i(TAG, "$tag captcha: ${if (answer.token != null) "token" else why ?: answer.fail}")
+        return buildJsonObject {
+            put("statusCode", 200)
+            put("body", answer.token.orEmpty())
+            if (answer.token == null) put("error", why ?: answer.fail?.message ?: "The check did not pass")
+        }.toString()
     }
 
     private fun webUrl(url: String): String? {
@@ -278,6 +302,13 @@ internal class ScriptHost(
         const val EXTRACT_MS = 15_000L
         /** r36 A5: the longest one site check may take inside a call (the silent pass gives up sooner). */
         const val CHECK_MS = 25_000L
+
+        /** r56: the longest a plugin's Turnstile check may wait (SkyStream plugins give it 60 s). */
+        const val CAPTCHA_MS = 60_000L
+
+        /** r56: the Turnstile check (tests swap it). */
+        @Volatile internal var captchaSolver: (siteKey: String, url: String, label: String, ms: Long) -> dev.asfakul.yumeiro.online.web.CaptchaTokens.Answer =
+            { key, url, label, ms -> kotlinx.coroutines.runBlocking { dev.asfakul.yumeiro.online.web.CaptchaTokens.turnstile(key, url, label, ms) } }
 
         /** r36 A5: Yumeiro's site check (tests swap it). */
         @Volatile internal var checker: (url: String, timeoutMs: Long) -> dev.asfakul.yumeiro.online.web.BrowserCheck.Clearance? = { url, ms ->

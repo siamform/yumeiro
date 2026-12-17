@@ -286,6 +286,17 @@ object ExtensionCheckWindows {
         return true
     }
 
+    /**
+     * r56: the Verify card for a SkyStream plugin's Turnstile check ([dev.asfakul.yumeiro.online.web.CaptchaTokens]);
+     * [onVerify] shows the widget. False when nothing could be shown (app off screen, or the site's card was shown
+     * recently). Never opens a window by itself, so nothing appears over a video.
+     */
+    fun offerVerify(ctx: android.content.Context, extName: String, host: String, onVerify: () -> Unit): Boolean {
+        val shown = java.util.concurrent.CompletableFuture<Boolean>()
+        main.post { shown.complete(runCatching { holdForUser(ctx, extName, host, onVerify) }.getOrDefault(false)) }
+        return runCatching { shown.get(2, java.util.concurrent.TimeUnit.SECONDS) }.getOrDefault(false)
+    }
+
     private fun dropNote(text: String) {
         val m = dev.asfakul.yumeiro.ui.components.AppMessages
         main.post {

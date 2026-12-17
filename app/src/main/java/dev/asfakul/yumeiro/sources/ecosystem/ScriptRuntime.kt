@@ -37,9 +37,24 @@ import java.io.File
  */
 object ScriptRuntime {
     const val CALL_BUDGET_MS = 25_000L
+    /**
+     * r56 item 26/30: a title page or a stream lookup of a SkyStream plugin. SkyStream gives a plugin call 90 s
+     * (TJ-Plugins' notes: "the app gives 90 s"; its stand-alone plugins plan their stream lookups for 60 s), and
+     * CloudStream gives loadLinks 2 min. With 25 s, HiCine, RareAnimes and All-in-one were stopped mid-lookup
+     * (50067505828). Home and search keep [CALL_BUDGET_MS]: many sources answer those at once.
+     */
+    const val SLOW_CALL_BUDGET_MS = 90_000L
+
+    /** r56: the whole call's time. A SkyStream title page or stream lookup gets [SLOW_CALL_BUDGET_MS]. */
+    internal fun budgetOf(invoker: String, fn: String): Long =
+        if (invoker == "__invokeSky" && (fn == "load" || fn == "loadStreams")) SLOW_CALL_BUDGET_MS else CALL_BUDGET_MS
+
     const val EVAL_TIMEOUT_MS = 20_000L
-    /** One network request; well under the call budget so a hung host can't hold a call open. */
-    const val REQUEST_TIMEOUT_MS = 12_000L
+    /**
+     * One network request; well under the call budget so a hung host can't hold a call open. r56: 15 s, SkyStream's
+     * own HTTP timeout (TJ-Plugins test their plugins against it); 12 s cut slow mirror pages the plugins expect.
+     */
+    const val REQUEST_TIMEOUT_MS = 15_000L
     /** r54 item 30: longest single wait for a request; the loop looks at its clock again after it. */
     private const val WAIT_SLICE_MS = 250L
     /** Turns with nothing running, no timer and no answer before the call counts as "didn't answer". */
@@ -94,14 +109,15 @@ object ScriptRuntime {
         require(invoker == "__invoke" || invoker == "__invokePositional" || invoker == "__invokeSky" || invoker == "__invokeZan" || invoker == "__invokeSora") { "Unknown invoker" }
         require(preludes.all { it in PRELUDES }) { "Unknown runtime file" }
         val app = context.applicationContext
+        val budget = budgetOf(invoker, fn)
         return gate(app).withPermit {
-            withTimeout(CALL_BUDGET_MS) {
+            withTimeout(budget) {
                 withContext(Dispatchers.IO) {
                     val bridge = JsBridge(app, client(app), JsPreferences(app, "script_$storeName"))
                     // QuickJS can only stop running JavaScript, not a blocking host call, so the
                     // budget is enforced in both places: each evaluate gets what is left of it, and
                     // the host refuses requests once it is spent.
-                    val deadline = System.currentTimeMillis() + CALL_BUDGET_MS - 500
+                    val deadline = System.currentTimeMillis() + budget - 500
                     val host = ScriptHost(bridge, ScriptHost.KvStore(app, storeName), storeName, deadline)
                     var result: String? = null
                     var failure: String? = null

@@ -245,13 +245,21 @@
       host("http_async", [id, "http_" + method.toLowerCase(), JSON.stringify(args)]);
     });
   }
+  // r56: another long host job on the same pool (SkyStream's solveCaptcha). Resolves with the host's answer object.
+  G.__hostAsync = function (channel, args) {
+    var id = ++reqId;
+    return new Promise(function (resolve, reject) {
+      waiting[id] = { ok: resolve, fail: reject, url: str(channel) };
+      host("http_async", [id, str(channel), JSON.stringify(args || [])]);
+    });
+  };
   G.__httpDone = function (id) {
     var w = waiting[id], raw = host("http_take", [id]);
     if (!w) return;
     delete waiting[id];
     var r;
     try { r = JSON.parse(raw || "{}"); } catch (e) { r = {}; }
-    if (!r.statusCode) w.fail(new Error("Network request failed: " + w.url)); else w.ok(r);
+    if (!r.statusCode) w.fail(new Error(r.error ? str(r.error) + ": " + w.url : "Network request failed: " + w.url)); else w.ok(r);
   };
   function Headers(o) {
     this._m = {};
