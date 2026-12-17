@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">Połączono: wysyłanie używa Twojego konta</string>
     <string name="cloud_account_off">Nie połączono</string>
     <string name="cloud_template">Szablon nazwy pliku</string>
-    <string name="cloud_template_help">Znaczniki: {Title} {Season} {Episode} {Quality} {Source} {ext}. Puste części są pomijane.</string>
+    <string name="cloud_template_help">Znaczniki: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Puste części są pomijane.</string>
+    <string name="cloud_save_in">Zapisz w</string>
+    <string name="cloud_default_folder">Folder domyślny</string>
+    <string name="cloud_custom_text">Własny tekst dla {Custom}</string>
+    <string name="cloud_storage_line">Pliki: %1$d · %2$s w YTG Cloud</string>
     <string name="cloud_chunks">Części równolegle</string>
     <string name="cloud_destination">Domyślne miejsce</string>
     <string name="saved_messages">Zapisane wiadomości</string>

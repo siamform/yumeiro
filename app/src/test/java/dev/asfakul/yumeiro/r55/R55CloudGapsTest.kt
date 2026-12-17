@@ -1,0 +1,100 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.r55
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import dev.asfakul.yumeiro.backup.Backup
+import dev.asfakul.yumeiro.cloud.CloudNaming
+import dev.asfakul.yumeiro.cloud.CloudSettings
+import dev.asfakul.yumeiro.cloud.CloudTarget
+import dev.asfakul.yumeiro.cloud.CloudTd
+import dev.asfakul.yumeiro.cloud.CloudTd.Companion.documentContent
+import dev.asfakul.yumeiro.cloud.CloudThumbs
+import dev.asfakul.yumeiro.online.download.CloudSave
+import dev.asfakul.yumeiro.online.download.OnlineDownloads
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+
+/** r55 item 27: the YTG Cloud gaps found in the r55 audit (AUDIT_H_cloud.md). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class R55CloudGapsTest {
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun nonMediaFilesKeepTheirType() {
+        // Before r55 every one of these was video/mp4 (and offered "Play").
+        assertEquals("application/zip", CloudSave.mimeOf("zip", OnlineDownloads.Kind.LINK))
+        assertEquals("application/pdf", CloudSave.mimeOf("PDF", OnlineDownloads.Kind.LINK))
+        assertEquals("application/vnd.comicbook+zip", CloudSave.mimeOf("cbz", OnlineDownloads.Kind.LINK))
+        assertEquals("application/epub+zip", CloudSave.mimeOf("epub", OnlineDownloads.Kind.LINK))
+        assertEquals("video/mp4", CloudSave.mimeOf("mp4", OnlineDownloads.Kind.EPISODE))
+        assertEquals("audio/mp4", CloudSave.mimeOf("mp4", OnlineDownloads.Kind.YT_AUDIO))
+        assertEquals("video/x-matroska", CloudSave.mimeOf("mkv", OnlineDownloads.Kind.EPISODE))
+        assertNull(CloudSave.mimeOf("qqq", OnlineDownloads.Kind.LINK))
+    }
+
+    @Test fun targetCarriesTheDestinationOverride() {
+        val t = CloudTarget("Anime/Frieren", "Ep 1", encrypt = true, dest = CloudTarget.SAVED_DEST)
+        assertEquals(t, CloudTarget.decode(t.encode()))
+        // A download queued by r54 (three lines) keeps the default destination.
+        assertEquals(CloudTarget.DEFAULT_DEST, CloudTarget.decode("0\nAnime\nname")!!.dest)
+    }
+
+    @Test fun customAndDateTokensAreFilled() {
+        val n = CloudNaming.render("{Title} - {Custom} - {Date}.{ext}", CloudNaming.Fields("Frieren", ext = "mkv", custom = "My rip", date = LocalDate.of(2026, 12, 17)))
+        assertEquals("Frieren - My rip - 2026-12-17.mkv", n)
+        assertEquals("Frieren.mkv", CloudNaming.render("{Title} - {Custom}.{ext}", CloudNaming.Fields("Frieren", ext = "mkv")))
+    }
+
+    @Test fun sealedTelegramAndCloudSecretsStayOutOfTheBackupZip() {
+        listOf("telegram_keys", "telegram_account", "telegram_account@p2", CloudSettings.SECRET_PREFS, CloudSettings.SECRET_PREFS + "@p3")
+            .forEach { assertFalse(it, Backup.prefIncluded(it)) }
+        // The settings themselves still go into a backup.
+        assertTrue(Backup.prefIncluded("ytg_cloud"))
+        assertTrue(Backup.prefIncluded("ytg_cloud@p2"))
+    }
+
+    @Test fun r54PassphrasesMoveOutOfTheSettingsFile() {
+        ctx.getSharedPreferences("ytg_cloud", Context.MODE_PRIVATE).edit()
+            .putString("pass", "sealed-a").putString("job_pass_x1", "sealed-b").putString("template", "{Title}.{ext}").commit()
+        CloudSettings.init(ctx)
+        val settings = ctx.getSharedPreferences("ytg_cloud", Context.MODE_PRIVATE)
+        val secret = ctx.getSharedPreferences(CloudSettings.SECRET_PREFS, Context.MODE_PRIVATE)
+        assertFalse(settings.contains("pass")); assertFalse(settings.contains("job_pass_x1"))
+        assertEquals("sealed-a", secret.getString("pass", null))
+        assertEquals("sealed-b", secret.getString("job_pass_x1", null))
+        assertTrue(CloudSettings.state.value.hasPassphrase)
+        assertEquals("{Title}.{ext}", CloudSettings.state.value.template)
+    }
+
+    @Test fun telegramThumbnailFitsTheSquare() {
+        assertEquals(180 to 320, CloudThumbs.fit(1080, 1920))
+        assertEquals(320 to 180, CloudThumbs.fit(1920, 1080))
+        assertEquals(200 to 100, CloudThumbs.fit(200, 100))
+    }
+
+    @Test fun partCarriesItsPictureOnlyWhenGiven() {
+        val with = buildJsonObject { documentContent("/c/p0", "name\nTDMP1 abcdef 1/1 9", CloudTd.Thumb("/t.jpg", 320, 180)) }
+        val thumb = with["thumbnail"]!!.jsonObject
+        assertEquals("inputThumbnail", thumb["@type"]!!.jsonPrimitive.content)
+        assertEquals("/t.jpg", thumb["thumbnail"]!!.jsonObject["path"]!!.jsonPrimitive.content)
+        assertEquals(180, thumb["height"]!!.jsonPrimitive.content.toInt())
+        val without = buildJsonObject { documentContent("/c/p0", "name", null) }
+        assertNull(without["thumbnail"])
+        assertEquals("inputMessageDocument", without["@type"]!!.jsonPrimitive.content)
+    }
+}

@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.cloud
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,6 +78,11 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(tr(R.string.cloud_account, "Telegram account"), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(if (signedIn) tr(R.string.cloud_account_on, "Connected: uploads use your account") else tr(R.string.cloud_account_off, "Not connected"), color = p.textTertiary, fontSize = 12.sp)
+                    // r55 item 27 (12): the storage summary (Insights has the detail).
+                    val index by remember { dev.asfakul.yumeiro.cloud.CloudIndex.init(context); dev.asfakul.yumeiro.cloud.CloudIndex.data }.collectAsState()
+                    val used = remember(index) { dev.asfakul.yumeiro.cloud.CloudIndex.Rules.insights(index) }
+                    Text(tr(R.string.cloud_storage_line, "%1\$d files · %2\$s in YTG Cloud", used.count, dev.asfakul.yumeiro.online.download.DownloadSize.sizeText(used.used)),
+                        color = p.textTertiary, fontSize = 12.sp, modifier = Modifier.testTag("cloud_storage_line"))
                 }
                 if (signedIn) StatusChip(tr(R.string.on, "On"), true)
                 else TextButton(onClick = onOpenTelegram, modifier = Modifier.testTag("cloud_connect")) { Text(tr(R.string.connect, "Connect")) }
@@ -85,14 +91,8 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
         // r53: the same accounts as the Telegram tab; the default one holds new uploads.
         if (signedIn) GlassGroup { Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) { dev.asfakul.yumeiro.ui.screens.sites.TelegramAccountsList(onSwitched = {}, onAdd = onOpenTelegram) } }
         DestinationGroup(s, signedIn)
-        GroupLabel(tr(R.string.cloud_template, "File name template"))
-        GlassGroup {
-            Column(Modifier.padding(14.dp)) {
-                var t by remember { mutableStateOf(s.template) }
-                OutlinedTextField(t, { t = it; CloudSettings.setTemplate(it) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("cloud_template"))
-                Text(tr(R.string.cloud_template_help, "Tokens: {Title} {Season} {Episode} {Quality} {Source} {ext}. Empty parts are left out."), color = p.textTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-            }
-        }
+        FolderGroup(s)
+        NamingGroup(s)
         GroupLabel(tr(R.string.cloud_chunks, "Parallel chunks"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CloudSettings.CHUNK_CHOICES.forEach { n ->
@@ -100,6 +100,39 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
             }
         }
         if (XChaCha.available()) EncryptionGroup(s)
+    }
+}
+
+/** r55 item 27 (12): the folder the download popup starts on. */
+@Composable
+private fun FolderGroup(s: CloudSettings.State) {
+    val context = LocalContext.current
+    val index by remember { dev.asfakul.yumeiro.cloud.CloudIndex.init(context); dev.asfakul.yumeiro.cloud.CloudIndex.data }.collectAsState()
+    GroupLabel(tr(R.string.cloud_default_folder, "Default folder"))
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        (listOf("") + index.folders).forEach { f ->
+            FilterChip(selected = s.folder == f || (f.isEmpty() && s.folder !in index.folders), onClick = { CloudSettings.setFolder(f) },
+                label = { Text(if (f.isEmpty()) tr(R.string.cloud_root, "Main") else f) }, modifier = Modifier.testTag("cloud_default_folder_${f.ifEmpty { "root" }}"))
+        }
+    }
+}
+
+/** The file name template and r55's {Custom} text. */
+@Composable
+private fun NamingGroup(s: CloudSettings.State) {
+    val p = LocalMtPalette.current
+    GroupLabel(tr(R.string.cloud_template, "File name template"))
+    GlassGroup {
+        Column(Modifier.padding(14.dp)) {
+            var t by remember { mutableStateOf(s.template) }
+            OutlinedTextField(t, { t = it; CloudSettings.setTemplate(it) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("cloud_template"))
+            Text(tr(R.string.cloud_template_help, "Tokens: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Empty parts are left out."), color = p.textTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            var c by remember { mutableStateOf(s.custom) }
+            OutlinedTextField(
+                c, { c = it; CloudSettings.setCustom(it) }, singleLine = true, label = { Text(tr(R.string.cloud_custom_text, "Custom text for {Custom}")) },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("cloud_custom"),
+            )
+        }
     }
 }
 

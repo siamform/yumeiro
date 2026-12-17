@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">Conectada: os envios usam sua conta</string>
     <string name="cloud_account_off">Não conectada</string>
     <string name="cloud_template">Modelo de nome de arquivo</string>
-    <string name="cloud_template_help">Marcadores: {Title} {Season} {Episode} {Quality} {Source} {ext}. Partes vazias são omitidas.</string>
+    <string name="cloud_template_help">Marcadores: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Partes vazias são omitidas.</string>
+    <string name="cloud_save_in">Salvar em</string>
+    <string name="cloud_default_folder">Pasta padrão</string>
+    <string name="cloud_custom_text">Texto próprio para {Custom}</string>
+    <string name="cloud_storage_line">%1$d arquivos · %2$s no YTG Cloud</string>
     <string name="cloud_chunks">Partes em paralelo</string>
     <string name="cloud_destination">Destino padrão</string>
     <string name="saved_messages">Mensagens salvas</string>

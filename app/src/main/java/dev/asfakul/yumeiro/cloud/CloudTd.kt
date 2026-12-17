@@ -60,11 +60,14 @@ class CloudTd(private val client: TdClient) {
 
     data class Sent(val messageId: Long, val remoteFileId: String, val size: Long)
 
+    /** r55 item 27 (8): a JPEG picture (at most 320 px a side, its own size) shown on the file in Telegram. */
+    data class Thumb(val path: String, val width: Int, val height: Int)
+
     /**
      * Uploads the local [path] as a document with [caption]; returns the final message. [onProgress] gets uploaded
      * bytes. Throws [Cooldown] when Telegram asks to wait, [TdException] for other refusals.
      */
-    suspend fun sendFile(chatId: Long, path: String, caption: String, setTag: String, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
+    suspend fun sendFile(chatId: Long, path: String, caption: String, setTag: String, thumb: Thumb? = null, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
         val done = CompletableDeferred<JsonObject>()
         var tempId = 0L
         var fileId = 0
@@ -74,12 +77,7 @@ class CloudTd(private val client: TdClient) {
         try {
             val temp = client.call("sendMessage") {
                 put("chat_id", chatId)
-                putJsonObject("input_message_content") {
-                    put("@type", "inputMessageDocument")
-                    putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
-                    put("disable_content_type_detection", true)
-                    putJsonObject("caption") { put("@type", "formattedText"); put("text", caption) }
-                }
+                putJsonObject("input_message_content") { documentContent(path, caption, thumb) }
             }
             tempId = temp.long("id")
             fileId = document(temp)?.int("id") ?: 0
@@ -167,6 +165,20 @@ class CloudTd(private val client: TdClient) {
 
     companion object {
         private const val POLL_MS = 60_000L
+
+        /** The inputMessageDocument of one part (with its picture when there is one). */
+        internal fun kotlinx.serialization.json.JsonObjectBuilder.documentContent(path: String, caption: String, thumb: Thumb?) {
+            put("@type", "inputMessageDocument")
+            putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
+            if (thumb != null) putJsonObject("thumbnail") {
+                put("@type", "inputThumbnail")
+                putJsonObject("thumbnail") { put("@type", "inputFileLocal"); put("path", thumb.path) }
+                put("width", thumb.width.coerceAtMost(THUMB_MAX)); put("height", thumb.height.coerceAtMost(THUMB_MAX))
+            }
+            put("disable_content_type_detection", true)
+            putJsonObject("caption") { put("@type", "formattedText"); put("text", caption) }
+        }
+        const val THUMB_MAX = 320
 
         internal fun document(m: JsonObject): JsonObject? = m.obj("content")?.obj("document")?.obj("document")
 

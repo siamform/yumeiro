@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">जुड़ा है: अपलोड आपके खाते से होते हैं</string>
     <string name="cloud_account_off">जुड़ा नहीं</string>
     <string name="cloud_template">फ़ाइल नाम टेम्पलेट</string>
-    <string name="cloud_template_help">टोकन: {Title} {Season} {Episode} {Quality} {Source} {ext}। खाली हिस्से छोड़ दिए जाते हैं।</string>
+    <string name="cloud_template_help">टोकन: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}। खाली हिस्से छोड़ दिए जाते हैं।</string>
+    <string name="cloud_save_in">यहाँ सेव करें</string>
+    <string name="cloud_default_folder">डिफ़ॉल्ट फ़ोल्डर</string>
+    <string name="cloud_custom_text">{Custom} के लिए अपना टेक्स्ट</string>
+    <string name="cloud_storage_line">%1$d फ़ाइलें · YTG Cloud में %2$s</string>
     <string name="cloud_chunks">समानांतर भाग</string>
     <string name="cloud_destination">डिफ़ॉल्ट गंतव्य</string>
     <string name="saved_messages">सहेजे गए संदेश</string>

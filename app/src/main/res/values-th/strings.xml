@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">เชื่อมต่อแล้ว: การอัปโหลดใช้บัญชีของคุณ</string>
     <string name="cloud_account_off">ยังไม่ได้เชื่อมต่อ</string>
     <string name="cloud_template">แม่แบบชื่อไฟล์</string>
-    <string name="cloud_template_help">โทเค็น: {Title} {Season} {Episode} {Quality} {Source} {ext} ส่วนที่ว่างจะถูกข้าม</string>
+    <string name="cloud_template_help">โทเค็น: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom} ส่วนที่ว่างจะถูกข้าม</string>
+    <string name="cloud_save_in">บันทึกไปที่</string>
+    <string name="cloud_default_folder">โฟลเดอร์เริ่มต้น</string>
+    <string name="cloud_custom_text">ข้อความเองสำหรับ {Custom}</string>
+    <string name="cloud_storage_line">%1$d ไฟล์ · %2$s ใน YTG Cloud</string>
     <string name="cloud_chunks">ส่วนแบบขนาน</string>
     <string name="cloud_destination">ปลายทางเริ่มต้น</string>
     <string name="saved_messages">ข้อความที่บันทึกไว้</string>

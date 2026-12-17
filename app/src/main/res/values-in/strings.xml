@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">Terhubung: unggahan memakai akun Anda</string>
     <string name="cloud_account_off">Tidak terhubung</string>
     <string name="cloud_template">Templat nama file</string>
-    <string name="cloud_template_help">Token: {Title} {Season} {Episode} {Quality} {Source} {ext}. Bagian kosong dilewati.</string>
+    <string name="cloud_template_help">Token: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Bagian kosong dilewati.</string>
+    <string name="cloud_save_in">Simpan di</string>
+    <string name="cloud_default_folder">Folder bawaan</string>
+    <string name="cloud_custom_text">Teks khusus untuk {Custom}</string>
+    <string name="cloud_storage_line">%1$d file · %2$s di YTG Cloud</string>
     <string name="cloud_chunks">Bagian paralel</string>
     <string name="cloud_destination">Tujuan bawaan</string>
     <string name="saved_messages">Pesan Tersimpan</string>

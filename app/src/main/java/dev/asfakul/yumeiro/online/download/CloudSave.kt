@@ -51,13 +51,29 @@ internal object CloudSave {
         CloudSettings.init(context)
         val t = CloudTarget.decode(item.cloud) ?: CloudTarget()
         val fields = CloudNaming.Fields(
-            title = item.title, quality = item.quality.orEmpty(), source = item.api, ext = ext, date = LocalDate.now(),
+            title = item.title, quality = item.quality.orEmpty(), source = item.api, ext = ext, date = LocalDate.now(), custom = CloudSettings.state.value.custom,
             season = item.episodeLabel?.let { SE.find(it)?.groupValues?.get(1)?.toIntOrNull() },
             episode = item.episodeLabel?.let { SE.find(it)?.groupValues?.get(2)?.toIntOrNull() ?: NUM.find(it)?.value?.toIntOrNull() },
         )
         val name = if (t.name.isNotBlank()) CloudNaming.sanitize(CloudNaming.withoutExt(t.name, ext), ext)
             else CloudNaming.render(CloudSettings.state.value.template, fields)
-        val mime = when (ext.lowercase()) { "mkv" -> "video/x-matroska"; "webm" -> "video/webm"; "m4a" -> "audio/mp4"; "mp3" -> "audio/mpeg"; "ts" -> "video/mp2t"; else -> if (item.kind == OnlineDownloads.Kind.YT_AUDIO) "audio/mp4" else "video/mp4" }
-        return CloudUpload.Meta(item.id, name, t.folder, item.api + "|" + item.titleUrl, mime, item.api, t.encrypt)
+        val mime = mimeOf(ext, item.kind) ?: runCatching { android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.lowercase()) }.getOrNull() ?: OCTET
+        return CloudUpload.Meta(item.id, name, t.folder, item.api + "|" + item.titleUrl, mime, item.api, t.encrypt, savedOnly = t.dest == CloudTarget.SAVED_DEST)
+    }
+
+    private const val OCTET = "application/octet-stream"
+
+    /**
+     * r55 item 27 (9): the MIME type of a cloud file from its extension. Every file used to be video/mp4 unless it was
+     * mkv/webm/m4a/mp3/ts, so a .zip, .pdf or .cbz from the browser was offered "Play". Null = ask the platform. Pure.
+     */
+    internal fun mimeOf(ext: String, kind: OnlineDownloads.Kind): String? = when (ext.lowercase()) {
+        "mp4", "m4v" -> if (kind == OnlineDownloads.Kind.YT_AUDIO) "audio/mp4" else "video/mp4"
+        "mkv" -> "video/x-matroska"; "webm" -> "video/webm"; "ts" -> "video/mp2t"; "mov" -> "video/quicktime"; "avi" -> "video/x-msvideo"
+        "m4a" -> "audio/mp4"; "mp3" -> "audio/mpeg"; "opus", "ogg" -> "audio/ogg"; "flac" -> "audio/flac"; "aac" -> "audio/aac"
+        "cbz" -> "application/vnd.comicbook+zip"; "cbr" -> "application/vnd.comicbook-rar"; "epub" -> "application/epub+zip"
+        "zip" -> "application/zip"; "pdf" -> "application/pdf"; "7z" -> "application/x-7z-compressed"; "rar" -> "application/vnd.rar"
+        "srt" -> "application/x-subrip"; "ass" -> "text/x-ssa"; "vtt" -> "text/vtt"; "txt" -> "text/plain"
+        else -> null
     }
 }

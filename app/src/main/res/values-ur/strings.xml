@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">جڑا ہوا: اپ لوڈ آپ کا اکاؤنٹ استعمال کرتے ہیں</string>
     <string name="cloud_account_off">جڑا نہیں</string>
     <string name="cloud_template">فائل نام کا سانچہ</string>
-    <string name="cloud_template_help">ٹوکن: {Title} {Season} {Episode} {Quality} {Source} {ext}۔ خالی حصے چھوڑ دیے جاتے ہیں۔</string>
+    <string name="cloud_template_help">ٹوکن: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}۔ خالی حصے چھوڑ دیے جاتے ہیں۔</string>
+    <string name="cloud_save_in">یہاں محفوظ کریں</string>
+    <string name="cloud_default_folder">طے شدہ فولڈر</string>
+    <string name="cloud_custom_text">{Custom} کے لیے اپنا متن</string>
+    <string name="cloud_storage_line">%1$d فائلیں · YTG Cloud میں %2$s</string>
     <string name="cloud_chunks">متوازی حصے</string>
     <string name="cloud_destination">طے شدہ منزل</string>
     <string name="saved_messages">محفوظ پیغامات</string>

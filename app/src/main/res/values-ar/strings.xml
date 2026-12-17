@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">متصل: الرفع يستخدم حسابك</string>
     <string name="cloud_account_off">غير متصل</string>
     <string name="cloud_template">قالب اسم الملف</string>
-    <string name="cloud_template_help">الرموز: {Title} {Season} {Episode} {Quality} {Source} {ext}. تُحذف الأجزاء الفارغة.</string>
+    <string name="cloud_template_help">الرموز: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. تُحذف الأجزاء الفارغة.</string>
+    <string name="cloud_save_in">الحفظ في</string>
+    <string name="cloud_default_folder">المجلد الافتراضي</string>
+    <string name="cloud_custom_text">نص مخصص لـ {Custom}</string>
+    <string name="cloud_storage_line">%1$d ملفات · %2$s في YTG Cloud</string>
     <string name="cloud_chunks">أجزاء متوازية</string>
     <string name="cloud_destination">الوجهة الافتراضية</string>
     <string name="saved_messages">الرسائل المحفوظة</string>

@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">Đã kết nối: tải lên dùng tài khoản của bạn</string>
     <string name="cloud_account_off">Chưa kết nối</string>
     <string name="cloud_template">Mẫu tên tệp</string>
-    <string name="cloud_template_help">Mã: {Title} {Season} {Episode} {Quality} {Source} {ext}. Phần trống được bỏ qua.</string>
+    <string name="cloud_template_help">Mã: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Phần trống được bỏ qua.</string>
+    <string name="cloud_save_in">Lưu vào</string>
+    <string name="cloud_default_folder">Thư mục mặc định</string>
+    <string name="cloud_custom_text">Chữ riêng cho {Custom}</string>
+    <string name="cloud_storage_line">%1$d tệp · %2$s trong YTG Cloud</string>
     <string name="cloud_chunks">Phần song song</string>
     <string name="cloud_destination">Đích mặc định</string>
     <string name="saved_messages">Tin nhắn đã lưu</string>

@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">Disambungkan: muat naik menggunakan akaun anda</string>
     <string name="cloud_account_off">Tidak disambungkan</string>
     <string name="cloud_template">Templat nama fail</string>
-    <string name="cloud_template_help">Token: {Title} {Season} {Episode} {Quality} {Source} {ext}. Bahagian kosong ditinggalkan.</string>
+    <string name="cloud_template_help">Token: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Bahagian kosong ditinggalkan.</string>
+    <string name="cloud_save_in">Simpan dalam</string>
+    <string name="cloud_default_folder">Folder lalai</string>
+    <string name="cloud_custom_text">Teks sendiri untuk {Custom}</string>
+    <string name="cloud_storage_line">%1$d fail · %2$s dalam YTG Cloud</string>
     <string name="cloud_chunks">Bahagian selari</string>
     <string name="cloud_destination">Destinasi lalai</string>
     <string name="saved_messages">Mesej Tersimpan</string>

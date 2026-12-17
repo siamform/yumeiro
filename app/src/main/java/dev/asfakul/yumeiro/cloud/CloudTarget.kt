@@ -10,15 +10,24 @@ package dev.asfakul.yumeiro.cloud
  * so the download queue's pause / resume / retry / cancel and restart survival work for cloud saves too.
  * [folder] and [name] override the defaults for this download ("" = default); [encrypt] seals it with TDENC2.
  */
-data class CloudTarget(val folder: String = "", val name: String = "", val encrypt: Boolean = false) {
-    fun encode(): String = listOf(if (encrypt) "1" else "0", folder.replace("\n", " "), name.replace("\n", " ")).joinToString("\n")
+data class CloudTarget(
+    val folder: String = "",
+    val name: String = "",
+    val encrypt: Boolean = false,
+    /** r55: [DEFAULT_DEST] = the default destination, [SAVED_DEST] = Saved Messages for this download only. */
+    val dest: String = DEFAULT_DEST,
+) {
+    fun encode(): String = listOf(if (encrypt) "1" else "0", folder.replace("\n", " "), name.replace("\n", " "), dest).joinToString("\n")
 
     companion object {
         fun decode(s: String?): CloudTarget? {
             if (s.isNullOrEmpty()) return null
             val p = s.split("\n")
-            return CloudTarget(p.getOrElse(1) { "" }, p.getOrElse(2) { "" }, p.getOrNull(0) == "1")
+            return CloudTarget(p.getOrElse(1) { "" }, p.getOrElse(2) { "" }, p.getOrNull(0) == "1", p.getOrElse(3) { DEFAULT_DEST })
         }
+
+        const val DEFAULT_DEST = ""
+        const val SAVED_DEST = "saved"
 
         /**
          * The target picked in the download popup while its start callback runs: every download that callback

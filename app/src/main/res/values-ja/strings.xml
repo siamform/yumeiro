@@ -5642,7 +5642,11 @@
     <string name="cloud_account_on">接続済み: アップロードはあなたのアカウントを使います</string>
     <string name="cloud_account_off">未接続</string>
     <string name="cloud_template">ファイル名テンプレート</string>
-    <string name="cloud_template_help">トークン: {Title} {Season} {Episode} {Quality} {Source} {ext}。空の部分は省かれます。</string>
+    <string name="cloud_template_help">トークン: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}。空の部分は省かれます。</string>
+    <string name="cloud_save_in">保存先</string>
+    <string name="cloud_default_folder">既定のフォルダ</string>
+    <string name="cloud_custom_text">{Custom} に入れる文字</string>
+    <string name="cloud_storage_line">%1$d 件のファイル · YTG Cloud に %2$s</string>
     <string name="cloud_chunks">並列チャンク</string>
     <string name="cloud_destination">既定の保存先</string>
     <string name="saved_messages">保存済みメッセージ</string>
