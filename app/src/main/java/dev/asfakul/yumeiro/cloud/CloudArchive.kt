@@ -74,7 +74,10 @@ object CloudArchive {
 
     /** "0001 - Chapter name", safe in every unzip tool. */
     internal fun entryName(i: Int, name: String): String =
-        String.format(Locale.ROOT, "%04d", i + 1) + name.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), " ").trim().take(80).let { if (it.isEmpty()) "" else " - $it" }
+        String.format(Locale.ROOT, "%04d", i + 1) + name.replace(ILLEGAL, " ").replace(SPACES, " ").trim().take(80).let { if (it.isEmpty()) "" else " - $it" }
+
+    private val ILLEGAL = Regex("""[\\/:*?"<>|\p{Cntrl}]""")
+    private val SPACES = Regex("""\s+""")
 
     /** The picture type from its first bytes (pages are saved as `.img`). */
     internal fun imageExt(f: File): String {
