@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">Este dispositivo no tiene motor de texto a voz. Añade uno en los ajustes del sistema para oír los subtítulos</string>
     <string name="dub_no_voice">No hay voz en %1$s en este dispositivo. Añádela en los ajustes de texto a voz del sistema</string>
     <string name="dub_passthrough">Leer subtítulos no está disponible mientras el sonido va al receptor sin decodificar (passthrough)</string>
+    <string name="player_screenshot">Captura</string>
+    <string name="player_screenshot_saved">Captura guardada en %1$s</string>
+    <string name="player_screenshot_protected">Este vídeo está protegido, no se puede capturar</string>
+    <string name="player_screenshot_failed">No se pudo hacer la captura</string>
 </resources>

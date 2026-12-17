@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">На цьому пристрої немає синтезатора мовлення. Додайте його в налаштуваннях системи, щоб чути субтитри</string>
     <string name="dub_no_voice">На цьому пристрої немає голосу: %1$s. Додайте його в системних налаштуваннях синтезу мовлення</string>
     <string name="dub_passthrough">Озвучення субтитрів недоступне, поки звук іде на ресивер без декодування (passthrough)</string>
+    <string name="player_screenshot">Знімок екрана</string>
+    <string name="player_screenshot_saved">Знімок збережено в %1$s</string>
+    <string name="player_screenshot_protected">Це відео захищене, його не можна захопити</string>
+    <string name="player_screenshot_failed">Не вдалося зробити знімок екрана</string>
 </resources>

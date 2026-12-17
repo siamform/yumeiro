@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">На этом устройстве нет синтезатора речи. Добавьте его в настройках системы, чтобы слышать субтитры</string>
     <string name="dub_no_voice">На этом устройстве нет голоса: %1$s. Добавьте его в системных настройках синтеза речи</string>
     <string name="dub_passthrough">Озвучка субтитров недоступна, пока звук идёт на ресивер без декодирования (passthrough)</string>
+    <string name="player_screenshot">Скриншот</string>
+    <string name="player_screenshot_saved">Скриншот сохранён в %1$s</string>
+    <string name="player_screenshot_protected">Это видео защищено, его нельзя захватить</string>
+    <string name="player_screenshot_failed">Не удалось сделать скриншот</string>
 </resources>

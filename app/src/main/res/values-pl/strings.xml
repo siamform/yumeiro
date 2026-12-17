@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">To urządzenie nie ma mechanizmu zamiany tekstu na mowę. Dodaj go w ustawieniach systemu, aby słyszeć napisy</string>
     <string name="dub_no_voice">Brak głosu dla języka %1$s na tym urządzeniu. Dodaj go w systemowych ustawieniach zamiany tekstu na mowę</string>
     <string name="dub_passthrough">Czytanie napisów jest niedostępne, gdy dźwięk trafia do amplitunera bez dekodowania (passthrough)</string>
+    <string name="player_screenshot">Zrzut ekranu</string>
+    <string name="player_screenshot_saved">Zrzut ekranu zapisano w %1$s</string>
+    <string name="player_screenshot_protected">Ten film jest chroniony, nie można go przechwycić</string>
+    <string name="player_screenshot_failed">Nie udało się zrobić zrzutu ekranu</string>
 </resources>

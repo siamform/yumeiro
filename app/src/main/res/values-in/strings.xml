@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">Perangkat ini tidak punya mesin teks-ke-ucapan. Tambahkan satu di setelan sistem untuk mendengar subtitle</string>
     <string name="dub_no_voice">Tidak ada suara %1$s di perangkat ini. Tambahkan di setelan teks-ke-ucapan sistem</string>
     <string name="dub_passthrough">Bacakan subtitle tidak tersedia saat suara dikirim ke receiver tanpa didekode (passthrough)</string>
+    <string name="player_screenshot">Tangkapan layar</string>
+    <string name="player_screenshot_saved">Tangkapan layar disimpan di %1$s</string>
+    <string name="player_screenshot_protected">Video ini dilindungi, jadi tidak dapat ditangkap</string>
+    <string name="player_screenshot_failed">Tidak dapat mengambil tangkapan layar</string>
 </resources>

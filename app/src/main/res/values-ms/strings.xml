@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">Peranti ini tiada enjin teks ke pertuturan. Tambah satu dalam tetapan sistem untuk mendengar sari kata</string>
     <string name="dub_no_voice">Tiada suara %1$s pada peranti ini. Tambahkannya dalam tetapan teks ke pertuturan sistem</string>
     <string name="dub_passthrough">Bacakan sari kata tidak tersedia semasa bunyi dihantar ke penerima tanpa dinyahkod (passthrough)</string>
+    <string name="player_screenshot">Tangkapan skrin</string>
+    <string name="player_screenshot_saved">Tangkapan skrin disimpan ke %1$s</string>
+    <string name="player_screenshot_protected">Video ini dilindungi, jadi tidak boleh ditangkap</string>
+    <string name="player_screenshot_failed">Tidak dapat mengambil tangkapan skrin</string>
 </resources>

@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">Questo dispositivo non ha un motore di sintesi vocale. Aggiungine uno nelle impostazioni di sistema per sentire i sottotitoli</string>
     <string name="dub_no_voice">Nessuna voce %1$s su questo dispositivo. Aggiungila nelle impostazioni di sintesi vocale del sistema</string>
     <string name="dub_passthrough">La lettura dei sottotitoli non è disponibile mentre l\'audio va al ricevitore senza decodifica (passthrough)</string>
+    <string name="player_screenshot">Screenshot</string>
+    <string name="player_screenshot_saved">Screenshot salvato in %1$s</string>
+    <string name="player_screenshot_protected">Questo video è protetto, non può essere catturato</string>
+    <string name="player_screenshot_failed">Impossibile fare lo screenshot</string>
 </resources>

@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">この端末には音声合成エンジンがありません。字幕を聞くにはシステム設定で追加してください</string>
     <string name="dub_no_voice">この端末には%1$sの音声がありません。システムの音声合成設定で追加してください</string>
     <string name="dub_passthrough">音声をデコードせずにレシーバーへ送っている間（パススルー）は字幕の読み上げを使えません</string>
+    <string name="player_screenshot">スクリーンショット</string>
+    <string name="player_screenshot_saved">スクリーンショットを %1$s に保存しました</string>
+    <string name="player_screenshot_protected">この動画は保護されているため、キャプチャできません</string>
+    <string name="player_screenshot_failed">スクリーンショットを撮れませんでした</string>
 </resources>

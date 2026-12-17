@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">इस डिवाइस में कोई टेक्स्ट-टू-स्पीच इंजन नहीं है। सबटाइटल सुनने के लिए सिस्टम सेटिंग में एक जोड़ें</string>
     <string name="dub_no_voice">इस डिवाइस पर %1$s आवाज़ नहीं है। इसे सिस्टम की टेक्स्ट-टू-स्पीच सेटिंग में जोड़ें</string>
     <string name="dub_passthrough">जब आवाज़ बिना डिकोड हुए रिसीवर पर जाती है (passthrough), तब सबटाइटल बोलकर सुनाना उपलब्ध नहीं है</string>
+    <string name="player_screenshot">स्क्रीनशॉट</string>
+    <string name="player_screenshot_saved">स्क्रीनशॉट %1$s में सहेजा गया</string>
+    <string name="player_screenshot_protected">यह वीडियो सुरक्षित है, इसलिए इसे कैप्चर नहीं किया जा सकता</string>
+    <string name="player_screenshot_failed">स्क्रीनशॉट नहीं लिया जा सका</string>
 </resources>

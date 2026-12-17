@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">此设备没有文字转语音引擎。请在系统设置中添加一个以收听字幕</string>
     <string name="dub_no_voice">此设备没有%1$s语音。请在系统文字转语音设置中添加</string>
     <string name="dub_passthrough">声音以未解码方式直通到接收器（passthrough）时，无法使用朗读字幕</string>
+    <string name="player_screenshot">截图</string>
+    <string name="player_screenshot_saved">截图已保存到 %1$s</string>
+    <string name="player_screenshot_protected">此视频受保护，无法截图</string>
+    <string name="player_screenshot_failed">无法截图</string>
 </resources>

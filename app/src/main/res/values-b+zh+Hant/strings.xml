@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">此裝置沒有文字轉語音引擎。請在系統設定中新增一個以收聽字幕</string>
     <string name="dub_no_voice">此裝置沒有%1$s語音。請在系統文字轉語音設定中新增</string>
     <string name="dub_passthrough">聲音以未解碼方式直通到接收器（passthrough）時，無法使用朗讀字幕</string>
+    <string name="player_screenshot">截圖</string>
+    <string name="player_screenshot_saved">截圖已儲存至 %1$s</string>
+    <string name="player_screenshot_protected">此影片受保護，無法截圖</string>
+    <string name="player_screenshot_failed">無法截圖</string>
 </resources>

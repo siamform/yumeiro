@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">Este dispositivo não tem mecanismo de texto para fala. Adicione um nas configurações do sistema para ouvir as legendas</string>
     <string name="dub_no_voice">Não há voz em %1$s neste dispositivo. Adicione-a nas configurações de texto para fala do sistema</string>
     <string name="dub_passthrough">Ler legendas não está disponível enquanto o som vai para o receiver sem decodificação (passthrough)</string>
+    <string name="player_screenshot">Captura de tela</string>
+    <string name="player_screenshot_saved">Captura salva em %1$s</string>
+    <string name="player_screenshot_protected">Este vídeo é protegido, não é possível capturá-lo</string>
+    <string name="player_screenshot_failed">Não foi possível fazer a captura</string>
 </resources>

@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">이 기기에는 텍스트 음성 변환 엔진이 없습니다. 자막을 들으려면 시스템 설정에서 추가하세요</string>
     <string name="dub_no_voice">이 기기에 %1$s 음성이 없습니다. 시스템 텍스트 음성 변환 설정에서 추가하세요</string>
     <string name="dub_passthrough">소리를 디코딩하지 않고 리시버로 보내는 동안(패스스루)에는 자막 읽어 주기를 사용할 수 없습니다</string>
+    <string name="player_screenshot">스크린샷</string>
+    <string name="player_screenshot_saved">스크린샷을 %1$s에 저장했습니다</string>
+    <string name="player_screenshot_protected">보호된 동영상이라 캡처할 수 없습니다</string>
+    <string name="player_screenshot_failed">스크린샷을 찍을 수 없습니다</string>
 </resources>

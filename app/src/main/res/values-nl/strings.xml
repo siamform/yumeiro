@@ -5690,4 +5690,8 @@
     <string name="dub_no_engine">Dit apparaat heeft geen tekst-naar-spraakengine. Voeg er een toe in de systeeminstellingen om ondertitels te horen</string>
     <string name="dub_no_voice">Geen %1$s stem op dit apparaat. Voeg die toe in de tekst-naar-spraakinstellingen van het systeem</string>
     <string name="dub_passthrough">Ondertitels voorlezen is niet beschikbaar terwijl het geluid ongedecodeerd naar de receiver gaat (passthrough)</string>
+    <string name="player_screenshot">Schermafbeelding</string>
+    <string name="player_screenshot_saved">Schermafbeelding opgeslagen in %1$s</string>
+    <string name="player_screenshot_protected">Deze video is beveiligd en kan niet worden vastgelegd</string>
+    <string name="player_screenshot_failed">Kan geen schermafbeelding maken</string>
 </resources>
