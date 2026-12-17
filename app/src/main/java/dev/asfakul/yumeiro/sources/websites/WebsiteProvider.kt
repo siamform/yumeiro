@@ -50,33 +50,36 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
     data class Play(val page: String, val links: List<SiteLinks.Link> = emptyList())
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val url = SiteProbe.pageUrl(profile, request.data, page) ?: return newHomePageResponse(request.name, emptyList(), false)
-        val cards = SiteCards.parse(SiteHttp.fetch(url, profile.base), url)
-        return newHomePageResponse(request.name, cards.map { it.toResult() }, cards.isNotEmpty() && profile.kind == SiteProbe.Kind.WORDPRESS)
+        val url = profile.pageOf(request.data, page) ?: return newHomePageResponse(request.name, emptyList(), false)
+        val (cards, more) = profile.listing(url, page, request.data)
+        return newHomePageResponse(request.name, cards.map { it.toResult() }, more)
     }
 
     override suspend fun search(query: String, page: Int): SearchResponseList {
         val listing = SiteProbe.searchUrl(profile, query)
-        val url = listing?.let { SiteProbe.pageUrl(profile, it, page) }
+        val url = listing?.let { profile.pageOf(it, page) }
         // A site without a search box: its front page, filtered by the words.
-        val cards = if (url != null) SiteCards.parse(SiteHttp.fetch(url, profile.base), url)
-        else if (page <= 1) SiteCards.parse(SiteHttp.fetch(profile.base + "/", profile.base), profile.base + "/").filter { it.title.contains(query.trim(), true) }
-        else emptyList()
-        return newSearchResponseList(cards.map { it.toResult() }, url != null && cards.isNotEmpty())
+        val (cards, more) = if (url != null) profile.listing(url, page, listing)
+        else if (page <= 1) profile.listing(profile.base + "/", 1, profile.base + "/").first.filter { it.title.contains(query.trim(), true) } to false
+        else emptyList<SiteCards.Card>() to false
+        return newSearchResponseList(cards.map { it.toResult() }, more)
     }
 
     override suspend fun search(query: String): List<SearchResponse> = search(query, 1).items
 
     override suspend fun load(url: String): LoadResponse {
         val page = BridgeIds.unfix(mainUrl, url).let { if (it.startsWith("http")) it else "$mainUrl/$it" }
-        val d = SiteDetail.parse(SiteHttp.fetch(page, profile.base), page)
-        if (d.episodes.isEmpty()) {
-            return newMovieLoadResponse(d.title, page, TvType.Movie, json.encodeToString(Play(page))) { fill(d) }
+        val doc = org.jsoup.Jsoup.parse(SiteHttp.read(profile, page), page)
+        val d = SiteDetail.parse(doc, page)
+        // r55 item 33: a series page that lists one link per episode page ("Episode 6"): each episode plays the
+        // links of its own page. A page with its own player keeps playing as a movie.
+        val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }.takeIf { it.size >= 2 && SiteLinks.from(doc, page).isEmpty() }.orEmpty()
+        val eps = when {
+            d.episodes.isNotEmpty() -> d.episodes.map { e -> newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season } }
+            else -> list.map { e -> newEpisode(json.encodeToString(Play(e.url))) { name = e.name; episode = e.number.toInt().takeIf { n -> n.toFloat() == e.number } } }
         }
-        val eps = d.episodes.map { e ->
-            newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season }
-        }
-        return newTvSeriesLoadResponse(d.title, page, TvType.TvSeries, eps) { fill(d) }
+        return if (eps.isNotEmpty()) newTvSeriesLoadResponse(d.title, page, TvType.TvSeries, eps) { fill(d) }
+        else newMovieLoadResponse(d.title, page, TvType.Movie, json.encodeToString(Play(page))) { fill(d) }
     }
 
     private fun LoadResponse.fill(d: SiteDetail.Detail) {
@@ -86,13 +89,30 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
         val raw = BridgeIds.unfix(mainUrl, data)
         val play = runCatching { json.decodeFromString<Play>(raw) }.getOrElse { Play(raw) }
-        val links = play.links.ifEmpty { SiteLinks.of(SiteHttp.fetch(play.page, profile.base), play.page) }
+        val links = play.links.ifEmpty { SiteLinks.of(SiteHttp.read(profile, play.page), play.page) }
         return SitePlay(name, play.page).run(links, subtitleCallback, callback)
     }
 
     private fun SiteCards.Card.toResult(): SearchResponse = newMovieSearchResponse(title, url, TvType.Movie) { posterUrl = poster }
 
     companion object {
+        /** r55 item 33: the next-page links learned from each listing page (sites without WordPress paging). */
+        private val nextPages = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+        /** Page [page] of [listing]: WordPress' own page links, else the "next" link seen on the page before. */
+        internal fun SiteProbe.Profile.pageOf(listing: String, page: Int): String? =
+            SiteProbe.pageUrl(this, listing, page) ?: nextPages["$listing#$page"]
+
+        /** The cards of one listing page and whether there is a next one (and where, for [pageOf]). */
+        internal suspend fun SiteProbe.Profile.listing(url: String, page: Int, listing: String): Pair<List<SiteCards.Card>, Boolean> {
+            val doc = org.jsoup.Jsoup.parse(SiteHttp.read(this, url), url)
+            val cards = SiteCards.parse(doc, url, series = media != SiteProbe.Media.VIDEO)
+            if (kind == SiteProbe.Kind.WORDPRESS) return cards to cards.isNotEmpty()
+            val next = SitePaging.next(doc, url, page)?.takeIf { cards.isNotEmpty() }
+            if (next != null) nextPages["$listing#${page + 1}"] = next
+            return cards to (next != null)
+        }
+
         internal val json = Json { ignoreUnknownKeys = true }
     }
 }

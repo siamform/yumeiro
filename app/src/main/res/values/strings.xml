@@ -5682,14 +5682,20 @@
     <!-- r54 item 33: website sources -->
     <string name="ua_kind_website">Website</string>
     <string name="ua_website_added">%1$s added as a source. Its titles are in Browse and Search</string>
-    <string name="ws_about">Movie and show websites added as sources</string>
+    <string name="ws_about">Movie, show, manga and novel websites added as sources</string>
     <string name="ws_add">Add a website</string>
     <string name="ws_add_hint">The website\'s address, for example example.com</string>
     <string name="ws_browser_check">This website shows a browser check first, so Yumeiro can\'t read its pages yet.</string>
-    <string name="ws_help">Add the address of a movie or show website. Yumeiro reads its pages and shows its titles in Browse and Search; playing a title opens the website\'s own player links in Yumeiro\'s player.</string>
+    <string name="ws_help_any">Add a movie, show, manga or novel website by its address. Yumeiro reads its pages (titles, search, episodes or chapters) and opens them in its own player and readers. Sites behind a browser check, a sign-in, scripts Yumeiro can\'t run or copy protection (DRM) may not work.</string>
+    <string name="ws_script_only">This website builds its pages with scripts Yumeiro can\'t run, so it can\'t read its titles.</string>
+    <string name="ws_no_pages">Yumeiro found no pictures on this chapter\'s page.</string>
+    <string name="ws_no_text">Yumeiro found no story text on this chapter\'s page.</string>
+    <string name="ws_pin">Pin to Space</string>
+    <string name="ws_unpin">Remove from Space</string>
+    <string name="ws_content_type">Content type</string>
     <string name="ws_help_title">About website sources</string>
     <string name="ws_latest">Latest</string>
-    <string name="ws_no_titles">Yumeiro couldn\'t find movies or shows on this website\'s front page.</string>
+    <string name="ws_no_titles">Yumeiro couldn\'t find any titles on this website\'s front page.</string>
     <string name="ws_none">No websites yet.</string>
     <string name="ws_title">Website sources</string>
     <string name="ws_yours">Your websites</string>

@@ -1864,6 +1864,7 @@ fun MTPlayerApp(
                 if (spaceOpen) dev.asfakul.yumeiro.ui.space.SpaceSheet(
                     onDismiss = { spaceOpen = false },
                     onOpen = { tool -> onBarNavigate(dev.asfakul.yumeiro.ui.navigation.NavPrefs.SHORTCUT_PREFIX + tool.id) },
+                    onOpenRoute = { navigateSub(it) },
                 )
                 // r31 corrections item 3: the Music icon opens Online / Offline (and the Mix) as the one sheet.
                 if (musicSourceOpen) dev.asfakul.yumeiro.ui.components.SourceSheet(

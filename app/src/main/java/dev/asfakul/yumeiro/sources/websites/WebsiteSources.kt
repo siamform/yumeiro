@@ -7,10 +7,11 @@ package dev.asfakul.yumeiro.sources.websites
 
 import android.content.Context
 import android.util.Log
-import dev.asfakul.yumeiro.R
-import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.profiles.ProfileScope
 import dev.asfakul.yumeiro.sources.SourceHub
+import dev.asfakul.yumeiro.sources.novel.NovelBackends
+import dev.asfakul.yumeiro.sources.novel.NovelPlugin
+import dev.asfakul.yumeiro.sources.novel.NovelSources
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,8 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.builtins.ListSerializer
-import java.io.File
 
 /**
  * Item 33, Universal Web Extension: websites the user added as sources ("Add anything" or
@@ -41,10 +40,6 @@ object WebsiteSources {
     @Volatile private var started = false
     @Volatile private var appContext: Context? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val listSer = ListSerializer(SiteProbe.Profile.serializer())
-
-    private fun file(context: Context) = File(File(context.filesDir, "websites").apply { mkdirs() }, "sites.json")
-
     internal fun contextOrNull(): Context? = appContext
 
     fun start(context: Context) {
@@ -53,10 +48,10 @@ object WebsiteSources {
         val app = context.applicationContext
         appContext = app
         scope.launch {
-            val saved = savedAll(app)
+            val saved = SiteStore.load(app)
             val (mine, _, gone) = ProfileScope.splitAll(app, ProfileScope.WEBSITES, saved) { it.base }
             synchronized(lock) {
-                if (gone.isNotEmpty()) save(app, saved - gone.toSet())
+                if (gone.isNotEmpty()) SiteStore.save(app, saved - gone.toSet())
                 _sites.update { cur -> (mine + cur).distinctBy { it.base } }
             }
             publish()
@@ -68,23 +63,39 @@ object WebsiteSources {
         runCatching {
             if (!started) start(context)
             val url = SiteText.withScheme(raw).let { if (SiteText.host(it) != null && it.count { c -> c == '/' } <= 2) "$it/" else it }
-            val (html, finalUrl) = SiteHttp.page(url, null)
-            when (val r = SiteProbe.probe(html, finalUrl)) {
-                is SiteProbe.Result.Ok -> r.profile.also { keep(context, it) }
-                is SiteProbe.Result.NotASite -> error(reason(r.why))
-            }
+            SiteReader.read(url).also { keep(context, it) }
         }
     }
 
-    fun reason(why: SiteProbe.Why): String = when (why) {
-        SiteProbe.Why.BROWSER_CHECK -> tr(R.string.ws_browser_check, "This website shows a browser check first, so Yumeiro can't read its pages yet.")
-        SiteProbe.Why.NO_TITLES -> tr(R.string.ws_no_titles, "Yumeiro couldn't find movies or shows on this website's front page.")
+    /**
+     * r55 item 33: reads the site again (a moved domain, a new menu, a new icon) and keeps what the user chose
+     * (name, content type, pin). The old entry is replaced when the site now lives at another address.
+     */
+    suspend fun refresh(context: Context, base: String): Result<SiteProbe.Profile> = withContext(Dispatchers.IO) {
+        runCatching {
+            val old = _sites.value.firstOrNull { it.base == base } ?: error("Not added")
+            val fresh = SiteReader.read("$base/").let { p ->
+                p.copy(custom = old.custom, pinned = old.pinned, media = if (old.mediaSet) old.media else p.media, mediaSet = old.mediaSet)
+            }
+            if (fresh.base != base) remove(context, base)
+            keep(context, fresh)
+            fresh
+        }
+    }
+
+    /** r55 item 33: show (or stop showing) the site as a tile in Spaces. */
+    fun setPinned(context: Context, base: String, pinned: Boolean) = edit(context, base) { it.copy(pinned = pinned) }
+
+    /** r55 item 33: changes one site (its name, content type) and keeps the change. */
+    fun edit(context: Context, base: String, change: (SiteProbe.Profile) -> SiteProbe.Profile) {
+        val cur = _sites.value.firstOrNull { it.base == base } ?: return
+        keep(context, change(cur))
     }
 
     private fun keep(context: Context, p: SiteProbe.Profile) {
         synchronized(lock) {
             _sites.update { cur -> cur.filterNot { it.base == p.base } + p }
-            save(context, savedAll(context).filterNot { it.base == p.base } + p)
+            SiteStore.save(context, SiteStore.load(context).filterNot { it.base == p.base } + p)
         }
         ProfileScope.claim(context, ProfileScope.WEBSITES, p.base)
         publish()
@@ -92,22 +103,34 @@ object WebsiteSources {
 
     fun remove(context: Context, base: String) {
         synchronized(lock) {
-            if (!ProfileScope.release(context, ProfileScope.WEBSITES, base)) save(context, savedAll(context).filterNot { it.base == base })
+            if (!ProfileScope.release(context, ProfileScope.WEBSITES, base)) SiteStore.save(context, SiteStore.load(context).filterNot { it.base == base })
             _sites.update { cur -> cur.filterNot { it.base == base } }
         }
         publish()
     }
 
-    private fun savedAll(context: Context): List<SiteProbe.Profile> =
-        dev.asfakul.yumeiro.data.SafeJsonFile.read(file(context)) { WebsiteProvider.json.decodeFromString(listSer, it) }.value.orEmpty()
+    @Volatile private var apiNames: Map<String, String> = emptyMap()
 
-    private fun save(context: Context, list: List<SiteProbe.Profile>) =
-        dev.asfakul.yumeiro.data.SafeJsonFile.write(file(context), WebsiteProvider.json.encodeToString(listSer, list.distinctBy { it.base }))
+    /** The name a video site is published under (unique among all video sources), or null before it is published. */
+    fun apiName(base: String): String? = apiNames[base]
 
     private fun publish() {
         val taken = HashSet<String>()
-        val apis = _sites.value.map { WebsiteProvider(it, SourceHub.uniqueName(it.name, null, taken).also(taken::add)) }
+        val all = _sites.value
+        val apis = all.filter { it.media == SiteProbe.Media.VIDEO }.map { WebsiteProvider(it, SourceHub.uniqueName(it.shown, null, taken).also(taken::add)) }
+        apiNames = apis.associate { it.profile.base to it.name }
         SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.WEBSITE, apis)
-        Log.i(TAG, "published ${apis.size} websites")
+        // r55 item 33: manga and novel sites open in Yumeiro's own readers, like their other sources.
+        val app = appContext
+        if (app != null) {
+            SourceHub.publishManga(BRIDGE, all.filter { it.media == SiteProbe.Media.MANGA }.map { WebsiteManga(app, it) })
+            NovelSources.publishExternal(
+                BRIDGE,
+                all.filter { it.media == SiteProbe.Media.NOVEL }.map { p ->
+                    NovelPlugin(SiteTraits.idOf(p), p.shown, p.base, "", "1", p.base, p.icon.orEmpty(), format = NovelBackends.WEBSITE) to WebsiteNovel(p)
+                },
+            )
+        }
+        Log.i(TAG, "published ${all.size} websites (${apis.size} video)")
     }
 }
