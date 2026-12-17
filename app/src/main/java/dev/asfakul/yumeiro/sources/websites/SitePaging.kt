@@ -46,5 +46,4 @@ object SitePaging {
     fun pageOf(link: String, n: Int): String = RX_PAGING_PARAM.replace(link) { m ->
         if (m.groupValues[1].isNotEmpty()) m.groupValues[1] + n else m.groupValues[3] + n
     }
-
 }

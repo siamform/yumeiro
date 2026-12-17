@@ -113,5 +113,4 @@ object SitePages {
     }
 
     private const val MIN_TEXT = 200
-
 }
