@@ -226,20 +226,39 @@ object ExtensionManager {
      */
     fun loadWaiting(context: Context) {
         if (BackgroundLoad.waiting.isEmpty() || BackgroundLoad.mustWait(context) || !BackgroundLoad.isSettled()) return
-        scope.launch {
-            mutex.withLock {
-                val keys = BackgroundLoad.waiting.toList()
-                if (keys.isEmpty()) return@withLock
-                val added = HashMap<String, LoadInfo>()
-                keys.forEach { k ->
-                    BackgroundLoad.waiting -= k
-                    val ext = _state.value.installed.firstOrNull { it.key == k && it.enabled }
-                    if (ext != null) added[k] = runCatching { loadInternal(context, ext) }.getOrElse { LoadInfo(error = describeLoadError(it)) }
-                }
-                if (added.isNotEmpty()) {
-                    _state.update { it.copy(runtime = it.runtime + added, generation = it.generation + 1) }
-                    OnlineRepository.refreshAfterExtensionChange()
-                }
+        scope.launch { loadHeld(context) }
+    }
+
+    /**
+     * r53 item 15: [loadWaiting] for a library update check that runs as a foreground service with no screen; returns
+     * once the held plugins are loaded, so the check can ask them.
+     */
+    suspend fun loadHeldNow(context: Context) {
+        if (BackgroundLoad.waiting.isEmpty()) return
+        // The process's importance reaches "foreground service" a moment after the service starts.
+        kotlinx.coroutines.withTimeoutOrNull(HELD_WAIT_MS) {
+            while (BackgroundLoad.mustWait(context)) kotlinx.coroutines.delay(HELD_POLL_MS)
+        }
+        if (BackgroundLoad.mustWait(context) || !BackgroundLoad.isSettled()) return
+        withContext(Dispatchers.IO) { loadHeld(context) }
+    }
+
+    private const val HELD_WAIT_MS = 3_000L
+    private const val HELD_POLL_MS = 100L
+
+    private suspend fun loadHeld(context: Context) {
+        mutex.withLock {
+            val keys = BackgroundLoad.waiting.toList()
+            if (keys.isEmpty()) return@withLock
+            val added = HashMap<String, LoadInfo>()
+            keys.forEach { k ->
+                BackgroundLoad.waiting -= k
+                val ext = _state.value.installed.firstOrNull { it.key == k && it.enabled }
+                if (ext != null) added[k] = runCatching { loadInternal(context, ext) }.getOrElse { LoadInfo(error = describeLoadError(it)) }
+            }
+            if (added.isNotEmpty()) {
+                _state.update { it.copy(runtime = it.runtime + added, generation = it.generation + 1) }
+                OnlineRepository.refreshAfterExtensionChange()
             }
         }
     }
