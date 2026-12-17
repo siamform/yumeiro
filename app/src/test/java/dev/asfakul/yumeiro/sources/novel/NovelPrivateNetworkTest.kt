@@ -37,7 +37,7 @@ class NovelPrivateNetworkTest {
 
     @Test fun loopbackIsRefused() {
         server.enqueue(MockResponse.Builder().body("router admin page").build())
-        val out = JSONObject(engine().fetch(server.url("/admin").toString(), "{}"))
+        val out = JSONObject(engine().fetchForTest(server.url("/admin").toString(), "{}"))
         assertEquals("request reached the local server", 0, server.requestCount)
         assertEquals(0, out.optInt("status"))
         assertEquals("", out.optString("body"))
@@ -45,7 +45,7 @@ class NovelPrivateNetworkTest {
 
     @Test fun localhostNameIsRefused() {
         server.enqueue(MockResponse.Builder().body("torrserver").build())
-        JSONObject(engine().fetch("http://localhost:${server.port}/echo", "{\"method\":\"POST\",\"body\":\"x\"}"))
+        JSONObject(engine().fetchForTest("http://localhost:${server.port}/echo", "{\"method\":\"POST\",\"body\":\"x\"}"))
         assertEquals("request reached the local server", 0, server.requestCount)
     }
 }

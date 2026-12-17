@@ -100,8 +100,7 @@ class NovelEngine(
     }
 
     /** The synchronous request the harness asks for; runs on this engine's own JS thread (never the main one). */
-    @androidx.annotation.VisibleForTesting
-    internal fun fetch(url: String, initJson: String): String {
+    private fun fetch(url: String, initJson: String): String {
         val init = runCatching { JSONObject(initJson) }.getOrDefault(JSONObject())
         val method = init.optString("method", "GET").uppercase()
         val b = Request.Builder().url(url)
@@ -153,6 +152,10 @@ class NovelEngine(
         }
         return out.toString()
     }
+
+    /** Tests: one plugin request, as the harness would ask for it. */
+    @androidx.annotation.VisibleForTesting
+    internal fun fetchForTest(url: String, initJson: String): String = fetch(url, initJson)
 
     fun close() { runCatching { js?.let(QuickJsGuard::close) }; js = null }
 
