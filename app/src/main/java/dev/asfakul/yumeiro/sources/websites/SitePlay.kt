@@ -48,21 +48,30 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
             level = if (found > 0 || depth >= MAX_HOPS) emptyList() else read(fresh.filter { !SiteLinks.isMedia(it.link.url) && !known(it.link.url) })
             depth++
         }
-        // The site's own player frame (its default server) that gave no stream is opened off-screen: also when another
-        // server gave one (r57 kissasian: Server 1 is a script-only player, Servers 2/3 were dead mirrors).
-        val own = links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }
-        if (found == 0 || (own != null && own.url !in gave && found < ENOUGH)) capture(own?.url ?: page, emit)
+        captureOwn(links, emit)
         Log.i(TAG, "$source: ${links.size} links, ${seen.size} looked at, $found streams${if (drm) ", copy-protected player" else ""}")
         // r56 item 33: honest about copy protection: the reason, not "No playable sources".
         if (found == 0 && drm) throw dev.asfakul.yumeiro.online.ExtensionManager.ExtensionException(SiteReader.drmProtected())
         return found > 0
     }
 
+    /**
+     * The site's own player frame (its default server) that gave no stream is opened off-screen: also when another
+     * server gave one (r57 kissasian: Server 1 is a script-only player, Servers 2/3 were dead mirrors).
+     */
+    private suspend fun captureOwn(links: List<SiteLinks.Link>, emit: (ExtractorLink) -> Unit) {
+        val own = links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }
+        val ownUnused = own != null && own.url !in gave
+        if (found == 0 || (ownUnused && found < ENOUGH)) capture(own?.url ?: page, emit)
+    }
+
     /** A video file plays as is; a page of a host an extractor knows gives that extractor's streams. */
     private suspend fun play(h: Hop, subs: (SubtitleFile) -> Unit, emit: (ExtractorLink) -> Unit) {
         if (found >= ENOUGH) return
-        if (SiteLinks.isMedia(h.link.url)) { gave += h.root; emit(direct(h.link, h.referer)) }
-        else if (known(h.link.url)) withTimeoutOrNull(EXTRACTOR_MS) { runCatching { loadExtractor(h.link.url, h.referer, subs) { gave += h.root; emit(it) } } }
+        when {
+            SiteLinks.isMedia(h.link.url) -> { gave += h.root; emit(direct(h.link, h.referer)) }
+            known(h.link.url) -> withTimeoutOrNull(EXTRACTOR_MS) { runCatching { loadExtractor(h.link.url, h.referer, subs) { gave += h.root; emit(it) } } }
+        }
     }
 
     /** The next level: the player links of every page of this level, read together. */

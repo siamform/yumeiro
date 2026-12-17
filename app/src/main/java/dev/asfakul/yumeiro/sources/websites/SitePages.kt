@@ -82,9 +82,10 @@ object SitePages {
      * the only link of this site whose last path word starts with the title's own, or null when there are none or several.
      */
     fun part(root: Element, pageUrl: String): String? {
-        val host = SiteText.host(pageUrl) ?: return null
+        val host = SiteText.host(pageUrl)
+        val slug = slugOf(pageUrl)
+        if (host == null || slug == null) return null
         val self = pageUrl.substringBefore('#').trimEnd('/')
-        val slug = slugOf(pageUrl) ?: return null
         return root.select("a[href]").map { it.absUrl("href").substringBefore('#') }
             .filter { u -> u.trimEnd('/') != self && !u.startsWith("$self/") && SiteCards.isTitlePage(u, host) && slugOf(u)?.startsWith(slug) == true }
             .distinctBy { it.trimEnd('/') }.singleOrNull()

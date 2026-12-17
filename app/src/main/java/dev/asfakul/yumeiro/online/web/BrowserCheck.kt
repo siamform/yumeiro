@@ -742,25 +742,7 @@ object BrowserCheck {
             val response = chain.proceed(request)
             when (verdict(response)) {
                 Verdict.NONE -> return response
-                Verdict.BLOCKED -> {
-                    // r50 item 1: Cloudflare answers apps' HTTP clients with "Sorry, you have been blocked" (403) on sites
-                    // a browser on the same network passes (checked on animepahe.pw: curl 403 block page, Chrome a
-                    // check it passes). CloudStream sends every Cloudflare 403/503 to its WebView; Yumeiro gave up
-                    // here. Now the silent WebView pass is tried once (it never shows a page); only when that fails too
-                    // is the site marked blocked.
-                    if (!onMainThread() && retryBlocked(response.code, response.header("Server"), response.header("cf-ray") != null)) {
-                        val page = challengePage(request.url.toString(), request.method, request.header("Accept"))
-                        val clearance = solveBlocking(request.url.toString(), interactive = false, page = page)
-                        if (clearance != null) {
-                            Log.i(TAG, "$host: the firewall page cleared in the WebView")
-                            response.close()
-                            return chain.proceed(withClearance(chain.request(), clearance))
-                        }
-                    }
-                    Log.w(TAG, "$host refused the request with a firewall block, also in the WebView")
-                    noteBlocked(host, request.url.toString())
-                    return response
-                }
+                Verdict.BLOCKED -> return blocked(chain, request, response)
                 Verdict.RATE_LIMITED -> {
                     Log.i(TAG, "$host asked to slow down (rate limit) — no note")
                     return response
@@ -773,6 +755,28 @@ object BrowserCheck {
             val clearance = solveBlocking(request.url.toString(), interactive = interactive, page = page) ?: return response
             response.close()
             return chain.proceed(withClearance(chain.request(), clearance))
+        }
+
+        /**
+         * r50 item 1: Cloudflare answers apps' HTTP clients with "Sorry, you have been blocked" (403) on sites a browser
+         * on the same network passes (checked on animepahe.pw: curl 403 block page, Chrome a check it passes).
+         * CloudStream sends every Cloudflare 403/503 to its WebView; Yumeiro gave up here. Now the silent WebView pass is
+         * tried once (it never shows a page); only when that fails too is the site marked blocked.
+         */
+        private fun blocked(chain: okhttp3.Interceptor.Chain, request: Request, response: Response): Response {
+            val host = request.url.host
+            if (!onMainThread() && retryBlocked(response.code, response.header("Server"), response.header("cf-ray") != null)) {
+                val page = challengePage(request.url.toString(), request.method, request.header("Accept"))
+                val clearance = solveBlocking(request.url.toString(), interactive = false, page = page)
+                if (clearance != null) {
+                    Log.i(TAG, "$host: the firewall page cleared in the WebView")
+                    response.close()
+                    return chain.proceed(withClearance(chain.request(), clearance))
+                }
+            }
+            Log.w(TAG, "$host refused the request with a firewall block, also in the WebView")
+            noteBlocked(host, request.url.toString())
+            return response
         }
     }
 }
