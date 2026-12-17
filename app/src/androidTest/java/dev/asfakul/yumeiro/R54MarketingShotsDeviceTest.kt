@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
+import org.junit.BeforeClass
 import org.junit.Assert.assertTrue
 import org.junit.FixMethodOrder
 import org.junit.Rule
@@ -245,6 +246,7 @@ class R54MarketingShotsDeviceTest {
             runCatching { rule.onAllNodesWithTag("translate_subtitle_btn", true)[0].performScrollTo() }
             tap("translate_subtitle_btn")
             waitTag("player_translate_dialog", 10_000); pause(1_500)
+            runCatching { scrollShow("subtitle_translate_search") }
             snap("${name}_translate_search", has("player_translate_dialog") && has("subtitle_translate_search"))
         }
         repeat(3) { if (has("player_translate_dialog") || has("subtitle_time_by_speech")) back() }
@@ -256,11 +258,13 @@ class R54MarketingShotsDeviceTest {
         if (dur <= 0) return
         rule.runOnUiThread { PlaybackSession.playerForTest?.let { it.seekTo(dur - 35_000); it.play() } }
         val card = runCatching { rule.waitUntil(70_000) { has("video_up_next_card") }; true }.getOrDefault(false)
-        pause(1_500)
-        snap("${name}_up_next", card)
+        // The countdown is 3 s: capture at once.
+        val shown = card && has("video_up_next_card")
+        FirstRun.shot("r54m_${form}_${themeName}_${name}_up_next")
+        if (shown) ok += "${name}_up_next" else missing += "${name}_up_next"
+        log("R54M_SHOT ${form}_${themeName}_${name}_up_next ${if (shown) "ok" else "missing"}")
         if (!card) return
         PlaybackDiagnostics.reset("")
-        runCatching { rule.onAllNodesWithTag("video_up_next_play_now", true)[0].performClick() }
         val art = runCatching { rule.waitUntil(20_000) { has("online_switch_art") }; true }.getOrDefault(false)
         if (art) snap("${name}_episode_banner", true)
         runCatching { rule.waitUntil(120_000) { PlaybackDiagnostics.state.value.firstFrame } }
@@ -301,12 +305,16 @@ class R54MarketingShotsDeviceTest {
             step("download_popup") {
                 if (has("online_detail_download")) {
                     tap("online_detail_download"); pause(3_000)
+                    runCatching { scrollShow("download_keep_switch") }
+                    runCatching { scrollShow("download_mode_cloud") }
                     snap("download_popup", has("download_mode_cloud") || has("download_mode_offline"))
                     if (has("download_mode_cloud")) {
                         tap("download_mode_cloud"); pause(2_000)
+                        runCatching { scrollShow("download_cloud_fields") }
                         snap("download_ytg_cloud", has("download_cloud_fields") || has("download_cloud_connect"))
                     }
-                    repeat(3) { if (has("download_mode_cloud") || has("download_mode_offline")) back() }
+                    repeat(4) { if (has("download_mode_cloud") || has("download_mode_offline") || has("download_summary")) { back(); pause(1_500) } }
+                    rule.runOnUiThread { dev.asfakul.yumeiro.ui.screens.downloads.CloudPick.update { copy(on = false) } }
                 }
             }
             soloPlays = play(SEEK_SL)
@@ -335,7 +343,8 @@ class R54MarketingShotsDeviceTest {
             snap("continue_watching", has("online_continue") || has("online_hero_resume"))
         }
         step("live_tv") {
-            val api = APIHolder.allProviders.toList().firstOrNull { it.name.contains("JioTV", true) } ?: throw AssertionError("no JioTV Plus")
+            val api = APIHolder.allProviders.toList().firstOrNull { it.name.contains("jio", true) }
+                ?: throw AssertionError("no JioTV Plus in ${APIHolder.allProviders.map { it.name }}")
             val rows = runBlocking { withTimeoutOrNull(90_000) { OnlineRepository.home(api, force = true) } }.orEmpty()
             val star = rows.flatMap { it.items }.let { l -> l.firstOrNull { it.name.contains("Star Sports", true) } ?: l.firstOrNull() }
                 ?: throw AssertionError("JioTV Plus home empty")
@@ -541,6 +550,10 @@ class R54MarketingShotsDeviceTest {
     // endregion
 
     companion object {
+        /** Material You follows the system's dark mode; every shot must be dark, so the emulator runs in night mode. */
+        @BeforeClass @JvmStatic fun nightMode() {
+            FirstRun.shell("cmd uimode night yes")
+        }
         const val SL = "Solo Leveling"
         const val DS = "Demon Slayer"
         const val SEEK_SL = 330_000L
