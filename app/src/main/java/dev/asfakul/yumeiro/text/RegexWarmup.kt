@@ -46,6 +46,8 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.library.LocalLibrary", // r48 #91 episode numbers from file names
         "dev.asfakul.yumeiro.online.DrmLinks", // r52 Q1 DRM / torrent link kinds
         "dev.asfakul.yumeiro.ui.screens.library.LibrarySearch", // r53 item 22 library search words
+        "dev.asfakul.yumeiro.cloud.CloudNaming", // r53 item 27 YTG Cloud file names
+        "dev.asfakul.yumeiro.cloud.CloudSplit", // r53 item 27 TDMP1 caption tags
         "dev.asfakul.yumeiro.tracking.RefractApi", // r53 item 10 IMDb ids
         "dev.asfakul.yumeiro.library.LocalLibrary\$NaturalOrder",
         "dev.asfakul.yumeiro.library.LocalDetails", // r48 #91 AniList episode names, plain text
