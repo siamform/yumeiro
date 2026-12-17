@@ -101,11 +101,7 @@ internal fun CloudFilesTab() {
     Column(Modifier.fillMaxSize()) {
         FilesHeader(only?.second, folder, onShowAll = { only = null }, onOpen = { folder = it }, onNewFolder = { dialog = CloudDialog.NewFolder(folder) })
         if (folders.isEmpty() && files.isEmpty()) {
-            val none = data.entries.isEmpty()
-            // r56 GAP-A: after a reinstall or on another device the list starts empty; the files are still in Telegram.
-            CloudEmpty(if (none) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty")) {
-                if (none && dev.asfakul.yumeiro.online.telegram.td.TgAccounts.signedInHint(context)) CloudRestoreButton()
-            }
+            FilesEmpty(none = data.entries.isEmpty())
         } else LazyColumn(Modifier.fillMaxSize().testTag("cloud_files"), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp)) {
             items(folders, key = { "d:$it" }) { f ->
                 FolderRow(f, count = data.entries.count { it.folder == f || it.folder.startsWith("$f/") }, onOpen = { folder = f }, onDialog = { dialog = it })
@@ -114,6 +110,16 @@ internal fun CloudFilesTab() {
         }
     }
     dialog?.let { d -> CloudDialogs(d, folders = data.folders, onDismiss = { dialog = null }, onPassphrase = { e, how, pass -> dialog = null; use(e, how, pass) }) }
+}
+
+/** Empty folder, or an empty YTG Cloud with "Find my files in Telegram" when signed in. */
+@Composable
+private fun FilesEmpty(none: Boolean) {
+    val context = LocalContext.current
+    // r56 GAP-A: after a reinstall or on another device the list starts empty; the files are still in Telegram.
+    CloudEmpty(if (none) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty")) {
+        if (none && dev.asfakul.yumeiro.online.telegram.td.TgAccounts.signedInHint(context)) CloudRestoreButton()
+    }
 }
 
 /** The folders and files shown: one title's files when [titleKey] is set (no folders), else [folder]'s listing. */
