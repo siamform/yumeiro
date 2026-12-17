@@ -113,10 +113,12 @@ class R57MangaOfflineTurnDeviceTest {
         val misses = ArrayList<Int>()
         for (k in 1 until 8) {
             // The person reads page k for a while: the reader has time to get the next pages ready.
-            compose.mainClock.autoAdvance = true
-            Thread.sleep(3_000)
-            compose.waitForIdle()
+            // r58 (diag run 50123914194: no page was ever read ahead): the test clock only moves on frames, and a still
+            // page asks for none, so the reader's 250 ms pause before reading ahead never ended. Time is moved
+            // along with the wall clock here, as it does on a phone.
             compose.mainClock.autoAdvance = false
+            repeat(30) { compose.mainClock.advanceTimeBy(100); Thread.sleep(100) }
+            compose.waitForIdle()
             compose.onNodeWithTag("reader_strip").performScrollToIndex(k)
             var first = "none"
             for (f in 0 until 6) {
