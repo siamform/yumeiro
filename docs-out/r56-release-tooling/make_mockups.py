@@ -109,7 +109,7 @@ def brand(d, acc, theme_label, credit=None):
     d.line((100, H - 96, W - 100, H - 96), fill=(255, 255, 255, 24), width=1)
     if credit:
         fc = font("manrope_regular.ttf", 15)
-        d.text((W - 100 - d.textlength(credit, font=fc), H - 122), credit, font=fc, fill=(140, 132, 126))
+        d.text((100, H - 38), credit, font=fc, fill=(140, 132, 126))
     d.text((100, H - 74), "YUMEIRO", font=font("unbounded_700.ttf", 24), fill=acc)
     f = font("manrope_medium.ttf", 20)
     t = f"Real emulator captures  ·  Yumeiro 2.7.0  ·  Theme: {theme_label}"
