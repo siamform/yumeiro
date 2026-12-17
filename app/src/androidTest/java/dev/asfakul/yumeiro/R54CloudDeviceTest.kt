@@ -412,6 +412,7 @@ class R54CloudDeviceTest {
 
     private val fileBytes = ByteArray(3 * 1024 * 1024) { (it % 253).toByte() }
     private val plainGets = AtomicInteger()
+    private val plainFull = AtomicInteger() // GETs without a Range header: always a whole download
     private val rangeGets = AtomicInteger()
 
     private fun startServer() {
@@ -436,6 +437,7 @@ class R54CloudDeviceTest {
                             // r56: every GET counts. A host without ranges answers the bytes=0-0 check with 200 and the
                             // whole body, and the downloader keeps reading that answer as the download (ForceGrab.probe).
                             if (request.method == "GET") plainGets.incrementAndGet()
+                            if (request.method == "GET" && range == null) plainFull.incrementAndGet()
                             MockResponse.Builder().addHeader("Content-Type", mime).body(Buffer().write(fileBytes)).build()
                         }
                         else -> MockResponse.Builder().code(404).build()
@@ -482,14 +484,20 @@ class R54CloudDeviceTest {
         assertTrue("downloaded once (a range check that is closed may come first): $gets GETs", gets in 1..2)
         assertEquals("the file stays for the upload", fileBytes.size.toLong(), OnlineDownloads.fileOf(ctx, p).length())
 
-        // Retry: the file on the phone is uploaded, not downloaded again.
+        // Retry: the file on the phone is uploaded, not downloaded again. A size check (bytes=0-0, closed after the
+        // headers) may be made; a download would rewrite the file (new modified time) or ask without a Range.
+        val kept = OnlineDownloads.fileOf(ctx, p)
+        val stamp = kept.lastModified()
+        val full = plainFull.get()
         OnlineDownloads.start(ctx, plain)
         Thread.sleep(15_000) // the retry runs (it may fail again at once)
         val again = waitItem(plain, 150_000, "retry fails") { it.status == Status.FAILED || it.status == Status.DONE }
-        log("CLOUD_E retry status=${again.status} error=${again.error} gets=${plainGets.get()}")
+        log("CLOUD_E retry status=${again.status} error=${again.error} gets=${plainGets.get()} full=${plainFull.get()} same=${kept.lastModified() == stamp}")
         assertEquals(Status.FAILED, again.status)
         assertTrue(again.error?.contains(signIn) == true)
-        assertEquals("no second download on retry", gets, plainGets.get())
+        assertEquals("no second whole GET on retry", full, plainFull.get())
+        assertEquals("the kept file was not written again", stamp, kept.lastModified())
+        assertEquals(fileBytes.size.toLong(), kept.length())
         OnlineDownloads.delete(ctx, ranged); OnlineDownloads.delete(ctx, plain)
     }
 
