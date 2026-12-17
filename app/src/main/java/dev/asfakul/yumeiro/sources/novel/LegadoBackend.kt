@@ -25,7 +25,8 @@ class LegadoBackend(private val context: Context, private val id: String, privat
     /** r55 SEC (SRC-2 sweep): a source's rules never reach the user's own network (router, NAS, loopback servers). */
     private val http by lazy {
         OnlineRuntime.init(context)
-        OnlineRuntime.extensionClient(context).newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build()
+        OnlineRuntime.extensionClient(context).newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly)
+            .addNetworkInterceptor(dev.asfakul.yumeiro.network.AccountCookies.Strip).build() // r56 SEC3: no Google session
     }
 
     private suspend fun fetch(r: LegadoRequest): Pair<String, String> = withContext(Dispatchers.IO) {
