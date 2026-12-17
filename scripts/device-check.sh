@@ -419,6 +419,7 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
     # r54 (root, 17 Dec): the real account end to end in ONE run: sign in (code relayed during the run), every account
     # step, delete the clips, log out. Nothing is exported; the app's data is wiped after the run.
     . scripts/r54-tg-session.sh
+    r54_signal_check
     r54_phone
     r54_relay_watch & R54W=$!
     timeout 3600 adb shell am instrument -w -r -e class "$C" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?

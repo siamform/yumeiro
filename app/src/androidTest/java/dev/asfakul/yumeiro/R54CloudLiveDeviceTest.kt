@@ -368,6 +368,43 @@ class R54CloudLiveDeviceTest {
         TgAccounts.server.unpublish(url)
     }
 
+    /**
+     * r54 (root + media_designer, 17 Dec): the YTG Cloud marketing shots in Tsuki Night, taken from this signed-in
+     * run after real uploads land (Anime/Solo Leveling x3, one sealed; Anime/Demon Slayer x1). The phone number is
+     * never on these screens (the account rows show the name and "Signed in"). Each shot is best effort: a miss is
+     * logged as R54M_SHOT ... missing and never fails the account steps; z deletes the uploads afterwards.
+     */
+    @Test fun y_marketingShots() {
+        need()
+        startServer()
+        CloudSettings.setEncrypt(CloudSettings.Encrypt.STANDARD)
+        CloudSettings.rememberPassphrase(PASS)
+        val ups = listOf(
+            Triple("Anime/Solo Leveling", "Solo Leveling - S01E01 - 1080p - HiAnime.mkv", false),
+            Triple("Anime/Solo Leveling", "Solo Leveling - S01E02 - 1080p - HiAnime.mkv", XChaCha.available()),
+            Triple("Anime/Solo Leveling", "Solo Leveling - S01E03 - 1080p - HiAnime.mkv", false),
+            Triple("Anime/Demon Slayer", "Demon Slayer - S01E01 - 1080p - HiAnime.mkv", false),
+        )
+        ups.forEach { (folder, name, enc) ->
+            val id = queueTo(folder, name, enc)
+            runCatching { awaitSaved(id, 600_000) }.onFailure { log("R54M upload $name failed: ${it.message?.take(160)}") }
+        }
+        R54CloudShots(rule, ctx, ::log).all()
+    }
+
+    private fun queueTo(folder: String, name: String, encrypt: Boolean): String {
+        val url = server!!.url("/plain.mp4").toString()
+        val title = "$name ${System.currentTimeMillis()}"
+        var err: String? = "not run"
+        rule.runOnUiThread {
+            err = CloudTarget.during(CloudTarget(folder, name, encrypt)) {
+                OnlineDownloads.enqueue(ctx, title, "yu-test", "t-$title", null, null, emptyMap(), OnlineLink("Test", "test", url, null, 1080, false, false, emptyMap()))
+            }
+        }
+        assertNull("queued", err)
+        return OnlineDownloads.items.value.first { it.title == title }.id
+    }
+
     @Test fun z_deleteTheClipsAndLogOut() = runBlocking<Unit> {
         need()
         openFiles()

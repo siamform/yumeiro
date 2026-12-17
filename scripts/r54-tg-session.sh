@@ -13,12 +13,23 @@
 
 R54P=dev.asfakul.yumeiro.debug
 
-r54_signal() { # $1 state $2 description (content-free)
+r54_signal() { # $1 state $2 description (content-free); prints whether the status was really posted
+  local posted="not posted (no GH_TOKEN/GITHUB_SHA)"
   if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_SHA:-}" ]; then
-    gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$1" -f context="r54-cloud/$GITHUB_RUN_ID" \
-      -f description="$2" > /dev/null 2>&1 || true
+    if gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$1" -f context="r54-cloud/${GITHUB_RUN_ID:-0}" \
+      -f description="$2" > /dev/null 2>&1; then posted="posted"; else posted="NOT posted (gh api failed)"; fi
   fi
-  echo "R54 signal $1 $2"
+  echo "R54 signal $1 $2: $posted"
+}
+
+# r54 (17 Dec): proves early in the job that the "waiting for c" mark can be posted AND read back, before the app
+# asks for anything (run 50038028793 never showed one).
+r54_signal_check() {
+  local seen=""
+  r54_signal pending "r54 watcher up"
+  seen=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses?per_page=20" \
+    --jq "[.[] | select(.context == \"r54-cloud/${GITHUB_RUN_ID:-0}\")][0].description // \"\"" 2> /dev/null || true)
+  echo "R54 status read back: ${seen:-NOTHING}"
 }
 
 r54_put() { # $1 local file -> files/$2 of the app (private; no copy in /data/local/tmp)
@@ -39,8 +50,12 @@ r54_phone() {
   echo "R54 phone given to the app: $([ -n "${TG_TEST_PHONE:-}" ] && echo yes || echo 'NO (secret empty)')"
 }
 
-r54_relay_watch() { # background; ends when killed
-  local k since blob v f used=""
+# r54 (17 Dec): a subshell body with set +eu. In run 50038028793 "local k since ..." left since unset, set -u
+# (device-check.sh) killed the watcher on its first read and the app waited for a code nobody could hand over.
+r54_relay_watch() ( # background; ends when killed
+  set +eu
+  local k="" since="" blob="" v="" f="" used=""
+  echo "R54 relay watcher started"
   while :; do
     k=$(adb exec-out run-as "$R54P" cat files/r54want 2> /dev/null | tr -dc 'cp' | head -c1)
     if [ -z "$k" ]; then since=""; sleep 5; continue; fi
@@ -59,7 +74,7 @@ r54_relay_watch() { # background; ends when killed
     fi
     sleep 5
   done
-}
+)
 
 r54_export() {
   local f d n i p
