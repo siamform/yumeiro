@@ -74,6 +74,7 @@ object BrowserCheck {
 
     private val cleared = ConcurrentHashMap<String, Clearance>()
     private val locks = ConcurrentHashMap<String, Mutex>()
+    private val reusedLogged: MutableSet<String> = ConcurrentHashMap.newKeySet()
     /**
      * r53 item 14: each site has its own [locks] entry, but nothing limited the total, so a page meeting checks on
      * eight sites built eight off-screen WebViews on the main thread at once (Xiaomi freeze of 25 Nov, PSS 924 MB).
@@ -729,7 +730,11 @@ object BrowserCheck {
             // goes back to it (it passes it again its own way, as in CloudStream).
             if (request.header(SKIP_HEADER) != null || bringsOwnPass(request)) return passThrough(chain, request)
             val host = request.url.host
-            clearanceFor(host)?.let { request = withClearance(request, it) }
+            clearanceFor(host)?.let {
+                request = withClearance(request, it)
+                // r57 network parity: test hook / diagnostics — a stored pass sent without opening a WebView (once per site).
+                if (reusedLogged.add(host)) Log.i(TAG, "$host pass reused")
+            }
             request = withSiteCookies(request)
             val response = chain.proceed(request)
             when (verdict(response)) {
