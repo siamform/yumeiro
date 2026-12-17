@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Criptografar (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Enviando ao YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Reproduzir da nuvem</string>
+    <string name="tg_accounts">Contas do Telegram</string>
+    <string name="tg_accounts_default_note">A aba Telegram e o YTG Cloud usam a conta padrão</string>
+    <string name="tg_account_n">Conta %1$d</string>
+    <string name="tg_account_add">Adicionar outra conta</string>
+    <string name="cloud_other_account">Salvo com outra conta do Telegram. Defina-a como padrão nas configurações do YTG Cloud.</string>
 </resources>

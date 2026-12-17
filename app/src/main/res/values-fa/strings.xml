@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">رمزگذاری (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">در حال بارگذاری در YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">پخش از ابر</string>
+    <string name="tg_accounts">حساب‌های تلگرام</string>
+    <string name="tg_accounts_default_note">زبانه تلگرام و YTG Cloud از حساب پیش‌فرض استفاده می‌کنند</string>
+    <string name="tg_account_n">حساب %1$d</string>
+    <string name="tg_account_add">افزودن حساب دیگر</string>
+    <string name="cloud_other_account">با حساب تلگرام دیگری ذخیره شده. آن را در تنظیمات YTG Cloud پیش‌فرض کنید.</string>
 </resources>

@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Mã hóa (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Đang tải lên YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Phát từ đám mây</string>
+    <string name="tg_accounts">Tài khoản Telegram</string>
+    <string name="tg_accounts_default_note">Thẻ Telegram và YTG Cloud dùng tài khoản mặc định</string>
+    <string name="tg_account_n">Tài khoản %1$d</string>
+    <string name="tg_account_add">Thêm tài khoản khác</string>
+    <string name="cloud_other_account">Đã lưu bằng tài khoản Telegram khác. Hãy đặt tài khoản đó làm mặc định trong cài đặt YTG Cloud.</string>
 </resources>

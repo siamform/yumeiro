@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">เข้ารหัส (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">กำลังอัปโหลดไปที่ YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">เล่นจากคลาวด์</string>
+    <string name="tg_accounts">บัญชี Telegram</string>
+    <string name="tg_accounts_default_note">แท็บ Telegram และ YTG Cloud ใช้บัญชีเริ่มต้น</string>
+    <string name="tg_account_n">บัญชี %1$d</string>
+    <string name="tg_account_add">เพิ่มบัญชีอื่น</string>
+    <string name="cloud_other_account">บันทึกด้วยบัญชี Telegram อื่น ตั้งเป็นค่าเริ่มต้นในการตั้งค่า YTG Cloud</string>
 </resources>

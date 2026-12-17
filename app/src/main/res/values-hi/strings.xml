@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">एन्क्रिप्ट करें (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">YTG Cloud पर अपलोड हो रहा है · %1$s%%</string>
     <string name="cloud_play_from">क्लाउड से चलाएँ</string>
+    <string name="tg_accounts">टेलीग्राम खाते</string>
+    <string name="tg_accounts_default_note">टेलीग्राम टैब और YTG Cloud डिफ़ॉल्ट खाते का उपयोग करते हैं</string>
+    <string name="tg_account_n">खाता %1$d</string>
+    <string name="tg_account_add">दूसरा खाता जोड़ें</string>
+    <string name="cloud_other_account">दूसरे टेलीग्राम खाते से सहेजा गया। YTG Cloud सेटिंग में उसे डिफ़ॉल्ट बनाएं।</string>
 </resources>

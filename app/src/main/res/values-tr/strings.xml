@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Şifrele (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">YTG Cloud\'a yükleniyor · %1$s%%</string>
     <string name="cloud_play_from">Buluttan oynat</string>
+    <string name="tg_accounts">Telegram hesapları</string>
+    <string name="tg_accounts_default_note">Telegram sekmesi ve YTG Cloud varsayılan hesabı kullanır</string>
+    <string name="tg_account_n">Hesap %1$d</string>
+    <string name="tg_account_add">Başka hesap ekle</string>
+    <string name="cloud_other_account">Başka bir Telegram hesabıyla kaydedildi. YTG Cloud ayarlarında varsayılan yapın.</string>
 </resources>

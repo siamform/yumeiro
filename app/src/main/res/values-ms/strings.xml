@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Sulitkan (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Memuat naik ke YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Main dari awan</string>
+    <string name="tg_accounts">Akaun Telegram</string>
+    <string name="tg_accounts_default_note">Tab Telegram dan YTG Cloud menggunakan akaun lalai</string>
+    <string name="tg_account_n">Akaun %1$d</string>
+    <string name="tg_account_add">Tambah akaun lain</string>
+    <string name="cloud_other_account">Disimpan dengan akaun Telegram lain. Jadikannya lalai dalam tetapan YTG Cloud.</string>
 </resources>

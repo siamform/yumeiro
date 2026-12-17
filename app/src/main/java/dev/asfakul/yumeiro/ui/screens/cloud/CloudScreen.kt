@@ -38,6 +38,7 @@ import dev.asfakul.yumeiro.cloud.CloudUpload
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.stream.StreamDownload
+import dev.asfakul.yumeiro.online.download.ExternalDownloader
 import dev.asfakul.yumeiro.stream.StreamFormat
 import dev.asfakul.yumeiro.stream.StreamRequest
 import dev.asfakul.yumeiro.ui.components.AppMessages
@@ -90,6 +91,7 @@ internal object CloudActions {
     fun failText(t: Throwable): String = when (t) {
         is CloudUpload.NotSignedIn -> tr(R.string.cloud_connect_first, "Connect your Telegram account in Settings → YTG Cloud first.")
         is CloudPlay.WrongPassphrase -> tr(R.string.cloud_wrong_passphrase, "Wrong passphrase")
+        is CloudPlay.OtherAccount -> tr(R.string.cloud_other_account, "Saved with another Telegram account. Make it the default in YTG Cloud settings.")
         else -> t.message?.take(160) ?: tr(R.string.something_went_wrong, "Something went wrong")
     }
 
@@ -101,6 +103,14 @@ internal object CloudActions {
     }
 
     fun download(context: Context, e: CloudEntry, url: String) {
+        // r53 (D53-19): the downloader picked in Settings saves it; another app reads the local stream link,
+        // and when it can't take it the built-in downloader does.
+        val choice = dev.asfakul.yumeiro.online.download.DownloadSettings.downloader.value
+        if (choice != ExternalDownloader.IN_APP) {
+            val err = ExternalDownloader.send(context, choice, url, emptyMap(), e.name)
+            if (err == null) { AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", ExternalDownloader.label(choice))); return }
+            AppMessages.info(context, err)
+        }
         when (val r = StreamDownload.enqueue(context, StreamRequest(url = url, title = e.name, format = StreamFormat.PROGRESSIVE), sourceUrl = "ytgcloud://" + e.id, keep = true)) {
             is StreamDownload.Outcome.Queued -> AppMessages.success(context, tr(R.string.cloud_saving_to_phone, "Saving to this phone: %1\$s", r.title))
             is StreamDownload.Outcome.Refused -> AppMessages.error(context, r.message)

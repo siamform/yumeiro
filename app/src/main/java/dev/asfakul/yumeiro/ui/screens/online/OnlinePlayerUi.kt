@@ -1476,7 +1476,10 @@ internal fun askDownloadCurrent(context: android.content.Context, state: OnlineS
     if (choice == dev.asfakul.yumeiro.online.download.ExternalDownloader.IN_APP && PlayerDownload.wantsSheet(state.episodes)) {
         PlayerDownload.open.value = true; return
     }
-    if (choice != dev.asfakul.yumeiro.online.download.ExternalDownloader.IN_APP) {
+    // r53 D53-19: with YTG Cloud ready the popup asks first; Offline / Permanent still go to the picked app.
+    val external = choice != dev.asfakul.yumeiro.online.download.ExternalDownloader.IN_APP
+    val cloudReady = external && dev.asfakul.yumeiro.online.telegram.td.TgAccounts.signedInHint(context)
+    if (external && !cloudReady) {
         val err = dev.asfakul.yumeiro.online.download.OnlineDownloads.sendCurrentToExternal(context)
         if (err == null) { dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", dev.asfakul.yumeiro.online.download.ExternalDownloader.label(choice))); return }
         dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.using_yumeiros_downloader_instead, "%1\$s. Using Yumeiro's downloader instead", err))
@@ -1487,6 +1490,8 @@ internal fun askDownloadCurrent(context: android.content.Context, state: OnlineS
         folder = if (state.episode != null) dev.asfakul.yumeiro.online.download.DownloadNaming.seriesFolder(state.detail.name, state.api, state.version) else dev.asfakul.yumeiro.online.download.DownloadGroups.LOOSE,
         quality = state.link?.qualityLabel?.ifBlank { null } ?: tr(R.string.current_source, "Current source"),
         defaultKeep = s.keepByDefault.value,
+        alwaysAsk = cloudReady,
+        handOff = if (cloudReady) { { dev.asfakul.yumeiro.online.download.OnlineDownloads.sendCurrentToExternal(context) } } else null,
         // OWN-18: size, sub / dub, format and source of what is playing.
         facts = downloadFacts(state.version, state.link),
         sizeFor = state.link?.let { link -> { h -> dev.asfakul.yumeiro.online.download.DownloadSize.probe(

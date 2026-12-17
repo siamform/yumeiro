@@ -5667,4 +5667,9 @@
     <string name="cloud_encrypt">Encrypt (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Uploading to YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Play from cloud</string>
+    <string name="tg_accounts">Telegram accounts</string>
+    <string name="tg_accounts_default_note">The default account is used by the Telegram tab and YTG Cloud</string>
+    <string name="tg_account_n">Account %1$d</string>
+    <string name="tg_account_add">Add another account</string>
+    <string name="cloud_other_account">Saved with another Telegram account. Make it the default in YTG Cloud settings.</string>
 </resources>

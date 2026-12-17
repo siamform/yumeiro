@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">암호화(TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">YTG Cloud에 업로드 중 · %1$s%%</string>
     <string name="cloud_play_from">클라우드에서 재생</string>
+    <string name="tg_accounts">텔레그램 계정</string>
+    <string name="tg_accounts_default_note">텔레그램 탭과 YTG Cloud는 기본 계정을 사용합니다</string>
+    <string name="tg_account_n">계정 %1$d</string>
+    <string name="tg_account_add">다른 계정 추가</string>
+    <string name="cloud_other_account">다른 텔레그램 계정으로 저장되었습니다. YTG Cloud 설정에서 기본 계정으로 지정하세요.</string>
 </resources>

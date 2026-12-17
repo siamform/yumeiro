@@ -115,6 +115,11 @@ object DownloadPrompt {
         /** OWN-11: show the popup even with "Ask before download" off (a YouTube video: Video or Audio only). */
         val alwaysAsk: Boolean = false,
         /**
+         * r53 D53-19: the download app picked in Settings saves Offline / Permanent picks (null when it reached it,
+         * else why not, and Yumeiro's downloader takes over). YTG Cloud always uses Yumeiro's downloader.
+         */
+        val handOff: (() -> String?)? = null,
+        /**
          * OWN-18: finds the size for the picked quality (max height, <= 0 = best) when [sizeBytes] is not known.
          * Blocking network allowed: the popup runs it off the main thread with a timeout.
          */
@@ -150,6 +155,7 @@ object DownloadPrompt {
         val pick = r.startAt
         val with = r.startWith
         val cloud = CloudPick.target()
+        if (cloud == null && r.handOff != null && handedOff(context, r.handOff)) return
         val before = if (cloud != null) dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value.mapTo(HashSet()) { it.id } else emptySet()
         val err = dev.asfakul.yumeiro.cloud.CloudTarget.during(cloud) {
             when {
@@ -162,6 +168,14 @@ object DownloadPrompt {
         if (cloud != null) CloudPick.passphraseFor()?.let { pass -> cloudPassphrase(before, pass) }
         val mode = if (cloud != null) tr(R.string.ytg_cloud, "YTG Cloud") else if (keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline")
         AppMessages.show(context, "Downloading ${r.what} · $mode", AppMessages.Kind.SUCCESS, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
+    }
+
+    private fun handedOff(context: Context, handOff: () -> String?): Boolean {
+        val err = handOff() ?: return true.also {
+            AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", dev.asfakul.yumeiro.online.download.ExternalDownloader.label(DownloadSettings.downloader.value)))
+        }
+        AppMessages.show(context, tr(R.string.using_yumeiros_downloader_instead, "%1\$s. Using Yumeiro's downloader instead", err))
+        return false
     }
 
     /** ASK encryption: each new cloud download keeps this passphrase, sealed, until its upload is done. */

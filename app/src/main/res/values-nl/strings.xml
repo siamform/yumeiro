@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Versleutelen (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Uploaden naar YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Afspelen vanuit de cloud</string>
+    <string name="tg_accounts">Telegram-accounts</string>
+    <string name="tg_accounts_default_note">Het Telegram-tabblad en YTG Cloud gebruiken het standaardaccount</string>
+    <string name="tg_account_n">Account %1$d</string>
+    <string name="tg_account_add">Nog een account toevoegen</string>
+    <string name="cloud_other_account">Opgeslagen met een ander Telegram-account. Maak het standaard in de YTG Cloud-instellingen.</string>
 </resources>

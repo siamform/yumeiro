@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Szyfruj (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Wysyłanie do YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Odtwórz z chmury</string>
+    <string name="tg_accounts">Konta Telegram</string>
+    <string name="tg_accounts_default_note">Karta Telegram i YTG Cloud używają konta domyślnego</string>
+    <string name="tg_account_n">Konto %1$d</string>
+    <string name="tg_account_add">Dodaj kolejne konto</string>
+    <string name="cloud_other_account">Zapisano na innym koncie Telegram. Ustaw je jako domyślne w ustawieniach YTG Cloud.</string>
 </resources>

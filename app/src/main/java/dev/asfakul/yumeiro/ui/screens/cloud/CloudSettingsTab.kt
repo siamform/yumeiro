@@ -64,7 +64,8 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
     val s by CloudSettings.state.collectAsState()
-    val signedIn = remember { TgAccounts.signedInHint(context) }
+    val tick by dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots.changes.collectAsState()
+    val signedIn = remember(tick) { TgAccounts.signedInHint(context) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 96.dp).testTag("cloud_settings"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -81,6 +82,8 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
                 else TextButton(onClick = onOpenTelegram, modifier = Modifier.testTag("cloud_connect")) { Text(tr(R.string.connect, "Connect")) }
             }
         }
+        // r53: the same accounts as the Telegram tab; the default one holds new uploads.
+        if (signedIn) GlassGroup { Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) { dev.asfakul.yumeiro.ui.screens.sites.TelegramAccountsList(onSwitched = {}, onAdd = onOpenTelegram) } }
         DestinationGroup(s, signedIn)
         GroupLabel(tr(R.string.cloud_template, "File name template"))
         GlassGroup {
@@ -109,9 +112,11 @@ private fun DestinationGroup(s: CloudSettings.State, signedIn: Boolean) {
     GroupLabel(tr(R.string.cloud_destination, "Default destination"))
     GlassGroup {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Choice(s.destination == CloudSettings.SAVED, tr(R.string.saved_messages, "Saved Messages"), "cloud_dest_saved") { CloudSettings.setDestination(CloudSettings.SAVED, "") }
-            channels?.forEach { c -> Choice(s.destination == c.chatId, c.title, "cloud_dest_${c.chatId}") { CloudSettings.setDestination(c.chatId, c.title) } }
-            if (s.destination != CloudSettings.SAVED && channels?.none { it.chatId == s.destination } != false) {
+            val active = dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots.active(context)
+            val dest = CloudSettings.destinationFor(s, active)
+            Choice(dest == CloudSettings.SAVED, tr(R.string.saved_messages, "Saved Messages"), "cloud_dest_saved") { CloudSettings.setDestination(CloudSettings.SAVED, "") }
+            channels?.forEach { c -> Choice(dest == c.chatId, c.title, "cloud_dest_${c.chatId}") { CloudSettings.setDestination(c.chatId, c.title, dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots.active(context)) } }
+            if (dest != CloudSettings.SAVED && channels?.none { it.chatId == dest } != false) {
                 Choice(true, s.destinationName, "cloud_dest_current") {}
             }
             if (signedIn && channels == null) TextButton(onClick = {

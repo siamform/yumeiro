@@ -62,7 +62,12 @@ object CloudUpload {
         val partSize: Long,
         val parts: List<CloudPart> = emptyList(),
         val header: String = "",
+        /** The Telegram account slot the parts go to. */
+        val account: String = "",
     )
+
+    /** A half-done upload belongs to another of the person's accounts; it goes on once that one is the default. */
+    class OtherAccount : IOException("This upload belongs to another Telegram account: make it the default in YTG Cloud settings, then tap retry")
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -90,7 +95,10 @@ object CloudUpload {
         val td = CloudTd(client)
         val pass = if (meta.encrypt) CloudSettings.jobPassphrase(meta.id) ?: CloudSettings.savedPassphrase() ?: throw NeedsPassphrase() else null
         // A retry of the same file goes on; a different file under the same id (a new link) starts clean.
-        var job = loadJob(context, meta.id)?.takeIf { it.total == total } ?: run { discard(context, meta.id, keepPass = true); newJob(td, meta, total, partSize) }
+        val account = dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots.active(context)
+        loadJob(context, meta.id)?.let { if (it.account != account && it.parts.isNotEmpty()) throw OtherAccount() }
+        var job = loadJob(context, meta.id)?.takeIf { it.total == total && it.account == account }
+            ?: run { discard(context, meta.id, keepPass = true); newJob(td, meta, total, partSize, account) }
         val header = if (meta.encrypt) CloudCrypt.readHeader(android.util.Base64.decode(job.header, android.util.Base64.NO_WRAP)) else null
         val key = if (header != null && pass != null) CloudCrypt.key(pass, header) else null
         val plan = CloudSplit.plan(total.coerceAtLeast(1), job.partSize)
@@ -118,7 +126,7 @@ object CloudUpload {
         val entry = CloudEntry(
             id = meta.id, name = meta.name, folder = meta.folder, chatId = job.chatId, parts = job.parts, size = total,
             encrypted = meta.encrypt, mime = meta.mime, durationSec = facts.durationSec, width = facts.width, height = facts.height,
-            titleKey = meta.titleKey, source = meta.source, addedAt = System.currentTimeMillis(), setId = job.setId,
+            titleKey = meta.titleKey, source = meta.source, addedAt = System.currentTimeMillis(), setId = job.setId, account = job.account,
         )
         CloudIndex.add(entry)
         jobFile(context, meta.id).delete()
@@ -126,11 +134,11 @@ object CloudUpload {
         return entry
     }
 
-    private suspend fun newJob(td: CloudTd, meta: Meta, total: Long, partSize: Long): Job {
-        val s = CloudSettings.state.value
-        val chat = if (s.destination == CloudSettings.SAVED) td.savedMessages() else s.destination
+    private suspend fun newJob(td: CloudTd, meta: Meta, total: Long, partSize: Long, account: String): Job {
+        val dest = CloudSettings.destinationFor(CloudSettings.state.value, account)
+        val chat = if (dest == CloudSettings.SAVED) td.savedMessages() else dest
         val header = if (meta.encrypt) android.util.Base64.encodeToString(CloudCrypt.newHeader().bytes(), android.util.Base64.NO_WRAP) else ""
-        return Job(meta.id, UUID.randomUUID().toString().replace("-", "").take(16), chat, total, partSize, header = header)
+        return Job(meta.id, UUID.randomUUID().toString().replace("-", "").take(16), chat, total, partSize, header = header, account = account)
     }
 
     /** Part [i]: its plain bytes, sealed when there is a key. */
@@ -215,6 +223,8 @@ object CloudUpload {
         File(context.cacheDir, "ytg_cloud_up/$id").deleteRecursively()
         jobFile(context, id).delete()
         if (job == null || job.parts.isEmpty()) return
+        // Parts in another account can't be reached from this one's client (they stay; nothing is deleted by mistake).
+        if (job.account != dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots.active(context)) return
         runCatching { CloudTd(client(context)).delete(job.chatId, job.parts.map { it.messageId }) }
     }
 }

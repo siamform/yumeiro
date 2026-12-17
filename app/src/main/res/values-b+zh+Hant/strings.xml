@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">加密（TDENC2）</string>
     <string name="uploading_to_ytg_cloud_pct">正在上傳到 YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">從雲端播放</string>
+    <string name="tg_accounts">Telegram 帳號</string>
+    <string name="tg_accounts_default_note">Telegram 分頁和 YTG Cloud 使用預設帳號</string>
+    <string name="tg_account_n">帳號 %1$d</string>
+    <string name="tg_account_add">新增其他帳號</string>
+    <string name="cloud_other_account">儲存在另一個 Telegram 帳號中。請在 YTG Cloud 設定中將其設為預設。</string>
 </resources>

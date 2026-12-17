@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">خفیہ کریں (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">YTG Cloud پر اپ لوڈ ہو رہا ہے · %1$s%%</string>
     <string name="cloud_play_from">کلاؤڈ سے چلائیں</string>
+    <string name="tg_accounts">ٹیلیگرام اکاؤنٹس</string>
+    <string name="tg_accounts_default_note">ٹیلیگرام ٹیب اور YTG Cloud ڈیفالٹ اکاؤنٹ استعمال کرتے ہیں</string>
+    <string name="tg_account_n">اکاؤنٹ %1$d</string>
+    <string name="tg_account_add">دوسرا اکاؤنٹ شامل کریں</string>
+    <string name="cloud_other_account">دوسرے ٹیلیگرام اکاؤنٹ سے محفوظ کیا گیا۔ YTG Cloud ترتیبات میں اسے ڈیفالٹ بنائیں۔</string>
 </resources>

@@ -41,6 +41,8 @@ data class CloudEntry(
     val thumbRemoteId: String = "",
     /** The TDMP1 set id in the parts' captions. */
     val setId: String = "",
+    /** The Telegram account slot that holds the parts ("" = the first account). */
+    val account: String = "",
 ) {
     val isVideo: Boolean get() = mime.startsWith("video/")
 }

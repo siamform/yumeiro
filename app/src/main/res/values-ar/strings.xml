@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">تشفير (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">جارٍ الرفع إلى YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">تشغيل من السحابة</string>
+    <string name="tg_accounts">حسابات تيليجرام</string>
+    <string name="tg_accounts_default_note">يستخدم تبويب تيليجرام و YTG Cloud الحساب الافتراضي</string>
+    <string name="tg_account_n">الحساب %1$d</string>
+    <string name="tg_account_add">إضافة حساب آخر</string>
+    <string name="cloud_other_account">محفوظ بحساب تيليجرام آخر. اجعله الافتراضي في إعدادات YTG Cloud.</string>
 </resources>

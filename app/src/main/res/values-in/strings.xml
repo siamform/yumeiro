@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">Enkripsi (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">Mengunggah ke YTG Cloud · %1$s%%</string>
     <string name="cloud_play_from">Putar dari cloud</string>
+    <string name="tg_accounts">Akun Telegram</string>
+    <string name="tg_accounts_default_note">Tab Telegram dan YTG Cloud memakai akun default</string>
+    <string name="tg_account_n">Akun %1$d</string>
+    <string name="tg_account_add">Tambah akun lain</string>
+    <string name="cloud_other_account">Disimpan dengan akun Telegram lain. Jadikan default di pengaturan YTG Cloud.</string>
 </resources>

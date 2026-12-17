@@ -23,14 +23,22 @@ import java.io.IOException
  */
 object CloudPlay {
     class WrongPassphrase : IOException("Wrong passphrase")
+    /** The file sits in another of the person's Telegram accounts: make that one the default first. */
+    class OtherAccount : IOException("Saved with another Telegram account")
 
     private class Live(val url: String, val parts: List<TdFileSource>)
     private var live: Live? = null
 
     suspend fun client(context: Context): TdClient = CloudUpload.client(context)
 
+    private fun checkAccount(context: Context, e: CloudEntry) {
+        val slots = dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots
+        if (e.account != slots.active(context) && e.account in slots.ids(context)) throw OtherAccount()
+    }
+
     /** A local URL that plays [e] ([passphrase] for sealed files; null uses the one kept on the phone). */
     suspend fun streamUrl(context: Context, e: CloudEntry, passphrase: CharArray?, window: Long = TdFileSource.PLAY_WINDOW): String = withContext(Dispatchers.IO) {
+        checkAccount(context, e)
         val client = client(context)
         val td = CloudTd(client)
         val parts = e.parts.map { p ->
@@ -71,6 +79,7 @@ object CloudPlay {
 
     /** Copies [e]'s parts (new messages) into [folder]; the copy is a new entry. */
     suspend fun copy(context: Context, e: CloudEntry, folder: String): CloudEntry {
+        checkAccount(context, e)
         val td = CloudTd(client(context))
         val parts = e.parts.mapIndexed { i, p ->
             val id = CloudTd.withCooldown { td.copy(e.chatId, p.messageId, e.chatId, "TDMP1 ${setOf(e)} ${i + 1}/${e.parts.size} ") }
@@ -83,6 +92,7 @@ object CloudPlay {
 
     /** Deletes [e] from Telegram, then from the index. */
     suspend fun delete(context: Context, e: CloudEntry) {
+        checkAccount(context, e)
         CloudTd(client(context)).delete(e.chatId, e.parts.map { it.messageId })
         CloudIndex.remove(e.id)
         CloudThumbs.file(context, e.id).delete()

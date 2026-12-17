@@ -5662,4 +5662,9 @@
     <string name="cloud_encrypt">এনক্রিপ্ট করুন (TDENC2)</string>
     <string name="uploading_to_ytg_cloud_pct">YTG Cloud-এ আপলোড হচ্ছে · %1$s%%</string>
     <string name="cloud_play_from">ক্লাউড থেকে চালান</string>
+    <string name="tg_accounts">টেলিগ্রাম অ্যাকাউন্ট</string>
+    <string name="tg_accounts_default_note">টেলিগ্রাম ট্যাব ও YTG Cloud ডিফল্ট অ্যাকাউন্ট ব্যবহার করে</string>
+    <string name="tg_account_n">অ্যাকাউন্ট %1$d</string>
+    <string name="tg_account_add">আরেকটি অ্যাকাউন্ট যোগ করুন</string>
+    <string name="cloud_other_account">অন্য টেলিগ্রাম অ্যাকাউন্টে সংরক্ষিত। YTG Cloud সেটিংসে সেটিকে ডিফল্ট করুন।</string>
 </resources>
