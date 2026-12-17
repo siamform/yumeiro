@@ -465,7 +465,7 @@ object BrowserCheck {
                     if (hasClearance(c)) { found = Clearance(c, userAgent()); break }
                     if (web == null) break // renderer gone
                     // A Turnstile checkbox needs a human: stop waiting and show the page right away.
-                    if (waited >= 2_500 && waited % 1_500 == 0L && needsHuman(web)) break
+                    if (waited >= 2_500 && waited % 1_500 == 0L && needsHuman(web, waited >= WIDGET_AFTER_MS)) break
                 }
                 found
             }
@@ -477,17 +477,26 @@ object BrowserCheck {
     }
 
     /** True when the page shows an interactive widget (Turnstile / hCaptcha) a person has to tap. */
-    private suspend fun needsHuman(web: WebView?): Boolean {
+    private suspend fun needsHuman(web: WebView?, widgetCounts: Boolean): Boolean {
         val w = web ?: return false
         val done = CompletableDeferred<Boolean>()
         withContext(Dispatchers.Main) {
-            runCatching { w.evaluateJavascript(NEEDS_HUMAN_JS) { r -> done.complete(r == "true") } }.onFailure { done.complete(false) }
+            runCatching { w.evaluateJavascript(if (widgetCounts) NEEDS_HUMAN_OR_WIDGET_JS else NEEDS_HUMAN_JS) { r -> done.complete(r == "true") } }.onFailure { done.complete(false) }
         }
         return withTimeoutOrNull(1_500) { done.await() } ?: false
     }
 
     /** JS: an interactive challenge widget is on the page. */
     val NEEDS_HUMAN_JS = """(function(){try{return !!(document.querySelector('iframe[src*="challenges.cloudflare.com"]')||document.querySelector('.cf-turnstile,#turnstile-wrapper,#cf-chl-widget,iframe[src*="hcaptcha.com"]'));}catch(e){return false}})()"""
+
+    /**
+     * r55 item 29: current Cloudflare pages draw the Turnstile iframe inside a closed shadow root, so [NEEDS_HUMAN_JS]
+     * never saw it and the headless check ran its full time (huh.xdmovies.wtf: 20 s, run 50045626235). The widget's
+     * light-DOM parts (its response field, its container) are visible. A managed challenge may still clear by
+     * itself, so they count only after [WIDGET_AFTER_MS] without a clearance.
+     */
+    const val WIDGET_AFTER_MS = 8_000L
+    const val NEEDS_HUMAN_OR_WIDGET_JS = """(function(){try{return !!(document.querySelector('iframe[src*="challenges.cloudflare.com"]')||document.querySelector('.cf-turnstile,#turnstile-wrapper,#cf-chl-widget,iframe[src*="hcaptcha.com"]')||document.querySelector('input[name="cf-turnstile-response"],[id^="cf-chl-widget-"],#challenge-stage input[type="checkbox"]'));}catch(e){return false}})()"""
 
     /** JS: the page is a firewall block (not a challenge). */
     val IS_BLOCK_JS =
