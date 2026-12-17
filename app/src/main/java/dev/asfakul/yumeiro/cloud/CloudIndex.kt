@@ -39,6 +39,8 @@ data class CloudEntry(
     /** SHA-256 of the file (duplicates in the storage insights); "" when it wasn't measured. */
     val sha256: String = "",
     val thumbRemoteId: String = "",
+    /** The TDMP1 set id in the parts' captions. */
+    val setId: String = "",
 ) {
     val isVideo: Boolean get() = mime.startsWith("video/")
 }
@@ -48,7 +50,7 @@ data class CloudIndexData(val entries: List<CloudEntry> = emptyList(), val folde
 
 /**
  * r53 item 27 (4): the YTG Cloud index of one profile: title → chat/messages → parts → metadata, and the folders made
- * in Yumeiro. Kept in the app's private files (never in backups of other apps, never on a server). Folder paths use
+ * in Yumeiro. Kept in the profile's private files (never on a server). Folder paths use
  * "/" ("Anime/Frieren"). The pure rules live in [Rules] (unit tested).
  */
 object CloudIndex {
@@ -58,8 +60,8 @@ object CloudIndex {
     @Volatile private var file: File? = null
 
     @Synchronized
-    fun init(context: Context, profile: String = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)) {
-        val f = File(File(context.applicationContext.filesDir, "cloud"), "index-${profile.filter { it.isLetterOrDigit() || it == '_' }.ifEmpty { "default" }}.json")
+    fun init(context: Context) {
+        val f = dev.asfakul.yumeiro.profiles.Profiles.file(context, "ytg_cloud_index.json")
         if (file == f) return
         file = f
         _data.value = runCatching { json.decodeFromString(CloudIndexData.serializer(), f.readText()) }.getOrDefault(CloudIndexData())

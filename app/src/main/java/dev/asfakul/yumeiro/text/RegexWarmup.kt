@@ -48,6 +48,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.ui.screens.library.LibrarySearch", // r53 item 22 library search words
         "dev.asfakul.yumeiro.cloud.CloudNaming", // r53 item 27 YTG Cloud file names
         "dev.asfakul.yumeiro.cloud.CloudSplit", // r53 item 27 TDMP1 caption tags
+        "dev.asfakul.yumeiro.online.download.CloudSave", // r53 item 27 season / episode for cloud names
         "dev.asfakul.yumeiro.tracking.RefractApi", // r53 item 10 IMDb ids
         "dev.asfakul.yumeiro.library.LocalLibrary\$NaturalOrder",
         "dev.asfakul.yumeiro.library.LocalDetails", // r48 #91 AniList episode names, plain text

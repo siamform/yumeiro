@@ -415,6 +415,10 @@ fun MTPlayerApp(
             }
         }
     }
+    // r53 item 27: YTG Cloud opened from the download popup, Library or Downloads.
+    LaunchedEffect(navigateSub) {
+        dev.asfakul.yumeiro.cloud.CloudNav.requests.collect { if (it != null) { navigateSub(Screen.Cloud.route); dev.asfakul.yumeiro.cloud.CloudNav.consumed() } }
+    }
     // Item 50: a tap on the playing notification brings that player back full screen.
     val latestTrack = androidx.compose.runtime.rememberUpdatedState(playbackState.currentTrack)
     LaunchedEffect(Unit) {
@@ -1655,6 +1659,9 @@ fun MTPlayerApp(
                     page(subPad, Screen.AiSettings.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiSettingsScreen(onBack = popSub, onPersonal = { navigateSub(Screen.AiPersonal.route) }) }
                     }
+                    page(subPad, Screen.Cloud.route) {
+                        OpaquePage { dev.asfakul.yumeiro.ui.screens.cloud.CloudScreen(onBack = popSub, onOpenTelegram = { navigateSub(Screen.Telegram.route) }) }
+                    }
                     page(subPad, Screen.AiPersonal.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiPersonalScreen(onBack = popSub) }
                     }
@@ -1822,6 +1829,7 @@ fun MTPlayerApp(
                                     "stats" -> Screen.Stats.route
                                     "websites" -> Screen.WebSites.route
                                     "telegram" -> Screen.Telegram.route
+                                    "cloud" -> { dev.asfakul.yumeiro.cloud.CloudNav.startTab = dev.asfakul.yumeiro.cloud.CloudNav.Tab.SETTINGS; Screen.Cloud.route }
                                     "extensions" -> Screen.Extensions.route
                                     "market" -> Screen.ExtensionMarket.route
                                     else -> Screen.Privacy.route

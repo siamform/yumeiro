@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.PushPin
@@ -174,6 +175,10 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
             }
             // GROUP C catch-all: the All/Offline/Permanent/Active chips moved behind a filter icon.
             if (!split.isEmpty) dev.asfakul.yumeiro.ui.components.FilterIconButton(if (filter != DownloadFilter.ALL) 1 else 0, { filterSheet = true }, "downloads_filter", tr(R.string.filter_downloads, "Filter downloads"))
+            // r53 item 27: YTG Cloud, the files saved to the person's Telegram.
+            IconButton(onClick = { dev.asfakul.yumeiro.cloud.CloudNav.open() }, modifier = Modifier.testTag("downloads_cloud")) {
+                Icon(Icons.Default.Cloud, tr(R.string.ytg_cloud, "YTG Cloud"), tint = TextPrimary)
+            }
             IconButton(onClick = { settingsOpen = !settingsOpen }, modifier = Modifier.testTag("downloads_settings")) {
                 Icon(Icons.Default.Settings, stringResource(R.string.offline_settings), tint = if (settingsOpen) SpotifyGreen else TextPrimary)
             }
@@ -350,7 +355,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
                     if (d.keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline"), d.quality, DownloadPrompt.sizeText(d.bytes).ifBlank { null },
                     if (d.publicUri != null) "on phone" else null, if (d.fileName.endsWith(".ts", true)) tr(R.string.ts_file, "TS file") else null, deleteLine(d, days),
                 ).joinToString(" · ")
-                OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") tr(R.string.converting_to_mp4, "Converting to MP4…") else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
+                OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") tr(R.string.converting_to_mp4, "Converting to MP4…") else if (d.stage == "cloud") tr(R.string.uploading_to_ytg_cloud_pct, "Uploading to YTG Cloud · %1\$s%%", (d.fraction * 100).toInt().toString()) else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
                 OnlineDownloads.Status.QUEUED -> tr(R.string.waiting_for_a_free_slot, "Waiting for a free slot…")
                 OnlineDownloads.Status.PAUSED -> tr(R.string.paused_tap_to_resume, "Paused · %1\$s · tap ↓ to resume", DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" })
                 OnlineDownloads.Status.FAILED -> d.error ?: tr(R.string.failed_2, "Failed")

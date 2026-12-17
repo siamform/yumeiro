@@ -437,6 +437,8 @@ object Profiles {
         "sub_tl",
         // R28-33: the profile's own YouTube account (mode, sign-in time; the cookie is a sealed secret) and topics.
         "yt_account", "yt_topics",
+        // r53 item 27: YTG Cloud's destination, name template, chunks and encryption choice.
+        "ytg_cloud",
     )
 
     internal fun root(context: Context) = File(context.applicationContext.filesDir, "profiles")

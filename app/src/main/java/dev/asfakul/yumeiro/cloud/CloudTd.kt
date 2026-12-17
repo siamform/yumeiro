@@ -1,0 +1,197 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.cloud
+
+import dev.asfakul.yumeiro.online.telegram.td.TdClient
+import dev.asfakul.yumeiro.online.telegram.td.TdException
+import dev.asfakul.yumeiro.online.telegram.td.int
+import dev.asfakul.yumeiro.online.telegram.td.long
+import dev.asfakul.yumeiro.online.telegram.td.obj
+import dev.asfakul.yumeiro.online.telegram.td.str
+import dev.asfakul.yumeiro.online.telegram.td.type
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+
+/**
+ * r53 item 27 (4, 8, 11): YTG Cloud's Telegram calls, on the Telegram tab's own TDLib client (no second MTProto
+ * stack). Files go to Saved Messages or a channel the account owns or runs; each message is one part with a
+ * "TDMP1 <set> <n>/<count> <bytes>" caption line, so a part can always be found again.
+ */
+class CloudTd(private val client: TdClient) {
+    /** A channel the account can post to. */
+    data class Channel(val chatId: Long, val title: String)
+
+    /** Telegram asked us to slow down: wait [seconds] (FLOOD_WAIT / 429). */
+    class Cooldown(val seconds: Int) : Exception("Telegram asked to wait $seconds s")
+
+    suspend fun savedMessages(): Long {
+        val me = client.call("getMe").long("id")
+        return client.call("createPrivateChat") { put("user_id", me); put("force", true) }.long("id")
+    }
+
+    /** Channels the account created or runs with the right to post (folders for YTG Cloud). */
+    suspend fun ownChannels(): List<Channel> {
+        val ids = (client.call("getChats") { putJsonObject("chat_list") { put("@type", "chatListMain") }; put("limit", 200) }["chat_ids"] as? JsonArray).orEmpty()
+        return ids.mapNotNull { id ->
+            runCatching {
+                val chat = client.call("getChat") { put("chat_id", id.toString().toLong()) }
+                val t = chat.obj("type") ?: return@runCatching null
+                if (t.type() != "chatTypeSupergroup" || t.str("is_channel") != "true") return@runCatching null
+                val sg = client.call("getSupergroup") { put("supergroup_id", t.long("supergroup_id")) }
+                val st = sg.obj("status")
+                val ok = st?.type() == "chatMemberStatusCreator" || (st?.type() == "chatMemberStatusAdministrator" && st.obj("rights")?.str("can_post_messages") == "true")
+                if (ok) Channel(chat.long("id"), chat.str("title")) else null
+            }.getOrNull()
+        }
+    }
+
+    data class Sent(val messageId: Long, val remoteFileId: String, val size: Long)
+
+    /**
+     * Uploads the local [path] as a document with [caption]; returns the final message. [onProgress] gets uploaded
+     * bytes. Throws [Cooldown] when Telegram asks to wait, [TdException] for other refusals.
+     */
+    suspend fun sendFile(chatId: Long, path: String, caption: String, setTag: String, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
+        val done = CompletableDeferred<JsonObject>()
+        var tempId = 0L
+        var fileId = 0
+        val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+            client.updates.collect { u ->
+                when (u.type()) {
+                    "updateMessageSendSucceeded" -> if (u.long("old_message_id") == tempId && tempId != 0L) done.complete(u.obj("message") ?: JsonObject(emptyMap()))
+                    "updateMessageSendFailed" -> if (u.long("old_message_id") == tempId && tempId != 0L) done.completeExceptionally(failure(u.obj("error")))
+                    "updateFile" -> u.obj("file")?.takeIf { it.int("id") == fileId && fileId != 0 }?.let { onProgress(it.obj("remote")?.long("uploaded_size") ?: 0L) }
+                }
+            }
+        }
+        try {
+            val temp = client.call("sendMessage") {
+                put("chat_id", chatId)
+                putJsonObject("input_message_content") {
+                    put("@type", "inputMessageDocument")
+                    putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
+                    put("disable_content_type_detection", true)
+                    putJsonObject("caption") { put("@type", "formattedText"); put("text", caption) }
+                }
+            }
+            tempId = temp.long("id")
+            fileId = document(temp)?.int("id") ?: 0
+            // The answer can come before the watcher saw the id: a message that is already sent has no sending state.
+            if (temp.obj("sending_state") == null) done.complete(temp)
+            val msg = awaitSent(done, chatId, setTag)
+            val doc = document(msg)
+            Sent(msg.long("id"), doc?.obj("remote")?.str("id").orEmpty(), doc?.long("size") ?: 0L)
+        } finally {
+            watcher.cancel()
+        }
+    }
+
+    /** Waits for the send; if the update was missed, finds the message by its TDMP1 tag in the chat's newest posts. */
+    private suspend fun awaitSent(done: CompletableDeferred<JsonObject>, chatId: Long, setTag: String, exclude: Set<Long> = emptySet()): JsonObject {
+        while (true) {
+            withTimeoutOrNull(POLL_MS) { done.await() }?.let { return it }
+            findByTag(chatId, setTag, exclude)?.let { return it }
+        }
+    }
+
+    private suspend fun findByTag(chatId: Long, tag: String, exclude: Set<Long>): JsonObject? = runCatching {
+        val h = client.call("getChatHistory") { put("chat_id", chatId); put("from_message_id", 0); put("offset", 0); put("limit", 20); put("only_local", false) }
+        (h["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.firstOrNull { m ->
+            m.long("id") !in exclude && m.obj("sending_state") == null && m.obj("content")?.obj("caption")?.str("text")?.contains(tag) == true
+        }
+    }.getOrNull()
+
+    suspend fun delete(chatId: Long, messageIds: List<Long>) {
+        if (messageIds.isEmpty()) return
+        client.call("deleteMessages") { put("chat_id", chatId); putJsonArray("message_ids") { messageIds.forEach { add(it) } }; put("revoke", true) }
+    }
+
+    /** Copies one part (no "forwarded" mark) to [toChat]; returns the new message id. */
+    suspend fun copy(fromChat: Long, id: Long, toChat: Long, tag: String): Long = coroutineScope {
+        val done = CompletableDeferred<JsonObject>()
+        var tempId = 0L
+        val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+            client.updates.collect { u ->
+                if (tempId == 0L || u.long("old_message_id") != tempId) return@collect
+                if (u.type() == "updateMessageSendSucceeded") done.complete(u.obj("message") ?: JsonObject(emptyMap()))
+                if (u.type() == "updateMessageSendFailed") done.completeExceptionally(failure(u.obj("error")))
+            }
+        }
+        try {
+            val m = client.call("forwardMessages") {
+                put("chat_id", toChat); put("from_chat_id", fromChat)
+                putJsonArray("message_ids") { add(id) }
+                put("send_copy", true)
+            }
+            val temp = (m["messages"] as? JsonArray)?.firstOrNull() as? JsonObject ?: throw TdException(400, "Copy failed")
+            tempId = temp.long("id")
+            if (temp.obj("sending_state") == null) done.complete(temp)
+            awaitSent(done, toChat, tag, exclude = setOf(id)).long("id")
+        } finally {
+            watcher.cancel()
+        }
+    }
+
+    /** Puts [name] on the caption's first line, keeping its TDMP1 tag line. */
+    suspend fun renameCaption(chatId: Long, messageId: Long, name: String) {
+        val old = client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) }.obj("content")?.obj("caption")?.str("text").orEmpty()
+        val tag = old.lines().firstOrNull { CloudSplit.parse(it) != null }.orEmpty()
+        val text = if (tag.isEmpty()) name else name + "\n" + tag
+        client.call("editMessageCaption") {
+            put("chat_id", chatId); put("message_id", messageId)
+            putJsonObject("caption") { put("@type", "formattedText"); put("text", text) }
+        }
+    }
+
+    /** The current TDLib file of a part (file ids change between runs). */
+    suspend fun fileOf(chatId: Long, messageId: Long): JsonObject? = runCatching {
+        document(client.call("getMessage") { put("chat_id", chatId); put("message_id", messageId) })
+    }.getOrNull()
+
+    companion object {
+        private const val POLL_MS = 60_000L
+
+        internal fun document(m: JsonObject): JsonObject? = m.obj("content")?.obj("document")?.obj("document")
+
+        /** "FLOOD_WAIT_42" / "Too Many Requests: retry after 42" → [Cooldown]; anything else → [TdException]. */
+        internal fun failure(e: JsonObject?): Exception {
+            val code = e?.int("code") ?: 500
+            val msg = e?.str("message").orEmpty()
+            return waitOf(code, msg)?.let(::Cooldown) ?: TdException(code, msg)
+        }
+
+        /** Seconds Telegram asked to wait, from a refusal; null when it isn't a rate limit. Pure. */
+        fun waitOf(code: Int, message: String): Int? {
+            if (code != 429 && !message.contains("FLOOD_WAIT")) return null
+            return message.takeLastWhile { it.isDigit() }.toIntOrNull()?.coerceIn(1, 3600) ?: 30
+        }
+
+        /** Waits out a cooldown, then runs [block] again (at most [tries] times). */
+        suspend fun <T> withCooldown(tries: Int = 5, onWait: (Int) -> Unit = {}, block: suspend () -> T): T {
+            var left = tries
+            while (true) {
+                try { return block() } catch (c: Cooldown) {
+                    if (--left <= 0) throw c
+                    onWait(c.seconds); delay(c.seconds * 1000L)
+                } catch (e: TdException) {
+                    val s = waitOf(e.code, e.message) ?: throw e
+                    if (--left <= 0) throw e
+                    onWait(s); delay(s * 1000L)
+                }
+            }
+        }
+    }
+}

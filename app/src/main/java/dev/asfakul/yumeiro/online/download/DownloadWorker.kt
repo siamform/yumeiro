@@ -94,6 +94,15 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     if (!isStopped) DownloadNotices.post(applicationContext, id, notifId, notification(label, pct, 100, total <= 0).build())
                 }
             }
+            // r53 item 27: a direct link saved to YTG Cloud streams up part by part; no whole file on the phone.
+            if (item.cloud != null && CloudSave.streamable(item)) {
+                val total = CloudSave.total(client, item)
+                if (total != null) {
+                    CloudSave.fromLink(applicationContext, client, item, total, onProgress)
+                    done(id, notifId, label, tr(R.string.saved_to_ytg_cloud, "Saved to YTG Cloud"))
+                    return Result.success()
+                }
+            }
             val bytes = when (item.kind) {
                 OnlineDownloads.Kind.YT_VIDEO, OnlineDownloads.Kind.YT_AUDIO -> YtDownloads.download(applicationContext, client, item, part, onProgress)
                 else -> {
@@ -126,6 +135,12 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (OnlineDownloads.get(id) == null) { OnlineDownloads.removeFiles(named); OnlineDownloads.removeFiles(out); return Result.success() }
             if (!part.renameTo(out)) { out.delete(); part.copyTo(out, overwrite = true); part.delete() }
             OnlineDownloads.removeSideFiles(part) // G8-3: the resume records stay until the file is in place
+            // r53 item 27: any other download (HLS, DASH, YouTube…) for YTG Cloud is uploaded now and leaves the phone.
+            if (item.cloud != null) {
+                CloudSave.fromFile(applicationContext, OnlineDownloads.get(id) ?: item, out, onProgress)
+                done(id, notifId, label, tr(R.string.saved_to_ytg_cloud, "Saved to YTG Cloud"))
+                return Result.success()
+            }
             // OL-5: subtitles picked in the popup, saved next to the file (never fails the download).
             if (dev.asfakul.yumeiro.FeatureFlags.on(applicationContext, dev.asfakul.yumeiro.FeatureFlags.Flag.DOWNLOAD_TRACKS))
                 runCatching { SubtitleSaver.save(client, OnlineDownloads.get(id) ?: item, out) }
