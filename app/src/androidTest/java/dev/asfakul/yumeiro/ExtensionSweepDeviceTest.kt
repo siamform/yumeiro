@@ -145,7 +145,8 @@ class ExtensionSweepDeviceTest {
                     if (d != null) p.put("load_unsupported", d.unsupportedReason ?: "")
                     if (data != null) {
                         val ev = mutableListOf<LinkEvent>()
-                        step(p, "links", 60_000) { OnlineRepository.links(api, data).collect { ev += it } }
+                        // r56: its own key; "links" (the count) used to overwrite the step, hiding its time, error and network.
+                        step(p, "links_call", 60_000) { OnlineRepository.links(api, data).collect { ev += it } }
                         p.put("links", ev.count { it is LinkEvent.Link })
                         val skips = ev.filterIsInstance<LinkEvent.Skipped>()
                         if (skips.isNotEmpty()) p.put("skipped", JSONArray(skips.groupBy { it.kind.name }.map { (k, v) -> "$k ${v.size}: ${scrub(v.first().reason).take(80)}" }))
