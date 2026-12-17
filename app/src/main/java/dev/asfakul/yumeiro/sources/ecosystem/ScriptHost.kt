@@ -47,7 +47,8 @@ internal class ScriptHost(
     private fun JsonArray.s(i: Int): String = (getOrNull(i) as? JsonPrimitive)?.contentOrNull.orEmpty()
 
     fun handle(channel: String, raw: String): Any? = try {
-        if (channel.startsWith("http_")) {
+        if (channel == "http_async" || channel == "http_take") startOrTake(channel, raw)
+        else if (channel.startsWith("http_")) {
             requests++
             if (requests > MAX_REQUESTS) error("This source made too many requests in one call")
             if (System.currentTimeMillis() >= deadline) error("This call ran out of time")
@@ -60,6 +61,64 @@ internal class ScriptHost(
         Log.w(TAG, "$tag $channel failed: ${e.message}")
         if (channel.startsWith("http_")) buildJsonObject { put("statusCode", 0); put("body", ""); put("headers", JsonObject(emptyMap())) }.toString() else ""
     }
+
+    // region r54 item 30: parallel requests
+
+    private val answers = java.util.concurrent.ConcurrentHashMap<Int, String>()
+    private val finished = java.util.concurrent.LinkedBlockingQueue<Int>()
+    private var pool: java.util.concurrent.ExecutorService? = null
+
+    /** Requests started and not yet handed back to the script. */
+    @Volatile var inFlight = 0
+        private set
+
+    /**
+     * `http_async [id, channel, argsJson]` starts one request on a small per-call pool and returns at once; the
+     * answer waits in [answers] until the event loop reports it ([ready]) and the script reads it (`http_take [id]`).
+     * Limits are checked when a request starts: a refused one is answered at once with status 0, as before.
+     */
+    private fun startOrTake(channel: String, raw: String): String {
+        val a = RepoFormats.json.parseToJsonElement(raw) as JsonArray
+        val id = a.s(0).toDoubleOrNull()?.toInt()
+        return when {
+            id == null -> ""
+            channel == "http_take" -> answers.remove(id) ?: FAILED
+            else -> { start(id, a.s(1), a.s(2)); "" }
+        }
+    }
+
+    private fun start(id: Int, ch: String, args: String) {
+        inFlight++
+        val refused = when {
+            ++requests > MAX_REQUESTS -> "This source made too many requests in one call"
+            System.currentTimeMillis() >= deadline -> "This call ran out of time"
+            else -> null
+        }
+        if (refused != null) {
+            Log.w(TAG, "$tag request refused: $refused")
+            answers[id] = FAILED; finished.put(id)
+        } else {
+            val p = pool ?: java.util.concurrent.Executors.newFixedThreadPool(PARALLEL).also { pool = it }
+            p.execute {
+                answers[id] = runCatching { bridge.handle(ch, args)?.toString() }.getOrNull() ?: FAILED
+                finished.put(id)
+            }
+        }
+    }
+
+    /** Ids of requests that have an answer, waiting up to [waitMs] for the first one. */
+    fun ready(waitMs: Long): List<Int> {
+        val out = ArrayList<Int>()
+        val first = if (waitMs <= 0) finished.poll() else finished.poll(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        if (first != null) { out += first; finished.drainTo(out) }
+        inFlight -= out.size
+        return out
+    }
+
+    /** Stops requests still running when the call ends. */
+    fun close() { pool?.shutdownNow(); pool = null }
+
+    // endregion
 
     private fun dispatch(ch: String, a: JsonArray): Any? = when (ch) {
         "log" -> { if (dev.asfakul.yumeiro.BuildConfig.DEBUG) Log.d(TAG, "$tag: " + a.joinToString(" ") { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() }.take(500)); "" }
@@ -201,8 +260,15 @@ internal class ScriptHost(
 
     companion object {
         private const val TAG = "ScriptHost"
-        /** Proposal F-05 §4: 30 requests per call. */
-        const val MAX_REQUESTS = 30
+        /**
+         * Proposal F-05 §4 set 30 requests per call. r54 item 30: real SkyStream plugins ask far more in one call
+         * (ScreenScape: 18 catalog rows, then 30+ servers, each link checked; All-in-one merges 28 plugins), and
+         * SkyStream itself sets no count. The call's time budget is the real limit; this cap only stops a loop.
+         */
+        const val MAX_REQUESTS = 400
+        /** r54 item 30: requests one call runs at the same time. */
+        const val PARALLEL = 12
+        private val FAILED = buildJsonObject { put("statusCode", 0); put("body", ""); put("headers", JsonObject(emptyMap())) }.toString()
         const val MAX_KV_BYTES = 64 * 1024
         /** F-05-S: one `loadExtractor` call, within what is left of the call budget. */
         const val EXTRACT_MS = 15_000L
