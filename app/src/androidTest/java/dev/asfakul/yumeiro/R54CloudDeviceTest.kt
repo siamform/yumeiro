@@ -320,10 +320,12 @@ class R54CloudDeviceTest {
         val item = OnlineDownloads.items.value.firstOrNull { it.url == url }
         assertNotNull("queued in Yumeiro's downloader", item)
         val done = waitItem(item!!.id, 120_000, "save to phone") { it.status == Status.DONE || it.status == Status.FAILED }
-        val saved = OnlineDownloads.fileOf(ctx, done)
-        log("CLOUD_C saved status=${done.status} size=${saved.length()} error=${done.error}")
+        // r55: a kept download is moved to the phone's media folders (publicUri) on API 29+.
+        val bytes = done.publicUri?.let { u -> ctx.contentResolver.openInputStream(android.net.Uri.parse(u))?.use { it.readBytes() } }
+            ?: OnlineDownloads.fileOf(ctx, done).takeIf { it.isFile }?.readBytes() ?: ByteArray(0)
+        log("CLOUD_C saved status=${done.status} size=${bytes.size} public=${done.publicUri != null} error=${done.error}")
         assertEquals(Status.DONE, done.status)
-        assertEquals("saved bytes are the plain file", sha(plain.readBytes()), sha(saved.readBytes()))
+        assertEquals("saved bytes are the plain file", sha(plain.readBytes()), sha(bytes))
         OnlineDownloads.delete(ctx, done.id)
     }
 
@@ -429,7 +431,8 @@ class R54CloudDeviceTest {
                             }
                         }
                         path.endsWith("/plain.mp4") -> {
-                            if (request.method == "GET") plainGets.incrementAndGet()
+                            // r55: the "does it serve ranges?" check (bytes=0-0, closed after the headers) is not a download.
+                            if (request.method == "GET" && range != "bytes=0-0") plainGets.incrementAndGet()
                             MockResponse.Builder().addHeader("Content-Type", mime).body(Buffer().write(fileBytes)).build()
                         }
                         else -> MockResponse.Builder().code(404).build()
