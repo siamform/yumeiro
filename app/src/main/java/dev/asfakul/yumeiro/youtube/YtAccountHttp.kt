@@ -37,7 +37,9 @@ internal object YtAccountHttp {
     /** POSTs [json] to [url] (a youtubei endpoint) with the account and [headers]; the answer's text. Blocking. */
     fun post(context: Context, url: String, json: String, headers: Map<String, String>): String {
         YtAccount.init(context)
-        val target = redirectForTests?.let { base -> base.trimEnd('/') + url.substringAfter("youtube.com") } ?: url
+        // r55 item 19: a brand channel's library is only answered for that channel (X-Goog-PageId).
+        YtAccount.ensureIdentity({ page(context) })
+        val target = redirected(url)
         val req = Request.Builder().url(target)
             .post(json.toRequestBody("application/json".toMediaType()))
             .apply { headers.forEach { (k, v) -> header(k, v) } }
@@ -48,4 +50,20 @@ internal object YtAccountHttp {
             r.body.string()
         }
     }
+
+    private fun redirected(url: String) = redirectForTests?.let { base -> base.trimEnd('/') + url.substringAfter("youtube.com") } ?: url
+
+    /** youtube.com's account page with the account (its config names the channel the session acts as); null if not reached. */
+    private fun page(context: Context): String? {
+        val url = "https://www.youtube.com/account"
+        val req = Request.Builder().url(redirected(url))
+            .header("User-Agent", NewPipeDownloader.USER_AGENT).header("Accept-Language", "en-US,en;q=0.8")
+            .apply { YtAccount.libraryHeadersFor(url).forEach { (k, v) -> header(k, v) } }
+            .build()
+        return client(context).newCall(req).execute().use { r ->
+            if (!r.isSuccessful || r.request.url.host.endsWith("accounts.google.com")) null else r.peekBody(PAGE_MAX).string()
+        }
+    }
+
+    private const val PAGE_MAX = 2_000_000L
 }
