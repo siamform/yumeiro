@@ -117,33 +117,37 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
     }
 
     private suspend fun check(siteKey: String, origin: String, label: String, waitMs: Long): Answer {
-        val ctx = BrowserCheck.context() ?: return Answer(fail = Fail.UNREACHABLE)
+        val ctx = BrowserCheck.context()
         val host = VerificationPolicy.normalize(java.net.URI(origin).host)
         val html = pageFor(siteKey)
         val started = System.currentTimeMillis()
         Log.i(TAG, "$host: Turnstile check for $label")
-        val silent = offScreen(ctx, origin, html, minOf(SILENT_MS, waitMs))
-        if (silent != null) {
-            silent.token?.let { VerificationCenter.report(host, VerificationCenter.Outcome.PASSED, label) }
-            Log.i(TAG, "$host: off screen -> ${if (silent.token != null) "token" else silent.fail}")
-            return silent
+        val silent = ctx?.let { offScreen(it, origin, html, minOf(SILENT_MS, waitMs)) }
+        return when {
+            ctx == null -> Answer(fail = Fail.UNREACHABLE)
+            silent != null -> silent.also {
+                it.token?.let { VerificationCenter.report(host, VerificationCenter.Outcome.PASSED, label) }
+                Log.i(TAG, "$host: off screen -> ${if (it.token != null) "token" else it.fail}")
+            }
+            else -> withPerson(ctx, Page(host, origin, html, label), waitMs - (System.currentTimeMillis() - started))
         }
-        val left = waitMs - (System.currentTimeMillis() - started)
-        if (left < 5_000 || !VerificationCenter.mayAsk(host) || VerificationCenter.isBlocked(host)) return Answer(fail = Fail.CANCELLED)
-        VerificationCenter.report(host, VerificationCenter.Outcome.NEEDS_PERSON, label)
+    }
+
+    private class Page(val host: String, val origin: String, val html: String, val label: String)
+
+    /** The widget wants a person: the Verify card (never a window over the video), then the check window. */
+    private suspend fun withPerson(ctx: Context, p: Page, left: Long): Answer {
+        val canAsk = left >= 5_000 && VerificationCenter.mayAsk(p.host) && !VerificationCenter.isBlocked(p.host)
+        if (!canAsk) return Answer(fail = Fail.CANCELLED)
+        VerificationCenter.report(p.host, VerificationCenter.Outcome.NEEDS_PERSON, p.label)
         val token = CompletableDeferred<String>()
-        val shown = dev.asfakul.yumeiro.online.ExtensionCheckWindows.offerVerify(ctx, label, host) {
-            BrowserCheck.openToken(origin, html, token)
+        val shown = dev.asfakul.yumeiro.online.ExtensionCheckWindows.offerVerify(ctx, p.label, p.host) {
+            BrowserCheck.openToken(p.origin, p.html, token)
         }
-        if (!shown) return Answer(fail = Fail.CANCELLED)
-        val got = withTimeoutOrNull(left) { token.await() }
-        return if (got != null) {
-            VerificationCenter.report(host, VerificationCenter.Outcome.PASSED, label)
-            Answer(token = got)
-        } else {
-            BrowserCheck.closeToken(token)
-            Answer(fail = Fail.CANCELLED)
-        }
+        val got = if (shown) withTimeoutOrNull(left) { token.await() } else null
+        if (shown && got == null) BrowserCheck.closeToken(token)
+        got?.let { VerificationCenter.report(p.host, VerificationCenter.Outcome.PASSED, p.label) }
+        return got?.let { Answer(token = it) } ?: Answer(fail = Fail.CANCELLED)
     }
 
     /** The widget in an off-screen WebView: an answer, or null when it wants a person. */
@@ -151,30 +155,33 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
     private suspend fun offScreen(ctx: Context, origin: String, html: String, ms: Long): Answer? {
         var web: WebView? = null
         return try {
-            withContext(Dispatchers.Main) {
-                // Local + with(page), never WebView(..).apply {}: CodeQL counts apply's result as a new WebView.
-                val page = WebView(ctx)
-                page.settings.allowFileAccess = false
-                page.settings.allowContentAccess = false
-                web = page
-                with(page) {
-                    SafeWebView.harden(this)
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.userAgentString = BrowserCheck.userAgent()
-                    android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                    webViewClient = object : SafeWebViewClient({ web = null }) {
-                        override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean =
-                            request?.isForMainFrame == true // the widget page never navigates
+            val made = withContext(Dispatchers.Main) {
+                runCatching {
+                    // Local + with(page), never WebView(..).apply {}: CodeQL counts apply's result as a new WebView.
+                    val page = WebView(ctx)
+                    page.settings.allowFileAccess = false
+                    page.settings.allowContentAccess = false
+                    web = page
+                    with(page) {
+                        SafeWebView.harden(this)
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.userAgentString = BrowserCheck.userAgent()
+                        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                        webViewClient = object : SafeWebViewClient({ web = null }) {
+                            override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean =
+                                request?.isForMainFrame == true // the widget page never navigates
+                        }
+                        measure(
+                            android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+                            android.view.View.MeasureSpec.makeMeasureSpec(1920, android.view.View.MeasureSpec.EXACTLY),
+                        )
+                        layout(0, 0, 1080, 1920)
+                        loadDataWithBaseURL(origin, html, "text/html", "utf-8", null)
                     }
-                    measure(
-                        android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
-                        android.view.View.MeasureSpec.makeMeasureSpec(1920, android.view.View.MeasureSpec.EXACTLY),
-                    )
-                    layout(0, 0, 1080, 1920)
-                    loadDataWithBaseURL(origin, html, "text/html", "utf-8", null)
-                }
+                }.onFailure { Log.w(TAG, "off-screen check failed", it) }.isSuccess
             }
+            if (!made) return Answer(fail = Fail.UNREACHABLE) // no WebView on this device
             withTimeoutOrNull(ms) {
                 var answer: Answer? = null
                 while (answer == null) {
@@ -184,9 +191,6 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
                 }
                 answer
             }
-        } catch (t: Throwable) {
-            if (t is kotlinx.coroutines.CancellationException) throw t
-            Log.w(TAG, "off-screen check failed", t); Answer(fail = Fail.UNREACHABLE)
         } finally {
             web?.let { w -> withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { SafeWebView.dispose(w) } }
         }
