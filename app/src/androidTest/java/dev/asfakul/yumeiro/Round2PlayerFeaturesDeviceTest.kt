@@ -156,16 +156,27 @@ class Round2PlayerFeaturesDeviceTest {
         rule.runOnUiThread { PlaybackSession.playerForTest?.apply { repeatMode = Player.REPEAT_MODE_ONE; playWhenReady = true } }
     }
 
+    /** Leaves the player the way a person does (Back), so the next open starts a new session. */
+    private fun closePlayer() {
+        repeat(4) {
+            if (!has("video_player_root")) return@repeat
+            androidx.test.espresso.Espresso.pressBackUnconditionally()
+            runCatching { rule.waitUntil(5_000) { !has("video_player_root") } }
+        }
+        wait("player closed") { !has("video_player_root") }
+        rule.runOnUiThread { PlaybackSession.releaseNow() }
+        PlaybackDiagnostics.reset("")
+    }
+
     @Test fun q14_clockAndBatteryShowInThePlayerWhenTurnedOn() {
         open("/v.mp4")
         showControls("video_more_btn")
         pause(1_000)
         assertTrue("off by default: no clock", !has("player_clock"))
         assertTrue("off by default: no battery", !has("player_battery"))
-        rule.runOnUiThread { PlaybackSession.releaseNow() }
+        closePlayer()
         setting("setShowClock", true)
         setting("setShowBattery", true)
-        PlaybackDiagnostics.reset("")
         open("/v.mp4")
         showControls("player_clock")
         wait("clock shown") { has("player_clock") }
@@ -189,12 +200,11 @@ class Round2PlayerFeaturesDeviceTest {
         setting("setReadAheadMb", 0)
         open("/v.mp4")
         assertEquals("Auto = the heap budget", StreamMediaFactory.streamBudgetBytes(heap).toLong(), last())
-        rule.runOnUiThread { PlaybackSession.releaseNow() }
+        closePlayer()
 
         // A chosen size is used up to half the heap (more would risk running out of memory).
         val choice = if (heap >= 256) 128 else 64
         setting("setReadAheadMb", choice)
-        PlaybackDiagnostics.reset("")
         open("/v.mp4")
         val want = minOf(choice, heap / 2).coerceAtLeast(24) * 1024L * 1024L
         log("Q15 heap=${heap}MB choice=${choice}MB target=${last()} want=$want")
