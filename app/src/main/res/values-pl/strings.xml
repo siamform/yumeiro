@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Oryginalna jakość</string>
     <string name="rd_preload_chapters">Wczytuj z wyprzedzeniem kolejne rozdziały</string>
     <string name="rd_loading_hint">Zużywa więcej danych i miejsca. Wczytane wcześniej rozdziały otwierają się od razu.</string>
+    <string name="time_by_speech">Dopasuj do mowy</string>
+    <string name="time_by_speech_listening">Analiza mowy…</string>
+    <string name="time_by_speech_needs_file">Dopasowanie do mowy działa z plikami napisów. Najpierw wczytaj plik</string>
+    <string name="time_by_speech_failed">Nie udało się dopasować napisów do mowy w tym miejscu</string>
+    <string name="show_clock_in_player">Pokazuj godzinę w odtwarzaczu</string>
+    <string name="show_clock_in_player_desc">Godzina pojawia się pod tytułem razem z elementami sterowania</string>
+    <string name="show_battery_in_player">Pokazuj baterię w odtwarzaczu</string>
+    <string name="show_battery_in_player_desc">Poziom baterii pojawia się pod tytułem razem z elementami sterowania</string>
+    <string name="stream_read_ahead">Wczytywanie strumienia z wyprzedzeniem</string>
+    <string name="stream_read_ahead_desc">Ile filmu online jest wczytywane z wyprzedzeniem do pamięci. Automatycznie dopasowuje to do urządzenia; używana jest najwyżej połowa pamięci aplikacji</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">元の画質</string>
     <string name="rd_preload_chapters">次の章を先読み</string>
     <string name="rd_loading_hint">通信量と保存容量が増えます。先読みした章はすぐに開きます。</string>
+    <string name="time_by_speech">音声に合わせる</string>
+    <string name="time_by_speech_listening">音声を解析中…</string>
+    <string name="time_by_speech_needs_file">音声に合わせる機能は字幕ファイルで使えます。先に読み込んでください</string>
+    <string name="time_by_speech_failed">ここでは字幕を音声に合わせられませんでした</string>
+    <string name="show_clock_in_player">プレーヤーに時刻を表示</string>
+    <string name="show_clock_in_player_desc">操作ボタンと一緒にタイトルの下に時刻が表示されます</string>
+    <string name="show_battery_in_player">プレーヤーに電池残量を表示</string>
+    <string name="show_battery_in_player_desc">操作ボタンと一緒にタイトルの下に電池残量が表示されます</string>
+    <string name="stream_read_ahead">ストリームの先読み</string>
+    <string name="stream_read_ahead_desc">オンライン動画をどれだけ先にメモリへ読み込むか。自動はこの端末に合わせます。使うのはアプリのメモリの半分までです</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

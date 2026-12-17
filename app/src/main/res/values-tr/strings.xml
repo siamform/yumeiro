@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Orijinal kalite</string>
     <string name="rd_preload_chapters">Sonraki bölümleri önceden yükle</string>
     <string name="rd_loading_hint">Daha fazla veri ve depolama kullanır. Önceden yüklenen bölümler hemen açılır.</string>
+    <string name="time_by_speech">Konuşmaya göre eşitle</string>
+    <string name="time_by_speech_listening">Konuşma dinleniyor…</string>
+    <string name="time_by_speech_needs_file">Konuşmaya göre eşitleme altyazı dosyalarıyla çalışır. Önce bir tane yükleyin</string>
+    <string name="time_by_speech_failed">Altyazılar burada konuşmayla eşleştirilemedi</string>
+    <string name="show_clock_in_player">Oynatıcıda saati göster</string>
+    <string name="show_clock_in_player_desc">Saat, kontrollerle birlikte başlığın altında görünür</string>
+    <string name="show_battery_in_player">Oynatıcıda pili göster</string>
+    <string name="show_battery_in_player_desc">Pil seviyesi, kontrollerle birlikte başlığın altında görünür</string>
+    <string name="stream_read_ahead">Akış ön yüklemesi</string>
+    <string name="stream_read_ahead_desc">Çevrimiçi videonun ne kadarının önceden belleğe yükleneceği. Otomatik bu cihaza göre ayarlar; uygulama belleğinin en fazla yarısı kullanılır</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

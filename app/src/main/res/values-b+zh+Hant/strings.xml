@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">原始畫質</string>
     <string name="rd_preload_chapters">預先載入後續章節</string>
     <string name="rd_loading_hint">會使用更多數據和儲存空間。預先載入的章節可立即開啟。</string>
+    <string name="time_by_speech">依語音對齊</string>
+    <string name="time_by_speech_listening">正在分析語音…</string>
+    <string name="time_by_speech_needs_file">依語音對齊適用於字幕檔，請先載入一個</string>
+    <string name="time_by_speech_failed">無法將字幕與此處的語音對齊</string>
+    <string name="show_clock_in_player">在播放器中顯示時間</string>
+    <string name="show_clock_in_player_desc">時間隨播放控制項顯示在標題下方</string>
+    <string name="show_battery_in_player">在播放器中顯示電量</string>
+    <string name="show_battery_in_player_desc">電量隨播放控制項顯示在標題下方</string>
+    <string name="stream_read_ahead">串流預讀</string>
+    <string name="stream_read_ahead_desc">線上影片預先載入記憶體的大小。「自動」依本裝置決定；最多使用應用程式記憶體的一半</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

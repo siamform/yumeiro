@@ -1187,6 +1187,33 @@ private fun VideoPlayerModalContent(
         }
     }
 
+    // r52 Q16: "Time by speech" lines the selected subtitle file up with the speech around the current position.
+    var timingBySpeech by remember(video.id) { mutableStateOf(false) }
+    fun timeBySpeech() {
+        val selected = exoPlayer.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
+            ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).label } }
+        val sub = externalSubs.firstOrNull { it.label != null && it.label == selected } ?: externalSubs.lastOrNull()
+        if (sub == null || timingBySpeech) {
+            if (sub == null) showToast(tr(R.string.time_by_speech_needs_file, "Time by speech works with subtitle files. Load one first"))
+        } else {
+            timingBySpeech = true
+            val pos = exoPlayer.currentPosition
+            val uri = video.uri
+            coroutineScope.launch {
+                val shift = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    dev.asfakul.yumeiro.stream.SpeechAudio.findShift(context, uri, sub.uri, sub.language, pos)
+                }
+                timingBySpeech = false
+                if (shift == null) showToast(tr(R.string.time_by_speech_failed, "Couldn't match the subtitles to the speech here"))
+                else {
+                    subtitleDelayMs = shift
+                    applySubtitleDelay(shift)
+                    showToast(tr(R.string.subtitle_delay_ms, "Subtitle delay: %1\$s ms", if (shift >= 0) "+$shift" else "$shift"))
+                }
+            }
+        }
+    }
+
     // External Subtitle Picker
     val subtitlePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -3038,7 +3065,9 @@ private fun VideoPlayerModalContent(
             )
         }
 
-        if (chrome.showSubtitleDialog) {
+        if (chrome.showSubtitleDialog) androidx.compose.runtime.CompositionLocalProvider(
+            LocalTimeBySpeech provides TimeBySpeech(timingBySpeech) { timeBySpeech() },
+        ) {
             SubtitleOptionsDialog(
                 subtitleTracks = subtitleTracksList,
                 isSubtitlesDisabled = isSubtitlesDisabled,

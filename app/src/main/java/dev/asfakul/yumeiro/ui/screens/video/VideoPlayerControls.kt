@@ -212,8 +212,11 @@ fun VideoPlayerTopBar(
             ) {
                 if (video.resolution.isNotBlank()) PlayerInfoChip(video.resolution, "video_player_chip_quality")
                 if (video.folderName.isNotBlank()) PlayerInfoChip(video.folderName, "video_player_chip_folder", Modifier.weight(1f, fill = false))
+                PlayerStatusChips()
             }
         }
+        // r52 Q14: the slim docked bar has no chip line; the clock and battery sit after the title.
+        if (!anymex) Row(Modifier.padding(start = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { PlayerStatusChips() }
 
         if (actionsBelow && PlayerActionRowPlan.active(compact)) {
             // A running sleep timer stays visible at the top while its button is down in the row.

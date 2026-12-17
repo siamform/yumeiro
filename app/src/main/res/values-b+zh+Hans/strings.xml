@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">原始画质</string>
     <string name="rd_preload_chapters">预加载后续章节</string>
     <string name="rd_loading_hint">会使用更多流量和存储空间。预加载的章节可立即打开。</string>
+    <string name="time_by_speech">按语音对齐</string>
+    <string name="time_by_speech_listening">正在分析语音…</string>
+    <string name="time_by_speech_needs_file">按语音对齐适用于字幕文件，请先加载一个</string>
+    <string name="time_by_speech_failed">无法将字幕与此处的语音对齐</string>
+    <string name="show_clock_in_player">在播放器中显示时间</string>
+    <string name="show_clock_in_player_desc">时间随播放控件显示在标题下方</string>
+    <string name="show_battery_in_player">在播放器中显示电量</string>
+    <string name="show_battery_in_player_desc">电量随播放控件显示在标题下方</string>
+    <string name="stream_read_ahead">流媒体预读</string>
+    <string name="stream_read_ahead_desc">在线视频预先载入内存的大小。“自动”根据本设备决定；最多使用应用内存的一半</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

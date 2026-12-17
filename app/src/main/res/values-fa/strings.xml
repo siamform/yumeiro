@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">کیفیت اصلی</string>
     <string name="rd_preload_chapters">پیش‌بارگیری فصل‌های بعدی</string>
     <string name="rd_loading_hint">داده و فضای بیشتری مصرف می‌کند. فصل‌های پیش‌بارگیری‌شده بلافاصله باز می‌شوند.</string>
+    <string name="time_by_speech">همگام‌سازی با گفتار</string>
+    <string name="time_by_speech_listening">در حال گوش دادن به گفتار…</string>
+    <string name="time_by_speech_needs_file">همگام‌سازی با گفتار با فایل زیرنویس کار می‌کند. ابتدا یکی بارگذاری کنید</string>
+    <string name="time_by_speech_failed">زیرنویس در اینجا با گفتار تطبیق داده نشد</string>
+    <string name="show_clock_in_player">نمایش ساعت در پخش‌کننده</string>
+    <string name="show_clock_in_player_desc">ساعت همراه کنترل‌ها زیر عنوان نمایش داده می‌شود</string>
+    <string name="show_battery_in_player">نمایش باتری در پخش‌کننده</string>
+    <string name="show_battery_in_player_desc">میزان باتری همراه کنترل‌ها زیر عنوان نمایش داده می‌شود</string>
+    <string name="stream_read_ahead">پیش‌بارگذاری پخش آنلاین</string>
+    <string name="stream_read_ahead_desc">چه مقدار از ویدیوی آنلاین از قبل در حافظه بارگذاری شود. «خودکار» آن را براساس این دستگاه تعیین می‌کند؛ حداکثر نیمی از حافظهٔ برنامه استفاده می‌شود</string>
+    <string name="megabytes_n">%1$d مگابایت</string>
 </resources>

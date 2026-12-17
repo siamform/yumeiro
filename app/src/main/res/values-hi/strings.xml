@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">मूल गुणवत्ता</string>
     <string name="rd_preload_chapters">अगले अध्याय पहले से लोड करें</string>
     <string name="rd_loading_hint">ज़्यादा डेटा और स्टोरेज लगता है। पहले से लोड अध्याय तुरंत खुलते हैं।</string>
+    <string name="time_by_speech">बोली से समय मिलाएँ</string>
+    <string name="time_by_speech_listening">बोली सुनी जा रही है…</string>
+    <string name="time_by_speech_needs_file">बोली से समय मिलाना सबटाइटल फ़ाइलों के साथ काम करता है। पहले एक लोड करें</string>
+    <string name="time_by_speech_failed">यहाँ सबटाइटल को बोली से नहीं मिलाया जा सका</string>
+    <string name="show_clock_in_player">प्लेयर में समय दिखाएँ</string>
+    <string name="show_clock_in_player_desc">प्लेयर कंट्रोल के साथ शीर्षक के नीचे समय दिखता है</string>
+    <string name="show_battery_in_player">प्लेयर में बैटरी दिखाएँ</string>
+    <string name="show_battery_in_player_desc">प्लेयर कंट्रोल के साथ शीर्षक के नीचे बैटरी स्तर दिखता है</string>
+    <string name="stream_read_ahead">स्ट्रीम पहले से लोड</string>
+    <string name="stream_read_ahead_desc">ऑनलाइन वीडियो का कितना हिस्सा पहले से मेमोरी में लोड हो। ऑटो इसे इस डिवाइस के हिसाब से तय करता है; ऐप की आधी मेमोरी से ज़्यादा इस्तेमाल नहीं होती</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

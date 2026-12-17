@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Kualitas asli</string>
     <string name="rd_preload_chapters">Muat dulu bab berikutnya</string>
     <string name="rd_loading_hint">Memakai lebih banyak data dan penyimpanan. Bab yang dimuat dulu langsung terbuka.</string>
+    <string name="time_by_speech">Selaraskan dengan suara</string>
+    <string name="time_by_speech_listening">Mendengarkan suara…</string>
+    <string name="time_by_speech_needs_file">Selaraskan dengan suara bekerja dengan file subtitle. Muat satu dulu</string>
+    <string name="time_by_speech_failed">Tidak dapat mencocokkan subtitle dengan suara di sini</string>
+    <string name="show_clock_in_player">Tampilkan waktu di pemutar</string>
+    <string name="show_clock_in_player_desc">Waktu tampil di bawah judul bersama kontrol pemutar</string>
+    <string name="show_battery_in_player">Tampilkan baterai di pemutar</string>
+    <string name="show_battery_in_player_desc">Level baterai tampil di bawah judul bersama kontrol pemutar</string>
+    <string name="stream_read_ahead">Pramuat streaming</string>
+    <string name="stream_read_ahead_desc">Seberapa banyak video online yang dimuat lebih dulu ke memori. Otomatis menyesuaikan perangkat ini; paling banyak setengah memori aplikasi yang dipakai</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

@@ -408,6 +408,7 @@ fun VideoPlayerSettingsCard() {
                 { PlayerSettings.setVolumeBoost(context, it) }, "toggle_volume_boost")
             SettingsDivider()
         }
+        PlayerStatusSettings()
         // H-1: dynamic range compressor, every video player path (also the TV, for decoded sound).
         dev.asfakul.yumeiro.ui.screens.video.DrcPresetRow(Modifier.padding(top = 6.dp))
         dev.asfakul.yumeiro.ui.screens.video.DrcCustomSliders()

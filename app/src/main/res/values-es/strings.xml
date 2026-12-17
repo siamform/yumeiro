@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Calidad original</string>
     <string name="rd_preload_chapters">Precargar los siguientes capítulos</string>
     <string name="rd_loading_hint">Usa más datos y almacenamiento. Los capítulos precargados se abren al instante.</string>
+    <string name="time_by_speech">Sincronizar con la voz</string>
+    <string name="time_by_speech_listening">Escuchando la voz…</string>
+    <string name="time_by_speech_needs_file">Sincronizar con la voz funciona con archivos de subtítulos. Carga uno primero</string>
+    <string name="time_by_speech_failed">No se pudieron ajustar los subtítulos a la voz aquí</string>
+    <string name="show_clock_in_player">Mostrar la hora en el reproductor</string>
+    <string name="show_clock_in_player_desc">La hora aparece bajo el título con los controles</string>
+    <string name="show_battery_in_player">Mostrar la batería en el reproductor</string>
+    <string name="show_battery_in_player_desc">El nivel de batería aparece bajo el título con los controles</string>
+    <string name="stream_read_ahead">Precarga del streaming</string>
+    <string name="stream_read_ahead_desc">Cuánto de un vídeo en línea se carga por adelantado en memoria. Automático lo ajusta a este dispositivo; se usa como máximo la mitad de la memoria de la app</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

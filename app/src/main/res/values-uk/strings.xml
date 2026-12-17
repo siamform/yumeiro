@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Оригінальна якість</string>
     <string name="rd_preload_chapters">Попередньо завантажувати наступні розділи</string>
     <string name="rd_loading_hint">Витрачає більше трафіку та місця. Попередньо завантажені розділи відкриваються одразу.</string>
+    <string name="time_by_speech">Синхронізувати за мовленням</string>
+    <string name="time_by_speech_listening">Аналіз мовлення…</string>
+    <string name="time_by_speech_needs_file">Синхронізація за мовленням працює з файлами субтитрів. Спершу завантажте файл</string>
+    <string name="time_by_speech_failed">Не вдалося зіставити субтитри з мовленням тут</string>
+    <string name="show_clock_in_player">Показувати час у плеєрі</string>
+    <string name="show_clock_in_player_desc">Час показується під назвою разом з елементами керування</string>
+    <string name="show_battery_in_player">Показувати заряд у плеєрі</string>
+    <string name="show_battery_in_player_desc">Заряд показується під назвою разом з елементами керування</string>
+    <string name="stream_read_ahead">Попереднє завантаження потоку</string>
+    <string name="stream_read_ahead_desc">Скільки онлайн-відео завантажується в пам\'ять наперед. «Авто» підбирає обсяг під цей пристрій; використовується не більше половини пам\'яті застосунку</string>
+    <string name="megabytes_n">%1$d МБ</string>
 </resources>

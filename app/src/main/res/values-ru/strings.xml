@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Исходное качество</string>
     <string name="rd_preload_chapters">Предзагружать следующие главы</string>
     <string name="rd_loading_hint">Расходует больше трафика и места. Предзагруженные главы открываются сразу.</string>
+    <string name="time_by_speech">Синхронизировать по речи</string>
+    <string name="time_by_speech_listening">Анализ речи…</string>
+    <string name="time_by_speech_needs_file">Синхронизация по речи работает с файлами субтитров. Сначала загрузите файл</string>
+    <string name="time_by_speech_failed">Не удалось сопоставить субтитры с речью здесь</string>
+    <string name="show_clock_in_player">Показывать время в плеере</string>
+    <string name="show_clock_in_player_desc">Время показывается под названием вместе с элементами управления</string>
+    <string name="show_battery_in_player">Показывать заряд в плеере</string>
+    <string name="show_battery_in_player_desc">Заряд показывается под названием вместе с элементами управления</string>
+    <string name="stream_read_ahead">Предзагрузка потока</string>
+    <string name="stream_read_ahead_desc">Сколько онлайн-видео загружается в память заранее. «Авто» подбирает объём под это устройство; используется не больше половины памяти приложения</string>
+    <string name="megabytes_n">%1$d МБ</string>
 </resources>

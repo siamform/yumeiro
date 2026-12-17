@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Qualité d\'origine</string>
     <string name="rd_preload_chapters">Précharger les chapitres suivants</string>
     <string name="rd_loading_hint">Utilise plus de données et d\'espace. Les chapitres préchargés s\'ouvrent aussitôt.</string>
+    <string name="time_by_speech">Caler sur la voix</string>
+    <string name="time_by_speech_listening">Écoute de la voix…</string>
+    <string name="time_by_speech_needs_file">Caler sur la voix fonctionne avec les fichiers de sous-titres. Chargez-en un d\'abord</string>
+    <string name="time_by_speech_failed">Impossible de caler les sous-titres sur la voix ici</string>
+    <string name="show_clock_in_player">Afficher l\'heure dans le lecteur</string>
+    <string name="show_clock_in_player_desc">L\'heure s\'affiche sous le titre avec les commandes</string>
+    <string name="show_battery_in_player">Afficher la batterie dans le lecteur</string>
+    <string name="show_battery_in_player_desc">Le niveau de batterie s\'affiche sous le titre avec les commandes</string>
+    <string name="stream_read_ahead">Préchargement du flux</string>
+    <string name="stream_read_ahead_desc">Quantité d\'une vidéo en ligne chargée à l\'avance en mémoire. Auto l\'adapte à cet appareil ; au plus la moitié de la mémoire de l\'appli est utilisée</string>
+    <string name="megabytes_n">%1$d Mo</string>
 </resources>

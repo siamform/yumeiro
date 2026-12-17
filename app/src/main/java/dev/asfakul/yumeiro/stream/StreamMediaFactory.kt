@@ -87,16 +87,35 @@ object StreamMediaFactory {
      * load again" cycle on a good network. Now it keeps loading whenever there is room under the memory budget
      * (size wins over time, so 1080p/4K never grows past it). Local files read at disk speed: 15-30 s is plenty.
      */
-    fun loadControl(memoryClassMb: Int, network: Boolean): DefaultLoadControl = DefaultLoadControl.Builder()
+    fun loadControl(memoryClassMb: Int, network: Boolean, readAheadMb: Int = 0): DefaultLoadControl = DefaultLoadControl.Builder()
         .setBufferDurationsMs(
             /* minBufferMs = */ if (network) STREAM_AHEAD_MS else LOCAL_MIN_MS,
             /* maxBufferMs = */ if (network) STREAM_AHEAD_MS else LOCAL_MAX_MS,
             /* bufferForPlaybackMs = */ if (network) START_AFTER_MS else 500,
             /* bufferForPlaybackAfterRebufferMs = */ if (network) RESUME_AFTER_REBUFFER_MS else 1_000,
         )
-        .setTargetBufferBytes(if (network) streamBudgetBytes(memoryClassMb) else bufferBudgetBytes(memoryClassMb))
+        .setTargetBufferBytes(
+            (if (network) readAheadBytes(memoryClassMb, readAheadMb) else bufferBudgetBytes(memoryClassMb)).also { lastTargetBytes = it.toLong() },
+        )
         .setPrioritizeTimeOverSizeThresholds(false)
         .build()
+
+    /**
+     * r52 Q15: a network stream's memory budget with the read-ahead chosen in Settings › Player. 0 (Auto) keeps
+     * [streamBudgetBytes]; a chosen size is used up to half the heap (more risks running out of memory), never under 24 MB.
+     */
+    fun readAheadBytes(memoryClassMb: Int, chosenMb: Int): Int =
+        if (chosenMb <= 0) streamBudgetBytes(memoryClassMb) else minOf(chosenMb, memoryClassMb / 2).coerceAtLeast(24) * 1024 * 1024
+
+    /** Read-ahead each player was built with: one built before the setting changed isn't reused ([keepsReadAhead]). */
+    private val readAheadOf: MutableMap<ExoPlayer, Int> = Collections.synchronizedMap(WeakHashMap())
+
+    fun keepsReadAhead(player: ExoPlayer): Boolean =
+        dev.asfakul.yumeiro.player.PlayerSettings.readAheadMb.value.let { now -> (readAheadOf[player] ?: now) == now }
+
+    /** The buffer size the last player was given (device tests read it). */
+    @Volatile var lastTargetBytes: Long = 0
+        private set
 
     const val LOCAL_MIN_MS = 15_000
     const val LOCAL_MAX_MS = 30_000
@@ -196,8 +215,10 @@ object StreamMediaFactory {
         // video + audio for a 50 s buffer) on any phone; with a 512 MB heap and a big sample that was the OOM. The
         // player can be reused for the next video (PlaybackSession), so the cap can't depend on this first uri.
         val memoryClass = (appContext.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.memoryClass ?: 192
-        builder.setLoadControl(StarvationSafeLoadControl(loadControl(memoryClass, network = isNetworkUri(uri))))
-        return builder.build().also { factories[it] = msf; adFilters[it] = adFilter }
+        dev.asfakul.yumeiro.player.PlayerSettings.init(appContext)
+        builder.setLoadControl(StarvationSafeLoadControl(loadControl(memoryClass, isNetworkUri(uri), dev.asfakul.yumeiro.player.PlayerSettings.readAheadMb.value)))
+        val readAhead = dev.asfakul.yumeiro.player.PlayerSettings.readAheadMb.value
+        return builder.build().also { factories[it] = msf; adFilters[it] = adFilter; readAheadOf[it] = readAhead }
     }
 
     /**

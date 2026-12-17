@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Kualiti asal</string>
     <string name="rd_preload_chapters">Pramuat bab seterusnya</string>
     <string name="rd_loading_hint">Menggunakan lebih banyak data dan storan. Bab yang dipramuat dibuka serta-merta.</string>
+    <string name="time_by_speech">Selaras dengan pertuturan</string>
+    <string name="time_by_speech_listening">Mendengar pertuturan…</string>
+    <string name="time_by_speech_needs_file">Selaras dengan pertuturan berfungsi dengan fail sari kata. Muatkan satu dahulu</string>
+    <string name="time_by_speech_failed">Tidak dapat memadankan sari kata dengan pertuturan di sini</string>
+    <string name="show_clock_in_player">Tunjukkan masa dalam pemain</string>
+    <string name="show_clock_in_player_desc">Masa dipaparkan di bawah tajuk bersama kawalan pemain</string>
+    <string name="show_battery_in_player">Tunjukkan bateri dalam pemain</string>
+    <string name="show_battery_in_player_desc">Tahap bateri dipaparkan di bawah tajuk bersama kawalan pemain</string>
+    <string name="stream_read_ahead">Pramuat strim</string>
+    <string name="stream_read_ahead_desc">Berapa banyak video dalam talian dimuatkan lebih awal ke memori. Auto menyesuaikannya dengan peranti ini; paling banyak separuh memori apl digunakan</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

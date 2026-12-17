@@ -5595,4 +5595,15 @@
     <string name="rd_original_quality">Original quality</string>
     <string name="rd_preload_chapters">Preload next chapters</string>
     <string name="rd_loading_hint">Uses more data and storage. Preloaded chapters open at once.</string>
+    <string name="time_by_speech">Time by speech</string>
+    <string name="time_by_speech_listening">Listening to the speech…</string>
+    <string name="time_by_speech_needs_file">Time by speech works with subtitle files. Load one first</string>
+    <string name="time_by_speech_failed">Couldn\'t match the subtitles to the speech here</string>
+    <string name="show_clock_in_player">Show the time in the player</string>
+    <string name="show_clock_in_player_desc">The time shows under the title with the player controls</string>
+    <string name="show_battery_in_player">Show the battery in the player</string>
+    <string name="show_battery_in_player_desc">The battery level shows under the title with the player controls</string>
+    <string name="stream_read_ahead">Stream read-ahead</string>
+    <string name="stream_read_ahead_desc">How much of an online video loads ahead into memory. Auto sizes it from this device; at most half the app\'s memory is used</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

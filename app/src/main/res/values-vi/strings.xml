@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Chất lượng gốc</string>
     <string name="rd_preload_chapters">Tải trước các chương tiếp theo</string>
     <string name="rd_loading_hint">Dùng nhiều dữ liệu và bộ nhớ hơn. Các chương tải trước sẽ mở ngay.</string>
+    <string name="time_by_speech">Căn theo giọng nói</string>
+    <string name="time_by_speech_listening">Đang nghe giọng nói…</string>
+    <string name="time_by_speech_needs_file">Căn theo giọng nói dùng với tệp phụ đề. Hãy tải một tệp trước</string>
+    <string name="time_by_speech_failed">Không thể căn phụ đề theo giọng nói ở đây</string>
+    <string name="show_clock_in_player">Hiện giờ trong trình phát</string>
+    <string name="show_clock_in_player_desc">Giờ hiện dưới tiêu đề cùng các nút điều khiển</string>
+    <string name="show_battery_in_player">Hiện pin trong trình phát</string>
+    <string name="show_battery_in_player_desc">Mức pin hiện dưới tiêu đề cùng các nút điều khiển</string>
+    <string name="stream_read_ahead">Tải trước luồng phát</string>
+    <string name="stream_read_ahead_desc">Lượng video trực tuyến được tải trước vào bộ nhớ. Tự động sẽ chọn theo thiết bị này; dùng tối đa một nửa bộ nhớ của ứng dụng</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

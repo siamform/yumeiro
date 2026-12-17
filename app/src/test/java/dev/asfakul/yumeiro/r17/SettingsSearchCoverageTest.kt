@@ -34,7 +34,9 @@ class SettingsSearchCoverageTest {
             // r48 #91: open in full screen, hide the phone's own videos.
             "Start videos in full screen", "Show device videos",
             // r53 item 28: device videos already in My titles stay out of All videos.
-            "Hide videos that are in My titles")
+            "Hide videos that are in My titles",
+            // r52 Q14/Q15: clock and battery in the player, stream read-ahead.
+            "Show the time in the player", "Show the battery in the player", "Stream read-ahead")
         put(Category.VIDEO_QUALITY, "Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer",
             "Anime4K enhancement", "Anime4K preset", "Default player", "Torrent streaming",
             // B23: the Anticipation Engine.

@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">الجودة الأصلية</string>
     <string name="rd_preload_chapters">تحميل الفصول التالية مسبقًا</string>
     <string name="rd_loading_hint">يستهلك بيانات ومساحة أكبر. تفتح الفصول المحمّلة مسبقًا فورًا.</string>
+    <string name="time_by_speech">المزامنة حسب الكلام</string>
+    <string name="time_by_speech_listening">جارٍ الاستماع إلى الكلام…</string>
+    <string name="time_by_speech_needs_file">المزامنة حسب الكلام تعمل مع ملفات الترجمة. حمّل ملفًا أولًا</string>
+    <string name="time_by_speech_failed">تعذّرت مطابقة الترجمة مع الكلام هنا</string>
+    <string name="show_clock_in_player">إظهار الوقت في المشغّل</string>
+    <string name="show_clock_in_player_desc">يظهر الوقت تحت العنوان مع عناصر التحكم</string>
+    <string name="show_battery_in_player">إظهار البطارية في المشغّل</string>
+    <string name="show_battery_in_player_desc">يظهر مستوى البطارية تحت العنوان مع عناصر التحكم</string>
+    <string name="stream_read_ahead">التحميل المسبق للبث</string>
+    <string name="stream_read_ahead_desc">كمية الفيديو عبر الإنترنت التي تُحمَّل مسبقًا في الذاكرة. «تلقائي» يحددها حسب هذا الجهاز؛ ولا يُستخدم أكثر من نصف ذاكرة التطبيق</string>
+    <string name="megabytes_n">%1$d م.ب</string>
 </resources>

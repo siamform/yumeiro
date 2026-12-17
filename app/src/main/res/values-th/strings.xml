@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">คุณภาพต้นฉบับ</string>
     <string name="rd_preload_chapters">โหลดตอนถัดไปล่วงหน้า</string>
     <string name="rd_loading_hint">ใช้ข้อมูลและพื้นที่มากขึ้น ตอนที่โหลดล่วงหน้าจะเปิดได้ทันที</string>
+    <string name="time_by_speech">ปรับตามเสียงพูด</string>
+    <string name="time_by_speech_listening">กำลังฟังเสียงพูด…</string>
+    <string name="time_by_speech_needs_file">การปรับตามเสียงพูดใช้กับไฟล์คำบรรยาย โหลดไฟล์ก่อน</string>
+    <string name="time_by_speech_failed">ไม่สามารถจับคู่คำบรรยายกับเสียงพูดตรงนี้ได้</string>
+    <string name="show_clock_in_player">แสดงเวลาในเครื่องเล่น</string>
+    <string name="show_clock_in_player_desc">เวลาจะแสดงใต้ชื่อพร้อมปุ่มควบคุม</string>
+    <string name="show_battery_in_player">แสดงแบตเตอรี่ในเครื่องเล่น</string>
+    <string name="show_battery_in_player_desc">ระดับแบตเตอรี่จะแสดงใต้ชื่อพร้อมปุ่มควบคุม</string>
+    <string name="stream_read_ahead">โหลดสตรีมล่วงหน้า</string>
+    <string name="stream_read_ahead_desc">ปริมาณวิดีโอออนไลน์ที่โหลดล่วงหน้าเข้าหน่วยความจำ อัตโนมัติจะกำหนดตามอุปกรณ์นี้ ใช้หน่วยความจำของแอปไม่เกินครึ่งหนึ่ง</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

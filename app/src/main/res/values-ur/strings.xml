@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">اصل معیار</string>
     <string name="rd_preload_chapters">اگلے باب پہلے سے لوڈ کریں</string>
     <string name="rd_loading_hint">زیادہ ڈیٹا اور اسٹوریج استعمال ہوتی ہے۔ پہلے سے لوڈ باب فوراً کھلتے ہیں۔</string>
+    <string name="time_by_speech">بولی کے مطابق وقت ملائیں</string>
+    <string name="time_by_speech_listening">بولی سنی جا رہی ہے…</string>
+    <string name="time_by_speech_needs_file">بولی کے مطابق وقت ملانا سب ٹائٹل فائلوں کے ساتھ کام کرتا ہے۔ پہلے ایک لوڈ کریں</string>
+    <string name="time_by_speech_failed">یہاں سب ٹائٹل کو بولی سے نہیں ملایا جا سکا</string>
+    <string name="show_clock_in_player">پلیئر میں وقت دکھائیں</string>
+    <string name="show_clock_in_player_desc">وقت پلیئر کنٹرولز کے ساتھ عنوان کے نیچے دکھتا ہے</string>
+    <string name="show_battery_in_player">پلیئر میں بیٹری دکھائیں</string>
+    <string name="show_battery_in_player_desc">بیٹری کی سطح پلیئر کنٹرولز کے ساتھ عنوان کے نیچے دکھتی ہے</string>
+    <string name="stream_read_ahead">اسٹریم پیشگی لوڈ</string>
+    <string name="stream_read_ahead_desc">آن لائن ویڈیو کا کتنا حصہ پہلے سے میموری میں لوڈ ہو۔ آٹو اسے اس ڈیوائس کے مطابق طے کرتا ہے؛ ایپ کی آدھی میموری سے زیادہ استعمال نہیں ہوتی</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

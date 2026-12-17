@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Originalqualität</string>
     <string name="rd_preload_chapters">Nächste Kapitel vorladen</string>
     <string name="rd_loading_hint">Braucht mehr Daten und Speicher. Vorgeladene Kapitel öffnen sofort.</string>
+    <string name="time_by_speech">Nach Sprache ausrichten</string>
+    <string name="time_by_speech_listening">Sprache wird analysiert…</string>
+    <string name="time_by_speech_needs_file">Nach Sprache ausrichten funktioniert mit Untertiteldateien. Lade zuerst eine</string>
+    <string name="time_by_speech_failed">Untertitel konnten hier nicht auf die Sprache ausgerichtet werden</string>
+    <string name="show_clock_in_player">Uhrzeit im Player anzeigen</string>
+    <string name="show_clock_in_player_desc">Die Uhrzeit erscheint mit den Steuerelementen unter dem Titel</string>
+    <string name="show_battery_in_player">Akkustand im Player anzeigen</string>
+    <string name="show_battery_in_player_desc">Der Akkustand erscheint mit den Steuerelementen unter dem Titel</string>
+    <string name="stream_read_ahead">Stream-Vorauspuffer</string>
+    <string name="stream_read_ahead_desc">Wie viel eines Online-Videos im Voraus in den Speicher geladen wird. Automatisch richtet sich nach diesem Gerät; höchstens die Hälfte des App-Speichers wird genutzt</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

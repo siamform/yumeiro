@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">원본 화질</string>
     <string name="rd_preload_chapters">다음 챕터 미리 불러오기</string>
     <string name="rd_loading_hint">데이터와 저장 공간을 더 사용합니다. 미리 불러온 챕터는 바로 열립니다.</string>
+    <string name="time_by_speech">음성에 맞추기</string>
+    <string name="time_by_speech_listening">음성을 분석하는 중…</string>
+    <string name="time_by_speech_needs_file">음성에 맞추기는 자막 파일에서 작동합니다. 먼저 하나를 불러오세요</string>
+    <string name="time_by_speech_failed">여기서는 자막을 음성에 맞출 수 없습니다</string>
+    <string name="show_clock_in_player">플레이어에 시간 표시</string>
+    <string name="show_clock_in_player_desc">컨트롤과 함께 제목 아래에 시간이 표시됩니다</string>
+    <string name="show_battery_in_player">플레이어에 배터리 표시</string>
+    <string name="show_battery_in_player_desc">컨트롤과 함께 제목 아래에 배터리 잔량이 표시됩니다</string>
+    <string name="stream_read_ahead">스트림 미리 읽기</string>
+    <string name="stream_read_ahead_desc">온라인 동영상을 메모리에 얼마나 미리 불러올지 정합니다. 자동은 이 기기에 맞춥니다. 앱 메모리의 절반까지만 사용합니다</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

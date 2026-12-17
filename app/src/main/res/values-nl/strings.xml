@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Originele kwaliteit</string>
     <string name="rd_preload_chapters">Volgende hoofdstukken vooraf laden</string>
     <string name="rd_loading_hint">Gebruikt meer data en opslag. Vooraf geladen hoofdstukken openen meteen.</string>
+    <string name="time_by_speech">Afstemmen op spraak</string>
+    <string name="time_by_speech_listening">Spraak beluisteren…</string>
+    <string name="time_by_speech_needs_file">Afstemmen op spraak werkt met ondertitelbestanden. Laad er eerst een</string>
+    <string name="time_by_speech_failed">Ondertitels konden hier niet op de spraak worden afgestemd</string>
+    <string name="show_clock_in_player">Tijd tonen in de speler</string>
+    <string name="show_clock_in_player_desc">De tijd staat onder de titel bij de bediening</string>
+    <string name="show_battery_in_player">Batterij tonen in de speler</string>
+    <string name="show_battery_in_player_desc">Het batterijniveau staat onder de titel bij de bediening</string>
+    <string name="stream_read_ahead">Vooruit laden van streams</string>
+    <string name="stream_read_ahead_desc">Hoeveel van een online video vooraf in het geheugen wordt geladen. Automatisch stemt het af op dit apparaat; hooguit de helft van het app-geheugen wordt gebruikt</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>

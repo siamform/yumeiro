@@ -5590,4 +5590,15 @@
     <string name="rd_original_quality">Qualidade original</string>
     <string name="rd_preload_chapters">Pré-carregar os próximos capítulos</string>
     <string name="rd_loading_hint">Usa mais dados e armazenamento. Os capítulos pré-carregados abrem logo.</string>
+    <string name="time_by_speech">Sincronizar com a fala</string>
+    <string name="time_by_speech_listening">Ouvindo a fala…</string>
+    <string name="time_by_speech_needs_file">Sincronizar com a fala funciona com arquivos de legenda. Carregue um primeiro</string>
+    <string name="time_by_speech_failed">Não foi possível ajustar as legendas à fala aqui</string>
+    <string name="show_clock_in_player">Mostrar a hora no player</string>
+    <string name="show_clock_in_player_desc">A hora aparece sob o título com os controles</string>
+    <string name="show_battery_in_player">Mostrar a bateria no player</string>
+    <string name="show_battery_in_player_desc">O nível da bateria aparece sob o título com os controles</string>
+    <string name="stream_read_ahead">Pré-carregamento do streaming</string>
+    <string name="stream_read_ahead_desc">Quanto de um vídeo online é carregado antecipadamente na memória. Automático ajusta a este dispositivo; no máximo metade da memória do app é usada</string>
+    <string name="megabytes_n">%1$d MB</string>
 </resources>
