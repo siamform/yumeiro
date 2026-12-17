@@ -3138,12 +3138,25 @@ private fun VideoPlayerModalContent(
                     chrome.showOnlineSubtitleDialog = false
                     addExternalSubtitle(sub.uri, sub.mimeType, sub.language, sub.label)
                     showToast(tr(R.string.subtitle_loaded, "Subtitle loaded: %1\$s", sub.label))
+                    if (chrome.translateAfterSearch) { chrome.translateAfterSearch = false; chrome.showTranslateDialog = true }
                 },
-                onDismiss = { chrome.showOnlineSubtitleDialog = false }
+                onDismiss = {
+                    chrome.showOnlineSubtitleDialog = false
+                    if (chrome.translateAfterSearch) { chrome.translateAfterSearch = false; chrome.showTranslateDialog = true }
+                }
             )
         }
 
         if (chrome.showTranslateDialog) {
+            // r53 item 24: "Search subtitles online" inside the translation: the subtitle picked there is loaded and
+            // becomes the translation's source, and the translation comes back.
+            androidx.compose.runtime.DisposableEffect(Unit) {
+                PlayerSubtitleHooks.translateSearch.value = {
+                    chrome.showTranslateDialog = false
+                    PlayerSubtitleHooks.searchOnline.value?.invoke() ?: run { chrome.translateAfterSearch = true; chrome.showOnlineSubtitleDialog = true }
+                }
+                onDispose { PlayerSubtitleHooks.translateSearch.value = null }
+            }
             // R28 item 6: any video can be translated, not only online episodes. Online ones keep their session
             // (its tracks and episode); everything else is searched by its file / post name, and a subtitle the
             // person loaded (file or "Search online") is the English source when it is English.
@@ -3327,6 +3340,8 @@ internal class PlayerChromeState {
     var showOnlineSubtitleDialog by mutableStateOf(false)
     /** R28 item 6: the subtitle translation card for this video. */
     var showTranslateDialog by mutableStateOf(false)
+    /** r53 item 24: the online search was opened from the translation; go back to it afterwards. */
+    var translateAfterSearch by mutableStateOf(false)
     var showQualityDialog by mutableStateOf(false)
     var showSleepSheet by mutableStateOf(false)
     /** r34 item 2: the "Open in…" sheet. */
@@ -3420,4 +3435,6 @@ object PlayerImmersive {
 object PlayerSubtitleHooks {
     /** Set by the online player while it is open: opens its own subtitle search panel. */
     val searchOnline = androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
+    /** r53 item 24: set while the translation dialog is open: searches subtitle sites for its source, then comes back. */
+    val translateSearch = androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
 }

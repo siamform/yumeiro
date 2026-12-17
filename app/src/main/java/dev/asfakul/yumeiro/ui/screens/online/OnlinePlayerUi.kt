@@ -54,6 +54,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -1302,6 +1303,7 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
                 Text(st.message, color = ErrorColor, fontSize = 12.sp, modifier = Modifier.testTag("subtitle_translate_error"))
             else -> {}
         }
+        TranslateSearchButton(enabled = !busy)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (busy) dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(onClick = { tl.cancel() }, modifier = Modifier.testTag("subtitle_translate_stop")) { Text(stringResource(R.string.stop), color = ink) }
             else androidx.compose.material3.Button(
@@ -1310,6 +1312,21 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
                 modifier = Modifier.testTag("subtitle_translate_start"),
             ) { Text(if (status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Ready) tr(R.string.make_another, "Make another") else tr(R.string.translate, "Translate")) }
         }
+    }
+}
+
+/**
+ * r53 item 24: searches the subtitle sites from inside the translation (regular player). The English file picked there
+ * is loaded and becomes the translation's source ([dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.reuseSaved]).
+ */
+@Composable
+private fun TranslateSearchButton(enabled: Boolean) {
+    val search = dev.asfakul.yumeiro.ui.screens.video.PlayerSubtitleHooks.translateSearch.value ?: return
+    val ink = LocalPanelInk.current
+    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(onClick = { search() }, enabled = enabled, modifier = Modifier.fillMaxWidth().testTag("subtitle_translate_search")) {
+        Icon(Icons.Default.Search, null, tint = ink, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.search_subtitles_online), color = ink, fontSize = 13.sp)
     }
 }
 
