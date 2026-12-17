@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">ডিফল্ট গন্তব্য</string>
     <string name="saved_messages">সংরক্ষিত মেসেজ</string>
     <string name="cloud_no_channels">আপনার এমন কোনো চ্যানেল নেই যেখানে পোস্ট করতে পারেন</string>
+    <string name="cloud_restore">Telegram-এ আমার ফাইল খুঁজুন</string>
+    <string name="cloud_restore_busy">Telegram-এ খোঁজা হচ্ছে…</string>
+    <string name="cloud_restore_found">Telegram থেকে যোগ করা ফাইল: %1$d</string>
+    <string name="cloud_restore_none">Telegram-এ YTG Cloud-এর আর কোনো ফাইল নেই</string>
+    <string name="cloud_restore_help">পুনরায় ইনস্টলের পরে বা অন্য ডিভাইসে: এই অ্যাকাউন্ট YTG Cloud-এ যেসব ফাইল রাখে সেগুলো দেখায়।</string>
     <string name="cloud_pick_channel">আমার কোনো চ্যানেল ব্যবহার করুন…</string>
     <string name="cloud_encryption">এনক্রিপশন</string>
     <string name="cloud_enc_standard">চালু, পাসফ্রেজ এই ফোনে থাকে</string>

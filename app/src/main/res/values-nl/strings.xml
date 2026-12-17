@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">Standaardbestemming</string>
     <string name="saved_messages">Opgeslagen berichten</string>
     <string name="cloud_no_channels">Je hebt geen kanaal waarin je kunt posten</string>
+    <string name="cloud_restore">Mijn bestanden in Telegram zoeken</string>
+    <string name="cloud_restore_busy">Zoeken in Telegram…</string>
+    <string name="cloud_restore_found">Bestanden toegevoegd uit Telegram: %1$d</string>
+    <string name="cloud_restore_none">Geen andere YTG Cloud-bestanden in Telegram</string>
+    <string name="cloud_restore_help">Na een herinstallatie of op een ander apparaat: toont de bestanden die dit account al in YTG Cloud heeft.</string>
     <string name="cloud_pick_channel">Een van mijn kanalen gebruiken…</string>
     <string name="cloud_encryption">Versleuteling</string>
     <string name="cloud_enc_standard">Aan, wachtwoordzin blijft op deze telefoon</string>

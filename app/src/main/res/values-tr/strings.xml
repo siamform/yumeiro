@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">Varsayılan hedef</string>
     <string name="saved_messages">Kayıtlı Mesajlar</string>
     <string name="cloud_no_channels">Paylaşım yapabileceğiniz bir kanalınız yok</string>
+    <string name="cloud_restore">Dosyalarımı Telegram\'da bul</string>
+    <string name="cloud_restore_busy">Telegram\'da aranıyor…</string>
+    <string name="cloud_restore_found">Telegram\'dan eklenen dosyalar: %1$d</string>
+    <string name="cloud_restore_none">Telegram\'da başka YTG Cloud dosyası yok</string>
+    <string name="cloud_restore_help">Yeniden kurulumdan sonra veya başka bir cihazda: bu hesabın YTG Cloud\'da tuttuğu dosyaları listeler.</string>
     <string name="cloud_pick_channel">Kanallarımdan birini kullan…</string>
     <string name="cloud_encryption">Şifreleme</string>
     <string name="cloud_enc_standard">Açık, parola bu telefonda saklanır</string>

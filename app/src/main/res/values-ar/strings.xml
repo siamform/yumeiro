@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">الوجهة الافتراضية</string>
     <string name="saved_messages">الرسائل المحفوظة</string>
     <string name="cloud_no_channels">لا تملك قناة يمكنك النشر فيها</string>
+    <string name="cloud_restore">ابحث عن ملفاتي في تيليجرام</string>
+    <string name="cloud_restore_busy">جارٍ البحث في تيليجرام…</string>
+    <string name="cloud_restore_found">ملفات أُضيفت من تيليجرام: %1$d</string>
+    <string name="cloud_restore_none">لا توجد ملفات أخرى لـ YTG Cloud في تيليجرام</string>
+    <string name="cloud_restore_help">بعد إعادة التثبيت أو على جهاز آخر: يعرض الملفات التي يحفظها هذا الحساب في YTG Cloud.</string>
     <string name="cloud_pick_channel">استخدم إحدى قنواتي…</string>
     <string name="cloud_encryption">التشفير</string>
     <string name="cloud_enc_standard">مفعّل، عبارة المرور محفوظة على هذا الهاتف</string>

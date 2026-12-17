@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">預設儲存位置</string>
     <string name="saved_messages">儲存的訊息</string>
     <string name="cloud_no_channels">你沒有可以發文的頻道</string>
+    <string name="cloud_restore">在 Telegram 中尋找我的檔案</string>
+    <string name="cloud_restore_busy">正在 Telegram 中尋找…</string>
+    <string name="cloud_restore_found">從 Telegram 加入的檔案：%1$d</string>
+    <string name="cloud_restore_none">Telegram 中沒有其他 YTG Cloud 檔案</string>
+    <string name="cloud_restore_help">重新安裝後或在其他裝置上：列出此帳號已存在 YTG Cloud 的檔案。</string>
     <string name="cloud_pick_channel">使用我的某個頻道…</string>
     <string name="cloud_encryption">加密</string>
     <string name="cloud_enc_standard">開啟，密語保存在此手機</string>

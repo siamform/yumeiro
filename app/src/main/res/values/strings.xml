@@ -5659,6 +5659,11 @@
     <string name="cloud_destination">Default destination</string>
     <string name="saved_messages">Saved Messages</string>
     <string name="cloud_no_channels">You don\'t own a channel you can post in</string>
+    <string name="cloud_restore">Find my files in Telegram</string>
+    <string name="cloud_restore_busy">Looking in Telegram…</string>
+    <string name="cloud_restore_found">Files added from Telegram: %1$d</string>
+    <string name="cloud_restore_none">No other YTG Cloud files in Telegram</string>
+    <string name="cloud_restore_help">After a reinstall or on another device: lists the files this account already keeps in YTG Cloud.</string>
     <string name="cloud_pick_channel">Use one of my channels…</string>
     <string name="cloud_encryption">Encryption</string>
     <string name="cloud_enc_standard">On, passphrase kept on this phone</string>

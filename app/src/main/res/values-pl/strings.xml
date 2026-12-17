@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">Domyślne miejsce</string>
     <string name="saved_messages">Zapisane wiadomości</string>
     <string name="cloud_no_channels">Nie masz kanału, w którym możesz publikować</string>
+    <string name="cloud_restore">Znajdź moje pliki w Telegramie</string>
+    <string name="cloud_restore_busy">Szukanie w Telegramie…</string>
+    <string name="cloud_restore_found">Pliki dodane z Telegrama: %1$d</string>
+    <string name="cloud_restore_none">Brak innych plików YTG Cloud w Telegramie</string>
+    <string name="cloud_restore_help">Po ponownej instalacji lub na innym urządzeniu: pokazuje pliki, które to konto już trzyma w YTG Cloud.</string>
     <string name="cloud_pick_channel">Użyj jednego z moich kanałów…</string>
     <string name="cloud_encryption">Szyfrowanie</string>
     <string name="cloud_enc_standard">Włączone, hasło zapisane na tym telefonie</string>

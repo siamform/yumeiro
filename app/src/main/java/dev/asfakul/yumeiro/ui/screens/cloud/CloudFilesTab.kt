@@ -100,7 +100,11 @@ internal fun CloudFilesTab() {
     Column(Modifier.fillMaxSize()) {
         FilesHeader(only?.second, folder, onShowAll = { only = null }, onOpen = { folder = it }, onNewFolder = { dialog = CloudDialog.NewFolder(folder) })
         if (folders.isEmpty() && files.isEmpty()) {
-            CloudEmpty(if (data.entries.isEmpty()) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty"))
+            val none = data.entries.isEmpty()
+            // r56 GAP-A: after a reinstall or on another device the list starts empty; the files are still in Telegram.
+            CloudEmpty(if (none) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty")) {
+                if (none && dev.asfakul.yumeiro.online.telegram.td.TgAccounts.signedInHint(context)) CloudRestoreButton()
+            }
         } else LazyColumn(Modifier.fillMaxSize().testTag("cloud_files"), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp)) {
             items(folders, key = { "d:$it" }) { f ->
                 FolderRow(f, count = data.entries.count { it.folder == f || it.folder.startsWith("$f/") }, onOpen = { folder = f }, onDialog = { dialog = it })
@@ -229,11 +233,12 @@ private fun CloudRow(lead: @Composable () -> Unit, info: RowInfo, tag: String, o
 }
 
 @Composable
-internal fun CloudEmpty(text: String) {
+internal fun CloudEmpty(text: String, action: @Composable () -> Unit = {}) {
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxSize().padding(32.dp).testTag("cloud_empty"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Default.CloudQueue, null, tint = p.textTertiary, modifier = Modifier.size(56.dp))
         Spacer(Modifier.size(12.dp))
         Text(text, color = p.textSecondary, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        action()
     }
 }

@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">طے شدہ منزل</string>
     <string name="saved_messages">محفوظ پیغامات</string>
     <string name="cloud_no_channels">آپ کا کوئی ایسا چینل نہیں جس میں آپ پوسٹ کر سکیں</string>
+    <string name="cloud_restore">ٹیلیگرام میں میری فائلیں تلاش کریں</string>
+    <string name="cloud_restore_busy">ٹیلیگرام میں تلاش ہو رہی ہے…</string>
+    <string name="cloud_restore_found">ٹیلیگرام سے شامل فائلیں: %1$d</string>
+    <string name="cloud_restore_none">ٹیلیگرام میں YTG Cloud کی کوئی اور فائل نہیں</string>
+    <string name="cloud_restore_help">دوبارہ انسٹال کرنے کے بعد یا کسی اور ڈیوائس پر: وہ فائلیں دکھاتا ہے جو یہ اکاؤنٹ YTG Cloud میں رکھتا ہے۔</string>
     <string name="cloud_pick_channel">میرا کوئی چینل استعمال کریں…</string>
     <string name="cloud_encryption">خفیہ کاری</string>
     <string name="cloud_enc_standard">آن، پاس فریز اس فون پر رہتا ہے</string>

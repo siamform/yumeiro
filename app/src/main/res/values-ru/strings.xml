@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">Место по умолчанию</string>
     <string name="saved_messages">Избранное</string>
     <string name="cloud_no_channels">У вас нет канала, в котором можно публиковать</string>
+    <string name="cloud_restore">Найти мои файлы в Telegram</string>
+    <string name="cloud_restore_busy">Поиск в Telegram…</string>
+    <string name="cloud_restore_found">Добавлено файлов из Telegram: %1$d</string>
+    <string name="cloud_restore_none">Других файлов YTG Cloud в Telegram нет</string>
+    <string name="cloud_restore_help">После переустановки или на другом устройстве: показывает файлы, которые этот аккаунт уже хранит в YTG Cloud.</string>
     <string name="cloud_pick_channel">Использовать один из моих каналов…</string>
     <string name="cloud_encryption">Шифрование</string>
     <string name="cloud_enc_standard">Вкл., фраза хранится на этом телефоне</string>

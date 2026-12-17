@@ -5654,6 +5654,11 @@
     <string name="cloud_destination">Tujuan bawaan</string>
     <string name="saved_messages">Pesan Tersimpan</string>
     <string name="cloud_no_channels">Anda tidak punya kanal tempat Anda bisa memposting</string>
+    <string name="cloud_restore">Cari file saya di Telegram</string>
+    <string name="cloud_restore_busy">Mencari di Telegram…</string>
+    <string name="cloud_restore_found">File yang ditambahkan dari Telegram: %1$d</string>
+    <string name="cloud_restore_none">Tidak ada file YTG Cloud lain di Telegram</string>
+    <string name="cloud_restore_help">Setelah instal ulang atau di perangkat lain: menampilkan file yang sudah disimpan akun ini di YTG Cloud.</string>
     <string name="cloud_pick_channel">Pakai salah satu kanal saya…</string>
     <string name="cloud_encryption">Enkripsi</string>
     <string name="cloud_enc_standard">Aktif, frasa sandi disimpan di ponsel ini</string>
