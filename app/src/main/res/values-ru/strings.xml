@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">Аккаунт %1$d</string>
     <string name="tg_account_add">Добавить ещё аккаунт</string>
     <string name="cloud_other_account">Сохранено в другом аккаунте Telegram. Сделайте его основным в настройках YTG Cloud.</string>
+    <string name="dub_speak_subtitles">Озвучивать субтитры (ИИ-дубляж)</string>
+    <string name="dub_summary">Читает субтитры вслух поверх приглушённого оригинального звука</string>
+    <string name="dub_preparing">Подготовка голоса…</string>
+    <string name="dub_speaking">Озвучка: %1$s</string>
+    <string name="dub_needs_subtitle_file">Для озвучки нужен файл субтитров. Включите загруженные или переведённые субтитры</string>
+    <string name="dub_cant_read">Не удалось прочитать эти субтитры для озвучки</string>
+    <string name="dub_default_voice">голос по умолчанию</string>
+    <string name="dub_no_engine">На этом устройстве нет синтезатора речи. Добавьте его в настройках системы, чтобы слышать субтитры</string>
+    <string name="dub_no_voice">На этом устройстве нет голоса: %1$s. Добавьте его в системных настройках синтеза речи</string>
+    <string name="dub_passthrough">Озвучка субтитров недоступна, пока звук идёт на ресивер без декодирования (passthrough)</string>
 </resources>

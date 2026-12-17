@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">Tài khoản %1$d</string>
     <string name="tg_account_add">Thêm tài khoản khác</string>
     <string name="cloud_other_account">Đã lưu bằng tài khoản Telegram khác. Hãy đặt tài khoản đó làm mặc định trong cài đặt YTG Cloud.</string>
+    <string name="dub_speak_subtitles">Đọc phụ đề thành tiếng (lồng tiếng AI)</string>
+    <string name="dub_summary">Đọc phụ đề thành tiếng trên âm thanh gốc đã giảm</string>
+    <string name="dub_preparing">Đang chuẩn bị giọng nói…</string>
+    <string name="dub_speaking">Đang đọc bằng %1$s</string>
+    <string name="dub_needs_subtitle_file">Đọc phụ đề cần một tệp phụ đề. Hãy bật phụ đề đã tải hoặc đã dịch</string>
+    <string name="dub_cant_read">Không thể đọc phụ đề này để đọc thành tiếng</string>
+    <string name="dub_default_voice">giọng mặc định</string>
+    <string name="dub_no_engine">Thiết bị này không có công cụ chuyển văn bản thành giọng nói. Hãy thêm một công cụ trong cài đặt hệ thống để nghe phụ đề</string>
+    <string name="dub_no_voice">Không có giọng %1$s trên thiết bị này. Hãy thêm trong cài đặt chuyển văn bản thành giọng nói của hệ thống</string>
+    <string name="dub_passthrough">Không thể đọc phụ đề khi âm thanh được chuyển thẳng đến bộ thu mà không giải mã (passthrough)</string>
 </resources>

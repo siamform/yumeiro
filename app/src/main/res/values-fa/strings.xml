@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">حساب %1$d</string>
     <string name="tg_account_add">افزودن حساب دیگر</string>
     <string name="cloud_other_account">با حساب تلگرام دیگری ذخیره شده. آن را در تنظیمات YTG Cloud پیش‌فرض کنید.</string>
+    <string name="dub_speak_subtitles">خواندن زیرنویس (دوبله هوش مصنوعی)</string>
+    <string name="dub_summary">زیرنویس را روی صدای اصلیِ کم‌شده بلند می‌خواند</string>
+    <string name="dub_preparing">در حال آماده کردن صدا…</string>
+    <string name="dub_speaking">در حال خواندن به %1$s</string>
+    <string name="dub_needs_subtitle_file">خواندن زیرنویس به یک فایل زیرنویس نیاز دارد. یک زیرنویس بارگذاری‌شده یا ترجمه‌شده را روشن کنید</string>
+    <string name="dub_cant_read">این زیرنویس برای خواندن قابل خواندن نبود</string>
+    <string name="dub_default_voice">صدای پیش‌فرض</string>
+    <string name="dub_no_engine">این دستگاه موتور تبدیل متن به گفتار ندارد. برای شنیدن زیرنویس یکی را در تنظیمات سیستم اضافه کنید</string>
+    <string name="dub_no_voice">صدای %1$s روی این دستگاه نیست. آن را در تنظیمات تبدیل متن به گفتار سیستم اضافه کنید</string>
+    <string name="dub_passthrough">وقتی صدا بدون رمزگشایی به گیرنده می‌رود (passthrough)، خواندن زیرنویس در دسترس نیست</string>
 </resources>

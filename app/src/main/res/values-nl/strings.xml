@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">Account %1$d</string>
     <string name="tg_account_add">Nog een account toevoegen</string>
     <string name="cloud_other_account">Opgeslagen met een ander Telegram-account. Maak het standaard in de YTG Cloud-instellingen.</string>
+    <string name="dub_speak_subtitles">Ondertitels voorlezen (AI-nasynchronisatie)</string>
+    <string name="dub_summary">Leest de ondertitel voor over het zachter gezette originele geluid</string>
+    <string name="dub_preparing">Stem wordt klaargemaakt…</string>
+    <string name="dub_speaking">Spreekt in het %1$s</string>
+    <string name="dub_needs_subtitle_file">Ondertitels voorlezen heeft een ondertitelbestand nodig. Zet een geladen of vertaalde ondertitel aan</string>
+    <string name="dub_cant_read">Deze ondertitel kon niet worden gelezen om voor te lezen</string>
+    <string name="dub_default_voice">de standaardstem</string>
+    <string name="dub_no_engine">Dit apparaat heeft geen tekst-naar-spraakengine. Voeg er een toe in de systeeminstellingen om ondertitels te horen</string>
+    <string name="dub_no_voice">Geen %1$s stem op dit apparaat. Voeg die toe in de tekst-naar-spraakinstellingen van het systeem</string>
+    <string name="dub_passthrough">Ondertitels voorlezen is niet beschikbaar terwijl het geluid ongedecodeerd naar de receiver gaat (passthrough)</string>
 </resources>

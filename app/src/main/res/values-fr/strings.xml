@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">Compte %1$d</string>
     <string name="tg_account_add">Ajouter un autre compte</string>
     <string name="cloud_other_account">Enregistré avec un autre compte Telegram. Définissez-le par défaut dans les réglages YTG Cloud.</string>
+    <string name="dub_speak_subtitles">Lire les sous-titres à voix haute (doublage IA)</string>
+    <string name="dub_summary">Lit le sous-titre à voix haute par-dessus le son original baissé</string>
+    <string name="dub_preparing">Préparation de la voix…</string>
+    <string name="dub_speaking">Lecture en %1$s</string>
+    <string name="dub_needs_subtitle_file">La lecture des sous-titres a besoin d\'un fichier de sous-titres. Activez un sous-titre chargé ou traduit</string>
+    <string name="dub_cant_read">Impossible de lire ce sous-titre à voix haute</string>
+    <string name="dub_default_voice">la voix par défaut</string>
+    <string name="dub_no_engine">Cet appareil n\'a pas de moteur de synthèse vocale. Ajoutez-en un dans les paramètres du système pour entendre les sous-titres</string>
+    <string name="dub_no_voice">Aucune voix %1$s sur cet appareil. Ajoutez-la dans les paramètres de synthèse vocale du système</string>
+    <string name="dub_passthrough">La lecture des sous-titres n\'est pas disponible quand le son va au récepteur sans être décodé (passthrough)</string>
 </resources>

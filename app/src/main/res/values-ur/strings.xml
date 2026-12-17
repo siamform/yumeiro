@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">اکاؤنٹ %1$d</string>
     <string name="tg_account_add">دوسرا اکاؤنٹ شامل کریں</string>
     <string name="cloud_other_account">دوسرے ٹیلیگرام اکاؤنٹ سے محفوظ کیا گیا۔ YTG Cloud ترتیبات میں اسے ڈیفالٹ بنائیں۔</string>
+    <string name="dub_speak_subtitles">سب ٹائٹل بول کر سنائیں (AI ڈب)</string>
+    <string name="dub_summary">اصل آواز دھیمی کر کے سب ٹائٹل بلند آواز میں پڑھتا ہے</string>
+    <string name="dub_preparing">آواز تیار ہو رہی ہے…</string>
+    <string name="dub_speaking">%1$s میں بول رہا ہے</string>
+    <string name="dub_needs_subtitle_file">سب ٹائٹل بول کر سنانے کے لیے سب ٹائٹل فائل چاہیے۔ لوڈ یا ترجمہ شدہ سب ٹائٹل آن کریں</string>
+    <string name="dub_cant_read">یہ سب ٹائٹل بولنے کے لیے پڑھا نہیں جا سکا</string>
+    <string name="dub_default_voice">ڈیفالٹ آواز</string>
+    <string name="dub_no_engine">اس ڈیوائس میں کوئی ٹیکسٹ ٹو اسپیچ انجن نہیں۔ سب ٹائٹل سننے کے لیے سسٹم سیٹنگز میں ایک شامل کریں</string>
+    <string name="dub_no_voice">اس ڈیوائس پر %1$s آواز نہیں ہے۔ اسے سسٹم کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں شامل کریں</string>
+    <string name="dub_passthrough">جب آواز ڈی کوڈ کیے بغیر ریسیور کو جاتی ہے (passthrough) تو سب ٹائٹل بول کر سنانا دستیاب نہیں</string>
 </resources>

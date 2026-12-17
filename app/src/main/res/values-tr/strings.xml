@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">Hesap %1$d</string>
     <string name="tg_account_add">Başka hesap ekle</string>
     <string name="cloud_other_account">Başka bir Telegram hesabıyla kaydedildi. YTG Cloud ayarlarında varsayılan yapın.</string>
+    <string name="dub_speak_subtitles">Altyazıları seslendir (yapay zekâ dublajı)</string>
+    <string name="dub_summary">Altyazıyı kısılmış orijinal sesin üzerinde sesli okur</string>
+    <string name="dub_preparing">Ses hazırlanıyor…</string>
+    <string name="dub_speaking">%1$s seslendiriliyor</string>
+    <string name="dub_needs_subtitle_file">Altyazı seslendirme bir altyazı dosyası gerektirir. Yüklenmiş veya çevrilmiş bir altyazıyı açın</string>
+    <string name="dub_cant_read">Bu altyazı seslendirmek için okunamadı</string>
+    <string name="dub_default_voice">varsayılan ses</string>
+    <string name="dub_no_engine">Bu cihazda metin okuma motoru yok. Altyazıları duymak için sistem ayarlarından bir tane ekleyin</string>
+    <string name="dub_no_voice">Bu cihazda %1$s ses yok. Sistemin metin okuma ayarlarından ekleyin</string>
+    <string name="dub_passthrough">Ses çözülmeden alıcıya giderken (passthrough) altyazı seslendirme kullanılamaz</string>
 </resources>

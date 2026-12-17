@@ -5667,4 +5667,14 @@
     <string name="tg_account_n">アカウント %1$d</string>
     <string name="tg_account_add">別のアカウントを追加</string>
     <string name="cloud_other_account">別の Telegram アカウントで保存されています。YTG Cloud の設定でそのアカウントをデフォルトにしてください。</string>
+    <string name="dub_speak_subtitles">字幕を読み上げる（AI吹き替え）</string>
+    <string name="dub_summary">元の音を下げて字幕を読み上げます</string>
+    <string name="dub_preparing">音声を準備中…</string>
+    <string name="dub_speaking">%1$sで読み上げ中</string>
+    <string name="dub_needs_subtitle_file">字幕の読み上げには字幕ファイルが必要です。読み込んだ字幕か翻訳した字幕をオンにしてください</string>
+    <string name="dub_cant_read">この字幕を読み上げ用に読み込めませんでした</string>
+    <string name="dub_default_voice">デフォルトの音声</string>
+    <string name="dub_no_engine">この端末には音声合成エンジンがありません。字幕を聞くにはシステム設定で追加してください</string>
+    <string name="dub_no_voice">この端末には%1$sの音声がありません。システムの音声合成設定で追加してください</string>
+    <string name="dub_passthrough">音声をデコードせずにレシーバーへ送っている間（パススルー）は字幕の読み上げを使えません</string>
 </resources>

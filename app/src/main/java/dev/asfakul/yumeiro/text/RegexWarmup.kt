@@ -87,6 +87,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.sources.ecosystem.HikariRepoParser", // r28 item 19 Hikari repo
         "dev.asfakul.yumeiro.sources.ecosystem.ZangetsuAdapter", // r28 item 19 Zangetsu details
         "dev.asfakul.yumeiro.subtitles.translate.SubCues", // B20 S6 subtitle parsing
+        "dev.asfakul.yumeiro.subtitles.dub.DubPlan", // r54 item 8 spoken subtitle lines
         "dev.asfakul.yumeiro.sports.SportsScores",
         "dev.asfakul.yumeiro.tracking.Trakt",
         "dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch",
