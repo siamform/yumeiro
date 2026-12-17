@@ -157,6 +157,16 @@ object MediaMux {
     const val MAX_AUDIO = 4
 
     /**
+     * r57: a join that failed (a track the writer refuses, a file with no audio / video track, a broken sample). The
+     * same files fail the same way every time, so the download stops at once with this message instead of being
+     * retried as a network error ("Network error — Couldn't join…", ~4 min of "downloading"). The cause chain is
+     * kept, so a full disk is still told apart ([DiskFull.isDiskFull]).
+     */
+    class JoinFailed(detail: String, cause: Throwable? = null) : IOException(
+        if (detail.startsWith("Couldn't join")) detail else "Couldn't join video and audio: $detail", cause,
+    )
+
+    /**
      * r37 item 22: joins a video-only file and every audio file in [audios] into one file with one track each, so
      * the person can switch dub / original offline. The first audio is the default. A track's language goes into
      * the file (the player names it). Samples of all tracks are interleaved by timestamp.
@@ -180,7 +190,7 @@ object MediaMux {
             }
         } catch (t: Throwable) {
             sources.forEach { runCatching { it.first.release() } }
-            throw t
+            throw if (t is kotlinx.coroutines.CancellationException) t else JoinFailed(t.message ?: t.javaClass.simpleName, t)
         }
         var muxer: Writer? = null
         try {
@@ -223,7 +233,7 @@ object MediaMux {
             w.stop()
         } catch (t: Throwable) {
             out.delete()
-            throw if (t is IOException) t else IOException("Couldn't join video and audio: ${t.message}", t)
+            throw if (t is kotlinx.coroutines.CancellationException) t else JoinFailed(t.message ?: t.javaClass.simpleName, t)
         } finally {
             muxer?.let { m -> runCatching { m.release() } }
             sources.forEach { runCatching { it.first.release() } }

@@ -170,6 +170,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // piece and can write a side file after delete removed them; clean up once it stopped.
             if (OnlineDownloads.get(id) == null && item.fileName.isNotBlank()) runCatching { OnlineDownloads.removeFiles(OnlineDownloads.fileOf(applicationContext, item)) }
             throw e
+        } catch (e: MediaMux.JoinFailed) {
+            return joinFailed(id, notifId, label, item, e)
         } catch (e: Throwable) {
             Log.w(LOG, "download ${item.title}", e)
             val diskFull = e is DiskFull || DiskFull.isDiskFull(e)
@@ -188,11 +190,30 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // A full disk doesn't get better by retrying; the partial file stays for a later resume.
             // r54: YTG Cloud's own stops (not signed in, no passphrase, another account) wait for the person, not the network.
             val retry = cloudStop == null && (!diskFull && e is IOException && e !is HttpStatus && e !is NoLink && runAttemptCount < 3)
-            if (retry) return Result.retry()
+            // r57: waiting for the retry shows as queued, not as a download that sits still.
+            if (retry) { OnlineDownloads.stopped(id); return Result.retry() }
             OnlineDownloads.failed(id, msg)
             done(id, notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
             return Result.failure()
         }
+    }
+
+    /**
+     * r57: the tracks downloaded but couldn't be joined (MediaMux.JoinFailed). The same files fail the same way every
+     * time, so it stops now (it was retried as a network error and showed "downloading" for minutes). The tracks
+     * are removed, so "tap retry" downloads them afresh; on a full disk they stay for the join after space is freed.
+     */
+    private fun joinFailed(id: String, notifId: Int, label: String, item: OnlineDownloads.Item, e: MediaMux.JoinFailed): Result {
+        Log.w(LOG, "join ${item.title}", e)
+        val diskFull = DiskFull.isDiskFull(e)
+        if (!diskFull && item.fileName.isNotBlank()) {
+            val part = OnlineDownloads.fileOf(applicationContext, item).let { File(it.parentFile, it.name + ".part") }
+            part.delete(); OnlineDownloads.removeSideFiles(part)
+        }
+        val msg = if (diskFull) tr(R.string.storage_full_free_up_space_then, "Storage full — free up space, then tap retry") else e.message.orEmpty()
+        OnlineDownloads.failed(id, msg)
+        done(id, notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
+        return Result.failure()
     }
 
     /** r54: what a YTG Cloud stop says (it was "Network error — …" and retried 3 times); null for any other error. */

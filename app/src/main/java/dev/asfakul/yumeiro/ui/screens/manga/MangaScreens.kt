@@ -862,8 +862,23 @@ internal class PageBitmap(val strips: List<Bitmap>, val width: Int, val height: 
     val bytes: Int get() = strips.sumOf { it.byteCount }
 }
 
-private val pageCache = object : android.util.LruCache<String, PageBitmap>(64 * 1024 * 1024) {
+// r57 item 28 (#102, "downloaded manga: black page, still loading"): 64 MB held only four 1080x3200 pages (14 MB
+// each), so reading ahead pushed out the very page that came next and it was decoded again on screen. The cache
+// now grows with the app's memory (a quarter of the heap, 64–256 MB) and reading ahead stops before it would push
+// out what it made ([readAheadBudget]).
+private val pageCache = object : android.util.LruCache<String, PageBitmap>(
+    (Runtime.getRuntime().maxMemory() / 4).coerceIn(64L * 1024 * 1024, 256L * 1024 * 1024).toInt(),
+) {
     override fun sizeOf(key: String, value: PageBitmap) = value.bytes
+}
+
+/** Decoded bytes reading ahead may hold (with the page on screen) without pushing a page it made out of the cache. */
+private fun readAheadBudget(): Int = pageCache.maxSize() / 4 * 3
+
+/** The decoded page if it is ready (no wait), so a page scrolled to shows on its first frame. */
+private fun cachedPage(provider: MangaProvider, page: MangaPageRef, original: Boolean): PageBitmap? {
+    val bytesKey = dev.asfakul.yumeiro.sources.manga.MangaChapterPreload.key(provider.id, page)
+    return pageCache.get(if (original) "$bytesKey|o" else bytesKey)
 }
 
 private suspend fun loadPage(context: android.content.Context, provider: MangaProvider, page: MangaPageRef, lowRam: Boolean, original: Boolean = false): PageBitmap = withContext(Dispatchers.IO) {
@@ -1072,8 +1087,11 @@ private fun MangaReaderChapter(
         val pr = provider ?: return@LaunchedEffect
         snapshotFlow { current }.distinctUntilChanged().collectLatest { c ->
             kotlinx.coroutines.delay(250)
+            var held = list.getOrNull(c)?.let { cachedPage(pr, it, rs.originalQuality)?.bytes } ?: 0
             for (i in MangaReaderControls.preload(c, list.size, lowRamReader)) {
-                runCatching { loadPage(context, pr, list[i], lowRamReader, rs.originalQuality) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                if (held >= readAheadBudget()) break
+                runCatching { held += loadPage(context, pr, list[i], lowRamReader, rs.originalQuality).bytes }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             }
         }
     }
@@ -1648,7 +1666,10 @@ private fun rememberPageBitmap(provider: MangaProvider, page: MangaPageRef, atte
     val original = LocalOriginalPages.current
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
-    val bmp by produceState<Result<PageBitmap>?>(null, page, attempt, original) {
+    // r57 item 28: a page already decoded starts with its picture (no frame of the black placeholder).
+    val ready = remember(provider, page, original) { cachedPage(provider, page, original) }
+    val bmp by produceState<Result<PageBitmap>?>(ready?.let { Result.success(it) }, page, attempt, original) {
+        if (attempt == 0 && value?.getOrNull()?.let { it === cachedPage(provider, page, original) } == true) return@produceState
         value = try { Result.success(loadPage(context, provider, page, lowRam, original)) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Throwable) { Result.failure(e) }
