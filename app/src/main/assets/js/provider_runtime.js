@@ -245,6 +245,14 @@
       host("http_async", [id, "http_" + method.toLowerCase(), JSON.stringify(args)]);
     });
   }
+  // r56: another long host job on the same pool (SkyStream's solveCaptcha). Resolves with the host's answer object.
+  G.__hostAsync = function (channel, args) {
+    var id = ++reqId;
+    return new Promise(function (resolve, reject) {
+      waiting[id] = { ok: resolve, fail: reject, url: str(channel) };
+      host("http_async", [id, str(channel), JSON.stringify(args || [])]);
+    });
+  };
   G.__httpDone = function (id) {
     var w = waiting[id], raw = host("http_take", [id]);
     if (!w) return;

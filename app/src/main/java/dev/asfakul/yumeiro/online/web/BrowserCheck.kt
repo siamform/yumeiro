@@ -60,6 +60,10 @@ object BrowserCheck {
         /** Opened by the user (captcha / sign in): never auto-closes, finished with Done. */
         val manual: Boolean = false,
         val purpose: Purpose = Purpose.CHECK,
+        /** r56: a Turnstile widget page ([CaptchaTokens]) shown for [url]'s site instead of loading [url]. */
+        val html: String? = null,
+        /** r56: where the widget's token goes. */
+        internal val token: CompletableDeferred<String>? = null,
     )
 
     /** Why a site page is shown. */
@@ -582,7 +586,37 @@ object BrowserCheck {
     }
 
     /** Called by the UI when the user closes the check page. */
-    fun cancel() { _pending.value?.done?.complete(false); _pending.value = null }
+    fun cancel() {
+        val p = _pending.value
+        p?.done?.complete(false); _pending.value = null
+        // r56: the user closed a Turnstile widget: the site is paused like any closed check.
+        if (p?.token != null && !p.token.isCompleted) VerificationCenter.report(p.host, VerificationCenter.Outcome.CLOSED_BY_USER)
+    }
+
+    /** r56: the app context (null before [init]). */
+    internal fun context(): Context? = appContext
+
+    /** r56: shows [CaptchaTokens]' widget page for [origin] in the check sheet (only after the user tapped Verify). */
+    internal fun openToken(origin: String, html: String, token: CompletableDeferred<String>) {
+        val host = runCatching { java.net.URI(origin).host }.getOrNull() ?: return
+        _pending.value?.done?.complete(false)
+        val done = CompletableDeferred<Boolean>()
+        _pending.value = Pending(origin, host, done, html = html, token = token)
+        scope.launch { try { done.await() } finally { if (_pending.value?.done === done) _pending.value = null } }
+    }
+
+    /** r56: the sheet read a token from the widget. */
+    fun deliverToken(value: String) {
+        val p = _pending.value ?: return
+        p.token?.complete(value)
+        p.done.complete(true)
+    }
+
+    /** r56: the wait for [token] ended without one: its sheet, if open, closes. */
+    internal fun closeToken(token: CompletableDeferred<String>) {
+        val p = _pending.value ?: return
+        if (p.token === token) { p.done.complete(false); _pending.value = null }
+    }
 
     /** Called by the UI when the user taps Done on a page they opened themselves. */
     fun finish() { _pending.value?.done?.complete(true) }
@@ -590,7 +624,7 @@ object BrowserCheck {
     /** Called by the UI after each page load of the check page. */
     fun onPageLoaded(url: String) {
         val p = _pending.value ?: return
-        if (p.manual) return
+        if (p.manual || p.html != null) return
         if (hasClearance(webCookies(p.url)) || hasClearance(webCookies(url))) p.done.complete(true)
     }
 
