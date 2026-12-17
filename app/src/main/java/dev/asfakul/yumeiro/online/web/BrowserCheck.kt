@@ -665,27 +665,24 @@ object BrowserCheck {
             val host = request.url.host
             // r54 item 29: the extension's own pass for this site goes out unchanged (a redirect to another site still
             // gets that site's pass).
-            if (bringsOwnPass(request) && chain.call().request().url.host == host) return chain.proceed(request)
-            val c = cleared[host] ?: cleared.entries.firstOrNull { host.endsWith("." + it.key) }?.value
-                ?: return chain.proceed(request)
-            return chain.proceed(withClearance(request, c))
+            val own = bringsOwnPass(request) && chain.call().request().url.host == host
+            val c = if (own) null else cleared[host] ?: cleared.entries.firstOrNull { host.endsWith("." + it.key) }?.value
+            return chain.proceed(c?.let { withClearance(request, it) } ?: request)
         }
+    }
+
+    private fun passThrough(chain: okhttp3.Interceptor.Chain, request: Request): Response {
+        if (request.header(SKIP_HEADER) != null) return chain.proceed(request.newBuilder().removeHeader(SKIP_HEADER).build())
+        return chain.proceed(request).also { if (verdict(it) == Verdict.CHALLENGE) noteChallenge(request.url.host, url = request.url.toString()) }
     }
 
     private class CheckInterceptor(private val interactive: Boolean) : okhttp3.Interceptor {
         override fun intercept(chain: okhttp3.Interceptor.Chain): Response {
             var request = chain.request()
-            if (request.header(SKIP_HEADER) != null) {
-                return chain.proceed(request.newBuilder().removeHeader(SKIP_HEADER).build())
-            }
-            val host = request.url.host
-            // r54 item 29: the extension passed the check itself; its pass and agent go out as they are, and a new check
+            // r54 item 29: an extension that passed the check itself sends its pass and agent as they are, and a new check
             // goes back to it (it passes it again its own way, as in CloudStream).
-            if (bringsOwnPass(request)) {
-                val own = chain.proceed(request)
-                if (verdict(own) == Verdict.CHALLENGE) noteChallenge(host, url = request.url.toString())
-                return own
-            }
+            if (request.header(SKIP_HEADER) != null || bringsOwnPass(request)) return passThrough(chain, request)
+            val host = request.url.host
             clearanceFor(host)?.let { request = withClearance(request, it) }
             request = withSiteCookies(request)
             val response = chain.proceed(request)
