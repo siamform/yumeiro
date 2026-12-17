@@ -13,6 +13,7 @@ import androidx.media3.common.Format
  * format and channels): "1080p", "HEVC", "10-bit", "HDR10", "E-AC-3 5.1". Built from the formats that are playing.
  * Unknown parts are left out. Pure.
  */
+@androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class]) // Format.colorInfo / lumaBitdepth, pinned Media3
 object MediaBadges {
     fun of(video: Format?, audio: Format?): List<String> = video(
         width = video?.width ?: Format.NO_VALUE,

@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -47,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -184,18 +184,18 @@ fun VideoPlayerActionRow(
     val items = remember(order, hidden, qualityLabel != null, isPipSupported, rotationDegrees != 0, enhanceLabel != null, onOpenInClick != null) {
         PlayerActionRowPlan.items(order, hidden, qualityLabel != null, isPipSupported, rotationDegrees != 0, enhanceLabel != null, onOpenInClick != null)
     }
-    BoxWithConstraints(modifier.fillMaxWidth().testTag("video_action_row")) {
-        val full = maxWidth
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+    Box(modifier.fillMaxWidth().testTag("video_action_row")) {
             // r55 item 21 (owner: "no double containers"): separate glass circles, no tray behind them. The row is two
             // clusters: what you change while watching on the left, More / Screenshot / Full screen on the right.
+            // r56: only the left cluster scrolls sideways when a narrow portrait phone can't fit it; the right one
+            // stays put, so More and Full screen are always on screen (they used to scroll out of sight).
             Row(
-                Modifier.widthIn(min = full).testTag("video_action_tray"),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                Modifier.fillMaxWidth().testTag("video_action_tray"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+            val leftScroll = rememberScrollState()
             Row(
-                Modifier.testTag("video_action_left"),
+                Modifier.weight(1f).scrollFade(leftScroll).horizontalScroll(leftScroll).testTag("video_action_left"),
                 horizontalArrangement = Arrangement.spacedBy(PlayerKit.ToolGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -233,7 +233,7 @@ fun VideoPlayerActionRow(
                     }
                 }
             }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(8.dp))
             Row(
                 Modifier.testTag("video_action_right"),
                 horizontalArrangement = Arrangement.spacedBy(PlayerKit.ToolGap),
@@ -248,7 +248,6 @@ fun VideoPlayerActionRow(
                 trailing()
             }
             }
-        }
     }
 }
 
@@ -328,3 +327,30 @@ object ActionRowSize {
     val Tile = PlayerKit.Kind.COMPACT.tile
     val Icon = PlayerKit.Kind.COMPACT.icon
 }
+
+/**
+ * r56 item 21: when the left cluster scrolls, its cut edge fades out (32 dp) instead of slicing a circle in half, so it
+ * reads as "more this way". Draw phase only (no recomposition while scrolling); off when everything fits.
+ */
+private fun Modifier.scrollFade(state: androidx.compose.foundation.ScrollState): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val w = 32.dp.toPx().coerceAtMost(size.width / 2f)
+        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val opaque = androidx.compose.ui.graphics.Color.Black
+        val clear = androidx.compose.ui.graphics.Color.Transparent
+        // In RTL the scroll's "forward" end is on the left.
+        val fadeRight = if (rtl) state.canScrollBackward else state.canScrollForward
+        val fadeLeft = if (rtl) state.canScrollForward else state.canScrollBackward
+        if (fadeRight) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(opaque, clear), startX = size.width - w, endX = size.width),
+            topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+        if (fadeLeft) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(clear, opaque), startX = 0f, endX = w),
+            size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }

@@ -71,6 +71,8 @@ class R53Item21DeviceTest {
     }
 
     @After fun tearDown() {
+        // The "Screenshot saved" pill outlives its test; clear it so the next test's screenshots show the seek row.
+        repeat(3) { dev.asfakul.yumeiro.ui.components.AppMessages.current.value?.let { m -> runCatching { rule.runOnUiThread { dev.asfakul.yumeiro.ui.components.AppMessages.dismiss(m.id) } } } }
         runCatching { rule.runOnUiThread { PlaybackSession.releaseNow() } }
         runCatching { server.close() }
     }
@@ -167,12 +169,14 @@ class R53Item21DeviceTest {
         openPaused("Times update")
         rule.runOnUiThread { PlaybackSession.playerForTest?.seekTo(0L); PlaybackSession.playerForTest?.play() }
         showControls("video_time_position")
+        fun secs(t: String) = t.substringBefore("  /").trimStart('-').split(':').fold(0) { a, p -> a * 60 + (p.toIntOrNull() ?: 0) }
+        // r56: a slow phone (api33-lowram) still showed the pre-seek "00:02" for a frame; start from the seek's label.
+        runCatching { rule.waitUntil(5_000) { showControls("video_time_position"); secs(text("video_time_position")) <= 1 } }
         val e0 = text("video_time_position"); val r0 = text("video_time_duration")
         var e1 = e0; var r1 = r0
-        val moved = runCatching { rule.waitUntil(8_000) { showControls("video_time_position"); e1 = text("video_time_position"); r1 = text("video_time_duration"); e1 != e0 && r1 != r0 }; true }.getOrDefault(false)
+        val moved = runCatching { rule.waitUntil(8_000) { showControls("video_time_position"); e1 = text("video_time_position"); r1 = text("video_time_duration"); secs(e1) > secs(e0) && secs(r1) < secs(r0) }; true }.getOrDefault(false)
         log("elapsed $e0 -> $e1, remaining $r0 -> $r1")
         assertTrue("elapsed and remaining move while playing ($e0 -> $e1, $r0 -> $r1)", moved)
-        fun secs(t: String) = t.substringBefore("  /").trimStart('-').split(':').fold(0) { a, p -> a * 60 + (p.toIntOrNull() ?: 0) }
         assertTrue("elapsed grows", secs(e1) > secs(e0)); assertTrue("remaining shrinks", secs(r1) < secs(r0))
         assertTrue("right label keeps '-left  /  length' (${text("video_time_duration")})", text("video_time_duration").contains("  /  "))
     }
@@ -260,5 +264,56 @@ class R53Item21DeviceTest {
         assertTrue("D-pad Up reaches the top row ($seen)", reachedTop)
         assertTrue("D-pad Down reaches the seek bar ($seen)", reachedSeek)
         assertTrue("D-pad Down reaches the action row ($seen)", reachedRow)
+    }
+
+    /**
+     * r56 item 21 polish: with a long title, in portrait and (phones) after Full screen in landscape, no control is
+     * cut off by the screen edge and no two controls overlap. Screenshots of both for the review.
+     */
+    @Test fun r56_layoutHoldsInPortraitAndLandscape() {
+        openPaused("Oppenheimer (2023) IMAX 1080p 10bit BluRay HEVC x265 Hindi English 5.1 a very long title")
+        checkLayout(if (tv) "tv" else "portrait")
+        if (tv) return
+        // The system's one-time "Viewing full screen" card would cover the landscape screenshot.
+        runCatching { inst.uiAutomation.executeShellCommand("settings put secure immersive_mode_confirmations confirmed").close() }
+        tap("video_fullscreen_btn")
+        val wide = runCatching {
+            rule.waitUntil(10_000) { ctx.resources.displayMetrics.let { it.widthPixels > it.heightPixels } }; true
+        }.getOrDefault(false)
+        log("landscape after Full screen: $wide")
+        Thread.sleep(800)
+        showControls("video_seek_row")
+        wait("controls in landscape") { has("video_seek_row") && has("video_player_title_pill") }
+        checkLayout("landscape")
+        tap("video_fullscreen_btn")
+    }
+
+    private fun checkLayout(name: String) {
+        rule.waitForIdle()
+        Thread.sleep(400)
+        FirstRun.shot("r56_item21_$name")
+        val root = rule.onAllNodesWithTag("video_player_root", true)[0].fetchSemanticsNode().boundsInRoot
+        val fixed = listOf("video_player_back_btn_tile", "video_player_title_pill", "video_time_position", "video_seekbar",
+            "video_time_duration", "video_play_pause_btn", "video_previous_btn_tile", "video_next_btn_tile")
+        val tiles = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("tagged") { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }, true)
+            .fetchSemanticsNodes().mapNotNull { n ->
+                val t = n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { "" }
+                if (t.endsWith("_btn_tile") && t !in fixed) t to n.boundsInRoot else null
+            }.distinctBy { it.first }
+        val boxes = fixed.filter { has(it) }.map { it to rule.onAllNodesWithTag(it, true)[0].fetchSemanticsNode().boundsInRoot } + tiles
+        log("$name root=$root boxes=${boxes.joinToString { "${it.first}=${it.second}" }}")
+        // Inside the player (the action row may scroll sideways, so its circles are only checked against each other).
+        for ((t, b) in boxes) if (t in fixed) {
+            assertTrue("$name: $t inside the player ($b in $root)", b.left >= root.left - 1f && b.right <= root.right + 1f && b.top >= root.top - 1f && b.bottom <= root.bottom + 1f)
+        }
+        for (i in boxes.indices) for (j in i + 1 until boxes.size) {
+            val (ta, a) = boxes[i]; val (tb, b) = boxes[j]
+            val ov = a.intersect(b)
+            assertTrue("$name: $ta and $tb overlap ($a / $b)", ov.width <= 1f || ov.height <= 1f)
+        }
+        // The title pill ends before the top tools; the time labels are not squeezed to an ellipsis.
+        val pill = rule.onAllNodesWithTag("video_player_title_pill", true)[0].fetchSemanticsNode().boundsInRoot
+        assertTrue("$name: title pill has room (${pill.width})", pill.width > 120f * ctx.resources.displayMetrics.density)
+        assertTrue("$name: right time label full (${text("video_time_duration")})", text("video_time_duration").contains("  /  "))
     }
 }
