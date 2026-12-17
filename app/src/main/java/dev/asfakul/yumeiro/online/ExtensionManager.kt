@@ -867,14 +867,17 @@ object ExtensionManager {
             PluginManagerHook.currentlyLoading(file.absolutePath)
             // CloudStream loads plugins with the activity as context; some extensions rely on that.
             val loadContext = com.lagradost.cloudstream3.CommonActivity.activity ?: context
-            try {
-                if (instance is Plugin) instance.load(loadContext) else instance.load()
-            } finally { PluginManagerHook.currentlyLoading(null) }
+            runLoad(instance, loadContext)
             synchronized(plugins) { plugins[ext.key] = instance }
             val mine = APIHolder.allProviders.toList().filter { it.sourcePlugin == file.absolutePath }
             mine.forEach { api -> runCatching { api.init() } }
             Log.i(TAG, "Loaded ${ext.internalName}: ${mine.map { it.name }}")
             LoadInfo(mine.map { it.name }, loaded = true)
+        } catch (t: NeedsScreen) {
+            removeRegistrations(file.absolutePath)
+            BackgroundLoad.waiting += ext.key
+            Log.i(TAG, "${ext.internalName} needs the app's screen to load: waits for it (${t.cause?.message?.take(120)})")
+            LoadInfo(waiting = true)
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to load ${ext.internalName}", t)
             // Remove anything it managed to register before failing.
@@ -882,6 +885,25 @@ object ExtensionManager {
             LoadInfo(error = describeLoadError(t))
         }
     }
+
+    /** Runs the plugin's load; a failed cast of the context without a screen is [NeedsScreen]. */
+    private fun runLoad(instance: BasePlugin, loadContext: Context) {
+        try {
+            if (instance is Plugin) instance.load(loadContext) else instance.load()
+        } catch (e: ClassCastException) {
+            if (loadContext is android.app.Activity) throw e
+            throw NeedsScreen(e)
+        } finally { PluginManagerHook.currentlyLoading(null) }
+    }
+
+    /**
+     * r54 (sweep 50028293996: CNC Verse's SKTech, PlayZ TV, Sportzx, PlayFy and Subscription Manager "can't run in this
+     * app: not a CloudStream extension"). CloudStream always loads a plugin from its activity, and these plugins cast
+     * the context they get to an activity. With no screen (a background job started the process, or a test) Yumeiro
+     * passed the application context, the cast failed and the install was refused. Such a plugin now waits for the
+     * app's screen like a WebView plugin does ([BackgroundLoad.waiting], loaded by [loadWaiting]).
+     */
+    private class NeedsScreen(cause: ClassCastException) : Exception(cause)
 
     /**
      * R28 item 3: an extension from the market loaded for one search only, never installed. Its providers are not in
