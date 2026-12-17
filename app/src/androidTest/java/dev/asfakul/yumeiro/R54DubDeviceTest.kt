@@ -80,7 +80,12 @@ class R54DubDeviceTest {
         flow.value.toString()
     }.getOrDefault("missing")
     private fun traceText(): String = call(mixer(), "traceForTest") as String
-    private fun trace(): List<Row> = traceText().lines().mapNotNull { l ->
+    /**
+     * The rows after the seek to [from]: blocks the audio sink had queued before the seek (r57: on the low-RAM phone
+     * the voice takes long to load, playback is already past line 1 then, and its ducked blocks came first).
+     */
+    private fun trace(from: Long): List<Row> = traceRows().dropWhile { it.ms !in from..from + 3_000 }
+    private fun traceRows(): List<Row> = traceText().lines().mapNotNull { l ->
         l.trim().split(' ').takeIf { it.size == 4 && it[0].toLongOrNull() != null }?.let { Row(it[0].toLong(), it[1].toFloat(), it[2].toFloat(), it[3].toFloat()) }
     }
 
@@ -209,7 +214,7 @@ class R54DubDeviceTest {
         onPlayer { it.seekTo(5_000) }
         play()
         wait("played past line 1", 60_000) { positionMs() in 13_400..20_000 }
-        var rows = trace()
+        var rows = trace(5_000)
         log("trace rows ${rows.size}")
         checkLine(rows, cues[0].first, "line 1")
         val before = rows.filter { it.ms in 8_000L..10_800L }
@@ -220,7 +225,7 @@ class R54DubDeviceTest {
         onPlayer { it.seekTo(55_000) }
         play()
         wait("played past line 4", 60_000) { positionMs() in 61_800..70_000 }
-        rows = trace()
+        rows = trace(55_000)
         checkLine(rows, cues[3].first, "line 4 after a seek")
         FirstRun.shot("r54_dub_after_seek")
         assertTrue("playback keeps going", onPlayer { it.playbackState == Player.STATE_READY || it.playbackState == Player.STATE_BUFFERING } == true)
