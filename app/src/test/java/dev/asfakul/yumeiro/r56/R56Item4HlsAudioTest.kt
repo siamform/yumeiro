@@ -80,4 +80,10 @@ vo.m3u8
         assertFalse(MediaMux.mp4NeedsMedia3Writer(listOf("audio/mp4a-latm", null)))
         assertFalse(MediaMux.mp4NeedsMedia3Writer(emptyList()))
     }
+
+    @Test fun opusInWebmNeedsAndroid8ForThePlatformWriter() {
+        assertFalse(MediaMux.webmTakes(listOf("audio/opus"), sdk = 24))
+        assertTrue(MediaMux.webmTakes(listOf("audio/vorbis"), sdk = 24))
+        assertTrue(MediaMux.webmTakes(listOf("audio/opus"), sdk = 26))
+    }
 }

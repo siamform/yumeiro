@@ -11,12 +11,16 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.os.Build
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.FileDataSource
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.inspector.MediaExtractorCompat
 import androidx.media3.muxer.MediaMuxerCompat
+import androidx.media3.muxer.SeekableMuxerOutput
+import androidx.media3.muxer.WebmMuxer
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -42,6 +46,13 @@ object MediaMux {
      */
     fun mp4NeedsMedia3Writer(audioMimes: List<String?>): Boolean =
         audioMimes.any { it == MimeTypes.AUDIO_OPUS || it == MimeTypes.AUDIO_VORBIS }
+
+    /**
+     * r56 item 4: the platform WebM writer takes Opus from Android 8 (TV api24: "Track (audio/opus) … is not
+     * supported", the VP9 + Opus download never finished). Below that Media3's WebM writer joins it. Pure.
+     */
+    fun webmTakes(audioMimes: List<String?>, sdk: Int = Build.VERSION.SDK_INT): Boolean =
+        sdk >= Build.VERSION_CODES.O || audioMimes.none { it == MimeTypes.AUDIO_OPUS }
 
     /** The few MediaExtractor calls the join needs, so both readers can drive it. */
     private interface Reader {
@@ -110,6 +121,20 @@ object MediaMux {
         override fun release() = m.release()
     }
 
+    /** r56 item 4: Media3's WebM writer (Opus on Android 7, where the platform one refuses it); writes Cues. */
+    private class Media3WebmWriter(path: String) : Writer {
+        private val m = WebmMuxer.Builder(SeekableMuxerOutput.of(path)).build()
+        private var closed = false
+        override fun addTrack(format: MediaFormat) = m.addTrack(MediaFormatUtil.createFormatFromMediaFormat(format))
+        override fun start() = Unit
+        override fun write(track: Int, buffer: ByteBuffer, info: MediaCodec.BufferInfo) = m.writeSampleData(
+            track, buffer,
+            androidx.media3.muxer.BufferInfo(info.presentationTimeUs, info.size, if (info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0) C.BUFFER_FLAG_KEY_FRAME else 0),
+        )
+        override fun stop() { closed = true; m.close() }
+        override fun release() { if (!closed) { closed = true; m.close() } }
+    }
+
     fun merge(video: File, audio: File, out: File, webm: Boolean, onProgress: (Float) -> Unit = {}) =
         mergeAll(video, listOf(Audio(audio)), out, webm, onProgress)
 
@@ -147,8 +172,12 @@ object MediaMux {
         }
         var muxer: Writer? = null
         try {
-            val media3Writer = media3 || (!webm && mp4NeedsMedia3Writer(sources.drop(1).map { it.second.getString(MediaFormat.KEY_MIME) }))
-            val w: Writer = if (media3Writer) Media3Writer(out.absolutePath) else PlatformWriter(out.absolutePath, webm)
+            val audioMimes = sources.drop(1).map { it.second.getString(MediaFormat.KEY_MIME) }
+            val w: Writer = when {
+                webm && !webmTakes(audioMimes) -> Media3WebmWriter(out.absolutePath)
+                media3 || (!webm && mp4NeedsMedia3Writer(audioMimes)) -> Media3Writer(out.absolutePath)
+                else -> PlatformWriter(out.absolutePath, webm)
+            }
             muxer = w
             val ids = sources.map { (_, format) -> w.addTrack(format) }
             val durationUs = sources.maxOf { (_, f) -> if (f.containsKey(MediaFormat.KEY_DURATION)) f.getLong(MediaFormat.KEY_DURATION) else 0L }
