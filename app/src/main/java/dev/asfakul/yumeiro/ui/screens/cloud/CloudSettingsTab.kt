@@ -111,7 +111,7 @@ private fun FolderGroup(s: CloudSettings.State) {
     GroupLabel(tr(R.string.cloud_default_folder, "Default folder"))
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (listOf("") + index.folders).forEach { f ->
-            FilterChip(selected = s.folder == f || (f.isEmpty() && s.folder !in index.folders), onClick = { CloudSettings.setFolder(f) },
+            FilterChip(selected = s.folder == f || (f.isEmpty() && s.folder !in index.folders), onClick = { CloudSettings.setNaming(folder = f) },
                 label = { Text(if (f.isEmpty()) tr(R.string.cloud_root, "Main") else f) }, modifier = Modifier.testTag("cloud_default_folder_${f.ifEmpty { "root" }}"))
         }
     }
@@ -125,11 +125,11 @@ private fun NamingGroup(s: CloudSettings.State) {
     GlassGroup {
         Column(Modifier.padding(14.dp)) {
             var t by remember { mutableStateOf(s.template) }
-            OutlinedTextField(t, { t = it; CloudSettings.setTemplate(it) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("cloud_template"))
+            OutlinedTextField(t, { t = it; CloudSettings.setNaming(template = it) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("cloud_template"))
             Text(tr(R.string.cloud_template_help, "Tokens: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Empty parts are left out."), color = p.textTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             var c by remember { mutableStateOf(s.custom) }
             OutlinedTextField(
-                c, { c = it; CloudSettings.setCustom(it) }, singleLine = true, label = { Text(tr(R.string.cloud_custom_text, "Custom text for {Custom}")) },
+                c, { c = it; CloudSettings.setNaming(custom = it) }, singleLine = true, label = { Text(tr(R.string.cloud_custom_text, "Custom text for {Custom}")) },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("cloud_custom"),
             )
         }

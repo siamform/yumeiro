@@ -103,12 +103,12 @@ object CloudUpload {
         val look = Look(context, meta, src, fresh = job.parts.isEmpty())
         try {
             coroutineScope {
-                var next = plan.indices.firstOrNull { it >= job.parts.size }?.let { i -> async(Dispatchers.IO) { prepare(src.maker, plan, i, tmp, seal, look) } }
+                var next = plan.indices.firstOrNull { it >= job.parts.size }?.let { i -> async(Dispatchers.IO) { look.prepare(i, plan[i], tmp, seal) } }
                 for (i in job.parts.size until plan.size) {
                     val part = next!!.await()
                     // One part ahead: the next is made while this one uploads.
-                    next = if (i + 1 < plan.size) async(Dispatchers.IO) { prepare(src.maker, plan, i + 1, tmp, seal, look) } else null
-                    job = sendPart(td, job, part, PartAt(i, plan.size, src.total, meta.name), look.thumbFor(i), onProgress)
+                    next = if (i + 1 < plan.size) async(Dispatchers.IO) { look.prepare(i + 1, plan[i + 1], tmp, seal) } else null
+                    job = sendPart(td, job, part, PartAt(i, plan.size, src.total, meta.name, look.thumbFor(i)), onProgress)
                     if (part.parentFile == tmp) part.delete()
                     CloudJobs.save(context, job)
                 }
@@ -128,9 +128,26 @@ object CloudUpload {
         private val digest = if (fresh) java.security.MessageDigest.getInstance("SHA-256") else null
         var facts: CloudThumbs.Facts? = src.probe?.let { CloudThumbs.facts(context, it, meta.id) }
 
-        fun seen(index: Int, plain: File) {
+        /** Part [i] ([range] of the file): its plain bytes seen here, then sealed when there is a [seal]. */
+        suspend fun prepare(i: Int, range: LongRange, tmp: File, seal: CloudStream.Seal?): File {
+            val plain = src.maker.make(i, range, File(tmp, "p$i"))
+            seen(i, plain)
+            if (seal == null) return plain
+            val sealed = File(tmp, "e$i")
+            CloudStream.sealPart(plain, sealed, range.first, seal)
+            if (plain.parentFile == tmp) plain.delete()
+            return sealed
+        }
+
+        private fun seen(index: Int, plain: File) {
             if (index == 0 && facts == null && meta.mime.startsWith("video/")) facts = CloudThumbs.facts(context, plain, meta.id).takeIf { it.durationSec > 0 || it.width > 0 }
-            digest?.let { d -> plain.inputStream().use { inp -> val b = ByteArray(1 shl 16); while (true) { val n = inp.read(b); if (n < 0) break; d.update(b, 0, n) } } }
+            digest?.let { hashInto(it, plain) }
+        }
+
+        private fun hashInto(d: java.security.MessageDigest, f: File) = f.inputStream().use { inp ->
+            val b = ByteArray(1 shl 16)
+            var n = inp.read(b)
+            while (n >= 0) { d.update(b, 0, n); n = inp.read(b) }
         }
 
         /** The picture sent with part 1 (unencrypted only: a sealed file shows nothing of itself in Telegram). */
@@ -147,12 +164,12 @@ object CloudUpload {
     }
 
     /** Part [index] of [count] in a [total]-byte file called [name]. */
-    private class PartAt(val index: Int, val count: Int, val total: Long, val name: String)
+    private class PartAt(val index: Int, val count: Int, val total: Long, val name: String, val thumb: CloudTd.Thumb?)
 
-    private suspend fun sendPart(td: CloudTd, job: Job, part: File, at: PartAt, thumb: CloudTd.Thumb?, onProgress: (Long, Long) -> Unit): Job {
+    private suspend fun sendPart(td: CloudTd, job: Job, part: File, at: PartAt, onProgress: (Long, Long) -> Unit): Job {
         val done = job.parts.sumOf { it.size }
         val tag = CloudSplit.caption(job.setId, at.index, at.count, at.total)
-        val sent = CloudTd.withCooldown { td.sendFile(job.chatId, part.absolutePath, at.name + "\n" + tag, tag, thumb) { up -> onProgress(done + up, at.total) } }
+        val sent = CloudTd.withCooldown { td.sendFile(job.chatId, CloudTd.Doc(part.absolutePath, at.name + "\n" + tag, tag, at.thumb)) { up -> onProgress(done + up, at.total) } }
         return job.copy(parts = job.parts + CloudPart(sent.messageId, sent.remoteFileId, part.length()))
     }
 
@@ -183,17 +200,6 @@ object CloudUpload {
         val chat = if (dest == CloudSettings.SAVED) td.savedMessages() else dest
         val header = if (meta.encrypt) android.util.Base64.encodeToString(CloudCrypt.newHeader().bytes(), android.util.Base64.NO_WRAP) else ""
         return Job(meta.id, UUID.randomUUID().toString().replace("-", "").take(16), chat, src.total, src.partSize, header = header, account = account)
-    }
-
-    /** Part [i]: its plain bytes, sealed when there is a [seal]. */
-    private suspend fun prepare(maker: PartMaker, plan: List<LongRange>, i: Int, tmp: File, seal: CloudStream.Seal?, look: Look): File {
-        val plain = maker.make(i, plan[i], File(tmp, "p$i"))
-        look.seen(i, plain)
-        if (seal == null) return plain
-        val sealed = File(tmp, "e$i")
-        CloudStream.sealPart(plain, sealed, plan[i].first, seal)
-        if (plain.parentFile == tmp) plain.delete()
-        return sealed
     }
 
     internal suspend fun client(context: Context): TdClient {

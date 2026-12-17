@@ -67,13 +67,16 @@ internal object CloudSave {
      * r55 item 27 (9): the MIME type of a cloud file from its extension. Every file used to be video/mp4 unless it was
      * mkv/webm/m4a/mp3/ts, so a .zip, .pdf or .cbz from the browser was offered "Play". Null = ask the platform. Pure.
      */
-    internal fun mimeOf(ext: String, kind: OnlineDownloads.Kind): String? = when (ext.lowercase()) {
-        "mp4", "m4v" -> if (kind == OnlineDownloads.Kind.YT_AUDIO) "audio/mp4" else "video/mp4"
-        "mkv" -> "video/x-matroska"; "webm" -> "video/webm"; "ts" -> "video/mp2t"; "mov" -> "video/quicktime"; "avi" -> "video/x-msvideo"
-        "m4a" -> "audio/mp4"; "mp3" -> "audio/mpeg"; "opus", "ogg" -> "audio/ogg"; "flac" -> "audio/flac"; "aac" -> "audio/aac"
-        "cbz" -> "application/vnd.comicbook+zip"; "cbr" -> "application/vnd.comicbook-rar"; "epub" -> "application/epub+zip"
-        "zip" -> "application/zip"; "pdf" -> "application/pdf"; "7z" -> "application/x-7z-compressed"; "rar" -> "application/vnd.rar"
-        "srt" -> "application/x-subrip"; "ass" -> "text/x-ssa"; "vtt" -> "text/vtt"; "txt" -> "text/plain"
-        else -> null
+    internal fun mimeOf(ext: String, kind: OnlineDownloads.Kind): String? = ext.lowercase().let { e ->
+        if ((e == "mp4" || e == "m4v") && kind == OnlineDownloads.Kind.YT_AUDIO) "audio/mp4" else MIMES[e]
     }
+
+    private val MIMES = mapOf(
+        "mp4" to "video/mp4", "m4v" to "video/mp4", "mkv" to "video/x-matroska", "webm" to "video/webm", "ts" to "video/mp2t",
+        "mov" to "video/quicktime", "avi" to "video/x-msvideo",
+        "m4a" to "audio/mp4", "mp3" to "audio/mpeg", "opus" to "audio/ogg", "ogg" to "audio/ogg", "flac" to "audio/flac", "aac" to "audio/aac",
+        "cbz" to "application/vnd.comicbook+zip", "cbr" to "application/vnd.comicbook-rar", "epub" to "application/epub+zip",
+        "zip" to "application/zip", "pdf" to "application/pdf", "7z" to "application/x-7z-compressed", "rar" to "application/vnd.rar",
+        "srt" to "application/x-subrip", "ass" to "text/x-ssa", "vtt" to "text/vtt", "txt" to "text/plain",
+    )
 }

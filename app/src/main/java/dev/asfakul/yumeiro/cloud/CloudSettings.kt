@@ -91,14 +91,15 @@ object CloudSettings {
 
     /** Where new uploads go for the default account [active]: the chosen channel when it is that account's, else Saved Messages. Pure. */
     fun destinationFor(s: State, active: String): Long = if (s.destination != SAVED && s.destinationAccount == active) s.destination else SAVED
-    fun setTemplate(t: String) = edit({ copy(template = t.ifBlank { CloudNaming.DEFAULT }) }) { putString("template", t) }
+    /** The file name [template], the text for {Custom} and the popup's default [folder] ("" = Main); null = unchanged. */
+    fun setNaming(template: String? = null, custom: String? = null, folder: String? = null) = edit({
+        copy(template = template?.ifBlank { CloudNaming.DEFAULT } ?: this.template, custom = custom ?: this.custom, folder = folder ?: this.folder)
+    }) { template?.let { putString("template", it) }; custom?.let { putString("custom", it) }; folder?.let { putString("folder", it) } }
     fun setChunks(n: Int) { if (n in CHUNK_CHOICES) edit({ copy(chunks = n) }) { putInt("chunks", n) } }
     fun setEncrypt(e: Encrypt) {
         edit({ copy(encrypt = e, hasPassphrase = hasPassphrase && e == Encrypt.STANDARD) }) { putString("encrypt", e.name) }
         if (e != Encrypt.STANDARD) secret?.edit()?.remove("pass")?.apply()
     }
-    fun setFolder(f: String) = edit({ copy(folder = f) }) { putString("folder", f) }
-    fun setCustom(t: String) = edit({ copy(custom = t) }) { putString("custom", t) }
 
     /** STANDARD: keeps [passphrase] sealed by the Keystore. False when this phone can't seal it. */
     fun rememberPassphrase(passphrase: String): Boolean {

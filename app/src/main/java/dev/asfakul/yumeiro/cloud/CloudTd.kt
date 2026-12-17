@@ -67,7 +67,10 @@ class CloudTd(private val client: TdClient) {
      * Uploads the local [path] as a document with [caption]; returns the final message. [onProgress] gets uploaded
      * bytes. Throws [Cooldown] when Telegram asks to wait, [TdException] for other refusals.
      */
-    suspend fun sendFile(chatId: Long, path: String, caption: String, setTag: String, thumb: Thumb? = null, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
+    /** One document to send: the local [path], its [caption], the [setTag] that finds it again, an optional [thumb]. */
+    data class Doc(val path: String, val caption: String, val setTag: String, val thumb: Thumb? = null)
+
+    suspend fun sendFile(chatId: Long, doc: Doc, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
         val done = CompletableDeferred<JsonObject>()
         var tempId = 0L
         var fileId = 0
@@ -77,15 +80,15 @@ class CloudTd(private val client: TdClient) {
         try {
             val temp = client.call("sendMessage") {
                 put("chat_id", chatId)
-                putJsonObject("input_message_content") { documentContent(path, caption, thumb) }
+                putJsonObject("input_message_content") { documentContent(doc.path, doc.caption, doc.thumb) }
             }
             tempId = temp.long("id")
             fileId = document(temp)?.int("id") ?: 0
             // The answer can come before the watcher saw the id: a message that is already sent has no sending state.
             if (temp.obj("sending_state") == null) done.complete(temp)
-            val msg = awaitSent(done, chatId, setTag)
-            val doc = document(msg)
-            Sent(msg.long("id"), doc?.obj("remote")?.str("id").orEmpty(), doc?.long("size") ?: 0L)
+            val msg = awaitSent(done, chatId, doc.setTag)
+            val sentDoc = document(msg)
+            Sent(msg.long("id"), sentDoc?.obj("remote")?.str("id").orEmpty(), sentDoc?.long("size") ?: 0L)
         } finally {
             watcher.cancel()
         }
