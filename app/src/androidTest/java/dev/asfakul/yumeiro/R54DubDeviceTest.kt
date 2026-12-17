@@ -79,8 +79,17 @@ class R54DubDeviceTest {
         val flow = call(dub(), "getStatus") as kotlinx.coroutines.flow.StateFlow<*>
         flow.value.toString()
     }.getOrDefault("missing")
-    private fun trace(): List<Row> = (call(mixer(), "traceForTest") as String).lines().mapNotNull { l ->
-        l.trim().split(' ').takeIf { it.size == 4 }?.let { Row(it[0].toLong(), it[1].toFloat(), it[2].toFloat(), it[3].toFloat()) }
+    private fun traceText(): String = call(mixer(), "traceForTest") as String
+    private fun trace(): List<Row> = traceText().lines().mapNotNull { l ->
+        l.trim().split(' ').takeIf { it.size == 4 && it[0].toLongOrNull() != null }?.let { Row(it[0].toLong(), it[1].toFloat(), it[2].toFloat(), it[3].toFloat()) }
+    }
+
+    /** What the dub did (its notes in the trace) and the gain seen around [r], for a failure message. */
+    private fun report(rows: List<Row>, r: LongRange): String {
+        val notes = traceText().lines().filter { it.startsWith("#") }.takeLast(12).joinToString(" | ")
+        val near = rows.filter { it.ms in (r.first - 1_000)..(r.last + 1_000) }
+        val gains = near.filterIndexed { i, _ -> i % 10 == 0 }.joinToString(" ") { "${it.ms}:${"%.2f".format(it.gain)}" }
+        return "dub=${status()} rows=${rows.size} span=${rows.firstOrNull()?.ms}..${rows.lastOrNull()?.ms} notes=[$notes] gains=[$gains]"
     }
 
     @Before fun setUp() {
@@ -152,17 +161,19 @@ class R54DubDeviceTest {
     private fun checkLine(rows: List<Row>, r: LongRange, what: String) {
         val duck = 0.2512f
         val inLine = rows.filter { it.ms in r }
-        assertTrue("$what: the mixer saw the line's time (${inLine.size} blocks)", inLine.size >= 5)
+        val why = report(rows, r)
+        log("$what: $why")
+        assertTrue("$what: the mixer saw the line's time (${inLine.size} blocks) · $why", inLine.size >= 5)
         val firstDucked = inLine.firstOrNull { abs(it.gain - duck) < 0.02f }
-        assertTrue("$what: original lowered by 12 dB during the line", firstDucked != null)
+        assertTrue("$what: original lowered by 12 dB during the line · $why", firstDucked != null)
         log("$what start: ducked from ${firstDucked!!.ms} ms (cue ${r.first})")
-        assertTrue("$what: the line starts at ${firstDucked.ms} ms, within 150 ms of the cue at ${r.first}", abs(firstDucked.ms - r.first) <= 150)
+        assertTrue("$what: the line starts at ${firstDucked.ms} ms, within 150 ms of the cue at ${r.first} · $why", abs(firstDucked.ms - r.first) <= 150)
         val voiced = inLine.filter { it.inPeak in 0f..0.02f && it.outPeak > 0.05f }
         val maxIn = inLine.maxOf { it.inPeak }
         val maxOut = inLine.maxOf { it.outPeak }
         log("$what: in ≤ $maxIn, out ≤ $maxOut, voiced blocks ${voiced.size}/${inLine.size}")
         assertTrue("$what: the gap is silent in the video (in ≤ $maxIn)", maxIn <= 0.02f)
-        assertTrue("$what: the voice is heard in the gap (out ≤ $maxOut, ${voiced.size} voiced blocks)", voiced.size >= 3)
+        assertTrue("$what: the voice is heard in the gap (out ≤ $maxOut, ${voiced.size} voiced blocks) · $why", voiced.size >= 3)
     }
 
     @Test fun speakSubtitlesSaysEachLineOnTimeOverTheLoweredOriginal() {
@@ -195,7 +206,7 @@ class R54DubDeviceTest {
 
         // Line 1 (11.3 s): start before it, let the lines be made, play through it.
         call(mixer(), "startTraceForTest")
-        onPlayer { it.seekTo(7_000) }
+        onPlayer { it.seekTo(5_000) }
         play()
         wait("played past line 1", 60_000) { positionMs() in 13_400..20_000 }
         var rows = trace()

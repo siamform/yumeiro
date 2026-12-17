@@ -72,7 +72,9 @@ object SubtitleDub {
     @Volatile internal var voiceFactory: (Context) -> DubVoice = { SystemDubVoice(it) }
 
     /** Reads the profile's choice (the player calls it when it opens). */
-    fun load(c: Context) { _on.value = c.getSharedPreferences(Profiles.prefsName(c, PREFS), Context.MODE_PRIVATE).getBoolean("dub", false) }
+    suspend fun load(c: Context) {
+        _on.value = withContext(Dispatchers.IO) { c.getSharedPreferences(Profiles.prefsName(c, PREFS), Context.MODE_PRIVATE).getBoolean("dub", false) }
+    }
 
     fun setEnabled(c: Context, on: Boolean) {
         _on.value = on
@@ -171,13 +173,14 @@ object SubtitleDub {
 
     /** Says one line (faster when it is longer than its slot) and gives it to the mixer; false when it can't be heard. */
     private suspend fun make(voice: DubVoice, line: DubPlan.Line): Boolean {
-        var pcm = voice.speak(line.text, 1f) ?: return false
-        if (DubPlan.tooLong(pcm.ms, line.slotMs)) pcm = voice.speak(line.text, DubPlan.rateFor(pcm.ms, line.slotMs)) ?: pcm
-        val off = offsetMs
-        val (start, end) = DubPlan.timesUs(line, off)
+        val began = SystemClock.uptimeMillis()
+        var pcm = voice.speak(line.text, 1f)
+        if (pcm != null && DubPlan.tooLong(pcm.ms, line.slotMs)) pcm = voice.speak(line.text, DubPlan.rateFor(pcm.ms, line.slotMs)) ?: pcm
+        val (start, end) = DubPlan.timesUs(line, offsetMs)
         val now = DubMixer.mediaUs
         val at = if (now != androidx.media3.common.C.TIME_UNSET && now + LATE_US > start) now + LATE_US else start
-        if (at < end) DubMixer.put(DubMixer.Clip(line.index, at, end, pcm.samples, pcm.rate))
-        return at < end
+        DubMixer.note("line ${line.index} cue ${start / 1000} at ${at / 1000} pcm ${pcm?.ms} took ${SystemClock.uptimeMillis() - began}")
+        if (pcm != null && at < end) DubMixer.put(DubMixer.Clip(line.index, at, end, pcm.samples, pcm.rate, late = at != start))
+        return pcm != null && at < end
     }
 }

@@ -36,7 +36,7 @@ object DubMixer {
     const val FADE_US = 10_000L
 
     /** One spoken line: 16-bit mono [pcm] at [rate] Hz, heard from [startUs] to at most [endUs] (media time). */
-    class Clip(val id: Int, val startUs: Long, val endUs: Long, val pcm: ShortArray, val rate: Int) {
+    class Clip(val id: Int, val startUs: Long, val endUs: Long, val pcm: ShortArray, val rate: Int, val late: Boolean = false) {
         /** Where the line really stops: its own end, or [endUs] when it is longer than its slot. */
         val stopUs: Long get() = minOf(endUs, startUs + pcm.size * 1_000_000L / rate.coerceAtLeast(1))
     }
@@ -59,7 +59,6 @@ object DubMixer {
     @Volatile var framesMixed: Long = 0L
 
     fun put(c: Clip) = synchronized(lock) { clips = (clips.filterNot { it.id == c.id } + c).sortedBy { it.startUs } }
-    fun has(id: Int): Boolean = clips.any { it.id == id }
     fun ids(): Set<Int> = clips.mapTo(HashSet()) { it.id }
 
     /** Forgets lines that ended before [us] (and, after a seek far ahead or back, the ones too far away). */
@@ -68,6 +67,9 @@ object DubMixer {
     }
 
     fun clear() = synchronized(lock) { clips = emptyList() }
+
+    /** After a seek: lines placed on their own time stay; the ones that started late are made again. */
+    fun dropLate() = synchronized(lock) { clips = clips.filterNot { it.late } }
 
     internal fun snapshot(): List<Clip> = clips
 
@@ -82,6 +84,12 @@ object DubMixer {
     fun traceForTest(): String = trace?.let { synchronized(it) { it.toString() } }.orEmpty()
 
     fun stopTraceForTest() { trace = null }
+
+    /** A note in the trace ("# …"): what the dub did, for the device test's report. */
+    fun note(text: String) {
+        val t = trace ?: return
+        synchronized(t) { if (t.length < 400_000) t.append("# ").append(text).append('\n') }
+    }
 
     internal fun record(mediaMs: Long, inPeak: Float, outPeak: Float, gain: Float) {
         val t = trace ?: return
@@ -178,8 +186,8 @@ object DubMixer {
         override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
             offsetUs = streamMetadata.positionOffsetUs
             frames = 0L
-            // A seek: lines placed for the old place (or started late) are made again for the new one.
-            clear()
+            // A seek: lines that started late (after their time) are made again for the new place.
+            dropLate()
             mediaUs = offsetUs
             restarts++
         }
