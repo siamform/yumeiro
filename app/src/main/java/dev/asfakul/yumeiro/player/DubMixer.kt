@@ -43,7 +43,9 @@ object DubMixer {
 
     /** True while a dub is on in the player (set by SubtitleDub). */
     @Volatile var on: Boolean = false
-    @Volatile private var clips: List<Clip> = emptyList()
+    /** The lines placed now, by start (copy-on-write: the audio thread reads it without a lock). */
+    @Volatile internal var clips: List<Clip> = emptyList()
+        private set
     private val lock = Any()
 
     /** Media position (µs) of the last block the mixer saw; [C.TIME_UNSET] before the first. */
@@ -70,8 +72,6 @@ object DubMixer {
 
     /** After a seek: lines placed on their own time stay; the ones that started late are made again. */
     fun dropLate() = synchronized(lock) { clips = clips.filterNot { it.late } }
-
-    internal fun snapshot(): List<Clip> = clips
 
     // region test trace (device tests read it by name; off in normal use)
 
@@ -207,7 +207,7 @@ object DubMixer {
             mediaUs = startUs
             lastBlockAt = android.os.SystemClock.uptimeMillis()
             val out = replaceOutputBuffer(size)
-            val near = if (on) Dsp.near(snapshot(), startUs, endUs) else emptyList()
+            val near = if (on) Dsp.near(clips, startUs, endUs) else emptyList()
             if (near.isEmpty()) {
                 if (trace != null) record(startUs / 1000, -1f, -1f, 1f)
                 out.put(inputBuffer); out.flip(); return
