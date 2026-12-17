@@ -82,6 +82,10 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
         "if(window.yuLoaded&&typeof window.turnstile==='undefined')return 'unsupported';" +
         "return window.yuLoaded?'waiting':'loading';}catch(x){return 'loading'}})()"
 
+    /** A WebView older than Chromium 90, where Turnstile's widget hangs. Pure → unit-tested. */
+    fun oldWebView(userAgent: String): Boolean =
+        Regex("Chrome/(\\d+)").find(userAgent)?.groupValues?.get(1)?.toIntOrNull()?.let { it < 90 } ?: false
+
     /** What a [STATE_JS] answer means: a token, a final failure, or null (keep waiting). Pure → unit-tested. */
     fun read(raw: String?): Answer? {
         val s = raw?.trim()?.removeSurrounding("\"").orEmpty()
@@ -154,6 +158,7 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
     @SuppressLint("SetJavaScriptEnabled")
     private suspend fun offScreen(ctx: Context, origin: String, html: String, ms: Long): Answer? {
         var web: WebView? = null
+        var engine = ""
         return try {
             val made = withContext(Dispatchers.Main) {
                 runCatching {
@@ -161,6 +166,7 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
                     val page = WebView(ctx)
                     page.settings.allowFileAccess = false
                     page.settings.allowContentAccess = false
+                    engine = page.settings.userAgentString.orEmpty() // the real Chromium version, before ours
                     web = page
                     with(page) {
                         SafeWebView.harden(this)
@@ -190,7 +196,7 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
                     answer = read(state(w))
                 }
                 answer
-            }
+            } ?: Answer(fail = Fail.OUTDATED).takeIf { oldWebView(engine) } // TV24 50089809050: Chromium 53 never answers
         } finally {
             web?.let { w -> withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { SafeWebView.dispose(w) } }
         }

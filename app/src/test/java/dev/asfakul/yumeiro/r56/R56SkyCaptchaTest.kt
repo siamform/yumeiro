@@ -51,4 +51,10 @@ class R56SkyCaptchaTest {
         assertNull(CaptchaTokens.read("null"))
         assertNull(CaptchaTokens.read("\"ok:\""))
     }
+
+    @Test fun anOldChromiumIsNamed() {
+        assertTrue(CaptchaTokens.oldWebView("Mozilla/5.0 (Linux; Android 7.0; wv) AppleWebKit/537.36 Version/4.0 Chrome/53.0.2785.135 Mobile Safari/537.36"))
+        assertFalse(CaptchaTokens.oldWebView("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36"))
+        assertFalse(CaptchaTokens.oldWebView(""))
+    }
 }
