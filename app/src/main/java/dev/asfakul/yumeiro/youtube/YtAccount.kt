@@ -89,6 +89,7 @@ object YtAccount {
         _state.value = _state.value.copy(signedIn = true, since = now)
         YouTube.invalidateAll()
         dev.asfakul.yumeiro.youtube.music.YtMusicApi.invalidate()
+        YtAccountLibrary.clear() // r54 item 19: never the previous account's playlists
         return true
     }
 
@@ -131,6 +132,7 @@ object YtAccount {
         runCatching { expireWebCookies(CookieManager.getInstance()) }
         YouTube.invalidateAll()
         dev.asfakul.yumeiro.youtube.music.YtMusicApi.invalidate()
+        YtAccountLibrary.clear() // r54 item 19: never the previous account's playlists
     }
 
     /** Tests: forget what this process loaded (a profile switch restarts the app, which does the same). */
@@ -158,6 +160,14 @@ object YtAccount {
         if (!active()) return emptyMap()
         return accountHeaders(url, cookie ?: return emptyMap(), existingCookie, nowSec)
     }
+
+    /**
+     * r54 item 19: headers for the user's own library (liked videos and songs, their playlists). Those pages exist
+     * only for the account, so they carry it whenever one is saved, whatever [Mode] says ([headersFor] is anonymous
+     * in [Mode.WHEN_BLOCKED], and YouTube answered every library page with its "Sign in" placeholder).
+     */
+    fun libraryHeadersFor(url: String, nowSec: Long = System.currentTimeMillis() / 1000): Map<String, String> =
+        cookie?.let { accountHeaders(url, it, null, nowSec) }.orEmpty()
 
     // region pure helpers (unit-tested)
 
