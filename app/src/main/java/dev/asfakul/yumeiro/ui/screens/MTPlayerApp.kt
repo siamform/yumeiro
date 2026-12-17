@@ -248,7 +248,13 @@ fun MTPlayerApp(
                 // jumps while invisible (no page in between is composed), and the target fades in
                 // with a short glide from the side it lives on.
                 val dir = if (page > tabPager.currentPage) 1f else -1f
-                if (kotlin.math.abs(page - tabPager.currentPage) == 1 || reducedMotionNow) {
+                if (reducedMotionNow && tabJumpHold) {
+                    // r56: with animations off (accessibility, and every CI emulator) a far jump used the plain
+                    // animateScrollToPage below at Default priority; on TV the focused Home card's bring-into-view
+                    // interrupted it on the page in between (TV34 50070921647, TV24 50070938970: Library never opened).
+                    // No motion is wanted here anyway, so it snaps with the priority a bring-into-view cannot interrupt.
+                    tabPager.scroll(androidx.compose.foundation.MutatePriority.PreventUserInput) { with(tabPager) { updateCurrentPage(page) } }
+                } else if (kotlin.math.abs(page - tabPager.currentPage) == 1 || reducedMotionNow) {
                     tabPager.animateScrollToPage(page, animationSpec = androidx.compose.animation.core.tween(360, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Emphasized))
                 } else {
                     tabFade.animateTo(0f, androidx.compose.animation.core.tween(110, easing = dev.asfakul.yumeiro.ui.components.YuMotion.EmphasizedAccelerate))
