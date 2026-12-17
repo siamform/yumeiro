@@ -5590,4 +5590,9 @@
     <string name="all_videos_in_titles">All your videos are in My titles</string>
     <string name="lt_no_favourites">No favourite titles yet. Tap the heart on a title to add it here.</string>
     <string name="lt_no_watching">Titles you have started watching show up here.</string>
+    <string name="rd_loading">Loading</string>
+    <string name="rd_load_all">Load the whole chapter at once</string>
+    <string name="rd_original_quality">Original quality</string>
+    <string name="rd_preload_chapters">Preload next chapters</string>
+    <string name="rd_loading_hint">Uses more data and storage. Preloaded chapters open at once.</string>
 </resources>

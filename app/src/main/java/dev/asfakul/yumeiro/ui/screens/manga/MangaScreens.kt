@@ -866,17 +866,19 @@ private val pageCache = object : android.util.LruCache<String, PageBitmap>(64 * 
     override fun sizeOf(key: String, value: PageBitmap) = value.bytes
 }
 
-private suspend fun loadPage(context: android.content.Context, provider: MangaProvider, page: MangaPageRef, lowRam: Boolean): PageBitmap = withContext(Dispatchers.IO) {
-    val key = provider.id + "|" + (page.imageUrl ?: page.url) + "|" + page.index
+private suspend fun loadPage(context: android.content.Context, provider: MangaProvider, page: MangaPageRef, lowRam: Boolean, original: Boolean = false): PageBitmap = withContext(Dispatchers.IO) {
+    val bytesKey = dev.asfakul.yumeiro.sources.manga.MangaChapterPreload.key(provider.id, page)
+    val key = if (original) "$bytesKey|o" else bytesKey
     pageCache.get(key)?.let { return@withContext it }
     // r36 A4: online pages come from the disk copy after the first load (saved chapters are already on disk).
     val img = if (provider.ecosystem == "offline") provider.image(page)
-        else dev.asfakul.yumeiro.sources.manga.MangaImage(dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(key) { provider.image(page).bytes }, null)
+        else dev.asfakul.yumeiro.sources.manga.MangaImage(dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(bytesKey) { provider.image(page).bytes }, null)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("This page isn't an image")
     val plan = dev.asfakul.yumeiro.sources.manga.MangaPagePlan.plan(bounds.outWidth, bounds.outHeight,
-        if (lowRam) dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET_LOW_RAM else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET)
+        if (lowRam) dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET_LOW_RAM else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET,
+        if (original) Int.MAX_VALUE else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.MAX_WIDTH)
     val opts = BitmapFactory.Options().apply { inSampleSize = plan.sample }
     // r48 (#91): two decodes at a time at most (a fling no longer decodes a dozen big pages at once).
     pageCache.get(key)?.let { return@withContext it }
@@ -895,7 +897,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
         } finally { dec.recycle() }
     } }
     pageCache.get(key)?.let { return@withContext it }
-    PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it) }
+    PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it); dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteWidth(it.width) }
 }
 
 /**
@@ -928,6 +930,17 @@ fun MangaReaderScreen(providerId: String, mangaUrl: String, mangaTitle: String, 
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { MangaAutoScroll.on = false } }
     val navChapters = remember(chapters, hiddenGroups, cur.first) { dev.asfakul.yumeiro.sources.manga.MangaScanlators.filter(chapters, hiddenGroups, keepUrl = cur.first) }
     val (prev, next) = remember(navChapters, cur.first) { dev.asfakul.yumeiro.sources.manga.MangaChapterNav.neighbours(navChapters, cur.first) }
+    // r53 item 28: Reader settings → Preload next chapters (off, or 5–10 chapters after this one, nearest first).
+    LaunchedEffect(cur.first, navChapters) {
+        val n = MangaReaderPrefs.settings(readerContext).preloadChapters
+        val online = SourceHub.manga(providerId) ?: return@LaunchedEffect
+        if (n <= 0 || online.ecosystem == "offline") return@LaunchedEffect
+        kotlinx.coroutines.delay(1_500)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val ahead = dev.asfakul.yumeiro.sources.manga.MangaChapterNav.after(navChapters, cur.first, n).filter { MangaOffline.saved(readerContext, providerId, it.url) == null }
+            dev.asfakul.yumeiro.sources.manga.MangaChapterPreload.run(readerContext, online, ahead)
+        }
+    }
     androidx.compose.runtime.key(cur.first) {
         MangaReaderChapter(
             providerId, mangaUrl, mangaTitle, cur.first, cur.second, onBack,
@@ -994,7 +1007,8 @@ private fun MangaReaderChapter(
     LaunchedEffect(attempt) {
         if (provider == null) { error = tr(R.string.this_source_isnt_installed_any_more, "This source isn't installed any more"); return@LaunchedEffect }
         error = null
-        try { pages = provider.pages(chapterUrl) }
+        // r53 item 28: a preloaded chapter's page list is already in memory (saved chapters read their own list).
+        try { pages = if (provider.ecosystem == "offline") provider.pages(chapterUrl) else dev.asfakul.yumeiro.sources.manga.MangaChapterPreload.pages(provider, chapterUrl) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { error = OnlineErrors.friendly(e) }
     }
@@ -1051,13 +1065,13 @@ private fun MangaReaderChapter(
     }
     // Pages ahead are fetched while this one is read, so turning a page shows it at once (nearest first).
     val lowRamReader = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
-    LaunchedEffect(pages, provider) {
+    LaunchedEffect(pages, provider, rs.originalQuality) {
         val list = pages ?: return@LaunchedEffect
         val pr = provider ?: return@LaunchedEffect
         snapshotFlow { current }.distinctUntilChanged().collectLatest { c ->
             kotlinx.coroutines.delay(250)
             for (i in MangaReaderControls.preload(c, list.size, lowRamReader)) {
-                runCatching { loadPage(context, pr, list[i], lowRamReader) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                runCatching { loadPage(context, pr, list[i], lowRamReader, rs.originalQuality) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             }
         }
     }
@@ -1115,10 +1129,11 @@ private fun MangaReaderChapter(
     ) {
         val list = pages
         // r48 (#91): the next pages are downloaded while this one is read (they used to start only on screen).
-        if (list != null && provider != null && provider.ecosystem != "offline") LaunchedEffect(list, current) {
-            for (i in dev.asfakul.yumeiro.sources.manga.MangaPageLoad.ahead(current, list.size)) {
+        if (list != null && provider != null && provider.ecosystem != "offline") LaunchedEffect(list, current, rs.loadAll) {
+            // r53 item 28: "Load the whole chapter at once" downloads every page, not only the next few.
+            for (i in dev.asfakul.yumeiro.sources.manga.MangaPageLoad.ahead(current, list.size, if (rs.loadAll) list.size else dev.asfakul.yumeiro.sources.manga.MangaPageLoad.AHEAD)) {
                 val p = list[i]
-                val key = provider.id + "|" + (p.imageUrl ?: p.url) + "|" + p.index
+                val key = dev.asfakul.yumeiro.sources.manga.MangaChapterPreload.key(provider.id, p)
                 launch { runCatching { dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(key) { provider.image(p).bytes } } }
             }
         }
@@ -1171,7 +1186,7 @@ private fun MangaReaderChapter(
                 ZoomBox(strip = true, onTap = { at, box -> tapAt(at, box) }, zoomed = zoomed) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("reader_strip"),
                         verticalArrangement = Arrangement.spacedBy(if (rs.webtoonGap) 8.dp else 0.dp)) {
-                        itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse, filter = pageFilter) }
+                        itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse, filter = pageFilter, original = rs.originalQuality) }
                         if (next != null) item(key = "next_chapter") { NextChapterCard(next) { onGo(next) } }
                         else if (provider?.ecosystem == "offline") item(key = "saved_end") { SavedEndCard() }
                     }
@@ -1211,7 +1226,7 @@ private fun MangaReaderChapter(
                 HorizontalPager(pager, modifier = Modifier.fillMaxSize().testTag("reader_pager"), reverseLayout = mode == MangaReaderControls.Mode.PAGED_RTL,
                     beyondViewportPageCount = 1) { i ->
                     if (i >= list.size) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { next?.let { n -> NextChapterCard(n) { onGo(n) } } ?: SavedEndCard() }
-                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse, filter = pageFilter) } }
+                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse, filter = pageFilter, original = rs.originalQuality) } }
                 }
                 }
             }
@@ -1563,6 +1578,18 @@ private fun MangaReaderSettingsSheet(
                 Toggle(tr(R.string.rd_cutout, "Use the notch area in full screen"), s.cutout, "reader_opt_cutout") { onChange(s.copy(cutout = it)) }
                 Toggle(tr(R.string.reader_page_number, "Show the page number"), s.pageNumber, "reader_opt_page_number") { onChange(s.copy(pageNumber = it)) }
                 Toggle(tr(R.string.reader_strip_gap, "Space between pages in the strip"), s.webtoonGap, "reader_opt_gap") { onChange(s.copy(webtoonGap = it)) }
+                // r53 item 28: loading — the whole chapter at once, original quality, and chapters ahead.
+                Spacer(Modifier.height(6.dp))
+                Text(tr(R.string.rd_loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
+                Toggle(tr(R.string.rd_load_all, "Load the whole chapter at once"), s.loadAll, "reader_opt_load_all") { onChange(s.copy(loadAll = it)) }
+                Toggle(tr(R.string.rd_original_quality, "Original quality"), s.originalQuality, "reader_opt_original") { onChange(s.copy(originalQuality = it)) }
+                Text(tr(R.string.rd_preload_chapters, "Preload next chapters"), color = TextPrimary, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+                androidx.compose.foundation.layout.FlowRow {
+                    for (n in MangaReaderPrefs.PRELOAD_CHOICES) {
+                        Chip(if (n == 0) tr(R.string.off, "Off") else n.toString(), s.preloadChapters == n, "reader_preload_$n") { onChange(s.copy(preloadChapters = n)) }
+                    }
+                }
+                Text(tr(R.string.rd_loading_hint, "Uses more data and storage. Preloaded chapters open at once."), color = TextTertiary, fontSize = 12.sp)
                 // r44 (message 17, manga 3): auto scroll speed (the play button in the reader's bar starts it).
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1604,12 +1631,12 @@ private fun MangaReaderSettingsSheet(
 
 @Composable
 private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Boolean, tl: MangaTranslate.Settings? = null,
-    filter: androidx.compose.ui.graphics.ColorFilter? = null) {
+    filter: androidx.compose.ui.graphics.ColorFilter? = null, original: Boolean = false) {
     var attempt by remember { mutableStateOf(0) }
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
-    val bmp by produceState<Result<PageBitmap>?>(null, page, attempt) {
-        value = try { Result.success(loadPage(context, provider, page, lowRam)) }
+    val bmp by produceState<Result<PageBitmap>?>(null, page, attempt, original) {
+        value = try { Result.success(loadPage(context, provider, page, lowRam, original)) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Throwable) { Result.failure(e) }
     }

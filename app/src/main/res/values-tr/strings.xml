@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">Tüm videolarınız Başlıklarım\'da</string>
     <string name="lt_no_favourites">Henüz favori başlık yok. Buraya eklemek için başlıktaki kalbe dokunun.</string>
     <string name="lt_no_watching">İzlemeye başladığınız başlıklar burada görünür.</string>
+    <string name="rd_loading">Yükleme</string>
+    <string name="rd_load_all">Bölümün tamamını tek seferde yükle</string>
+    <string name="rd_original_quality">Orijinal kalite</string>
+    <string name="rd_preload_chapters">Sonraki bölümleri önceden yükle</string>
+    <string name="rd_loading_hint">Daha fazla veri ve depolama kullanır. Önceden yüklenen bölümler hemen açılır.</string>
 </resources>

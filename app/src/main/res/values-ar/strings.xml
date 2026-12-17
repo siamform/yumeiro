@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">كل فيديوهاتك موجودة في عناويني</string>
     <string name="lt_no_favourites">لا توجد عناوين مفضلة بعد. اضغط على القلب في العنوان لإضافته هنا.</string>
     <string name="lt_no_watching">تظهر هنا العناوين التي بدأت مشاهدتها.</string>
+    <string name="rd_loading">التحميل</string>
+    <string name="rd_load_all">تحميل الفصل كاملًا دفعة واحدة</string>
+    <string name="rd_original_quality">الجودة الأصلية</string>
+    <string name="rd_preload_chapters">تحميل الفصول التالية مسبقًا</string>
+    <string name="rd_loading_hint">يستهلك بيانات ومساحة أكبر. تفتح الفصول المحمّلة مسبقًا فورًا.</string>
 </resources>

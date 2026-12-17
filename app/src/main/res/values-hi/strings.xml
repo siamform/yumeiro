@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">आपके सभी वीडियो मेरे टाइटल में हैं</string>
     <string name="lt_no_favourites">अभी कोई पसंदीदा टाइटल नहीं है। यहाँ जोड़ने के लिए टाइटल पर दिल दबाएँ।</string>
     <string name="lt_no_watching">जिन टाइटल को आपने देखना शुरू किया है वे यहाँ दिखेंगे।</string>
+    <string name="rd_loading">लोड करना</string>
+    <string name="rd_load_all">पूरा अध्याय एक साथ लोड करें</string>
+    <string name="rd_original_quality">मूल गुणवत्ता</string>
+    <string name="rd_preload_chapters">अगले अध्याय पहले से लोड करें</string>
+    <string name="rd_loading_hint">ज़्यादा डेटा और स्टोरेज लगता है। पहले से लोड अध्याय तुरंत खुलते हैं।</string>
 </resources>

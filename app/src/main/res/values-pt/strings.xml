@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">Todos os seus vídeos estão em Meus títulos</string>
     <string name="lt_no_favourites">Ainda não há títulos favoritos. Toque no coração de um título para adicioná-lo aqui.</string>
     <string name="lt_no_watching">Os títulos que começou a ver aparecem aqui.</string>
+    <string name="rd_loading">Carregamento</string>
+    <string name="rd_load_all">Carregar o capítulo inteiro de uma vez</string>
+    <string name="rd_original_quality">Qualidade original</string>
+    <string name="rd_preload_chapters">Pré-carregar os próximos capítulos</string>
+    <string name="rd_loading_hint">Usa mais dados e armazenamento. Os capítulos pré-carregados abrem logo.</string>
 </resources>

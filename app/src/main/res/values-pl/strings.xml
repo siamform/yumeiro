@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">Wszystkie Twoje filmy są w Moich tytułach</string>
     <string name="lt_no_favourites">Brak ulubionych tytułów. Stuknij serce przy tytule, aby go tu dodać.</string>
     <string name="lt_no_watching">Tutaj pojawiają się tytuły, które zaczęto oglądać.</string>
+    <string name="rd_loading">Wczytywanie</string>
+    <string name="rd_load_all">Wczytuj cały rozdział naraz</string>
+    <string name="rd_original_quality">Oryginalna jakość</string>
+    <string name="rd_preload_chapters">Wczytuj z wyprzedzeniem kolejne rozdziały</string>
+    <string name="rd_loading_hint">Zużywa więcej danych i miejsca. Wczytane wcześniej rozdziały otwierają się od razu.</string>
 </resources>

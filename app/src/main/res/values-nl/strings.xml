@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">Al je video\'s staan in Mijn titels</string>
     <string name="lt_no_favourites">Nog geen favoriete titels. Tik op het hartje bij een titel om hem hier toe te voegen.</string>
     <string name="lt_no_watching">Titels die je bent begonnen te kijken, verschijnen hier.</string>
+    <string name="rd_loading">Laden</string>
+    <string name="rd_load_all">Het hele hoofdstuk in één keer laden</string>
+    <string name="rd_original_quality">Originele kwaliteit</string>
+    <string name="rd_preload_chapters">Volgende hoofdstukken vooraf laden</string>
+    <string name="rd_loading_hint">Gebruikt meer data en opslag. Vooraf geladen hoofdstukken openen meteen.</string>
 </resources>

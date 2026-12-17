@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">วิดีโอทั้งหมดของคุณอยู่ในเรื่องของฉัน</string>
     <string name="lt_no_favourites">ยังไม่มีเรื่องโปรด แตะรูปหัวใจบนเรื่องเพื่อเพิ่มที่นี่</string>
     <string name="lt_no_watching">เรื่องที่คุณเริ่มดูแล้วจะแสดงที่นี่</string>
+    <string name="rd_loading">การโหลด</string>
+    <string name="rd_load_all">โหลดทั้งตอนในครั้งเดียว</string>
+    <string name="rd_original_quality">คุณภาพต้นฉบับ</string>
+    <string name="rd_preload_chapters">โหลดตอนถัดไปล่วงหน้า</string>
+    <string name="rd_loading_hint">ใช้ข้อมูลและพื้นที่มากขึ้น ตอนที่โหลดล่วงหน้าจะเปิดได้ทันที</string>
 </resources>

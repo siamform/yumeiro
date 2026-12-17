@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">Усі ваші відео в «Моїх тайтлах»</string>
     <string name="lt_no_favourites">Обраних тайтлів поки немає. Торкніться сердечка в тайтлі, щоб додати його сюди.</string>
     <string name="lt_no_watching">Тут з\'являться тайтли, які ви почали дивитися.</string>
+    <string name="rd_loading">Завантаження</string>
+    <string name="rd_load_all">Завантажувати розділ повністю одразу</string>
+    <string name="rd_original_quality">Оригінальна якість</string>
+    <string name="rd_preload_chapters">Попередньо завантажувати наступні розділи</string>
+    <string name="rd_loading_hint">Витрачає більше трафіку та місця. Попередньо завантажені розділи відкриваються одразу.</string>
 </resources>

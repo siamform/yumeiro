@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">すべての動画がマイタイトルにあります</string>
     <string name="lt_no_favourites">お気に入りのタイトルはまだありません。タイトルのハートをタップするとここに追加されます。</string>
     <string name="lt_no_watching">見始めたタイトルがここに表示されます。</string>
+    <string name="rd_loading">読み込み</string>
+    <string name="rd_load_all">章全体を一度に読み込む</string>
+    <string name="rd_original_quality">元の画質</string>
+    <string name="rd_preload_chapters">次の章を先読み</string>
+    <string name="rd_loading_hint">通信量と保存容量が増えます。先読みした章はすぐに開きます。</string>
 </resources>

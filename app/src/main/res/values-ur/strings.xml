@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">آپ کی تمام ویڈیوز میرے ٹائٹلز میں ہیں</string>
     <string name="lt_no_favourites">ابھی کوئی پسندیدہ ٹائٹل نہیں۔ یہاں شامل کرنے کے لیے ٹائٹل پر دل دبائیں۔</string>
     <string name="lt_no_watching">جو ٹائٹلز آپ نے دیکھنا شروع کیے وہ یہاں دکھیں گے۔</string>
+    <string name="rd_loading">لوڈنگ</string>
+    <string name="rd_load_all">پورا باب ایک ساتھ لوڈ کریں</string>
+    <string name="rd_original_quality">اصل معیار</string>
+    <string name="rd_preload_chapters">اگلے باب پہلے سے لوڈ کریں</string>
+    <string name="rd_loading_hint">زیادہ ڈیٹا اور اسٹوریج استعمال ہوتی ہے۔ پہلے سے لوڈ باب فوراً کھلتے ہیں۔</string>
 </resources>

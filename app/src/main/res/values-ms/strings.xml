@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">Semua video anda ada dalam Tajuk saya</string>
     <string name="lt_no_favourites">Belum ada tajuk kegemaran. Ketik hati pada tajuk untuk menambahkannya di sini.</string>
     <string name="lt_no_watching">Tajuk yang anda mula tonton dipaparkan di sini.</string>
+    <string name="rd_loading">Pemuatan</string>
+    <string name="rd_load_all">Muatkan seluruh bab sekali gus</string>
+    <string name="rd_original_quality">Kualiti asal</string>
+    <string name="rd_preload_chapters">Pramuat bab seterusnya</string>
+    <string name="rd_loading_hint">Menggunakan lebih banyak data dan storan. Bab yang dipramuat dibuka serta-merta.</string>
 </resources>

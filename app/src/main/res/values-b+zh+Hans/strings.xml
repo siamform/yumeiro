@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">你的所有视频都在“我的作品”中</string>
     <string name="lt_no_favourites">还没有收藏的作品。点按作品上的心形即可添加到这里。</string>
     <string name="lt_no_watching">你已开始观看的作品会显示在这里。</string>
+    <string name="rd_loading">加载</string>
+    <string name="rd_load_all">一次加载整章</string>
+    <string name="rd_original_quality">原始画质</string>
+    <string name="rd_preload_chapters">预加载后续章节</string>
+    <string name="rd_loading_hint">会使用更多流量和存储空间。预加载的章节可立即打开。</string>
 </resources>

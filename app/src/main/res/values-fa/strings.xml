@@ -5585,4 +5585,9 @@
     <string name="all_videos_in_titles">همه ویدیوهای شما در عنوان‌های من هستند</string>
     <string name="lt_no_favourites">هنوز عنوان محبوبی ندارید. برای افزودن، روی قلب یک عنوان بزنید.</string>
     <string name="lt_no_watching">عنوان‌هایی که تماشایشان را شروع کرده‌اید اینجا نمایش داده می‌شوند.</string>
+    <string name="rd_loading">بارگیری</string>
+    <string name="rd_load_all">بارگیری کل فصل یکجا</string>
+    <string name="rd_original_quality">کیفیت اصلی</string>
+    <string name="rd_preload_chapters">پیش‌بارگیری فصل‌های بعدی</string>
+    <string name="rd_loading_hint">داده و فضای بیشتری مصرف می‌کند. فصل‌های پیش‌بارگیری‌شده بلافاصله باز می‌شوند.</string>
 </resources>
