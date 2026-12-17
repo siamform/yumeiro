@@ -30,7 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * r53 item 21: the centre player controls are round translucent glass buttons: previous / rewind / forward / next 52 dp
+ * r53 item 21: the centre player controls are round translucent glass buttons: previous / next (and rewind / forward when on) 52 dp
  * circles, play / pause an 80 dp circle (D53-11).
  */
 @RunWith(AndroidJUnit4::class)
@@ -101,10 +101,10 @@ class R53Item21DeviceTest {
         rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = url, title = "Round controls", subtitles = emptyList()), id = "7053021") }
         wait("first frame", 60_000) { PlaybackDiagnostics.state.value.firstFrame }
         rule.runOnUiThread { PlaybackSession.playerForTest?.pause() }
-        showControls("video_rewind_10s_btn_tile")
-        wait("centre controls") { has("video_rewind_10s_btn_tile") && has("video_play_pause_btn") }
+        showControls("video_previous_btn_tile")
+        wait("centre controls") { has("video_previous_btn_tile") && has("video_play_pause_btn") }
         FirstRun.shot("r53_item21_controls")
-        for (tag in listOf("video_rewind_10s_btn_tile", "video_forward_10s_btn_tile")) {
+        for (tag in listOf("video_previous_btn_tile", "video_next_btn_tile")) {
             val (w, h) = sizeDp(tag)
             assertTrue("$tag is a 52 dp circle tile (was ${w}x$h dp)", kotlin.math.abs(w - 52f) < 1.5f && kotlin.math.abs(h - 52f) < 1.5f)
         }
