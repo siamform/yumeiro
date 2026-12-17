@@ -1230,8 +1230,8 @@ private fun NovelReaderPanel(
     onSize: (Int) -> Unit, onLayout: (NovelReaderPrefs.Settings) -> Unit, onChange: (NovelReaderPrefs.Settings) -> Unit,
     onTarget: (String) -> Unit, onDone: () -> Unit,
 ) {
-    // r53 item 16: in landscape the screen is short; the panel takes at most 45% of it so the text stays in view.
-    val panelMax = minOf(340.dp, (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp)
+    // r53 item 16: in landscape the screen is short; the panel takes at most 40% of it (under half of the reader) so the text shows.
+    val panelMax = minOf(340.dp, (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.40f).dp)
     Column(Modifier.fillMaxWidth().heightIn(max = panelMax).background(GlassFill).verticalScroll(androidx.compose.foundation.rememberScrollState())
         .padding(horizontal = 16.dp, vertical = 6.dp).testTag("novel_settings")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -33,7 +33,9 @@ object MangaChapterPreload {
     suspend fun pages(provider: MangaProvider, chapterUrl: String, now: Long = System.currentTimeMillis()): List<MangaPageRef> {
         val k = provider.id + "|" + chapterUrl
         fresh(k, now)?.let { return it }
-        return try { provider.pages(chapterUrl) } catch (e: CancellationException) { throw e } catch (e: Exception) { lists.get(k)?.pages ?: throw e }
+        val kept = lists.get(k)?.pages
+        return if (kept == null) provider.pages(chapterUrl)
+        else runCatching { provider.pages(chapterUrl) }.getOrElse { if (it is CancellationException) throw it else kept }
     }
 
     /** True when [chapterUrl]'s page list was preloaded (for tests and the reader). */

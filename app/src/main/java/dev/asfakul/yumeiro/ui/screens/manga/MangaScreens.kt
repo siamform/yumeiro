@@ -1591,8 +1591,7 @@ private fun MangaReaderSettingsSheet(
                     modifier = Modifier.testTag("reader_opt_auto_speed"))
                 Text(tr(R.string.rd_auto_hint, "Strip: the page moves on by itself. Pages: the page turns on a timer. Touching the page or opening the menu pauses it."),
                     color = TextTertiary, fontSize = 12.sp)
-                Spacer(Modifier.height(10.dp))
-                Text(tr(R.string.rd_colour, "Page colour"), color = TextSecondary, fontSize = 12.sp)
+                Text(tr(R.string.rd_colour, "Page colour"), color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr(R.string.rd_dim, "Dim the pages"), Modifier.weight(1f), color = TextPrimary, fontSize = 14.sp)
                     Text("${s.dim}%", color = SpotifyGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("reader_opt_dim_value"))
