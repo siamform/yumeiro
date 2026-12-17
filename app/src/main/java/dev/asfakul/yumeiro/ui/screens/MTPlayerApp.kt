@@ -274,9 +274,13 @@ fun MTPlayerApp(
                     var retries = 0
                     while (true) {
                         kotlinx.coroutines.delay(300)
-                        if (tabJump.value !== jump) break // a newer jump took over
+                        if (tabJump.value !== jump) { android.util.Log.i("YuGateTab", "jump to $page: a newer jump took over"); break }
                         val dragged = tabDrags.intValue != dragsAtStart
-                        if (!dev.asfakul.yumeiro.ui.navigation.TabJump.needsRetry(page, tabPager.currentPage, dragged, retries)) break
+                        if (!dev.asfakul.yumeiro.ui.navigation.TabJump.needsRetry(page, tabPager.currentPage, dragged, retries)) {
+                            // r56: why a jump was left where it is (TV34 run 50070921647 stayed on Home with no retry).
+                            android.util.Log.i("YuGateTab", "jump to $page check: page ${tabPager.currentPage} dragged=$dragged retries=$retries")
+                            break
+                        }
                         retries++
                         android.util.Log.i("YuGateTab", "jump to $page landed on ${tabPager.currentPage}: snap again ($retries)")
                         runCatching { tabPager.scroll(androidx.compose.foundation.MutatePriority.PreventUserInput) { with(tabPager) { updateCurrentPage(page) } } }
