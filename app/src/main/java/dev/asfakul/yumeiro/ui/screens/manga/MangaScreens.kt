@@ -1583,8 +1583,7 @@ private fun MangaReaderSettingsSheet(
                 // r53 item 28: loading — the whole chapter at once, original quality, and chapters ahead.
                 ReaderLoadingSection(s, onChange, { l, on, t, c -> Chip(l, on, t, c) }) { l, on, t, set -> Toggle(l, on, t, set) }
                 // r44 (message 17, manga 3): auto scroll speed (the play button in the reader's bar starts it).
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(tr(R.string.rd_auto_speed, "Auto scroll speed"), Modifier.weight(1f), color = TextPrimary, fontSize = 14.sp)
                     Text(s.autoSpeed.toString(), color = SpotifyGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("reader_opt_auto_speed_value"))
                 }
