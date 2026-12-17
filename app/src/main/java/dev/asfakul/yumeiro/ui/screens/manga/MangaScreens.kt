@@ -894,8 +894,7 @@ private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul
     @Suppress("DEPRECATION")
     val dec = runCatching { android.graphics.BitmapRegionDecoder.newInstance(bytes, 0, bytes.size, false) }.getOrNull()
     // A format that can't be split (GIF): one bitmap as before, now within the page budget (under the draw limit).
-    dec ?: return whole()
-    return try {
+    return if (dec == null) whole() else try {
         plan.bands.map { b ->
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             dec.decodeRegion(android.graphics.Rect(0, b.top, width, b.bottom), opts) ?: error("This page isn't an image")
@@ -1570,8 +1569,8 @@ private fun MangaReaderSettingsSheet(
                     Chip(tr(R.string.reader_mode_ltr, "Pages, left to right"), mode == MangaReaderControls.Mode.PAGED_LTR, "reader_mode_ltr") { onMode(MangaReaderControls.Mode.PAGED_LTR) }
                     Chip(tr(R.string.reader_mode_rtl, "Pages, right to left"), mode == MangaReaderControls.Mode.PAGED_RTL, "reader_mode_rtl") { onMode(MangaReaderControls.Mode.PAGED_RTL) }
                 }
-                Text(tr(R.string.reader_mode_saved_for_title, "Kept for this title. New titles start with it too."), color = TextTertiary, fontSize = 12.sp)
-                Spacer(Modifier.height(10.dp))
+                Text(tr(R.string.reader_mode_saved_for_title, "Kept for this title. New titles start with it too."), color = TextTertiary, fontSize = 12.sp,
+                    modifier = Modifier.padding(bottom = 10.dp))
                 // r53 item 16: hold the reader in portrait or landscape (phones and tablets; a TV does not rotate).
                 dev.asfakul.yumeiro.ui.components.ReaderRotationChips(s.rotation, "reader", { l, on, t, c -> Chip(l, on, t, c) }) { onChange(s.copy(rotation = it)) }
                 if (!dev.asfakul.yumeiro.Edition.isTv) Spacer(Modifier.height(10.dp))
@@ -1645,11 +1644,10 @@ private fun ReaderLoadingSection(
 /** r53 item 28: Reader settings → Original quality, for the pages of the open chapter. */
 private val LocalOriginalPages = androidx.compose.runtime.staticCompositionLocalOf { false }
 
+/** A page's bitmap, loaded off the main thread (null while loading); [attempt] retries a failed page. */
 @Composable
-private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Boolean, tl: MangaTranslate.Settings? = null,
-    filter: androidx.compose.ui.graphics.ColorFilter? = null) {
+private fun rememberPageBitmap(provider: MangaProvider, page: MangaPageRef, attempt: Int): Result<PageBitmap>? {
     val original = LocalOriginalPages.current
-    var attempt by remember { mutableStateOf(0) }
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
     val bmp by produceState<Result<PageBitmap>?>(null, page, attempt, original) {
@@ -1657,7 +1655,15 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Throwable) { Result.failure(e) }
     }
-    val r = bmp
+    return bmp
+}
+
+@Composable
+private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Boolean, tl: MangaTranslate.Settings? = null,
+    filter: androidx.compose.ui.graphics.ColorFilter? = null) {
+    var attempt by remember { mutableStateOf(0) }
+    val context = LocalContext.current
+    val r = rememberPageBitmap(provider, page, attempt)
     val loaded = r?.getOrNull()
     // TL-2: the page says what translation is doing instead of staying silent (the first version showed nothing
     // while working, and nothing when a translation failed).
