@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Tải trước luồng phát</string>
     <string name="stream_read_ahead_desc">Lượng video trực tuyến được tải trước vào bộ nhớ. Tự động sẽ chọn theo thiết bị này; dùng tối đa một nửa bộ nhớ của ứng dụng</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Số kết nối mỗi lượt tải</string>
+    <string name="download_connections_desc">Nhiều kết nối hơn tải nhanh hơn trên mạng nhanh. Tự động dùng 4 (2 trên điện thoại ít bộ nhớ).</string>
 </resources>

@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">التحميل المسبق للبث</string>
     <string name="stream_read_ahead_desc">كمية الفيديو عبر الإنترنت التي تُحمَّل مسبقًا في الذاكرة. «تلقائي» يحددها حسب هذا الجهاز؛ ولا يُستخدم أكثر من نصف ذاكرة التطبيق</string>
     <string name="megabytes_n">%1$d م.ب</string>
+    <string name="download_connections">الاتصالات لكل تنزيل</string>
+    <string name="download_connections_desc">المزيد من الاتصالات يسرّع التنزيل على الشبكات السريعة. التلقائي يستخدم 4 (2 على الهواتف قليلة الذاكرة).</string>
 </resources>

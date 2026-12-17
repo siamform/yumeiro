@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">স্ট্রিম আগাম লোড</string>
     <string name="stream_read_ahead_desc">অনলাইন ভিডিওর কতটা আগে থেকে মেমরিতে লোড হবে। অটো এই ডিভাইস অনুযায়ী ঠিক করে; অ্যাপের মেমরির সর্বোচ্চ অর্ধেক ব্যবহার হয়</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">প্রতি ডাউনলোডে সংযোগ</string>
+    <string name="download_connections_desc">দ্রুত নেটওয়ার্কে বেশি সংযোগে ডাউনলোড দ্রুত হয়। স্বয়ংক্রিয় ৪টি ব্যবহার করে (কম মেমরির ফোনে ২টি)।</string>
 </resources>

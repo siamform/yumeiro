@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">โหลดสตรีมล่วงหน้า</string>
     <string name="stream_read_ahead_desc">ปริมาณวิดีโอออนไลน์ที่โหลดล่วงหน้าเข้าหน่วยความจำ อัตโนมัติจะกำหนดตามอุปกรณ์นี้ ใช้หน่วยความจำของแอปไม่เกินครึ่งหนึ่ง</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">การเชื่อมต่อต่อการดาวน์โหลด</string>
+    <string name="download_connections_desc">การเชื่อมต่อมากขึ้นช่วยให้ดาวน์โหลดเร็วขึ้นบนเครือข่ายที่เร็ว อัตโนมัติใช้ 4 (2 บนโทรศัพท์หน่วยความจำต่ำ)</string>
 </resources>

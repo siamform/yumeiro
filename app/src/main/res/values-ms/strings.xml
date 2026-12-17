@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Pramuat strim</string>
     <string name="stream_read_ahead_desc">Berapa banyak video dalam talian dimuatkan lebih awal ke memori. Auto menyesuaikannya dengan peranti ini; paling banyak separuh memori apl digunakan</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Sambungan setiap muat turun</string>
+    <string name="download_connections_desc">Lebih banyak sambungan memuat turun lebih pantas pada rangkaian laju. Auto menggunakan 4 (2 pada telefon memori rendah).</string>
 </resources>

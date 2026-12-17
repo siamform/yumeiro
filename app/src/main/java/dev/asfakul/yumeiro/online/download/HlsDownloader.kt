@@ -5,7 +5,13 @@
  */
 package dev.asfakul.yumeiro.online.download
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.ensureActive
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -40,6 +46,8 @@ class HlsDownloader(
     private val client: OkHttpClient, private val headers: Map<String, String>, private val maxHeight: Int = 0,
     /** OL-5: audio track picked in the download popup (label / language); null = the stream's default. */
     private val audioWant: String? = null,
+    /** r52 Q17: segments in flight at once (the "Connections per download" setting); 1 = one at a time. */
+    private val parallel: Int = DownloadSettings.connectionsFor(dev.asfakul.yumeiro.DeviceClass.lowEnd),
 ) {
 
     /**
@@ -127,22 +135,37 @@ class HlsDownloader(
         }
         val keys = HashMap<String, ByteArray>()
         var bytes = if (doneCount > 0) resumeBytes else 0L
+        val window = if (DownloadSettings.hlsParallel) parallel.coerceIn(1, MAX_PARALLEL) else 1
+        val timer = SegmentTimer()
         FileOutputStream(out, doneCount > 0).use { fos ->
             if (doneCount == 0) segments.first().let { f -> f.initUrl?.let { init -> val b = fetchBytes(init, f.initStart, f.initLength); fos.write(b); bytes += b.size } }
-            for (i in doneCount until segments.size) {
-                coroutineContext.ensureActive()
-                val seg = segments[i]
-                var data = fetchBytesRetry(seg.url, seg.start, seg.length)
-                if (seg.keyUrl != null) {
-                    val key = keys.getOrPut(seg.keyUrl) { fetchBytes(seg.keyUrl) }
-                    data = decrypt(data, key, seg.iv ?: ivFor(seg.sequence))
+            // r52 Q17: up to [window] segments are fetched at once (a stalled one gets a second request, see
+            // [fetchHedged]); they are written strictly in order, so the file and its resume record stay the same.
+            coroutineScope {
+                val pending = java.util.ArrayDeque<kotlinx.coroutines.Deferred<ByteArray>>()
+                var next = doneCount
+                fun fill() {
+                    while (next < segments.size && pending.size < window) {
+                        val seg = segments[next++]
+                        pending.add(async(Dispatchers.IO) { fetchHedged(seg, timer) })
+                    }
                 }
-                fos.write(data); bytes += data.size
-                doneCount = i + 1
-                if (doneCount % 5 == 0 || doneCount == segments.size) { fos.flush(); state.writeText(HlsResume.write(doneCount, bytes)) }
-                // Estimate the final size from the average segment so far.
-                val estimate = bytes * segments.size / doneCount
-                progress(bytes, if (doneCount == segments.size) bytes else estimate)
+                for (i in doneCount until segments.size) {
+                    coroutineContext.ensureActive()
+                    fill()
+                    val seg = segments[i]
+                    var data = pending.removeFirst().await()
+                    if (seg.keyUrl != null) {
+                        val key = keys.getOrPut(seg.keyUrl) { fetchBytes(seg.keyUrl) }
+                        data = decrypt(data, key, seg.iv ?: ivFor(seg.sequence))
+                    }
+                    fos.write(data); bytes += data.size
+                    doneCount = i + 1
+                    if (doneCount % 5 == 0 || doneCount == segments.size) { fos.flush(); state.writeText(HlsResume.write(doneCount, bytes)) }
+                    // Estimate the final size from the average segment so far.
+                    val estimate = bytes * segments.size / doneCount
+                    progress(bytes, if (doneCount == segments.size) bytes else estimate)
+                }
             }
         }
         // G8-3: the record stays (all segments done) so a rerun skips a finished track; the worker removes
@@ -168,7 +191,34 @@ class HlsDownloader(
      * The resource at [url], or only [length] bytes from [start] (G8-1, a byte-range segment). A host that
      * ignores the Range header answers 200 with the whole file; the range is cut out of it.
      */
-    private fun fetchBytes(url: String, start: Long = -1, length: Long = -1): ByteArray = client.newCall(request(url, start, length)).execute().use { r ->
+    /**
+     * r52 Q17: [seg] with a second request once the first is clearly slower than the segments so far
+     * ([SegmentTimer.hedgeAfterMs]); the first answer wins and the other request is cancelled.
+     */
+    private suspend fun fetchHedged(seg: Segment, timer: SegmentTimer): ByteArray = coroutineScope {
+        val t0 = System.nanoTime()
+        val first = async { fetchBytesRetry(seg.url, seg.start, seg.length) }
+        val quick = withTimeoutOrNull(timer.hedgeAfterMs()) { first.await() }
+        val data = quick ?: run {
+            val second = async { fetchBytesRetry(seg.url, seg.start, seg.length) }
+            kotlinx.coroutines.selects.select<ByteArray> { first.onAwait { it }; second.onAwait { it } }
+                .also { first.cancel(); second.cancel() }
+        }
+        timer.record((System.nanoTime() - t0) / 1_000_000)
+        data
+    }
+
+    /**
+     * The resource at [url] (see [fetchBytesNow]); a cancelled coroutine cancels the HTTP call, so a stalled
+     * request lets go at once instead of holding its thread until the read timeout.
+     */
+    private suspend fun fetchBytes(url: String, start: Long = -1, length: Long = -1): ByteArray = withContext(Dispatchers.IO) {
+        val call = client.newCall(request(url, start, length))
+        val watch = launch { try { kotlinx.coroutines.awaitCancellation() } finally { call.cancel() } }
+        try { fetchBytesNow(call, start, length) } finally { watch.cancel() }
+    }
+
+    private fun fetchBytesNow(call: okhttp3.Call, start: Long, length: Long): ByteArray = call.execute().use { r ->
         if (!r.isSuccessful) throw HttpStatus(r.code)
         val body = r.body.bytes()
         when {
@@ -195,6 +245,9 @@ class HlsDownloader(
     companion object {
         /** NF-2b-2: resume record of an ad-filtered playlist (see [saveMedia]). */
         internal const val STATE_FILTERED = ".aidx"
+
+        /** r52 Q17: most segments held in memory at once. */
+        const val MAX_PARALLEL = 8
 
         fun resolve(base: String, ref: String): String =
             base.toHttpUrlOrNull()?.resolve(ref.trim())?.toString() ?: ref.trim()
@@ -322,6 +375,18 @@ class HlsDownloader(
             return c.doFinal(data)
         }
     }
+}
+
+/**
+ * r52 Q17: how long a segment may take before it gets a second request: 4× the average segment so far, at least
+ * 3 s (8 s before any segment finished, so a slow start isn't doubled). Thread-safe.
+ */
+internal class SegmentTimer {
+    private var total = 0L
+    private var count = 0
+    @Synchronized fun record(ms: Long) { total += ms; count++ }
+    @Synchronized fun hedgeAfterMs(): Long = if (count == 0) FIRST_MS else maxOf(MIN_MS, total / count * 4)
+    private companion object { const val FIRST_MS = 8_000L; const val MIN_MS = 3_000L }
 }
 
 /** R16 (G8): resume point of a segmented download, stored as "segments:bytes". */

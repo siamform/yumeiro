@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">اسٹریم پیشگی لوڈ</string>
     <string name="stream_read_ahead_desc">آن لائن ویڈیو کا کتنا حصہ پہلے سے میموری میں لوڈ ہو۔ آٹو اسے اس ڈیوائس کے مطابق طے کرتا ہے؛ ایپ کی آدھی میموری سے زیادہ استعمال نہیں ہوتی</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">فی ڈاؤن لوڈ کنکشن</string>
+    <string name="download_connections_desc">تیز نیٹ ورک پر زیادہ کنکشن سے ڈاؤن لوڈ تیز ہوتا ہے۔ خودکار 4 استعمال کرتا ہے (کم میموری والے فون پر 2)۔</string>
 </resources>

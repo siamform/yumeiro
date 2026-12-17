@@ -5606,4 +5606,6 @@
     <string name="stream_read_ahead">Stream read-ahead</string>
     <string name="stream_read_ahead_desc">How much of an online video loads ahead into memory. Auto sizes it from this device; at most half the app\'s memory is used</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Connections per download</string>
+    <string name="download_connections_desc">More connections download faster on fast networks. Auto uses 4 (2 on low-memory phones).</string>
 </resources>

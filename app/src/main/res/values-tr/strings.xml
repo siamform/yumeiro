@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Akış ön yüklemesi</string>
     <string name="stream_read_ahead_desc">Çevrimiçi videonun ne kadarının önceden belleğe yükleneceği. Otomatik bu cihaza göre ayarlar; uygulama belleğinin en fazla yarısı kullanılır</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">İndirme başına bağlantı</string>
+    <string name="download_connections_desc">Hızlı ağlarda daha fazla bağlantı daha hızlı indirir. Otomatik 4 kullanır (düşük bellekli telefonlarda 2).</string>
 </resources>

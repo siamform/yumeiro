@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Stream-Vorauspuffer</string>
     <string name="stream_read_ahead_desc">Wie viel eines Online-Videos im Voraus in den Speicher geladen wird. Automatisch richtet sich nach diesem Gerät; höchstens die Hälfte des App-Speichers wird genutzt</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Verbindungen pro Download</string>
+    <string name="download_connections_desc">Mehr Verbindungen laden in schnellen Netzen schneller. Automatisch nutzt 4 (2 auf Geräten mit wenig Speicher).</string>
 </resources>

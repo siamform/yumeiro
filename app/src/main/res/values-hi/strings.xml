@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">स्ट्रीम पहले से लोड</string>
     <string name="stream_read_ahead_desc">ऑनलाइन वीडियो का कितना हिस्सा पहले से मेमोरी में लोड हो। ऑटो इसे इस डिवाइस के हिसाब से तय करता है; ऐप की आधी मेमोरी से ज़्यादा इस्तेमाल नहीं होती</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">प्रति डाउनलोड कनेक्शन</string>
+    <string name="download_connections_desc">तेज़ नेटवर्क पर ज़्यादा कनेक्शन से डाउनलोड तेज़ होता है। ऑटो 4 इस्तेमाल करता है (कम मेमोरी वाले फ़ोन पर 2)।</string>
 </resources>

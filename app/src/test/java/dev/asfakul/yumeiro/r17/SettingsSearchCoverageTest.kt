@@ -44,7 +44,7 @@ class SettingsSearchCoverageTest {
         put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intros & outros", "Skip automatically")
         put(Category.MUSIC, "Audio quality", "Equalizer & sound effects", "Find lyrics online")
         put(Category.DOWNLOADS, "Ask before each download", "Permanent by default", "Save YouTube and link downloads to phone", "Show tips on the Downloads page",
-            "Hide the Private entry")
+            "Hide the Private entry", "Connections per download")
         put(Category.LIBRARY, "Rescan this device")
         put(Category.TRACKING, "Scrobble what I play", "Tracking V2")
         put(Category.NOTIFICATIONS, "Show notifications", "New episodes", "New extensions", "New stream playlists",

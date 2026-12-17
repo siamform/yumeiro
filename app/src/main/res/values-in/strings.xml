@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Pramuat streaming</string>
     <string name="stream_read_ahead_desc">Seberapa banyak video online yang dimuat lebih dulu ke memori. Otomatis menyesuaikan perangkat ini; paling banyak setengah memori aplikasi yang dipakai</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Koneksi per unduhan</string>
+    <string name="download_connections_desc">Lebih banyak koneksi mengunduh lebih cepat di jaringan cepat. Otomatis memakai 4 (2 di ponsel bermemori rendah).</string>
 </resources>

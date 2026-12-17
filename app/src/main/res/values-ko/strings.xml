@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">스트림 미리 읽기</string>
     <string name="stream_read_ahead_desc">온라인 동영상을 메모리에 얼마나 미리 불러올지 정합니다. 자동은 이 기기에 맞춥니다. 앱 메모리의 절반까지만 사용합니다</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">다운로드당 연결 수</string>
+    <string name="download_connections_desc">빠른 네트워크에서는 연결이 많을수록 더 빨리 다운로드됩니다. 자동은 4개(메모리가 적은 휴대폰은 2개)를 사용합니다.</string>
 </resources>

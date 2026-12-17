@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Vooruit laden van streams</string>
     <string name="stream_read_ahead_desc">Hoeveel van een online video vooraf in het geheugen wordt geladen. Automatisch stemt het af op dit apparaat; hooguit de helft van het app-geheugen wordt gebruikt</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Verbindingen per download</string>
+    <string name="download_connections_desc">Meer verbindingen downloaden sneller op snelle netwerken. Automatisch gebruikt 4 (2 op telefoons met weinig geheugen).</string>
 </resources>

@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">پیش‌بارگذاری پخش آنلاین</string>
     <string name="stream_read_ahead_desc">چه مقدار از ویدیوی آنلاین از قبل در حافظه بارگذاری شود. «خودکار» آن را براساس این دستگاه تعیین می‌کند؛ حداکثر نیمی از حافظهٔ برنامه استفاده می‌شود</string>
     <string name="megabytes_n">%1$d مگابایت</string>
+    <string name="download_connections">اتصال‌ها در هر دانلود</string>
+    <string name="download_connections_desc">اتصال‌های بیشتر در شبکه‌های سریع، دانلود را سریع‌تر می‌کند. خودکار از ۴ استفاده می‌کند (۲ در گوشی‌های کم‌حافظه).</string>
 </resources>

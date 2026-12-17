@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Попереднє завантаження потоку</string>
     <string name="stream_read_ahead_desc">Скільки онлайн-відео завантажується в пам\'ять наперед. «Авто» підбирає обсяг під цей пристрій; використовується не більше половини пам\'яті застосунку</string>
     <string name="megabytes_n">%1$d МБ</string>
+    <string name="download_connections">З\'єднань на завантаження</string>
+    <string name="download_connections_desc">Більше з\'єднань — швидше завантаження у швидких мережах. Авто використовує 4 (2 на телефонах з малим обсягом пам\'яті).</string>
 </resources>

@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">流媒体预读</string>
     <string name="stream_read_ahead_desc">在线视频预先载入内存的大小。“自动”根据本设备决定；最多使用应用内存的一半</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">每个下载的连接数</string>
+    <string name="download_connections_desc">在快速网络上，更多连接下载更快。自动使用 4 个（低内存手机为 2 个）。</string>
 </resources>

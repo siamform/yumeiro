@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Pré-carregamento do streaming</string>
     <string name="stream_read_ahead_desc">Quanto de um vídeo online é carregado antecipadamente na memória. Automático ajusta a este dispositivo; no máximo metade da memória do app é usada</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Conexões por download</string>
+    <string name="download_connections_desc">Mais conexões baixam mais rápido em redes rápidas. Automático usa 4 (2 em celulares com pouca memória).</string>
 </resources>

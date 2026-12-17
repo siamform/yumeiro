@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Préchargement du flux</string>
     <string name="stream_read_ahead_desc">Quantité d\'une vidéo en ligne chargée à l\'avance en mémoire. Auto l\'adapte à cet appareil ; au plus la moitié de la mémoire de l\'appli est utilisée</string>
     <string name="megabytes_n">%1$d Mo</string>
+    <string name="download_connections">Connexions par téléchargement</string>
+    <string name="download_connections_desc">Plus de connexions téléchargent plus vite sur un réseau rapide. Auto en utilise 4 (2 sur les téléphones à faible mémoire).</string>
 </resources>

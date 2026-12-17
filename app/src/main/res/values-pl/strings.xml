@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">Wczytywanie strumienia z wyprzedzeniem</string>
     <string name="stream_read_ahead_desc">Ile filmu online jest wczytywane z wyprzedzeniem do pamięci. Automatycznie dopasowuje to do urządzenia; używana jest najwyżej połowa pamięci aplikacji</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">Połączenia na pobieranie</string>
+    <string name="download_connections_desc">Więcej połączeń pobiera szybciej w szybkich sieciach. Automatycznie używa 4 (2 na telefonach z małą pamięcią).</string>
 </resources>

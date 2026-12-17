@@ -5601,4 +5601,6 @@
     <string name="stream_read_ahead">ストリームの先読み</string>
     <string name="stream_read_ahead_desc">オンライン動画をどれだけ先にメモリへ読み込むか。自動はこの端末に合わせます。使うのはアプリのメモリの半分までです</string>
     <string name="megabytes_n">%1$d MB</string>
+    <string name="download_connections">ダウンロードごとの接続数</string>
+    <string name="download_connections_desc">高速なネットワークでは接続数が多いほど速くダウンロードできます。自動は 4（メモリの少ない端末では 2）。</string>
 </resources>
