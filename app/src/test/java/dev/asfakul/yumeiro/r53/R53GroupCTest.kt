@@ -15,7 +15,7 @@ import org.junit.Test
 /** r53 item 9: another source's same-named title is the same release only when its page agrees on year and kind. */
 class R53GroupCTest {
     private fun d(year: Int?, kind: OnlineKind = OnlineKind.SERIES) = OnlineDetail(
-        api = "A", url = "u", name = "Signal", kind = kind, type = null, posterUrl = null, backgroundUrl = null, posterHeaders = emptyMap(),
+        api = "A", url = "u", name = "Signal", kind = kind, type = "TvSeries", posterUrl = null, backgroundUrl = null, posterHeaders = emptyMap(),
         plot = null, year = year, tags = emptyList(), durationMin = null, score = null, contentRating = null, playData = null,
         episodes = emptyMap(), seasonNames = emptyMap(), recommendations = emptyList(),
     )
