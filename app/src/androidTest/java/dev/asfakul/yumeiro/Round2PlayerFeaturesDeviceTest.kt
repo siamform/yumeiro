@@ -120,7 +120,7 @@ class Round2PlayerFeaturesDeviceTest {
         m!!.invoke(PlayerSettings, ctx, v)
     }
 
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun text(tag: String): String = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().firstOrNull()?.let { n ->
         n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString { it.text }
             ?: n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { null }?.joinToString()
@@ -156,14 +156,18 @@ class Round2PlayerFeaturesDeviceTest {
         rule.runOnUiThread { PlaybackSession.playerForTest?.apply { repeatMode = Player.REPEAT_MODE_ONE; playWhenReady = true } }
     }
 
-    /** Leaves the player the way a person does (Back), so the next open starts a new session. */
+    /**
+     * Leaves the player the way a person does: Back shrinks it to the floating player, whose close button ends it.
+     * (r54: Espresso's back press left the floating player up on API 33 and closed the app on API 36.)
+     */
     private fun closePlayer() {
         repeat(4) {
-            if (!has("video_player_root")) return@repeat
-            androidx.test.espresso.Espresso.pressBackUnconditionally()
-            runCatching { rule.waitUntil(5_000) { !has("video_player_root") } }
+            if (!has("video_player_root") && !has("floating_close")) return@repeat
+            if (has("floating_close")) runCatching { rule.onAllNodesWithTag("floating_close", true)[0].performClick() }
+            else rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+            runCatching { rule.waitUntil(5_000) { !has("video_player_root") || has("floating_close") } }
         }
-        wait("player closed") { !has("video_player_root") }
+        wait("player closed") { !has("video_player_root") && !has("floating_close") }
         rule.runOnUiThread { PlaybackSession.releaseNow() }
         PlaybackDiagnostics.reset("")
     }

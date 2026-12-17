@@ -103,7 +103,15 @@ class R53Item24DeviceTest {
         tap("subtitle_translate_search")
         wait("subtitle search opens from the translation") { has("subtitle_query") && !has("player_translate_dialog") }
         FirstRun.shot("r53_item24_search")
-        Espresso.pressBack()
+        // r54 (TV34/TV24 49997987064): on TV the first Back only takes focus off the focused search box (Compose's
+        // text field does this when no keyboard shows), the second closes the search, as a remote user presses it.
+        // It stops as soon as the search is gone, so it never presses past the translation.
+        var backs = 0
+        while (has("subtitle_query") && backs < 3) {
+            Espresso.pressBack(); backs++
+            runCatching { rule.waitUntil(4_000) { !has("subtitle_query") } }
+        }
+        android.util.Log.i("YuR53Item24", "search closed after $backs Back press(es)")
         wait("translation comes back after the search") { has("player_translate_dialog") && !has("subtitle_query") }
     }
 }
