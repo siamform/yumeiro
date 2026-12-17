@@ -596,6 +596,9 @@ object BrowserCheck {
     /** r56: the app context (null before [init]). */
     internal fun context(): Context? = appContext
 
+    /** r56: script sources can run before the app's online runtime starts (TV24 run 50087644332: no context, no check). */
+    fun ensure(context: Context) { if (appContext == null) init(context) }
+
     /** r56: shows [CaptchaTokens]' widget page for [origin] in the check sheet (only after the user tapped Verify). */
     internal fun openToken(origin: String, html: String, token: CompletableDeferred<String>) {
         val host = runCatching { java.net.URI(origin).host }.getOrNull() ?: return
