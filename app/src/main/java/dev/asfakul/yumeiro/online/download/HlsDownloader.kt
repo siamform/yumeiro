@@ -34,6 +34,7 @@ private val RX_HLS_URI = Regex("""URI="([^"]+)"""")
 private val RX_HLSDOWNLOADER_5 = Regex("""IV=0[xX]([0-9a-fA-F]+)""")
 private val RX_HLS_AUDIO_GROUP = Regex("""(?<![A-Z-])AUDIO="([^"]+)"""")
 private val RX_HLS_GROUP_ID = Regex("""GROUP-ID="([^"]+)"""")
+private val RX_HLS_CODECS = Regex("""(?<![A-Z-])CODECS="([^"]*)"""")
 private val RX_HLS_MAP_BYTERANGE = Regex("""BYTERANGE="(\d+)(?:@(\d+))?"""")
 
 /**
@@ -302,18 +303,35 @@ class HlsDownloader(
 
         private fun firstAudio(master: String, base: String, variant: String, want: String? = null): String? {
             val lines = master.lines().map { it.trim() }
-            val group = lines.indices.firstNotNullOfOrNull { i ->
+            val inf = lines.indices.firstNotNullOfOrNull { i ->
                 val l = lines[i]
                 if (!l.startsWith("#EXT-X-STREAM-INF")) return@firstNotNullOfOrNull null
                 val uri = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") } ?: return@firstNotNullOfOrNull null
-                if (resolve(base, uri) != variant) null else RX_HLS_AUDIO_GROUP.find(l)?.groupValues?.get(1) ?: ""
-            }?.takeIf { it.isNotEmpty() } ?: return null
-            val media = lines.filter { it.startsWith("#EXT-X-MEDIA:") && "TYPE=AUDIO" in it && RX_HLS_GROUP_ID.find(it)?.groupValues?.get(1) == group }
+                l.takeIf { resolve(base, uri) == variant }
+            } ?: return null
+            val audioLines = lines.filter { it.startsWith("#EXT-X-MEDIA:") && "TYPE=AUDIO" in it }
+            val named = RX_HLS_AUDIO_GROUP.find(inf)?.groupValues?.get(1)
+            // r56 item 4: a variant that names no audio group (or a group no EXT-X-MEDIA has) while the playlist lists
+            // audio renditions with a URI and the variant's CODECS name no audio. The player plays such a rendition (Media3
+            // uses every audio rendition, whatever the group), so it streamed with sound; the download saved the variant
+            // alone, silent. The renditions' own group is used then.
+            val group = named?.takeIf { g -> audioLines.any { RX_HLS_GROUP_ID.find(it)?.groupValues?.get(1) == g } }
+                ?: audioLines.firstOrNull { RX_HLS_URI.containsMatchIn(it) }?.takeIf { !variantHasAudio(inf) }
+                    ?.let { RX_HLS_GROUP_ID.find(it)?.groupValues?.get(1) }
+                ?: return null
+            val media = audioLines.filter { RX_HLS_GROUP_ID.find(it)?.groupValues?.get(1) == group }
             // OL-5: the audio track picked in the download popup, when this group has it.
             if (want != null) DownloadTracks.parseMaster(master, base)?.let { m -> DownloadTracks.pickAudio(m.audios, group, want)?.uri?.let { return it } }
             val pick = media.firstOrNull { "DEFAULT=YES" in it && RX_HLS_URI.containsMatchIn(it) } ?: media.firstOrNull { RX_HLS_URI.containsMatchIn(it) } ?: return null
             return RX_HLS_URI.find(pick)?.groupValues?.get(1)?.let { resolve(base, it) }
         }
+
+        /** r56 item 4: true when the `#EXT-X-STREAM-INF` line's CODECS name an audio codec (audio muxed in). Pure. */
+        internal fun variantHasAudio(inf: String): Boolean =
+            RX_HLS_CODECS.find(inf)?.groupValues?.get(1).orEmpty().split(',').map { it.trim().lowercase() }
+                .any { c -> AUDIO_CODECS.any { c.startsWith(it) } }
+
+        private val AUDIO_CODECS = listOf("mp4a", "ac-3", "ec-3", "ac-4", "opus", "flac", "vorbis", "alac", "dts", "mha1", "mhm1")
 
         /**
          * Segments of a media playlist. G8-1: `#EXT-X-BYTERANGE:<n>[@<o>]` makes the next segment bytes
