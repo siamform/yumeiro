@@ -222,7 +222,7 @@ object TgAccounts {
      */
     private fun databaseKey(context: Context, profile: String): ByteArray? {
         val prefs = context.getSharedPreferences(Profiles.prefsName(context, "telegram_account"), Context.MODE_PRIVATE)
-        val name = (if (useTestDc) "db_key_test" else "db_key") + TgAccountSlots.slotOf(profile).let { if (it.isEmpty()) "" else "_$it" }
+        val name = keyName(profile)
         prefs.getString(name, null)?.let { sealed ->
             SecretBox.open(sealed)?.let { b64 -> return java.util.Base64.getDecoder().decode(b64) }
             File(context.noBackupFilesDir, "tg/" + safe(profile) + if (useTestDc) "-test" else "").deleteRecursively()
@@ -232,6 +232,32 @@ object TgAccounts {
         prefs.edit().putString(name, sealed).commit()
         return key
     }
+
+    private fun keyName(profile: String) = (if (useTestDc) "db_key_test" else "db_key") + TgAccountSlots.slotOf(profile).let { if (it.isEmpty()) "" else "_$it" }
+
+    /**
+     * r54 device tests (YTG Cloud on a real account): puts a signed-in TDLib database ([binlog] + its [key]) in place
+     * for the open account, sealed like one made here. Nothing is logged.
+     */
+    @androidx.annotation.VisibleForTesting
+    internal suspend fun installDatabase(context: Context, binlog: ByteArray, key: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        closeAll()
+        val app = context.applicationContext
+        val profile = TgAccountSlots.currentKey(app)
+        val sealed = SecretBox.seal(java.util.Base64.getEncoder().encodeToString(key)) ?: return@withContext false
+        app.getSharedPreferences(Profiles.prefsName(app, "telegram_account"), Context.MODE_PRIVATE).edit().putString(keyName(profile), sealed).commit()
+        val db = databaseDir(app, profile).apply { deleteRecursively(); mkdirs() }
+        File(db, "td.binlog").writeBytes(binlog)
+        true
+    }
+
+    /** The open account's database key (r54 device tests export it, sealed, with the td.binlog). */
+    @androidx.annotation.VisibleForTesting
+    internal fun currentDatabaseKey(context: Context): ByteArray? = databaseKey(context.applicationContext, TgAccountSlots.currentKey(context))
+
+    /** The open account's TDLib database folder (r54 device tests read its td.binlog after a sign-in). */
+    internal fun databaseDir(context: Context, profile: String = TgAccountSlots.currentKey(context)): File =
+        File(context.applicationContext.noBackupFilesDir, "tg/" + safe(profile) + (if (useTestDc) "-test" else "") + "/db")
 
     /** TDLib's files folder for the open profile: streamed videos, pictures, thumbnails (r31 §11 TgCache). */
     fun filesDirFor(context: Context): File =

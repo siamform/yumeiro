@@ -7,18 +7,20 @@ package dev.asfakul.yumeiro
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import dev.asfakul.yumeiro.online.telegram.td.TgAccounts
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** r54 probe: can a device test sign in on Telegram's test DC at all (TG_TEST_PHONE or a random 99966 number)? */
+/**
+ * r54 sealed probe (run by hand, api36 only): signs the real test account (TG_TEST_PHONE, production DC) in once,
+ * with the code relayed by the owner, and leaves the sealed session for the TG_TEST_SESSION secret
+ * (scripts/r54-tg-session.sh). Telegram's test DC no longer gives accounts (probe run 50028549081).
+ */
 @RunWith(AndroidJUnit4::class)
-class R54CloudLoginProbeDeviceTest {
-    @Test fun signsInOnTestDc(): Unit = runBlocking {
+class R54CloudSessionProbeDeviceTest {
+    @Test fun signInOnceAndExport(): Unit = runBlocking {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
-        val kind = TgTestLogin.signIn(ctx)
-        android.util.Log.i("YuCloudLogin", "signed in with $kind")
-        TgAccounts.closeAll()
+        assertEquals("ready", TgSessionKit.signInAndExport(ctx))
     }
 }
