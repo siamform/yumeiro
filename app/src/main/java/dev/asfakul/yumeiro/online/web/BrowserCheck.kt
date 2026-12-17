@@ -620,6 +620,17 @@ object BrowserCheck {
         return withClearance(request, Clearance(web, userAgent()))
     }
 
+    /**
+     * r54 item 29 (XD Movies): some extensions pass Cloudflare in their own WebView and send the pass cookie with that
+     * WebView's user agent (XD Movies cleans "; wv" out of it). A pass is valid only with the agent that earned it.
+     * Yumeiro replaced both with its own pass and agent whenever it held one for the site, so every request of the
+     * extension met the check again, and on a check it opened its own WebView for 20 s before the extension could try.
+     * CloudStream sends an extension's headers unchanged. A request that already carries a pass cookie is the
+     * extension's own: Yumeiro leaves it alone. Pure → unit tested.
+     */
+    internal fun bringsOwnPass(request: Request): Boolean =
+        hasClearance(request.headers("Cookie").flatMap { it.split(';') }.associate { it.substringBefore('=').trim() to it.substringAfter('=', "").trim() })
+
     /** [request] with the clearance cookies and matching user agent for its host. */
     fun withClearance(request: Request, c: Clearance): Request {
         val existing = request.header("Cookie").orEmpty().split(';').mapNotNull { part ->
@@ -652,6 +663,9 @@ object BrowserCheck {
         override fun intercept(chain: okhttp3.Interceptor.Chain): Response {
             val request = chain.request()
             val host = request.url.host
+            // r54 item 29: the extension's own pass for this site goes out unchanged (a redirect to another site still
+            // gets that site's pass).
+            if (bringsOwnPass(request) && chain.call().request().url.host == host) return chain.proceed(request)
             val c = cleared[host] ?: cleared.entries.firstOrNull { host.endsWith("." + it.key) }?.value
                 ?: return chain.proceed(request)
             return chain.proceed(withClearance(request, c))
@@ -665,6 +679,13 @@ object BrowserCheck {
                 return chain.proceed(request.newBuilder().removeHeader(SKIP_HEADER).build())
             }
             val host = request.url.host
+            // r54 item 29: the extension passed the check itself; its pass and agent go out as they are, and a new check
+            // goes back to it (it passes it again its own way, as in CloudStream).
+            if (bringsOwnPass(request)) {
+                val own = chain.proceed(request)
+                if (verdict(own) == Verdict.CHALLENGE) noteChallenge(host, url = request.url.toString())
+                return own
+            }
             clearanceFor(host)?.let { request = withClearance(request, it) }
             request = withSiteCookies(request)
             val response = chain.proceed(request)
