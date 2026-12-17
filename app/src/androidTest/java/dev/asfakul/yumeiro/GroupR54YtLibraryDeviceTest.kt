@@ -111,6 +111,8 @@ class GroupR54YtLibraryDeviceTest {
             Thread.sleep(500); rule.waitForIdle()
         }
     }
+    /** The screenshot is taken from the screen, a frame or more after the semantics tree it was checked on. */
+    private fun shot(name: String) { rule.waitForIdle(); Thread.sleep(1_200); rule.waitForIdle(); FirstRun.shot(name) }
     private fun tap(tag: String) { rule.onAllNodesWithTag(tag, true)[0].performClick(); rule.waitForIdle() }
 
     @Test fun a_youTubePlaylistsShowTheAccountsLikedVideosAndPlaylists() {
@@ -120,18 +122,18 @@ class GroupR54YtLibraryDeviceTest {
         tap("youtube_chip_playlists")
         // On screen, not only composed: rows that arrive after the list laid out must not sit above the screen.
         waitFor("account playlists on screen") { visible("youtube_account_playlist_0") > 0 && count("youtube_account_playlist_3") > 0 }
-        FirstRun.shot("r54_ytlib_1_youtube_playlists")
+        shot("r54_ytlib_1_youtube_playlists")
         assertTrue("Liked videos first, then the 3 playlists (station left out)", count("youtube_account_playlist_4") == 0)
 
         tap("youtube_account_playlist_0")
         waitFor("liked videos") { count("youtube_account_video_0") > 0 && text("BELLAKEO") > 0 }
-        FirstRun.shot("r54_ytlib_2_liked_videos")
+        shot("r54_ytlib_2_liked_videos")
         // Items: the header, then one per video. Scrolling to the end loads the next page (the first page's token).
         scrollUntil(4, "youtube_account_video_3")
         waitFor("liked videos 4") { count("youtube_account_video_3") > 0 }
         scrollUntil(7, "youtube_account_video_6")
         waitFor("liked videos page 2") { count("youtube_account_video_6") > 0 }
-        FirstRun.shot("r54_ytlib_3_liked_page2")
+        shot("r54_ytlib_3_liked_page2")
         assertTrue("every library request carried the account: $withoutAccount", withoutAccount.isEmpty())
         assertTrue("asked for the account's playlists, Liked videos and its next page: $seen",
             seen.containsAll(listOf("web:web_playlists.json", "web:web_liked.json", "web:web_liked_more.json")))
@@ -147,7 +149,7 @@ class GroupR54YtLibraryDeviceTest {
         // Only rows and covers on screen are composed: a few of each prove the shelves; the requests prove the rest.
         waitFor("liked songs") { count("youtube_song") >= 3 && text("Man I Need") > 0 }
         waitFor("library playlists") { count("ytmusic_cover") >= 2 && text("Liked music") > 0 }
-        FirstRun.shot("r54_ytlib_4_music_library")
+        shot("r54_ytlib_4_music_library")
         assertTrue("no sign-in placeholder", count("ytmusic_library_empty") == 0)
         assertTrue("every library request carried the account: $withoutAccount", withoutAccount.isEmpty())
         assertTrue("asked for liked music, the playlists and their next grid page: $seen",
