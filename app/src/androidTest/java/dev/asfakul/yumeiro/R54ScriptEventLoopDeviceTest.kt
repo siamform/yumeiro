@@ -100,7 +100,7 @@ class R54ScriptEventLoopDeviceTest {
 
     @Test fun requestsInOneCallRunInParallel() = runBlocking {
         val (p, dir) = fixture()
-        val r = runCatching { SkyStreamAdapter.build(ctx, p, dir, "LoopFixture").search("x", 1).items.single().name }
+        val r = runCatching { SkyStreamAdapter.build(ctx, p, dir, "LoopFixture").search("x", 1)?.items.orEmpty().single().name }
         log("R54_LOOP parallel ${r.getOrNull() ?: r.exceptionOrNull()?.message}")
         val text = r.getOrThrow()
         assertTrue("ten 3 s requests answer within the call: $text", text.startsWith("200,200,200,200,200,200,200,200,200,200 in "))
