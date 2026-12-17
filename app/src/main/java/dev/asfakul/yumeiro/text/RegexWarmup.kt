@@ -189,6 +189,9 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.sources.websites.SiteDetailKt", // r54 item 33 website sources
         "dev.asfakul.yumeiro.sources.websites.SiteLinksKt", // r54 item 33 website sources
         "dev.asfakul.yumeiro.sources.websites.SiteProbeKt", // r54 item 33 website sources
+        "dev.asfakul.yumeiro.sources.websites.SitePagesKt", // r55 item 33 website sources (manga / novel pages)
+        "dev.asfakul.yumeiro.sources.websites.SitePagingKt", // r55 item 33 website sources (next-page links)
+        "dev.asfakul.yumeiro.sources.websites.SiteTraitsKt", // r55 item 33 website sources (content type, DRM)
         "dev.asfakul.yumeiro.stream.EpgGuide",
         "dev.asfakul.yumeiro.stream.AdFilterDataSource",
         "dev.asfakul.yumeiro.stream.HlsAdFilter",
