@@ -412,7 +412,10 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val catSel = validCategory(cats, catPick)
     var catEditing by remember { mutableStateOf(false) }
     var catFor by remember { mutableStateOf<MangaLibrary.Entry?>(null) }
-    val saved = remember(savedAll, cats, catSel) { dev.asfakul.yumeiro.library.LibraryCategories.readingIn(cats, savedAll, ::mangaCategoryKey, catSel) }
+    // r53 item 22: search the shelf (inside the picked category), same rule as the Video My List.
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val inCategory = remember(savedAll, cats, catSel) { dev.asfakul.yumeiro.library.LibraryCategories.readingIn(cats, savedAll, ::mangaCategoryKey, catSel) }
+    val saved = remember(inCategory, query) { LibrarySearch.filter(inCategory, query) { it.title } }
     if (catEditing) CategoryEditSheet(dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { catEditing = false }
     catFor?.let { e ->
         CategoryPickSheet(
@@ -429,7 +432,14 @@ fun ReadingLibraryContent(onOpenTitle: (MangaItem) -> Unit, onOpenSources: () ->
     val available = maxWidth - 32.dp
     LazyColumn(Modifier.fillMaxSize().testTag("reading_library"), state = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("reading_library"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(16.dp, 8.dp, 16.dp, 140.dp)), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::mangaCategoryKey, catSel, { catPick = it }, { catEditing = true })
-        if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
+        if (savedAll.size >= LibrarySearch.FROM) item("reading_library_search") {
+            dev.asfakul.yumeiro.ui.components.YuSearchField(query, { query = it }, tr(R.string.search, "Search"), "reading_library_search")
+        }
+        if (savedAll.isNotEmpty() && inCategory.isNotEmpty() && saved.isEmpty()) item("reading_library_none") {
+            Text(tr(R.string.nothing_matches, "Nothing matches."), color = TextTertiary, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("reading_library_none"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        else if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
         else if (saved.isEmpty()) {
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp)) {

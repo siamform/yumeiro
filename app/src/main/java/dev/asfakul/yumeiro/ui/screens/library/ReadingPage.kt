@@ -153,7 +153,10 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     val catSel = validCategory(cats, catPick)
     var catEditing by remember { mutableStateOf(false) }
     var catFor by remember { mutableStateOf<NovelLibrary.Entry?>(null) }
-    val saved = remember(savedAll, cats, catSel) { dev.asfakul.yumeiro.library.LibraryCategories.readingIn(cats, savedAll, ::novelCategoryKey, catSel) }
+    // r53 item 22: search the shelf (inside the picked category), same rule as the Video My List.
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val inCategory = remember(savedAll, cats, catSel) { dev.asfakul.yumeiro.library.LibraryCategories.readingIn(cats, savedAll, ::novelCategoryKey, catSel) }
+    val saved = remember(inCategory, query) { LibrarySearch.filter(inCategory, query) { it.name } }
     if (catEditing) CategoryEditSheet(dev.asfakul.yumeiro.library.LibraryCategories.Domain.READING) { catEditing = false }
     catFor?.let { e ->
         CategoryPickSheet(
@@ -173,7 +176,14 @@ fun NovelShelfContent(onOpenNovel: (NovelItem) -> Unit, onOpenSources: () -> Uni
     ) {
         // r31c item 14: no "Your shelf · Browse" card; the page is the shelf itself.
         if (savedAll.isNotEmpty()) readingCategoryTabs(cats, savedAll, ::novelCategoryKey, catSel, { catPick = it }, { catEditing = true })
-        if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
+        if (savedAll.size >= LibrarySearch.FROM) item("reading_novels_search") {
+            dev.asfakul.yumeiro.ui.components.YuSearchField(query, { query = it }, tr(R.string.search, "Search"), "reading_novels_search")
+        }
+        if (savedAll.isNotEmpty() && inCategory.isNotEmpty() && saved.isEmpty()) item("reading_novels_none") {
+            Text(tr(R.string.nothing_matches, "Nothing matches."), color = TextTertiary, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("reading_novels_none"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        else if (savedAll.isNotEmpty() && saved.isEmpty()) item("lib_cat_empty") { CategoryEmpty() }
         else if (saved.isEmpty()) {
             item("sv_empty") {
                 Column(Modifier.fillMaxWidth().clip(yuRound(20)).background(GlassFill).padding(18.dp).testTag("reading_novels_empty")) {

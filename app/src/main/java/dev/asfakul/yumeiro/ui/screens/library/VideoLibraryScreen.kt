@@ -225,11 +225,11 @@ fun VideoLibraryContent(
         if (bookmarks.isEmpty()) item("mlempty", span = { GridItemSpan(maxLineSpan) }) {
             EmptyCard(Icons.Outlined.BookmarkBorder, tr(R.string.nothing_saved_yet, "Nothing saved yet"), tr(R.string.tap_my_list_on_any_movie, "Tap My List on any movie or show to keep it here — new episodes of saved shows are announced."), tr(R.string.browse_online, "Browse online"), onBrowseOnline)
         }
-        if (bookmarks.size >= SEARCH_FROM) item("mlsearch", span = { GridItemSpan(maxLineSpan) }) {
+        if (everything.size >= LibrarySearch.FROM) item("mlsearch", span = { GridItemSpan(maxLineSpan) }) {
             dev.asfakul.yumeiro.ui.components.YuSearchField(query, { query = it }, tr(R.string.lib_search_my_list, "Search My List"), "library_mylist_search",
                 Modifier.padding(bottom = 4.dp))
         }
-        if (bookmarks.isNotEmpty() && shown.isEmpty()) item("mlnone", span = { GridItemSpan(maxLineSpan) }) {
+        if (everything.isNotEmpty() && shown.isEmpty()) item("mlnone", span = { GridItemSpan(maxLineSpan) }) {
             Text(tr(R.string.lib_no_match, "Nothing in My List matches"), color = TextTertiary, fontSize = 13.sp,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("library_mylist_none"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
@@ -240,8 +240,6 @@ fun VideoLibraryContent(
     }
 }
 
-/** r36 N1: the My List search field shows from this many saved titles. */
-private const val SEARCH_FROM = 6
 
 @Composable
 private fun DeviceCard(v: VideoItem, onClick: () -> Unit) {

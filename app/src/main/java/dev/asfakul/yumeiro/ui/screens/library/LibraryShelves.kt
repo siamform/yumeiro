@@ -247,18 +247,25 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.videoCategorySection
     spec: ShelfLayout.Spec, available: androidx.compose.ui.unit.Dp,
     /** r39 item 37: downloaded episodes per title key; those titles carry a download mark and open offline too. */
     downloadedBy: Map<String, Int> = emptyMap(),
+    /** r53 item 22: the Library search; only matching titles of the picked tab show. */
+    query: String = "",
 ) {
     if (saved.isEmpty()) return
     val cats = dev.asfakul.yumeiro.library.LibraryCategories
     val counts = HashMap<String, Int>()
     saved.forEach { b -> cats.videoIds(data, b).forEach { counts[it] = (counts[it] ?: 0) + 1 } }
     val sel = data.tabFor(selected) // r44 #85: a removed tab (or a removed All) falls back to one still shown
-    val list = cats.videoIn(data, saved, sel)
+    val inTab = cats.videoIn(data, saved, sel)
+    val list = LibrarySearch.filter(inTab, query) { it.name }
     item(key = "lib_cat_tabs") {
         CategoryTabsRow(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, data, counts, saved.size, sel, onSelect, onEdit)
     }
     val title = sel?.let { id -> data.categories.first { it.id == id } }?.let { categoryLabel(dev.asfakul.yumeiro.library.LibraryCategories.Domain.VIDEO, it) } ?: tr(R.string.all, "All")
-    if (list.isEmpty()) item(key = "lib_cat_empty") { CategoryEmpty() }
+    if (inTab.isNotEmpty() && list.isEmpty()) item(key = "library_video_none") {
+        Text(tr(R.string.nothing_matches, "Nothing matches."), color = TextTertiary, fontSize = 13.sp,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("library_video_none"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+    else if (list.isEmpty()) item(key = "lib_cat_empty") { CategoryEmpty() }
     // r41 item 55: no "棚 · N saved / All / See all" header under the tabs: the selected tab already names the shelf
     // and counts it, and See all only opened the same titles again. The posters sit right under the tabs.
     else shelfSection(title, list.size, "lib_shelf_cat", null, list, spec, available, { it.key }, header = false) { b, w ->
