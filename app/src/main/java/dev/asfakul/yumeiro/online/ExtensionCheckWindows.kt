@@ -225,10 +225,12 @@ object ExtensionCheckWindows {
             }
             // A held window the user opened from the card counts as shown from now on.
             if (held && !revealed && !ExtensionWindowWatch.isConcealed(root)) revealed = true
-            if (waitingSince > 0L && !revealed && !closing && heldTooLong(SystemClock.uptimeMillis() - waitingSince)) {
+            val open = !revealed && !closing
+            val waitedOut = waitingSince > 0L && heldTooLong(SystemClock.uptimeMillis() - waitingSince)
+            val quietClose = quiet() && !held && waitingSince == 0L && web == null && elapsed >= SHOW_ANYWAY_MS
+            if (open && waitedOut) {
                 closing = true; close(root, "nobody tapped Verify within ${HELD_CHECK_MS / 1000} s")
-            }
-            if (quiet() && !revealed && !held && waitingSince == 0L && web == null && elapsed >= SHOW_ANYWAY_MS && !closing) {
+            } else if (open && quietClose) {
                 // VERIFY-3: nothing to read and still open: closed rather than put over the screen.
                 closing = true; close(root, "no page to judge after ${SHOW_ANYWAY_MS / 1000} s")
             }
