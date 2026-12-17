@@ -110,7 +110,7 @@ object CloudSettings {
     }
 
     /** For [CloudJobs]' per-upload passphrases (the secret file, never in a backup). */
-    internal fun prefs(): SharedPreferences? = secret
+    internal val secretPrefs: SharedPreferences? get() = secret
 
     fun savedPassphrase(): CharArray? = secret?.getString("pass", null)?.let(SecretBox::open)?.toCharArray()
 }

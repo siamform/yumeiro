@@ -63,12 +63,13 @@ class CloudTd(private val client: TdClient) {
     /** r55 item 27 (8): a JPEG picture (at most 320 px a side, its own size) shown on the file in Telegram. */
     data class Thumb(val path: String, val width: Int, val height: Int)
 
-    /**
-     * Uploads the local [path] as a document with [caption]; returns the final message. [onProgress] gets uploaded
-     * bytes. Throws [Cooldown] when Telegram asks to wait, [TdException] for other refusals.
-     */
     /** One document to send: the local [path], its [caption], the [setTag] that finds it again, an optional [thumb]. */
     data class Doc(val path: String, val caption: String, val setTag: String, val thumb: Thumb? = null)
+
+    /**
+     * Uploads [doc] as a document; returns the final message. [onProgress] gets uploaded bytes. Throws [Cooldown]
+     * when Telegram asks to wait, [TdException] for other refusals.
+     */
 
     suspend fun sendFile(chatId: Long, doc: Doc, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
         val done = CompletableDeferred<JsonObject>()

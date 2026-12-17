@@ -32,7 +32,7 @@ object CloudArchive {
         val app = context.applicationContext
         CloudSettings.init(app); CloudIndex.init(app)
         val s = CloudSettings.state.value
-        val encrypt = XChaCha.available() && (s.encrypt == CloudSettings.Encrypt.STANDARD && s.hasPassphrase || s.encrypt == CloudSettings.Encrypt.ASK && passphrase != null)
+        val encrypt = XChaCha.available() && ((s.encrypt == CloudSettings.Encrypt.STANDARD && s.hasPassphrase) || (s.encrypt == CloudSettings.Encrypt.ASK && passphrase != null))
         val ext = if (t.manga) "cbz" else "zip"
         val id = "rd_" + hash(t.source + "|" + t.url) + "_" + System.currentTimeMillis()
         val file = withContext(Dispatchers.IO) { pack(app, t, File(app.cacheDir, "$id.$ext")) }
@@ -41,10 +41,9 @@ object CloudArchive {
             val name = CloudNaming.render(s.template, CloudNaming.Fields(title = t.title.ifBlank { t.url }, source = t.source, ext = ext, date = LocalDate.now(), custom = s.custom))
             val folder = s.folder.takeIf { it in CloudIndex.data.value.folders }.orEmpty()
             val meta = CloudUpload.Meta(id, name, folder, t.source + "|" + t.url, if (t.manga) "application/vnd.comicbook+zip" else "application/zip", t.source, encrypt)
-            return try { CloudUpload.uploadFile(app, file, meta, onProgress) } catch (e: Throwable) {
-                runCatching { CloudUpload.discard(app, id) }
-                throw e
-            }
+            val sent = runCatching { CloudUpload.uploadFile(app, file, meta, onProgress) }
+            if (sent.isFailure) runCatching { CloudUpload.discard(app, id) }
+            return sent.getOrThrow()
         } finally { file.delete() }
     }
 

@@ -22,11 +22,11 @@ internal object CloudJobs {
     /** ASK: the passphrase given for one upload, sealed only until that upload is done or deleted. */
     fun putPassphrase(id: String, passphrase: String): Boolean {
         val sealed = SecretBox.seal(passphrase) ?: return false
-        CloudSettings.prefs()?.edit()?.putString("job_pass_$id", sealed)?.apply()
+        CloudSettings.secretPrefs?.edit()?.putString("job_pass_$id", sealed)?.apply()
         return true
     }
-    fun passphrase(id: String): CharArray? = CloudSettings.prefs()?.getString("job_pass_$id", null)?.let(SecretBox::open)?.toCharArray()
-    fun dropPassphrase(id: String) { CloudSettings.prefs()?.edit()?.remove("job_pass_$id")?.apply() }
+    fun passphrase(id: String): CharArray? = CloudSettings.secretPrefs?.getString("job_pass_$id", null)?.let(SecretBox::open)?.toCharArray()
+    fun dropPassphrase(id: String) { CloudSettings.secretPrefs?.edit()?.remove("job_pass_$id")?.apply() }
 
     /** The TDENC2 header and key of an encrypted upload. */
     fun seal(job: CloudUpload.Job, pass: CharArray): CloudStream.Seal {
