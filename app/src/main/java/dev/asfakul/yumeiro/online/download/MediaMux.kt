@@ -121,16 +121,25 @@ object MediaMux {
         override fun release() = m.release()
     }
 
-    /** r56 item 4: Media3's WebM writer (Opus on Android 7, where the platform one refuses it); writes Cues. */
+    /**
+     * r56 item 4: Media3's WebM writer (Opus on Android 7, where the platform one refuses it); writes Cues. It numbers
+     * one video and one audio track and needs a language on each, so extra audio languages are left out here.
+     */
     private class Media3WebmWriter(path: String) : Writer {
         private val m = WebmMuxer.Builder(SeekableMuxerOutput.of(path)).build()
         private var closed = false
-        override fun addTrack(format: MediaFormat) = m.addTrack(MediaFormatUtil.createFormatFromMediaFormat(format))
+        private var audio = false
+        override fun addTrack(format: MediaFormat): Int {
+            val f = MediaFormatUtil.createFormatFromMediaFormat(format)
+            if (MimeTypes.isAudio(f.sampleMimeType)) { if (audio) return -1; audio = true }
+            return m.addTrack(if (f.language == null) f.buildUpon().setLanguage(C.LANGUAGE_UNDETERMINED).build() else f)
+        }
         override fun start() = Unit
-        override fun write(track: Int, buffer: ByteBuffer, info: MediaCodec.BufferInfo) = m.writeSampleData(
-            track, buffer,
-            androidx.media3.muxer.BufferInfo(info.presentationTimeUs, info.size, if (info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0) C.BUFFER_FLAG_KEY_FRAME else 0),
-        )
+        override fun write(track: Int, buffer: ByteBuffer, info: MediaCodec.BufferInfo) {
+            if (track < 0) return
+            val flags = if (info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0) C.BUFFER_FLAG_KEY_FRAME else 0
+            m.writeSampleData(track, buffer, androidx.media3.muxer.BufferInfo(info.presentationTimeUs, info.size, flags))
+        }
         override fun stop() { closed = true; m.close() }
         override fun release() { if (!closed) { closed = true; m.close() } }
     }
