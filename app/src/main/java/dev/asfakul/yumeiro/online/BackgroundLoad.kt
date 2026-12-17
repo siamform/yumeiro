@@ -70,14 +70,14 @@ object BackgroundLoad {
      */
     @Volatile var checkInForeground: Boolean = false
 
-    private fun noScreen(): Boolean =
-        !dev.asfakul.yumeiro.update.AppVisibility.isForeground && com.lagradost.cloudstream3.CommonActivity.activity == null
-
     /** Pure → unit tested: the settle answer, with a screenless foreground check counting as settled. */
     internal fun settledFor(settled: Boolean, checkInForeground: Boolean, noScreen: Boolean): Boolean =
         settled || (checkInForeground && noScreen)
 
-    fun isSettled(): Boolean = testSettled ?: settledFor(settled, checkInForeground, checkInForeground && noScreen())
+    fun isSettled(): Boolean = testSettled ?: settledFor(
+        settled, checkInForeground,
+        checkInForeground && !dev.asfakul.yumeiro.update.AppVisibility.isForeground && com.lagradost.cloudstream3.CommonActivity.activity == null,
+    )
 
     /** Pure → unit tested: low-end phones get longer, their first seconds are the busiest. */
     internal fun settleDelayMs(lowEnd: Boolean): Long = if (lowEnd) 6_000L else 2_000L

@@ -24,9 +24,9 @@ import dev.asfakul.yumeiro.tracking.v2.TrackQueue
 object TrackPull {
     /** Pure → unit tested: episode data to mark watched for tracker progress [remote]. */
     fun episodesToMark(episodes: List<OnlineEpisode>, remote: Int, watched: (OnlineEpisode) -> Boolean): List<String> {
-        if (remote <= 0 || episodes.isEmpty()) return emptyList()
-        if (episodes.mapNotNull { it.season }.distinct().size > 1) return emptyList()
-        return episodes.withIndex().filter { (i, e) -> (e.episode ?: (i + 1)) <= remote && !watched(e) }.map { it.value.data }
+        val oneSeason = episodes.mapNotNull { it.season }.distinct().size <= 1
+        return if (remote <= 0 || !oneSeason) emptyList()
+        else episodes.withIndex().filter { (i, e) -> (e.episode ?: (i + 1)) <= remote && !watched(e) }.map { it.value.data }
     }
 
     /** Pure → unit tested: chapter urls to mark read for tracker progress [remote] (chapters without a number stay). */

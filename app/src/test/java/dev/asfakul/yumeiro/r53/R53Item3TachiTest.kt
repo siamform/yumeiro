@@ -31,8 +31,8 @@ class R53Item3TachiTest {
             MangaLibrary.Entry("mihon:-9", "/manga/two", "Two", saved = false, readChapters = listOf("/c/a")),
             MangaLibrary.Entry("mangadex", "/x", "Not Mihon", saved = true),
         )
-        val anime = listOf(TachiExport.Anime(555L, "AnimeSrc", OnlineBookmarks.Bookmark(
-            "AnimeSrc", "/anime/a", "Anime A", "https://p/a.jpg", emptyMap(), "Anime", OnlineBookmarks.Status.PLAN, 1_600_000_000_000)))
+        val bookmark = OnlineBookmarks.Bookmark("AnimeSrc", "/anime/a", "Anime A", "https://p/a.jpg", emptyMap(), "Anime", OnlineBookmarks.Status.PLAN, 1_600_000_000_000)
+        val anime = listOf(TachiExport.Anime(555L, "AnimeSrc", bookmark))
         val p = ForeignImport.tachi(TachiExport.build(manga, mapOf(777L to "Source 777", -9L to "Neg"), anime))
 
         assertEquals(ForeignImport.Format.TACHI, p.format)

@@ -189,13 +189,7 @@ object AnimeSync {
             val ep = if (episode != null) num else null
             track("trakt") { dev.asfakul.yumeiro.tracking.Trakt.watched(app, client, detail.name, detail.year, episode?.season, ep, tmdb = detail.tmdbId, imdb = detail.imdbId) }
             // r53 item 10: Refract, as Trakt (B18: not found / signed out / rejected are not "sent").
-            track("refract") {
-                when (dev.asfakul.yumeiro.tracking.Refract.watched(app, client, detail.name, detail.year, episode?.season, ep, tmdb = detail.tmdbId, imdb = detail.imdbId)) {
-                    dev.asfakul.yumeiro.tracking.Refract.Sent.SIGNED_OUT -> error("Refract key no longer works. Add it again in Tracking")
-                    dev.asfakul.yumeiro.tracking.Refract.Sent.REJECTED -> error("Refract didn't accept it")
-                    else -> Unit
-                }
-            }
+            track("refract") { dev.asfakul.yumeiro.tracking.Refract.record(client, dev.asfakul.yumeiro.tracking.Refract.Play(detail.name, detail.year, episode?.season, ep, detail.tmdbId, detail.imdbId)) }
             track("simkl") {
                 val match = dev.asfakul.yumeiro.tracking.Simkl.Match(
                     title = detail.name, year = detail.year, mal = ids?.mal ?: detail.malId, anilist = ids?.anilist ?: detail.aniListId,
