@@ -92,6 +92,7 @@ class R53Item16DeviceTest {
         FirstRun.shell("settings put system accelerometer_rotation 0")
         FirstRun.shell("settings put system user_rotation 0")
         FirstRun.toTabs(rule)
+        FirstRun.dismissPrompts(rule)
         original = asked()
         log("R_SETUP tv=${Edition.isTv} original=$original")
     }
@@ -105,8 +106,10 @@ class R53Item16DeviceTest {
     private fun openManga() {
         MangaLibrary.load(ctx)
         SourceHub.publishManga("yu_r53_rotation_bridge", listOf(provider))
-        NavRequests.open(Screen.MangaReader.route(provider.id, "r53://rot", "R53 rotation", "r53://rot/1", "R53 Chapter 1"))
-        rule.waitUntil(60_000) { pageShown() }
+        rule.runOnUiThread { NavRequests.open(Screen.MangaReader.route(provider.id, "r53://rot", "R53 rotation", "r53://rot/1", "R53 Chapter 1")) }
+        val ok = runCatching { rule.waitUntil(60_000) { pageShown() }; true }.getOrDefault(false)
+        if (!ok) FirstRun.shot("r53_16_reader_not_open")
+        assertTrue("the reader shows a page · ${FirstRun.onScreen(rule)}", ok)
         SystemClock.sleep(1_000); rule.waitForIdle()
     }
 
@@ -174,7 +177,7 @@ class R53Item16DeviceTest {
 
     @Test fun b_novelLandscape() {
         assumeFalse("a TV does not rotate (c)", Edition.isTv)
-        NavRequests.open(Screen.NovelReader.route("yu_r53_none", "/r53", "R53 novel", "/r53/1"))
+        rule.runOnUiThread { NavRequests.open(Screen.NovelReader.route("yu_r53_none", "/r53", "R53 novel", "/r53/1")) }
         rule.waitUntil(30_000) { shown("novel_text_size") }
         rule.onNodeWithTag("novel_text_size", true).performClick()
         rule.waitUntil(5_000) { shown("novel_settings") }

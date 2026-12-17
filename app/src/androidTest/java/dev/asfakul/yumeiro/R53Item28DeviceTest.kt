@@ -77,16 +77,24 @@ class R53Item28DeviceTest {
         rule.waitForIdle()
     }
 
-    private fun clipFolder(): String = LocalLibrary.deviceVideos.value.first { it.uri == clip.toString() }.folderPath
+    // MediaStore gives the clip as …/external_primary/…; the app's scan lists it as …/external/…: same id.
+    private fun isClip(v: dev.asfakul.yumeiro.data.model.VideoItem) = v.id == ContentUris.parseId(clip!!).toString()
+    private fun clipFolder(): String = LocalLibrary.deviceVideos.value.first { isClip(it) }.folderPath
 
-    @Test fun a_videosInTitlesLeaveAllVideos() {
-        openAllVideos()
+    /** The clip in the app's scan (Scan again until it is there, as a person would). */
+    private fun scanClip() {
         repeat(4) {
             if (has(clipItem)) return@repeat
             if (has("video_rescan_btn")) runCatching { tap("video_rescan_btn") }
             runCatching { rule.waitUntil(10_000) { has(clipItem) } }
         }
         wait("the clip in All videos before it is in a title", 30_000) { has(clipItem) }
+        wait("the clip scanned", 10_000) { LocalLibrary.deviceVideos.value.any { isClip(it) } }
+    }
+
+    @Test fun a_videosInTitlesLeaveAllVideos() {
+        openAllVideos()
+        scanClip()
         val folder = clipFolder()
         LocalLibrary.create(ctx, "R53 Hidden", folder = folder)
         wait("the clip leaves All videos once its folder is a title", 15_000) { !has(clipItem) }
@@ -99,7 +107,7 @@ class R53Item28DeviceTest {
 
     @Test fun b_myTitlesShelves() {
         openAllVideos()
-        wait("the clip scanned", 40_000) { LocalLibrary.deviceVideos.value.any { it.uri == clip.toString() } }
+        scanClip()
         LocalLibrary.create(ctx, "R53 Shelf", folder = clipFolder())
         tap("video_tab_5")
         wait("My titles", 15_000) { has("local_titles_grid") && has("lt_shelf_all") }
