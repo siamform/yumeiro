@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.r53
 
 import dev.asfakul.yumeiro.cloud.CloudCrypt
+import dev.asfakul.yumeiro.cloud.XChaCha
 import dev.asfakul.yumeiro.cloud.CloudEntry
 import dev.asfakul.yumeiro.cloud.CloudIndex
 import dev.asfakul.yumeiro.cloud.CloudIndexData
@@ -47,16 +48,16 @@ class R53Item27CoreTest {
     }
 
     @Test fun hchacha20MatchesTheDraftVector() {
-        val sub = CloudCrypt.hchacha20(range(0, 32), hex("000000090000004a0000000031415927"))
+        val sub = XChaCha.hchacha20(range(0, 32), hex("000000090000004a0000000031415927"))
         assertArrayEquals(hex("82413b4227b27bfed30e42508a877d73a0f9e4d58a74a853c12ec41326d3ecdc"), sub)
     }
 
     @Test fun xchachaAeadMatchesTheDraftVector() {
         val pt = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.".toByteArray()
-        val ct = CloudCrypt.xchacha(Cipher.ENCRYPT_MODE, range(0x80, 32), range(0x40, 24), pt, hex("50515253c0c1c2c3c4c5c6c7"))
+        val ct = XChaCha.crypt(Cipher.ENCRYPT_MODE, range(0x80, 32), range(0x40, 24), pt, hex("50515253c0c1c2c3c4c5c6c7"))
         assertArrayEquals(hex("bd6d179d3e83d43b9576579493c0e939"), ct.copyOfRange(0, 16))
         assertArrayEquals(hex("c0875924c1c7987947deafd8780acf49"), ct.copyOfRange(ct.size - 16, ct.size))
-        assertArrayEquals(pt, CloudCrypt.xchacha(Cipher.DECRYPT_MODE, range(0x80, 32), range(0x40, 24), ct, hex("50515253c0c1c2c3c4c5c6c7")))
+        assertArrayEquals(pt, XChaCha.crypt(Cipher.DECRYPT_MODE, range(0x80, 32), range(0x40, 24), ct, hex("50515253c0c1c2c3c4c5c6c7")))
     }
 
     @Test fun chunksAreBoundToTheirPlaceAndHeader() {

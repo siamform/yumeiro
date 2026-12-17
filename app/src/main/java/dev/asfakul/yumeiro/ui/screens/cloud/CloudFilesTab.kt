@@ -71,9 +71,6 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.yuRound
 import kotlinx.coroutines.launch
 
-/** What a file row's action needs: the link to play or save, after a passphrase when the file is sealed. */
-internal enum class CloudUse { PLAY, SAVE }
-
 @Composable
 internal fun CloudFilesTab() {
     val context = LocalContext.current
@@ -84,9 +81,7 @@ internal fun CloudFilesTab() {
     var dialog by remember { mutableStateOf<CloudDialog?>(null) }
     var busy by remember { mutableStateOf<String?>(null) }
     var only by remember { mutableStateOf(dev.asfakul.yumeiro.cloud.CloudNav.titleFilter.also { dev.asfakul.yumeiro.cloud.CloudNav.titleFilter = null }) }
-    val (folders, files) = remember(data, folder, only) {
-        only?.let { (key, _) -> emptyList<String>() to data.entries.filter { it.titleKey == key }.sortedBy { it.name.lowercase() } } ?: CloudIndex.Rules.listing(data, folder)
-    }
+    val (folders, files) = remember(data, folder, only) { listingFor(data, folder, only?.first) }
 
     fun use(e: CloudEntry, how: CloudUse, pass: CharArray? = null) {
         if (e.encrypted && pass == null && CloudSettings.savedPassphrase() == null) { dialog = CloudDialog.Passphrase(e, how); return }
@@ -103,49 +98,70 @@ internal fun CloudFilesTab() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        only?.let { (_, name) ->
-            androidx.compose.material3.InputChip(
-                selected = true, onClick = { only = null }, label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                trailingIcon = { Icon(Icons.Default.Close, tr(R.string.cloud_show_all, "Show all files"), modifier = Modifier.size(16.dp)) },
-                modifier = Modifier.padding(horizontal = 16.dp).testTag("cloud_title_filter"),
-            )
-        } ?: CloudCrumbs(folder, onOpen = { folder = it }, onNewFolder = { dialog = CloudDialog.NewFolder(folder) })
-        if (!dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) Text(
-            tr(R.string.cloud_needs_internet, "Needs internet"), color = p.danger, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp).testTag("cloud_offline"),
-        )
+        FilesHeader(only?.second, folder, onShowAll = { only = null }, onOpen = { folder = it }, onNewFolder = { dialog = CloudDialog.NewFolder(folder) })
         if (folders.isEmpty() && files.isEmpty()) {
             CloudEmpty(if (data.entries.isEmpty()) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty"))
         } else LazyColumn(Modifier.fillMaxSize().testTag("cloud_files"), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp)) {
             items(folders, key = { "d:$it" }) { f ->
-                val name = f.substringAfterLast('/')
-                val count = data.entries.count { it.folder == f || it.folder.startsWith("$f/") }
-                CloudRow(
-                    lead = { Icon(Icons.Default.Folder, null, tint = p.accent, modifier = Modifier.size(30.dp)) },
-                    title = name, detail = tr(R.string.cloud_items_n, "%1\$d items", count),
-                    tag = "cloud_folder_$name", onClick = { folder = f },
-                    menu = listOf(
-                        tr(R.string.rename, "Rename") to { dialog = CloudDialog.RenameFolder(f) },
-                        tr(R.string.delete, "Delete") to { dialog = CloudDialog.DeleteFolder(f) },
-                    ),
-                )
+                FolderRow(f, count = data.entries.count { it.folder == f || it.folder.startsWith("$f/") }, onOpen = { folder = f }, onDialog = { dialog = it })
             }
-            items(files, key = { "f:" + it.id }) { e ->
-                CloudRow(
-                    lead = { CloudThumb(e) }, title = e.name, detail = detailOf(e), locked = e.encrypted, loading = busy == e.id,
-                    tag = "cloud_file_" + e.id, onClick = { use(e, if (e.isVideo || e.mime.startsWith("audio/")) CloudUse.PLAY else CloudUse.SAVE) },
-                    menu = listOfNotNull(
-                        (tr(R.string.play, "Play") to { use(e, CloudUse.PLAY) }).takeIf { e.isVideo || e.mime.startsWith("audio/") },
-                        tr(R.string.cloud_save_to_phone, "Save to this phone") to { use(e, CloudUse.SAVE) },
-                        tr(R.string.rename, "Rename") to { dialog = CloudDialog.Rename(e) },
-                        tr(R.string.cloud_move, "Move") to { dialog = CloudDialog.Move(e, copy = false) },
-                        tr(R.string.cloud_copy, "Copy") to { dialog = CloudDialog.Move(e, copy = true) },
-                        tr(R.string.delete, "Delete") to { dialog = CloudDialog.Delete(e) },
-                    ),
-                )
-            }
+            items(files, key = { "f:" + it.id }) { e -> FileRow(e, loading = busy == e.id, use = { how -> use(e, how) }, onDialog = { dialog = it }) }
         }
     }
     dialog?.let { d -> CloudDialogs(d, folders = data.folders, onDismiss = { dialog = null }, onPassphrase = { e, how, pass -> dialog = null; use(e, how, pass) }) }
+}
+
+/** The folders and files shown: one title's files when [titleKey] is set (no folders), else [folder]'s listing. */
+private fun listingFor(data: dev.asfakul.yumeiro.cloud.CloudIndexData, folder: String, titleKey: String?): Pair<List<String>, List<CloudEntry>> =
+    if (titleKey == null) CloudIndex.Rules.listing(data, folder)
+    else emptyList<String>() to data.entries.filter { it.titleKey == titleKey }.sortedBy { it.name.lowercase() }
+
+/** The title filter chip (opened from a title's cloud badge), or the folder path with New folder. */
+@Composable
+private fun FilesHeader(onlyName: String?, folder: String, onShowAll: () -> Unit, onOpen: (String) -> Unit, onNewFolder: () -> Unit) {
+    val context = LocalContext.current
+    val p = LocalMtPalette.current
+    if (onlyName != null) {
+        androidx.compose.material3.InputChip(
+            selected = true, onClick = onShowAll, label = { Text(onlyName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingIcon = { Icon(Icons.Default.Close, tr(R.string.cloud_show_all, "Show all files"), modifier = Modifier.size(16.dp)) },
+            modifier = Modifier.padding(horizontal = 16.dp).testTag("cloud_title_filter"),
+        )
+    } else CloudCrumbs(folder, onOpen = onOpen, onNewFolder = onNewFolder)
+    if (!dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) Text(
+        tr(R.string.cloud_needs_internet, "Needs internet"), color = p.danger, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp).testTag("cloud_offline"),
+    )
+}
+
+@Composable
+private fun FolderRow(f: String, count: Int, onOpen: () -> Unit, onDialog: (CloudDialog) -> Unit) {
+    val p = LocalMtPalette.current
+    val name = f.substringAfterLast('/')
+    CloudRow(
+        lead = { Icon(Icons.Default.Folder, null, tint = p.accent, modifier = Modifier.size(30.dp)) },
+        info = RowInfo(name, tr(R.string.cloud_items_n, "%1\$d items", count)), tag = "cloud_folder_$name", onClick = onOpen,
+        menu = listOf(
+            tr(R.string.rename, "Rename") to { onDialog(CloudDialog.RenameFolder(f)) },
+            tr(R.string.delete, "Delete") to { onDialog(CloudDialog.DeleteFolder(f)) },
+        ),
+    )
+}
+
+@Composable
+private fun FileRow(e: CloudEntry, loading: Boolean, use: (CloudUse) -> Unit, onDialog: (CloudDialog) -> Unit) {
+    val playable = e.isVideo || e.mime.startsWith("audio/")
+    CloudRow(
+        lead = { CloudThumb(e) }, info = RowInfo(e.name, detailOf(e), locked = e.encrypted, loading = loading),
+        tag = "cloud_file_" + e.id, onClick = { use(if (playable) CloudUse.PLAY else CloudUse.SAVE) },
+        menu = listOfNotNull(
+            (tr(R.string.play, "Play") to { use(CloudUse.PLAY) }).takeIf { playable },
+            tr(R.string.cloud_save_to_phone, "Save to this phone") to { use(CloudUse.SAVE) },
+            tr(R.string.rename, "Rename") to { onDialog(CloudDialog.Rename(e)) },
+            tr(R.string.cloud_move, "Move") to { onDialog(CloudDialog.Move(e, copy = false)) },
+            tr(R.string.cloud_copy, "Copy") to { onDialog(CloudDialog.Move(e, copy = true)) },
+            tr(R.string.delete, "Delete") to { onDialog(CloudDialog.Delete(e)) },
+        ),
+    )
 }
 
 internal fun detailOf(e: CloudEntry): String = buildList {
@@ -183,24 +199,24 @@ private fun CloudThumb(e: CloudEntry) {
     }
 }
 
+/** What a row says: [title], [detail] (or "Opening…" while [loading]), a lock when [locked]. */
+private data class RowInfo(val title: String, val detail: String, val locked: Boolean = false, val loading: Boolean = false)
+
 @Composable
-private fun CloudRow(
-    lead: @Composable () -> Unit, title: String, detail: String, tag: String, onClick: () -> Unit,
-    menu: List<Pair<String, () -> Unit>>, locked: Boolean = false, loading: Boolean = false,
-) {
+private fun CloudRow(lead: @Composable () -> Unit, info: RowInfo, tag: String, onClick: () -> Unit, menu: List<Pair<String, () -> Unit>>) {
     val p = LocalMtPalette.current
     var open by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().clip(yuRound(14)).clickable(enabled = !loading, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().clip(yuRound(14)).clickable(enabled = !info.loading, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         lead()
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(info.title, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (locked) Icon(Icons.Default.Lock, tr(R.string.cloud_encrypted, "Encrypted"), tint = p.textTertiary, modifier = Modifier.size(12.dp))
-                Text(if (loading) tr(R.string.cloud_opening, "Opening…") else detail, color = p.textTertiary, fontSize = 12.sp, maxLines = 1)
+                if (info.locked) Icon(Icons.Default.Lock, tr(R.string.cloud_encrypted, "Encrypted"), tint = p.textTertiary, modifier = Modifier.size(12.dp))
+                Text(if (info.loading) tr(R.string.cloud_opening, "Opening…") else info.detail, color = p.textTertiary, fontSize = 12.sp, maxLines = 1)
             }
         }
         Box {

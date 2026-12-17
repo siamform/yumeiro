@@ -46,14 +46,17 @@ object SpeechSync {
         var bestShift = 0L
         var shift = -maxShiftMs
         while (shift <= maxShiftMs) {
-            val score = near.sumOf { c -> span(prefix, (c.first + shift - startMs) / FRAME_MS, (c.last + shift - startMs) / FRAME_MS) }
+            val score = near.sumOf { c -> span(prefix, frameOf(c.first + shift - startMs), frameOf(c.last + shift - startMs) + 1) }
             if (score > best || (score == best && abs(shift) < abs(bestShift))) { best = score; bestShift = shift }
             shift += FRAME_MS
         }
         return bestShift.takeIf { best > 0 }
     }
 
-    /** +1 per speech frame, -1 per quiet frame in [from, to) (clipped to the window). */
+    /** The frame holding [ms] (window time); rounds down, also before the window starts. */
+    private fun frameOf(ms: Long): Long = Math.floorDiv(ms, FRAME_MS)
+
+    /** +1 per speech frame, -1 per quiet frame in [from, to) (clipped to the window). A cue's end is inclusive. */
     private fun span(prefix: IntArray, from: Long, to: Long): Long {
         val a = from.coerceIn(0, prefix.size - 1L).toInt()
         val b = to.coerceIn(0, prefix.size - 1L).toInt()

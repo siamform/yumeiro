@@ -87,8 +87,6 @@ object CloudIndex {
     fun createFolder(path: String) = update { Rules.withFolder(it, path) }
     fun renameFolder(from: String, to: String) = update { Rules.renameFolder(it, from, to) }
     fun deleteFolder(path: String) = update { Rules.deleteFolder(it, path) }
-    fun get(id: String): CloudEntry? = _data.value.entries.firstOrNull { it.id == id }
-    fun forTitle(titleKey: String): List<CloudEntry> = if (titleKey.isBlank()) emptyList() else _data.value.entries.filter { it.titleKey == titleKey }
 
     /** Pure index rules. */
     object Rules {

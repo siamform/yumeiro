@@ -78,29 +78,31 @@ object CloudStream {
             RandomAccessFile(file, "r").use { it.seek(position); it.read(buffer, offset, count) }
     }
 
+    /** What sealing needs for one file: its TDENC2 header, the key and the plain size. */
+    class Seal(val header: CloudCrypt.Header, val key: ByteArray, val total: Long)
+
     /**
      * Seals the plain bytes of one part ([plain], starting at [start] in the file) into [out]: the header first for
-     * part 0, then its chunks (a part always starts on a chunk boundary).
+     * the part at 0, then its chunks (a part always starts on a chunk boundary).
      */
-    fun sealPart(plain: File, out: File, start: Long, first: Boolean, header: CloudCrypt.Header, key: ByteArray, total: Long) {
+    fun sealPart(plain: File, out: File, start: Long, seal: Seal) {
         require(start % CloudCrypt.CHUNK == 0L)
-        val chunks = CloudCrypt.chunks(total)
         out.outputStream().buffered(1 shl 16).use { dst ->
-            if (first) dst.write(header.bytes())
-            plain.inputStream().buffered(1 shl 16).use { src ->
-                var index = start / CloudCrypt.CHUNK
-                val buf = ByteArray(CloudCrypt.CHUNK)
-                var wrote = false
-                while (true) {
-                    val n = src.readNBytesCompat(buf)
-                    if (n <= 0 && wrote) break
-                    dst.write(CloudCrypt.sealChunk(key, header, index, buf.copyOf(maxOf(n, 0)), index == chunks - 1))
-                    wrote = true
-                    index++
-                    if (n < buf.size) break
-                }
-            }
+            if (start == 0L) dst.write(seal.header.bytes())
+            plain.inputStream().buffered(1 shl 16).use { src -> sealChunks(src, dst, start / CloudCrypt.CHUNK, seal) }
         }
+    }
+
+    /** Chunks from [first] on; an empty part still gets one (empty) chunk, so a 0-byte file is valid TDENC2. */
+    private fun sealChunks(src: java.io.InputStream, dst: java.io.OutputStream, first: Long, seal: Seal) {
+        val last = CloudCrypt.chunks(seal.total) - 1
+        val buf = ByteArray(CloudCrypt.CHUNK)
+        var index = first
+        do {
+            val n = src.readNBytesCompat(buf)
+            if (n > 0 || index == first) dst.write(CloudCrypt.sealChunk(seal.key, seal.header, index, buf.copyOf(n), index == last))
+            index++
+        } while (n == buf.size)
     }
 
     private fun java.io.InputStream.readNBytesCompat(buf: ByteArray): Int {

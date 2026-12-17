@@ -69,13 +69,7 @@ class CloudTd(private val client: TdClient) {
         var tempId = 0L
         var fileId = 0
         val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
-            client.updates.collect { u ->
-                when (u.type()) {
-                    "updateMessageSendSucceeded" -> if (u.long("old_message_id") == tempId && tempId != 0L) done.complete(u.obj("message") ?: JsonObject(emptyMap()))
-                    "updateMessageSendFailed" -> if (u.long("old_message_id") == tempId && tempId != 0L) done.completeExceptionally(failure(u.obj("error")))
-                    "updateFile" -> u.obj("file")?.takeIf { it.int("id") == fileId && fileId != 0 }?.let { onProgress(it.obj("remote")?.long("uploaded_size") ?: 0L) }
-                }
-            }
+            client.updates.collect { u -> onSendUpdate(u, tempId, fileId, done, onProgress) }
         }
         try {
             val temp = client.call("sendMessage") {
@@ -96,6 +90,16 @@ class CloudTd(private val client: TdClient) {
             Sent(msg.long("id"), doc?.obj("remote")?.str("id").orEmpty(), doc?.long("size") ?: 0L)
         } finally {
             watcher.cancel()
+        }
+    }
+
+    /** One TDLib update while [sendFile] waits: the send finished or failed, or the upload moved on. */
+    private fun onSendUpdate(u: JsonObject, tempId: Long, fileId: Int, done: CompletableDeferred<JsonObject>, onProgress: (Long) -> Unit) {
+        val ours = tempId != 0L && u.long("old_message_id") == tempId
+        when (u.type()) {
+            "updateMessageSendSucceeded" -> if (ours) done.complete(u.obj("message") ?: JsonObject(emptyMap()))
+            "updateMessageSendFailed" -> if (ours) done.completeExceptionally(failure(u.obj("error")))
+            "updateFile" -> u.obj("file")?.takeIf { fileId != 0 && it.int("id") == fileId }?.let { onProgress(it.obj("remote")?.long("uploaded_size") ?: 0L) }
         }
     }
 
@@ -187,8 +191,8 @@ class CloudTd(private val client: TdClient) {
                     if (--left <= 0) throw c
                     onWait(c.seconds); delay(c.seconds * 1000L)
                 } catch (e: TdException) {
-                    val s = waitOf(e.code, e.message) ?: throw e
-                    if (--left <= 0) throw e
+                    val s = waitOf(e.code, e.message)
+                    if (s == null || --left <= 0) throw e
                     onWait(s); delay(s * 1000L)
                 }
             }

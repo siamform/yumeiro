@@ -80,14 +80,8 @@ object CloudSettings {
         return true
     }
 
-    /** ASK: the passphrase given for one upload, sealed only until that upload is done or deleted. */
-    fun putJobPassphrase(id: String, passphrase: String): Boolean {
-        val sealed = SecretBox.seal(passphrase) ?: return false
-        prefs?.edit()?.putString("job_pass_$id", sealed)?.apply()
-        return true
-    }
-    fun jobPassphrase(id: String): CharArray? = prefs?.getString("job_pass_$id", null)?.let(SecretBox::open)?.toCharArray()
-    fun dropJobPassphrase(id: String) { prefs?.edit()?.remove("job_pass_$id")?.apply() }
+    /** For [CloudJobs]' per-upload passphrases (same private file). */
+    internal fun prefs(): SharedPreferences? = prefs
 
     fun savedPassphrase(): CharArray? = prefs?.getString("pass", null)?.let(SecretBox::open)?.toCharArray()
 }

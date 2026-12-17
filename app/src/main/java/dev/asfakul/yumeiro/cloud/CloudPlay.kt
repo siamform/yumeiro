@@ -59,7 +59,11 @@ object CloudPlay {
     private fun decrypting(src: ByteSource, e: CloudEntry, pass: CharArray): ByteSource {
         val head = ByteArray(CloudCrypt.HEADER)
         var got = 0
-        while (got < head.size) { val n = src.read(got.toLong(), head, got, head.size - got); if (n <= 0) break; got += n }
+        while (got < head.size) {
+            val n = src.read(got.toLong(), head, got, head.size - got)
+            if (n <= 0) break
+            got += n
+        }
         val h = CloudCrypt.readHeader(head) ?: throw IOException("Not a TDENC2 file")
         val dec = CloudStream.Decrypt(src, CloudCrypt.key(pass, h), h, e.mime)
         // The first chunk proves the passphrase (Poly1305 refuses a wrong key).

@@ -42,7 +42,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
-import dev.asfakul.yumeiro.cloud.CloudCrypt
+import dev.asfakul.yumeiro.cloud.XChaCha
 import dev.asfakul.yumeiro.cloud.CloudPlay
 import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudTd
@@ -99,7 +99,7 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
                 FilterChip(selected = s.chunks == n, onClick = { CloudSettings.setChunks(n) }, label = { Text(n.toString()) }, modifier = Modifier.testTag("cloud_chunks_$n"))
             }
         }
-        if (CloudCrypt.available()) EncryptionGroup(s)
+        if (XChaCha.available()) EncryptionGroup(s)
     }
 }
 

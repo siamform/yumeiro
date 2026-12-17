@@ -32,7 +32,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
-import dev.asfakul.yumeiro.cloud.CloudCrypt
+import dev.asfakul.yumeiro.cloud.XChaCha
 import dev.asfakul.yumeiro.cloud.CloudIndex
 import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudTarget
@@ -56,7 +56,7 @@ object CloudPick {
     /** A new popup starts on the phone targets, with the default encryption. */
     fun reset(context: Context) {
         CloudSettings.init(context)
-        _state.value = State(encrypt = CloudSettings.state.value.encrypt != CloudSettings.Encrypt.OFF && CloudCrypt.available())
+        _state.value = State(encrypt = CloudSettings.state.value.encrypt != CloudSettings.Encrypt.OFF && XChaCha.available())
     }
 
     fun update(change: State.() -> State) { _state.value = _state.value.change() }
@@ -109,7 +109,7 @@ internal fun CloudTargetFields() {
             label = { Text(tr(R.string.cloud_file_name, "File name (empty = your template)")) },
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("download_cloud_name"),
         )
-        if (CloudCrypt.available()) {
+        if (XChaCha.available()) {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr(R.string.cloud_encrypt, "Encrypt (TDENC2)"), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Switch(s.encrypt, { v -> CloudPick.update { copy(encrypt = v) } }, modifier = Modifier.testTag("download_cloud_encrypt"))

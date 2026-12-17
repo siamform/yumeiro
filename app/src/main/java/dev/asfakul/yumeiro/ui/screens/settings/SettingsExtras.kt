@@ -413,23 +413,30 @@ fun VideoPlayerSettingsCard() {
         dev.asfakul.yumeiro.ui.screens.video.DrcPresetRow(Modifier.padding(top = 6.dp))
         dev.asfakul.yumeiro.ui.screens.video.DrcCustomSliders()
         SettingsDivider()
-        val back by PlayerSettings.backAction.collectAsState()
-        Text(stringResource(R.string.back_button_while_a_video_plays), color = TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        Text(stringResource(R.string.you_can_also_swipe_down_on), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
-        PlayerSettings.BackAction.entries.forEach { a ->
-            Row(
-                Modifier.fillMaxWidth().clip(yuRound(10))
-                    .clickable { PlayerSettings.setBackAction(context, a) }
-                    .padding(vertical = 2.dp)
-                    .testTag("back_action_${a.name.lowercase()}"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = back == a, onClick = { PlayerSettings.setBackAction(context, a) },
-                    colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
-                Column(Modifier.weight(1f)) {
-                    Text(a.label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
-                    Text(a.detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
-                }
+        BackActionChoice()
+    }
+}
+
+/** What the back button does while a video plays. */
+@Composable
+private fun BackActionChoice() {
+    val context = LocalContext.current
+    val back by PlayerSettings.backAction.collectAsState()
+    Text(stringResource(R.string.back_button_while_a_video_plays), color = TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+    Text(stringResource(R.string.you_can_also_swipe_down_on), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+    PlayerSettings.BackAction.entries.forEach { a ->
+        Row(
+            Modifier.fillMaxWidth().clip(yuRound(10))
+                .clickable { PlayerSettings.setBackAction(context, a) }
+                .padding(vertical = 2.dp)
+                .testTag("back_action_${a.name.lowercase()}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = back == a, onClick = { PlayerSettings.setBackAction(context, a) },
+                colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
+            Column(Modifier.weight(1f)) {
+                Text(a.label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(a.detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -495,7 +502,6 @@ fun DeveloperCard() {
         MadeInBangladesh()
     }
 }
-
 
 /** "Made with love in Bangladesh" tagline with a small drawn flag (green field, red disc). */
 @Composable

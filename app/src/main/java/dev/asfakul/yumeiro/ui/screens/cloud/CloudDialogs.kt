@@ -42,6 +42,9 @@ import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.yuRound
 import kotlinx.coroutines.launch
 
+/** What a file row's action needs: the link to play or save, after a passphrase when the file is sealed. */
+internal enum class CloudUse { PLAY, SAVE }
+
 internal sealed interface CloudDialog {
     data class Passphrase(val e: CloudEntry, val how: CloudUse, val wrong: Boolean = false) : CloudDialog
     data class Rename(val e: CloudEntry) : CloudDialog
@@ -56,8 +59,8 @@ internal sealed interface CloudDialog {
 internal fun CloudDialogs(d: CloudDialog, folders: List<String>, onDismiss: () -> Unit, onPassphrase: (CloudEntry, CloudUse, CharArray) -> Unit) {
     when (d) {
         is CloudDialog.Passphrase -> TextAsk(
-            title = tr(R.string.cloud_enter_passphrase, "Passphrase for this file"), initial = "", secret = true,
-            error = if (d.wrong) tr(R.string.cloud_wrong_passphrase, "Wrong passphrase") else null, onDismiss = onDismiss,
+            title = tr(R.string.cloud_enter_passphrase, "Passphrase for this file"), initial = "",
+            secret = Secret(if (d.wrong) tr(R.string.cloud_wrong_passphrase, "Wrong passphrase") else null), onDismiss = onDismiss,
         ) { onPassphrase(d.e, d.how, it.toCharArray()) }
         is CloudDialog.Rename -> RenameAsk(d.e, onDismiss)
         is CloudDialog.Move -> MoveAsk(d, folders, onDismiss)
@@ -78,9 +81,13 @@ internal fun CloudDialogs(d: CloudDialog, folders: List<String>, onDismiss: () -
     }
 }
 
+/** A hidden-text field (a passphrase), with the [error] shown under it. */
+private class Secret(val error: String?)
+
 @Composable
-private fun TextAsk(title: String, initial: String, secret: Boolean = false, error: String? = null, onDismiss: () -> Unit, onOk: (String) -> Unit) {
+private fun TextAsk(title: String, initial: String, secret: Secret? = null, onDismiss: () -> Unit, onOk: (String) -> Unit) {
     var v by remember { mutableStateOf(initial) }
+    val error = secret?.error
     TsukiDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -88,8 +95,8 @@ private fun TextAsk(title: String, initial: String, secret: Boolean = false, err
             OutlinedTextField(
                 v, { v = it }, singleLine = true, isError = error != null,
                 supportingText = error?.let { e -> { Text(e) } },
-                visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-                keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions.Default,
+                visualTransformation = if (secret != null) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+                keyboardOptions = if (secret != null) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions.Default,
                 modifier = Modifier.fillMaxWidth().testTag("cloud_text"),
             )
         },

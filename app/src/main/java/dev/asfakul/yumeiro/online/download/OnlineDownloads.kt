@@ -544,8 +544,8 @@ object OnlineDownloads {
 
     /** r53 item 27: downloads queued while the popup's YTG Cloud target runs carry it. */
     private fun cloudTagged(before: List<Item>, after: List<Item>): List<Item> {
-        val target = dev.asfakul.yumeiro.cloud.CloudTarget.pending ?: return after
-        if (!onMain()) return after
+        val target = dev.asfakul.yumeiro.cloud.CloudTarget.pending
+        if (target == null || !onMain()) return after
         // New items are new objects (a re-queued failed download keeps its id but is a new Item).
         val old = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Item, Boolean>()).apply { addAll(before) }
         return after.map { if (it !in old) it.copy(cloud = target.encode(), keep = false) else it }

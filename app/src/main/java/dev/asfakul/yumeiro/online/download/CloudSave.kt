@@ -26,11 +26,11 @@ internal object CloudSave {
             !item.isHls && !item.isDash && item.audioUrl == null && item.moreAudio.isEmpty()
 
     fun total(client: OkHttpClient, item: OnlineDownloads.Item): Long? =
-        CloudUpload.rangeTotal(client, item.url, item.headers)?.takeIf { it > 0 }
+        dev.asfakul.yumeiro.cloud.CloudFetch.rangeTotal(client, item.url, item.headers)?.takeIf { it > 0 }
 
     suspend fun fromLink(context: Context, client: OkHttpClient, item: OnlineDownloads.Item, total: Long, onProgress: (Long, Long) -> Unit) {
         OnlineDownloads.resolved(item.id) { it.copy(stage = STAGE) }
-        CloudUpload.uploadUrl(context, client, item.url, item.headers, total, meta(context, item, extOf(item.fileName.ifBlank { item.url.substringBefore('?') })), onProgress)
+        CloudUpload.uploadUrl(context, client, CloudUpload.Link(item.url, item.headers, total), meta(context, item, extOf(item.fileName.ifBlank { item.url.substringBefore('?') })), onProgress)
         OnlineDownloads.cloudDone(item.id)
     }
 

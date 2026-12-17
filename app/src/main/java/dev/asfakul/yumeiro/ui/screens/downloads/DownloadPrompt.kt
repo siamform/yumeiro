@@ -150,23 +150,32 @@ object DownloadPrompt {
 
     internal fun run(context: Context, r: Request, keep: Boolean, maxHeight: Int = -1, tracks: dev.asfakul.yumeiro.online.download.DownloadTracks.Pick? = null) {
         // r53 item 27: YTG Cloud needs a signed-in Telegram (and a passphrase when it asks); the popup stays open.
-        CloudPick.problem(context)?.let { AppMessages.error(context, it); return }
+        val problem = CloudPick.problem(context)
+        if (problem != null) { AppMessages.error(context, problem); return }
         _current.value = null
-        val pick = r.startAt
-        val with = r.startWith
         val cloud = CloudPick.target()
         if (cloud == null && r.handOff != null && handedOff(context, r.handOff)) return
+        startHere(context, r, Go(keep, maxHeight, tracks ?: dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = maxHeight)), cloud)
+    }
+
+    /** How a download starts here: where it is kept, the height cap and the tracks picked. */
+    private class Go(val keep: Boolean, val maxHeight: Int, val tracks: dev.asfakul.yumeiro.online.download.DownloadTracks.Pick)
+
+    /** Starts [r] with Yumeiro's own downloader ([cloud] = YTG Cloud target, null for Offline / Permanent). */
+    private fun startHere(context: Context, r: Request, go: Go, cloud: dev.asfakul.yumeiro.cloud.CloudTarget?) {
+        val pick = r.startAt
+        val with = r.startWith
         val before = if (cloud != null) dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value.mapTo(HashSet()) { it.id } else emptySet()
         val err = dev.asfakul.yumeiro.cloud.CloudTarget.during(cloud) {
             when {
-                with != null -> with(keep, tracks ?: dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = maxHeight))
-                pick != null -> pick(keep, maxHeight)
-                else -> r.start(keep)
+                with != null -> with(go.keep, go.tracks)
+                pick != null -> pick(go.keep, go.maxHeight)
+                else -> r.start(go.keep)
             }
         }
         if (err != null) { AppMessages.error(context, err); return }
         if (cloud != null) CloudPick.passphraseFor()?.let { pass -> cloudPassphrase(before, pass) }
-        val mode = if (cloud != null) tr(R.string.ytg_cloud, "YTG Cloud") else if (keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline")
+        val mode = if (cloud != null) tr(R.string.ytg_cloud, "YTG Cloud") else if (go.keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline")
         AppMessages.show(context, "Downloading ${r.what} · $mode", AppMessages.Kind.SUCCESS, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
     }
 
@@ -181,7 +190,7 @@ object DownloadPrompt {
     /** ASK encryption: each new cloud download keeps this passphrase, sealed, until its upload is done. */
     private fun cloudPassphrase(before: Set<String>, pass: String) {
         dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value.filter { it.cloud != null && it.id !in before }
-            .forEach { dev.asfakul.yumeiro.cloud.CloudSettings.putJobPassphrase(it.id, pass) }
+            .forEach { dev.asfakul.yumeiro.cloud.CloudJobs.putPassphrase(it.id, pass) }
     }
 
     fun sizeText(b: Long): String = when {

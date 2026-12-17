@@ -625,14 +625,7 @@ internal fun TelegramUserSheet(
                     Text(unavailable, color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 signedIn -> {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).semantics(mergeDescendants = true) {}.testTag("tg_user_me"), verticalAlignment = Alignment.CenterVertically) {
-                        TelegramAvatar(me?.photoPath, me?.name ?: tr(R.string.telegram, "Telegram"), size = 48.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(me?.name ?: tr(R.string.your_telegram_account, "Your Telegram account"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(stringResource(R.string.signed_in), color = p.textSecondary, fontSize = 12.sp)
-                        }
-                    }
+                    TelegramMeRow(me)
                     SettingLink(Icons.AutoMirrored.Filled.Chat, tr(R.string.your_chats, "Your chats"), tr(R.string.videos_and_audio_from_your_chats, "Videos and audio from your chats, groups and the private channels you joined"), "tg_user_chats") { onChats() }
                     SettingSwitch(tr(R.string.bot_mini_apps, "Bot mini apps"), tr(R.string.diskwala_links_open_through_a_telegram, "DiskWala links open through a Telegram downloader bot (third party) with this account"), bot, "tg_user_bot") {
                         bot = it; TgMiniApp.setConsented(context, it)
@@ -651,6 +644,20 @@ internal fun TelegramUserSheet(
                     SettingLink(Icons.AutoMirrored.Filled.Login, tr(R.string.sign_in, "Sign in"), tr(R.string.telegram_sends_the_code_yumeiro_never, "Telegram sends the code; Yumeiro never sees your password"), "tg_user_sign_in") { onSignIn() }
                 }
             }
+        }
+    }
+}
+
+/** Who is signed in: photo, name and "Signed in". */
+@Composable
+private fun TelegramMeRow(me: TgAccounts.MeHint?) {
+    val p = LocalMtPalette.current
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).semantics(mergeDescendants = true) {}.testTag("tg_user_me"), verticalAlignment = Alignment.CenterVertically) {
+        TelegramAvatar(me?.photoPath, me?.name ?: tr(R.string.telegram, "Telegram"), size = 48.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(me?.name ?: tr(R.string.your_telegram_account, "Your Telegram account"), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.signed_in), color = p.textSecondary, fontSize = 12.sp)
         }
     }
 }

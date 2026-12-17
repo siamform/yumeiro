@@ -33,9 +33,9 @@ object CloudSplit {
 
     fun parse(caption: String): PartTag? {
         val m = TAG.find(caption) ?: return null
-        val (id, n, c, t) = m.destructured
-        val index = n.toInt() - 1
-        val count = c.toInt()
-        return if (index in 0 until count) PartTag(id, index, count, t.toLong()) else null
+        val g = m.groupValues
+        val index = g[2].toInt() - 1
+        val count = g[3].toInt()
+        return if (index in 0 until count) PartTag(g[1], index, count, g[4].toLong()) else null
     }
 }

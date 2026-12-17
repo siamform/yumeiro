@@ -140,6 +140,30 @@ object StreamMediaFactory {
     /** A4K-3: how many times an effect list was set (each one rebuilds or re-registers the graph). */
     val effectSets = java.util.concurrent.atomic.AtomicInteger()
 
+    /** ClearKey / key-request-parameter licences from the stream's request; anything else uses the default provider. */
+    private fun drmProvider(http: RequestAwareHttpFactory, uriNow: () -> String): DrmSessionManagerProvider {
+        val defaultDrm = DefaultDrmSessionManagerProvider().apply { setDrmHttpDataSourceFactory(http) }
+        return DrmSessionManagerProvider { item ->
+            val request = StreamRepository.requestFor(uriNow())
+            if (request != null && request.drmScheme == DrmScheme.CLEARKEY && !request.clearKeys.isNullOrBlank()) {
+                DefaultDrmSessionManager.Builder()
+                    .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
+                    .setKeyRequestParameters(request.drmKeyRequestParameters.takeIf { it.isNotEmpty() })
+                    .build(LocalMediaDrmCallback(clearKeyJson(request.clearKeys).toByteArray()))
+            } else if (request != null && request.licenseWithKeyParams()) {
+                // Q1 (r52): a source that asks for key-request parameters (CloudStream keyRequestParameters) gets them.
+                val uuid = if (request.drmScheme == DrmScheme.WIDEVINE) C.WIDEVINE_UUID else C.CLEARKEY_UUID
+                DefaultDrmSessionManager.Builder()
+                    .setUuidAndExoMediaDrmProvider(uuid, FrameworkMediaDrm.DEFAULT_PROVIDER)
+                    .setMultiSession(request.drmScheme == DrmScheme.WIDEVINE)
+                    .setKeyRequestParameters(request.drmKeyRequestParameters)
+                    .build(androidx.media3.exoplayer.drm.HttpMediaDrmCallback(request.drmLicenseUrl.orEmpty(), http).apply {
+                        request.requestHeaders().forEach { (k, v) -> setKeyRequestProperty(k, v) }
+                    })
+            } else defaultDrm.get(item)
+        }
+    }
+
     /**
      * [uriNow] is the key of the video the player is playing now (headers, DRM): a player reused by
      * [dev.asfakul.yumeiro.player.PlaybackSession] for the next video looks up that video's request.
@@ -153,7 +177,6 @@ object StreamMediaFactory {
         // HLS playlists pass through the ad-break filter (the mid-stream "black screen" ads).
         val adFilter = AdFilterDataSource.Factory(DefaultDataSource.Factory(appContext, http))
         val dataSourceFactory: DataSource.Factory = SafeSubtitleDataSource.Factory(adFilter)
-        val defaultDrm = DefaultDrmSessionManagerProvider().apply { setDrmHttpDataSourceFactory(http) }
         // Progressive files without a seek index (MP3/AAC/AMR streams, some TS) used to be
         // "unseekable": duration showed --:-- and every jump restarted the file at 0:00. Constant
         // bitrate seeking estimates both from the byte length, so those sources skip like any other.
@@ -166,25 +189,7 @@ object StreamMediaFactory {
             .setLoadErrorHandlingPolicy(dev.asfakul.yumeiro.player.StreamLoadErrorPolicy())
             .setLiveMinSpeed(0.97f)
             .setLiveMaxSpeed(1.03f)
-            .setDrmSessionManagerProvider(DrmSessionManagerProvider { item ->
-                val request = StreamRepository.requestFor(uriNow())
-                if (request != null && request.drmScheme == DrmScheme.CLEARKEY && !request.clearKeys.isNullOrBlank()) {
-                    DefaultDrmSessionManager.Builder()
-                        .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
-                        .setKeyRequestParameters(request.drmKeyRequestParameters.takeIf { it.isNotEmpty() })
-                        .build(LocalMediaDrmCallback(clearKeyJson(request.clearKeys).toByteArray()))
-                } else if (request != null && request.licenseWithKeyParams()) {
-                    // Q1 (r52): a source that asks for key-request parameters (CloudStream keyRequestParameters) gets them.
-                    val uuid = if (request.drmScheme == DrmScheme.WIDEVINE) C.WIDEVINE_UUID else C.CLEARKEY_UUID
-                    DefaultDrmSessionManager.Builder()
-                        .setUuidAndExoMediaDrmProvider(uuid, FrameworkMediaDrm.DEFAULT_PROVIDER)
-                        .setMultiSession(request.drmScheme == DrmScheme.WIDEVINE)
-                        .setKeyRequestParameters(request.drmKeyRequestParameters)
-                        .build(androidx.media3.exoplayer.drm.HttpMediaDrmCallback(request.drmLicenseUrl.orEmpty(), http).apply {
-                            request.requestHeaders().forEach { (k, v) -> setKeyRequestProperty(k, v) }
-                        })
-                } else defaultDrm.get(item)
-            })
+            .setDrmSessionManagerProvider(drmProvider(http, uriNow))
         val trackSelector = DefaultTrackSelector(appContext).apply {
             setParameters(
                 buildUponParameters()
