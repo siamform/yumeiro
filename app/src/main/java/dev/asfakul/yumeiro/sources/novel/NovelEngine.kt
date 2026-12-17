@@ -41,6 +41,8 @@ class NovelEngine(
 ) {
     private val mutex = Mutex()
     private var js: QuickJs? = null
+    /** r55 SEC (SRC-2 sweep): a plugin's requests never reach the user's own network (router, NAS, loopback servers). */
+    private val guarded: OkHttpClient by lazy { client.newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build() }
     @Volatile private var result: String? = null
     @Volatile private var failure: String? = null
     @Volatile var site: String = plugin.site
@@ -98,7 +100,8 @@ class NovelEngine(
     }
 
     /** The synchronous request the harness asks for; runs on this engine's own JS thread (never the main one). */
-    private fun fetch(url: String, initJson: String): String {
+    @androidx.annotation.VisibleForTesting
+    internal fun fetch(url: String, initJson: String): String {
         val init = runCatching { JSONObject(initJson) }.getOrDefault(JSONObject())
         val method = init.optString("method", "GET").uppercase()
         val b = Request.Builder().url(url)
@@ -121,7 +124,7 @@ class NovelEngine(
             var req = b.build()
             var hops = 0
             while (true) {
-                val next: String? = client.newCall(req).execute().use { r ->
+                val next: String? = guarded.newCall(req).execute().use { r ->
                     val finalUrl = r.request.url.toString()
                     val src = r.body.source()
                     src.request(MAX_BODY)
