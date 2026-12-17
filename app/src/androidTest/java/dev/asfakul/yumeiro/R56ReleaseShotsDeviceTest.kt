@@ -71,6 +71,18 @@ class R56ReleaseShotsDeviceTest {
     private fun waitTag(tag: String, ms: Long = 20_000) = runCatching { rule.waitUntil(ms) { has(tag) }; true }.getOrDefault(false)
     private fun pause(ms: Long) { val until = SystemClock.uptimeMillis() + ms; runCatching { rule.waitUntil(ms + 5_000) { SystemClock.uptimeMillis() > until } } }
     private fun back(n: Int = 1) = repeat(n) { FirstRun.shell("input keyevent 4"); pause(1_000) }
+
+    /** Subpages hide the floating bar: go Back until the bar (or the TV rail) shows, then open [tag]. Run 50075318901. */
+    private fun tab(tag: String) {
+        repeat(6) { if (has(FirstRun.navTag(rule, tag))) return@repeat; back() }
+        FirstRun.tapVisible(rule, FirstRun.navTag(rule, tag))
+    }
+
+    /** The Yumix header hides on scroll; bring the list back to the top so its actions show again. */
+    private fun scrollTop() {
+        if (tv) repeat(4) { FirstRun.shell("input keyevent KEYCODE_DPAD_UP"); pause(500) } else repeat(3) { FirstRun.shell("input swipe 540 700 540 1900 300"); pause(500) }
+        pause(1_500)
+    }
     private fun open(route: String, wait: String? = null, ms: Long = 20_000) {
         rule.runOnUiThread { NavRequests.open(route) }
         if (wait != null) waitTag(wait, ms)
@@ -145,6 +157,7 @@ class R56ReleaseShotsDeviceTest {
             if (tv) repeat(3) { FirstRun.shell("input keyevent KEYCODE_DPAD_DOWN"); pause(700) } else FirstRun.shell("input swipe 540 1700 540 700 600")
             pause(3_000)
             snap("feeds", count("online_poster") >= 4)
+            scrollTop()
         }
         step("show_videos_from") {
             if (has("online_filter")) {
@@ -155,6 +168,7 @@ class R56ReleaseShotsDeviceTest {
         }
         step("search") {
             if (!has("online_home")) yumix()
+            scrollTop()
             FirstRun.tapVisible(rule, "topbar_search_action")
             waitTag("online_search_input")
             rule.onAllNodesWithTag("online_search_input", true).onFirst().performTextReplacement(R54MarketingShotsDeviceTest.SL)
@@ -199,12 +213,18 @@ class R56ReleaseShotsDeviceTest {
             snap("website_title", has("online_detail_screen"))
             back(2)
         }
-        step("websites") { open(Screen.WebSites.route); pause(2_000); snap("websites", hasText("emwbd") || has("site_row") || has("site_add")) }
+        step("websites") {
+            // Sources › Website sources lists the sites added as sources (Screen.WebSites is the older in-app browser list).
+            open(Screen.SourcesHub.route(), "src_page_websites")
+            FirstRun.tapVisible(rule, "src_page_websites"); pause(3_000)
+            snap("websites", hasText("EmwBD") || hasText("emwbd"))
+            back()
+        }
         step("telegram") { open(Screen.Telegram.route, "telegram_screen"); pause(2_000); snap("telegram", has("telegram_screen")) }
         step("ytg_cloud") { open(Screen.Cloud.route, "ytg_cloud"); snap("ytg_cloud", has("ytg_cloud")) }
         step("sources") { open(Screen.SourcesHub.route(), "src_home"); snap("sources", has("src_home")) }
         step("settings") {
-            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_settings")); waitTag("settings_home", 15_000); pause(2_500)
+            tab("nav_tab_settings"); waitTag("settings_home", 15_000); pause(2_500)
             snap("settings", has("settings_home"))
         }
     }
@@ -213,12 +233,12 @@ class R56ReleaseShotsDeviceTest {
     @Test fun c_mediaMaterialYou() {
         start(ThemeMode.DYNAMIC, "materialyou")
         step("music") {
-            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_music")); pause(6_000)
+            tab("nav_tab_music"); pause(6_000)
             snap("music", has("music_screen_root") || has("youtube_music_home") || has("ytmusic_chips"))
         }
         step("manga") {
             Bridges.start(ctx.applicationContext)
-            runBlocking { JsSources.addRepo(ctx, MockupRealSourcesShotsDeviceTest.MANGAYOMI).getOrThrow() }
+            runBlocking { JsSources.addRepo(ctx, MANGA_REPO).getOrThrow() }
             val want = runBlocking { JsSources.available(ctx) }.filter {
                 it.name in MockupRealSourcesShotsDeviceTest.MANGA && it.raw["lang"]?.toString()?.trim('"') == "en" &&
                     it.raw["itemType"]?.toString() == "0" && it.raw["sourceCodeLanguage"]?.toString() == "1"
@@ -231,15 +251,24 @@ class R56ReleaseShotsDeviceTest {
             snap("manga", has("manga_home"))
         }
         step("novels") {
+            // Royal Road now asks for a browser check (run 50075318901): try LNReader sources that answer plain requests.
             runBlocking { NovelSources.addRepo(ctx, MockupRealSourcesShotsDeviceTest.LNREADER).getOrThrow() }
-            val p = runBlocking { NovelSources.available(ctx) }.first { it.id == "royalroad" }
-            runBlocking { NovelSources.install(ctx, p) }.getOrThrow()
-            open(Screen.Novels.route, "novel_home", 30_000)
-            runCatching { rule.waitUntil(60_000) { count("novel_cover") >= 3 || has("novel_banner") } }; pause(6_000)
-            snap("novels", has("novel_home"))
+            val all = runBlocking { NovelSources.available(ctx) }
+            var shown = false
+            for (id in NOVELS) {
+                val p = all.firstOrNull { it.id == id } ?: continue
+                if (runBlocking { NovelSources.install(ctx, p) }.isFailure) continue
+                ctx.getSharedPreferences("novel_reader", 0).edit().putString("source", p.id).commit()
+                open(Screen.Novels.route, "novel_home", 30_000)
+                runCatching { rule.waitUntil(60_000) { count("novel_cover") >= 3 || has("novel_browse_error_check") } }; pause(6_000)
+                log("novel $id covers=${count("novel_cover")} check=${has("novel_browse_error_check")}")
+                if (count("novel_cover") >= 3 && !has("novel_browse_error_check")) { shown = true; break }
+                back()
+            }
+            snap("novels", shown)
         }
         step("library") {
-            FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_library")); waitTag("library_screen_root"); pause(4_000)
+            tab("nav_tab_library"); waitTag("library_screen_root"); pause(4_000)
             snap("library", has("library_screen_root"))
         }
     }
@@ -254,6 +283,9 @@ class R56ReleaseShotsDeviceTest {
             FirstRun.shell("cmd uimode night yes")
         }
         const val SITE = "https://www.emwbd.site/"
+        /** The kodjodevf Mangayomi index answers 404 since Dec 2026; this Apache-2.0 catalogue has MangaDex/Webtoons. */
+        const val MANGA_REPO = "https://raw.githubusercontent.com/kashrtx/yomi-extensions/refs/heads/main/index.json"
+        val NOVELS = listOf("novelfire", "allnovel", "novelbin", "wuxiaworld", "royalroad")
         @Volatile var installed = false
         @Volatile var modeBefore: ThemeMode? = null
     }
