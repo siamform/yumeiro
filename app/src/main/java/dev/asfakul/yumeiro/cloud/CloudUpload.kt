@@ -32,6 +32,8 @@ import java.util.UUID
 object CloudUpload {
     /** Parts made from a link: small, so the phone never holds much (D53-14). */
     const val STREAM_PART = 256L * 1024 * 1024
+    /** r54: the part size of a streamed upload; device tests make it 1 MiB so a few-MB file has several parts. */
+    @Volatile internal var streamPart = STREAM_PART
 
     class NotSignedIn : IOException("Sign in to Telegram in Settings → YTG Cloud, then tap retry")
     class NeedsPassphrase : IOException("This encrypted upload has no passphrase: delete it and save it to YTG Cloud again")
@@ -81,7 +83,7 @@ object CloudUpload {
     suspend fun uploadUrl(context: Context, http: OkHttpClient, link: Link, meta: Meta, onProgress: (Long, Long) -> Unit): CloudEntry {
         val conns = CloudSettings.state.value.chunks
         val maker = PartMaker { _, range, out -> CloudFetch.fetch(http, link, range, out, conns); out }
-        return pipeline(context, meta, Source(link.total, STREAM_PART, maker, probe = null), onProgress)
+        return pipeline(context, meta, Source(link.total, streamPart, maker, probe = null), onProgress)
     }
 
     /** Makes the plain bytes of one part as a file ([out] or, for a whole saved file, the file itself). */

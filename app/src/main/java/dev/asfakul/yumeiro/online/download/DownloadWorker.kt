@@ -103,6 +103,13 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     return Result.success()
                 }
             }
+            // r54: a cloud save whose file is already here (its upload stopped: signed out, no passphrase) is only
+            // uploaded on retry; it used to be downloaded again in full.
+            if (item.cloud != null && !part.exists() && out.length() > 0) {
+                CloudSave.fromFile(applicationContext, item, out, onProgress)
+                done(id, notifId, label, tr(R.string.saved_to_ytg_cloud, "Saved to YTG Cloud"))
+                return Result.success()
+            }
             val bytes = when (item.kind) {
                 OnlineDownloads.Kind.YT_VIDEO, OnlineDownloads.Kind.YT_AUDIO -> YtDownloads.download(applicationContext, client, item, part, onProgress)
                 else -> {
@@ -166,8 +173,10 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         } catch (e: Throwable) {
             Log.w(LOG, "download ${item.title}", e)
             val diskFull = e is DiskFull || DiskFull.isDiskFull(e)
+            val cloudStop = cloudStopText(e)
             val msg = when {
                 diskFull -> (e as? DiskFull)?.message ?: tr(R.string.storage_full_free_up_space_then, "Storage full — free up space, then tap retry")
+                cloudStop != null -> cloudStop
                 else -> when (e) {
                 is HttpStatus -> "Server answered HTTP ${e.code}" + if (e.code == 401 || e.code == 403) {
                     if (item.kind == OnlineDownloads.Kind.LINK) " — the link may have expired; play the episode again and retry" else " — tap retry for a fresh link"
@@ -177,11 +186,20 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 else -> e.message ?: tr(R.string.download_failed, "Download failed")
             } }
             // A full disk doesn't get better by retrying; the partial file stays for a later resume.
-            if (!diskFull && e is IOException && e !is HttpStatus && e !is NoLink && runAttemptCount < 3) return Result.retry()
+            // r54: YTG Cloud's own stops (not signed in, no passphrase, another account) wait for the person, not the network.
+            val retry = cloudStop == null && (!diskFull && e is IOException && e !is HttpStatus && e !is NoLink && runAttemptCount < 3)
+            if (retry) return Result.retry()
             OnlineDownloads.failed(id, msg)
             done(id, notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
             return Result.failure()
         }
+    }
+
+    /** r54: what a YTG Cloud stop says (it was "Network error — …" and retried 3 times); null for any other error. */
+    private fun cloudStopText(e: Throwable): String? = when (e) {
+        is dev.asfakul.yumeiro.cloud.CloudUpload.NotSignedIn, is dev.asfakul.yumeiro.cloud.CloudUpload.NeedsPassphrase,
+        is dev.asfakul.yumeiro.cloud.CloudUpload.OtherAccount -> e.message
+        else -> null
     }
 
     /** OL-5: the height picked for this download (any height the stream offered, when the flag is on). */

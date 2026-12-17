@@ -415,6 +415,16 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
     kill $R54W 2> /dev/null; wait $R54W 2> /dev/null
     if grep -qE "^OK \(" "inst-$C.txt"; then r54_export || { echo "R54 session export failed"; echo "TESTS_FAILED" > failed.txt; }; fi
     r54_cleanup
+  elif [ "$C" = "dev.asfakul.yumeiro.R54CloudLiveDeviceTest" ]; then
+    # r54 (root, 17 Dec): the real account end to end in ONE run: sign in (code relayed during the run), every account
+    # step, delete the clips, log out. Nothing is exported; the app's data is wiped after the run.
+    . scripts/r54-tg-session.sh
+    r54_phone
+    r54_relay_watch & R54W=$!
+    timeout 3600 adb shell am instrument -w -r -e class "$C" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
+    kill $R54W 2> /dev/null; wait $R54W 2> /dev/null
+    r54_cleanup
+    adb shell pm clear dev.asfakul.yumeiro.debug > /dev/null 2>&1 || true
   elif [ "${C#dev.asfakul.yumeiro.R54Cloud}" != "$C" ]; then
     # r54 YTG Cloud: account tests restore the sealed session (TG_TEST_SESSION_*); the rest need no account.
     . scripts/r54-tg-session.sh

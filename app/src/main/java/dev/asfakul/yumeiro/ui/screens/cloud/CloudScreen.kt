@@ -88,6 +88,12 @@ internal enum class CloudTabs {
 
 /** What the file actions do (kept out of the composables so they stay short). */
 internal object CloudActions {
+    /**
+     * r54: rename / copy / delete outlive their dialog. They ran in the dialog's own scope, which closed with the
+     * dialog, so a delete or copy was cancelled while it waited for Telegram and never said why.
+     */
+    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+
     fun failText(t: Throwable): String = when (t) {
         is CloudUpload.NotSignedIn -> tr(R.string.cloud_connect_first, "Connect your Telegram account in Settings → YTG Cloud first.")
         is CloudPlay.WrongPassphrase -> tr(R.string.cloud_wrong_passphrase, "Wrong passphrase")

@@ -55,6 +55,17 @@ object CloudNaming {
     private val EXT = Regex("\\.?\\{ext\\}", RegexOption.IGNORE_CASE)
     private val TOKEN = Regex("\\{(\\w+)\\}")
 
+    /**
+     * r54: [name] without a typed extension ([ext] or another media one, any case); the file keeps its own. A dot
+     * inside a typed name stays: "Ep. 2" renamed an .mp4 to "Ep.mp4" (everything after the last dot was dropped).
+     */
+    fun withoutExt(name: String, ext: String): String {
+        val tail = name.substringAfterLast('.', "")
+        val typed = tail.isNotEmpty() && tail.length < name.length - 1 && (tail.equals(ext, true) || tail.lowercase() in MEDIA_EXT)
+        return if (typed) name.dropLast(tail.length + 1) else name
+    }
+    private val MEDIA_EXT = setOf("mp4", "mkv", "webm", "m4a", "mp3", "ts", "avi", "mov", "m4v", "aac", "opus")
+
     /** Safe on every file system and in a Telegram caption; at most [MAX] characters before the extension. */
     fun sanitize(name: String, ext: String = ""): String {
         val clean = SPACES.replace(ILLEGAL.replace(name, " "), " ").trim().trim('.', ' ').take(MAX).trim()

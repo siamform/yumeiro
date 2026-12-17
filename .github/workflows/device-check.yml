@@ -200,7 +200,7 @@ jobs:
           # r54 (YTG Cloud account tests, scripts/r54-tg-session.sh): only for R54Cloud* classes. The real test number
           # (sealed sign-in probe only), the sealed session it left, the key that opens it, and the token that writes it.
           # None of them is ever echoed; files pass to the app through run-as only.
-          TG_TEST_PHONE: ${{ contains(inputs.test || '', 'R54CloudSessionProbe') && secrets.TG_TEST_PHONE || '' }}
+          TG_TEST_PHONE: ${{ (contains(inputs.test || '', 'R54CloudSessionProbe') || contains(inputs.test || '', 'R54CloudLive')) && secrets.TG_TEST_PHONE || '' }}
           TG_SESSION_WRITER: ${{ contains(inputs.test || '', 'R54CloudSessionProbe') && secrets.TG_SESSION_WRITER || '' }}
           TG_TEST_SESSION_1: ${{ contains(inputs.test || '', 'R54Cloud') && secrets.TG_TEST_SESSION_1 || '' }}
           TG_TEST_SESSION_2: ${{ contains(inputs.test || '', 'R54Cloud') && secrets.TG_TEST_SESSION_2 || '' }}

@@ -54,15 +54,24 @@ object TgSessionKit {
      * two-step password when Telegram wants one), then exports the database for the secret.
      */
     suspend fun signInAndExport(ctx: Context): String {
+        check(signIn(ctx)) { "not signed in" }
+        return export(ctx)
+    }
+
+    /**
+     * r54 (root, 17 Dec): signs the real test account in on the production DC with the number the script put in
+     * place, asking the script for the code (and the two-step password when Telegram wants one). True when Ready.
+     */
+    suspend fun signIn(ctx: Context): Boolean {
         FeatureFlags.set(ctx, FeatureFlags.Flag.TELEGRAM_LOGIN, true)
         TgAccounts.useTestDc = false
-        val phone = file(ctx, PHONE).let { f -> f.readText().filter { it.isDigit() }.also { f.delete() } }
+        val phone = file(ctx, PHONE).let { f -> (if (f.isFile) f.readText() else "").filter { it.isDigit() }.also { f.delete() } }
         check(phone.length >= 7) { "no phone given" }
         val s = withTimeoutOrNull(240_000) { TgAccounts.session(ctx) } ?: error("no TDLib session")
         var st = withTimeoutOrNull(120_000) { s.state.first { it !is TgAuthState.Starting } } ?: error("TDLib did not start")
         Log.i(TAG, "PROBE first state ${st.javaClass.simpleName}")
         if (st is TgAuthState.WaitPhone) {
-            check(s.submitPhone("+$phone")) { "phone refused: " + s.error.value }
+            check(s.submitPhone("+$phone")) { "phone refused: " + s.error.value?.take(80) }
             st = withTimeoutOrNull(120_000) { s.state.first { it !is TgAuthState.WaitPhone } } ?: error("no code step")
         }
         repeat(6) {
@@ -72,9 +81,21 @@ object TgSessionKit {
                 is TgAuthState.WaitPassword -> step(s.state) { s.submitPassword(ask(ctx, "p")) }
                 else -> now
             }
-            if (st == TgAuthState.Ready) return export(ctx)
+            if (st == TgAuthState.Ready) { Log.i(TAG, "PROBE signed in"); return true }
         }
         error("sign-in ended at ${st.javaClass.simpleName}: ${s.error.value?.take(80)}")
+    }
+
+    /** Ends the session on Telegram's side (it leaves the account's Active Sessions) and wipes the local database. */
+    suspend fun logOut(ctx: Context): Boolean {
+        val s = withTimeoutOrNull(60_000) { TgAccounts.session(ctx) } ?: run { Log.i(TAG, "LOGOUT no session"); return false }
+        if (s.state.value != TgAuthState.Ready) { Log.i(TAG, "LOGOUT not signed in (${s.state.value.javaClass.simpleName})"); return false }
+        val ok = runCatching { s.logOut() }.getOrDefault(false)
+        val end = withTimeoutOrNull(90_000) { s.state.first { it == TgAuthState.Closed || it == TgAuthState.WaitPhone } }
+        Log.i(TAG, "LOGOUT asked=$ok end=${end?.javaClass?.simpleName}")
+        runCatching { TgAccounts.closeAll() }
+        TgAccounts.databaseDir(ctx).parentFile?.deleteRecursively()
+        return ok && end != null
     }
 
     private suspend fun step(state: kotlinx.coroutines.flow.StateFlow<TgAuthState>, submit: suspend () -> Boolean): TgAuthState {
