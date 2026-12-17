@@ -882,22 +882,25 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
     val opts = BitmapFactory.Options().apply { inSampleSize = plan.sample }
     // r48 (#91): two decodes at a time at most (a fling no longer decodes a dozen big pages at once).
     pageCache.get(key)?.let { return@withContext it }
-    val strips: List<Bitmap> = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.decode { pageCache.get(key)?.strips ?: if (plan.bands.size == 1) {
-        listOf(BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, opts) ?: error("This page isn't an image"))
-    } else {
-        @Suppress("DEPRECATION")
-        val dec = runCatching { android.graphics.BitmapRegionDecoder.newInstance(img.bytes, 0, img.bytes.size, false) }.getOrNull()
-        // A format that can't be split (GIF): one bitmap as before, now within the page budget (under the draw limit).
-        if (dec == null) listOf(BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, opts) ?: error("This page isn't an image"))
-        else try {
-            plan.bands.map { b ->
-                ensureActive()
-                dec.decodeRegion(android.graphics.Rect(0, b.top, bounds.outWidth, b.bottom), opts) ?: error("This page isn't an image")
-            }
-        } finally { dec.recycle() }
-    } }
+    val strips: List<Bitmap> = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.decode { pageCache.get(key)?.strips ?: decodeStrips(img.bytes, bounds.outWidth, plan, opts) }
     pageCache.get(key)?.let { return@withContext it }
     PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it); dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteWidth(it.width) }
+}
+
+/** A page's bitmaps: one, or one per band of a tall page (a format that can't be split stays one bitmap). */
+private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul.yumeiro.sources.manga.MangaPagePlan.Plan, opts: BitmapFactory.Options): List<Bitmap> {
+    fun whole() = listOf(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: error("This page isn't an image"))
+    if (plan.bands.size == 1) return whole()
+    @Suppress("DEPRECATION")
+    val dec = runCatching { android.graphics.BitmapRegionDecoder.newInstance(bytes, 0, bytes.size, false) }.getOrNull()
+    // A format that can't be split (GIF): one bitmap as before, now within the page budget (under the draw limit).
+    dec ?: return whole()
+    return try {
+        plan.bands.map { b ->
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            dec.decodeRegion(android.graphics.Rect(0, b.top, width, b.bottom), opts) ?: error("This page isn't an image")
+        }
+    } finally { dec.recycle() }
 }
 
 /**
@@ -1186,7 +1189,7 @@ private fun MangaReaderChapter(
                 ZoomBox(strip = true, onTap = { at, box -> tapAt(at, box) }, zoomed = zoomed) {
                     LazyColumn(state = state, modifier = Modifier.fillMaxSize().testTag("reader_strip"),
                         verticalArrangement = Arrangement.spacedBy(if (rs.webtoonGap) 8.dp else 0.dp)) {
-                        itemsIndexed(list, key = { i, _ -> i }) { _, p -> PageImage(provider!!, p, fillWidth = true, tl = tlUse, filter = pageFilter, original = rs.originalQuality) }
+                        itemsIndexed(list, key = { i, _ -> i }) { _, p -> androidx.compose.runtime.CompositionLocalProvider(LocalOriginalPages provides rs.originalQuality) { PageImage(provider!!, p, fillWidth = true, tl = tlUse, filter = pageFilter) } }
                         if (next != null) item(key = "next_chapter") { NextChapterCard(next) { onGo(next) } }
                         else if (provider?.ecosystem == "offline") item(key = "saved_end") { SavedEndCard() }
                     }
@@ -1226,7 +1229,7 @@ private fun MangaReaderChapter(
                 HorizontalPager(pager, modifier = Modifier.fillMaxSize().testTag("reader_pager"), reverseLayout = mode == MangaReaderControls.Mode.PAGED_RTL,
                     beyondViewportPageCount = 1) { i ->
                     if (i >= list.size) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { next?.let { n -> NextChapterCard(n) { onGo(n) } } ?: SavedEndCard() }
-                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse, filter = pageFilter, original = rs.originalQuality) } }
+                    else ZoomBox(strip = false, onTap = { at, box -> tapAt(at, box) }, zoomed = if (i == pager.currentPage) zoomed else null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.runtime.CompositionLocalProvider(LocalOriginalPages provides rs.originalQuality) { PageImage(provider!!, list[i], fillWidth = false, tl = tlUse, filter = pageFilter) } } }
                 }
                 }
             }
@@ -1579,17 +1582,7 @@ private fun MangaReaderSettingsSheet(
                 Toggle(tr(R.string.reader_page_number, "Show the page number"), s.pageNumber, "reader_opt_page_number") { onChange(s.copy(pageNumber = it)) }
                 Toggle(tr(R.string.reader_strip_gap, "Space between pages in the strip"), s.webtoonGap, "reader_opt_gap") { onChange(s.copy(webtoonGap = it)) }
                 // r53 item 28: loading — the whole chapter at once, original quality, and chapters ahead.
-                Spacer(Modifier.height(6.dp))
-                Text(tr(R.string.rd_loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
-                Toggle(tr(R.string.rd_load_all, "Load the whole chapter at once"), s.loadAll, "reader_opt_load_all") { onChange(s.copy(loadAll = it)) }
-                Toggle(tr(R.string.rd_original_quality, "Original quality"), s.originalQuality, "reader_opt_original") { onChange(s.copy(originalQuality = it)) }
-                Text(tr(R.string.rd_preload_chapters, "Preload next chapters"), color = TextPrimary, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
-                androidx.compose.foundation.layout.FlowRow {
-                    for (n in MangaReaderPrefs.PRELOAD_CHOICES) {
-                        Chip(if (n == 0) tr(R.string.off, "Off") else n.toString(), s.preloadChapters == n, "reader_preload_$n") { onChange(s.copy(preloadChapters = n)) }
-                    }
-                }
-                Text(tr(R.string.rd_loading_hint, "Uses more data and storage. Preloaded chapters open at once."), color = TextTertiary, fontSize = 12.sp)
+                ReaderLoadingSection(s, onChange, { l, on, t, c -> Chip(l, on, t, c) }) { l, on, t, set -> Toggle(l, on, t, set) }
                 // r44 (message 17, manga 3): auto scroll speed (the play button in the reader's bar starts it).
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1629,9 +1622,33 @@ private fun MangaReaderSettingsSheet(
     )
 }
 
+/** r53 item 28: Reader settings → Loading (whole chapter, original quality, chapters ahead). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ReaderLoadingSection(
+    s: MangaReaderPrefs.Settings, onChange: (MangaReaderPrefs.Settings) -> Unit,
+    chip: @Composable (String, Boolean, String, () -> Unit) -> Unit, toggle: @Composable (String, Boolean, String, (Boolean) -> Unit) -> Unit,
+) {
+    Spacer(Modifier.height(6.dp))
+    Text(tr(R.string.rd_loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
+    toggle(tr(R.string.rd_load_all, "Load the whole chapter at once"), s.loadAll, "reader_opt_load_all") { onChange(s.copy(loadAll = it)) }
+    toggle(tr(R.string.rd_original_quality, "Original quality"), s.originalQuality, "reader_opt_original") { onChange(s.copy(originalQuality = it)) }
+    Text(tr(R.string.rd_preload_chapters, "Preload next chapters"), color = TextPrimary, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+    androidx.compose.foundation.layout.FlowRow {
+        for (n in MangaReaderPrefs.PRELOAD_CHOICES) {
+            chip(if (n == 0) tr(R.string.off, "Off") else n.toString(), s.preloadChapters == n, "reader_preload_$n") { onChange(s.copy(preloadChapters = n)) }
+        }
+    }
+    Text(tr(R.string.rd_loading_hint, "Uses more data and storage. Preloaded chapters open at once."), color = TextTertiary, fontSize = 12.sp)
+}
+
+/** r53 item 28: Reader settings → Original quality, for the pages of the open chapter. */
+private val LocalOriginalPages = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Boolean, tl: MangaTranslate.Settings? = null,
-    filter: androidx.compose.ui.graphics.ColorFilter? = null, original: Boolean = false) {
+    filter: androidx.compose.ui.graphics.ColorFilter? = null) {
+    val original = LocalOriginalPages.current
     var attempt by remember { mutableStateOf(0) }
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }

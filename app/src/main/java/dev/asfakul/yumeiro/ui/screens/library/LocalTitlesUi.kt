@@ -110,6 +110,31 @@ private fun rememberMerged(t: LocalLibrary.Title): LocalLibrary.Title {
 /** The poster to draw: the title's own, else its first episode's thumbnail. */
 private fun posterOf(t: LocalLibrary.Title, eps: List<LocalLibrary.Episode>): String? = t.cover ?: eps.firstOrNull { !it.video.thumbnailUri.isNullOrBlank() }?.video?.thumbnailUri ?: eps.firstOrNull()?.video?.uri
 
+/** r53 item 28: the My titles shelves — All / Favourites / Watching. */
+@Composable
+private fun ShelfPills(shelf: LocalTitleShelf.Shelf, onPick: (LocalTitleShelf.Shelf) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (sh in LocalTitleShelf.Shelf.entries) {
+            val label = when (sh) {
+                LocalTitleShelf.Shelf.ALL -> tr(R.string.all, "All")
+                LocalTitleShelf.Shelf.FAVOURITE -> tr(R.string.favorites, "Favorites")
+                LocalTitleShelf.Shelf.WATCHING -> tr(R.string.watching, "Watching")
+            }
+            dev.asfakul.yumeiro.ui.components.FilterPill(label, shelf == sh, { onPick(sh) }, testTag = "lt_shelf_" + sh.key)
+        }
+    }
+}
+
+/** r53 item 28: what an empty Favourites / Watching shelf says. */
+@Composable
+private fun ShelfEmpty(shelf: LocalTitleShelf.Shelf) {
+    Text(
+        if (shelf == LocalTitleShelf.Shelf.FAVOURITE) tr(R.string.lt_no_favourites, "No favourite titles yet. Tap the heart on a title to add it here.")
+        else tr(R.string.lt_no_watching, "Titles you have started watching show up here."),
+        color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp).testTag("lt_shelf_empty"),
+    )
+}
+
 /** Issue #91: "My titles" — the local library's titles as a poster grid, plus "New title". */
 @Composable
 fun LocalTitlesGrid(videos: List<VideoItem>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -132,25 +157,8 @@ fun LocalTitlesGrid(videos: List<VideoItem>, onOpen: (String) -> Unit, modifier:
                 color = TextTertiary, fontSize = 12.sp, lineHeight = 17.sp,
             )
         }
-        item(key = "lt_shelves", span = { GridItemSpan(maxLineSpan) }) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (sh in LocalTitleShelf.Shelf.entries) {
-                    val label = when (sh) {
-                        LocalTitleShelf.Shelf.ALL -> tr(R.string.all, "All")
-                        LocalTitleShelf.Shelf.FAVOURITE -> tr(R.string.favorites, "Favorites")
-                        LocalTitleShelf.Shelf.WATCHING -> tr(R.string.watching, "Watching")
-                    }
-                    dev.asfakul.yumeiro.ui.components.FilterPill(label, shelf == sh, { shelf = sh }, testTag = "lt_shelf_" + sh.key)
-                }
-            }
-        }
-        if (titles.isEmpty() && shelf != LocalTitleShelf.Shelf.ALL) item(key = "lt_shelf_empty", span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                if (shelf == LocalTitleShelf.Shelf.FAVOURITE) tr(R.string.lt_no_favourites, "No favourite titles yet. Tap the heart on a title to add it here.")
-                else tr(R.string.lt_no_watching, "Titles you have started watching show up here."),
-                color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 12.dp).testTag("lt_shelf_empty"),
-            )
-        }
+        item(key = "lt_shelves", span = { GridItemSpan(maxLineSpan) }) { ShelfPills(shelf) { shelf = it } }
+        if (titles.isEmpty() && shelf != LocalTitleShelf.Shelf.ALL) item(key = "lt_shelf_empty", span = { GridItemSpan(maxLineSpan) }) { ShelfEmpty(shelf) }
         if (shelf == LocalTitleShelf.Shelf.ALL) item(key = "lt_new") {
             Column(
                 Modifier.clip(yuRound(12)).clickable(role = Role.Button) { creating = true }.testTag("local_title_new"),
