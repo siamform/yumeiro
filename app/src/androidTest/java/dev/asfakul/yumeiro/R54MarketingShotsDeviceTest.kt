@@ -305,7 +305,9 @@ class R54MarketingShotsDeviceTest {
             step("download_popup") {
                 if (has("online_detail_download")) {
                     tap("online_detail_download"); pause(3_000)
-                    runCatching { scrollShow("download_keep_switch") }
+                    // Many episodes: the scope sheet first ("This episode only"), then the download popup with its targets.
+                    if (has("episode_scope_this")) { tap("episode_scope_this"); pause(3_000) }
+                    runCatching { rule.waitUntil(15_000) { has("download_mode_cloud") || has("download_confirm") } }
                     runCatching { scrollShow("download_mode_cloud") }
                     snap("download_popup", has("download_mode_cloud") || has("download_mode_offline"))
                     if (has("download_mode_cloud")) {
@@ -313,7 +315,9 @@ class R54MarketingShotsDeviceTest {
                         runCatching { scrollShow("download_cloud_fields") }
                         snap("download_ytg_cloud", has("download_cloud_fields") || has("download_cloud_connect"))
                     }
-                    repeat(4) { if (has("download_mode_cloud") || has("download_mode_offline") || has("download_summary")) { back(); pause(1_500) } }
+                    // Close without downloading.
+                    rule.runOnUiThread { dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.dismiss() }; pause(1_500)
+                    repeat(3) { if (has("episode_download_sheet") || has("download_confirm")) { back(); pause(1_500) } }
                     rule.runOnUiThread { dev.asfakul.yumeiro.ui.screens.downloads.CloudPick.update { copy(on = false) } }
                 }
             }
