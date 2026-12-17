@@ -78,4 +78,36 @@ class R55Item29DeviceTest {
         FirstRun.shot("r55_item29_check_shown")
         assertTrue("Verify did not show the extension's check", ui { d.isShowing } && !ExtensionWindowWatch.isConcealed(root))
     }
+
+    /**
+     * The same run: Yumeiro's silent check waited its full 20 s because the Turnstile iframe sits in a closed shadow
+     * root. A real WebView must see the widget's light-DOM parts with the widget check, and not with the old one.
+     */
+    @Test fun aTurnstileInAClosedShadowRootIsSeen() {
+        val page = "<html><body><div id=\"cf-chl-widget-ab12\"><input type=\"hidden\" name=\"cf-turnstile-response\"></div>" +
+            "<div id=\"host\"></div><script>var r=document.getElementById('host').attachShadow({mode:'closed'});" +
+            "var f=document.createElement('iframe');f.src='https://challenges.cloudflare.com/x';r.appendChild(f);</script></body></html>"
+        val loaded = java.util.concurrent.CountDownLatch(1)
+        val web = ui {
+            android.webkit.WebView(rule.activity).apply {
+                settings.javaScriptEnabled = true
+                webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(view: android.webkit.WebView?, url: String?) { loaded.countDown() }
+                }
+                loadDataWithBaseURL("https://shadow.example/", page, "text/html", "utf-8", null)
+            }
+        }
+        assertTrue("page did not load", loaded.await(15, java.util.concurrent.TimeUnit.SECONDS))
+        fun eval(js: String): String {
+            val out = java.util.concurrent.LinkedBlockingQueue<String>()
+            ui { web.evaluateJavascript(js) { out.put(it ?: "null") } }
+            return out.poll(5, java.util.concurrent.TimeUnit.SECONDS) ?: "no answer"
+        }
+        val old = eval(dev.asfakul.yumeiro.online.web.BrowserCheck.NEEDS_HUMAN_JS)
+        val now = eval(dev.asfakul.yumeiro.online.web.BrowserCheck.NEEDS_HUMAN_OR_WIDGET_JS)
+        log("shadow turnstile: old=$old widget=$now")
+        ui { web.destroy() }
+        assertTrue("the widget check sees the shadow-root Turnstile ($now)", now == "true")
+        assertTrue("the old check missed it, as in the sweep ($old)", old == "false")
+    }
 }
