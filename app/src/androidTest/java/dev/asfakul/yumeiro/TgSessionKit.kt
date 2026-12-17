@@ -78,7 +78,8 @@ object TgSessionKit {
             Log.i(TAG, "PROBE state ${st.javaClass.simpleName}")
             st = when (val now = st) {
                 is TgAuthState.WaitCode -> step(s.state) { s.submitCode(ask(ctx, "c")) }
-                is TgAuthState.WaitPassword -> step(s.state) { s.submitPassword(ask(ctx, "p")) }
+                // r57 SEC4: the 2-step password is never relayed to a CI run; such an account is signed in by hand.
+                is TgAuthState.WaitPassword -> error("the test account has a 2-step password: sign it in by hand")
                 else -> now
             }
             if (st == TgAuthState.Ready) { Log.i(TAG, "PROBE signed in"); return true }
@@ -104,7 +105,7 @@ object TgSessionKit {
         return withTimeoutOrNull(60_000) { state.first { it != before } } ?: state.value
     }
 
-    /** Asks the script for a value of [kind] (c = code, p = password) and waits up to 40 minutes for it. */
+    /** Asks the script for a value of [kind] (c = login code) and waits up to 40 minutes for it. */
     private suspend fun ask(ctx: Context, kind: String): String {
         val got = file(ctx, "r54got_$kind").apply { delete() }
         file(ctx, "r54want").writeText(kind)

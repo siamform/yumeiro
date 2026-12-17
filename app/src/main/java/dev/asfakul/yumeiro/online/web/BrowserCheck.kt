@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro.online.web
 
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.network.CrossHostCookies
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
@@ -684,7 +685,9 @@ object BrowserCheck {
             val n = part.substringBefore('=').trim(); if (n.isEmpty()) null else n to part.substringAfter('=', "").trim()
         }.toMap()
         val merged = (existing + c.cookies).entries.joinToString("; ") { "${it.key}=${it.value}" }
-        return request.newBuilder().header("Cookie", merged).header("User-Agent", c.userAgent).build()
+        val builder = request.newBuilder().header("Cookie", merged).header("User-Agent", c.userAgent)
+        // r57 SEC4-1: these cookies are this site's only; a redirect to another site drops them (CrossHostCookies).
+        return CrossHostCookies.tag(request, builder, c.cookies.map { "${it.key}=${it.value}" }).build()
     }
 
     /**

@@ -2,10 +2,10 @@
 # r54 (YTG Cloud account tests): the real test account's Telegram session, sourced by scripts/device-check.sh.
 #
 #  - r54_phone: puts TG_TEST_PHONE into the app's private files (run-as), never on a command line or in a log.
-#  - r54_relay_watch: while R54CloudSessionProbeDeviceTest waits for the login code (or 2-step password), marks
-#    "r54 waiting for c|p" as a commit status, then takes the value from a commit status "r54-relay-c|p" whose
-#    description is the value sealed with PROBE_SEAL_KEY (posted by field-probe.yml's relay job from the temporary
-#    TG_LOGIN_CODE / TG_LOGIN_PASS secrets) and hands it to the test through the app's private files.
+#  - r54_relay_watch: while R54CloudSessionProbeDeviceTest waits for the login code, marks "r54 waiting for c" as a
+#    commit status, then takes the value from a commit status "r54-relay-c" whose description is the value sealed with
+#    PROBE_SEAL_KEY (posted by field-probe.yml's relay job from the temporary TG_LOGIN_CODE secret) and hands it to the
+#    test through the app's private files. r57 SEC4: the 2-step password is never relayed.
 #  - r54_export: seals the exported session with PROBE_SEAL_KEY and writes it into the TG_TEST_SESSION_1..3 secrets
 #    with the TG_SESSION_WRITER token. The session never goes to a log, an artifact or a commit.
 #  - r54_restore: before an account test, opens TG_TEST_SESSION_1..3 and gives it to the app (TgSessionKit.restore).
@@ -57,7 +57,7 @@ r54_relay_watch() ( # background; ends when killed
   local k="" since="" blob="" v="" f="" used=""
   echo "R54 relay watcher started"
   while :; do
-    k=$(adb exec-out run-as "$R54P" cat files/r54want 2> /dev/null | tr -dc 'cp' | head -c1)
+    k=$(adb exec-out run-as "$R54P" cat files/r54want 2> /dev/null | tr -dc 'c' | head -c1)
     if [ -z "$k" ]; then since=""; sleep 5; continue; fi
     if [ -z "$since" ]; then since=$(date -u -d '-2 minutes' +%Y-%m-%dT%H:%M:%SZ); r54_signal pending "r54 waiting for $k"; fi
     blob=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses?per_page=100" \

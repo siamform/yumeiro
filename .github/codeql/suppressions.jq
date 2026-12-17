@@ -83,6 +83,11 @@
 # 16. (2026-12-17, r55, CQ-151) Pinning (rule 2): youtube/YtAccountHttp.kt sends the user's own YouTube library
 #     requests (youtubei on youtube.com / music.youtube.com) with the account; same hosts and reasoning as
 #     youtube/YtAccount.kt: Google rotates its certificates, youtube.com is HTTPS-only, system CAs.
+# 17. (2026-12-17, r57 sec4, CQ-152) JavaScript (rule 3 shape): online/web/CaptchaTokens.kt offScreen() renders a
+#     Cloudflare Turnstile widget for a SkyStream plugin's solveCaptcha; Turnstile is JavaScript. The page is Yumeiro's
+#     own HTML (site key filtered to [0-9A-Za-z_-]), only http(s) origins, no JS bridge (the token is read by
+#     evaluateJavascript polling), SafeWebView.harden, allowFileAccess/allowContentAccess = false where it is created,
+#     main-frame navigation blocked, destroyed after the check.
 #  7. java/unsafe-cert-trust in network/DnsMessage.kt (DNS-over-TLS): the socket comes from the system
 #     SSLSocketFactory (system CAs, no custom TrustManager), sets endpointIdentificationAlgorithm = "HTTPS" via
 #     setSSLParameters before the handshake and then checks the name with the system HostnameVerifier. The
@@ -102,7 +107,8 @@ def suppressed:
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/web/BrowserCheck.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/stream/CloudRecapture.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/sources/ecosystem/HikariHost.kt")
-        or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/reddit/RedditBrowserFeed.kt")))
+        or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/reddit/RedditBrowserFeed.kt")
+        or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/web/CaptchaTokens.kt")))
     or (($r == "java/android/webview-addjavascriptinterface")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/stream/PageStreamFinderDialog.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/online/web/HeadlessCapture.kt")
