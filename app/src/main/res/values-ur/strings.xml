@@ -5564,4 +5564,16 @@
     <string name="fx_done">%1$d مانگا اور %2$d اینیمے ایکسپورٹ ہوئے</string>
     <string name="fx_none">Mihon یا Aniyomi ایکسٹینشن سے کوئی محفوظ ٹائٹل نہیں</string>
     <string name="fx_failed">وہ فائل لکھی نہیں جا سکی</string>
+    <string name="rf_title">Refract ذاتی کلید</string>
+    <string name="rf_hint">Refract ایپ میں Integrations ← Access and connected apps کھولیں، Profile read, Library read اور History write کے ساتھ ایک کلید بنائیں اور یہاں پیسٹ کریں۔</string>
+    <string name="rf_how">کلید کیسے بنائیں</string>
+    <string name="rf_label">کلید (rfk_…)</string>
+    <string name="rf_rejected">Refract نے یہ کلید قبول نہیں کی۔ Refract ایپ میں نئی کلید بنائیں اور دوبارہ پیسٹ کریں۔</string>
+    <string name="rf_linked">Refract بطور %1$s منسلک ہو گیا۔ دیکھی گئی اقساط اور فلمیں اب Refract میں جائیں گی</string>
+    <string name="rf_guide_title">Refract منسلک کریں</string>
+    <string name="rf_guide_intro">Refract فلموں، شوز اور اینیمے کا مفت ٹریکر ہے۔ اپنی کلید سے، یہاں دیکھی گئی اقساط اور فلمیں آپ کی Refract ہسٹری میں شامل ہو جاتی ہیں۔</string>
+    <string name="rf_step1">Refract انسٹال کر کے سائن ان کریں، یا مفت اکاؤنٹ بنائیں۔</string>
+    <string name="rf_step2">Refract میں Integrations ← Access and connected apps کھولیں اور کلید بنائیں۔ Profile read, Library read اور History write منتخب کریں۔</string>
+    <string name="rf_step3">یہاں Refract کارڈ پر سائن اِن پر ٹیپ کریں، کلید پیسٹ کریں اور چیک کر کے محفوظ کریں پر ٹیپ کریں۔ محفوظ کرنے سے پہلے Yumeiro، Refract سے پوچھتا ہے کہ کلید کام کرتی ہے یا نہیں۔</string>
+    <string name="rf_tip1">کلید Refract میں صرف ایک بار دکھائی جاتی ہے، اس آلے پر خفیہ شکل میں محفوظ رہتی ہے اور صرف Refract کو بھیجی جاتی ہے۔ اسے کسی بھی وقت Refract میں منسوخ کریں۔</string>
 </resources>

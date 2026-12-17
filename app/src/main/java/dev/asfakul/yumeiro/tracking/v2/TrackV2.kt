@@ -105,6 +105,7 @@ object TrackV2 {
         if ((anime || reading) && MyAnimeList.signedIn) add("mal")
         if (anime && Kitsu.signedIn) add("kitsu")
         if (!reading && Trakt.signedIn) add("trakt")
+        if (!reading && dev.asfakul.yumeiro.tracking.Refract.signedIn) add("refract")
         if (!reading && Simkl.signedIn) add("simkl")
     }
 
@@ -201,7 +202,7 @@ object TrackV2 {
     private fun send(app: Context, client: OkHttpClient, item: TrackItem, tracker: String): String {
         val needIds = item.kind == TrackKind.ANIME || item.kind.reading
         var al = item.aniListId; var mal = item.malId; var total = item.total
-        if (needIds && tracker != "trakt" && (al == null || (mal == null && tracker in setOf("mal", "kitsu")))) {
+        if (needIds && tracker != "trakt" && tracker != "refract" && (al == null || (mal == null && tracker in setOf("mal", "kitsu")))) {
             val m = matchCache[item.key] ?: TrackMatch.search(client, item.kind, item.title, item.year).also { matchCache[item.key] = it ?: NO_MATCH }
             if (m != null && m !== NO_MATCH) { al = al ?: m.aniListId; mal = mal ?: m.malId; total = total ?: m.total }
         }
@@ -231,6 +232,15 @@ object TrackV2 {
                     // B18: these were logged as sent. Throwing keeps the item queued for after a new sign-in.
                     Trakt.Sent.SIGNED_OUT -> throw IllegalStateException("Trakt sign-in expired. Sign in again in Tracking")
                     Trakt.Sent.REJECTED -> throw IllegalStateException("Trakt didn't accept it")
+                }
+            }
+            "refract" -> {
+                val ep = if (item.kind == TrackKind.MOVIE) null else item.unit
+                when (dev.asfakul.yumeiro.tracking.Refract.watched(app, client, item.title, item.year, item.season, ep, tmdb = item.tmdbId, imdb = item.imdbId)) {
+                    dev.asfakul.yumeiro.tracking.Refract.Sent.ADDED -> "Refract ${ep?.let { "episode $it" } ?: "movie"}"
+                    dev.asfakul.yumeiro.tracking.Refract.Sent.NOT_FOUND -> "not found on Refract, not sent"
+                    dev.asfakul.yumeiro.tracking.Refract.Sent.SIGNED_OUT -> throw IllegalStateException("Refract key no longer works. Add it again in Tracking")
+                    dev.asfakul.yumeiro.tracking.Refract.Sent.REJECTED -> throw IllegalStateException("Refract didn't accept it")
                 }
             }
             "simkl" -> {
