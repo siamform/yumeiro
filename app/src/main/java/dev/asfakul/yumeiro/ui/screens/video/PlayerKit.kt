@@ -83,6 +83,8 @@ object PlayerKit {
     val ChipShape = RoundedCornerShape(8.dp)
     val ChipFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.15f)
     val ChipText: TextUnit = 12.sp
+    /** r56: a dark wash under the chip's accent tint, so the accent text keeps its contrast on a bright frame too. */
+    val ChipWash = Color.Black.copy(alpha = 0.45f)
 
     /** The title pill: 44 dp high, fully round; the title 14 sp w600. */
     val TitleText: TextUnit = 14.sp
@@ -187,7 +189,7 @@ internal fun PlayerInfoChip(text: String, tag: String, modifier: Modifier = Modi
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        modifier = modifier.clip(PlayerKit.ChipShape).background(PlayerKit.ChipFill)
+        modifier = modifier.clip(PlayerKit.ChipShape).background(PlayerKit.ChipWash).background(PlayerKit.ChipFill)
             .padding(horizontal = 8.dp, vertical = 2.dp).testTag(tag),
     )
 }

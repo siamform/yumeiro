@@ -71,6 +71,8 @@ class R53Item21DeviceTest {
     }
 
     @After fun tearDown() {
+        // The "Screenshot saved" pill outlives its test; clear it so the next test's screenshots show the seek row.
+        repeat(3) { dev.asfakul.yumeiro.ui.components.AppMessages.current.value?.let { m -> runCatching { rule.runOnUiThread { dev.asfakul.yumeiro.ui.components.AppMessages.dismiss(m.id) } } } }
         runCatching { rule.runOnUiThread { PlaybackSession.releaseNow() } }
         runCatching { server.close() }
     }
@@ -260,5 +262,54 @@ class R53Item21DeviceTest {
         assertTrue("D-pad Up reaches the top row ($seen)", reachedTop)
         assertTrue("D-pad Down reaches the seek bar ($seen)", reachedSeek)
         assertTrue("D-pad Down reaches the action row ($seen)", reachedRow)
+    }
+
+    /**
+     * r56 item 21 polish: with a long title, in portrait and (phones) after Full screen in landscape, no control is
+     * cut off by the screen edge and no two controls overlap. Screenshots of both for the review.
+     */
+    @Test fun r56_layoutHoldsInPortraitAndLandscape() {
+        openPaused("Oppenheimer (2023) IMAX 1080p 10bit BluRay HEVC x265 Hindi English 5.1 a very long title")
+        checkLayout(if (tv) "tv" else "portrait")
+        if (tv) return
+        tap("video_fullscreen_btn")
+        val wide = runCatching {
+            rule.waitUntil(10_000) { ctx.resources.displayMetrics.let { it.widthPixels > it.heightPixels } }; true
+        }.getOrDefault(false)
+        log("landscape after Full screen: $wide")
+        Thread.sleep(800)
+        showControls("video_seek_row")
+        wait("controls in landscape") { has("video_seek_row") && has("video_player_title_pill") }
+        checkLayout("landscape")
+        tap("video_fullscreen_btn")
+    }
+
+    private fun checkLayout(name: String) {
+        rule.waitForIdle()
+        Thread.sleep(400)
+        FirstRun.shot("r56_item21_$name")
+        val root = rule.onAllNodesWithTag("video_player_root", true)[0].fetchSemanticsNode().boundsInRoot
+        val fixed = listOf("video_player_back_btn_tile", "video_player_title_pill", "video_time_position", "video_seekbar",
+            "video_time_duration", "video_play_pause_btn", "video_previous_btn_tile", "video_next_btn_tile")
+        val tiles = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("tagged") { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }, true)
+            .fetchSemanticsNodes().mapNotNull { n ->
+                val t = n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { "" }
+                if (t.endsWith("_btn_tile") && t !in fixed) t to n.boundsInRoot else null
+            }.distinctBy { it.first }
+        val boxes = fixed.filter { has(it) }.map { it to rule.onAllNodesWithTag(it, true)[0].fetchSemanticsNode().boundsInRoot } + tiles
+        log("$name root=$root boxes=${boxes.joinToString { "${it.first}=${it.second}" }}")
+        // Inside the player (the action row may scroll sideways, so its circles are only checked against each other).
+        for ((t, b) in boxes) if (t in fixed) {
+            assertTrue("$name: $t inside the player ($b in $root)", b.left >= root.left - 1f && b.right <= root.right + 1f && b.top >= root.top - 1f && b.bottom <= root.bottom + 1f)
+        }
+        for (i in boxes.indices) for (j in i + 1 until boxes.size) {
+            val (ta, a) = boxes[i]; val (tb, b) = boxes[j]
+            val ov = a.intersect(b)
+            assertTrue("$name: $ta and $tb overlap ($a / $b)", ov.width <= 1f || ov.height <= 1f)
+        }
+        // The title pill ends before the top tools; the time labels are not squeezed to an ellipsis.
+        val pill = rule.onAllNodesWithTag("video_player_title_pill", true)[0].fetchSemanticsNode().boundsInRoot
+        assertTrue("$name: title pill has room (${pill.width})", pill.width > 120f * ctx.resources.displayMetrics.density)
+        assertTrue("$name: right time label full (${text("video_time_duration")})", text("video_time_duration").contains("  /  "))
     }
 }

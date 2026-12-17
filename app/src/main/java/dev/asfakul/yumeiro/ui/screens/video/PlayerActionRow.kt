@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -184,18 +182,17 @@ fun VideoPlayerActionRow(
     val items = remember(order, hidden, qualityLabel != null, isPipSupported, rotationDegrees != 0, enhanceLabel != null, onOpenInClick != null) {
         PlayerActionRowPlan.items(order, hidden, qualityLabel != null, isPipSupported, rotationDegrees != 0, enhanceLabel != null, onOpenInClick != null)
     }
-    BoxWithConstraints(modifier.fillMaxWidth().testTag("video_action_row")) {
-        val full = maxWidth
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+    Box(modifier.fillMaxWidth().testTag("video_action_row")) {
             // r55 item 21 (owner: "no double containers"): separate glass circles, no tray behind them. The row is two
             // clusters: what you change while watching on the left, More / Screenshot / Full screen on the right.
+            // r56: only the left cluster scrolls sideways when a narrow portrait phone can't fit it; the right one
+            // stays put, so More and Full screen are always on screen (they used to scroll out of sight).
             Row(
-                Modifier.widthIn(min = full).testTag("video_action_tray"),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                Modifier.fillMaxWidth().testTag("video_action_tray"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
             Row(
-                Modifier.testTag("video_action_left"),
+                Modifier.weight(1f).horizontalScroll(rememberScrollState()).testTag("video_action_left"),
                 horizontalArrangement = Arrangement.spacedBy(PlayerKit.ToolGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -233,7 +230,7 @@ fun VideoPlayerActionRow(
                     }
                 }
             }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(8.dp))
             Row(
                 Modifier.testTag("video_action_right"),
                 horizontalArrangement = Arrangement.spacedBy(PlayerKit.ToolGap),
@@ -248,7 +245,6 @@ fun VideoPlayerActionRow(
                 trailing()
             }
             }
-        }
     }
 }
 
