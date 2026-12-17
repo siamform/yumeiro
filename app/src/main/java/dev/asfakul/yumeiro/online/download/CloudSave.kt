@@ -55,7 +55,7 @@ internal object CloudSave {
             season = item.episodeLabel?.let { SE.find(it)?.groupValues?.get(1)?.toIntOrNull() },
             episode = item.episodeLabel?.let { SE.find(it)?.groupValues?.get(2)?.toIntOrNull() ?: NUM.find(it)?.value?.toIntOrNull() },
         )
-        val name = if (t.name.isNotBlank()) CloudNaming.sanitize(t.name.substringBeforeLast('.').takeIf { t.name.contains('.') } ?: t.name, ext)
+        val name = if (t.name.isNotBlank()) CloudNaming.sanitize(CloudNaming.withoutExt(t.name, ext), ext)
             else CloudNaming.render(CloudSettings.state.value.template, fields)
         val mime = when (ext.lowercase()) { "mkv" -> "video/x-matroska"; "webm" -> "video/webm"; "m4a" -> "audio/mp4"; "mp3" -> "audio/mpeg"; "ts" -> "video/mp2t"; else -> if (item.kind == OnlineDownloads.Kind.YT_AUDIO) "audio/mp4" else "video/mp4" }
         return CloudUpload.Meta(item.id, name, t.folder, item.api + "|" + item.titleUrl, mime, item.api, t.encrypt)

@@ -46,14 +46,19 @@ object CloudPlay {
             client.remember(f)
             TdFileSource(client, f.int("id"), f.long("size"), e.mime, refresh = { td.fileOf(e.chatId, p.messageId) }, window = window)
         }
-        val joined: ByteSource = if (parts.size == 1) parts[0] else CloudStream.Parts(parts, e.mime)
-        val src = if (e.encrypted) decrypting(joined, e, passphrase ?: CloudSettings.savedPassphrase() ?: throw WrongPassphrase()) else joined
-        val url = TgAccounts.server.publish(src) + "/" + java.net.URLEncoder.encode(e.name, "UTF-8").replace("+", "%20")
+        val url = publish(e, parts, passphrase)
         if (window > 0) synchronized(this@CloudPlay) {
             live?.let { old -> TgAccounts.server.unpublish(old.url); old.parts.forEach { it.close() } }
             live = Live(url, parts)
         }
         url
+    }
+
+    /** [parts] (in order) as one local link: joined, and decrypted when [e] is sealed. */
+    internal fun publish(e: CloudEntry, parts: List<ByteSource>, passphrase: CharArray?): String {
+        val joined: ByteSource = if (parts.size == 1) parts[0] else CloudStream.Parts(parts, e.mime)
+        val src = if (e.encrypted) decrypting(joined, e, passphrase ?: CloudSettings.savedPassphrase() ?: throw WrongPassphrase()) else joined
+        return TgAccounts.server.publish(src) + "/" + java.net.URLEncoder.encode(e.name, "UTF-8").replace("+", "%20")
     }
 
     private fun decrypting(src: ByteSource, e: CloudEntry, pass: CharArray): ByteSource {
@@ -67,12 +72,13 @@ object CloudPlay {
         val h = CloudCrypt.readHeader(head) ?: throw IOException("Not a TDENC2 file")
         val dec = CloudStream.Decrypt(src, CloudCrypt.key(pass, h), h, e.mime)
         // The first chunk proves the passphrase (Poly1305 refuses a wrong key).
-        runCatching { dec.read(0, ByteArray(1), 0, 1) }.onFailure { throw WrongPassphrase() }
+        // r54: only a refused tag is a wrong passphrase; a read that failed (offline, part gone) says so instead.
+        runCatching { dec.read(0, ByteArray(1), 0, 1) }.onFailure { throw if (it is java.security.GeneralSecurityException) WrongPassphrase() else it }
         return dec
     }
 
     suspend fun rename(context: Context, e: CloudEntry, name: String) {
-        val clean = CloudNaming.sanitize(name.substringBeforeLast('.').takeIf { name.contains('.') } ?: name, e.name.substringAfterLast('.', ""))
+        val clean = CloudNaming.sanitize(CloudNaming.withoutExt(name, e.name.substringAfterLast('.', "")), e.name.substringAfterLast('.', ""))
         CloudIndex.rename(e.id, clean)
         // The captions follow, so the name is right in Telegram too (best effort; the index is what Yumeiro reads).
         runCatching {

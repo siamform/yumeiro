@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,7 +107,7 @@ private fun TextAsk(title: String, initial: String, secret: Secret? = null, onDi
 @Composable
 private fun RenameAsk(e: CloudEntry, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = CloudActions.scope
     TextAsk(tr(R.string.rename, "Rename"), e.name, onDismiss = onDismiss) { name ->
         onDismiss()
         scope.launch { runCatching { CloudPlay.rename(context, e, name) }.onFailure { AppMessages.error(context, CloudActions.failText(it)) } }
@@ -118,7 +117,7 @@ private fun RenameAsk(e: CloudEntry, onDismiss: () -> Unit) {
 @Composable
 private fun DeleteAsk(e: CloudEntry, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val scope = CloudActions.scope
     TsukiDialog(
         tone = DialogTone.DANGER, onDismissRequest = onDismiss,
         title = { Text(tr(R.string.cloud_delete_file, "Delete from YTG Cloud?")) },
@@ -141,7 +140,7 @@ private fun DeleteAsk(e: CloudEntry, onDismiss: () -> Unit) {
 private fun MoveAsk(d: CloudDialog.Move, folders: List<String>, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
-    val scope = rememberCoroutineScope()
+    val scope = CloudActions.scope
     fun pick(f: String) {
         onDismiss()
         if (!d.copy) { CloudIndex.move(d.e.id, f); return }

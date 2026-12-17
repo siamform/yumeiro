@@ -405,13 +405,40 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
     timeout 120 adb shell am instrument -w -r -e class "$C#a_crashForReal" -e crash 1 $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C-a.txt" 2>&1
     echo "YuCrashUiScript phase a: $(grep -cE 'Process crashed|IllegalStateException: YuCrashUi' "inst-$C-a.txt") crash lines · pidof='$(adb shell pidof $P | tr -d '\r')'"
     timeout 600 adb shell am instrument -w -r -e class "$C#b_readShareAndDelete" -e crashed 1 $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
+  elif [ "$C" = "dev.asfakul.yumeiro.R54CloudSessionProbeDeviceTest" ]; then
+    # r54 (root, option A): the one sealed sign-in of the real test account; the code is relayed during the run and
+    # the session goes only into the TG_TEST_SESSION_* secrets (scripts/r54-tg-session.sh). Never echoed.
+    . scripts/r54-tg-session.sh
+    r54_phone
+    r54_relay_watch & R54W=$!
+    timeout 3300 adb shell am instrument -w -r -e class "$C" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
+    kill $R54W 2> /dev/null; wait $R54W 2> /dev/null
+    if grep -qE "^OK \(" "inst-$C.txt"; then r54_export || { echo "R54 session export failed"; echo "TESTS_FAILED" > failed.txt; }; fi
+    r54_cleanup
+  elif [ "$C" = "dev.asfakul.yumeiro.R54CloudLiveDeviceTest" ]; then
+    # r54 (root, 17 Dec): the real account end to end in ONE run: sign in (code relayed during the run), every account
+    # step, delete the clips, log out. Nothing is exported; the app's data is wiped after the run.
+    . scripts/r54-tg-session.sh
+    r54_signal_check
+    r54_phone
+    r54_relay_watch & R54W=$!
+    timeout 3600 adb shell am instrument -w -r -e class "$C" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
+    kill $R54W 2> /dev/null; wait $R54W 2> /dev/null
+    r54_cleanup
+    adb shell pm clear dev.asfakul.yumeiro.debug > /dev/null 2>&1 || true
+  elif [ "${C#dev.asfakul.yumeiro.R54Cloud}" != "$C" ]; then
+    # r54 YTG Cloud: account tests restore the sealed session (TG_TEST_SESSION_*); the rest need no account.
+    . scripts/r54-tg-session.sh
+    r54_restore
+    timeout 1800 adb shell am instrument -w -r -e class "$C" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
+    r54_cleanup
   else
   timeout 900 adb shell am instrument -w -r -e class "$C" -e rounds $R -e hprof $H -e gate1Baseline "$GB" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
   fi
   grep -E "INSTRUMENTATION_STATUS: (class|test|stack)=|INSTRUMENTATION_STATUS_CODE|INSTRUMENTATION_CODE|OK \(|FAILURES|Tests run" "inst-$C.txt" | cut -c1-400 | tail -150
   if [ $RC -eq 124 ]; then echo "TIMEOUT in $C (last test started above)"; echo "TESTS_FAILED" > failed.txt; adb shell am force-stop dev.asfakul.yumeiro.debug || true; fi
   # Only this class's lines; crash blocks (AndroidRuntime) and foreground-service decisions included.
-  tail -n +$((L0 + 1)) logcat.txt | grep -E "YuSweep|YuStress|YuResume|YuChannel|YuYtQuality|YuWidgetTest|YuDecoderFault|YuAnime4k|YuRtl|YuA11y|YuHeat|YuClosed|YuCrashUi|YuLibraryTest|YuEmptyProfile|YuDownloadTest|YuSettingsWalk|YuBackupTest|YuRestoreClear|YuSharedFile|YuNbug9|YuBackdropTest|YuPlayerFx|YuNotifyFx|YuPermFlow|YuPermScript|YuNetState|YuDialogs|YuLowStorage|YuMessages|YuBgFx|YuFeedPos|YuQualityTest|YuPinTest|YuExtTest|YuLocalPlayer|YuStart|YuGate|YuStall|YuMemory|YuPlayerTest|YuSurfaceTest|YuHang|YuSession|YuR28[A-Za-z]*|YuClarity|MarketProbe|OtherSources|OnlineSession|Extensions|SubTranslate|Reddit[A-Za-z]*|YuStartup|MTDeviceTest|ANR in|FATAL|OutOfMemory|AndroidRuntime|MediaSessionService|MediaNotification|ForegroundService|startForeground|ActiveServices" | cut -c1-300 | tail -260 || true
+  tail -n +$((L0 + 1)) logcat.txt | grep -E "YuSweep|YuCloud[A-Za-z]*|YuStress|YuResume|YuChannel|YuYtQuality|YuWidgetTest|YuDecoderFault|YuAnime4k|YuRtl|YuA11y|YuHeat|YuClosed|YuCrashUi|YuLibraryTest|YuEmptyProfile|YuDownloadTest|YuSettingsWalk|YuBackupTest|YuRestoreClear|YuSharedFile|YuNbug9|YuBackdropTest|YuPlayerFx|YuNotifyFx|YuPermFlow|YuPermScript|YuNetState|YuDialogs|YuLowStorage|YuMessages|YuBgFx|YuFeedPos|YuQualityTest|YuPinTest|YuExtTest|YuLocalPlayer|YuStart|YuGate|YuStall|YuMemory|YuPlayerTest|YuSurfaceTest|YuHang|YuSession|YuR28[A-Za-z]*|YuClarity|MarketProbe|OtherSources|OnlineSession|Extensions|SubTranslate|Reddit[A-Za-z]*|YuStartup|MTDeviceTest|ANR in|FATAL|OutOfMemory|AndroidRuntime|MediaSessionService|MediaNotification|ForegroundService|startForeground|ActiveServices" | cut -c1-300 | tail -260 || true
   # Full stack of every failing test (the line filter above keeps only its first line).
   awk '/^INSTRUMENTATION_STATUS: stack=/{p=1} /^INSTRUMENTATION_STATUS: (test|class|current|id|numtests|stream)=|^INSTRUMENTATION_STATUS_CODE/{p=0} p' "inst-$C.txt" | grep -vE "^\s+at (org\.junit|java\.lang\.reflect|jdk\.internal|androidx\.test\.internal)" | head -80
   grep -qE "FAILURES!!!|INSTRUMENTATION_STATUS_CODE: -2|Process crashed" "inst-$C.txt" && echo "TESTS_FAILED" > failed.txt
