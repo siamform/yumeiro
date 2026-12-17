@@ -239,8 +239,10 @@ object TrackV2 {
                     Trakt.Sent.REJECTED -> throw IllegalStateException("Trakt didn't accept it")
                 }
             }
-            "refract" -> dev.asfakul.yumeiro.tracking.Refract.record(client, dev.asfakul.yumeiro.tracking.Refract.Play(
-                item.title, item.year, item.season, if (item.kind == TrackKind.MOVIE) null else item.unit, item.tmdbId, item.imdbId))
+            "refract" -> {
+                val ep = if (item.kind == TrackKind.MOVIE) null else item.unit
+                dev.asfakul.yumeiro.tracking.Refract.record(client, dev.asfakul.yumeiro.tracking.Refract.Play(item.title, item.year, item.season, ep, item.tmdbId, item.imdbId))
+            }
             "simkl" -> {
                 val ep = if (item.kind == TrackKind.MOVIE) null else item.unit
                 // B18 pattern fix: a false answer (Simkl didn't find it) was logged as sent too.
