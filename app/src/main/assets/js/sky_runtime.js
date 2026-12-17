@@ -39,7 +39,7 @@
         return { status: r.status, statusCode: r.status, ok: r.ok, body: text, headers: plainHeaders(r.headers), url: r.url };
       });
     }, function (e) {
-      return { status: 0, statusCode: 0, ok: false, body: str(e && e.message), headers: {}, url: str(url) };
+      return { status: 0, statusCode: 0, ok: false, body: str(e && e.message), error: str(e && e.message), headers: {}, url: str(url) };
     });
   }
   function withCb(p, cb) {

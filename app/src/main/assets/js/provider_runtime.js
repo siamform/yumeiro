@@ -259,7 +259,7 @@
     delete waiting[id];
     var r;
     try { r = JSON.parse(raw || "{}"); } catch (e) { r = {}; }
-    if (!r.statusCode) w.fail(new Error("Network request failed: " + w.url)); else w.ok(r);
+    if (!r.statusCode) w.fail(new Error(r.error ? str(r.error) + ": " + w.url : "Network request failed: " + w.url)); else w.ok(r);
   };
   function Headers(o) {
     this._m = {};

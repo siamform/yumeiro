@@ -124,9 +124,7 @@ object ScriptRuntime {
                     val q = QuickJsGuard.create(Dispatchers.IO.limitedParallelism(1))
                     fun left() = (deadline - System.currentTimeMillis()).coerceIn(1L, EVAL_TIMEOUT_MS)
                     try {
-                        // r56: a SkyStream stream lookup holds several file pages at once (KatDrama ran out at 48 MB).
-                        val mb = if (constrained(app)) 32L else if (budget == SLOW_CALL_BUDGET_MS) 64L else 48L
-                        q.memoryLimit = mb * 1024 * 1024
+                        q.memoryLimit = (if (constrained(app)) 32L else 48L) * 1024 * 1024
                         q.maxStackSize = 1L * 1024 * 1024
                         q.defineBinding("sendMessage", FunctionBinding<Any?> { args ->
                             host.handle(args.getOrNull(0)?.toString().orEmpty(), args.getOrNull(1)?.toString() ?: "[]")
