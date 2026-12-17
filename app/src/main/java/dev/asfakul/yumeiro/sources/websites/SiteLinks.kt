@@ -16,6 +16,8 @@ private val RX_LINKS_QUALITY = Regex("""(2160|1440|1080|720|576|480|360)\s*[pP]"
 private val RX_LINKS_WORDS = Regex("""watch|stream|play|server|download|continue|link|mirror|embed|দেখুন|ডাউনলোড""", RegexOption.IGNORE_CASE)
 private val RX_LINKS_SERVER = Regex("""\b(?:server|mirror)\b""", RegexOption.IGNORE_CASE)
 private val RX_LINKS_TRAILER = Regex("""\b(?:trailer|teaser)\b""", RegexOption.IGNORE_CASE)
+// r57: a host's player page named after its file (`/e/dZ008XkVDdFg/Show.E01.mp4`, Streamtape mirrors) is a page, not the file.
+private val RX_LINKS_EMBED_FILE = Regex("""/(?:e|embed)/[A-Za-z0-9_-]{6,}/[^/]+$""", RegexOption.IGNORE_CASE)
 
 /**
  * Item 33: the places a website page sends its viewer to play a title: player frames, video
@@ -71,7 +73,7 @@ object SiteLinks {
         }
     }
 
-    fun isMedia(url: String): Boolean = extOf(url) in MEDIA
+    fun isMedia(url: String): Boolean = extOf(url) in MEDIA && !RX_LINKS_EMBED_FILE.containsMatchIn(url.substringBefore('?').substringBefore('#'))
 
     private fun extOf(url: String): String = url.substringBefore('?').substringBefore('#').substringAfterLast('/').substringAfterLast('.', "").lowercase()
 

@@ -43,7 +43,9 @@ object SitePages {
         root.select("a[href]").forEach { a -> numberedLink(a, self, host)?.let { found[a] = it } }
         // Links of this title only (their address holds the title page's name), when enough do.
         val slug = slugOf(pageUrl)
-        val own = if (slug == null) found else found.filterValues { it.url.lowercase().contains(slug) }.takeIf { it.size >= MIN_ITEMS } ?: found
+        val mine = if (slug == null) found else found.filterValues { it.url.lowercase().contains(slug) }
+        // r57: a one-part title (a movie's own page under /series/) never borrows the sidebar's episodes of other titles.
+        val own = if (slug == null || mine.size >= MIN_ITEMS || part(root, pageUrl) != null) mine else found
         val inside = mostOf(own.keys.toList())
         return own.filterKeys { k -> inside == null || k.parents().contains(inside) }.values
             .distinctBy { it.url }.distinctBy { it.number }.toList().takeIf { found.size >= MIN_ITEMS && it.size >= MIN_ITEMS }.orEmpty()
@@ -54,7 +56,7 @@ object SitePages {
         val label = SiteCards.cleanTitle(a.text().ifBlank { a.attr("title") })
         val ok = url.trimEnd('/') != self && SiteText.sameSite(url, host) && SiteCards.isTitlePage(url, host)
         return (numberIn(label) ?: numberIn(a.attr("title")) ?: urlNumber(url))?.takeIf { ok }
-            ?.let { n -> Numbered(url, label.take(80).ifBlank { "#" + fmt(n) }, n) }
+            ?.let { n -> Numbered(url, label.take(80).ifBlank { "#" + (if (n % 1f == 0f) n.toInt().toString() else n.toString()) }, n) }
     }
 
     /** The number of an episode / chapter label ("Made in Korea Episode 6 Soft Sub" → 6), or null. */
@@ -75,7 +77,18 @@ object SitePages {
         return seg.substringBeforeLast(".html").substringBeforeLast(".php").lowercase().takeIf { it.length >= 4 && it.any(Char::isLetter) }
     }
 
-    private fun fmt(n: Float) = if (n % 1f == 0f) n.toInt().toString() else n.toString()
+    /**
+     * r57: the one page a title page sends its viewer to (`/series/angkinin-mo-ako-2026/` → `/angkinin-mo-ako-2026/`):
+     * the only link of this site whose last path word starts with the title's own, or null when there are none or several.
+     */
+    fun part(root: Element, pageUrl: String): String? {
+        val host = SiteText.host(pageUrl) ?: return null
+        val self = pageUrl.substringBefore('#').trimEnd('/')
+        val slug = slugOf(pageUrl) ?: return null
+        return root.select("a[href]").map { it.absUrl("href").substringBefore('#') }
+            .filter { u -> u.trimEnd('/') != self && !u.startsWith("$self/") && SiteCards.isTitlePage(u, host) && slugOf(u)?.startsWith(slug) == true }
+            .distinctBy { it.trimEnd('/') }.singleOrNull()
+    }
 
     /**
      * The deepest element that still holds most ([SHARE]) of [items]: the list itself, not the page around it.

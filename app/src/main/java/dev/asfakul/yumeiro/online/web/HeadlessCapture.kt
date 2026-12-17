@@ -48,11 +48,11 @@ object HeadlessCapture {
   function go(){
     try { document.querySelectorAll('video').forEach(function(v){ v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){}); }); } catch(e) {}
     try {
-      var sel = ['.vjs-big-play-button','.jw-icon-display','.plyr__control--overlaid','.play-button','#play','.btn-play','[aria-label=Play]','.fp-ui','.playbtn'];
+      var sel = ['.vjs-big-play-button','.jw-icon-display','.plyr__control--overlaid','.play-button','#play','.btn-play','[aria-label=Play]','button[aria-label^=Play]','.fp-ui','.playbtn'];
       sel.forEach(function(s){ var b = document.querySelector(s); if (b) b.click(); });
     } catch(e) {}
   }
-  go(); setTimeout(go, 1200); setTimeout(go, 3000); setTimeout(go, 6000);
+  go(); setTimeout(go, 1200); setTimeout(go, 3000); setTimeout(go, 6000); setTimeout(go, 10000);
 })();
 """
 
@@ -139,6 +139,12 @@ object HeadlessCapture {
         }, "MTFinder")
 
         SafeWebView.harden(web)
+        // r57 item 33: the nudge also runs in every frame, from its start: a player inside a frame of another site
+        // (kissasian's Byse server: its Play button lives in a bxpway.org frame) is never reached from the page itself.
+        val everyFrame = runCatching {
+            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT) &&
+                androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, NUDGE_JS, setOf("*")) != null
+        }.getOrDefault(false)
         // A crashed page renderer must not take the app down: give up on this page instead.
         web.webViewClient = object : SafeWebViewClient(onGone = { if (!result.isCompleted) result.complete(null) }) {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
@@ -152,7 +158,7 @@ object HeadlessCapture {
             override fun onPageFinished(view: WebView, url: String?) {
                 if (result.isCompleted) return
                 view.evaluateJavascript(PageStreamCapture.HOOK_JS, null)
-                view.evaluateJavascript(NUDGE_JS, null)
+                if (!everyFrame) view.evaluateJavascript(NUDGE_JS, null)
             }
         }
         return web

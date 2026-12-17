@@ -102,11 +102,25 @@ object WebsiteSources {
     }
 
     fun remove(context: Context, base: String) {
+        apiName(base)?.let { forget(context, it) }
         synchronized(lock) {
             if (!ProfileScope.release(context, ProfileScope.WEBSITES, base)) SiteStore.save(context, SiteStore.load(context).filterNot { it.base == base })
             _sites.update { cur -> cur.filterNot { it.base == base } }
         }
         publish()
+    }
+
+    /** r57 item 33b: a removed site leaves no Yumix pin, default or pick behind (as if it never was added). */
+    private fun forget(context: Context, name: String) {
+        runCatching {
+            val pins = dev.asfakul.yumeiro.online.PinnedExtensions
+            pins.init(context)
+            if (pins.isPinned(name)) pins.toggle(context, name)
+            val d = dev.asfakul.yumeiro.online.YumixDefaults
+            d.init(context)
+            if (name in d.names.value) d.set(context, d.names.value - name)
+            if (d.picked.value == name) d.setPicked(context, null)
+        }
     }
 
     @Volatile private var apiNames: Map<String, String> = emptyMap()
