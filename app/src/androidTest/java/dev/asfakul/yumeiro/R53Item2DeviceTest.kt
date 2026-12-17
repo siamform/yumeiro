@@ -8,6 +8,9 @@ package dev.asfakul.yumeiro
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs
@@ -27,9 +30,12 @@ import org.junit.runner.RunWith
  * used here, then the bar / TV rail and the Yumix page are read: whatever is still shown is the defect.
  *  a. Settings › Personalize › Yumix cards: every card off → no card hand on Yumix.
  *  b. Yumix layout (long press on the logo): "Yumix cards" off → no card hand.
- *  c. Settings › Navigation bar: Yumix off the bar → no Yumix link in the bar / rail.
+ *  c. Settings › Navigation bar: Yumix off the bar while it is on screen → no Yumix link in the bar / rail and the
+ *     Yumix page leaves the screen (run 49959399255, TV34, old code: the rail lost Yumix but the page stayed, no tab lit).
+ *  d. (touch) With Yumix off the bar, swiping past the last tab does not open the Yumix page.
  */
 @RunWith(AndroidJUnit4::class)
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 class R53Item2DeviceTest {
     @get:Rule val hang = HangDumpRule()
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
@@ -67,7 +73,12 @@ class R53Item2DeviceTest {
         return false
     }
 
+    private fun toYumix() {
+        FirstRun.clickTag(rule, "nav_tab_yumix"); settle(2_000)
+    }
+
     @Test fun a_cardsSwitchedOffInSettingsAreGone() {
+        toYumix()
         val before = deckShows(25_000)
         log("R53_ITEM2_A before: deck=$before · ${FirstRun.onScreen(rule)}")
         FirstRun.shot("r53_item2_a_before")
@@ -76,27 +87,51 @@ class R53Item2DeviceTest {
         val after = has("yumix_deck")
         log("R53_ITEM2_A after: deck=$after")
         FirstRun.shot("r53_item2_a_after")
+        org.junit.Assume.assumeTrue("the Yumix hand never showed here (no catalogue art), nothing to switch off", before)
         assertTrue("every Yumix card switched off, the hand still shows", !after)
     }
 
     @Test fun b_cardsSectionSwitchedOffIsGone() {
+        toYumix()
         val before = deckShows(25_000)
         rule.runOnUiThread { if ("deck" !in YumixLayout.hidden.value) YumixLayout.toggle(ctx, "deck") }
         settle()
         val after = has("yumix_deck")
         log("R53_ITEM2_B before=$before after=$after")
         FirstRun.shot("r53_item2_b_after")
+        org.junit.Assume.assumeTrue("the Yumix hand never showed here (no catalogue art), nothing to switch off", before)
         assertTrue("Yumix cards section off, the hand still shows", !after)
     }
 
     @Test fun c_yumixTakenOffTheBarIsGone() {
+        toYumix()
         val tag = FirstRun.navTag(rule, "nav_tab_yumix")
         val before = has(tag)
+        val pageBefore = has("online_home")
         val ok = NavPrefs.setTab(ctx, Screen.Videos.route, false)
         settle()
         val after = has("nav_tab_yumix") || has("tv_nav_tab_yumix")
-        log("R53_ITEM2_C setTab=$ok before=$before after=$after bar=${NavPrefs.config.value.routes} · ${FirstRun.onScreen(rule)}")
+        val pageAfter = has("online_home")
+        log("R53_ITEM2_C setTab=$ok before=$before after=$after page=$pageBefore→$pageAfter bar=${NavPrefs.config.value.routes} · ${FirstRun.onScreen(rule)}")
         FirstRun.shot("r53_item2_c_after")
         assertTrue("Yumix taken off the bar (accepted=$ok), its link still shows", !ok || !after)
+        assertTrue("Yumix taken off the bar while on screen, the Yumix page stays (before=$pageBefore)", !ok || !pageBefore || !pageAfter)
+        org.junit.Assume.assumeTrue("Yumix page was not on screen first", pageBefore)
+    }
+
+    @Test fun d_swipePastTheLastTabDoesNotOpenYumix() {
+        org.junit.Assume.assumeFalse("touch swipe only", Edition.isTv)
+        val ok = NavPrefs.setTab(ctx, Screen.Videos.route, false)
+        settle(2_000)
+        org.junit.Assume.assumeTrue("Yumix could not be taken off the bar", ok)
+        FirstRun.clickTag(rule, "nav_tab_library"); settle(2_000)
+        repeat(3) {
+            runCatching { rule.onNodeWithTag("tab_pager", useUnmergedTree = true).performTouchInput { swipeLeft() } }
+            settle(1_500)
+        }
+        val yumix = has("online_home")
+        log("R53_ITEM2_D yumixPage=$yumix bar=${NavPrefs.config.value.routes} · ${FirstRun.onScreen(rule)}")
+        FirstRun.shot("r53_item2_d_after_swipes")
+        assertTrue("swiping past the last tab opened the Yumix page that is off the bar", !yumix)
     }
 }

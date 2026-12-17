@@ -147,7 +147,30 @@ fun MTPlayerApp(
     val barItems = remember(navConfig) { dev.asfakul.yumeiro.ui.navigation.NavPrefs.barItems(navConfig) }
     val pageItemsNow by androidx.compose.runtime.rememberUpdatedState(pageItems)
     val tabPager = rememberPagerState { bottomNavItems.size }
-    LaunchedEffect(tabPager) { androidx.compose.runtime.snapshotFlow { tabPager.settledPage }.collect { TabPagerProbe.page = it; android.util.Log.i("YuGateTab", "settled page $it") } }
+    // r53 item 2: a tab switched off in Settings stays a page (Home shortcuts open it) but is not part of the bar's
+    // swipe: the pager may rest on it only when a shortcut asked for it ([askedTop]).
+    val navTabsNow by androidx.compose.runtime.rememberUpdatedState(navConfig.tabs)
+    val askedTop = remember { arrayOfNulls<String>(1) }
+    LaunchedEffect(tabPager) {
+        androidx.compose.runtime.snapshotFlow { tabPager.settledPage }.collect {
+            TabPagerProbe.page = it; android.util.Log.i("YuGateTab", "settled page $it")
+            val route = pageItemsNow.getOrNull(it)?.route ?: return@collect
+            val back = dev.asfakul.yumeiro.ui.navigation.NavPrefs.hiddenPageBack(pageItemsNow.map { i -> i.route }, navTabsNow, it, askedTop[0])
+            if (route in navTabsNow) askedTop[0] = null
+            else if (back != null) { android.util.Log.i("YuGateTab", "page $route is off the bar: back to $back"); runCatching { tabPager.animateScrollToPage(back) } }
+        }
+    }
+    // r53 item 2: the tab on screen was just switched off (Settings, profile change): show the first tab of the bar.
+    LaunchedEffect(navConfig.tabs) {
+        askedTop[0] = null
+        androidx.compose.runtime.withFrameNanos { }
+        androidx.compose.runtime.withFrameNanos { }
+        val route = pageItemsNow.getOrNull(tabPager.currentPage)?.route
+        if (route != null && route !in navConfig.tabs && navConfig.tabs.isNotEmpty()) {
+            android.util.Log.i("YuGateTab", "tab $route switched off: first tab")
+            tabPager.requestScrollToPage(0)
+        }
+    }
     val tabScope = rememberCoroutineScope()
     // R15 (run 43650046635): the tab pager must never rest between two pages. With nothing
     // dragging or animating it, an offset left over (a fling cut short by a focus move) is settled
@@ -210,6 +233,7 @@ fun MTPlayerApp(
                 }
             }
             val page = pageItemsNow.indexOfFirst { it.route == route }
+            askedTop[0] = route
             android.util.Log.i("YuGateTab", "navigateTop $route → page $page (now ${tabPager.currentPage})")
             if (page >= 0 && page != tabPager.currentPage) tabJump.value?.cancel()
             if (fromPage && page >= 0 && page != tabPager.currentPage) {
