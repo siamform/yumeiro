@@ -236,21 +236,21 @@ private fun YtLocalPlaylistsPane(accountLists: List<dev.asfakul.yumeiro.youtube.
 }
 
 /**
- * r54 item 19: the account's playlists as rows (same look as the phone's own) above "New playlist", in the one first
- * item: rows inserted above a laid-out list would otherwise stay above the screen (the list keeps its first row).
+ * r54 item 19: the account's playlists as rows (same look as the phone's own) above "New playlist". r55: one lazy item
+ * per row (an account can have hundreds now that every page is read), without keys on purpose: a list keeps its first
+ * row by key, so keyed rows arriving above a laid-out list would stay above the screen; index keys keep the top.
  */
 private fun androidx.compose.foundation.lazy.LazyListScope.accountPlaylistRows(
     lists: List<dev.asfakul.yumeiro.youtube.YtAccountPlaylist>,
     onOpen: (String) -> Unit,
     onNew: () -> Unit,
 ) {
-    item("pls_new") {
-        Column {
-            lists.forEachIndexed { i, p ->
-                YtPlaylistRow(p.thumbnail, p.title, p.count ?: tr(R.string.playlist, "Playlist"), Modifier.testTag("youtube_account_playlist_$i")) { onOpen(p.id) }
-            }
-            YtPlaylistRow(null, stringResource(R.string.new_playlist), null, Modifier.testTag("youtube_playlist_new"), onClick = onNew)
-        }
+    items(lists.size, contentType = { "account_playlist" }) { i ->
+        val p = lists[i]
+        YtPlaylistRow(p.thumbnail, p.title, p.count ?: tr(R.string.playlist, "Playlist"), Modifier.testTag("youtube_account_playlist_$i")) { onOpen(p.id) }
+    }
+    item(contentType = "new_playlist") {
+        YtPlaylistRow(null, stringResource(R.string.new_playlist), null, Modifier.testTag("youtube_playlist_new"), onClick = onNew)
     }
 }
 

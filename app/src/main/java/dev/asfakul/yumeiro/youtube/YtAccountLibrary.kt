@@ -54,9 +54,29 @@ object YtAccountLibrary {
         YtAccount.init(context)
         if (!YtAccount.state.value.signedIn) { _playlists.value = emptyList(); return@withContext emptyList() }
         // Expired sign-in or no network: Liked videos still shows; opening it says what went wrong.
-        val found = runCatching { YtWebLibraryParser.playlists(browse(context, "FEplaylist_aggregation", null)) }.getOrDefault(emptyList())
+        val found = runCatching { allPlaylists { token -> browse(context, if (token == null) "FEplaylist_aggregation" else null, token) } }.getOrDefault(emptyList())
         withLiked(found).also { _playlists.value = it }
     }
+
+    /**
+     * r55 item 19: every page of the account's playlists (YouTube lists about 30 at a time; the rest came only after
+     * scrolling youtube.com, so an account with many playlists lost them). A failed later page keeps what was read.
+     */
+    internal fun allPlaylists(load: (String?) -> String): List<YtAccountPlaylist> {
+        val first = YtWebLibraryParser.playlistsPage(load(null))
+        val out = first.items.toMutableList()
+        var token = first.next
+        var pages = 1
+        while (token != null && pages < MAX_PAGES) {
+            val page = runCatching { YtWebLibraryParser.playlistsPage(load(token)) }.getOrNull() ?: break
+            out += page.items
+            token = page.next?.takeIf { it != token }
+            pages++
+        }
+        return out.distinctBy { it.id }
+    }
+
+    private const val MAX_PAGES = 20
 
     /** One page of the account playlist [playlistId] ([token] null = the first page). */
     suspend fun videos(context: Context, playlistId: String, token: String? = null): YtAccountVideos = withContext(Dispatchers.IO) {
@@ -99,10 +119,19 @@ object YtAccountLibrary {
 object YtWebLibraryParser {
     private val playlistTypes = setOf("LOCKUP_CONTENT_TYPE_PLAYLIST", "LOCKUP_CONTENT_TYPE_PODCAST")
 
-    fun playlists(body: String): List<YtAccountPlaylist> {
+    /** One page of the account's playlists and the token of the next. */
+    data class Playlists(val items: List<YtAccountPlaylist>, val next: String?)
+
+    fun playlists(body: String): List<YtAccountPlaylist> = playlistsPage(body).items
+
+    fun playlistsPage(body: String): Playlists {
         val out = ArrayList<YtAccountPlaylist>()
+        var next: String? = null
         WebJson.walk(WebJson.parse(body)) { key, o ->
             when (key) {
+                // The grid's own next-page item only: filter chips carry continuation commands too.
+                "continuationItemRenderer", "continuationItemViewModel" ->
+                    WebJson.walk(o) { k, c -> if (k == "continuationCommand") c["token"].str?.let { next = it } }
                 "lockupViewModel" -> if (o["contentType"].str in playlistTypes) lockupPlaylist(o)?.let(out::add)
                 "gridPlaylistRenderer", "playlistRenderer" -> o["playlistId"].str?.let { id ->
                     out += YtAccountPlaylist(id, WebJson.text(o["title"]).orEmpty(), WebJson.lastUrl(o["thumbnail"]) ?: WebJson.lastUrl(o["thumbnails"].arr?.firstOrNull()),
@@ -111,7 +140,7 @@ object YtWebLibraryParser {
                 else -> Unit
             }
         }
-        return out.filter { it.title.isNotBlank() }.distinctBy { it.id }
+        return Playlists(out.filter { it.title.isNotBlank() }.distinctBy { it.id }, next)
     }
 
     fun videos(body: String): YtAccountVideos {
