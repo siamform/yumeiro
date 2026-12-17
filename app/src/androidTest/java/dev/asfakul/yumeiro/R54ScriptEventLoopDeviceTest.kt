@@ -59,8 +59,9 @@ class R54ScriptEventLoopDeviceTest {
             setTimeout(function () { order.push("early"); }, 10);
             Promise.resolve().then(function () { order.push("job"); });
           });
-          var item = function (t) { return new MultimediaItem({ title: t, url: manifest.baseUrl + "/" + t, type: "movie" }); };
-          cb({ success: true, data: { "Rows": rows.map(function (s) { return item("status-" + s); }), "Order": order.map(item) } });
+          // Distinct urls: items with the same url are one item to the app.
+          var item = function (t, k) { return new MultimediaItem({ title: t, url: manifest.baseUrl + "/" + t + "/" + k, type: "movie" }); };
+          cb({ success: true, data: { "Rows": rows.map(function (s, k) { return item("status-" + s, k); }), "Order": order.map(item) } });
         }
         async function search(query, cb) {
           // Ten slow requests at once: one after another they need 30 s, more than a call may take.
@@ -103,7 +104,10 @@ class R54ScriptEventLoopDeviceTest {
         val r = runCatching { SkyStreamAdapter.build(ctx, p, dir, "LoopFixture").search("x", 1)?.items.orEmpty().single().name }
         log("R54_LOOP parallel ${r.getOrNull() ?: r.exceptionOrNull()?.message}")
         val text = r.getOrThrow()
-        assertTrue("ten 3 s requests answer within the call: $text", text.startsWith("200,200,200,200,200,200,200,200,200,200 in "))
+        // Every request gets the site's answer (httpbin may rate-limit some with 429; 0 = not answered in the call).
+        val codes = text.substringBefore(" in ").split(',')
+        assertTrue("ten 3 s requests answer within the call: $text", codes.size == 10 && codes.all { it.length == 3 && it != "000" })
+        assertTrue("most were served: $text", codes.count { it == "200" } >= 5)
         val ms = text.substringAfter(" in ").substringBefore(" ms").toLong()
         assertTrue("they ran side by side ($ms ms)", ms < 15_000)
     }
