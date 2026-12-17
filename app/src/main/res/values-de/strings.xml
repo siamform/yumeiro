@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">Dieses Gerät hat keine Sprachausgabe. Füge in den Systemeinstellungen eine hinzu, um Untertitel zu hören</string>
     <string name="dub_no_voice">Keine Stimme für %1$s auf diesem Gerät. Füge sie in den Sprachausgabe-Einstellungen des Systems hinzu</string>
     <string name="dub_passthrough">Untertitel vorlesen ist nicht verfügbar, während der Ton undekodiert zum Receiver geht (Passthrough)</string>
+    <string name="player_screenshot">Screenshot</string>
+    <string name="player_screenshot_saved">Screenshot gespeichert in %1$s</string>
+    <string name="player_screenshot_protected">Dieses Video ist geschützt und kann nicht aufgenommen werden</string>
+    <string name="player_screenshot_failed">Screenshot konnte nicht erstellt werden</string>
 </resources>

@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">این دستگاه موتور تبدیل متن به گفتار ندارد. برای شنیدن زیرنویس یکی را در تنظیمات سیستم اضافه کنید</string>
     <string name="dub_no_voice">صدای %1$s روی این دستگاه نیست. آن را در تنظیمات تبدیل متن به گفتار سیستم اضافه کنید</string>
     <string name="dub_passthrough">وقتی صدا بدون رمزگشایی به گیرنده می‌رود (passthrough)، خواندن زیرنویس در دسترس نیست</string>
+    <string name="player_screenshot">اسکرین‌شات</string>
+    <string name="player_screenshot_saved">اسکرین‌شات در %1$s ذخیره شد</string>
+    <string name="player_screenshot_protected">این ویدیو محافظت‌شده است و نمی‌توان از آن عکس گرفت</string>
+    <string name="player_screenshot_failed">گرفتن اسکرین‌شات ممکن نشد</string>
 </resources>

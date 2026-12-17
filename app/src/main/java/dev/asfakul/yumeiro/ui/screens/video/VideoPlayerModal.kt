@@ -18,6 +18,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.OpenInBrowser
@@ -2259,6 +2260,7 @@ private fun VideoPlayerModalContent(
     // (upgrade check 44700731576). scripts/dex_register_budget.py now holds every method under 224.
     val playerSurface: @Composable () -> Unit = {
     val surfaceTransform = remember { dev.asfakul.yumeiro.player.VideoRotation.SurfaceTransform() }
+    val surfaceHolder = remember { PlayerScreenshot.Holder() } // r55 item 21: the video surface the Screenshot button copies
     LaunchedEffect(video.id) {
         // ROT-1: each video starts upright; drop a GPU turn left from the one before.
         if (chrome.rotationFor != null && chrome.rotationFor != video.id) {
@@ -2310,6 +2312,7 @@ private fun VideoPlayerModalContent(
                     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> videoSurfaceView?.let { surfaceTransform.apply(it, box) } }
                     surfaceTransform.player = exoPlayer
                     surfaceTransform.watch(exoPlayer, box)
+                    surfaceHolder.view = videoSurfaceView
                 }
             },
             update = { playerView ->
@@ -2330,7 +2333,7 @@ private fun VideoPlayerModalContent(
                 val controlsUp = isControlsVisible && !isScreenLocked && !hideChrome
                 dev.asfakul.yumeiro.player.SubtitleStyleSettings.applyTo(playerView, subtitleStyle, if (controlsUp) seekBarTopPx else null)
             },
-            onRelease = { playerView -> playerView.player = null },
+            onRelease = { playerView -> playerView.player = null; surfaceHolder.view = null },
             // R28-46: the surface may reach past its frame (Crop, Stretch, zoom); the player box clips it.
             modifier = Modifier.fillMaxSize().clipToBounds()
         )
@@ -2638,15 +2641,9 @@ private fun VideoPlayerModalContent(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.80f),
-                                Color.Black.copy(alpha = 0.20f),
-                                Color.Black.copy(alpha = 0.88f)
-                            )
-                        )
-                    )
+                    // r55 item 21 (owner: "a clean overlay that blends with the video"): dark only behind the top and
+                    // bottom controls, the middle of the picture stays clear (the glass circles carry their own wash).
+                    .background(PlayerScrim.brush)
                     // r48 items 6/13: in full screen the picture reaches into the notch; the controls stay clear of it.
                     .then(if (isFullscreen) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout) else Modifier)
             ) {
@@ -2715,6 +2712,7 @@ private fun VideoPlayerModalContent(
                     onRotateReset = { rotateVideo(0) },
                     actionsBelow = true,
                     onTogetherClick = { chrome.showTogether = true },
+                    badges = remember(activeVideoFormat, activeAudioFormat) { dev.asfakul.yumeiro.player.MediaBadges.of(activeVideoFormat, activeAudioFormat) },
                 )
 
                 // Round 13: Settings → Player → Player info overlay ("Stats for nerds").
@@ -2788,7 +2786,7 @@ private fun VideoPlayerModalContent(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onSeekTrackTop = { seekBarTopPx = it },
                     compact = docked,
-                    actionRow = if (!PlayerActionRowPlan.active(docked)) null else ({
+                    actionRow = if (!PlayerActionRowPlan.active(docked)) null else ({ fullscreen ->
                         VideoPlayerActionRow(
                             currentSpeed = currentSpeed,
                             isPipSupported = isPipSupported && autoPipEnabled,
@@ -2813,6 +2811,13 @@ private fun VideoPlayerModalContent(
                             onEnhanceClick = { chrome.showEnhanceSheet = true },
                             onOpenInClick = if (tvPlayer) null else ({ chrome.showOpenIn = true }),
                             onTogetherClick = { chrome.showTogether = true },
+                            trailing = {
+                                // r55 item 21: Screenshot (phone; a TV has no gallery to save to), then Full screen.
+                                if (!tvPlayer) PlayerTile(Icons.Rounded.PhotoCamera, tr(R.string.player_screenshot, "Screenshot"), {
+                                    PlayerScreenshot.take(context, surfaceHolder.view, video.title)
+                                }, "video_screenshot_btn", slot = ActionRowSize.Width, slotHeight = ActionRowSize.Height)
+                                fullscreen()
+                            },
                         )
                     }),
                 )

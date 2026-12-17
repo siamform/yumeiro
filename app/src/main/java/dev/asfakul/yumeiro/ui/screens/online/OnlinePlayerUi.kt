@@ -220,7 +220,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
         onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerSubtitleHooks.searchOnline.value = null }
     }
     AnimatedVisibility(visible = barShown, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopEnd)) {
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)).padding(top = 12.dp, end = 16.dp)) { // r48 items 6/13: clear of the notch
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)).padding(top = 10.dp, end = 16.dp)) { // r48 items 6/13: clear of the notch
         dev.asfakul.yumeiro.ui.screens.video.PlayerTray(
             Modifier.widthIn(max = maxWidth * 0.5f).horizontalScroll(rememberScrollState()).testTag("online_player_bar")
                 .onSizeChanged { dev.asfakul.yumeiro.ui.screens.video.PlayerTopReserve.width.value = with(density) { it.width.toDp() } },
@@ -354,7 +354,7 @@ private fun PlayerMoreChip(actions: List<PlayerAction>) {
 /** r42: one of the online player's top tools: AnymeX's compact tile (36 dp, 20 dp icon); the label is its name. */
 @Composable
 private fun PlayerBarTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, onClick: () -> Unit) {
-    dev.asfakul.yumeiro.ui.screens.video.PlayerTile(icon, label, onClick, tag, slot = 42.dp, slotHeight = 44.dp)
+    dev.asfakul.yumeiro.ui.screens.video.PlayerTile(icon, label, onClick, tag, slot = dev.asfakul.yumeiro.ui.screens.video.ActionRowSize.Width, slotHeight = dev.asfakul.yumeiro.ui.screens.video.ActionRowSize.Height)
 }
 
 @Composable

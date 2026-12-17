@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">อุปกรณ์นี้ไม่มีเอนจินแปลงข้อความเป็นเสียง เพิ่มได้ในการตั้งค่าระบบเพื่อฟังคำบรรยาย</string>
     <string name="dub_no_voice">ไม่มีเสียง%1$sในอุปกรณ์นี้ เพิ่มได้ในการตั้งค่าแปลงข้อความเป็นเสียงของระบบ</string>
     <string name="dub_passthrough">การอ่านคำบรรยายใช้ไม่ได้ขณะส่งเสียงไปยังเครื่องรับโดยไม่ถอดรหัส (passthrough)</string>
+    <string name="player_screenshot">ภาพหน้าจอ</string>
+    <string name="player_screenshot_saved">บันทึกภาพหน้าจอไว้ที่ %1$s</string>
+    <string name="player_screenshot_protected">วิดีโอนี้ได้รับการป้องกัน จึงจับภาพไม่ได้</string>
+    <string name="player_screenshot_failed">ถ่ายภาพหน้าจอไม่ได้</string>
 </resources>

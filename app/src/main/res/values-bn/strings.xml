@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">এই ডিভাইসে কোনো টেক্সট-টু-স্পিচ ইঞ্জিন নেই। সাবটাইটেল শুনতে সিস্টেম সেটিংসে একটি যোগ করুন</string>
     <string name="dub_no_voice">এই ডিভাইসে %1$s কণ্ঠ নেই। সিস্টেমের টেক্সট-টু-স্পিচ সেটিংসে এটি যোগ করুন</string>
     <string name="dub_passthrough">শব্দ ডিকোড না করে রিসিভারে গেলে (passthrough) সাবটাইটেল পড়ে শোনানো যায় না</string>
+    <string name="player_screenshot">স্ক্রিনশট</string>
+    <string name="player_screenshot_saved">স্ক্রিনশট %1$s-এ সংরক্ষিত হয়েছে</string>
+    <string name="player_screenshot_protected">এই ভিডিওটি সুরক্ষিত, তাই এটি ক্যাপচার করা যাবে না</string>
+    <string name="player_screenshot_failed">স্ক্রিনশট নেওয়া যায়নি</string>
 </resources>

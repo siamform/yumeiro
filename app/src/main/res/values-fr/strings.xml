@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">Cet appareil n\'a pas de moteur de synthèse vocale. Ajoutez-en un dans les paramètres du système pour entendre les sous-titres</string>
     <string name="dub_no_voice">Aucune voix %1$s sur cet appareil. Ajoutez-la dans les paramètres de synthèse vocale du système</string>
     <string name="dub_passthrough">La lecture des sous-titres n\'est pas disponible quand le son va au récepteur sans être décodé (passthrough)</string>
+    <string name="player_screenshot">Capture d\'écran</string>
+    <string name="player_screenshot_saved">Capture enregistrée dans %1$s</string>
+    <string name="player_screenshot_protected">Cette vidéo est protégée, elle ne peut pas être capturée</string>
+    <string name="player_screenshot_failed">Impossible de faire une capture d\'écran</string>
 </resources>

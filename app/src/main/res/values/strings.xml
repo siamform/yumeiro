@@ -5710,4 +5710,8 @@
     <string name="dub_no_engine">This device has no text-to-speech engine. Add one in the system settings to hear subtitles</string>
     <string name="dub_no_voice">No %1$s voice on this device. Add it in the system text-to-speech settings</string>
     <string name="dub_passthrough">Speak subtitles isn\'t available while the sound goes to the receiver undecoded (passthrough)</string>
+    <string name="player_screenshot">Screenshot</string>
+    <string name="player_screenshot_saved">Screenshot saved to %1$s</string>
+    <string name="player_screenshot_protected">This video is protected, so it can\'t be captured</string>
+    <string name="player_screenshot_failed">Couldn\'t take a screenshot</string>
 </resources>

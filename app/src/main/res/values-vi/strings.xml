@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">Thiết bị này không có công cụ chuyển văn bản thành giọng nói. Hãy thêm một công cụ trong cài đặt hệ thống để nghe phụ đề</string>
     <string name="dub_no_voice">Không có giọng %1$s trên thiết bị này. Hãy thêm trong cài đặt chuyển văn bản thành giọng nói của hệ thống</string>
     <string name="dub_passthrough">Không thể đọc phụ đề khi âm thanh được chuyển thẳng đến bộ thu mà không giải mã (passthrough)</string>
+    <string name="player_screenshot">Chụp màn hình</string>
+    <string name="player_screenshot_saved">Đã lưu ảnh chụp vào %1$s</string>
+    <string name="player_screenshot_protected">Video này được bảo vệ nên không thể chụp</string>
+    <string name="player_screenshot_failed">Không thể chụp màn hình</string>
 </resources>

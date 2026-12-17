@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">اس ڈیوائس میں کوئی ٹیکسٹ ٹو اسپیچ انجن نہیں۔ سب ٹائٹل سننے کے لیے سسٹم سیٹنگز میں ایک شامل کریں</string>
     <string name="dub_no_voice">اس ڈیوائس پر %1$s آواز نہیں ہے۔ اسے سسٹم کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں شامل کریں</string>
     <string name="dub_passthrough">جب آواز ڈی کوڈ کیے بغیر ریسیور کو جاتی ہے (passthrough) تو سب ٹائٹل بول کر سنانا دستیاب نہیں</string>
+    <string name="player_screenshot">اسکرین شاٹ</string>
+    <string name="player_screenshot_saved">اسکرین شاٹ %1$s میں محفوظ ہو گیا</string>
+    <string name="player_screenshot_protected">یہ ویڈیو محفوظ ہے، اس لیے اسے کیپچر نہیں کیا جا سکتا</string>
+    <string name="player_screenshot_failed">اسکرین شاٹ نہیں لیا جا سکا</string>
 </resources>

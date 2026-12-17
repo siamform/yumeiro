@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">Bu cihazda metin okuma motoru yok. Altyazıları duymak için sistem ayarlarından bir tane ekleyin</string>
     <string name="dub_no_voice">Bu cihazda %1$s ses yok. Sistemin metin okuma ayarlarından ekleyin</string>
     <string name="dub_passthrough">Ses çözülmeden alıcıya giderken (passthrough) altyazı seslendirme kullanılamaz</string>
+    <string name="player_screenshot">Ekran görüntüsü</string>
+    <string name="player_screenshot_saved">Ekran görüntüsü %1$s konumuna kaydedildi</string>
+    <string name="player_screenshot_protected">Bu video korumalı, yakalanamaz</string>
+    <string name="player_screenshot_failed">Ekran görüntüsü alınamadı</string>
 </resources>

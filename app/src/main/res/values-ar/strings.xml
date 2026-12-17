@@ -5703,4 +5703,8 @@
     <string name="dub_no_engine">لا يوجد محرك لتحويل النص إلى كلام على هذا الجهاز. أضف واحدًا من إعدادات النظام لسماع الترجمة</string>
     <string name="dub_no_voice">لا يوجد صوت %1$s على هذا الجهاز. أضفه من إعدادات تحويل النص إلى كلام في النظام</string>
     <string name="dub_passthrough">نطق الترجمة غير متاح أثناء إرسال الصوت إلى جهاز الاستقبال دون فك ترميزه (passthrough)</string>
+    <string name="player_screenshot">لقطة شاشة</string>
+    <string name="player_screenshot_saved">تم حفظ لقطة الشاشة في %1$s</string>
+    <string name="player_screenshot_protected">هذا الفيديو محمي، لذا لا يمكن التقاطه</string>
+    <string name="player_screenshot_failed">تعذّر التقاط لقطة الشاشة</string>
 </resources>
