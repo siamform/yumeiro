@@ -65,7 +65,9 @@ class R53Item2DeviceTest {
     @After fun tearDown() {
         YumixDeck.Card.entries.forEach { YumixDeckPrefs.setOn(ctx, it, true) }
         if ("deck" in YumixLayout.hidden.value) YumixLayout.toggle(ctx, "deck")
-        NavPrefs.setTab(ctx, Screen.Videos.route, true)
+        // r55 verify: put the whole bar back (order too). setTab re-adds Yumix before Settings, which left later
+        // classes in the same job opening on Music (HomeNavigation, R53Item28 on TV).
+        runCatching { NavPrefs.reset(ctx) }
     }
 
     private fun settle(ms: Long = 4_000) {
