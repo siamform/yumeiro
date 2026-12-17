@@ -10,9 +10,10 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasAnyChild
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -113,7 +114,9 @@ class R53Item28DeviceTest {
         scanClip()
         LocalLibrary.create(ctx, "R53 Shelf", folder = clipFolder())
         // My titles is the sixth tab, off the edge of the tab row on a phone: scroll it in, as a person would.
-        rule.onNodeWithTag("video_tab_5", true).performScrollTo().performClick()
+        rule.onNode(hasAnyChild(hasTestTag("video_tab_0")) and hasScrollToIndexAction(), useUnmergedTree = true)
+            .performScrollToNode(hasTestTag("video_tab_5"))
+        tap("video_tab_5")
         wait("My titles", 15_000) { has("local_titles_grid") && has("lt_shelf_all") }
         tap("lt_shelf_fav")
         wait("Favourites is empty first", 10_000) { has("lt_shelf_empty") && !has("local_title_card") }
