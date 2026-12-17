@@ -82,6 +82,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *    downloader takes Offline picks, Yumeiro's takes over when it can't (31).
  * g) Accounts (32): a new account slot becomes the default, a file saved with another slot says so, an unused slot
  *    goes away and the first account is the default again.
+ * h) Space (31): YTG Cloud is a Space tile by default; it can be removed and added back from "Add tool".
  */
 @RunWith(AndroidJUnit4::class)
 class R54CloudDeviceTest {
@@ -580,5 +581,24 @@ class R54CloudDeviceTest {
         assertEquals(first, TgAccountSlots.active(ctx))
         assertFalse(slot in TgAccountSlots.ids(ctx))
         assertEquals(firstKey, TgAccountSlots.currentKey(ctx))
+    }
+
+    // ---- h) YTG Cloud is a Space tile by default, removable and added back (31) ----
+
+    @Test fun h_cloudIsASpaceToolThatCanGoAndComeBack() {
+        rule.runOnUiThread { dev.asfakul.yumeiro.ui.space.SpacePrefs.reset(ctx) }
+        FirstRun.toTabs(rule)
+        FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
+        FirstRun.clickTag(rule, "yumix_logo")
+        waitTag("space_tile_cloud", 20_000)
+        FirstRun.shot("r56_cloud_h_space")
+        click("space_add_tool")
+        click("space_remove_cloud")
+        waitTag("space_add_cloud")
+        assertFalse("removed from Space", dev.asfakul.yumeiro.ui.space.SpacePrefs.current(ctx).any { it.id == "cloud" })
+        click("space_add_cloud")
+        waitTag("space_remove_cloud")
+        assertTrue("back in Space", dev.asfakul.yumeiro.ui.space.SpacePrefs.current(ctx).any { it.id == "cloud" })
+        FirstRun.shot("r56_cloud_h_space_edit")
     }
 }
