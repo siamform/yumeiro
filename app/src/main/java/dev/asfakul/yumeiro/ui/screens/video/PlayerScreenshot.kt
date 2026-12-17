@@ -38,38 +38,40 @@ object PlayerScreenshot {
     const val FOLDER = "Yumeiro"
 
     fun take(context: Context, view: View?, title: String) {
-        val app = context.applicationContext
-        val failed = { AppMessages.error(context, tr(R.string.player_screenshot_failed, "Couldn't take a screenshot")) }
-        if (view == null || view.width <= 0 || view.height <= 0) { failed(); return }
-        when (view) {
-            is TextureView -> {
-                val bmp = runCatching { view.bitmap }.getOrNull()
-                if (bmp == null) failed() else handle(app, context, bmp, title)
-            }
-            is SurfaceView -> {
-                val frame = view.holder.surfaceFrame
-                val w = frame.width().takeIf { it > 0 } ?: view.width
-                val h = frame.height().takeIf { it > 0 } ?: view.height
-                val bmp = runCatching { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) }.getOrNull() ?: run { failed(); return }
-                runCatching {
-                    PixelCopy.request(view, bmp, { result ->
-                        when (result) {
-                            PixelCopy.SUCCESS -> handle(app, context, bmp, title)
-                            // A secure (DRM) surface refuses the copy.
-                            PixelCopy.ERROR_SOURCE_INVALID, PixelCopy.ERROR_SOURCE_NO_DATA -> protectedFrame(context)
-                            else -> failed()
-                        }
-                    }, Handler(Looper.getMainLooper()))
-                }.onFailure { failed() }
-            }
-            else -> failed()
+        when {
+            view == null || view.width <= 0 || view.height <= 0 -> failed(context)
+            view is TextureView -> runCatching { view.bitmap }.getOrNull()?.let { handle(context, it, title) } ?: failed(context)
+            view is SurfaceView -> copySurface(context, view, title)
+            else -> failed(context)
         }
+    }
+
+    private fun failed(context: Context) =
+        AppMessages.error(context, tr(R.string.player_screenshot_failed, "Couldn't take a screenshot"))
+
+    private fun copySurface(context: Context, view: SurfaceView, title: String) {
+        val frame = view.holder.surfaceFrame
+        val w = frame.width().takeIf { it > 0 } ?: view.width
+        val h = frame.height().takeIf { it > 0 } ?: view.height
+        val bmp = runCatching { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) }.getOrNull()
+        if (bmp == null) { failed(context); return }
+        runCatching {
+            PixelCopy.request(view, bmp, { result ->
+                when (result) {
+                    PixelCopy.SUCCESS -> handle(context, bmp, title)
+                    // A secure (DRM) surface refuses the copy.
+                    PixelCopy.ERROR_SOURCE_INVALID, PixelCopy.ERROR_SOURCE_NO_DATA -> protectedFrame(context)
+                    else -> failed(context)
+                }
+            }, Handler(Looper.getMainLooper()))
+        }.onFailure { failed(context) }
     }
 
     private fun protectedFrame(context: Context) =
         AppMessages.error(context, tr(R.string.player_screenshot_protected, "This video is protected, so it can't be captured"))
 
-    private fun handle(app: Context, context: Context, bmp: Bitmap, title: String) {
+    private fun handle(context: Context, bmp: Bitmap, title: String) {
+        val app = context.applicationContext
         if (isBlankFrame(samplePixels(bmp))) { bmp.recycle(); protectedFrame(context); return }
         val name = fileName(title, System.currentTimeMillis())
         Thread({
@@ -77,7 +79,7 @@ object PlayerScreenshot {
             bmp.recycle()
             Handler(Looper.getMainLooper()).post {
                 if (where != null) AppMessages.success(context, tr(R.string.player_screenshot_saved, "Screenshot saved to %1\$s", where))
-                else AppMessages.error(context, tr(R.string.player_screenshot_failed, "Couldn't take a screenshot"))
+                else failed(context)
             }
         }, "yumeiro-screenshot").start()
     }
@@ -108,38 +110,44 @@ object PlayerScreenshot {
         return "${base}_$stamp.jpg"
     }
 
-    /** Writes the JPEG; returns the folder shown to the user, or null. */
-    private fun save(app: Context, bmp: Bitmap, name: String): String? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val resolver = app.contentResolver
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + FOLDER)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-            val uri = resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values) ?: return null
-            return try {
-                val ok = resolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) } == true
-                if (!ok) { resolver.delete(uri, null, null); return null }
-                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-                Environment.DIRECTORY_PICTURES + "/" + FOLDER
-            } catch (t: Throwable) {
-                runCatching { resolver.delete(uri, null, null) }
-                null
-            }
+    /** Writes the JPEG; returns the folder shown to the user, or null. Throws on I/O errors (the caller catches). */
+    private fun save(app: Context, bmp: Bitmap, name: String): String? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveToMediaStore(app, bmp, name) else saveToFolder(app, bmp, name)
+
+    private fun saveToMediaStore(app: Context, bmp: Bitmap, name: String): String? {
+        val resolver = app.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + FOLDER)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
+        val uri = resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values)
+        val ok = uri != null && runCatching {
+            resolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) } == true
+        }.getOrDefault(false)
+        if (uri == null || !ok) {
+            if (uri != null) runCatching { resolver.delete(uri, null, null) }
+            return null
+        }
+        resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        return Environment.DIRECTORY_PICTURES + "/" + FOLDER
+    }
+
+    /** Android 9: the public Pictures folder when storage is already granted, else the app's own Pictures folder. */
+    private fun saveToFolder(app: Context, bmp: Bitmap, name: String): String? {
         val granted = app.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
         @Suppress("DEPRECATION")
-        val dir = if (granted) File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), FOLDER)
-        else File(app.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return null, FOLDER)
-        if (!dir.exists() && !dir.mkdirs()) return null
-        val file = File(dir, name)
-        val ok = file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
-        if (!ok) return null
+        val root = if (granted) Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES) else app.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        val dir = root?.let { File(it, FOLDER) }?.takeIf { it.exists() || it.mkdirs() }
+        val file = dir?.let { File(it, name) }
+        val ok = file != null && file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+        if (dir == null || file == null || !ok) return null
         android.media.MediaScannerConnection.scanFile(app, arrayOf(file.absolutePath), arrayOf("image/jpeg"), null)
-        return if (granted) Environment.DIRECTORY_PICTURES + "/" + FOLDER else file.parent
+        return if (granted) Environment.DIRECTORY_PICTURES + "/" + FOLDER else dir.absolutePath
     }
+
+    private const val JPEG_QUALITY = 92
 }
 
 /**

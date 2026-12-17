@@ -14,32 +14,30 @@ import androidx.media3.common.Format
  * Unknown parts are left out. Pure.
  */
 object MediaBadges {
-    fun of(video: Format?, audio: Format?): List<String> = build(
+    fun of(video: Format?, audio: Format?): List<String> = video(
         width = video?.width ?: Format.NO_VALUE,
         height = video?.height ?: Format.NO_VALUE,
-        videoMime = video?.sampleMimeType,
+        mime = video?.sampleMimeType,
         bitDepth = video?.colorInfo?.lumaBitdepth ?: Format.NO_VALUE,
         transfer = video?.colorInfo?.colorTransfer ?: Format.NO_VALUE,
-        audioMime = audio?.sampleMimeType,
-        channels = audio?.channelCount ?: Format.NO_VALUE,
-    )
+    ) + listOfNotNull(audio(audio?.sampleMimeType, audio?.channelCount ?: Format.NO_VALUE))
 
-    fun build(width: Int, height: Int, videoMime: String?, bitDepth: Int, transfer: Int, audioMime: String?, channels: Int): List<String> = buildList {
+    /** "1080p", "HEVC", "10-bit", "HDR10" (the parts that are known). */
+    fun video(width: Int, height: Int, mime: String?, bitDepth: Int, transfer: Int): List<String> = buildList {
         if (width > 0 && height > 0) add(resolution(minOf(width, height)))
-        videoCodec(videoMime)?.let { add(it) }
+        videoCodec(mime)?.let { add(it) }
         if (bitDepth > 8) add("$bitDepth-bit")
         when {
-            videoMime == "video/dolby-vision" -> add("DV")
+            mime == "video/dolby-vision" -> add("DV")
             transfer == C.COLOR_TRANSFER_ST2084 -> add("HDR10")
             transfer == C.COLOR_TRANSFER_HLG -> add("HLG")
         }
-        val a = audioCodec(audioMime)
-        val ch = channelLabel(channels)
-        when {
-            a != null && ch != null -> add("$a $ch")
-            a != null -> add(a)
-            ch != null -> add(ch)
-        }
+    }
+
+    /** "E-AC-3 5.1", "AAC", "2.0", or null when nothing is known. */
+    fun audio(mime: String?, channels: Int): String? {
+        val parts = listOfNotNull(audioCodec(mime), channelLabel(channels))
+        return parts.joinToString(" ").ifEmpty { null }
     }
 
     fun resolution(shortSide: Int): String = when (val h = QualityEngine.snap(shortSide)) {

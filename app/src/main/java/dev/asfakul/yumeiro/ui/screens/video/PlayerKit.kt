@@ -73,8 +73,8 @@ object PlayerKit {
     val Rim = 0.5.dp
     val ActiveFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.22f)
     val ActiveRim: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.45f)
-    const val PressScale = 0.92f
-    const val FocusScale = 1.08f
+    val PressScale = 0.92f
+    val FocusScale = 1.08f
 
     /**
      * Yumeiro's info chips under the title (r42): 12 sp w600 in the accent on 15 % of it, 8 dp corners, 8 / 2 padding.

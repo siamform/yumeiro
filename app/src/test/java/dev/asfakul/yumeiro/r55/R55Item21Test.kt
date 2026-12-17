@@ -56,8 +56,9 @@ class R55Item21Test {
             .setColorInfo(androidx.media3.common.ColorInfo.Builder().setLumaBitdepth(10).setColorTransfer(C.COLOR_TRANSFER_ST2084).build()).build()
         val a = Format.Builder().setSampleMimeType("audio/eac3").setChannelCount(6).build()
         assertEquals(listOf("1080p", "HEVC", "10-bit", "HDR10", "E-AC-3 5.1"), MediaBadges.of(v, a))
-        assertEquals(listOf("720p", "H.264", "AAC 2.0"), MediaBadges.build(1280, 720, "video/avc", 8, Format.NO_VALUE, "audio/mp4a-latm", 2))
-        assertEquals(listOf("4K"), MediaBadges.build(3840, 2160, null, Format.NO_VALUE, Format.NO_VALUE, null, Format.NO_VALUE))
+        assertEquals(listOf("720p", "H.264", "AAC 2.0"), MediaBadges.video(1280, 720, "video/avc", 8, Format.NO_VALUE) + MediaBadges.audio("audio/mp4a-latm", 2))
+        assertEquals(listOf("4K"), MediaBadges.video(3840, 2160, null, Format.NO_VALUE, Format.NO_VALUE))
+        assertEquals(null, MediaBadges.audio(null, Format.NO_VALUE))
         assertEquals(emptyList<String>(), MediaBadges.of(null, null))
     }
 
