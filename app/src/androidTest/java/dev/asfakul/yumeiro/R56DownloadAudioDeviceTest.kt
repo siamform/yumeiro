@@ -112,10 +112,28 @@ class R56DownloadAudioDeviceTest {
             }
             if (error != null || (selected && pos > 1_500)) break
         }
+        if (uri.startsWith("file:") && error == null) measureSeek(player!!, uri)
         inst.runOnMainSync { player?.release() }
         log("R56DL_PLAY $uri audioSelected=$selected mime=$mime pos=$pos error=$error")
         return Triple(selected && error == null, mime, pos)
     }
+
+    /** Item 28a: a saved file must be seekable and land a seek at once (no "making skippable" repair). */
+    private fun measureSeek(p: ExoPlayer, uri: String) {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        var seekable = false; var target = 0L; val t0 = System.currentTimeMillis()
+        inst.runOnMainSync { seekable = p.isCurrentMediaItemSeekable; target = (p.duration * 7 / 10).coerceAtLeast(0); p.seekTo(target) }
+        var ready = false; var landed = 0L
+        while (!ready && System.currentTimeMillis() - t0 < 10_000) {
+            Thread.sleep(20)
+            inst.runOnMainSync { ready = p.playbackState == Player.STATE_READY; landed = p.currentPosition }
+        }
+        val ms = System.currentTimeMillis() - t0
+        lastSeek = Triple(seekable, ready, ms)
+        log("R56DL_SEEK $uri seekable=$seekable target=$target landed=$landed ready=$ready ms=$ms")
+    }
+
+    private var lastSeek: Triple<Boolean, Boolean, Long>? = null
 
     private fun check(case: String, path: String, extra: Map<String, String> = emptyMap(), dash: Boolean = false, streamToo: Boolean = false) {
         val s = serve(extra)
@@ -128,7 +146,9 @@ class R56DownloadAudioDeviceTest {
         }
         val (item, file) = download(case, OnlineLink("Test", "test", url, null, 180, !dash, dash, emptyMap()))
         val (audio, mime, pos) = file?.let { playAudio(Uri.fromFile(it).toString()) } ?: Triple(false, null, 0L)
+        val seek = lastSeek.also { lastSeek = null }
         val ok = item?.status == Status.DONE && audio && pos > 1_000
+        log("R56DL_SEEKCASE $case seekable=${seek?.first} ready=${seek?.second} ms=${seek?.third}")
         log("R56DL_RESULT $case ${if (ok) "PASS" else "FAIL"} file=${item?.fileName} audioMime=$mime pos=$pos")
         assertTrue("item 4 $case: status=${item?.status} error='${item?.error}' file=${item?.fileName} audio=$audio mime=$mime pos=$pos", ok)
     }
