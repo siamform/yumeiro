@@ -238,7 +238,7 @@ class R56ReleaseShotsDeviceTest {
         }
         step("manga") {
             Bridges.start(ctx.applicationContext)
-            runBlocking { JsSources.addRepo(ctx, MANGA_REPO).getOrThrow() }
+            runBlocking { JsSources.addRepo(ctx, MockupRealSourcesShotsDeviceTest.MANGAYOMI).getOrThrow() }
             val want = runBlocking { JsSources.available(ctx) }.filter {
                 it.name in MockupRealSourcesShotsDeviceTest.MANGA && it.raw["lang"]?.toString()?.trim('"') == "en" &&
                     it.raw["itemType"]?.toString() == "0" && it.raw["sourceCodeLanguage"]?.toString() == "1"
@@ -283,8 +283,6 @@ class R56ReleaseShotsDeviceTest {
             FirstRun.shell("cmd uimode night yes")
         }
         const val SITE = "https://www.emwbd.site/"
-        /** The kodjodevf Mangayomi index answers 404 since Dec 2026; this Apache-2.0 catalogue has MangaDex/Webtoons. */
-        const val MANGA_REPO = "https://raw.githubusercontent.com/kashrtx/yomi-extensions/refs/heads/main/index.json"
         val NOVELS = listOf("novelfire", "allnovel", "novelbin", "wuxiaworld", "royalroad")
         @Volatile var installed = false
         @Volatile var modeBefore: ThemeMode? = null
