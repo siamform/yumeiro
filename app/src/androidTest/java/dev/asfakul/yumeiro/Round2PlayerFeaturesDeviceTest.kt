@@ -221,7 +221,7 @@ class Round2PlayerFeaturesDeviceTest {
         open("/speech.mp4", listOf(StreamSubtitle(url = "$base/sub/late.srt", label = "English", language = "en", mimeType = "application/x-subrip")))
         wait("subtitle track selected", 20_000) { onPlayer { p -> p.currentTracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected } } == true }
         tapControl("video_subtitle_btn")
-        wait("subtitle dialog") { has("subtitle_delay_slider") || has("subtitle_track_item_0") }
+        wait("subtitle dialog") { has("subtitle_delay_slider") || has("subtitle_track_item_0") || has("subtitle_time_by_speech") }
         wait("Time by speech button", 5_000) { has("subtitle_time_by_speech") }
         FirstRun.shot("round2_q16_dialog")
         rule.onAllNodesWithTag("subtitle_time_by_speech", true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick()

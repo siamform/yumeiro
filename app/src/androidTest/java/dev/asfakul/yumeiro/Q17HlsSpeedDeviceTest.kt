@@ -52,6 +52,9 @@ class Q17HlsSpeedDeviceTest {
     private fun log(s: String) = Log.i("YuQ17", s)
 
     @Before fun start() {
+        // r54: Auto is 2 connections on low-end phones (all CI emulators count as low-end), so the test picks 4 in
+        // the "Connections per download" setting, the way a person would, and checks that the download uses it.
+        dev.asfakul.yumeiro.online.download.DownloadSettings.setConnections(ctx, 4)
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -77,7 +80,10 @@ class Q17HlsSpeedDeviceTest {
         server.start()
     }
 
-    @After fun stop() { runCatching { server.close() } }
+    @After fun stop() {
+        runCatching { server.close() }
+        dev.asfakul.yumeiro.online.download.DownloadSettings.setConnections(ctx, 0)
+    }
 
     private val url get() = "http://${server.hostName}:${server.port}/v.m3u8"
     private val expected get() = data.fold(ByteArray(0)) { a, b -> a + b }

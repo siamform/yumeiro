@@ -20,6 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -708,42 +709,48 @@ fun SubtitleOptionsDialog(
                     // Stepper chips
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        // r54: equal widths and one line each; the widest label (+1.0s) was squeezed to one letter a line.
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs - 1000L) },
                             shape = yuRound(8),
-                            modifier = Modifier.testTag("subtitle_delay_sub_1s")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).testTag("subtitle_delay_sub_1s")
                         ) {
-                            Text(stringResource(R.string.t_1_0s), fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_1_0s), fontSize = 11.sp, color = TextPrimary, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs - 250L) },
                             shape = yuRound(8),
-                            modifier = Modifier.testTag("subtitle_delay_sub_250ms")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).testTag("subtitle_delay_sub_250ms")
                         ) {
-                            Text(stringResource(R.string.t_250ms), fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_250ms), fontSize = 11.sp, color = TextPrimary, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(0L) },
                             shape = yuRound(8),
-                            modifier = Modifier.testTag("subtitle_delay_reset")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).testTag("subtitle_delay_reset")
                         ) {
-                            Text(stringResource(R.string.reset), fontSize = 11.sp, color = SpotifyGreen)
+                            Text(stringResource(R.string.reset), fontSize = 11.sp, color = SpotifyGreen, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs + 250L) },
                             shape = yuRound(8),
-                            modifier = Modifier.testTag("subtitle_delay_add_250ms")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).testTag("subtitle_delay_add_250ms")
                         ) {
-                            Text(stringResource(R.string.t_250ms_2), fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_250ms_2), fontSize = 11.sp, color = TextPrimary, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs + 1000L) },
                             shape = yuRound(8),
-                            modifier = Modifier.testTag("subtitle_delay_add_1s")
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).testTag("subtitle_delay_add_1s")
                         ) {
-                            Text(stringResource(R.string.t_1_0s_2), fontSize = 11.sp, color = TextPrimary)
+                            Text(stringResource(R.string.t_1_0s_2), fontSize = 11.sp, color = TextPrimary, maxLines = 1, softWrap = false)
                         }
                     }
 
