@@ -52,10 +52,13 @@ class R53Item25DeviceTest {
 
     @After fun tearDown() { OnlineSession.setStateForTest(null) }
 
-    private fun bounds(tag: String): Rect? = runCatching { compose.onAllNodesWithTag(tag, true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot }.getOrNull()
+    // r57: a failure here is logged, not only swallowed (TV34 run 50093943965 crashed later in a draw with "measure
+    // layout" left open, which is what an exception thrown inside a measure the test started looks like).
+    private fun bounds(tag: String): Rect? = runCatching { compose.onAllNodesWithTag(tag, true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot }
+        .onFailure { Log.e("YuR53I25", "bounds($tag) failed", it) }.getOrNull()
     private fun waitFor(ms: Long, ok: () -> Boolean): Boolean {
         val end = SystemClock.uptimeMillis() + ms
-        while (SystemClock.uptimeMillis() < end) { compose.waitForIdle(); if (runCatching(ok).getOrDefault(false)) return true; SystemClock.sleep(100) }
+        while (SystemClock.uptimeMillis() < end) { compose.waitForIdle(); if (runCatching(ok).onFailure { Log.e("YuR53I25", "wait check failed", it) }.getOrDefault(false)) return true; SystemClock.sleep(100) }
         return runCatching(ok).getOrDefault(false)
     }
     private fun click(tag: String) = compose.onNodeWithTag(tag, true).let { n ->
