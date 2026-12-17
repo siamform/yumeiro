@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lagradost.cloudstream3.APIHolder
@@ -16,6 +17,7 @@ import dev.asfakul.yumeiro.online.ExtensionReview
 import dev.asfakul.yumeiro.online.LinkEvent
 import dev.asfakul.yumeiro.online.OnlineRepository
 import dev.asfakul.yumeiro.online.OnlineRuntime
+import dev.asfakul.yumeiro.online.searchFirstPage
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.Interceptor
@@ -96,6 +98,9 @@ class ExtensionSweepDeviceTest {
         // WebView (82 of 160) until a first screen that never came. A user opens the app first: load them as it does.
         dev.asfakul.yumeiro.online.BackgroundLoad.testBackground = false
         dev.asfakul.yumeiro.online.BackgroundLoad.testSettled = true
+        // r54: and with the app's screen open, as CloudStream loads plugins from its activity (CNC Verse's plugins cast
+        // their load context to one). Search asks the paged search first, as the app does (searchFirstPage).
+        val screen = ActivityScenario.launch(MainActivity::class.java)
         ExtensionManager.start(ctx); runBlocking { ExtensionManager.ensureLoaded(ctx) }
         OnlineRuntime.init(ctx)
         val plain = OnlineRuntime.extensionClient(ctx)
@@ -121,6 +126,9 @@ class ExtensionSweepDeviceTest {
             val inst = step(o, "install", 60_000) { ExtensionManager.installFromUrl(ctx, e.getString("url"), ExtensionReview.Mode.AUTO) }
             val apis: List<MainAPI> = APIHolder.allProviders.filter { a -> a.name !in beforeApis || (inst != null && ExtensionManager.extensionOf(a)?.key == inst.key) }.distinctBy { it.name }
             o.put("providers", apis.size)
+            if (apis.isEmpty() && inst != null) ExtensionManager.state.value.runtime[inst.key]?.let { li ->
+                o.put("load", JSONObject().put("loaded", li.loaded).put("waiting", li.waiting).put("error", scrub(li.error)))
+            }
             apis.take(2).forEachIndexed { i, api ->
                 val p = JSONObject().put("name", api.name).put("url", scrub(runCatching { api.mainUrl }.getOrNull()))
                 val home = if (runCatching { api.hasMainPage }.getOrDefault(false) && api.mainPage.isNotEmpty()) step(p, "home", 30_000) {
@@ -128,7 +136,7 @@ class ExtensionSweepDeviceTest {
                     api.getMainPage(1, MainPageRequest(pg.name, pg.data, pg.horizontalImages))?.items?.flatMap { it.list }.orEmpty()
                 } else null
                 home?.let { p.put("home_items", it.size) }
-                val found = step(p, "search", 30_000) { api.search("love").orEmpty() }
+                val found = step(p, "search", 30_000) { api.searchFirstPage("love") }
                 found?.let { p.put("search_items", it.size) }
                 val first = home?.firstOrNull()?.url ?: found?.firstOrNull()?.url
                 if (first != null) {
@@ -152,6 +160,7 @@ class ExtensionSweepDeviceTest {
             ran++
             inst?.let { x -> runCatching { runBlocking { ExtensionManager.uninstall(ctx, x.key) } } }
         }
+        screen.close()
         assertTrue("index slice $from+$count was empty", picked.isNotEmpty())
         assertTrue("no extension ran", ran > 0)
     }
