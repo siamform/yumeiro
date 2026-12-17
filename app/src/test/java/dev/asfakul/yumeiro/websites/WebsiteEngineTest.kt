@@ -116,4 +116,17 @@ class WebsiteEngineTest {
         assertFalse("share buttons are not players", urls.any { "facebook" in it })
         assertTrue("a video file is media", SiteLinks.isMedia("https://cdn.example.org/a/b/master.m3u8?t=1"))
     }
+
+    /** r56: a countdown page's own "/download.php" button is followed; a trailer is never the title's player. */
+    @Test fun g_countdownButtonAndTrailer() {
+        val countdown = """<html><body><a class="continue is-locked" href="/download.php?id=hEUBtl&amp;countdown_done=1"><span>Wait 5s</span></a>
+            <a href="/about-us/">About</a><a href="/series/the-long-watch-2026/">The Long 2026</a></body></html>"""
+        val urls = SiteLinks.of(countdown, "https://ecloud.example.net/file?id=hEUBtl").map { it.url }
+        assertEquals(listOf("https://ecloud.example.net/download.php?id=hEUBtl&countdown_done=1"), urls)
+        val series = """<html><body><a href="https://www.youtube.com/watch?v=RKhXw_LYbDA">Trailer</a>
+            <a href="https://drama.example.org/show-episode-1/">Episode 1</a><a href="https://drama.example.org/show-episode-2/">Episode 2</a></body></html>"""
+        val links = SiteLinks.of(series, "https://drama.example.org/series/show/")
+        assertTrue("a trailer is not a player: $links", links.none { "youtube" in it.url })
+        assertTrue("no frame on a series page", links.none { it.frame })
+    }
 }

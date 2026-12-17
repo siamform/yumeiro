@@ -72,8 +72,10 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
         val doc = org.jsoup.Jsoup.parse(SiteHttp.read(profile, page), page)
         val d = SiteDetail.parse(doc, page)
         // r55 item 33: a series page that lists one link per episode page ("Episode 6"): each episode plays the
-        // links of its own page. A page with its own player keeps playing as a movie.
-        val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }.takeIf { it.size >= 2 && SiteLinks.from(doc, page).isEmpty() }.orEmpty()
+        // links of its own page. A page with its own player (a frame or a video file) keeps playing as a movie;
+        // buttons alone do not make one (r56: a "Trailer" or a "Watch" card on a series page made every series a movie).
+        val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }
+            .takeIf { it.size >= 2 && SiteLinks.from(doc, page).none { l -> l.frame || SiteLinks.isMedia(l.url) } }.orEmpty()
         val eps = when {
             d.episodes.isNotEmpty() -> d.episodes.map { e -> newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season } }
             else -> list.map { e -> newEpisode(json.encodeToString(Play(e.url))) { name = e.name; episode = e.number.toInt().takeIf { n -> n.toFloat() == e.number } } }
