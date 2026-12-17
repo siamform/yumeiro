@@ -121,7 +121,13 @@ class SystemDubVoice(context: Context) : DubVoice {
             loc == null -> TextToSpeech.LANG_AVAILABLE
             else -> runCatching { engine.setLanguage(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
         }
-        if (r >= 0) { engine.setOnUtteranceProgressListener(listener); pickBest(engine, loc) }
+        if (r >= 0) {
+            engine.setOnUtteranceProgressListener(listener)
+            pickBest(engine, loc)
+            // r55: the engine's first synthesis loads the voice (7.8 s on the 2 GB phone, run 50057617951), which made
+            // the first line late; warm it up here, while the sheet still says "Getting the voice ready".
+            speak(WARM_UP, 1f)
+        }
         return when {
             !ok -> VoiceCheck.NO_ENGINE
             r < 0 -> VoiceCheck.NO_LANGUAGE
@@ -164,5 +170,6 @@ class SystemDubVoice(context: Context) : DubVoice {
     private companion object {
         const val INIT_MS = 15_000L
         const val LINE_MS = 20_000L
+        const val WARM_UP = "OK."
     }
 }
