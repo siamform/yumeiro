@@ -161,6 +161,8 @@ internal class ScriptHost(
 
     private fun webUrl(url: String): String? {
         if (!url.startsWith("https://") && !url.startsWith("http://")) return null
+        // r55 SEC: the Google / YouTube session (YouTube sign-in) is never handed to a script.
+        if (dev.asfakul.yumeiro.network.AccountCookies.isAccountUrl(url)) return null
         val hostName = runCatching { java.net.URI(url).host }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
         val public = runCatching { java.net.InetAddress.getAllByName(hostName).none(dev.asfakul.yumeiro.network.PublicOnly::isPrivate) }.getOrDefault(false)
         return if (public) hostName else null

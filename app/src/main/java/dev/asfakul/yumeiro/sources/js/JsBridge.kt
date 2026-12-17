@@ -147,8 +147,14 @@ class JsBridge(
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
 
-    /** SRC-2: every script request is checked on every hop (redirects, rebinding) against private addresses. */
-    private val guarded: OkHttpClient by lazy { client.newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build() }
+    /**
+     * SRC-2: every script request is checked on every hop (redirects, rebinding) against private addresses.
+     * r55 SEC: and never carries the Google / YouTube session the YouTube sign-in left in the WebView store.
+     */
+    private val guarded: OkHttpClient by lazy {
+        client.newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly)
+            .cookieJar(dev.asfakul.yumeiro.network.AccountCookies.ScriptJar(client.cookieJar)).build()
+    }
 
     /** SRC-2: a script can't fill memory with one huge response (5 MB, the rest is dropped). */
     private fun capped(r: okhttp3.Response): String {
