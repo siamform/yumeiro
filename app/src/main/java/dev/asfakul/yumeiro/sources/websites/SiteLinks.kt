@@ -1,0 +1,86 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.sources.websites
+
+import kotlinx.serialization.Serializable
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+
+// Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
+private val RX_LINKS_JS_NAV = Regex("""(?:location(?:\.href)?\s*=|location\.(?:assign|replace)\(|window\.open\()\s*['"]([^'"]+)['"]""")
+private val RX_LINKS_ESCAPED = Regex(""""(https?:\\?/\\?/[^"\s<>]{6,400})"""")
+private val RX_LINKS_QUALITY = Regex("""(2160|1440|1080|720|576|480|360)\s*[pP]""")
+private val RX_LINKS_WORDS = Regex("""watch|stream|play|server|download|continue|link|mirror|embed|দেখুন|ডাউনলোড""", RegexOption.IGNORE_CASE)
+
+/**
+ * Item 33: the places a website page sends its viewer to play a title: player frames, video
+ * files, and buttons to the hosts that keep the video ("Watch online", "Download 720p", "Server 2").
+ * Social, app-store, analytics, font and picture links are never players. Pure (Jsoup only).
+ */
+object SiteLinks {
+    @Serializable
+    data class Link(val url: String, val label: String = "", val frame: Boolean = false) {
+        val quality: Int? get() = RX_LINKS_QUALITY.find(label)?.groupValues?.get(1)?.toIntOrNull()
+    }
+
+    private val NOT_PLAYERS = listOf(
+        "facebook.com", "fb.com", "t.me", "telegram.", "twitter.com", "x.com/", "instagram.com", "whatsapp", "pinterest.",
+        "reddit.com", "linkedin.com", "tiktok.com", "play.google.com", "apps.apple.com", "googletagmanager", "google-analytics",
+        "doubleclick", "googlesyndication", "fonts.googleapis", "fonts.gstatic", "cdnjs.", "jsdelivr", "gravatar.com",
+        "wp.com/i", "jdownloader.org", "internetdownloadmanager.com", "videolan.org", "disqus", "addtoany", "schema.org",
+        "w3.org", "ogp.me", "gmpg.org", "wordpress.org", "/wp-json", "/xmlrpc.php", "/feed", "/cdn-cgi/", "/comments",
+        "about:blank", "s.w.org", "wp.me/", "javascript:", "mailto:", "/wp-content/themes/", "/wp-content/plugins/", "/wp-includes/",
+    )
+    private val PICTURE = setOf("jpg", "jpeg", "png", "webp", "gif", "svg", "ico", "css", "js", "woff", "woff2", "ttf", "json", "xml")
+    private val MEDIA = setOf("m3u8", "mp4", "mkv", "webm", "mpd", "mov", "avi", "ts", "m4v")
+
+    /** The player links of a page. */
+    fun of(html: String, pageUrl: String): List<Link> = from(Jsoup.parse(html, pageUrl), pageUrl)
+
+    /** The player links inside [root] (a whole page or one episode block). */
+    fun from(root: Element, pageUrl: String): List<Link> {
+        val site = SiteText.host(pageUrl)?.let(SiteText::bare).orEmpty()
+        val out = LinkedHashMap<String, Link>()
+        fun add(raw: String, label: String, frame: Boolean) {
+            val u = SiteText.resolve(pageUrl, raw.replace("\\/", "/").replace("&#038;", "&").replace("&amp;", "&")) ?: return
+            if (usable(u, site, label, frame) && u !in out) out[u] = Link(u, SiteCards.cleanTitle(label).take(80), frame)
+        }
+        collect(root, ::add)
+        return out.values.sortedWith(
+            compareByDescending<Link> { it.frame || isMedia(it.url) }.thenByDescending { SiteText.host(it.url)?.let(SiteText::bare) != site }.thenByDescending { it.quality ?: 0 },
+        )
+    }
+
+    /** Every place a page puts a link: frames, video tags, anchors, onclick handlers and script values. */
+    private fun collect(root: Element, add: (String, String, Boolean) -> Unit) {
+        root.select("iframe[src], iframe[data-src], iframe[data-lazy-src]").forEach { f -> add(f.attr("data-src").ifBlank { f.attr("data-lazy-src") }.ifBlank { f.attr("src") }, f.attr("title").ifBlank { "Player" }, true) }
+        root.select("video[src], video source[src]").forEach { v -> add(v.attr("src"), v.attr("label").ifBlank { v.attr("title") }, true) }
+        root.select("a[href]").forEach { a -> a.attr("href").takeIf { it.isNotBlank() }?.let { add(it, a.text().ifBlank { a.attr("title") }, false) } }
+        root.select("[onclick]").forEach { b -> RX_LINKS_JS_NAV.find(b.attr("onclick"))?.let { add(it.groupValues[1], b.text(), false) } }
+        root.select("script:not([type=application/ld+json])").forEach { s ->
+            val js = s.data()
+            RX_LINKS_JS_NAV.findAll(js).forEach { add(it.groupValues[1], "", false) }
+            RX_LINKS_ESCAPED.findAll(js).forEach { add(it.groupValues[1], "", true) }
+        }
+    }
+
+    fun isMedia(url: String): Boolean = extOf(url) in MEDIA
+
+    private fun extOf(url: String): String = url.substringBefore('?').substringBefore('#').substringAfterLast('/').substringAfterLast('.', "").lowercase()
+
+    /** Another site's page, or a page of this site whose words say it plays or downloads. */
+    private fun usable(url: String, site: String, label: String, frame: Boolean): Boolean {
+        val lower = url.lowercase()
+        val clean = lower.startsWith("http") && NOT_PLAYERS.none { lower.contains(it) } && (extOf(url) !in PICTURE || isMedia(url))
+        return clean && (isMedia(url) || says(label, lower, frame, SiteText.host(url)?.let(SiteText::bare) != site))
+    }
+
+    /** A frame on another site always counts; a link needs words that say it plays or downloads. */
+    private fun says(label: String, lower: String, frame: Boolean, other: Boolean): Boolean {
+        val words = RX_LINKS_WORDS.containsMatchIn(label)
+        return if (other) frame || words || RX_LINKS_WORDS.containsMatchIn(lower.substringAfter("://").substringAfter('/')) else words
+    }
+}

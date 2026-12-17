@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">حساب %1$d</string>
     <string name="tg_account_add">افزودن حساب دیگر</string>
     <string name="cloud_other_account">با حساب تلگرام دیگری ذخیره شده. آن را در تنظیمات YTG Cloud پیش‌فرض کنید.</string>
+    <string name="ua_kind_website">وب‌سایت</string>
+    <string name="ua_website_added">%1$s به‌عنوان منبع اضافه شد. عنوان‌هایش در مرور و جستجو هستند</string>
+    <string name="ws_about">وب‌سایت‌های فیلم و سریال که به‌عنوان منبع اضافه شده‌اند</string>
+    <string name="ws_add">افزودن وب‌سایت</string>
+    <string name="ws_add_hint">نشانی وب‌سایت، مثلاً example.com</string>
+    <string name="ws_browser_check">این وب‌سایت ابتدا بررسی مرورگر نشان می‌دهد، پس Yumeiro هنوز نمی‌تواند صفحه‌هایش را بخواند.</string>
+    <string name="ws_help">نشانی یک وب‌سایت فیلم یا سریال را اضافه کنید. Yumeiro صفحه‌هایش را می‌خواند و عنوان‌هایش را در مرور و جستجو نشان می‌دهد؛ با پخش یک عنوان، پیوندهای پخش‌کنندهٔ خود سایت در پخش‌کنندهٔ Yumeiro باز می‌شوند.</string>
+    <string name="ws_help_title">دربارهٔ منابع وب‌سایت</string>
+    <string name="ws_latest">جدیدترین</string>
+    <string name="ws_no_titles">Yumeiro در صفحهٔ اول این وب‌سایت فیلم یا سریالی پیدا نکرد.</string>
+    <string name="ws_none">هنوز وب‌سایتی نیست.</string>
+    <string name="ws_title">منابع وب‌سایت</string>
+    <string name="ws_yours">وب‌سایت‌های شما</string>
 </resources>

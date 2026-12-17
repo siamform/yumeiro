@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">অ্যাকাউন্ট %1$d</string>
     <string name="tg_account_add">আরেকটি অ্যাকাউন্ট যোগ করুন</string>
     <string name="cloud_other_account">অন্য টেলিগ্রাম অ্যাকাউন্টে সংরক্ষিত। YTG Cloud সেটিংসে সেটিকে ডিফল্ট করুন।</string>
+    <string name="ua_kind_website">ওয়েবসাইট</string>
+    <string name="ua_website_added">%1$s উৎস হিসেবে যোগ হয়েছে। এর টাইটেলগুলো ব্রাউজ ও সার্চে আছে</string>
+    <string name="ws_about">উৎস হিসেবে যোগ করা মুভি ও শো-এর ওয়েবসাইট</string>
+    <string name="ws_add">ওয়েবসাইট যোগ করুন</string>
+    <string name="ws_add_hint">ওয়েবসাইটের ঠিকানা, যেমন example.com</string>
+    <string name="ws_browser_check">এই ওয়েবসাইট আগে ব্রাউজার যাচাই দেখায়, তাই Yumeiro এখনো এর পেজ পড়তে পারছে না।</string>
+    <string name="ws_help">একটি মুভি বা শো ওয়েবসাইটের ঠিকানা যোগ করুন। Yumeiro এর পেজ পড়ে এবং টাইটেলগুলো ব্রাউজ ও সার্চে দেখায়; কোনো টাইটেল চালালে ওয়েবসাইটের নিজের প্লেয়ার লিংক Yumeiro-এর প্লেয়ারে খোলে।</string>
+    <string name="ws_help_title">ওয়েবসাইট উৎস সম্পর্কে</string>
+    <string name="ws_latest">সর্বশেষ</string>
+    <string name="ws_no_titles">Yumeiro এই ওয়েবসাইটের প্রথম পাতায় কোনো মুভি বা শো খুঁজে পায়নি।</string>
+    <string name="ws_none">এখনো কোনো ওয়েবসাইট নেই।</string>
+    <string name="ws_title">ওয়েবসাইট উৎস</string>
+    <string name="ws_yours">আপনার ওয়েবসাইট</string>
 </resources>

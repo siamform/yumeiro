@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">帳號 %1$d</string>
     <string name="tg_account_add">新增其他帳號</string>
     <string name="cloud_other_account">儲存在另一個 Telegram 帳號中。請在 YTG Cloud 設定中將其設為預設。</string>
+    <string name="ua_kind_website">網站</string>
+    <string name="ua_website_added">已將 %1$s 新增為來源。其內容在「瀏覽」和「搜尋」中</string>
+    <string name="ws_about">作為來源新增的影視網站</string>
+    <string name="ws_add">新增網站</string>
+    <string name="ws_add_hint">網站網址，例如 example.com</string>
+    <string name="ws_browser_check">此網站會先顯示瀏覽器驗證，Yumeiro 暫時無法讀取其頁面。</string>
+    <string name="ws_help">新增影視網站的網址。Yumeiro 會讀取其頁面，並在「瀏覽」和「搜尋」中顯示其內容；播放時會在 Yumeiro 播放器中開啟該網站自己的播放連結。</string>
+    <string name="ws_help_title">關於網站來源</string>
+    <string name="ws_latest">最新</string>
+    <string name="ws_no_titles">Yumeiro 在此網站首頁上找不到電影或劇集。</string>
+    <string name="ws_none">還沒有網站。</string>
+    <string name="ws_title">網站來源</string>
+    <string name="ws_yours">你的網站</string>
 </resources>

@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">Akaun %1$d</string>
     <string name="tg_account_add">Tambah akaun lain</string>
     <string name="cloud_other_account">Disimpan dengan akaun Telegram lain. Jadikannya lalai dalam tetapan YTG Cloud.</string>
+    <string name="ua_kind_website">Laman web</string>
+    <string name="ua_website_added">%1$s ditambah sebagai sumber. Tajuknya ada dalam Semak Imbas dan Carian</string>
+    <string name="ws_about">Laman web filem dan rancangan yang ditambah sebagai sumber</string>
+    <string name="ws_add">Tambah laman web</string>
+    <string name="ws_add_hint">Alamat laman web, contohnya example.com</string>
+    <string name="ws_browser_check">Laman web ini memaparkan semakan pelayar dahulu, jadi Yumeiro belum dapat membaca halamannya.</string>
+    <string name="ws_help">Tambah alamat laman web filem atau rancangan. Yumeiro membaca halamannya dan menunjukkan tajuknya dalam Semak Imbas dan Carian; memainkan tajuk membuka pautan pemain laman itu sendiri dalam pemain Yumeiro.</string>
+    <string name="ws_help_title">Perihal sumber laman web</string>
+    <string name="ws_latest">Terkini</string>
+    <string name="ws_no_titles">Yumeiro tidak menemui filem atau rancangan di halaman depan laman web ini.</string>
+    <string name="ws_none">Belum ada laman web.</string>
+    <string name="ws_title">Sumber laman web</string>
+    <string name="ws_yours">Laman web anda</string>
 </resources>

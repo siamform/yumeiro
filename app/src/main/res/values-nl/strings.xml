@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">Account %1$d</string>
     <string name="tg_account_add">Nog een account toevoegen</string>
     <string name="cloud_other_account">Opgeslagen met een ander Telegram-account. Maak het standaard in de YTG Cloud-instellingen.</string>
+    <string name="ua_kind_website">Website</string>
+    <string name="ua_website_added">%1$s toegevoegd als bron. De titels staan bij Bladeren en Zoeken</string>
+    <string name="ws_about">Film- en serie-websites toegevoegd als bron</string>
+    <string name="ws_add">Website toevoegen</string>
+    <string name="ws_add_hint">Het adres van de website, bijvoorbeeld example.com</string>
+    <string name="ws_browser_check">Deze website toont eerst een browsercontrole, dus Yumeiro kan de pagina\'s nog niet lezen.</string>
+    <string name="ws_help">Voeg het adres van een film- of seriewebsite toe. Yumeiro leest de pagina\'s en toont de titels bij Bladeren en Zoeken; een titel afspelen opent de eigen spelerlinks van de website in de speler van Yumeiro.</string>
+    <string name="ws_help_title">Over websitebronnen</string>
+    <string name="ws_latest">Nieuwste</string>
+    <string name="ws_no_titles">Yumeiro vond geen films of series op de voorpagina van deze website.</string>
+    <string name="ws_none">Nog geen websites.</string>
+    <string name="ws_title">Websitebronnen</string>
+    <string name="ws_yours">Je websites</string>
 </resources>

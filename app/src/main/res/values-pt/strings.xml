@@ -5667,4 +5667,17 @@
     <string name="tg_account_n">Conta %1$d</string>
     <string name="tg_account_add">Adicionar outra conta</string>
     <string name="cloud_other_account">Salvo com outra conta do Telegram. Defina-a como padrão nas configurações do YTG Cloud.</string>
+    <string name="ua_kind_website">Site</string>
+    <string name="ua_website_added">%1$s adicionado como fonte. Os títulos estão em Explorar e Pesquisar</string>
+    <string name="ws_about">Sites de filmes e séries adicionados como fontes</string>
+    <string name="ws_add">Adicionar um site</string>
+    <string name="ws_add_hint">O endereço do site, por exemplo example.com</string>
+    <string name="ws_browser_check">Este site mostra primeiro uma verificação do navegador, então o Yumeiro ainda não consegue ler as páginas.</string>
+    <string name="ws_help">Adicione o endereço de um site de filmes ou séries. O Yumeiro lê as páginas e mostra os títulos em Explorar e Pesquisar; ao reproduzir um título, os links do próprio player do site abrem no player do Yumeiro.</string>
+    <string name="ws_help_title">Sobre fontes de sites</string>
+    <string name="ws_latest">Mais recentes</string>
+    <string name="ws_no_titles">O Yumeiro não encontrou filmes ou séries na página inicial deste site.</string>
+    <string name="ws_none">Nenhum site ainda.</string>
+    <string name="ws_title">Fontes de sites</string>
+    <string name="ws_yours">Seus sites</string>
 </resources>

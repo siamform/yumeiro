@@ -184,6 +184,10 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.sources.stremio.StremioProviderKt",
         "dev.asfakul.yumeiro.sources.tachiyomi.AniyomiProviderKt",
         "dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiExtensionsKt",
+        "dev.asfakul.yumeiro.sources.websites.SiteCardsKt", // r54 item 33 website sources
+        "dev.asfakul.yumeiro.sources.websites.SiteDetailKt", // r54 item 33 website sources
+        "dev.asfakul.yumeiro.sources.websites.SiteLinksKt", // r54 item 33 website sources
+        "dev.asfakul.yumeiro.sources.websites.SiteProbeKt", // r54 item 33 website sources
         "dev.asfakul.yumeiro.stream.EpgGuide",
         "dev.asfakul.yumeiro.stream.AdFilterDataSource",
         "dev.asfakul.yumeiro.stream.HlsAdFilter",
