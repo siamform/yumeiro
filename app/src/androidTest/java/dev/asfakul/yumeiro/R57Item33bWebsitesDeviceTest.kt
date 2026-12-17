@@ -234,7 +234,13 @@ class R57Item33bWebsitesDeviceTest {
             val again = runBlocking { OnlineRepository.home(api, force = true) }.flatMap { it.items }
             val second = SystemClock.elapsedRealtime() - at
             val c2 = cookieOf(p.base)
-            log("$x CHECK first=${first}ms second=${second}ms items2=${again.size} cf_clearance=${"cf_clearance" in c1}/${"cf_clearance" in c2} popup=${has("browser_check")}")
+            val host = hostOf(p.base)
+            val pass = dev.asfakul.yumeiro.online.web.BrowserCheck.clearanceFor(host) != null
+            val center = dev.asfakul.yumeiro.online.web.VerificationCenter.site(host)?.state
+            // CHALLENGE = a check was met and passed (cookie stored, reused); BLOCKED = a hard wall for this runner's IP.
+            val verdict = when { pass -> "CHALLENGE-PASSED"; center == dev.asfakul.yumeiro.online.web.VerificationCenter.State.CLEAR -> "CLEAR"; center == null -> "NO-CHECK"; else -> "BLOCKED:$center" }
+            log("$x CHECK $verdict first=${first}ms second=${second}ms items2=${again.size} cf_clearance=${"cf_clearance" in c1}/${"cf_clearance" in c2} popup=${has("browser_check")}")
+            if (pass) assertTrue("$address: the stored pass wasn't reused on the second load (cookie changed)", "cf_clearance" in c2)
             assertTrue("$address: second load lost its titles", again.isNotEmpty())
             assertTrue("$address: a browser-check popup showed without interaction", !has("browser_check"))
         }
