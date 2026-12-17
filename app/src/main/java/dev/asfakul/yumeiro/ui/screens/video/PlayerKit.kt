@@ -76,10 +76,13 @@ object PlayerKit {
     const val PressScale = 0.92f
     const val FocusScale = 1.08f
 
-    /** r55 item 21: the media badges under the title (1080p, HEVC, 10-bit, HDR, AAC 5.1): 11 sp w700, 6 dp corners. */
-    val ChipShape = RoundedCornerShape(6.dp)
-    val ChipFill = Color.White.copy(alpha = 0.10f)
-    val ChipText: TextUnit = 11.sp
+    /**
+     * Yumeiro's info chips under the title (r42): 12 sp w600 in the accent on 15 % of it, 8 dp corners, 8 / 2 padding.
+     * r55 item 21 keeps this look for the media chips (1080p, HEVC, 10-bit, HDR10, AAC 5.1): Yumeiro text chips, no logos.
+     */
+    val ChipShape = RoundedCornerShape(8.dp)
+    val ChipFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.15f)
+    val ChipText: TextUnit = 12.sp
 
     /** The title pill: 44 dp high, fully round; the title 14 sp w600. */
     val TitleText: TextUnit = 14.sp
@@ -174,22 +177,18 @@ internal fun PlayerTile(
     }
 }
 
-/**
- * r55 item 21: one media badge under the title pill (resolution, codec, bit depth, HDR, audio, clock, battery):
- * 11 sp w700 white on a faint frost, 6 dp corners; the resolution badge is in the accent.
- */
+/** Yumeiro's info chip (r42) under the player title: media facts, clock, battery. Same look on every theme's accent. */
 @Composable
-internal fun PlayerInfoChip(text: String, tag: String, modifier: Modifier = Modifier, accent: Boolean = false) {
-    val k = PlayerKit.scale(dev.asfakul.yumeiro.Edition.isTv)
+internal fun PlayerInfoChip(text: String, tag: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        color = if (accent) SpotifyGreen else Color.White.copy(alpha = 0.92f),
-        fontSize = playerSp(PlayerKit.ChipText) * k,
-        fontWeight = FontWeight.Bold,
+        color = SpotifyGreen,
+        fontSize = playerSp(PlayerKit.ChipText) * PlayerKit.scale(dev.asfakul.yumeiro.Edition.isTv),
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        modifier = modifier.clip(PlayerKit.ChipShape).background(PlayerKit.GlassScrim).background(PlayerKit.ChipFill)
-            .padding(horizontal = 6.dp, vertical = 2.dp).testTag(tag),
+        modifier = modifier.clip(PlayerKit.ChipShape).background(PlayerKit.ChipFill)
+            .padding(horizontal = 8.dp, vertical = 2.dp).testTag(tag),
     )
 }
 

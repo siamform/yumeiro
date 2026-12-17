@@ -13,7 +13,6 @@ import dev.asfakul.yumeiro.ui.screens.video.PlayerKit
 import dev.asfakul.yumeiro.ui.screens.video.PlayerScreenshot
 import dev.asfakul.yumeiro.ui.screens.video.PlayerScrim
 import dev.asfakul.yumeiro.ui.screens.video.PlayerTimeLabels
-import dev.asfakul.yumeiro.ui.screens.video.SeekSegments
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,8 +49,6 @@ class R55Item21Test {
         assertEquals("-00:55", PlayerTimeLabels.right(65_000, 120_000, total = false))
         assertEquals("02:00", PlayerTimeLabels.right(65_000, 120_000, total = true))
         assertEquals("-00:00", PlayerTimeLabels.right(130_000, 120_000, total = false))
-        assertEquals(listOf(0.1f, 0.2f, 0.9f), SeekSegments.cuts(listOf(0.1f to 0.2f, 0.9f to 1f)))
-        assertEquals(emptyList<Float>(), SeekSegments.cuts(listOf(0f to 1f)))
     }
 
     @Test fun mediaBadges() {

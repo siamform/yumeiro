@@ -85,10 +85,10 @@ class R42GlassAndPlayerSizesTest {
         assertEquals(44.dp, PlayerKit.Kind.NORMAL.tile); assertEquals(24.dp, PlayerKit.Kind.NORMAL.icon); assertEquals(22.dp, PlayerKit.Kind.NORMAL.radius)
         assertEquals(44.dp, PlayerKit.Kind.PRIMARY.tile); assertEquals(24.dp, PlayerKit.Kind.PRIMARY.icon); assertEquals(22.dp, PlayerKit.Kind.PRIMARY.radius)
         assertEquals(80.dp, PlayerKit.PlaySize); assertEquals(42.dp, PlayerKit.PlayIcon); assertEquals(32.dp, PlayerKit.CenterGap)
-        assertEquals(11f, PlayerKit.ChipText.value); assertEquals(14f, PlayerKit.TitleText.value)
+        assertEquals(12f, PlayerKit.ChipText.value); assertEquals(14f, PlayerKit.TitleText.value)
         val controls = src("ui/screens/video/VideoPlayerControls.kt")
         assertTrue(controls.contains("kind = PlayerKit.Kind.PRIMARY"))
-        assertTrue(controls.contains("Icons.AutoMirrored.Rounded.ArrowBack"))
+        assertTrue(controls.contains("Icons.AutoMirrored.Rounded.ArrowBackIos"))
     }
 
     /** No dot under an active action: its tint already says it is on. */

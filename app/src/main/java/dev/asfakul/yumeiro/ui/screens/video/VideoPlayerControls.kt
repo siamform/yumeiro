@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Rotate90DegreesCw
 import androidx.compose.material.icons.rounded.Audiotrack
@@ -172,7 +173,7 @@ fun VideoPlayerTopBar(
         val anymex = !compact
         if (anymex) {
             PlayerTile(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                icon = Icons.AutoMirrored.Rounded.ArrowBackIos,
                 description = stringResource(R.string.close_player),
                 onClick = onBackClick,
                 tag = "video_player_back_btn",
@@ -208,7 +209,7 @@ fun VideoPlayerTopBar(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val shown = badges.ifEmpty { listOfNotNull(video.resolution.takeIf { it.isNotBlank() }) }
-                    shown.forEachIndexed { i, b -> PlayerInfoChip(b, if (i == 0) "video_player_chip_quality" else "video_player_badge_$i", accent = i == 0) }
+                    shown.forEachIndexed { i, b -> PlayerInfoChip(b, if (i == 0) "video_player_chip_quality" else "video_player_badge_$i") }
                     PlayerStatusChips()
                 }
             }
@@ -1081,12 +1082,7 @@ internal fun MarkedSeekSlider(
             }
         },
         track = { state ->
-            // r55 item 21 (owner reference: a chapter-segmented bar): the intro / recap / outro stretches split the
-            // track into segments with 2 dp gaps (cut out in an offscreen layer). A plain video keeps one bar.
-            Box(
-                if (spans.isEmpty()) Modifier else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen },
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(contentAlignment = Alignment.Center) {
                 SliderDefaults.Track(
                     sliderState = state, enabled = enabled, colors = colors,
                     modifier = Modifier.height(SeekBarLook.TRACK).testTag("video_seek_track"),
@@ -1112,27 +1108,12 @@ internal fun MarkedSeekSlider(
                                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
                             )
                         }
-                        val gap = 2.dp.toPx()
-                        SeekSegments.cuts(spans.map { it.second }).forEach { f ->
-                            drawRect(
-                                color = Color.Black,
-                                topLeft = androidx.compose.ui.geometry.Offset(f * size.width - gap / 2f, 0f),
-                                size = androidx.compose.ui.geometry.Size(gap, size.height),
-                                blendMode = androidx.compose.ui.graphics.BlendMode.Clear,
-                            )
-                        }
                     }
                 }
             }
         },
         modifier = modifier.then(keys),
     )
-}
-
-/** r55 item 21: where the seek track is cut into segments: every inner span edge, once. Pure. */
-internal object SeekSegments {
-    fun cuts(spans: List<Pair<Float, Float>>): List<Float> =
-        spans.flatMap { listOf(it.first, it.second) }.filter { it > 0.005f && it < 0.995f }.map { (it * 1000).toInt() / 1000f }.distinct().sorted()
 }
 
 /** r44 N13: the player's seek bar sizes (thin, like AnymeX's and Zangetsu's). */
