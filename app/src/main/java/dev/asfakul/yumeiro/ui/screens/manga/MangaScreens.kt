@@ -872,6 +872,14 @@ private val pageCache = object : android.util.LruCache<String, PageBitmap>(
     override fun sizeOf(key: String, value: PageBitmap) = value.bytes
 }
 
+/**
+ * r58 item 28: changes each time a decoded page lands in [pageCache]. The strip composes the next page ahead of time
+ * (its prefetch), often before reading ahead has decoded it; a page composed then kept "not ready" and showed the
+ * black placeholder for a frame or two when scrolled to (r58 runs 50109916191 / 50109928775: placeholder@0, then the
+ * cached picture 33–104 ms later). Reading this makes such a page look in the cache again.
+ */
+private val pageCacheGen = androidx.compose.runtime.mutableIntStateOf(0)
+
 /** Decoded bytes reading ahead may hold (with the page on screen) without pushing a page it made out of the cache. */
 private fun readAheadBudget(): Int = pageCache.maxSize() / 4 * 3
 
@@ -899,7 +907,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
     pageCache.get(key)?.let { return@withContext it }
     val strips: List<Bitmap> = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.decode { pageCache.get(key)?.strips ?: decodeStrips(img.bytes, bounds.outWidth, plan, opts) }
     pageCache.get(key)?.let { return@withContext it }
-    PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it); dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteWidth(it.width) }
+    PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it); pageCacheGen.intValue += 1; dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteWidth(it.width) }
 }
 
 /** A page's bitmaps: one, or one per band of a tall page (a format that can't be split stays one bitmap). */
@@ -1667,14 +1675,15 @@ private fun rememberPageBitmap(provider: MangaProvider, page: MangaPageRef, atte
     val context = LocalContext.current
     val lowRam = remember { (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }
     // r57 item 28: a page already decoded starts with its picture (no frame of the black placeholder).
-    val ready = remember(provider, page, original) { cachedPage(provider, page, original) }
+    val gen = pageCacheGen.intValue
+    val ready = remember(provider, page, original, gen) { cachedPage(provider, page, original) }
     val bmp by produceState<Result<PageBitmap>?>(ready?.let { Result.success(it) }, page, attempt, original) {
         if (attempt == 0 && value?.getOrNull()?.let { it === cachedPage(provider, page, original) } == true) return@produceState
         value = try { Result.success(loadPage(context, provider, page, lowRam, original)) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Throwable) { Result.failure(e) }
     }
-    return bmp
+    return if (bmp == null && ready != null) Result.success(ready) else bmp
 }
 
 @Composable

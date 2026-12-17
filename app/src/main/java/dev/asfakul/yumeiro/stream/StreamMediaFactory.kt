@@ -57,6 +57,14 @@ object StreamMediaFactory {
         it.startsWith("http://") || it.startsWith("https://") || it.startsWith("rtsp://") || it.startsWith("rtmp://") || it.startsWith("magnet:")
     }
 
+    /**
+     * r58 item 28a ("a downloaded video still loads when I seek"): a saved file jumps to the key frame nearest the
+     * chosen spot, as VLC and MX Player do by default, instead of decoding every frame from the key frame before it
+     * (r58 runs: 450–820 ms of spinner per jump on a 10 s-GOP 720p file). Streams keep exact seeking.
+     */
+    fun seekParametersFor(uri: String): androidx.media3.exoplayer.SeekParameters =
+        if (isNetworkUri(uri)) androidx.media3.exoplayer.SeekParameters.DEFAULT else androidx.media3.exoplayer.SeekParameters.CLOSEST_SYNC
+
     /** Network streams start once this much is buffered: a quick first frame. */
     const val START_AFTER_MS = 1_500
     /**
@@ -238,6 +246,7 @@ object StreamMediaFactory {
         startPositionMs: Long = C.TIME_UNSET,
     ) {
         val item = buildMediaItem(uri, subtitles, title)
+        player.setSeekParameters(seekParametersFor(uri))
         val audio = StreamRepository.requestFor(uri)?.audioTracks.orEmpty()
         // Separate audio files must stay in step with the video: no per-playlist ad cutting.
         adFilters[player]?.disabled = audio.isNotEmpty()
