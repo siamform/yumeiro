@@ -224,8 +224,7 @@ private fun YtLocalPlaylistsPane(accountLists: List<dev.asfakul.yumeiro.youtube.
         }
     } else {
         LazyColumn(Modifier.fillMaxSize().testTag("youtube_playlists"), contentPadding = dev.asfakul.yumeiro.ui.components.dockPadding(PaddingValues(bottom = 160.dp))) {
-            accountPlaylistRows(accountLists, onOpenAccount)
-            item("pls_new") { YtPlaylistRow(null, stringResource(R.string.new_playlist), null, Modifier.testTag("youtube_playlist_new")) { creating = true } }
+            accountPlaylistRows(accountLists, onOpenAccount) { creating = true }
             if (lists.isEmpty()) item("pls_empty") { YtProblem(tr(R.string.yt_playlists_empty, "Make a playlist here or tap Save under a video."), null) }
             itemsIndexed(lists, key = { _, p -> "pl_" + p.id }) { i, p ->
                 YtPlaylistRow(p.items.firstOrNull()?.thumbnail, p.name, tr(R.string.yt_videos_count, "%1\$d videos", p.items.size), Modifier.testTag("youtube_playlist_$i")) { openId = p.id }
@@ -236,10 +235,22 @@ private fun YtLocalPlaylistsPane(accountLists: List<dev.asfakul.yumeiro.youtube.
     renaming?.let { p -> YtNameDialog(stringResource(R.string.rename), p.name, onDismiss = { renaming = null }) { n -> renaming = null; YtPlaylists.rename(context, p.id, n) } }
 }
 
-/** r54 item 19: the account's playlists as rows (same look as the phone's own). */
-private fun androidx.compose.foundation.lazy.LazyListScope.accountPlaylistRows(lists: List<dev.asfakul.yumeiro.youtube.YtAccountPlaylist>, onOpen: (String) -> Unit) {
-    itemsIndexed(lists, key = { _, p -> "apl_" + p.id }) { i, p ->
-        YtPlaylistRow(p.thumbnail, p.title, p.count ?: tr(R.string.playlist, "Playlist"), Modifier.testTag("youtube_account_playlist_$i")) { onOpen(p.id) }
+/**
+ * r54 item 19: the account's playlists as rows (same look as the phone's own) above "New playlist", in the one first
+ * item: rows inserted above a laid-out list would otherwise stay above the screen (the list keeps its first row).
+ */
+private fun androidx.compose.foundation.lazy.LazyListScope.accountPlaylistRows(
+    lists: List<dev.asfakul.yumeiro.youtube.YtAccountPlaylist>,
+    onOpen: (String) -> Unit,
+    onNew: () -> Unit,
+) {
+    item("pls_new") {
+        Column {
+            lists.forEachIndexed { i, p ->
+                YtPlaylistRow(p.thumbnail, p.title, p.count ?: tr(R.string.playlist, "Playlist"), Modifier.testTag("youtube_account_playlist_$i")) { onOpen(p.id) }
+            }
+            YtPlaylistRow(null, stringResource(R.string.new_playlist), null, Modifier.testTag("youtube_playlist_new"), onClick = onNew)
+        }
     }
 }
 

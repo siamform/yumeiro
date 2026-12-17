@@ -104,6 +104,13 @@ class GroupR54YtLibraryDeviceTest {
         assertTrue("$what · requests $seen · ${FirstRun.onScreen(rule).take(600)}", done)
     }
     private fun text(t: String): Int = runCatching { rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().size }.getOrDefault(0)
+    private fun scrollUntil(index: Int, tag: String) {
+        repeat(20) {
+            if (count(tag) > 0) return
+            runCatching { rule.onAllNodesWithTag("youtube_account_playlist", true)[0].performScrollToIndex(index) }
+            Thread.sleep(500); rule.waitForIdle()
+        }
+    }
     private fun tap(tag: String) { rule.onAllNodesWithTag(tag, true)[0].performClick(); rule.waitForIdle() }
 
     @Test fun a_youTubePlaylistsShowTheAccountsLikedVideosAndPlaylists() {
@@ -111,21 +118,18 @@ class GroupR54YtLibraryDeviceTest {
         FirstRun.scrollTo(rule, "quick_card_youtube"); FirstRun.tapVisible(rule, "quick_card_youtube")
         waitFor("YouTube chips", 60_000) { visible("youtube_chips") > 0 }
         tap("youtube_chip_playlists")
-        waitFor("account playlists") { count("youtube_account_playlist_3") > 0 }
+        // On screen, not only composed: rows that arrive after the list laid out must not sit above the screen.
+        waitFor("account playlists on screen") { visible("youtube_account_playlist_0") > 0 && count("youtube_account_playlist_3") > 0 }
         FirstRun.shot("r54_ytlib_1_youtube_playlists")
         assertTrue("Liked videos first, then the 3 playlists (station left out)", count("youtube_account_playlist_4") == 0)
 
         tap("youtube_account_playlist_0")
-        waitFor("liked videos") { count("youtube_account_video_3") > 0 }
+        waitFor("liked videos") { count("youtube_account_video_0") > 0 && text("BELLAKEO") > 0 }
         FirstRun.shot("r54_ytlib_2_liked_videos")
-        // Scroll to the end: the next page (the continuation token of the first) loads below.
-        repeat(6) {
-            if (count("youtube_account_video_6") == 0) {
-                // Items: the header, then one per video (and a spinner while the next page loads).
-                runCatching { rule.onAllNodesWithTag("youtube_account_playlist", true)[0].performScrollToIndex(if (it % 2 == 0) 4 else 7) }
-                Thread.sleep(1_500); rule.waitForIdle()
-            }
-        }
+        // Items: the header, then one per video. Scrolling to the end loads the next page (the first page's token).
+        scrollUntil(4, "youtube_account_video_3")
+        waitFor("liked videos 4") { count("youtube_account_video_3") > 0 }
+        scrollUntil(7, "youtube_account_video_6")
         waitFor("liked videos page 2") { count("youtube_account_video_6") > 0 }
         FirstRun.shot("r54_ytlib_3_liked_page2")
         assertTrue("every library request carried the account: $withoutAccount", withoutAccount.isEmpty())
