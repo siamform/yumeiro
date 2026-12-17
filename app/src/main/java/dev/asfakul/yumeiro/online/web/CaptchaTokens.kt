@@ -48,11 +48,15 @@ object CaptchaTokens {
     /** One answer: a token, or why there is none. */
     data class Answer(val token: String? = null, val fail: Fail? = null)
 
+    private val KEY = Regex("[0-9A-Za-z_-]{8,128}")
+    private val NOT_KEY = Regex("[^0-9A-Za-z_-]")
+    private val CHROME = Regex("Chrome/(\\d+)")
+
     private val running = ConcurrentHashMap<String, Deferred<Answer>>()
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
 
     /** Turnstile site keys are short base-62 words with - and _. Pure → unit-tested. */
-    fun validKey(siteKey: String): Boolean = Regex("[0-9A-Za-z_-]{8,128}").matches(siteKey)
+    fun validKey(siteKey: String): Boolean = KEY.matches(siteKey)
 
     /** scheme://host/ of [pageUrl], or null unless it is a web address. Pure → unit-tested. */
     fun originOf(pageUrl: String): String? = runCatching {
@@ -64,7 +68,7 @@ object CaptchaTokens {
 
     /** The page the widget runs in (for the site's address). Pure → unit-tested. */
     fun pageFor(siteKey: String): String {
-        val key = siteKey.replace(Regex("[^0-9A-Za-z_-]"), "")
+        val key = siteKey.replace(NOT_KEY, "")
         return """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>function yuSet(id,v){var e=document.getElementById(id);if(e&&!e.value)e.value=v;}
 function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function(t){yuSet('yut',t);},
@@ -84,7 +88,7 @@ function yuReady(){try{turnstile.render('#yuw',{sitekey:'$key',callback:function
 
     /** A WebView older than Chromium 90, where Turnstile's widget hangs. Pure → unit-tested. */
     fun oldWebView(userAgent: String): Boolean =
-        Regex("Chrome/(\\d+)").find(userAgent)?.groupValues?.get(1)?.toIntOrNull()?.let { it < 90 } ?: false
+        CHROME.find(userAgent)?.groupValues?.get(1)?.toIntOrNull()?.let { it < 90 } ?: false
 
     /** What a [STATE_JS] answer means: a token, a final failure, or null (keep waiting). Pure → unit-tested. */
     fun read(raw: String?): Answer? {
