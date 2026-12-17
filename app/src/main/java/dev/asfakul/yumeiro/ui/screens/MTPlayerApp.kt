@@ -248,7 +248,13 @@ fun MTPlayerApp(
                 // jumps while invisible (no page in between is composed), and the target fades in
                 // with a short glide from the side it lives on.
                 val dir = if (page > tabPager.currentPage) 1f else -1f
-                if (kotlin.math.abs(page - tabPager.currentPage) == 1 || reducedMotionNow) {
+                if (reducedMotionNow && tabJumpHold) {
+                    // r56: with animations off (accessibility, and every CI emulator) a far jump used the plain
+                    // animateScrollToPage below at Default priority; on TV the focused Home card's bring-into-view
+                    // interrupted it on the page in between (TV34 50070921647, TV24 50070938970: Library never opened).
+                    // No motion is wanted here anyway, so it snaps with the priority a bring-into-view cannot interrupt.
+                    tabPager.scroll(androidx.compose.foundation.MutatePriority.PreventUserInput) { with(tabPager) { updateCurrentPage(page) } }
+                } else if (kotlin.math.abs(page - tabPager.currentPage) == 1 || reducedMotionNow) {
                     tabPager.animateScrollToPage(page, animationSpec = androidx.compose.animation.core.tween(360, easing = dev.asfakul.yumeiro.ui.components.YuMotion.Emphasized))
                 } else {
                     tabFade.animateTo(0f, androidx.compose.animation.core.tween(110, easing = dev.asfakul.yumeiro.ui.components.YuMotion.EmphasizedAccelerate))
@@ -274,9 +280,13 @@ fun MTPlayerApp(
                     var retries = 0
                     while (true) {
                         kotlinx.coroutines.delay(300)
-                        if (tabJump.value !== jump) break // a newer jump took over
+                        if (tabJump.value !== jump) { android.util.Log.i("YuGateTab", "jump to $page: a newer jump took over"); break }
                         val dragged = tabDrags.intValue != dragsAtStart
-                        if (!dev.asfakul.yumeiro.ui.navigation.TabJump.needsRetry(page, tabPager.currentPage, dragged, retries)) break
+                        if (!dev.asfakul.yumeiro.ui.navigation.TabJump.needsRetry(page, tabPager.currentPage, dragged, retries)) {
+                            // r56: why a jump was left where it is (TV34 run 50070921647 stayed on Home with no retry).
+                            android.util.Log.i("YuGateTab", "jump to $page check: page ${tabPager.currentPage} dragged=$dragged retries=$retries")
+                            break
+                        }
                         retries++
                         android.util.Log.i("YuGateTab", "jump to $page landed on ${tabPager.currentPage}: snap again ($retries)")
                         runCatching { tabPager.scroll(androidx.compose.foundation.MutatePriority.PreventUserInput) { with(tabPager) { updateCurrentPage(page) } } }
@@ -298,7 +308,7 @@ fun MTPlayerApp(
                     navController.navigate(route) { launchSingleTop = true }
                 }
                 navGuard.pushed(navController.currentBackStackEntry?.id)
-            }
+            }.onFailure { android.util.Log.w("YuNav", "navigate $route failed on ${Thread.currentThread().name}", it) }
         }
     }
     val popSub: () -> Unit = remember(navController) {
@@ -2224,10 +2234,16 @@ fun MTPlayerApp(
                     val target = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { dev.asfakul.yumeiro.notify.TitleLinks.resolve(context, link) }.getOrNull()
                     }
-                    when (target) {
-                        is dev.asfakul.yumeiro.notify.TitleLinks.Target.Route -> navigateSub(target.route)
-                        is dev.asfakul.yumeiro.notify.TitleLinks.Target.Online -> openOnline(target.item)
-                        null -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
+                    // r56: navigate on the main thread. The continuation after the IO lookup could resume off main
+                    // (seen under a Compose test clock); navigate() there left the new entry INITIALIZED (the throw is
+                    // swallowed by navigateSub's runCatching), the page never showed and the app crashed when the
+                    // activity was destroyed ("State must be at least 'CREATED' to be moved to 'DESTROYED'").
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                        when (target) {
+                            is dev.asfakul.yumeiro.notify.TitleLinks.Target.Route -> navigateSub(target.route)
+                            is dev.asfakul.yumeiro.notify.TitleLinks.Target.Online -> openOnline(target.item)
+                            null -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
+                        }
                     }
                 }
             }
