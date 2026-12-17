@@ -298,7 +298,7 @@ fun MTPlayerApp(
                     navController.navigate(route) { launchSingleTop = true }
                 }
                 navGuard.pushed(navController.currentBackStackEntry?.id)
-            }
+            }.onFailure { android.util.Log.w("YuNav", "navigate $route failed on ${Thread.currentThread().name}", it) }
         }
     }
     val popSub: () -> Unit = remember(navController) {
@@ -2224,10 +2224,16 @@ fun MTPlayerApp(
                     val target = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { dev.asfakul.yumeiro.notify.TitleLinks.resolve(context, link) }.getOrNull()
                     }
-                    when (target) {
-                        is dev.asfakul.yumeiro.notify.TitleLinks.Target.Route -> navigateSub(target.route)
-                        is dev.asfakul.yumeiro.notify.TitleLinks.Target.Online -> openOnline(target.item)
-                        null -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
+                    // r56: navigate on the main thread. The continuation after the IO lookup could resume off main
+                    // (seen under a Compose test clock); navigate() there left the new entry INITIALIZED (the throw is
+                    // swallowed by navigateSub's runCatching), the page never showed and the app crashed when the
+                    // activity was destroyed ("State must be at least 'CREATED' to be moved to 'DESTROYED'").
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                        when (target) {
+                            is dev.asfakul.yumeiro.notify.TitleLinks.Target.Route -> navigateSub(target.route)
+                            is dev.asfakul.yumeiro.notify.TitleLinks.Target.Online -> openOnline(target.item)
+                            null -> dev.asfakul.yumeiro.ui.screens.extras.AppPages.open(dev.asfakul.yumeiro.ui.screens.extras.AppPages.Page.INBOX)
+                        }
                     }
                 }
             }
