@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.ui.screens.sources
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -47,7 +48,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -144,9 +144,13 @@ private fun SiteRow(s: SiteProbe.Profile) {
                 Text(host + " · " + mediaLabel(s.media), color = TextTertiary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (st.signedIn) Text(tr(R.string.signed_in, "Signed in"), color = SpotifyGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
+            // r56: the app's own icon button, so a TV remote shows the same focus ring as every other button.
             if (st.busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = SpotifyGreen, strokeWidth = 2.dp)
-            else IconButton(onClick = { st.menu = true }, modifier = Modifier.testTag("hub_website_more_$host")) {
-                Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = TextSecondary)
+            else Box {
+                dev.asfakul.yumeiro.ui.components.YumeIconButton(
+                    Icons.Default.MoreVert, stringResource(R.string.more), onClick = { st.menu = true },
+                    modifier = Modifier.testTag("hub_website_more_$host"), tint = TextSecondary,
+                )
                 SiteMenu(s, st)
                 KindMenu(s, st)
             }
