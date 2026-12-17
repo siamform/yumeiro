@@ -90,10 +90,10 @@ object DubMixer {
 
     // endregion
 
-    /** Pure mixing maths for one block. */
     /** A block of audio: where it starts (media µs), how many frames, channels, sample rate. */
     data class Block(val startUs: Long, val frames: Int, val channels: Int, val rate: Int)
 
+    /** Pure mixing maths for one block. */
     object Dsp {
         val duckLin: Float = 10f.pow(DUCK_DB / 20f)
 
