@@ -496,7 +496,7 @@ object BrowserCheck {
      * itself, so they count only after [WIDGET_AFTER_MS] without a clearance.
      */
     const val WIDGET_AFTER_MS = 8_000L
-    val NEEDS_HUMAN_OR_WIDGET_JS = """(function(){try{return !!(document.querySelector('iframe[src*="challenges.cloudflare.com"]')||document.querySelector('.cf-turnstile,#turnstile-wrapper,#cf-chl-widget,iframe[src*="hcaptcha.com"]')||document.querySelector('input[name="cf-turnstile-response"],[id^="cf-chl-widget-"],#challenge-stage input[type="checkbox"]'));}catch(e){return false}})()"""
+    const val NEEDS_HUMAN_OR_WIDGET_JS = """(function(){try{return !!(document.querySelector('iframe[src*="challenges.cloudflare.com"]')||document.querySelector('.cf-turnstile,#turnstile-wrapper,#cf-chl-widget,iframe[src*="hcaptcha.com"]')||document.querySelector('input[name="cf-turnstile-response"],[id^="cf-chl-widget-"],#challenge-stage input[type="checkbox"]'));}catch(e){return false}})()"""
 
     /** JS: the page is a firewall block (not a challenge). */
     val IS_BLOCK_JS =
