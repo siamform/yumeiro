@@ -90,13 +90,25 @@ class R55CloudGapsTest {
 
     @Test fun partCarriesItsPictureOnlyWhenGiven() {
         val with = buildJsonObject { documentContent("/c/p0", "name\nTDMP1 abcdef 1/1 9", CloudTd.Thumb("/t.jpg", 320, 180)) }
-        val thumb = with["thumbnail"]!!.jsonObject
+        val thumb = with["document"]!!.jsonObject["thumbnail"]!!.jsonObject
         assertEquals("inputThumbnail", thumb["@type"]!!.jsonPrimitive.content)
         assertEquals("/t.jpg", thumb["thumbnail"]!!.jsonObject["path"]!!.jsonPrimitive.content)
         assertEquals(180, thumb["height"]!!.jsonPrimitive.content.toInt())
         val without = buildJsonObject { documentContent("/c/p0", "name", null) }
-        assertNull(without["thumbnail"])
+        assertNull(without["document"]!!.jsonObject["thumbnail"])
         assertEquals("inputMessageDocument", without["@type"]!!.jsonPrimitive.content)
+    }
+
+    /** r58 live run 50094512663: TDLib 1.8.70 answered "InputFile is not specified" to the flat shape. */
+    @Test fun partMatchesTdlib1870InputDocumentShape() {
+        val c = buildJsonObject { documentContent("/c/p0", "cap", null) }
+        val doc = c["document"]!!.jsonObject
+        assertEquals("inputDocument", doc["@type"]!!.jsonPrimitive.content)
+        assertEquals("inputFileLocal", doc["document"]!!.jsonObject["@type"]!!.jsonPrimitive.content)
+        assertEquals("/c/p0", doc["document"]!!.jsonObject["path"]!!.jsonPrimitive.content)
+        assertEquals("true", doc["disable_content_type_detection"]!!.jsonPrimitive.content)
+        assertNull(c["disable_content_type_detection"])
+        assertEquals("cap", c["caption"]!!.jsonObject["text"]!!.jsonPrimitive.content)
     }
 
     @Test fun readingArchiveNamesAndPictureTypes() {

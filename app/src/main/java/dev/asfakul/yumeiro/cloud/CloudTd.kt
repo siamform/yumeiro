@@ -190,16 +190,23 @@ class CloudTd(internal val client: TdClient) {
         /** Newest messages looked at for a part's tag (TDLib gives at most 100). */
         private const val RECENT = 50
 
-        /** The inputMessageDocument of one part (with its picture when there is one). */
+        /**
+         * The inputMessageDocument of one part (with its picture when there is one), in the TDLib 1.8.70 shape:
+         * inputMessageDocument{document: inputDocument{document: InputFile, thumbnail, disable_content_type_detection}, caption}.
+         * The older flat shape (InputFile straight under inputMessageDocument) reaches TDLib as "InputFile is not specified".
+         */
         internal fun kotlinx.serialization.json.JsonObjectBuilder.documentContent(path: String, caption: String, thumb: Thumb?) {
             put("@type", "inputMessageDocument")
-            putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
-            if (thumb != null) putJsonObject("thumbnail") {
-                put("@type", "inputThumbnail")
-                putJsonObject("thumbnail") { put("@type", "inputFileLocal"); put("path", thumb.path) }
-                put("width", thumb.width.coerceAtMost(THUMB_MAX)); put("height", thumb.height.coerceAtMost(THUMB_MAX))
+            putJsonObject("document") {
+                put("@type", "inputDocument")
+                putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
+                if (thumb != null) putJsonObject("thumbnail") {
+                    put("@type", "inputThumbnail")
+                    putJsonObject("thumbnail") { put("@type", "inputFileLocal"); put("path", thumb.path) }
+                    put("width", thumb.width.coerceAtMost(THUMB_MAX)); put("height", thumb.height.coerceAtMost(THUMB_MAX))
+                }
+                put("disable_content_type_detection", true)
             }
-            put("disable_content_type_detection", true)
             putJsonObject("caption") { put("@type", "formattedText"); put("text", caption) }
         }
         const val THUMB_MAX = 320
