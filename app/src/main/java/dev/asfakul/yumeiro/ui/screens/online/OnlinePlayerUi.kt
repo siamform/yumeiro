@@ -1285,6 +1285,7 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
                     colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = SpotifyGreen))
             }
         }
+        SpeakSubtitlesRow()
         when (val st = status) {
             is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Finding -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = SpotifyGreen, strokeWidth = 2.dp, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(8.dp))
@@ -1312,6 +1313,37 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
                 modifier = Modifier.testTag("subtitle_translate_start"),
             ) { Text(if (status is dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Status.Ready) tr(R.string.make_another, "Make another") else tr(R.string.translate, "Translate")) }
         }
+    }
+}
+
+/**
+ * r54 item 8 (D54-dub): "Speak subtitles", the same switch row as the style above. The line under it says what the
+ * dub does now (getting the voice ready, speaking in a language, or why it can't).
+ */
+@Composable
+private fun SpeakSubtitlesRow() {
+    val ink = LocalPanelInk.current
+    val context = LocalContext.current
+    val dub = dev.asfakul.yumeiro.subtitles.dub.SubtitleDub
+    val on by dub.on.collectAsState()
+    val st by dub.status.collectAsState()
+    LaunchedEffect(Unit) { dub.load(context) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(yuRound(10))
+        .clickable(role = androidx.compose.ui.semantics.Role.Switch) { dub.setEnabled(context, !on) }
+        .padding(horizontal = 4.dp).testTag("subtitle_dub"), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.dub_speak_subtitles), color = ink, fontSize = 12.sp)
+            val line = when (val s = st) {
+                is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Preparing -> stringResource(R.string.dub_preparing)
+                is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Speaking -> stringResource(R.string.dub_speaking, s.language)
+                is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Unavailable -> s.message
+                else -> if (on) "" else stringResource(R.string.dub_summary)
+            }
+            if (line.isNotEmpty()) Text(line, color = if (st is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Unavailable) ErrorColor else ink.copy(alpha = 0.6f),
+                fontSize = 11.sp, modifier = Modifier.testTag("subtitle_dub_status"))
+        }
+        androidx.compose.material3.Switch(on, null, colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = SpotifyGreen),
+            modifier = Modifier.testTag("subtitle_dub_switch"))
     }
 }
 

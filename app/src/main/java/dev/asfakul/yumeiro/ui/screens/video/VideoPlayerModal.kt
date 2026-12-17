@@ -1066,6 +1066,9 @@ private fun VideoPlayerModalContent(
         onDispose { if (dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.playerVideo == video.id) dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.playerVideo = null }
     }
 
+    // r54 item 8: "Speak subtitles" reads the subtitle file that is on, mixed into this player's sound.
+    dev.asfakul.yumeiro.subtitles.dub.DubFollower(exoPlayer, externalSubs)
+
     // B20 S6: a translated track made for this episode goes in at the same position and is turned on.
     LaunchedEffect(video.id) {
         if (!video.id.startsWith("online:")) return@LaunchedEffect
