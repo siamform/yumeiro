@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Deze website toont eerst een browsercontrole, dus Yumeiro kan de pagina\'s nog niet lezen.</string>
     <string name="ws_help_any">Voeg een film-, serie-, manga- of romanwebsite toe via het adres. Yumeiro leest de pagina\'s (titels, zoeken, afleveringen of hoofdstukken) en opent ze in de eigen speler en lezers. Sites met een browsercontrole, aanmelding, scripts die Yumeiro niet kan uitvoeren of kopieerbeveiliging (DRM) werken mogelijk niet.</string>
     <string name="ws_script_only">Deze website bouwt pagina\'s met scripts die Yumeiro niet kan uitvoeren, dus kan Yumeiro de titels niet lezen.</string>
+    <string name="ws_drm">De speler van deze titel is tegen kopiëren beveiligd (DRM), dus hij speelt alleen op de website zelf.</string>
     <string name="ws_no_pages">Yumeiro vond geen afbeeldingen op de pagina van dit hoofdstuk.</string>
     <string name="ws_no_text">Yumeiro vond geen tekst op de pagina van dit hoofdstuk.</string>
     <string name="ws_pin">Vastmaken aan Space</string>

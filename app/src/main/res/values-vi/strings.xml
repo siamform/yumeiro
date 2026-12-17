@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Trang này hiện bước kiểm tra trình duyệt trước, nên Yumeiro chưa đọc được các trang của nó.</string>
     <string name="ws_help_any">Thêm trang web phim, chương trình, manga hoặc tiểu thuyết bằng địa chỉ của nó. Yumeiro đọc các trang (tựa, tìm kiếm, tập hoặc chương) và mở chúng trong trình phát và trình đọc riêng. Các trang có kiểm tra trình duyệt, đăng nhập, tập lệnh Yumeiro không chạy được hoặc bảo vệ bản sao (DRM) có thể không hoạt động.</string>
     <string name="ws_script_only">Trang web này tạo trang bằng tập lệnh Yumeiro không chạy được nên không đọc được các tựa.</string>
+    <string name="ws_drm">Trình phát của tựa này được bảo vệ chống sao chép (DRM) nên chỉ phát được trên chính trang web đó.</string>
     <string name="ws_no_pages">Yumeiro không tìm thấy hình ảnh trên trang của chương này.</string>
     <string name="ws_no_text">Yumeiro không tìm thấy văn bản trên trang của chương này.</string>
     <string name="ws_pin">Ghim vào Space</string>

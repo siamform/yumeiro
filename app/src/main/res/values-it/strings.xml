@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Questo sito mostra prima un controllo del browser, quindi Yumeiro non può ancora leggerne le pagine.</string>
     <string name="ws_help_any">Aggiungi un sito di film, serie, manga o romanzi tramite il suo indirizzo. Yumeiro legge le sue pagine (titoli, ricerca, episodi o capitoli) e li apre nel proprio player e lettore. I siti con verifica del browser, accesso, script che Yumeiro non può eseguire o protezione dalla copia (DRM) potrebbero non funzionare.</string>
     <string name="ws_script_only">Questo sito crea le pagine con script che Yumeiro non può eseguire, quindi non può leggerne i titoli.</string>
+    <string name="ws_drm">Il player di questo titolo è protetto da copia (DRM), quindi si riproduce solo sul sito stesso.</string>
     <string name="ws_no_pages">Yumeiro non ha trovato immagini nella pagina di questo capitolo.</string>
     <string name="ws_no_text">Yumeiro non ha trovato testo nella pagina di questo capitolo.</string>
     <string name="ws_pin">Fissa in Space</string>

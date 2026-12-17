@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Bu site önce bir tarayıcı doğrulaması gösteriyor, bu yüzden Yumeiro sayfalarını henüz okuyamıyor.</string>
     <string name="ws_help_any">Bir film, dizi, manga veya roman sitesini adresiyle ekleyin. Yumeiro sayfalarını (başlıklar, arama, bölümler) okur ve kendi oynatıcısında ve okuyucularında açar. Tarayıcı denetimi, giriş, Yumeiro\'nun çalıştıramadığı betikler veya kopya koruması (DRM) olan siteler çalışmayabilir.</string>
     <string name="ws_script_only">Bu site sayfalarını Yumeiro\'nun çalıştıramadığı betiklerle oluşturuyor, bu yüzden başlıkları okunamıyor.</string>
+    <string name="ws_drm">Bu başlığın oynatıcısı kopya korumalı (DRM), bu yüzden yalnızca sitenin kendisinde oynatılabilir.</string>
     <string name="ws_no_pages">Yumeiro bu bölümün sayfasında resim bulamadı.</string>
     <string name="ws_no_text">Yumeiro bu bölümün sayfasında metin bulamadı.</string>
     <string name="ws_pin">Space\'e sabitle</string>

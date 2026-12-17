@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">このサイトは最初にブラウザ確認を表示するため、Yumeiro はまだページを読めません。</string>
     <string name="ws_help_any">映画・番組・マンガ・小説のサイトをアドレスで追加します。Yumeiro はページ（作品、検索、エピソードや章）を読み取り、独自のプレーヤーとリーダーで開きます。ブラウザ確認、ログイン、Yumeiro が実行できないスクリプト、コピー保護（DRM）があるサイトは動作しない場合があります。</string>
     <string name="ws_script_only">このサイトは Yumeiro が実行できないスクリプトでページを作るため、作品を読み取れません。</string>
+    <string name="ws_drm">この作品のプレーヤーはコピー保護 (DRM) されているため、そのサイト上でしか再生できません。</string>
     <string name="ws_no_pages">Yumeiro はこの章のページで画像を見つけられませんでした。</string>
     <string name="ws_no_text">Yumeiro はこの章のページで本文を見つけられませんでした。</string>
     <string name="ws_pin">Space に固定</string>

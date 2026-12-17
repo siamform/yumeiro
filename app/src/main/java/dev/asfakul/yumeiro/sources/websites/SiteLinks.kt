@@ -14,6 +14,7 @@ private val RX_LINKS_JS_NAV = Regex("""(?:location(?:\.href)?\s*=|location\.(?:a
 private val RX_LINKS_ESCAPED = Regex(""""(https?:\\?/\\?/[^"\s<>]{6,400})"""")
 private val RX_LINKS_QUALITY = Regex("""(2160|1440|1080|720|576|480|360)\s*[pP]""")
 private val RX_LINKS_WORDS = Regex("""watch|stream|play|server|download|continue|link|mirror|embed|দেখুন|ডাউনলোড""", RegexOption.IGNORE_CASE)
+private val RX_LINKS_TRAILER = Regex("""\b(?:trailer|teaser)\b""", RegexOption.IGNORE_CASE)
 
 /**
  * Item 33: the places a website page sends its viewer to play a title: player frames, video
@@ -75,12 +76,20 @@ object SiteLinks {
     private fun usable(url: String, site: String, label: String, frame: Boolean): Boolean {
         val lower = url.lowercase()
         val clean = lower.startsWith("http") && NOT_PLAYERS.none { lower.contains(it) } && (extOf(url) !in PICTURE || isMedia(url))
-        return clean && (isMedia(url) || says(label, lower, frame, SiteText.host(url)?.let(SiteText::bare) != site))
+        return clean && !RX_LINKS_TRAILER.containsMatchIn(label) &&
+            (isMedia(url) || says(label, lower, frame, SiteText.host(url)?.let(SiteText::bare) != site))
     }
 
-    /** A frame on another site always counts; a link needs words that say it plays or downloads. */
+    /**
+     * A frame on another site always counts; a link needs words that say it plays or downloads. A link of the
+     * same site may say it with its file name alone (`/download.php?id=7`, `/embed/7`), as a countdown button does.
+     */
     private fun says(label: String, lower: String, frame: Boolean, other: Boolean): Boolean {
         val words = RX_LINKS_WORDS.containsMatchIn(label)
-        return if (other) frame || words || RX_LINKS_WORDS.containsMatchIn(lower.substringAfter("://").substringAfter('/')) else words
+        val path = lower.substringAfter("://").substringAfter('/', "").substringBefore('?').substringBefore('#')
+        return if (other) frame || words || RX_LINKS_WORDS.containsMatchIn(lower.substringAfter("://").substringAfter('/'))
+        else words || path.split('/').any { it.substringBefore('.') in SAME_SITE_PLAYERS }
     }
+
+    private val SAME_SITE_PLAYERS = setOf("download", "stream", "watch", "embed", "player")
 }

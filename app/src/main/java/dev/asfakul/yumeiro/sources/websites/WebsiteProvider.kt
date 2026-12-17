@@ -72,8 +72,10 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
         val doc = org.jsoup.Jsoup.parse(SiteHttp.read(profile, page), page)
         val d = SiteDetail.parse(doc, page)
         // r55 item 33: a series page that lists one link per episode page ("Episode 6"): each episode plays the
-        // links of its own page. A page with its own player keeps playing as a movie.
-        val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }.takeIf { it.size >= 2 && SiteLinks.from(doc, page).isEmpty() }.orEmpty()
+        // links of its own page. A page with its own player (a frame or a video file) keeps playing as a movie;
+        // buttons alone do not make one (r56: a "Trailer" or a "Watch" card on a series page made every series a movie).
+        val list = if (d.episodes.isNotEmpty()) emptyList() else SitePages.numbered(doc, page).sortedBy { it.number }
+            .takeIf { it.size >= 2 && SiteLinks.from(doc, page).none { l -> l.frame || SiteLinks.isMedia(l.url) } }.orEmpty()
         val eps = when {
             d.episodes.isNotEmpty() -> d.episodes.map { e -> newEpisode(json.encodeToString(Play(page, e.links))) { name = e.name; episode = e.number; season = d.season } }
             else -> list.map { e -> newEpisode(json.encodeToString(Play(e.url))) { name = e.name; episode = e.number.toInt().takeIf { n -> n.toFloat() == e.number } } }
@@ -89,8 +91,9 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
         val raw = BridgeIds.unfix(mainUrl, data)
         val play = runCatching { json.decodeFromString<Play>(raw) }.getOrElse { Play(raw) }
-        val links = play.links.ifEmpty { SiteLinks.of(SiteHttp.read(profile, play.page), play.page) }
-        return SitePlay(name, play.page).run(links, subtitleCallback, callback)
+        val html = if (play.links.isEmpty()) SiteHttp.read(profile, play.page) else null
+        val links = play.links.ifEmpty { SiteLinks.of(html.orEmpty(), play.page) }
+        return SitePlay(name, play.page, html != null && SiteTraits.drm(html)).run(links, subtitleCallback, callback)
     }
 
     private fun SiteCards.Card.toResult(): SearchResponse = newMovieSearchResponse(title, url, TvType.Movie) { posterUrl = poster }

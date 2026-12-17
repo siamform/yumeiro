@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Laman web ini memaparkan semakan pelayar dahulu, jadi Yumeiro belum dapat membaca halamannya.</string>
     <string name="ws_help_any">Tambah laman web filem, rancangan, manga atau novel melalui alamatnya. Yumeiro membaca halamannya (tajuk, carian, episod atau bab) dan membukanya dalam pemain dan pembacanya sendiri. Laman dengan semakan pelayar, log masuk, skrip yang tidak dapat dijalankan Yumeiro atau perlindungan salinan (DRM) mungkin tidak berfungsi.</string>
     <string name="ws_script_only">Laman web ini membina halamannya dengan skrip yang tidak dapat dijalankan Yumeiro, jadi tajuknya tidak dapat dibaca.</string>
+    <string name="ws_drm">Pemain tajuk ini dilindungi salinan (DRM), jadi ia hanya dimainkan di laman web itu sendiri.</string>
     <string name="ws_no_pages">Yumeiro tidak menemui gambar di halaman bab ini.</string>
     <string name="ws_no_text">Yumeiro tidak menemui teks di halaman bab ini.</string>
     <string name="ws_pin">Semat ke Space</string>

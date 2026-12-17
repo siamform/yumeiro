@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Este sitio muestra primero una verificación del navegador, así que Yumeiro aún no puede leer sus páginas.</string>
     <string name="ws_help_any">Añade un sitio de películas, series, manga o novelas por su dirección. Yumeiro lee sus páginas (títulos, búsqueda, episodios o capítulos) y los abre en su propio reproductor y lectores. Los sitios con verificación del navegador, inicio de sesión, scripts que Yumeiro no puede ejecutar o protección anticopia (DRM) pueden no funcionar.</string>
     <string name="ws_script_only">Este sitio crea sus páginas con scripts que Yumeiro no puede ejecutar, así que no puede leer sus títulos.</string>
+    <string name="ws_drm">El reproductor de este título está protegido contra copia (DRM), así que solo se reproduce en el propio sitio web.</string>
     <string name="ws_no_pages">Yumeiro no encontró imágenes en la página de este capítulo.</string>
     <string name="ws_no_text">Yumeiro no encontró texto en la página de este capítulo.</string>
     <string name="ws_pin">Fijar en Space</string>

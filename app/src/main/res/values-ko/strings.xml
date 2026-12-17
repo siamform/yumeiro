@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">이 웹사이트는 먼저 브라우저 확인을 표시하므로 Yumeiro가 아직 페이지를 읽을 수 없습니다.</string>
     <string name="ws_help_any">영화, 프로그램, 만화 또는 소설 웹사이트를 주소로 추가하세요. Yumeiro가 페이지(작품, 검색, 에피소드 또는 챕터)를 읽고 자체 플레이어와 리더에서 엽니다. 브라우저 확인, 로그인, Yumeiro가 실행할 수 없는 스크립트 또는 복제 방지(DRM)가 있는 사이트는 작동하지 않을 수 있습니다.</string>
     <string name="ws_script_only">이 웹사이트는 Yumeiro가 실행할 수 없는 스크립트로 페이지를 만들어 작품을 읽을 수 없습니다.</string>
+    <string name="ws_drm">이 작품의 플레이어는 복제 방지(DRM)가 적용되어 해당 웹사이트에서만 재생됩니다.</string>
     <string name="ws_no_pages">Yumeiro가 이 챕터 페이지에서 이미지를 찾지 못했습니다.</string>
     <string name="ws_no_text">Yumeiro가 이 챕터 페이지에서 본문을 찾지 못했습니다.</string>
     <string name="ws_pin">Space에 고정</string>

@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Ta strona najpierw wyświetla weryfikację przeglądarki, więc Yumeiro nie może jeszcze czytać jej stron.</string>
     <string name="ws_help_any">Dodaj stronę z filmami, serialami, mangą lub powieściami, podając jej adres. Yumeiro czyta jej strony (tytuły, wyszukiwanie, odcinki lub rozdziały) i otwiera je we własnym odtwarzaczu i czytnikach. Strony z weryfikacją przeglądarki, logowaniem, skryptami, których Yumeiro nie może uruchomić, lub ochroną przed kopiowaniem (DRM) mogą nie działać.</string>
     <string name="ws_script_only">Ta strona tworzy swoje strony skryptami, których Yumeiro nie może uruchomić, więc nie może odczytać tytułów.</string>
+    <string name="ws_drm">Odtwarzacz tego tytułu jest zabezpieczony przed kopiowaniem (DRM), więc działa tylko na samej stronie.</string>
     <string name="ws_no_pages">Yumeiro nie znalazło obrazów na stronie tego rozdziału.</string>
     <string name="ws_no_text">Yumeiro nie znalazło tekstu na stronie tego rozdziału.</string>
     <string name="ws_pin">Przypnij do Space</string>
