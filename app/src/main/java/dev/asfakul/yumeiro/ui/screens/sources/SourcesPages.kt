@@ -103,7 +103,7 @@ data class SourceRoute(val page: SourcePage, val part: HubPart? = null) {
 
 object SourcesNav {
     /** Old tab order kept for shortcuts and deep links (`sources?tab=1` = Mihon). */
-    private val legacy = listOf(SourcePage.ANIYOMI, SourcePage.MIHON, SourcePage.STREMIO, SourcePage.JS, SourcePage.SERVERS, SourcePage.SCRIPTS)
+    private val legacy = listOf(SourcePage.ANIYOMI, SourcePage.MIHON, SourcePage.STREMIO, SourcePage.JS, SourcePage.SERVERS, SourcePage.SCRIPTS, SourcePage.WEBSITES)
     val home = SourceRoute(SourcePage.HOME)
 
     fun start(tab: Int): List<SourceRoute> = legacy.getOrNull(tab)?.let { listOf(home, SourceRoute(it)) } ?: listOf(home)

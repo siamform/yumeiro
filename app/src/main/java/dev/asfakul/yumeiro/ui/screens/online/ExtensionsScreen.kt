@@ -119,6 +119,7 @@ fun ExtensionsScreen(
     var checking by remember { mutableStateOf(false) }
     var showRepoDialog by remember { mutableStateOf(false) }
     var showLinkDialog by remember { mutableStateOf(false) }
+    var showWebsiteDialog by remember { mutableStateOf(false) }
     var showAnyDialog by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<InstalledExtension?>(null) }
     var working by remember { mutableStateOf(false) }
@@ -389,6 +390,7 @@ fun ExtensionsScreen(
         onDismiss = { toolsOpen = false }, filterCount = (if (status != "all") 1 else 0) + providers.size,
         onSearch = { searchOpen = true }, onFilter = { showFilters = true }, onProviders = onOpenSources, onAllRepos = { reposOpen = true },
         onAddAny = { showAnyDialog = true }, onAddRepo = { showRepoDialog = true }, onAddFile = { picker.launch(arrayOf("*/*")) }, onAddLink = { showLinkDialog = true },
+        onAddWebsite = { showWebsiteDialog = true },
     )
     if (showAnyDialog) dev.asfakul.yumeiro.ui.screens.sources.UniversalAddDialog(onDismiss = { showAnyDialog = false; afterChange() },
         onServer = { AppMessages.show(context, it.message); onOpenSources() })
@@ -405,6 +407,20 @@ fun ExtensionsScreen(
                     else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); afterChange() }
                 }
                 .onFailure { if (it is dev.asfakul.yumeiro.online.ExtensionReview.Declined) { done(null); showRepoDialog = false } else done(OnlineErrors.friendly(it)) }
+        }
+    }
+    // r55 item 33: a website (movies, shows, manga or novels) added by its address, next to Add repository.
+    if (showWebsiteDialog) InputDialog(
+        title = tr(R.string.ws_add, "Add a website"), label = tr(R.string.ws_add_hint, "The website's address, for example example.com"), hint = "https://…",
+        confirm = tr(R.string.add, "Add"), onDismiss = { showWebsiteDialog = false },
+    ) { text, done ->
+        scope.launch {
+            dev.asfakul.yumeiro.sources.websites.WebsiteSources.add(context, text)
+                .onSuccess {
+                    AppMessages.success(context, tr(R.string.ua_website_added, "%1\$s added as a source. Its titles are in Browse and Search", it.shown))
+                    OnlineRepository.clearCaches(); done(null); showWebsiteDialog = false; afterChange()
+                }
+                .onFailure { done(OnlineErrors.friendly(it)) }
         }
     }
     if (showLinkDialog) InputDialog(

@@ -48,6 +48,8 @@ object ExtensionShelf {
         HIKARI("Hikari", "HK", 0xFFE6B54A, Opens.HubTab(5)),
         LNREADER("LNReader", "LN", 0xFF6D8BD6, Opens.Novels),
         LEGADO("Legado", "LG", 0xFFC9894A, Opens.Novels),
+        // r55 item 33: websites added by their address (Sources → Websites manages them).
+        WEBSITE("Website", "WB", 0xFF4FB0A8, Opens.HubTab(6)),
     }
 
     data class Row(
@@ -128,6 +130,16 @@ object ExtensionShelf {
         }
         runCatching {
             StremioAddons.addons.value.forEach { a -> out += Row("st:" + a.manifestUrl, a.name, a.version, Provider.STREMIO, Media.ANIME) }
+        }
+        runCatching {
+            dev.asfakul.yumeiro.sources.websites.WebsiteSources.sites.value.forEach { w ->
+                val media = when (w.media) {
+                    dev.asfakul.yumeiro.sources.websites.SiteProbe.Media.MANGA -> Media.MANGA
+                    dev.asfakul.yumeiro.sources.websites.SiteProbe.Media.NOVEL -> Media.NOVEL
+                    dev.asfakul.yumeiro.sources.websites.SiteProbe.Media.VIDEO -> Media.ANIME
+                }
+                out += Row("ws:" + w.base, w.shown, host(w.base), Provider.WEBSITE, media, w.icon)
+            }
         }
         return out
     }

@@ -25,10 +25,30 @@ object SiteHttp {
         val req = Request.Builder().url(url).header("User-Agent", com.lagradost.cloudstream3.USER_AGENT)
             .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
             .apply { referer?.let { header("Referer", it) } }.build()
-        NetworkClient.get(WebsiteSources.contextOrNull()).newCall(req).execute().use { r ->
+        // r55 item 33: the extension client, so a solved browser check and the site's sign-in cookies (Sign in, in
+        // the site's menu) go with every page, as for any other extension.
+        val ctx = WebsiteSources.contextOrNull()
+        val client = if (ctx != null) dev.asfakul.yumeiro.online.OnlineRuntime.extensionClient(ctx) else NetworkClient.get(null)
+        client.newCall(req).execute().use { r ->
             if (!r.isSuccessful && r.code != 403 && r.code != 503) throw java.io.IOException("HTTP ${r.code}")
             if (r.body.contentLength() > MAX_BYTES) throw java.io.IOException("Page too large")
             r.body.string() to r.request.url.toString()
         }
     }
+
+    /** One page of [p]'s site: as the site's scripts leave it for a [SiteProbe.Profile.rendered] site, else plain. */
+    suspend fun read(p: SiteProbe.Profile, url: String): String =
+        (if (p.rendered) rendered(url) else null) ?: fetch(url, p.base)
+
+    /**
+     * r55 item 33: the page after its scripts ran, in the same hardened off-screen WebView Hikari sources use
+     * (http(s) only, no bridge, two at a time); null when it can't be shown in time.
+     */
+    suspend fun rendered(url: String): String? {
+        val ctx = WebsiteSources.contextOrNull() ?: return null
+        if (dev.asfakul.yumeiro.sources.ecosystem.HikariHost.app == null) dev.asfakul.yumeiro.sources.ecosystem.HikariHost.app = ctx
+        return runCatching { dev.asfakul.yumeiro.sources.ecosystem.HikariHost.rendered(url, RENDER_MS) }.getOrNull()
+    }
+
+    private const val RENDER_MS = 20_000L
 }

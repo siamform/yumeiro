@@ -513,6 +513,7 @@ object OnlineSession {
             // r52 (run 49019290636 d_, api33-lowram): the list finished in 301 ms, before the picture started; the start that
             // followed published again with done=false and the list stayed "not done" for good. Once gathered, it stays done.
             var gathered = false
+            var heldNoted = false
             fun publish(doneNow: Boolean, error: String? = null) {
                 val t = System.currentTimeMillis()
                 if (!doneNow && t - lastPublish < PUBLISH_GAP_MS) { pendingPublish = true; return }
@@ -567,7 +568,15 @@ object OnlineSession {
                 lastPublish = 0L
                 publish(false)
                 kotlinx.coroutines.withContext(Dispatchers.Main.immediate) {
-                    if (_state.value?.data == data) playCurrent(context, 0, resumeMs)
+                    // r55 i33 (run 50040194488, phones): links were gathered, the start never reached the player and the
+                    // session sat on RESOLVING for good. A start that finds the session changed or its list still empty
+                    // says why and is tried again on the next tick instead of being spent.
+                    val cur = _state.value
+                    if (cur?.data == data && cur.links.isNotEmpty()) playCurrent(context, 0, resumeMs)
+                    else {
+                        if (!heldNoted) Log.w(TAG, "start held: same=${cur?.data == data} listed=${cur?.links?.size} gathered=${links.size}")
+                        heldNoted = true; started = false
+                    }
                 }
             }
             // Round 2 (heat): 300 ms instead of 150 ms, slower again when the phone is warm.

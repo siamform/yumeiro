@@ -11,6 +11,9 @@ import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.profiles.ProfileScope
 import dev.asfakul.yumeiro.sources.SourceHub
+import dev.asfakul.yumeiro.sources.novel.NovelBackends
+import dev.asfakul.yumeiro.sources.novel.NovelPlugin
+import dev.asfakul.yumeiro.sources.novel.NovelSources
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -68,18 +71,94 @@ object WebsiteSources {
         runCatching {
             if (!started) start(context)
             val url = SiteText.withScheme(raw).let { if (SiteText.host(it) != null && it.count { c -> c == '/' } <= 2) "$it/" else it }
-            val (html, finalUrl) = SiteHttp.page(url, null)
-            when (val r = SiteProbe.probe(html, finalUrl)) {
-                is SiteProbe.Result.Ok -> r.profile.also { keep(context, it) }
-                is SiteProbe.Result.NotASite -> error(reason(r.why))
-            }
+            read(url).also { keep(context, it) }
         }
     }
+
+    /**
+     * r55 item 33: reads the site again (a moved domain, a new menu, a new icon) and keeps what the user chose
+     * (name, content type, pin). The old entry is replaced when the site now lives at another address.
+     */
+    suspend fun refresh(context: Context, base: String): Result<SiteProbe.Profile> = withContext(Dispatchers.IO) {
+        runCatching {
+            val old = _sites.value.firstOrNull { it.base == base } ?: error("Not added")
+            val fresh = read("$base/").let { p ->
+                p.copy(custom = old.custom, pinned = old.pinned, media = if (old.mediaSet) old.media else p.media, mediaSet = old.mediaSet)
+            }
+            if (fresh.base != base) remove(context, base)
+            keep(context, fresh)
+            fresh
+        }
+    }
+
+    /**
+     * The probe of one home page: the plain page first, then (r55 item 33) the page after its scripts ran, for sites
+     * that build their lists in the browser. Then the search link is checked with a title from the front page.
+     */
+    private suspend fun read(url: String): SiteProbe.Profile {
+        val (html, finalUrl) = SiteHttp.page(url, null)
+        var r = SiteProbe.probe(html, finalUrl)
+        var page = html
+        var rendered = false
+        if (r is SiteProbe.Result.NotASite) {
+            val shown = SiteHttp.rendered(finalUrl)
+            val again = shown?.let { SiteProbe.probe(it, finalUrl) }
+            if (again is SiteProbe.Result.Ok) { r = again; page = shown; rendered = true }
+            else if (r.why == SiteProbe.Why.NO_TITLES && SiteProbe.scriptOnly(html)) r = SiteProbe.Result.NotASite(SiteProbe.Why.SCRIPT_ONLY)
+        }
+        val ok = r as? SiteProbe.Result.Ok ?: error(reason((r as SiteProbe.Result.NotASite).why))
+        val p = ok.profile.copy(rendered = rendered)
+        return p.copy(search = checkedSearch(p, page, finalUrl))
+    }
+
+    /**
+     * r55 item 33: the first search link (the site's own box, then the usual shapes) whose results hold a word of a
+     * title on the front page; the box's own link when none can be checked. At most [SEARCH_TRIES] pages.
+     */
+    private suspend fun checkedSearch(p: SiteProbe.Profile, html: String, pageUrl: String): String? {
+        val series = p.media != SiteProbe.Media.VIDEO
+        val word = SiteCards.parse(html, pageUrl, series).asSequence().flatMap { c -> c.title.split(' ', ':', '-', ',', '(', ')').asSequence() }
+            .map { it.trim() }.firstOrNull { w -> w.length >= 5 && w.all(Char::isLetter) } ?: return p.search
+        for (candidate in SiteProbe.searchCandidates(html, pageUrl).take(SEARCH_TRIES)) {
+            val url = candidate.replace("%s", java.net.URLEncoder.encode(word, "UTF-8"))
+            val found = runCatching { SiteCards.parse(SiteHttp.read(p, url), url, series) }.getOrDefault(emptyList())
+            if (found.any { it.title.contains(word, true) }) return candidate
+        }
+        return p.search
+    }
+
+    private const val SEARCH_TRIES = 4
+
+    /** r55 item 33: the user's own name for the site (blank = the site's name). */
+    fun rename(context: Context, base: String, name: String) = edit(context, base) { it.copy(custom = name.trim().takeIf { n -> n.isNotEmpty() && n != it.name }) }
+
+    /** r55 item 33: open its titles as video, manga or novels (the detection can be wrong). */
+    fun setMedia(context: Context, base: String, media: SiteProbe.Media) = edit(context, base) { it.copy(media = media, mediaSet = true) }
+
+    /** r55 item 33: show (or stop showing) the site as a tile in Spaces. */
+    fun setPinned(context: Context, base: String, pinned: Boolean) = edit(context, base) { it.copy(pinned = pinned) }
+
+    private fun edit(context: Context, base: String, change: (SiteProbe.Profile) -> SiteProbe.Profile) {
+        val cur = _sites.value.firstOrNull { it.base == base } ?: return
+        keep(context, change(cur))
+    }
+
+    /** The id of a site's manga / novel source (stable across refreshes of the same host). */
+    fun idOf(p: SiteProbe.Profile): String = "website:" + SiteText.bare(SiteText.host(p.base).orEmpty())
+
+    /** The site's own "latest" listing, when its menu has one. */
+    fun latestOf(p: SiteProbe.Profile): String? = p.groups.firstOrNull { RX_LATEST.containsMatchIn(it.name) }?.url
+
+    private val RX_LATEST = Regex("""\b(?:latest|new|updates?|recent)\b""", RegexOption.IGNORE_CASE)
 
     fun reason(why: SiteProbe.Why): String = when (why) {
         SiteProbe.Why.BROWSER_CHECK -> tr(R.string.ws_browser_check, "This website shows a browser check first, so Yumeiro can't read its pages yet.")
         SiteProbe.Why.NO_TITLES -> tr(R.string.ws_no_titles, "Yumeiro couldn't find movies or shows on this website's front page.")
+        SiteProbe.Why.SCRIPT_ONLY -> tr(R.string.ws_script_only, "This website builds its pages with scripts Yumeiro can't run, so it can't read its titles.")
     }
+
+    fun noPages(): String = tr(R.string.ws_no_pages, "Yumeiro found no pictures on this chapter's page.")
+    fun noText(): String = tr(R.string.ws_no_text, "Yumeiro found no story text on this chapter's page.")
 
     private fun keep(context: Context, p: SiteProbe.Profile) {
         synchronized(lock) {
@@ -106,8 +185,20 @@ object WebsiteSources {
 
     private fun publish() {
         val taken = HashSet<String>()
-        val apis = _sites.value.map { WebsiteProvider(it, SourceHub.uniqueName(it.name, null, taken).also(taken::add)) }
+        val all = _sites.value
+        val apis = all.filter { it.media == SiteProbe.Media.VIDEO }.map { WebsiteProvider(it, SourceHub.uniqueName(it.shown, null, taken).also(taken::add)) }
         SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.WEBSITE, apis)
-        Log.i(TAG, "published ${apis.size} websites")
+        // r55 item 33: manga and novel sites open in Yumeiro's own readers, like their other sources.
+        val app = appContext
+        if (app != null) {
+            SourceHub.publishManga(BRIDGE, all.filter { it.media == SiteProbe.Media.MANGA }.map { WebsiteManga(app, it) })
+            NovelSources.publishExternal(
+                BRIDGE,
+                all.filter { it.media == SiteProbe.Media.NOVEL }.map { p ->
+                    NovelPlugin(idOf(p), p.shown, p.base, "", "1", p.base, p.icon.orEmpty(), format = NovelBackends.WEBSITE) to WebsiteNovel(p)
+                },
+            )
+        }
+        Log.i(TAG, "published ${all.size} websites (${apis.size} video)")
     }
 }

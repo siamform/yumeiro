@@ -32,27 +32,48 @@ object SiteCards {
         "language", "country", "release", "series-list", "movies-list", "az-list", "cdn-cgi",
     )
 
-    fun parse(html: String, pageUrl: String): List<Card> = parse(Jsoup.parse(html, pageUrl), pageUrl)
+    fun parse(html: String, pageUrl: String, series: Boolean = false): List<Card> = parse(Jsoup.parse(html, pageUrl), pageUrl, series)
 
-    fun parse(doc: Document, pageUrl: String): List<Card> {
+    /**
+     * r55 item 33: with [series] (manga and novel sites) a card that opens one chapter ("Blue Lock Chapter 371")
+     * stands for its series: the series link next to it, or no card when there is none.
+     */
+    fun parse(doc: Document, pageUrl: String, series: Boolean = false): List<Card> {
         val host = SiteText.host(pageUrl) ?: return emptyList()
         val out = LinkedHashMap<String, Card>()
-        for (img in doc.select("a[href] img, article img, li img, .item img, .post img")) {
-            val a = img.closest("a[href]") ?: blockLink(img)
-            val url = a?.absUrl("href")?.substringBefore('#')?.takeIf { isTitlePage(it, host) }
-            val title = if (a != null && url != null) titleOf(a, img) else null
-            if (url == null || title == null) continue
+        for (img in doc.select("a[href] img, article img, li img, .item img, .post img, div img")) {
+            var a = img.closest("a[href]") ?: blockLink(img) ?: continue
+            if (series && SitePages.chapterLike(a)) a = seriesLink(img, host) ?: continue
+            val url = a.absUrl("href").substringBefore('#').takeIf { isTitlePage(it, host) } ?: continue
+            val title = (if (a.selectFirst("img") == null) cleanTitle(a.text()).takeIf { it.length >= 2 } else null) ?: titleOf(a, img) ?: continue
             val prev = out[url]
             if (prev == null || (prev.poster == null && posterOf(img) != null)) out[url] = Card(url, title, posterOf(img) ?: prev?.poster)
         }
         return out.values.toList()
     }
 
-    /** The single title link of the block that holds [img], when the picture is not inside the link. */
+    /**
+     * The single title link of the block that holds [img], when the picture is not inside the link: the nearest
+     * enclosing element with links. Outside a post / list item the picture's own name must match the link's.
+     */
     private fun blockLink(img: Element): Element? {
-        val block = img.parents().firstOrNull { it.tagName() in setOf("article", "li") || it.hasClass("item") || it.hasClass("post") } ?: return null
-        return block.select("a[href]").distinctBy { it.absUrl("href") }.singleOrNull()
+        for (p in img.parents().take(BLOCK_UP)) {
+            val links = p.select("a[href]").distinctBy { it.absUrl("href") }
+            if (links.isEmpty()) continue
+            val one = links.filterNot(SitePages::chapterLike).singleOrNull() ?: return null
+            val block = p.tagName() in setOf("article", "li") || p.hasClass("item") || p.hasClass("post")
+            val named = img.attr("alt").let { alt -> alt.length >= 2 && (one.attr("title").equals(alt, true) || one.text().equals(alt, true)) }
+            return one.takeIf { block || named }
+        }
+        return null
     }
+
+    /** The series link beside a chapter card's picture (same small block), or null. */
+    private fun seriesLink(img: Element, host: String): Element? = img.parents().take(BLOCK_UP).firstNotNullOfOrNull { p ->
+        p.select("a[href]").firstOrNull { !SitePages.chapterLike(it) && isTitlePage(it.absUrl("href"), host) && it.text().isNotBlank() }
+    }
+
+    private const val BLOCK_UP = 4
 
     /** A page of the same site (www. or not) that is not the home page or a listing / account page. */
     fun isTitlePage(url: String, host: String): Boolean {
