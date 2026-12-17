@@ -213,7 +213,10 @@ class R53Item21DeviceTest {
         log("screenshot message: $msg")
         FirstRun.shot("r55_item21_screenshot")
         assertTrue("a message after Screenshot ($msg)", ok)
-        val saved = ctx.getString(R.string.player_screenshot_saved, "").trim()
+        // By name, so this class also builds on the code before item 21 (fail-before run).
+        val id = ctx.resources.getIdentifier("player_screenshot_saved", "string", ctx.packageName)
+        assertTrue("the Screenshot strings exist", id != 0)
+        val saved = ctx.getString(id, "").trim()
         assertTrue("saved, not failed / protected ($msg)", msg.startsWith(saved))
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val c = ctx.contentResolver.query(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME),
