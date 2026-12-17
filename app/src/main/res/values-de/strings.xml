@@ -5680,4 +5680,14 @@
     <string name="ws_none">Noch keine Websites.</string>
     <string name="ws_title">Website-Quellen</string>
     <string name="ws_yours">Deine Websites</string>
+    <string name="dub_speak_subtitles">Untertitel vorlesen (KI-Synchro)</string>
+    <string name="dub_summary">Liest den Untertitel über dem leiseren Originalton vor</string>
+    <string name="dub_preparing">Stimme wird vorbereitet…</string>
+    <string name="dub_speaking">Spricht auf %1$s</string>
+    <string name="dub_needs_subtitle_file">Untertitel vorlesen braucht eine Untertiteldatei. Schalte einen geladenen oder übersetzten Untertitel ein</string>
+    <string name="dub_cant_read">Dieser Untertitel konnte nicht zum Vorlesen gelesen werden</string>
+    <string name="dub_default_voice">die Standardstimme</string>
+    <string name="dub_no_engine">Dieses Gerät hat keine Sprachausgabe. Füge in den Systemeinstellungen eine hinzu, um Untertitel zu hören</string>
+    <string name="dub_no_voice">Keine Stimme für %1$s auf diesem Gerät. Füge sie in den Sprachausgabe-Einstellungen des Systems hinzu</string>
+    <string name="dub_passthrough">Untertitel vorlesen ist nicht verfügbar, während der Ton undekodiert zum Receiver geht (Passthrough)</string>
 </resources>

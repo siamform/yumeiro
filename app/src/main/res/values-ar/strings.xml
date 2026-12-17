@@ -5680,4 +5680,14 @@
     <string name="ws_none">لا توجد مواقع بعد.</string>
     <string name="ws_title">مصادر المواقع</string>
     <string name="ws_yours">مواقعك</string>
+    <string name="dub_speak_subtitles">نطق الترجمة (دبلجة بالذكاء الاصطناعي)</string>
+    <string name="dub_summary">يقرأ الترجمة بصوت عالٍ فوق الصوت الأصلي المنخفض</string>
+    <string name="dub_preparing">جارٍ تجهيز الصوت…</string>
+    <string name="dub_speaking">النطق بـ %1$s</string>
+    <string name="dub_needs_subtitle_file">نطق الترجمة يقرأ ملف ترجمة. شغّل ترجمة محمّلة أو مترجمة</string>
+    <string name="dub_cant_read">تعذّرت قراءة هذه الترجمة لنطقها</string>
+    <string name="dub_default_voice">الصوت الافتراضي</string>
+    <string name="dub_no_engine">لا يوجد محرك لتحويل النص إلى كلام على هذا الجهاز. أضف واحدًا من إعدادات النظام لسماع الترجمة</string>
+    <string name="dub_no_voice">لا يوجد صوت %1$s على هذا الجهاز. أضفه من إعدادات تحويل النص إلى كلام في النظام</string>
+    <string name="dub_passthrough">نطق الترجمة غير متاح أثناء إرسال الصوت إلى جهاز الاستقبال دون فك ترميزه (passthrough)</string>
 </resources>

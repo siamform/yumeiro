@@ -5680,4 +5680,14 @@
     <string name="ws_none">अभी कोई वेबसाइट नहीं।</string>
     <string name="ws_title">वेबसाइट स्रोत</string>
     <string name="ws_yours">आपकी वेबसाइटें</string>
+    <string name="dub_speak_subtitles">सबटाइटल बोलकर सुनाएँ (AI डब)</string>
+    <string name="dub_summary">मूल आवाज़ धीमी करके सबटाइटल ज़ोर से पढ़ता है</string>
+    <string name="dub_preparing">आवाज़ तैयार हो रही है…</string>
+    <string name="dub_speaking">%1$s में बोल रहा है</string>
+    <string name="dub_needs_subtitle_file">सबटाइटल बोलकर सुनाने के लिए सबटाइटल फ़ाइल चाहिए। लोड या अनुवाद किया गया सबटाइटल चालू करें</string>
+    <string name="dub_cant_read">यह सबटाइटल बोलने के लिए पढ़ा नहीं जा सका</string>
+    <string name="dub_default_voice">डिफ़ॉल्ट आवाज़</string>
+    <string name="dub_no_engine">इस डिवाइस में कोई टेक्स्ट-टू-स्पीच इंजन नहीं है। सबटाइटल सुनने के लिए सिस्टम सेटिंग में एक जोड़ें</string>
+    <string name="dub_no_voice">इस डिवाइस पर %1$s आवाज़ नहीं है। इसे सिस्टम की टेक्स्ट-टू-स्पीच सेटिंग में जोड़ें</string>
+    <string name="dub_passthrough">जब आवाज़ बिना डिकोड हुए रिसीवर पर जाती है (passthrough), तब सबटाइटल बोलकर सुनाना उपलब्ध नहीं है</string>
 </resources>

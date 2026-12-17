@@ -5680,4 +5680,14 @@
     <string name="ws_none">Belum ada situs web.</string>
     <string name="ws_title">Sumber situs web</string>
     <string name="ws_yours">Situs web Anda</string>
+    <string name="dub_speak_subtitles">Bacakan subtitle (sulih suara AI)</string>
+    <string name="dub_summary">Membacakan subtitle di atas suara asli yang dikecilkan</string>
+    <string name="dub_preparing">Menyiapkan suara…</string>
+    <string name="dub_speaking">Berbicara dalam %1$s</string>
+    <string name="dub_needs_subtitle_file">Bacakan subtitle memerlukan file subtitle. Aktifkan subtitle yang dimuat atau diterjemahkan</string>
+    <string name="dub_cant_read">Tidak dapat membaca subtitle ini untuk dibacakan</string>
+    <string name="dub_default_voice">suara default</string>
+    <string name="dub_no_engine">Perangkat ini tidak punya mesin teks-ke-ucapan. Tambahkan satu di setelan sistem untuk mendengar subtitle</string>
+    <string name="dub_no_voice">Tidak ada suara %1$s di perangkat ini. Tambahkan di setelan teks-ke-ucapan sistem</string>
+    <string name="dub_passthrough">Bacakan subtitle tidak tersedia saat suara dikirim ke receiver tanpa didekode (passthrough)</string>
 </resources>

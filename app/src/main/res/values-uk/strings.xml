@@ -5680,4 +5680,14 @@
     <string name="ws_none">Сайтів поки немає.</string>
     <string name="ws_title">Сайти-джерела</string>
     <string name="ws_yours">Ваші сайти</string>
+    <string name="dub_speak_subtitles">Озвучувати субтитри (ШІ-дубляж)</string>
+    <string name="dub_summary">Читає субтитри вголос поверх приглушеного оригінального звуку</string>
+    <string name="dub_preparing">Підготовка голосу…</string>
+    <string name="dub_speaking">Озвучення: %1$s</string>
+    <string name="dub_needs_subtitle_file">Для озвучення потрібен файл субтитрів. Увімкніть завантажені або перекладені субтитри</string>
+    <string name="dub_cant_read">Не вдалося прочитати ці субтитри для озвучення</string>
+    <string name="dub_default_voice">типовий голос</string>
+    <string name="dub_no_engine">На цьому пристрої немає синтезатора мовлення. Додайте його в налаштуваннях системи, щоб чути субтитри</string>
+    <string name="dub_no_voice">На цьому пристрої немає голосу: %1$s. Додайте його в системних налаштуваннях синтезу мовлення</string>
+    <string name="dub_passthrough">Озвучення субтитрів недоступне, поки звук іде на ресивер без декодування (passthrough)</string>
 </resources>

@@ -5680,4 +5680,14 @@
     <string name="ws_none">ยังไม่มีเว็บไซต์</string>
     <string name="ws_title">แหล่งเว็บไซต์</string>
     <string name="ws_yours">เว็บไซต์ของคุณ</string>
+    <string name="dub_speak_subtitles">อ่านคำบรรยายออกเสียง (พากย์ด้วย AI)</string>
+    <string name="dub_summary">อ่านคำบรรยายออกเสียงทับเสียงต้นฉบับที่ลดลง</string>
+    <string name="dub_preparing">กำลังเตรียมเสียง…</string>
+    <string name="dub_speaking">กำลังพูดเป็น%1$s</string>
+    <string name="dub_needs_subtitle_file">การอ่านคำบรรยายต้องใช้ไฟล์คำบรรยาย เปิดคำบรรยายที่โหลดหรือแปลแล้ว</string>
+    <string name="dub_cant_read">อ่านคำบรรยายนี้เพื่อพูดออกเสียงไม่ได้</string>
+    <string name="dub_default_voice">เสียงเริ่มต้น</string>
+    <string name="dub_no_engine">อุปกรณ์นี้ไม่มีเอนจินแปลงข้อความเป็นเสียง เพิ่มได้ในการตั้งค่าระบบเพื่อฟังคำบรรยาย</string>
+    <string name="dub_no_voice">ไม่มีเสียง%1$sในอุปกรณ์นี้ เพิ่มได้ในการตั้งค่าแปลงข้อความเป็นเสียงของระบบ</string>
+    <string name="dub_passthrough">การอ่านคำบรรยายใช้ไม่ได้ขณะส่งเสียงไปยังเครื่องรับโดยไม่ถอดรหัส (passthrough)</string>
 </resources>

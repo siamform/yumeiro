@@ -5680,4 +5680,14 @@
     <string name="ws_none">Nenhum site ainda.</string>
     <string name="ws_title">Fontes de sites</string>
     <string name="ws_yours">Seus sites</string>
+    <string name="dub_speak_subtitles">Ler legendas em voz alta (dublagem IA)</string>
+    <string name="dub_summary">Lê a legenda em voz alta sobre o som original mais baixo</string>
+    <string name="dub_preparing">Preparando a voz…</string>
+    <string name="dub_speaking">Falando em %1$s</string>
+    <string name="dub_needs_subtitle_file">Ler legendas precisa de um arquivo de legenda. Ative uma legenda carregada ou traduzida</string>
+    <string name="dub_cant_read">Não foi possível ler esta legenda para falá-la</string>
+    <string name="dub_default_voice">a voz padrão</string>
+    <string name="dub_no_engine">Este dispositivo não tem mecanismo de texto para fala. Adicione um nas configurações do sistema para ouvir as legendas</string>
+    <string name="dub_no_voice">Não há voz em %1$s neste dispositivo. Adicione-a nas configurações de texto para fala do sistema</string>
+    <string name="dub_passthrough">Ler legendas não está disponível enquanto o som vai para o receiver sem decodificação (passthrough)</string>
 </resources>

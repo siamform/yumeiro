@@ -492,6 +492,10 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         text to from
     }
 
+    /** r54 item 8: the dub reads the subtitle file the same way. */
+    internal fun readBytes(app: Context, url: String, headers: Map<String, String>): ByteArray = read(app, url, headers)
+
+    /** The bytes of a subtitle at [url] (https, the app's cache, or a file the person picked). */
     private fun read(app: Context, url: String, headers: Map<String, String>): ByteArray {
         val uri = Uri.parse(url)
         if (uri.scheme == "file") {

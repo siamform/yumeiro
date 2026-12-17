@@ -5680,4 +5680,14 @@
     <string name="ws_none">아직 웹사이트가 없습니다.</string>
     <string name="ws_title">웹사이트 소스</string>
     <string name="ws_yours">내 웹사이트</string>
+    <string name="dub_speak_subtitles">자막 읽어 주기(AI 더빙)</string>
+    <string name="dub_summary">원래 소리를 낮추고 자막을 소리 내어 읽습니다</string>
+    <string name="dub_preparing">음성을 준비하는 중…</string>
+    <string name="dub_speaking">%1$s(으)로 읽는 중</string>
+    <string name="dub_needs_subtitle_file">자막 읽어 주기에는 자막 파일이 필요합니다. 불러오거나 번역한 자막을 켜세요</string>
+    <string name="dub_cant_read">이 자막을 읽어 줄 수 없습니다</string>
+    <string name="dub_default_voice">기본 음성</string>
+    <string name="dub_no_engine">이 기기에는 텍스트 음성 변환 엔진이 없습니다. 자막을 들으려면 시스템 설정에서 추가하세요</string>
+    <string name="dub_no_voice">이 기기에 %1$s 음성이 없습니다. 시스템 텍스트 음성 변환 설정에서 추가하세요</string>
+    <string name="dub_passthrough">소리를 디코딩하지 않고 리시버로 보내는 동안(패스스루)에는 자막 읽어 주기를 사용할 수 없습니다</string>
 </resources>

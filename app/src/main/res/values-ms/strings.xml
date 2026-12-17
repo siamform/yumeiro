@@ -5680,4 +5680,14 @@
     <string name="ws_none">Belum ada laman web.</string>
     <string name="ws_title">Sumber laman web</string>
     <string name="ws_yours">Laman web anda</string>
+    <string name="dub_speak_subtitles">Bacakan sari kata (alih suara AI)</string>
+    <string name="dub_summary">Membacakan sari kata di atas bunyi asal yang diperlahankan</string>
+    <string name="dub_preparing">Menyediakan suara…</string>
+    <string name="dub_speaking">Bercakap dalam %1$s</string>
+    <string name="dub_needs_subtitle_file">Bacakan sari kata memerlukan fail sari kata. Hidupkan sari kata yang dimuatkan atau diterjemah</string>
+    <string name="dub_cant_read">Tidak dapat membaca sari kata ini untuk dibacakan</string>
+    <string name="dub_default_voice">suara lalai</string>
+    <string name="dub_no_engine">Peranti ini tiada enjin teks ke pertuturan. Tambah satu dalam tetapan sistem untuk mendengar sari kata</string>
+    <string name="dub_no_voice">Tiada suara %1$s pada peranti ini. Tambahkannya dalam tetapan teks ke pertuturan sistem</string>
+    <string name="dub_passthrough">Bacakan sari kata tidak tersedia semasa bunyi dihantar ke penerima tanpa dinyahkod (passthrough)</string>
 </resources>

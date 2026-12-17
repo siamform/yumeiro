@@ -5680,4 +5680,14 @@
     <string name="ws_none">এখনো কোনো ওয়েবসাইট নেই।</string>
     <string name="ws_title">ওয়েবসাইট উৎস</string>
     <string name="ws_yours">আপনার ওয়েবসাইট</string>
+    <string name="dub_speak_subtitles">সাবটাইটেল পড়ে শোনাও (AI ডাব)</string>
+    <string name="dub_summary">মূল শব্দ কমিয়ে সাবটাইটেল জোরে পড়ে শোনায়</string>
+    <string name="dub_preparing">কণ্ঠ তৈরি হচ্ছে…</string>
+    <string name="dub_speaking">%1$s-এ বলছে</string>
+    <string name="dub_needs_subtitle_file">সাবটাইটেল পড়ে শোনাতে একটি সাবটাইটেল ফাইল লাগে। লোড করা বা অনুবাদ করা সাবটাইটেল চালু করুন</string>
+    <string name="dub_cant_read">এই সাবটাইটেল পড়ে শোনানোর জন্য পড়া যায়নি</string>
+    <string name="dub_default_voice">ডিফল্ট কণ্ঠ</string>
+    <string name="dub_no_engine">এই ডিভাইসে কোনো টেক্সট-টু-স্পিচ ইঞ্জিন নেই। সাবটাইটেল শুনতে সিস্টেম সেটিংসে একটি যোগ করুন</string>
+    <string name="dub_no_voice">এই ডিভাইসে %1$s কণ্ঠ নেই। সিস্টেমের টেক্সট-টু-স্পিচ সেটিংসে এটি যোগ করুন</string>
+    <string name="dub_passthrough">শব্দ ডিকোড না করে রিসিভারে গেলে (passthrough) সাবটাইটেল পড়ে শোনানো যায় না</string>
 </resources>

@@ -5680,4 +5680,14 @@
     <string name="ws_none">還沒有網站。</string>
     <string name="ws_title">網站來源</string>
     <string name="ws_yours">你的網站</string>
+    <string name="dub_speak_subtitles">朗讀字幕（AI 配音）</string>
+    <string name="dub_summary">在調低的原聲上朗讀字幕</string>
+    <string name="dub_preparing">正在準備語音…</string>
+    <string name="dub_speaking">正在用%1$s朗讀</string>
+    <string name="dub_needs_subtitle_file">朗讀字幕需要字幕檔。請開啟已載入或已翻譯的字幕</string>
+    <string name="dub_cant_read">無法讀取此字幕進行朗讀</string>
+    <string name="dub_default_voice">預設語音</string>
+    <string name="dub_no_engine">此裝置沒有文字轉語音引擎。請在系統設定中新增一個以收聽字幕</string>
+    <string name="dub_no_voice">此裝置沒有%1$s語音。請在系統文字轉語音設定中新增</string>
+    <string name="dub_passthrough">聲音以未解碼方式直通到接收器（passthrough）時，無法使用朗讀字幕</string>
 </resources>

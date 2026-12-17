@@ -5686,4 +5686,15 @@
     <string name="ws_none">No websites yet.</string>
     <string name="ws_title">Website sources</string>
     <string name="ws_yours">Your websites</string>
+    <!-- r54 item 8: Speak subtitles (AI dub) -->
+    <string name="dub_speak_subtitles">Speak subtitles (AI dub)</string>
+    <string name="dub_summary">Reads the subtitle aloud over the lowered original sound</string>
+    <string name="dub_preparing">Getting the voice ready…</string>
+    <string name="dub_speaking">Speaking in %1$s</string>
+    <string name="dub_needs_subtitle_file">Speak subtitles reads a subtitle file. Turn on a loaded or translated subtitle</string>
+    <string name="dub_cant_read">Couldn\'t read this subtitle to speak it</string>
+    <string name="dub_default_voice">the default voice</string>
+    <string name="dub_no_engine">This device has no text-to-speech engine. Add one in the system settings to hear subtitles</string>
+    <string name="dub_no_voice">No %1$s voice on this device. Add it in the system text-to-speech settings</string>
+    <string name="dub_passthrough">Speak subtitles isn\'t available while the sound goes to the receiver undecoded (passthrough)</string>
 </resources>

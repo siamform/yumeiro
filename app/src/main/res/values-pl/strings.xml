@@ -5680,4 +5680,14 @@
     <string name="ws_none">Brak stron.</string>
     <string name="ws_title">Źródła ze stron</string>
     <string name="ws_yours">Twoje strony</string>
+    <string name="dub_speak_subtitles">Czytaj napisy na głos (dubbing AI)</string>
+    <string name="dub_summary">Czyta napisy na głos na tle ściszonego oryginalnego dźwięku</string>
+    <string name="dub_preparing">Przygotowywanie głosu…</string>
+    <string name="dub_speaking">Mówi w języku: %1$s</string>
+    <string name="dub_needs_subtitle_file">Czytanie napisów wymaga pliku napisów. Włącz wczytane lub przetłumaczone napisy</string>
+    <string name="dub_cant_read">Nie udało się odczytać tych napisów, aby je przeczytać</string>
+    <string name="dub_default_voice">domyślny głos</string>
+    <string name="dub_no_engine">To urządzenie nie ma mechanizmu zamiany tekstu na mowę. Dodaj go w ustawieniach systemu, aby słyszeć napisy</string>
+    <string name="dub_no_voice">Brak głosu dla języka %1$s na tym urządzeniu. Dodaj go w systemowych ustawieniach zamiany tekstu na mowę</string>
+    <string name="dub_passthrough">Czytanie napisów jest niedostępne, gdy dźwięk trafia do amplitunera bez dekodowania (passthrough)</string>
 </resources>
