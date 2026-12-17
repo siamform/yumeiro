@@ -103,9 +103,12 @@ object PlayerScreenshot {
         a == 0 || maxOf(r, g, b) <= 6
     }
 
+    /** Anything but letters, digits, dot, underscore and dash (compiled once; see RegexWarmup). */
+    private val UNSAFE_NAME = Regex("[^\\p{L}\\p{N}._-]+")
+
     /** "Show name - Ep 3" at [now] → "Show_name_-_Ep_3_20261217-081500.jpg" (safe on every file system). Pure. */
     fun fileName(title: String, now: Long): String {
-        val base = title.replace(Regex("[^\\p{L}\\p{N}._-]+"), "_").trim('_', '.').take(60).ifBlank { "Yumeiro" }
+        val base = title.replace(UNSAFE_NAME, "_").trim('_', '.').take(60).ifBlank { "Yumeiro" }
         val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date(now))
         return "${base}_$stamp.jpg"
     }
