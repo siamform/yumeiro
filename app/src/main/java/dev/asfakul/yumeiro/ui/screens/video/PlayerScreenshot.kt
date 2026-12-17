@@ -75,7 +75,7 @@ object PlayerScreenshot {
         if (isBlankFrame(samplePixels(bmp))) { bmp.recycle(); protectedFrame(context); return }
         val name = fileName(title, System.currentTimeMillis())
         Thread({
-            val where = runCatching { save(app, bmp, name) }.getOrNull()
+            val where = runCatching { ScreenshotStore.save(app, bmp, name) }.getOrNull()
             bmp.recycle()
             Handler(Looper.getMainLooper()).post {
                 if (where != null) AppMessages.success(context, tr(R.string.player_screenshot_saved, "Screenshot saved to %1\$s", where))
@@ -109,9 +109,14 @@ object PlayerScreenshot {
         val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date(now))
         return "${base}_$stamp.jpg"
     }
+}
+
+/** r55 item 21: writes the screenshot JPEG (MediaStore on Android 10+, a Pictures folder on Android 9). */
+private object ScreenshotStore {
+    private const val FOLDER = PlayerScreenshot.FOLDER
 
     /** Writes the JPEG; returns the folder shown to the user, or null. Throws on I/O errors (the caller catches). */
-    private fun save(app: Context, bmp: Bitmap, name: String): String? =
+    fun save(app: Context, bmp: Bitmap, name: String): String? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveToMediaStore(app, bmp, name) else saveToFolder(app, bmp, name)
 
     private fun saveToMediaStore(app: Context, bmp: Bitmap, name: String): String? {

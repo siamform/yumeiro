@@ -73,8 +73,8 @@ object PlayerKit {
     val Rim = 0.5.dp
     val ActiveFill: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.22f)
     val ActiveRim: Color @Composable @ReadOnlyComposable get() = SpotifyGreen.copy(alpha = 0.45f)
-    val PressScale = 0.92f
-    val FocusScale = 1.08f
+    const val PRESS_SCALE = 0.92f
+    const val FOCUS_SCALE = 1.08f
 
     /**
      * Yumeiro's info chips under the title (r42): 12 sp w600 in the accent on 15 % of it, 8 dp corners, 8 / 2 padding.
@@ -137,7 +137,7 @@ internal fun PlayerTile(
     val focused by source.collectIsFocusedAsState()
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        when { pressed -> PlayerKit.PressScale; focused -> PlayerKit.FocusScale; else -> 1f },
+        when { pressed -> PlayerKit.PRESS_SCALE; focused -> PlayerKit.FOCUS_SCALE; else -> 1f },
         spring(dampingRatio = 0.6f, stiffness = 700f), label = "tile",
     )
     val ctx = androidx.compose.ui.platform.LocalContext.current

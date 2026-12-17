@@ -671,7 +671,7 @@ fun VideoPlayerCenterControls(
         val playPressed by playSource.collectIsPressedAsState()
         val playFocused by playSource.collectIsFocusedAsState()
         val playScale by androidx.compose.animation.core.animateFloatAsState(
-            if (playPressed) PlayerKit.PressScale else 1f,
+            if (playPressed) PlayerKit.PRESS_SCALE else 1f,
             androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 700f), label = "play",
         )
         Box(
