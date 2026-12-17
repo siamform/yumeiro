@@ -173,15 +173,29 @@ def render(n, f):
     return name
 
 
+def available():
+    """(number, feature) for every feature whose captures exist, numbered in order."""
+    out = []
+    for f in FEATURES:
+        try:
+            [find(form, name) for _, form, name in f["shots"]]
+        except FileNotFoundError:
+            continue
+        out.append((len(out) + 1, f))
+    return out
+
+
 if __name__ == "__main__":
     only = set(sys.argv[3:])
-    done, skipped = [], []
-    for n, f in enumerate(FEATURES, 1):
+    done, skipped, n = [], [], 0
+    for f in FEATURES:  # numbered in order among the features whose captures exist
+        try:
+            [find(form, name) for _, form, name in f["shots"]]
+        except FileNotFoundError as e:
+            skipped.append(f"{f['id']}: missing {e}"); continue
+        n += 1
         if only and f["id"] not in only:
             continue
-        try:
-            done.append(render(n, f))
-        except FileNotFoundError as e:
-            skipped.append(f"{f['id']}: missing {e}")
+        done.append(render(n, f))
     print("wrote", len(done)); [print("  ", x) for x in done]
     print("skipped", len(skipped)); [print("  ", x) for x in skipped]

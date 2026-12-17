@@ -104,7 +104,7 @@ class Intro:
         self.sub = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(self.sub)
         fs = font("manrope_semibold.ttf", 40); s = "Everything new in r54"
         d.text(((W - d.textlength(s, font=fs)) / 2, H / 2 + 110), s, font=fs, fill=acc)
-        fp = font("unbounded_600.ttf", 22); s2 = f"{len(FEATURES)} FEATURES  ·  REAL CAPTURES  ·  PHONE & ANDROID TV"
+        fp = font("unbounded_600.ttf", 22); s2 = f"{len(M.available())} FEATURES  ·  REAL CAPTURES  ·  PHONE & ANDROID TV"
         d.text(((W - d.textlength(s2, font=fp)) / 2, H / 2 + 185), s2, font=fp, fill=(196, 188, 180))
 
     def frame(self, t):
@@ -137,7 +137,7 @@ class Grid:
         a = (np.clip(1.25 - d, 0, 1) * 200).astype(np.uint8)
         self.scrim = Image.new("RGBA", (W, H), (8, 6, 14, 0)); self.scrim.putalpha(Image.fromarray(a))
         self.label = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(self.label)
-        f1 = font("unbounded_800.ttf", 96); s1 = f"{len(FEATURES)} new features"
+        f1 = font("unbounded_800.ttf", 96); s1 = f"{len(M.available())} new features"
         dl.text(((W - dl.textlength(s1, font=f1)) / 2, H / 2 - 90), s1, font=f1, fill=INK)
         f2 = font("manrope_semibold.ttf", 34); s2 = "Every screen captured from the real app"
         dl.text(((W - dl.textlength(s2, font=f2)) / 2, H / 2 + 40), s2, font=f2, fill=acc)
@@ -235,13 +235,13 @@ def main():
     raw = sys.argv[1]
     M.RAW = raw.rstrip("/") + "/"
     mock_dir = os.path.join(M.HERE, "..", "mockups")
-    idx = {f["id"]: i for i, f in enumerate(FEATURES, 1)}
+    avail = {f["id"]: (n, f) for n, f in M.available()}
     scenes = [Intro(INTRO)]
     for fid, d in ORDER:
-        try:
-            scenes.append(Scene(idx[fid], FEATURES[idx[fid] - 1], d))
-        except FileNotFoundError as e:
-            print("skip", fid, e)
+        if fid in avail:
+            scenes.append(Scene(*avail[fid], d))
+        else:
+            print("skip", fid)
     scenes.insert(len(scenes) - 1, Grid(GRID, mock_dir))
     scenes.append(Outro(OUTRO))
     starts, t0 = [], 0.0

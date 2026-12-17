@@ -261,6 +261,9 @@ class R54MarketingShotsDeviceTest {
         // The countdown is 3 s: capture at once.
         val shown = card && has("video_up_next_card")
         FirstRun.shot("r54m_${form}_${themeName}_${name}_up_next")
+        // The card animates in; two more frames inside the countdown, the best one is used.
+        pause(600); FirstRun.shot("r54m_${form}_${themeName}_${name}_up_next_b")
+        pause(600); FirstRun.shot("r54m_${form}_${themeName}_${name}_up_next_c")
         if (shown) ok += "${name}_up_next" else missing += "${name}_up_next"
         log("R54M_SHOT ${form}_${themeName}_${name}_up_next ${if (shown) "ok" else "missing"}")
         if (!card) return
@@ -465,6 +468,9 @@ class R54MarketingShotsDeviceTest {
                 scrollShow("reader_rot_landscape")
                 snap("reader_settings", has("reader_settings_sheet"))
                 scrollShow("reader_opt_load_all")
+                runCatching { rule.onAllNodesWithTag("reader_opt_load_all", true)[0].performClick() }; pause(1_200)
+                runCatching { scrollShow("reader_preload_5") }
+                runCatching { rule.onAllNodesWithTag("reader_preload_5", true)[0].performClick() }; pause(1_200)
                 snap("reader_loading", has("reader_opt_load_all"))
                 runCatching { rule.onAllNodesWithTag("reader_rot_landscape", true)[0].performScrollTo().performClick() }
                 runCatching { rule.waitUntil(15_000) { rule.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE } }
