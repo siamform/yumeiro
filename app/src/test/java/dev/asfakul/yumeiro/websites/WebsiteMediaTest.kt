@@ -133,4 +133,14 @@ class WebsiteMediaTest {
         assertNull(SitePages.numberIn("Privacy"))
         assertEquals(12.5f, SitePages.numberIn("Chapter 12.5"))
     }
+
+    @Test fun g_copyProtectedPlayerIsNamed() {
+        val widevine = "<html><body><div id=\"player\"></div><script>player.setup({file:'/v/1.mpd',drm:{'com.widevine.alpha':{url:'https://lic.example.com/wv'}}})</script></body></html>"
+        val licence = "<script>var cfg = { \"licenseUrl\": \"https://lic.example.com\" };</script>"
+        val plain = "<html><body><iframe src=\"https://player.example.com/e/abc\"></iframe><video src=\"/v/1.mp4\"></video><p>Watch now, no DRM talk here: playUrl = '/v/1.m3u8'</p></body></html>"
+        assertTrue(SiteTraits.drm(widevine))
+        assertTrue(SiteTraits.drm(licence))
+        assertFalse("an ordinary player page isn't copy-protected", SiteTraits.drm(plain))
+        assertFalse(SiteTraits.drm(mangaDetail(3)))
+    }
 }

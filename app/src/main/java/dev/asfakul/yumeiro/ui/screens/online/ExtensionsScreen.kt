@@ -140,7 +140,9 @@ fun ExtensionsScreen(
     val jsState by dev.asfakul.yumeiro.sources.js.JsSources.state.collectAsState()
     val novelState by dev.asfakul.yumeiro.sources.novel.NovelSources.state.collectAsState()
     val stremio by dev.asfakul.yumeiro.sources.stremio.StremioAddons.addons.collectAsState()
-    val shelfRows = remember(engine.installed, tachi.installed, jsState.installed, scripts.installed, novelState.installed, stremio) { ExtensionShelf.rows() }
+    // r56 item 33: added websites are shelf rows too, so the shelf follows them (an added site shows at once).
+    val websites by dev.asfakul.yumeiro.sources.websites.WebsiteSources.sites.collectAsState()
+    val shelfRows = remember(engine.installed, tachi.installed, jsState.installed, scripts.installed, novelState.installed, stremio, websites) { ExtensionShelf.rows() }
     val otherRows = remember(shelfRows, media, providers, query) {
         ExtensionShelf.page(shelfRows, media, providers, query).filter { it.provider != ExtensionShelf.Provider.CLOUDSTREAM }
     }

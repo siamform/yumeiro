@@ -89,8 +89,9 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
         val raw = BridgeIds.unfix(mainUrl, data)
         val play = runCatching { json.decodeFromString<Play>(raw) }.getOrElse { Play(raw) }
-        val links = play.links.ifEmpty { SiteLinks.of(SiteHttp.read(profile, play.page), play.page) }
-        return SitePlay(name, play.page).run(links, subtitleCallback, callback)
+        val html = if (play.links.isEmpty()) SiteHttp.read(profile, play.page) else null
+        val links = play.links.ifEmpty { SiteLinks.of(html.orEmpty(), play.page) }
+        return SitePlay(name, play.page, html != null && SiteTraits.drm(html)).run(links, subtitleCallback, callback)
     }
 
     private fun SiteCards.Card.toResult(): SearchResponse = newMovieSearchResponse(title, url, TvType.Movie) { posterUrl = poster }

@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">该网站会先显示浏览器验证，Yumeiro 暂时无法读取其页面。</string>
     <string name="ws_help_any">通过地址添加电影、剧集、漫画或小说网站。Yumeiro 会读取其页面（作品、搜索、剧集或章节），并在自己的播放器和阅读器中打开。需要浏览器验证、登录、Yumeiro 无法运行的脚本或有复制保护（DRM）的网站可能无法使用。</string>
     <string name="ws_script_only">此网站使用 Yumeiro 无法运行的脚本生成页面，因此无法读取其作品。</string>
+    <string name="ws_drm">此作品的播放器受版权保护 (DRM)，只能在该网站上播放。</string>
     <string name="ws_no_pages">Yumeiro 在此章节页面上找不到图片。</string>
     <string name="ws_no_text">Yumeiro 在此章节页面上找不到正文。</string>
     <string name="ws_pin">固定到 Space</string>

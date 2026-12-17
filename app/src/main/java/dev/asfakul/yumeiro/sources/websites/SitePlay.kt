@@ -27,9 +27,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  * countdown page → host). When nothing gives a stream, the site's own player frame is opened
  * off-screen ([dev.asfakul.yumeiro.online.web.HeadlessCapture]) and the video it starts is played.
  */
-class SitePlay(private val source: String, private val page: String) {
+class SitePlay(private val source: String, private val page: String, drmSeen: Boolean = false) {
     private val seen = HashSet<String>()
     @Volatile private var found = 0
+    /** r56 item 33: a page on the way asked for copy protection (see [SiteTraits.drm]). */
+    @Volatile private var drm = drmSeen
 
     private class Hop(val link: SiteLinks.Link, val referer: String)
 
@@ -44,7 +46,9 @@ class SitePlay(private val source: String, private val page: String) {
             depth++
         }
         if (found == 0) capture(links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }?.url ?: page, emit)
-        Log.i(TAG, "$source: ${links.size} links, ${seen.size} looked at, $found streams")
+        Log.i(TAG, "$source: ${links.size} links, ${seen.size} looked at, $found streams${if (drm) ", copy-protected player" else ""}")
+        // r56 item 33: honest about copy protection: the reason, not "No playable sources".
+        if (found == 0 && drm) throw dev.asfakul.yumeiro.online.ExtensionManager.ExtensionException(SiteReader.drmProtected())
         return found > 0
     }
 
@@ -60,6 +64,7 @@ class SitePlay(private val source: String, private val page: String) {
         pages.take(MAX_READ).map { h ->
             async(Dispatchers.IO) {
                 val html = withTimeoutOrNull(READ_MS) { runCatching { SiteHttp.fetch(h.link.url, h.referer) }.getOrNull() }
+                if (html != null && SiteTraits.drm(html)) drm = true
                 html?.let { SiteLinks.of(it, h.link.url).take(MAX_NEXT).map { n -> Hop(n.copy(label = n.label.ifBlank { h.link.label }), h.link.url) } }.orEmpty()
             }
         }.awaitAll().flatten()

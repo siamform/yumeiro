@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Diese Website zeigt zuerst eine Browserprüfung, daher kann Yumeiro ihre Seiten noch nicht lesen.</string>
     <string name="ws_help_any">Füge eine Film-, Serien-, Manga- oder Roman-Website über ihre Adresse hinzu. Yumeiro liest ihre Seiten (Titel, Suche, Folgen oder Kapitel) und öffnet sie im eigenen Player und Reader. Websites mit Browserprüfung, Anmeldung, Skripten, die Yumeiro nicht ausführen kann, oder Kopierschutz (DRM) funktionieren eventuell nicht.</string>
     <string name="ws_script_only">Diese Website baut ihre Seiten mit Skripten auf, die Yumeiro nicht ausführen kann, daher kann es ihre Titel nicht lesen.</string>
+    <string name="ws_drm">Der Player dieses Titels ist kopiergeschützt (DRM), daher läuft er nur auf der Website selbst.</string>
     <string name="ws_no_pages">Yumeiro hat auf der Seite dieses Kapitels keine Bilder gefunden.</string>
     <string name="ws_no_text">Yumeiro hat auf der Seite dieses Kapitels keinen Text gefunden.</string>
     <string name="ws_pin">An Space anheften</string>

@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Este site mostra primeiro uma verificação do navegador, então o Yumeiro ainda não consegue ler as páginas.</string>
     <string name="ws_help_any">Adicione um site de filmes, séries, mangá ou novels pelo endereço. O Yumeiro lê as páginas (títulos, pesquisa, episódios ou capítulos) e abre-as no seu próprio player e leitores. Sites com verificação do navegador, login, scripts que o Yumeiro não consegue executar ou proteção contra cópia (DRM) podem não funcionar.</string>
     <string name="ws_script_only">Este site monta as páginas com scripts que o Yumeiro não consegue executar, por isso não consegue ler os títulos.</string>
+    <string name="ws_drm">O player deste título tem proteção contra cópia (DRM), por isso só reproduz no próprio site.</string>
     <string name="ws_no_pages">O Yumeiro não encontrou imagens na página deste capítulo.</string>
     <string name="ws_no_text">O Yumeiro não encontrou texto na página deste capítulo.</string>
     <string name="ws_pin">Fixar no Space</string>

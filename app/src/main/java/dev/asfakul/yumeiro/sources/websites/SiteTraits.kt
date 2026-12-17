@@ -12,6 +12,11 @@ import org.jsoup.nodes.Document
 private val RX_TRAITS_MANGA = Regex("""\b(?:manga|manhwa|manhua|comics?|webtoons?|scans?)\b""", RegexOption.IGNORE_CASE)
 private val RX_TRAITS_NOVEL = Regex("""\b(?:novels?|light ?novels?|web ?novels?|lightnovel|webnovel)\b""", RegexOption.IGNORE_CASE)
 private val RX_TRAITS_VIDEO = Regex("""\b(?:movies?|films?|series|tv|drama|anime|watch|stream(?:ing)?|episodes?)\b""", RegexOption.IGNORE_CASE)
+// r56 item 33: a player set up for copy protection (EME key systems or a licence server in its setup).
+private val RX_TRAITS_DRM = Regex(
+    """com\.widevine\.alpha|com\.microsoft\.playready|com\.apple\.fps|widevine[-_ ]?(?:license|licence|proxy|server)|\b(?:licenseUrl|licenceUrl|laUrl|drm_license|serverCertificate)["']?\s*[:=]|requestMediaKeySystemAccess""",
+    RegexOption.IGNORE_CASE,
+)
 private val RX_TRAITS_LATEST = Regex("""\b(?:latest|new|updates?|recent)\b""", RegexOption.IGNORE_CASE)
 
 /** r55 item 33: what kind of website a page belongs to (video, manga or novel) and whether it is only a script shell. */
@@ -41,6 +46,12 @@ object SiteTraits {
         val mount = doc.selectFirst("#root, #app, #__next, #__nuxt, [data-reactroot], app-root") != null
         return doc.body().text().length < SHELL_TEXT && (mount || doc.select("script[src]").size >= SHELL_SCRIPTS)
     }
+
+    /**
+     * r56 item 33: the page's player asks for copy protection (Widevine, PlayReady, FairPlay or a licence server).
+     * Yumeiro never works around it; such a title says so instead of "No playable sources".
+     */
+    fun drm(html: String): Boolean = RX_TRAITS_DRM.containsMatchIn(html)
 
     /** The id of a site's manga / novel source (stable across refreshes of the same host). */
     fun idOf(p: SiteProbe.Profile): String = "website:" + SiteText.bare(SiteText.host(p.base).orEmpty())

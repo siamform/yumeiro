@@ -58,6 +58,9 @@ object SiteReader {
         SiteProbe.Why.SCRIPT_ONLY -> tr(R.string.ws_script_only, "This website builds its pages with scripts Yumeiro can't run, so it can't read its titles.")
     }
 
+    /** r56 item 33: the title's player is copy-protected; Yumeiro doesn't work around that. */
+    fun drmProtected(): String = tr(R.string.ws_drm, "This title's player is copy-protected (DRM), so it only plays on the website itself.")
+
     fun noPages(): String = tr(R.string.ws_no_pages, "Yumeiro found no pictures on this chapter's page.")
     fun noText(): String = tr(R.string.ws_no_text, "Yumeiro found no story text on this chapter's page.")
 }

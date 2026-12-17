@@ -5682,6 +5682,7 @@
     <string name="ws_browser_check">Ce site affiche d\'abord une vérification du navigateur, Yumeiro ne peut donc pas encore lire ses pages.</string>
     <string name="ws_help_any">Ajoutez un site de films, séries, mangas ou romans par son adresse. Yumeiro lit ses pages (titres, recherche, épisodes ou chapitres) et les ouvre dans son propre lecteur. Les sites avec vérification du navigateur, connexion, scripts que Yumeiro ne peut pas exécuter ou protection contre la copie (DRM) peuvent ne pas fonctionner.</string>
     <string name="ws_script_only">Ce site construit ses pages avec des scripts que Yumeiro ne peut pas exécuter, il ne peut donc pas lire ses titres.</string>
+    <string name="ws_drm">Le lecteur de ce titre est protégé contre la copie (DRM), il ne se lit donc que sur le site lui-même.</string>
     <string name="ws_no_pages">Yumeiro n\'a trouvé aucune image sur la page de ce chapitre.</string>
     <string name="ws_no_text">Yumeiro n\'a trouvé aucun texte sur la page de ce chapitre.</string>
     <string name="ws_pin">Épingler à Space</string>
