@@ -451,6 +451,8 @@ class R54MarketingShotsDeviceTest {
                 openReaderSettings()
                 scrollShow("reader_rot_landscape")
                 snap("reader_settings", has("reader_settings_sheet"))
+                scrollShow("reader_opt_load_all")
+                snap("reader_loading", has("reader_opt_load_all"))
                 runCatching { rule.onAllNodesWithTag("reader_rot_landscape", true)[0].performScrollTo().performClick() }
                 runCatching { rule.waitUntil(15_000) { rule.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE } }
                 runCatching { rule.onAllNodesWithTag("reader_settings_done", true)[0].performClick() }; pause(2_500)
