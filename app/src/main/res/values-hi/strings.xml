@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Refract में Integrations → Access and connected apps खोलें और कुंजी बनाएं। Profile read, Library read और History write चुनें।</string>
     <string name="rf_step3">यहां Refract कार्ड पर साइन इन टैप करें, कुंजी पेस्ट करें और जांचें और सेव करें टैप करें। सेव करने से पहले Yumeiro Refract से पूछता है कि कुंजी काम करती है या नहीं।</string>
     <string name="rf_tip1">कुंजी Refract में एक बार दिखती है, इस डिवाइस पर एन्क्रिप्ट होकर रहती है और सिर्फ़ Refract को भेजी जाती है। इसे कभी भी Refract में रद्द करें।</string>
+    <string name="rd_rotation">घुमाव</string>
+    <string name="rd_rot_follow">फ़ोन के अनुसार</string>
+    <string name="rd_rot_portrait">पोर्ट्रेट</string>
+    <string name="rd_rot_landscape">लैंडस्केप</string>
 </resources>

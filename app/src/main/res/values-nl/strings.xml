@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Open in Refract Integrations → Access and connected apps en maak een sleutel. Vink Profile read, Library read en History write aan.</string>
     <string name="rf_step3">Tik hier op de Refract-kaart op Inloggen, plak de sleutel en tik op Controleren en opslaan. Yumeiro vraagt Refract of de sleutel werkt voordat hij wordt opgeslagen.</string>
     <string name="rf_tip1">De sleutel wordt één keer getoond in Refract, versleuteld op dit apparaat bewaard en alleen naar Refract gestuurd. Trek hem op elk moment in via Refract.</string>
+    <string name="rd_rotation">Draaien</string>
+    <string name="rd_rot_follow">Zoals de telefoon</string>
+    <string name="rd_rot_portrait">Staand</string>
+    <string name="rd_rot_landscape">Liggend</string>
 </resources>

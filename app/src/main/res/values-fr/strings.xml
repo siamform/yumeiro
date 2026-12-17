@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Dans Refract, ouvrez Integrations → Access and connected apps et créez une clé. Cochez Profile read, Library read et History write.</string>
     <string name="rf_step3">Touchez Se connecter sur la carte Refract ici, collez la clé et touchez Vérifier et enregistrer. Yumeiro demande à Refract si la clé fonctionne avant de l’enregistrer.</string>
     <string name="rf_tip1">La clé n’est affichée qu’une fois dans Refract, elle est stockée chiffrée sur cet appareil et envoyée uniquement à Refract. Révoquez-la dans Refract à tout moment.</string>
+    <string name="rd_rotation">Rotation</string>
+    <string name="rd_rot_follow">Comme le téléphone</string>
+    <string name="rd_rot_portrait">Portrait</string>
+    <string name="rd_rot_landscape">Paysage</string>
 </resources>

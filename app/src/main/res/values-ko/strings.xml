@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Refract에서 Integrations → Access and connected apps를 열고 키를 만드세요. Profile read, Library read와 History write를 선택합니다.</string>
     <string name="rf_step3">여기 Refract 카드에서 로그인을 누르고 키를 붙여 넣은 뒤 확인 후 저장을 누르세요. Yumeiro가 저장 전에 Refract에 키가 작동하는지 확인합니다.</string>
     <string name="rf_tip1">키는 Refract에서 한 번만 표시되며, 이 기기에 암호화되어 저장되고 Refract로만 전송됩니다. 언제든 Refract에서 취소할 수 있습니다.</string>
+    <string name="rd_rotation">화면 방향</string>
+    <string name="rd_rot_follow">휴대전화 설정 따름</string>
+    <string name="rd_rot_portrait">세로</string>
+    <string name="rd_rot_landscape">가로</string>
 </resources>

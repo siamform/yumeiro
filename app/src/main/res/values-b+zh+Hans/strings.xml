@@ -5576,4 +5576,8 @@
     <string name="rf_step2">在 Refract 中打开 Integrations → Access and connected apps 并创建密钥。勾选 Profile read, Library read 和 History write。</string>
     <string name="rf_step3">点按此处 Refract 卡片上的登录，粘贴密钥并点按检查并保存。Yumeiro 会在保存前向 Refract 确认密钥可用。</string>
     <string name="rf_tip1">密钥在 Refract 中只显示一次，加密保存在此设备上，只发送给 Refract。可随时在 Refract 中撤销。</string>
+    <string name="rd_rotation">屏幕方向</string>
+    <string name="rd_rot_follow">跟随手机</string>
+    <string name="rd_rot_portrait">竖屏</string>
+    <string name="rd_rot_landscape">横屏</string>
 </resources>

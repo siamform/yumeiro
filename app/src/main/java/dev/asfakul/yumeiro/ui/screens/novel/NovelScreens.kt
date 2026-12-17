@@ -1052,6 +1052,8 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
         }
         translating = false
     }
+    // r53 item 16: hold the reader in portrait or landscape while it is open.
+    dev.asfakul.yumeiro.ui.components.HoldReaderRotation(st.rotation)
     DisposableEffect(st.keepScreenOn) {
         hostView.keepScreenOn = st.keepScreenOn
         onDispose { hostView.keepScreenOn = false }
@@ -1228,7 +1230,9 @@ private fun NovelReaderPanel(
     onSize: (Int) -> Unit, onLayout: (NovelReaderPrefs.Settings) -> Unit, onChange: (NovelReaderPrefs.Settings) -> Unit,
     onTarget: (String) -> Unit, onDone: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).background(GlassFill).verticalScroll(androidx.compose.foundation.rememberScrollState())
+    // r53 item 16: in landscape the screen is short; the panel takes at most 45% of it so the text stays in view.
+    val panelMax = minOf(340.dp, (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp)
+    Column(Modifier.fillMaxWidth().heightIn(max = panelMax).background(GlassFill).verticalScroll(androidx.compose.foundation.rememberScrollState())
         .padding(horizontal = 16.dp, vertical = 6.dp).testTag("novel_settings")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { onSize(st.size - 1) }, modifier = Modifier.testTag("novel_size_down")) { Text(stringResource(R.string.a), color = TextPrimary, fontSize = 15.sp) }
@@ -1269,6 +1273,7 @@ private fun NovelReaderPanel(
         androidx.compose.foundation.layout.FlowRow {
             NovelReaderPrefs.MARGINS.forEachIndexed { i, m -> NovelChip("$m", st.margin == m, "novel_margin_$i") { onLayout(st.copy(margin = m)) } }
         }
+        dev.asfakul.yumeiro.ui.components.ReaderRotationChips(st.rotation, "novel", { l, on, t, c -> NovelChip(l, on, t, c) }) { onChange(st.copy(rotation = it)) }
         NovelToggle(tr(R.string.novel_justify, "Justify text"), st.justify, "novel_opt_justify") { onChange(st.copy(justify = it)) }
         NovelToggle(tr(R.string.reader_keep_screen_on, "Keep the screen on"), st.keepScreenOn, "novel_opt_keep_on") { onChange(st.copy(keepScreenOn = it)) }
         NovelToggle(tr(R.string.novel_volume_keys, "Volume keys scroll the text"), st.volumeKeys, "novel_opt_volume") { onChange(st.copy(volumeKeys = it)) }

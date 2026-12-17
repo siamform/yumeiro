@@ -954,6 +954,7 @@ private fun MangaReaderChapter(
     var mode by remember { mutableStateOf(MangaReaderPrefs.mode(context, providerId, mangaUrl)) }
     val vertical = mode == MangaReaderControls.Mode.WEBTOON
     var rs by remember { mutableStateOf(MangaReaderPrefs.settings(context)) }
+    dev.asfakul.yumeiro.ui.components.HoldReaderRotation(rs.rotation)
     var settingsOpen by remember { mutableStateOf(false) }
     val nav = remember { ReaderNav() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -1553,6 +1554,9 @@ private fun MangaReaderSettingsSheet(
                 }
                 Text(tr(R.string.reader_mode_saved_for_title, "Kept for this title. New titles start with it too."), color = TextTertiary, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
+                // r53 item 16: hold the reader in portrait or landscape (phones and tablets; a TV does not rotate).
+                dev.asfakul.yumeiro.ui.components.ReaderRotationChips(s.rotation, "reader", { l, on, t, c -> Chip(l, on, t, c) }) { onChange(s.copy(rotation = it)) }
+                if (!dev.asfakul.yumeiro.Edition.isTv) Spacer(Modifier.height(10.dp))
                 Toggle(tr(R.string.reader_tap_zones, "Tap the sides to turn pages"), s.tapZones, "reader_opt_tap") { onChange(s.copy(tapZones = it)) }
                 Toggle(tr(R.string.reader_volume_keys, "Volume keys turn pages"), s.volumeKeys, "reader_opt_volume") { onChange(s.copy(volumeKeys = it)) }
                 Toggle(tr(R.string.reader_keep_screen_on, "Keep the screen on"), s.keepScreenOn, "reader_opt_keep_on") { onChange(s.copy(keepScreenOn = it)) }

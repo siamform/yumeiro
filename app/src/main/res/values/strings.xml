@@ -5581,4 +5581,8 @@
     <string name="rf_step2">In Refract open Integrations → Access and connected apps and create a key. Tick Profile read, Library read and History write.</string>
     <string name="rf_step3">Tap Sign in on the Refract card here, paste the key and tap Check and save. Yumeiro asks Refract whether the key works before saving it.</string>
     <string name="rf_tip1">The key is shown once in Refract, is stored encrypted on this device and only sent to Refract. Revoke it in Refract at any time.</string>
+    <string name="rd_rotation">Rotation</string>
+    <string name="rd_rot_follow">Follow the phone</string>
+    <string name="rd_rot_portrait">Portrait</string>
+    <string name="rd_rot_landscape">Landscape</string>
 </resources>

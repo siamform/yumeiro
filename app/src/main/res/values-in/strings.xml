@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Di Refract buka Integrations → Access and connected apps lalu buat kunci. Centang Profile read, Library read dan History write.</string>
     <string name="rf_step3">Ketuk Masuk di kartu Refract di sini, tempel kunci, lalu ketuk Periksa dan simpan. Yumeiro menanyakan ke Refract apakah kunci berfungsi sebelum menyimpannya.</string>
     <string name="rf_tip1">Kunci hanya ditampilkan sekali di Refract, disimpan terenkripsi di perangkat ini, dan hanya dikirim ke Refract. Cabut kapan saja di Refract.</string>
+    <string name="rd_rotation">Rotasi</string>
+    <string name="rd_rot_follow">Ikuti ponsel</string>
+    <string name="rd_rot_portrait">Potret</string>
+    <string name="rd_rot_landscape">Lanskap</string>
 </resources>

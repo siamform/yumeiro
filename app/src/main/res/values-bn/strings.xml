@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Refract-এ Integrations → Access and connected apps খুলে একটি কী তৈরি করুন। Profile read, Library read ও History write টিক দিন।</string>
     <string name="rf_step3">এখানে Refract কার্ডে সাইন ইন ট্যাপ করুন, কী পেস্ট করে যাচাই করে সেভ করুন ট্যাপ করুন। সেভের আগে Yumeiro Refract-কে জিজ্ঞেস করে কী কাজ করে কিনা।</string>
     <string name="rf_tip1">কী Refract-এ একবারই দেখানো হয়, এই ডিভাইসে এনক্রিপ্ট করে রাখা হয় এবং শুধু Refract-এ পাঠানো হয়। যেকোনো সময় Refract-এ বাতিল করুন।</string>
+    <string name="rd_rotation">ঘোরানো</string>
+    <string name="rd_rot_follow">ফোনের মতো</string>
+    <string name="rd_rot_portrait">পোর্ট্রেট</string>
+    <string name="rd_rot_landscape">ল্যান্ডস্কেপ</string>
 </resources>

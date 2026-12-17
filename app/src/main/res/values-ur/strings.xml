@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Refract میں Integrations ← Access and connected apps کھولیں اور کلید بنائیں۔ Profile read, Library read اور History write منتخب کریں۔</string>
     <string name="rf_step3">یہاں Refract کارڈ پر سائن اِن پر ٹیپ کریں، کلید پیسٹ کریں اور چیک کر کے محفوظ کریں پر ٹیپ کریں۔ محفوظ کرنے سے پہلے Yumeiro، Refract سے پوچھتا ہے کہ کلید کام کرتی ہے یا نہیں۔</string>
     <string name="rf_tip1">کلید Refract میں صرف ایک بار دکھائی جاتی ہے، اس آلے پر خفیہ شکل میں محفوظ رہتی ہے اور صرف Refract کو بھیجی جاتی ہے۔ اسے کسی بھی وقت Refract میں منسوخ کریں۔</string>
+    <string name="rd_rotation">گھماؤ</string>
+    <string name="rd_rot_follow">فون کے مطابق</string>
+    <string name="rd_rot_portrait">عمودی</string>
+    <string name="rd_rot_landscape">افقی</string>
 </resources>

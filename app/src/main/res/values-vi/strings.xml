@@ -5576,4 +5576,8 @@
     <string name="rf_step2">Trong Refract mở Integrations → Access and connected apps và tạo khóa. Chọn Profile read, Library read và History write.</string>
     <string name="rf_step3">Nhấn Đăng nhập trên thẻ Refract ở đây, dán khóa rồi nhấn Kiểm tra và lưu. Yumeiro hỏi Refract xem khóa có hoạt động không trước khi lưu.</string>
     <string name="rf_tip1">Khóa chỉ hiện một lần trong Refract, được lưu mã hóa trên thiết bị này và chỉ gửi tới Refract. Thu hồi trong Refract bất cứ lúc nào.</string>
+    <string name="rd_rotation">Xoay màn hình</string>
+    <string name="rd_rot_follow">Theo điện thoại</string>
+    <string name="rd_rot_portrait">Dọc</string>
+    <string name="rd_rot_landscape">Ngang</string>
 </resources>

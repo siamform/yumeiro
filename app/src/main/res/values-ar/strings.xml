@@ -5576,4 +5576,8 @@
     <string name="rf_step2">في Refract افتح Integrations ← Access and connected apps وأنشئ مفتاحًا. فعّل Profile read, Library read وHistory write.</string>
     <string name="rf_step3">اضغط تسجيل الدخول على بطاقة Refract هنا، والصق المفتاح ثم اضغط تحقق واحفظ. يسأل Yumeiro خدمة Refract إن كان المفتاح يعمل قبل حفظه.</string>
     <string name="rf_tip1">يظهر المفتاح مرة واحدة في Refract، ويُخزَّن مشفّرًا على هذا الجهاز ولا يُرسل إلا إلى Refract. يمكنك إلغاؤه في Refract في أي وقت.</string>
+    <string name="rd_rotation">التدوير</string>
+    <string name="rd_rot_follow">مثل الهاتف</string>
+    <string name="rd_rot_portrait">عمودي</string>
+    <string name="rd_rot_landscape">أفقي</string>
 </resources>

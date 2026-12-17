@@ -122,6 +122,8 @@ object MangaReaderPrefs {
         val dim: Int = 0,
         val grayscale: Boolean = false,
         val invert: Boolean = false,
+        /** r53 item 16: follow the phone, or hold portrait / landscape while reading. */
+        val rotation: dev.asfakul.yumeiro.ui.components.ReaderRotation = dev.asfakul.yumeiro.ui.components.ReaderRotation.FOLLOW,
     )
 
     /** r44: the 4x5 colour matrix for [grayscale] / [invert], or null when the page keeps its own colours. Pure. */
@@ -189,6 +191,7 @@ object MangaReaderPrefs {
             dim = p.getInt("dim", 0).coerceIn(0, 80),
             grayscale = p.getBoolean("grayscale", false),
             invert = p.getBoolean("invert", false),
+            rotation = dev.asfakul.yumeiro.ui.components.ReaderRotation.of(p.getString("rotation", null)),
         )
     }
 
@@ -196,6 +199,6 @@ object MangaReaderPrefs {
         prefs(c).edit().putBoolean("tap_zones", s.tapZones).putBoolean("volume_keys", s.volumeKeys).putBoolean("keep_on", s.keepScreenOn).putBoolean("cutout", s.cutout)
             .putBoolean("page_number", s.pageNumber).putString("background", s.background.key).putBoolean("webtoon_gap", s.webtoonGap)
             .putInt("auto_speed", s.autoSpeed.coerceIn(1, 10)).putInt("dim", s.dim.coerceIn(0, 80))
-            .putBoolean("grayscale", s.grayscale).putBoolean("invert", s.invert).apply()
+            .putBoolean("grayscale", s.grayscale).putBoolean("invert", s.invert).putString("rotation", s.rotation.key).apply()
     }
 }

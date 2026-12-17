@@ -5576,4 +5576,8 @@
     <string name="rf_step2">En Refract abre Integrations → Access and connected apps y crea una clave. Marca Profile read, Library read y History write.</string>
     <string name="rf_step3">Toca Iniciar sesión en la tarjeta de Refract aquí, pega la clave y toca Comprobar y guardar. Yumeiro pregunta a Refract si la clave funciona antes de guardarla.</string>
     <string name="rf_tip1">La clave se muestra una sola vez en Refract, se guarda cifrada en este dispositivo y solo se envía a Refract. Revócala en Refract cuando quieras.</string>
+    <string name="rd_rotation">Rotación</string>
+    <string name="rd_rot_follow">Como el teléfono</string>
+    <string name="rd_rot_portrait">Vertical</string>
+    <string name="rd_rot_landscape">Horizontal</string>
 </resources>

@@ -5576,4 +5576,8 @@
     <string name="rf_step2">У Refract відкрийте Integrations → Access and connected apps і створіть ключ. Позначте Profile read, Library read і History write.</string>
     <string name="rf_step3">Торкніться «Увійти» на картці Refract тут, вставте ключ і торкніться «Перевірити й зберегти». Перед збереженням Yumeiro запитує Refract, чи працює ключ.</string>
     <string name="rf_tip1">Ключ показується в Refract лише раз, зберігається на цьому пристрої зашифрованим і надсилається тільки в Refract. Відкличте його в Refract будь-коли.</string>
+    <string name="rd_rotation">Поворот</string>
+    <string name="rd_rot_follow">Як на телефоні</string>
+    <string name="rd_rot_portrait">Книжкова</string>
+    <string name="rd_rot_landscape">Альбомна</string>
 </resources>
