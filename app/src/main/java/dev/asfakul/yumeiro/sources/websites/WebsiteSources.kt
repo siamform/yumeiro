@@ -153,7 +153,7 @@ object WebsiteSources {
 
     fun reason(why: SiteProbe.Why): String = when (why) {
         SiteProbe.Why.BROWSER_CHECK -> tr(R.string.ws_browser_check, "This website shows a browser check first, so Yumeiro can't read its pages yet.")
-        SiteProbe.Why.NO_TITLES -> tr(R.string.ws_no_titles, "Yumeiro couldn't find movies or shows on this website's front page.")
+        SiteProbe.Why.NO_TITLES -> tr(R.string.ws_no_titles, "Yumeiro couldn't find any titles on this website's front page.")
         SiteProbe.Why.SCRIPT_ONLY -> tr(R.string.ws_script_only, "This website builds its pages with scripts Yumeiro can't run, so it can't read its titles.")
     }
 
@@ -183,10 +183,16 @@ object WebsiteSources {
     private fun save(context: Context, list: List<SiteProbe.Profile>) =
         dev.asfakul.yumeiro.data.SafeJsonFile.write(file(context), WebsiteProvider.json.encodeToString(listSer, list.distinctBy { it.base }))
 
+    @Volatile private var apiNames: Map<String, String> = emptyMap()
+
+    /** The name a video site is published under (unique among all video sources), or null before it is published. */
+    fun apiName(base: String): String? = apiNames[base]
+
     private fun publish() {
         val taken = HashSet<String>()
         val all = _sites.value
         val apis = all.filter { it.media == SiteProbe.Media.VIDEO }.map { WebsiteProvider(it, SourceHub.uniqueName(it.shown, null, taken).also(taken::add)) }
+        apiNames = apis.associate { it.profile.base to it.name }
         SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.WEBSITE, apis)
         // r55 item 33: manga and novel sites open in Yumeiro's own readers, like their other sources.
         val app = appContext

@@ -135,6 +135,7 @@ fun ToolTile(
     tag: String,
     modifier: Modifier = Modifier,
     status: String? = null,
+    glyph: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val p = LocalMtPalette.current
@@ -148,7 +149,7 @@ fun ToolTile(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val sealMod = if (focused) Modifier.border(2.dp, p.accent, yuRound(18)) else Modifier
-        SpaceSeal(look.glyph(icon), Color(look.hue), source, modifier = sealMod.testTag("${tag}_seal"), size = TOOL_SEAL, kanji = look.kanji)
+        SpaceSeal(look.glyph(icon), Color(look.hue), source, modifier = sealMod.testTag("${tag}_seal"), size = TOOL_SEAL, kanji = look.kanji, glyph = glyph)
         Spacer(Modifier.height(7.dp))
         Text(
             title, color = p.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp,
