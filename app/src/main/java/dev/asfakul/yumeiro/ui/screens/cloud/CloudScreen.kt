@@ -112,14 +112,17 @@ internal object CloudActions {
         // r53 (D53-19): the downloader picked in Settings saves it; another app reads the local stream link,
         // and when it can't take it the built-in downloader does.
         val choice = dev.asfakul.yumeiro.online.download.DownloadSettings.downloader.value
+        // r55 item 31: why the other app was not used stays in the one message (a second toast replaced it at once).
+        var why: String? = null
         if (choice != ExternalDownloader.IN_APP) {
-            val err = ExternalDownloader.send(context, choice, url, emptyMap(), e.name)
-            if (err == null) { AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", ExternalDownloader.label(choice))); return }
-            AppMessages.info(context, err)
+            why = ExternalDownloader.send(context, choice, url, emptyMap(), e.name)
+            if (why == null) { AppMessages.success(context, tr(R.string.sent_to, "Sent to %1\$s", ExternalDownloader.label(choice))); return }
         }
-        when (val r = StreamDownload.enqueue(context, StreamRequest(url = url, title = e.name, format = StreamFormat.PROGRESSIVE), sourceUrl = "ytgcloud://" + e.id, keep = true)) {
-            is StreamDownload.Outcome.Queued -> AppMessages.success(context, tr(R.string.cloud_saving_to_phone, "Saving to this phone: %1\$s", r.title))
-            is StreamDownload.Outcome.Refused -> AppMessages.error(context, r.message)
+        when (val r = StreamDownload.enqueue(context, StreamRequest(url = url, title = dev.asfakul.yumeiro.cloud.CloudNaming.withoutExt(e.name, ""), format = StreamFormat.PROGRESSIVE), sourceUrl = "ytgcloud://" + e.id, keep = true)) {
+            is StreamDownload.Outcome.Queued -> tr(R.string.cloud_saving_to_phone, "Saving to this phone: %1\$s", r.title).let { saving ->
+                if (why == null) AppMessages.success(context, saving) else AppMessages.info(context, "$why · $saving")
+            }
+            is StreamDownload.Outcome.Refused -> AppMessages.error(context, listOfNotNull(why, r.message).joinToString(" · "))
         }
     }
 }

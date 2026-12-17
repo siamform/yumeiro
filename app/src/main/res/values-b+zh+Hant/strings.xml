@@ -5643,7 +5643,13 @@
     <string name="cloud_account_on">已連結：上傳使用你的帳號</string>
     <string name="cloud_account_off">未連結</string>
     <string name="cloud_template">檔名範本</string>
-    <string name="cloud_template_help">標記：{Title} {Season} {Episode} {Quality} {Source} {ext}。空白部分會被省略。</string>
+    <string name="cloud_template_help">標記：{Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}。空白部分會被省略。</string>
+    <string name="cloud_save_in">儲存到</string>
+    <string name="cloud_default_folder">預設資料夾</string>
+    <string name="cloud_custom_text">{Custom} 的自訂文字</string>
+    <string name="cloud_storage_line">%1$d 個檔案 · YTG Cloud 中 %2$s</string>
+    <string name="save_to_ytg_cloud_short">儲存到 YTG Cloud</string>
+    <string name="cloud_reading_packing">正在為 YTG Cloud 打包 %1$s…</string>
     <string name="cloud_chunks">平行分塊</string>
     <string name="cloud_destination">預設儲存位置</string>
     <string name="saved_messages">儲存的訊息</string>

@@ -5643,7 +5643,13 @@
     <string name="cloud_account_on">Verbunden: Uploads nutzen dein Konto</string>
     <string name="cloud_account_off">Nicht verbunden</string>
     <string name="cloud_template">Vorlage für Dateinamen</string>
-    <string name="cloud_template_help">Platzhalter: {Title} {Season} {Episode} {Quality} {Source} {ext}. Leere Teile entfallen.</string>
+    <string name="cloud_template_help">Platzhalter: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Leere Teile entfallen.</string>
+    <string name="cloud_save_in">Speichern in</string>
+    <string name="cloud_default_folder">Standardordner</string>
+    <string name="cloud_custom_text">Eigener Text für {Custom}</string>
+    <string name="cloud_storage_line">%1$d Dateien · %2$s in YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">In YTG Cloud speichern</string>
+    <string name="cloud_reading_packing">%1$s wird für YTG Cloud gepackt…</string>
     <string name="cloud_chunks">Parallele Teile</string>
     <string name="cloud_destination">Standardziel</string>
     <string name="saved_messages">Gespeicherte Nachrichten</string>

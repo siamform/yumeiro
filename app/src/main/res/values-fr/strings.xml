@@ -5643,7 +5643,13 @@
     <string name="cloud_account_on">Connecté : les envois utilisent votre compte</string>
     <string name="cloud_account_off">Non connecté</string>
     <string name="cloud_template">Modèle de nom de fichier</string>
-    <string name="cloud_template_help">Jetons : {Title} {Season} {Episode} {Quality} {Source} {ext}. Les parties vides sont omises.</string>
+    <string name="cloud_template_help">Jetons : {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Les parties vides sont omises.</string>
+    <string name="cloud_save_in">Enregistrer dans</string>
+    <string name="cloud_default_folder">Dossier par défaut</string>
+    <string name="cloud_custom_text">Texte personnalisé pour {Custom}</string>
+    <string name="cloud_storage_line">%1$d fichiers · %2$s dans YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Enregistrer dans YTG Cloud</string>
+    <string name="cloud_reading_packing">Préparation de %1$s pour YTG Cloud…</string>
     <string name="cloud_chunks">Parties en parallèle</string>
     <string name="cloud_destination">Destination par défaut</string>
     <string name="saved_messages">Messages enregistrés</string>

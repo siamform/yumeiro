@@ -5643,7 +5643,13 @@
     <string name="cloud_account_on">যুক্ত: আপলোড আপনার অ্যাকাউন্ট ব্যবহার করে</string>
     <string name="cloud_account_off">যুক্ত নয়</string>
     <string name="cloud_template">ফাইলের নামের টেমপ্লেট</string>
-    <string name="cloud_template_help">টোকেন: {Title} {Season} {Episode} {Quality} {Source} {ext}। খালি অংশ বাদ যায়।</string>
+    <string name="cloud_template_help">টোকেন: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}। খালি অংশ বাদ যায়।</string>
+    <string name="cloud_save_in">যেখানে সেভ হবে</string>
+    <string name="cloud_default_folder">ডিফল্ট ফোল্ডার</string>
+    <string name="cloud_custom_text">{Custom}-এর জন্য নিজের লেখা</string>
+    <string name="cloud_storage_line">%1$dটি ফাইল · YTG Cloud-এ %2$s</string>
+    <string name="save_to_ytg_cloud_short">YTG Cloud-এ সেভ করুন</string>
+    <string name="cloud_reading_packing">YTG Cloud-এর জন্য %1$s প্যাক করা হচ্ছে…</string>
     <string name="cloud_chunks">সমান্তরাল অংশ</string>
     <string name="cloud_destination">ডিফল্ট গন্তব্য</string>
     <string name="saved_messages">সংরক্ষিত মেসেজ</string>

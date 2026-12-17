@@ -34,6 +34,10 @@ object CloudSettings {
         val chunks: Int = 4,
         val encrypt: Encrypt = Encrypt.OFF,
         val hasPassphrase: Boolean = false,
+        /** r55: the folder the download popup starts on ("" = Main). */
+        val folder: String = "",
+        /** r55: what {Custom} in the template becomes. */
+        val custom: String = "",
     )
 
     private val _state = MutableStateFlow(State())
@@ -41,13 +45,18 @@ object CloudSettings {
     @Volatile private var prefs: SharedPreferences? = null
 
     @Volatile private var prefsName: String? = null
+    /** r55: passphrases live in their own file, which the in-app Backup leaves out (Backup.excludedPrefPrefixes). */
+    @Volatile private var secret: SharedPreferences? = null
+    const val SECRET_PREFS = "ytg_cloud_secret"
 
     @Synchronized
     fun init(context: Context) {
         val name = Profiles.prefsName(context, "ytg_cloud")
         if (prefs != null && prefsName == name) return
         val p = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
-        prefs = p; prefsName = name
+        val sec = context.applicationContext.getSharedPreferences(Profiles.prefsName(context, SECRET_PREFS), Context.MODE_PRIVATE)
+        moveSecrets(p, sec)
+        prefs = p; prefsName = name; secret = sec
         _state.value = State(
             destination = p.getLong("destination", SAVED),
             destinationName = p.getString("destination_name", "").orEmpty(),
@@ -55,8 +64,20 @@ object CloudSettings {
             template = p.getString("template", null)?.takeIf { it.isNotBlank() } ?: CloudNaming.DEFAULT,
             chunks = p.getInt("chunks", 4).takeIf { it in CHUNK_CHOICES } ?: 4,
             encrypt = runCatching { Encrypt.valueOf(p.getString("encrypt", "OFF").orEmpty()) }.getOrDefault(Encrypt.OFF),
-            hasPassphrase = p.contains("pass"),
+            hasPassphrase = sec.contains("pass"),
+            folder = p.getString("folder", "").orEmpty(),
+            custom = p.getString("custom", "").orEmpty(),
         )
+    }
+
+    /** r54 kept the sealed passphrases next to the settings (so in a Backup zip); they move once. */
+    private fun moveSecrets(from: SharedPreferences, to: SharedPreferences) {
+        val keys = from.all.keys.filter { it == "pass" || it.startsWith("job_pass_") }
+        if (keys.isEmpty()) return
+        val w = to.edit()
+        keys.forEach { k -> from.getString(k, null)?.let { w.putString(k, it) } }
+        w.commit()
+        from.edit().apply { keys.forEach { remove(it) } }.commit()
     }
 
     private fun edit(change: State.() -> State, write: SharedPreferences.Editor.() -> Unit) {
@@ -70,19 +91,26 @@ object CloudSettings {
 
     /** Where new uploads go for the default account [active]: the chosen channel when it is that account's, else Saved Messages. Pure. */
     fun destinationFor(s: State, active: String): Long = if (s.destination != SAVED && s.destinationAccount == active) s.destination else SAVED
-    fun setTemplate(t: String) = edit({ copy(template = t.ifBlank { CloudNaming.DEFAULT }) }) { putString("template", t) }
+    /** The file name [template], the text for {Custom} and the popup's default [folder] ("" = Main); null = unchanged. */
+    fun setNaming(template: String? = null, custom: String? = null, folder: String? = null) = edit({
+        copy(template = template?.ifBlank { CloudNaming.DEFAULT } ?: this.template, custom = custom ?: this.custom, folder = folder ?: this.folder)
+    }) { template?.let { putString("template", it) }; custom?.let { putString("custom", it) }; folder?.let { putString("folder", it) } }
     fun setChunks(n: Int) { if (n in CHUNK_CHOICES) edit({ copy(chunks = n) }) { putInt("chunks", n) } }
-    fun setEncrypt(e: Encrypt) = edit({ copy(encrypt = e, hasPassphrase = hasPassphrase && e == Encrypt.STANDARD) }) { putString("encrypt", e.name); if (e != Encrypt.STANDARD) remove("pass") }
+    fun setEncrypt(e: Encrypt) {
+        edit({ copy(encrypt = e, hasPassphrase = hasPassphrase && e == Encrypt.STANDARD) }) { putString("encrypt", e.name) }
+        if (e != Encrypt.STANDARD) secret?.edit()?.remove("pass")?.apply()
+    }
 
     /** STANDARD: keeps [passphrase] sealed by the Keystore. False when this phone can't seal it. */
     fun rememberPassphrase(passphrase: String): Boolean {
         val sealed = SecretBox.seal(passphrase) ?: return false
-        edit({ copy(hasPassphrase = true) }) { putString("pass", sealed) }
+        secret?.edit()?.putString("pass", sealed)?.apply()
+        edit({ copy(hasPassphrase = true) }) {}
         return true
     }
 
-    /** For [CloudJobs]' per-upload passphrases (same private file). */
-    internal fun prefs(): SharedPreferences? = prefs
+    /** For [CloudJobs]' per-upload passphrases (the secret file, never in a backup). */
+    internal val secretPrefs: SharedPreferences? get() = secret
 
-    fun savedPassphrase(): CharArray? = prefs?.getString("pass", null)?.let(SecretBox::open)?.toCharArray()
+    fun savedPassphrase(): CharArray? = secret?.getString("pass", null)?.let(SecretBox::open)?.toCharArray()
 }

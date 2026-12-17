@@ -5643,7 +5643,13 @@
     <string name="cloud_account_on">Підключено: завантаження йдуть через ваш акаунт</string>
     <string name="cloud_account_off">Не підключено</string>
     <string name="cloud_template">Шаблон назви файлу</string>
-    <string name="cloud_template_help">Мітки: {Title} {Season} {Episode} {Quality} {Source} {ext}. Порожні частини пропускаються.</string>
+    <string name="cloud_template_help">Мітки: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Порожні частини пропускаються.</string>
+    <string name="cloud_save_in">Зберегти в</string>
+    <string name="cloud_default_folder">Тека за замовчуванням</string>
+    <string name="cloud_custom_text">Свій текст для {Custom}</string>
+    <string name="cloud_storage_line">Файлів: %1$d · %2$s у YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Зберегти в YTG Cloud</string>
+    <string name="cloud_reading_packing">Пакування %1$s для YTG Cloud…</string>
     <string name="cloud_chunks">Паралельні частини</string>
     <string name="cloud_destination">Місце за замовчуванням</string>
     <string name="saved_messages">Збережені повідомлення</string>

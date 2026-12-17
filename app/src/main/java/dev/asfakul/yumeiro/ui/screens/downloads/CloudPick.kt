@@ -48,15 +48,26 @@ import kotlinx.coroutines.flow.asStateFlow
  * folder, file name and encryption. Held here (not in the popup's parameters) so every popup variant shares it.
  */
 object CloudPick {
-    data class State(val on: Boolean = false, val folder: String = "", val name: String = "", val encrypt: Boolean = false, val passphrase: String = "")
+    data class State(
+        val on: Boolean = false,
+        val folder: String = "",
+        val name: String = "",
+        val encrypt: Boolean = false,
+        val passphrase: String = "",
+        /** r55: CloudTarget.DEFAULT_DEST or CloudTarget.SAVED_DEST (this download only). */
+        val dest: String = CloudTarget.DEFAULT_DEST,
+    )
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
     /** A new popup starts on the phone targets, with the default encryption. */
     fun reset(context: Context) {
-        CloudSettings.init(context)
-        _state.value = State(encrypt = CloudSettings.state.value.encrypt != CloudSettings.Encrypt.OFF && XChaCha.available())
+        CloudSettings.init(context); CloudIndex.init(context)
+        val s = CloudSettings.state.value
+        // r55: the default folder from YTG Cloud settings (Main when it was deleted since).
+        val folder = s.folder.takeIf { it in CloudIndex.data.value.folders }.orEmpty()
+        _state.value = State(folder = folder, encrypt = s.encrypt != CloudSettings.Encrypt.OFF && XChaCha.available())
     }
 
     fun update(change: State.() -> State) { _state.value = _state.value.change() }
@@ -71,7 +82,7 @@ object CloudPick {
     }
 
     /** The target the queued downloads carry (and, for ASK, its passphrase kept sealed until each upload is done). */
-    fun target(): CloudTarget? = _state.value.takeIf { it.on }?.let { CloudTarget(it.folder, it.name.trim(), it.encrypt) }
+    fun target(): CloudTarget? = _state.value.takeIf { it.on }?.let { CloudTarget(it.folder, it.name.trim(), it.encrypt, it.dest) }
 
     fun passphraseFor(): String? = _state.value.takeIf { it.on && asks(it) }?.passphrase
 
@@ -90,7 +101,11 @@ internal fun CloudTargetFields() {
     val settings by CloudSettings.state.collectAsState()
     val index by remember { CloudIndex.init(context); CloudIndex.data }.collectAsState()
     Column(Modifier.fillMaxWidth().padding(top = 6.dp).testTag("download_cloud_fields")) {
-        Text(tr(R.string.cloud_note, "Uploaded to your Telegram (%1\$s), then removed from this phone.", settings.destinationName.ifBlank { tr(R.string.saved_messages, "Saved Messages") }),
+        val active = dev.asfakul.yumeiro.online.telegram.td.TgAccountSlots.active(context)
+        val toChannel = CloudSettings.destinationFor(settings, active) != CloudSettings.SAVED
+        // r55: the note named a channel of another account (uploads go to Saved Messages then) or the overridden one.
+        val where = if (toChannel && s.dest != CloudTarget.SAVED_DEST) settings.destinationName else tr(R.string.saved_messages, "Saved Messages")
+        Text(tr(R.string.cloud_note, "Uploaded to your Telegram (%1\$s), then removed from this phone.", where),
             color = p.textSecondary, fontSize = 12.sp, lineHeight = 16.sp)
         if (!TgAccounts.signedInHint(context)) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr(R.string.cloud_connect_first, "Connect your Telegram account in Settings → YTG Cloud first."), color = p.danger, fontSize = 12.sp, modifier = Modifier.weight(1f))
@@ -102,6 +117,16 @@ internal fun CloudTargetFields() {
                 FilterChip(selected = s.folder == f, onClick = { CloudPick.update { copy(folder = f) } },
                     label = { Text(if (f.isEmpty()) tr(R.string.cloud_root, "Main") else f, fontSize = 12.sp) },
                     modifier = Modifier.testTag("download_cloud_folder_${f.ifEmpty { "root" }}"))
+            }
+        }
+        // r55: a channel is the default: this download can still go to Saved Messages.
+        if (toChannel) {
+            Text(tr(R.string.cloud_save_in, "Save in"), color = p.textPrimary, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = s.dest != CloudTarget.SAVED_DEST, onClick = { CloudPick.update { copy(dest = CloudTarget.DEFAULT_DEST) } },
+                    label = { Text(settings.destinationName, fontSize = 12.sp) }, modifier = Modifier.testTag("download_cloud_dest_default"))
+                FilterChip(selected = s.dest == CloudTarget.SAVED_DEST, onClick = { CloudPick.update { copy(dest = CloudTarget.SAVED_DEST) } },
+                    label = { Text(tr(R.string.saved_messages, "Saved Messages"), fontSize = 12.sp) }, modifier = Modifier.testTag("download_cloud_dest_saved"))
             }
         }
         OutlinedTextField(

@@ -60,9 +60,14 @@ object Backup {
     /** Shared preferences that must stay on this device. */
     internal val excludedPrefs = setOf(
         "mt_updater", "online_secrets", "privacy", "WebViewChromiumPrefs", "fcm_push", "push_wake",
-        "mt_oauth_guard", "yt_account", "site_logins", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
+        "mt_oauth_guard", "yt_account", "site_logins", "telegram_account", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
     )
-    private val excludedPrefPrefixes = listOf("com.google.", "androidx.", "WebView", "org.chromium", "_")
+    // r55 item 27: sealed Telegram / YTG Cloud secrets (api hash, TDLib database keys, cloud passphrases). They only open
+    // with this phone's Keystore key, and the TDLib database itself is never backed up, so they have no place in a zip.
+    private val excludedPrefPrefixes = listOf(
+        "com.google.", "androidx.", "WebView", "org.chromium", "_",
+        "telegram_keys", "telegram_account@", dev.asfakul.yumeiro.cloud.CloudSettings.SECRET_PREFS,
+    )
     internal fun prefIncluded(name: String) = name !in excludedPrefs && excludedPrefPrefixes.none { name.startsWith(it) }
 
     // R17 (G9): which section a preference belongs to is decided per value by [PrefSections].

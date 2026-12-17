@@ -5643,7 +5643,13 @@
     <string name="cloud_account_on">Bağlı: yüklemeler hesabınızı kullanır</string>
     <string name="cloud_account_off">Bağlı değil</string>
     <string name="cloud_template">Dosya adı şablonu</string>
-    <string name="cloud_template_help">Etiketler: {Title} {Season} {Episode} {Quality} {Source} {ext}. Boş kısımlar atlanır.</string>
+    <string name="cloud_template_help">Etiketler: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Boş kısımlar atlanır.</string>
+    <string name="cloud_save_in">Kaydedilecek yer</string>
+    <string name="cloud_default_folder">Varsayılan klasör</string>
+    <string name="cloud_custom_text">{Custom} için özel metin</string>
+    <string name="cloud_storage_line">%1$d dosya · YTG Cloud\'da %2$s</string>
+    <string name="save_to_ytg_cloud_short">YTG Cloud\'a kaydet</string>
+    <string name="cloud_reading_packing">%1$s YTG Cloud için paketleniyor…</string>
     <string name="cloud_chunks">Paralel parçalar</string>
     <string name="cloud_destination">Varsayılan hedef</string>
     <string name="saved_messages">Kayıtlı Mesajlar</string>

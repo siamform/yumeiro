@@ -5648,7 +5648,13 @@
     <string name="cloud_account_on">Connected: uploads use your account</string>
     <string name="cloud_account_off">Not connected</string>
     <string name="cloud_template">File name template</string>
-    <string name="cloud_template_help">Tokens: {Title} {Season} {Episode} {Quality} {Source} {ext}. Empty parts are left out.</string>
+    <string name="cloud_template_help">Tokens: {Title} {Season} {Episode} {Quality} {Source} {ext} {Date} {Custom}. Empty parts are left out.</string>
+    <string name="cloud_save_in">Save in</string>
+    <string name="cloud_default_folder">Default folder</string>
+    <string name="cloud_custom_text">Custom text for {Custom}</string>
+    <string name="cloud_storage_line">%1$d files · %2$s in YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Save to YTG Cloud</string>
+    <string name="cloud_reading_packing">Packing %1$s for YTG Cloud…</string>
     <string name="cloud_chunks">Parallel chunks</string>
     <string name="cloud_destination">Default destination</string>
     <string name="saved_messages">Saved Messages</string>

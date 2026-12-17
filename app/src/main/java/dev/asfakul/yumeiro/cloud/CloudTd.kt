@@ -60,11 +60,18 @@ class CloudTd(private val client: TdClient) {
 
     data class Sent(val messageId: Long, val remoteFileId: String, val size: Long)
 
+    /** r55 item 27 (8): a JPEG picture (at most 320 px a side, its own size) shown on the file in Telegram. */
+    data class Thumb(val path: String, val width: Int, val height: Int)
+
+    /** One document to send: the local [path], its [caption], the [setTag] that finds it again, an optional [thumb]. */
+    data class Doc(val path: String, val caption: String, val setTag: String, val thumb: Thumb? = null)
+
     /**
-     * Uploads the local [path] as a document with [caption]; returns the final message. [onProgress] gets uploaded
-     * bytes. Throws [Cooldown] when Telegram asks to wait, [TdException] for other refusals.
+     * Uploads [doc] as a document; returns the final message. [onProgress] gets uploaded bytes. Throws [Cooldown]
+     * when Telegram asks to wait, [TdException] for other refusals.
      */
-    suspend fun sendFile(chatId: Long, path: String, caption: String, setTag: String, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
+
+    suspend fun sendFile(chatId: Long, doc: Doc, onProgress: (Long) -> Unit = {}): Sent = coroutineScope {
         val done = CompletableDeferred<JsonObject>()
         var tempId = 0L
         var fileId = 0
@@ -74,20 +81,15 @@ class CloudTd(private val client: TdClient) {
         try {
             val temp = client.call("sendMessage") {
                 put("chat_id", chatId)
-                putJsonObject("input_message_content") {
-                    put("@type", "inputMessageDocument")
-                    putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
-                    put("disable_content_type_detection", true)
-                    putJsonObject("caption") { put("@type", "formattedText"); put("text", caption) }
-                }
+                putJsonObject("input_message_content") { documentContent(doc.path, doc.caption, doc.thumb) }
             }
             tempId = temp.long("id")
             fileId = document(temp)?.int("id") ?: 0
             // The answer can come before the watcher saw the id: a message that is already sent has no sending state.
             if (temp.obj("sending_state") == null) done.complete(temp)
-            val msg = awaitSent(done, chatId, setTag)
-            val doc = document(msg)
-            Sent(msg.long("id"), doc?.obj("remote")?.str("id").orEmpty(), doc?.long("size") ?: 0L)
+            val msg = awaitSent(done, chatId, doc.setTag)
+            val sentDoc = document(msg)
+            Sent(msg.long("id"), sentDoc?.obj("remote")?.str("id").orEmpty(), sentDoc?.long("size") ?: 0L)
         } finally {
             watcher.cancel()
         }
@@ -167,6 +169,20 @@ class CloudTd(private val client: TdClient) {
 
     companion object {
         private const val POLL_MS = 60_000L
+
+        /** The inputMessageDocument of one part (with its picture when there is one). */
+        internal fun kotlinx.serialization.json.JsonObjectBuilder.documentContent(path: String, caption: String, thumb: Thumb?) {
+            put("@type", "inputMessageDocument")
+            putJsonObject("document") { put("@type", "inputFileLocal"); put("path", path) }
+            if (thumb != null) putJsonObject("thumbnail") {
+                put("@type", "inputThumbnail")
+                putJsonObject("thumbnail") { put("@type", "inputFileLocal"); put("path", thumb.path) }
+                put("width", thumb.width.coerceAtMost(THUMB_MAX)); put("height", thumb.height.coerceAtMost(THUMB_MAX))
+            }
+            put("disable_content_type_detection", true)
+            putJsonObject("caption") { put("@type", "formattedText"); put("text", caption) }
+        }
+        const val THUMB_MAX = 320
 
         internal fun document(m: JsonObject): JsonObject? = m.obj("content")?.obj("document")?.obj("document")
 
