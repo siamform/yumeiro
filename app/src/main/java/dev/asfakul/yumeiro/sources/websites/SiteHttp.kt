@@ -22,7 +22,10 @@ object SiteHttp {
      * that is how a browser check looks, and the probe says so instead of "not a site".
      */
     suspend fun page(url: String, referer: String?): Pair<String, String> = withContext(Dispatchers.IO) {
-        val req = Request.Builder().url(url).header("User-Agent", com.lagradost.cloudstream3.USER_AGENT)
+        val req = Request.Builder().url(url)
+            // r57 item 33b: the shared network engine's agent (the WebView's own), so a browser check passed in its
+            // hidden WebView matches the agent before and after the check (BrowserCheck owns the UA).
+            .header("User-Agent", dev.asfakul.yumeiro.online.web.BrowserCheck.userAgent())
             .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
             .apply { referer?.let { header("Referer", it) } }.build()
         // r55 item 33: the extension client, so a solved browser check and the site's sign-in cookies (Sign in, in
