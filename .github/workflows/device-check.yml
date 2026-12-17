@@ -194,6 +194,8 @@ jobs:
           # r39 item 32: the built-in MyAnimeList app id (public client id, sent as X-MAL-CLIENT-ID; never echoed) so the
           # MAL tracking device test searches the real API.
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          # r54: the Telegram test-DC number for the YTG Cloud device tests (R54Cloud*); never echoed.
+          TG_TEST_PHONE: ${{ secrets.TG_TEST_PHONE }}
           # r51: weekly jobs take their classes from SUITE (scripts/device-check.sh).
           SUITE: ${{ matrix.device.suite || '' }}
           TEST_FILTER: ${{ !matrix.device.suite && (github.event.inputs.test || (inputs.tv && 'dev.asfakul.yumeiro.HomeNavigationDeviceTest,dev.asfakul.yumeiro.BackNavigationDeviceTest,dev.asfakul.yumeiro.StabilityStressDeviceTest' || '')) || '' }}
