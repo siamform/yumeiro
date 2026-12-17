@@ -348,7 +348,13 @@ fun ExtensionsScreen(
                         onLongPress = { if (!selecting) { selecting = true; selected = setOf(ext.key) } },
                     )
                 }
-                items(otherRows, key = { it.key }) { r -> ShelfRowCard(r) { openRow(r) } }
+                // r57 item 33b: added websites have their own "Websites" section on their shelf, managed like an extension.
+                items(otherRows.filter { it.provider != ExtensionShelf.Provider.WEBSITE }, key = { it.key }) { r -> ShelfRowCard(r) { openRow(r) } }
+                val siteRows = otherRows.filter { it.provider == ExtensionShelf.Provider.WEBSITE }
+                if (siteRows.isNotEmpty()) item("websites_header") {
+                    Text(stringResource(R.string.websites), color = TextSecondary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).testTag("extensions_websites"))
+                }
+                items(siteRows, key = { it.key }) { r -> ShelfRowCard(r) { openRow(r) } }
                 item("all_repos") {
                     Surface(shape = yuRound(18), color = GlassFill, onClick = { reposOpen = true }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("extensions_all_repos")) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

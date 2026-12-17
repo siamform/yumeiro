@@ -76,7 +76,7 @@ object Backup {
     private val excludedFiles = setOf("online_downloads.json", dev.asfakul.yumeiro.player.LastPlayed.QUEUE_FILE) // G6-QP: device URIs, refills on play
     /** Folders under filesDir that hold user data. */
     internal val dataDirs = listOf("streams", "servers", "manga", "novel", "stremio", "js", "lyrics", "extensions", "tachiyomi", "profiles", "scripts", "intel",
-        "reading", "local_covers")
+        "reading", "local_covers", "websites")
     private const val PHOTO = "backdrop_photo.jpg"
     private const val SCRIPT_LIST = "scripts/registry.json"
 
