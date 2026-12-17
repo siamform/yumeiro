@@ -215,6 +215,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.update.UpdateManifestClientKt",
         "dev.asfakul.yumeiro.update.UpdateManagerKt",
         "dev.asfakul.yumeiro.youtube.YouTubePlaybackKt",
+        "dev.asfakul.yumeiro.youtube.YtAccount",
         "dev.asfakul.yumeiro.youtube.YtCookiePaste",
         "dev.asfakul.yumeiro.youtube.YtDiscoveryKt",
         "dev.asfakul.yumeiro.youtube.YtWatchKt",

@@ -163,22 +163,25 @@ object YtAccount {
     fun ensureIdentity(fetchPage: () -> String?, now: Long = System.currentTimeMillis()) {
         if (cookie == null || identityKnown || now - identityAt < IDENTITY_RETRY_MS) return
         identityAt = now
-        val html = runCatching { fetchPage() }.getOrNull() ?: return
+        val html = runCatching { fetchPage() }.getOrNull()
         // Only a page that is signed in tells which channel the session is; a sign-in page tells nothing.
-        if (YtCookiePaste.pageLooksSignedIn(html) != true) return
-        pageId = pageIdFrom(html)
-        identityKnown = true
+        if (html != null && YtCookiePaste.pageLooksSignedIn(html) == true) {
+            pageId = pageIdFrom(html)
+            identityKnown = true
+        }
     }
 
     private const val IDENTITY_RETRY_MS = 5 * 60_000L
+    private val delegatedRe = Regex("\"DELEGATED_SESSION_ID\":\"(\\d{6,32})\"")
+    private val dataSyncRe = Regex("\"DATASYNC_ID\":\"([^\"]{1,80})\"")
 
     /** The brand channel's page id in a signed-in youtube.com page, or null for the personal channel. */
     internal fun pageIdFrom(html: String): String? {
-        Regex("\"DELEGATED_SESSION_ID\":\"(\\d{6,32})\"").find(html)?.let { return it.groupValues[1] }
-        val ds = Regex("\"DATASYNC_ID\":\"([^\"]{1,80})\"").find(html)?.groupValues?.get(1) ?: return null
+        val delegated = delegatedRe.find(html)?.groupValues?.get(1)
+        val ds = dataSyncRe.find(html)?.groupValues?.get(1).orEmpty()
         val page = ds.substringBefore("||")
         val user = ds.substringAfter("||", "")
-        return page.takeIf { user.isNotEmpty() && it.length in 6..32 && it.all(Char::isDigit) }
+        return delegated ?: page.takeIf { user.isNotEmpty() && it.length in 6..32 && it.all(Char::isDigit) }
     }
 
     /** Whether the current thread's YouTube requests should carry the account. */
