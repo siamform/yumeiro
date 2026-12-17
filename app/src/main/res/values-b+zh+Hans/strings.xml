@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">跟随手机</string>
     <string name="rd_rot_portrait">竖屏</string>
     <string name="rd_rot_landscape">横屏</string>
+    <string name="hide_titled_videos">隐藏已在“我的作品”中的视频</string>
+    <string name="hide_titled_videos_desc">已归入作品的视频不再出现在“全部视频”中，请从作品中打开</string>
+    <string name="all_videos_in_titles">你的所有视频都在“我的作品”中</string>
+    <string name="lt_no_favourites">还没有收藏的作品。点按作品上的心形即可添加到这里。</string>
+    <string name="lt_no_watching">你已开始观看的作品会显示在这里。</string>
 </resources>

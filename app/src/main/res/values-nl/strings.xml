@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Zoals de telefoon</string>
     <string name="rd_rot_portrait">Staand</string>
     <string name="rd_rot_landscape">Liggend</string>
+    <string name="hide_titled_videos">Video\'s in Mijn titels verbergen</string>
+    <string name="hide_titled_videos_desc">Video\'s die je in een titel hebt gezet, staan niet bij Alle video\'s. Open ze via de titel</string>
+    <string name="all_videos_in_titles">Al je video\'s staan in Mijn titels</string>
+    <string name="lt_no_favourites">Nog geen favoriete titels. Tik op het hartje bij een titel om hem hier toe te voegen.</string>
+    <string name="lt_no_watching">Titels die je bent begonnen te kijken, verschijnen hier.</string>
 </resources>

@@ -45,6 +45,9 @@ object PlayerSettings {
     /** Issue #91 (comment): off hides the device's own videos; the local library's titles stay. */
     private val _showDeviceVideos = MutableStateFlow(true)
     val showDeviceVideos: StateFlow<Boolean> = _showDeviceVideos.asStateFlow()
+    /** r53 item 28: videos that are an episode of one of My titles stay out of Videos → All videos (reached through the title). */
+    private val _hideTitledVideos = MutableStateFlow(true)
+    val hideTitledVideos: StateFlow<Boolean> = _hideTitledVideos.asStateFlow()
     @Volatile private var loaded = false
 
     fun init(context: Context) {
@@ -59,6 +62,7 @@ object PlayerSettings {
         _resizeMode.value = resizeModeFrom(p.getInt(KEY_RESIZE, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT))
         _startFullscreen.value = p.getBoolean("start_fullscreen", false)
         _showDeviceVideos.value = p.getBoolean("show_device_videos", true)
+        _hideTitledVideos.value = p.getBoolean("hide_titled_videos", true)
         loaded = true
     }
 
@@ -93,5 +97,6 @@ object PlayerSettings {
     }
     fun setStartFullscreen(c: Context, v: Boolean) { _startFullscreen.value = v; put(c, "start_fullscreen", v) }
     fun setShowDeviceVideos(c: Context, v: Boolean) { _showDeviceVideos.value = v; put(c, "show_device_videos", v) }
+    fun setHideTitledVideos(c: Context, v: Boolean) { _hideTitledVideos.value = v; put(c, "hide_titled_videos", v) }
     fun setResizeMode(c: Context, v: Int) { val m = resizeModeFrom(v); _resizeMode.value = m; put(c, KEY_RESIZE, m) }
 }

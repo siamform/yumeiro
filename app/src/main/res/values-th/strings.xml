@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">ตามโทรศัพท์</string>
     <string name="rd_rot_portrait">แนวตั้ง</string>
     <string name="rd_rot_landscape">แนวนอน</string>
+    <string name="hide_titled_videos">ซ่อนวิดีโอที่อยู่ในเรื่องของฉัน</string>
+    <string name="hide_titled_videos_desc">วิดีโอที่จัดไว้ในเรื่องจะไม่แสดงในวิดีโอทั้งหมด เปิดจากเรื่องนั้นแทน</string>
+    <string name="all_videos_in_titles">วิดีโอทั้งหมดของคุณอยู่ในเรื่องของฉัน</string>
+    <string name="lt_no_favourites">ยังไม่มีเรื่องโปรด แตะรูปหัวใจบนเรื่องเพื่อเพิ่มที่นี่</string>
+    <string name="lt_no_watching">เรื่องที่คุณเริ่มดูแล้วจะแสดงที่นี่</string>
 </resources>

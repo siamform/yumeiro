@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Como o telefone</string>
     <string name="rd_rot_portrait">Retrato</string>
     <string name="rd_rot_landscape">Paisagem</string>
+    <string name="hide_titled_videos">Ocultar vídeos que estão em Meus títulos</string>
+    <string name="hide_titled_videos_desc">Os vídeos agrupados num título não aparecem em Todos os vídeos. Abra-os a partir do título</string>
+    <string name="all_videos_in_titles">Todos os seus vídeos estão em Meus títulos</string>
+    <string name="lt_no_favourites">Ainda não há títulos favoritos. Toque no coração de um título para adicioná-lo aqui.</string>
+    <string name="lt_no_watching">Os títulos que começou a ver aparecem aqui.</string>
 </resources>

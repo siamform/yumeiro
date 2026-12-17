@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Wie das Handy</string>
     <string name="rd_rot_portrait">Hochformat</string>
     <string name="rd_rot_landscape">Querformat</string>
+    <string name="hide_titled_videos">Videos in „Meine Titel“ ausblenden</string>
+    <string name="hide_titled_videos_desc">Videos, die du einem Titel zugeordnet hast, erscheinen nicht unter „Alle Videos“. Öffne sie über den Titel</string>
+    <string name="all_videos_in_titles">Alle deine Videos sind in „Meine Titel“</string>
+    <string name="lt_no_favourites">Noch keine Lieblingstitel. Tippe bei einem Titel auf das Herz, um ihn hier hinzuzufügen.</string>
+    <string name="lt_no_watching">Titel, die du angefangen hast, erscheinen hier.</string>
 </resources>

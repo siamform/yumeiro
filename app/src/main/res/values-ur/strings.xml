@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">فون کے مطابق</string>
     <string name="rd_rot_portrait">عمودی</string>
     <string name="rd_rot_landscape">افقی</string>
+    <string name="hide_titled_videos">میرے ٹائٹلز والی ویڈیوز چھپائیں</string>
+    <string name="hide_titled_videos_desc">جو ویڈیوز آپ نے کسی ٹائٹل میں رکھی ہیں وہ تمام ویڈیوز میں نہیں دکھیں گی۔ انہیں ٹائٹل سے کھولیں</string>
+    <string name="all_videos_in_titles">آپ کی تمام ویڈیوز میرے ٹائٹلز میں ہیں</string>
+    <string name="lt_no_favourites">ابھی کوئی پسندیدہ ٹائٹل نہیں۔ یہاں شامل کرنے کے لیے ٹائٹل پر دل دبائیں۔</string>
+    <string name="lt_no_watching">جو ٹائٹلز آپ نے دیکھنا شروع کیے وہ یہاں دکھیں گے۔</string>
 </resources>

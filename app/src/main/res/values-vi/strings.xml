@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Theo điện thoại</string>
     <string name="rd_rot_portrait">Dọc</string>
     <string name="rd_rot_landscape">Ngang</string>
+    <string name="hide_titled_videos">Ẩn video đã có trong Tựa của tôi</string>
+    <string name="hide_titled_videos_desc">Video bạn đã gộp vào một tựa sẽ không hiện trong Tất cả video. Hãy mở chúng từ tựa đó</string>
+    <string name="all_videos_in_titles">Tất cả video của bạn đều nằm trong Tựa của tôi</string>
+    <string name="lt_no_favourites">Chưa có tựa yêu thích. Nhấn vào trái tim trên một tựa để thêm vào đây.</string>
+    <string name="lt_no_watching">Các tựa bạn đã bắt đầu xem sẽ hiện ở đây.</string>
 </resources>

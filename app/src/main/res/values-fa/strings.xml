@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">مانند گوشی</string>
     <string name="rd_rot_portrait">عمودی</string>
     <string name="rd_rot_landscape">افقی</string>
+    <string name="hide_titled_videos">پنهان کردن ویدیوهایی که در عنوان‌های من هستند</string>
+    <string name="hide_titled_videos_desc">ویدیوهایی که در یک عنوان گروه کرده‌اید در همه ویدیوها نمایش داده نمی‌شوند. آن‌ها را از عنوان باز کنید</string>
+    <string name="all_videos_in_titles">همه ویدیوهای شما در عنوان‌های من هستند</string>
+    <string name="lt_no_favourites">هنوز عنوان محبوبی ندارید. برای افزودن، روی قلب یک عنوان بزنید.</string>
+    <string name="lt_no_watching">عنوان‌هایی که تماشایشان را شروع کرده‌اید اینجا نمایش داده می‌شوند.</string>
 </resources>

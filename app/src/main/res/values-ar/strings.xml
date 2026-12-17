@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">مثل الهاتف</string>
     <string name="rd_rot_portrait">عمودي</string>
     <string name="rd_rot_landscape">أفقي</string>
+    <string name="hide_titled_videos">إخفاء الفيديوهات الموجودة في عناويني</string>
+    <string name="hide_titled_videos_desc">الفيديوهات التي جمعتها في عنوان لا تظهر في كل الفيديوهات. افتحها من العنوان</string>
+    <string name="all_videos_in_titles">كل فيديوهاتك موجودة في عناويني</string>
+    <string name="lt_no_favourites">لا توجد عناوين مفضلة بعد. اضغط على القلب في العنوان لإضافته هنا.</string>
+    <string name="lt_no_watching">تظهر هنا العناوين التي بدأت مشاهدتها.</string>
 </resources>

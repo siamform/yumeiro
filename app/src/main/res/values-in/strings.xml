@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Ikuti ponsel</string>
     <string name="rd_rot_portrait">Potret</string>
     <string name="rd_rot_landscape">Lanskap</string>
+    <string name="hide_titled_videos">Sembunyikan video yang ada di Judul saya</string>
+    <string name="hide_titled_videos_desc">Video yang Anda kelompokkan ke judul tidak muncul di Semua video. Buka dari judulnya</string>
+    <string name="all_videos_in_titles">Semua video Anda ada di Judul saya</string>
+    <string name="lt_no_favourites">Belum ada judul favorit. Ketuk hati pada judul untuk menambahkannya di sini.</string>
+    <string name="lt_no_watching">Judul yang sudah mulai Anda tonton muncul di sini.</string>
 </resources>

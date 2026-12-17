@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">ফোনের মতো</string>
     <string name="rd_rot_portrait">পোর্ট্রেট</string>
     <string name="rd_rot_landscape">ল্যান্ডস্কেপ</string>
+    <string name="hide_titled_videos">আমার টাইটেলে থাকা ভিডিও লুকান</string>
+    <string name="hide_titled_videos_desc">যে ভিডিও কোনো টাইটেলে রেখেছেন সেগুলো সব ভিডিওতে দেখাবে না। টাইটেল থেকে খুলুন</string>
+    <string name="all_videos_in_titles">আপনার সব ভিডিও আমার টাইটেলে আছে</string>
+    <string name="lt_no_favourites">এখনও কোনো প্রিয় টাইটেল নেই। এখানে যোগ করতে টাইটেলের হার্টে চাপুন।</string>
+    <string name="lt_no_watching">যে টাইটেল দেখা শুরু করেছেন সেগুলো এখানে দেখাবে।</string>
 </resources>

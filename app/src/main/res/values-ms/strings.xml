@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Ikut telefon</string>
     <string name="rd_rot_portrait">Potret</string>
     <string name="rd_rot_landscape">Landskap</string>
+    <string name="hide_titled_videos">Sembunyikan video dalam Tajuk saya</string>
+    <string name="hide_titled_videos_desc">Video yang anda kumpulkan dalam tajuk tidak dipaparkan dalam Semua video. Buka dari tajuk itu</string>
+    <string name="all_videos_in_titles">Semua video anda ada dalam Tajuk saya</string>
+    <string name="lt_no_favourites">Belum ada tajuk kegemaran. Ketik hati pada tajuk untuk menambahkannya di sini.</string>
+    <string name="lt_no_watching">Tajuk yang anda mula tonton dipaparkan di sini.</string>
 </resources>

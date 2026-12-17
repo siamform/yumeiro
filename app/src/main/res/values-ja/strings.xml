@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">端末に合わせる</string>
     <string name="rd_rot_portrait">縦向き</string>
     <string name="rd_rot_landscape">横向き</string>
+    <string name="hide_titled_videos">マイタイトルにある動画を隠す</string>
+    <string name="hide_titled_videos_desc">タイトルにまとめた動画は「すべての動画」に表示されません。タイトルから開いてください</string>
+    <string name="all_videos_in_titles">すべての動画がマイタイトルにあります</string>
+    <string name="lt_no_favourites">お気に入りのタイトルはまだありません。タイトルのハートをタップするとここに追加されます。</string>
+    <string name="lt_no_watching">見始めたタイトルがここに表示されます。</string>
 </resources>

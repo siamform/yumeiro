@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">跟隨手機</string>
     <string name="rd_rot_portrait">直向</string>
     <string name="rd_rot_landscape">橫向</string>
+    <string name="hide_titled_videos">隱藏已在「我的作品」中的影片</string>
+    <string name="hide_titled_videos_desc">已歸入作品的影片不再出現在「全部影片」中，請從作品中開啟</string>
+    <string name="all_videos_in_titles">你的所有影片都在「我的作品」中</string>
+    <string name="lt_no_favourites">還沒有收藏的作品。輕觸作品上的愛心即可加入這裡。</string>
+    <string name="lt_no_watching">你已開始觀看的作品會顯示在這裡。</string>
 </resources>

@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Jak telefon</string>
     <string name="rd_rot_portrait">Pionowo</string>
     <string name="rd_rot_landscape">Poziomo</string>
+    <string name="hide_titled_videos">Ukryj filmy, które są w Moich tytułach</string>
+    <string name="hide_titled_videos_desc">Filmy zgrupowane w tytule nie pojawiają się we Wszystkich filmach. Otwieraj je z tytułu</string>
+    <string name="all_videos_in_titles">Wszystkie Twoje filmy są w Moich tytułach</string>
+    <string name="lt_no_favourites">Brak ulubionych tytułów. Stuknij serce przy tytule, aby go tu dodać.</string>
+    <string name="lt_no_watching">Tutaj pojawiają się tytuły, które zaczęto oglądać.</string>
 </resources>

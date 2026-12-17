@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Telefona uy</string>
     <string name="rd_rot_portrait">Dikey</string>
     <string name="rd_rot_landscape">Yatay</string>
+    <string name="hide_titled_videos">Başlıklarım\'daki videoları gizle</string>
+    <string name="hide_titled_videos_desc">Bir başlığa topladığınız videolar Tüm videolar\'da görünmez. Onları başlıktan açın</string>
+    <string name="all_videos_in_titles">Tüm videolarınız Başlıklarım\'da</string>
+    <string name="lt_no_favourites">Henüz favori başlık yok. Buraya eklemek için başlıktaki kalbe dokunun.</string>
+    <string name="lt_no_watching">İzlemeye başladığınız başlıklar burada görünür.</string>
 </resources>

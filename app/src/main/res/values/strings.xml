@@ -5585,4 +5585,9 @@
     <string name="rd_rot_follow">Follow the phone</string>
     <string name="rd_rot_portrait">Portrait</string>
     <string name="rd_rot_landscape">Landscape</string>
+    <string name="hide_titled_videos">Hide videos that are in My titles</string>
+    <string name="hide_titled_videos_desc">Videos you grouped into a title stay out of All videos. Open them from the title</string>
+    <string name="all_videos_in_titles">All your videos are in My titles</string>
+    <string name="lt_no_favourites">No favourite titles yet. Tap the heart on a title to add it here.</string>
+    <string name="lt_no_watching">Titles you have started watching show up here.</string>
 </resources>

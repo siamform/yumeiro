@@ -5580,4 +5580,9 @@
     <string name="rd_rot_follow">Як на телефоні</string>
     <string name="rd_rot_portrait">Книжкова</string>
     <string name="rd_rot_landscape">Альбомна</string>
+    <string name="hide_titled_videos">Приховувати відео з «Моїх тайтлів»</string>
+    <string name="hide_titled_videos_desc">Відео, зібрані в тайтл, не показуються у «Всіх відео». Відкривайте їх із тайтлу</string>
+    <string name="all_videos_in_titles">Усі ваші відео в «Моїх тайтлах»</string>
+    <string name="lt_no_favourites">Обраних тайтлів поки немає. Торкніться сердечка в тайтлі, щоб додати його сюди.</string>
+    <string name="lt_no_watching">Тут з\'являться тайтли, які ви почали дивитися.</string>
 </resources>
