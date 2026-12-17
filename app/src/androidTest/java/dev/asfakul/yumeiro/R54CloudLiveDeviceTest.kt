@@ -263,6 +263,10 @@ class R54CloudLiveDeviceTest {
         assertEquals("streamed, never fetched whole", 0, fullGets)
         assertTrue("every part is a message", e.parts.all { it.messageId != 0L })
         assertEquals(chat, e.chatId)
+        // r55 item 27 (8, 14): the facts read from part 1 and the hash for duplicates, on the real account too.
+        log("LIVE b facts: duration=${e.durationSec} ${e.width}x${e.height} mime=${e.mime} sha=${e.sha256.take(8)}")
+        assertEquals("SHA-256 made on the way up", sha(clip), e.sha256)
+        assertEquals("video/mp4", e.mime)
     }
 
     @Test fun c_encryptedSave() {
