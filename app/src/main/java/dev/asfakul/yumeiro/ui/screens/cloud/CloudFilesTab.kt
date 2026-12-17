@@ -32,8 +32,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +64,8 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.online.download.DownloadSize
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.components.Icon
+import dev.asfakul.yumeiro.ui.components.YuMenu
+import dev.asfakul.yumeiro.ui.components.YuMenuItem
 import dev.asfakul.yumeiro.ui.screens.sites.durationText
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.yuRound
@@ -221,8 +221,8 @@ private fun CloudRow(lead: @Composable () -> Unit, info: RowInfo, tag: String, o
         }
         Box {
             IconButton(onClick = { open = true }, modifier = Modifier.testTag(tag + "_menu")) { Icon(Icons.Default.MoreVert, tr(R.string.more, "More"), tint = p.textSecondary) }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                menu.forEach { (label, act) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; act() }) }
+            YuMenu(expanded = open, onDismissRequest = { open = false }, title = info.title) {
+                menu.forEach { (label, act) -> YuMenuItem(text = { Text(label) }, onClick = { open = false; act() }) }
             }
         }
     }

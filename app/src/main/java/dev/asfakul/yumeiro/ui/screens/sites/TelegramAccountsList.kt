@@ -53,8 +53,8 @@ internal fun TelegramAccountsList(onSwitched: () -> Unit, onAdd: () -> Unit) {
     val tick by TgAccountSlots.changes.collectAsState()
     val accounts by produceState(emptyList<TgAccounts.Account>(), tick) { value = withContext(Dispatchers.IO) { TgAccounts.accounts(context) } }
     Column(Modifier.fillMaxWidth().testTag("tg_accounts")) {
-        Text(tr(R.string.tg_accounts, "Accounts"), color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
-        Text(tr(R.string.tg_accounts_default_note, "The checked account is used by Telegram and YTG Cloud."), color = p.textTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp))
+        Text(tr(R.string.tg_accounts, "Telegram accounts"), color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+        Text(tr(R.string.tg_accounts_default_note, "The default account is used by the Telegram tab and YTG Cloud"), color = p.textTertiary, fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp))
         accounts.forEachIndexed { i, a ->
             Row(
                 Modifier.fillMaxWidth().clip(yuRound(12)).clickable(enabled = !a.isDefault) {
