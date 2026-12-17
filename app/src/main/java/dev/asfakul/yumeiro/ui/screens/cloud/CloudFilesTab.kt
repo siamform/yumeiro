@@ -62,12 +62,10 @@ import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudThumbs
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.l10n.trPlural
-import dev.asfakul.yumeiro.online.download.DownloadSize
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.components.Icon
 import dev.asfakul.yumeiro.ui.components.YuMenu
 import dev.asfakul.yumeiro.ui.components.YuMenuItem
-import dev.asfakul.yumeiro.ui.screens.sites.durationText
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
 import dev.asfakul.yumeiro.ui.theme.yuRound
 import kotlinx.coroutines.launch
@@ -122,11 +120,6 @@ private fun FilesEmpty(none: Boolean) {
     }
 }
 
-/** The folders and files shown: one title's files when [titleKey] is set (no folders), else [folder]'s listing. */
-private fun listingFor(data: dev.asfakul.yumeiro.cloud.CloudIndexData, folder: String, titleKey: String?): Pair<List<String>, List<CloudEntry>> =
-    if (titleKey == null) CloudIndex.Rules.listing(data, folder)
-    else emptyList<String>() to data.entries.filter { it.titleKey == titleKey }.sortedBy { it.name.lowercase() }
-
 /** The title filter chip (opened from a title's cloud badge), or the folder path with New folder. */
 @Composable
 private fun FilesHeader(onlyName: String?, folder: String, onShowAll: () -> Unit, onOpen: (String) -> Unit, onNewFolder: () -> Unit) {
@@ -174,13 +167,6 @@ private fun FileRow(e: CloudEntry, loading: Boolean, use: (CloudUse) -> Unit, on
         ),
     )
 }
-
-internal fun detailOf(e: CloudEntry): String = buildList {
-    add(DownloadSize.sizeText(e.size))
-    if (e.durationSec > 0) add(durationText(e.durationSec))
-    if (e.height > 0) add("${e.height}p")
-    if (e.parts.size > 1) add(tr(R.string.cloud_parts_n, "%1\$d parts", e.parts.size))
-}.joinToString(" · ")
 
 @Composable
 private fun CloudCrumbs(folder: String, onOpen: (String) -> Unit, onNewFolder: () -> Unit) {

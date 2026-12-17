@@ -131,7 +131,10 @@ object MediaMux {
         private var audio = false
         override fun addTrack(format: MediaFormat): Int {
             val f = MediaFormatUtil.createFormatFromMediaFormat(format)
-            if (MimeTypes.isAudio(f.sampleMimeType)) { if (audio) return -1; audio = true }
+            if (MimeTypes.isAudio(f.sampleMimeType)) {
+                if (audio) return -1
+                audio = true
+            }
             return m.addTrack(if (f.language == null) f.buildUpon().setLanguage(C.LANGUAGE_UNDETERMINED).build() else f)
         }
         override fun start() = Unit
