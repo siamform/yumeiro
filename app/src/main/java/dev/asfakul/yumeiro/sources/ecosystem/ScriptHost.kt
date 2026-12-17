@@ -96,12 +96,14 @@ internal class ScriptHost(
         }
         if (refused != null) {
             Log.w(TAG, "$tag request refused: $refused")
-            answers[id] = FAILED; finished.put(id)
+            answers[id] = FAILED; finished.offer(id)
         } else {
             val p = pool ?: java.util.concurrent.Executors.newFixedThreadPool(PARALLEL).also { pool = it }
             p.execute {
                 answers[id] = runCatching { bridge.handle(ch, args)?.toString() }.getOrNull() ?: FAILED
-                finished.put(id)
+                // offer, not put: put() throws InterruptedException on a thread close() interrupted, and that crashed
+                // the app (uncaught on a pool thread) when a call ended with requests still running.
+                finished.offer(id)
             }
         }
     }
