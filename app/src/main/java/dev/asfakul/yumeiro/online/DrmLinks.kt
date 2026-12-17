@@ -23,24 +23,23 @@ object DrmLinks {
 
     fun of(link: DrmExtractorLink): OnlineDrm? = of(
         uuid = runCatching { link.uuid.toString() }.getOrNull(),
-        kid = link.kid, key = link.key, licenseUrl = link.licenseUrl,
+        keys = Keys(link.kid, link.key, runCatching { link.kty }.getOrNull()),
+        licenseUrl = link.licenseUrl,
         params = runCatching { link.keyRequestParameters.toMap() }.getOrDefault(emptyMap()),
-        kty = runCatching { link.kty }.getOrNull(),
     )
 
-    internal fun of(
-        uuid: String?,
-        kid: String?,
-        key: String?,
-        licenseUrl: String?,
-        params: Map<String, String>,
-        kty: String? = null,
-    ): OnlineDrm? {
+    /** The ClearKey fields of a link as the extension filled them (r53 item 7: [kty] is part of CloudStream's template). */
+    internal data class Keys(val kid: String?, val key: String?, val kty: String? = null)
+
+    internal fun of(uuid: String?, kid: String?, key: String?, licenseUrl: String?, params: Map<String, String>): OnlineDrm? =
+        of(uuid, Keys(kid, key), licenseUrl, params)
+
+    internal fun of(uuid: String?, keys: Keys, licenseUrl: String?, params: Map<String, String>): OnlineDrm? {
         val license = licenseUrl?.trim()?.takeIf { UrlFix.isHttp(it) }
         return when (uuid?.lowercase()) {
             CLEARKEY -> {
-                val k = toHex(kid); val v = toHex(key)
-                val pairs = if (k != null && v != null) "$k:$v" else packedPairs(kty, kid, key)
+                val k = toHex(keys.kid); val v = toHex(keys.key)
+                val pairs = if (k != null && v != null) "$k:$v" else packedPairs(keys.kty, keys.kid, keys.key)
                 when {
                     pairs != null -> OnlineDrm(DrmScheme.CLEARKEY, clearKeys = pairs, keyRequestParameters = params)
                     license != null -> OnlineDrm(DrmScheme.CLEARKEY, licenseUrl = license, keyRequestParameters = params)
@@ -61,11 +60,11 @@ object DrmLinks {
      * Null when the text isn't a key set or holds no valid pair.
      */
     internal fun packedPairs(kty: String?, kid: String?, key: String?): String? {
-        if (kid.isNullOrBlank() || key.isNullOrBlank()) return null
         val text = "{\"keys\":[{\"kty\":\"${kty ?: "oct"}\",\"k\":\"$key\",\"kid\":\"$kid\"}],\"type\":\"temporary\"}"
-        val keys = runCatching { org.json.JSONObject(text).optJSONArray("keys") }.getOrNull() ?: return null
-        val pairs = (0 until keys.length()).mapNotNull { i ->
-            val o = keys.optJSONObject(i) ?: return@mapNotNull null
+        val keys = if (kid.isNullOrBlank() || key.isNullOrBlank()) null
+            else runCatching { org.json.JSONObject(text).optJSONArray("keys") }.getOrNull()
+        val pairs = (0 until (keys?.length() ?: 0)).mapNotNull { i ->
+            val o = keys?.optJSONObject(i) ?: return@mapNotNull null
             val k = toHex(o.optString("kid")); val v = toHex(o.optString("k"))
             if (k != null && v != null) "$k:$v" else null
         }.distinct()

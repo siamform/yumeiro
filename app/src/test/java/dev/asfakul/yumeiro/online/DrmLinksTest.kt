@@ -93,9 +93,12 @@ class DrmLinksTest {
         val kid2 = "00112233445566778899aabbccddeeff"; val key2 = "ffeeddccbbaa99887766554433221100"
         val drm = DrmLinks.of(
             uuid = "e2719d58-a985-b3c9-781a-b030af78d30e",
-            kid = "p-YcNz4hkDPCEJH6YHvzuA",
-            key = "ABEiM0RVZneImaq7zN3u_w\",\"kid\":\"ABEiM0RVZneImaq7zN3u_w\"},{\"kty\":\"oct\",\"k\":\"dqbGXF6nYgRr10mi5jLMuw",
-            licenseUrl = null, params = emptyMap(), kty = "oct",
+            keys = DrmLinks.Keys(
+                kid = "p-YcNz4hkDPCEJH6YHvzuA",
+                key = "ABEiM0RVZneImaq7zN3u_w\",\"kid\":\"ABEiM0RVZneImaq7zN3u_w\"},{\"kty\":\"oct\",\"k\":\"dqbGXF6nYgRr10mi5jLMuw",
+                kty = "oct",
+            ),
+            licenseUrl = null, params = emptyMap(),
         )
         assertEquals(DrmScheme.CLEARKEY, drm?.scheme)
         assertEquals("$kid2:$kid2,$kidHex:$keyHex", drm?.clearKeys)

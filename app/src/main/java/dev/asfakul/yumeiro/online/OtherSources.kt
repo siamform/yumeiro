@@ -205,6 +205,7 @@ object OtherSources {
         if (apis.isEmpty()) return@channelFlow
         val series = seriesOf(detail.type) ?: when (detail.kind) { OnlineKind.MOVIE -> false; OnlineKind.SERIES -> true; else -> if (episode == null) false else null }
         val loads = Semaphore(LOADS)
+        val want = Want(detail, version, episode)
         val byName = apis.associateBy { it.name }
         val q = queryFor(detail.name)
         Log.i(TAG, "sweep \"$q\" in ${apis.size}: ${apis.joinToString { it.name }}")
@@ -221,17 +222,22 @@ object OtherSources {
                         val more = OnlineRepository.searchPage(api, q, 2)
                         val m2 = picks(detail.name, detail.year, series, more).take(MAX_TRIES)
                         if (m2.isEmpty()) { Log.i(TAG, "${u.api}: no match on page 2 either (${more.size})"); return@launch }
-                        follow(api, u.api, m2, detail, version, episode, loads)
+                        follow(api, m2, want, loads)
                     }
                     return@collect
                 }
-                launch { follow(api, u.api, m, detail, version, episode, loads) }
+                launch { follow(api, m, want, loads) }
             }
         }
     }
 
-    /** Loads the matching title [m] of [apiName] and streams its links, or logs why it cannot play [episode]. */
-    private suspend fun kotlinx.coroutines.channels.ProducerScope<Hit>.follow(api: MainAPI, apiName: String, tries: List<OnlineItem>, detail: OnlineDetail, version: String, episode: OnlineEpisode?, loads: Semaphore) {
+    /** What a sweep looks for: [detail]'s [episode] in [version]. */
+    private data class Want(val detail: OnlineDetail, val version: String, val episode: OnlineEpisode?)
+
+    /** Loads the first of [tries] on [api] that is the same release and streams its links, or logs why it cannot play. */
+    private suspend fun kotlinx.coroutines.channels.ProducerScope<Hit>.follow(api: MainAPI, tries: List<OnlineItem>, want: Want, loads: Semaphore) {
+        val (detail, version, episode) = want
+        val apiName = api.name
         var m = tries.first()
         var other: OnlineDetail? = null
         var i = 0
