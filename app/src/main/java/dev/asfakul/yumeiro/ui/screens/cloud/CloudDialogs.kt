@@ -80,6 +80,16 @@ internal fun CloudDialogs(d: CloudDialog, folders: List<String>, onDismiss: () -
     }
 }
 
+/** r55 item 27: the passphrase for one "ask every time" upload (saved manga / novel archives). */
+@Composable
+internal fun CloudPassphraseAsk(onDismiss: () -> Unit, onOk: (String) -> Unit) {
+    var short by remember { mutableStateOf(false) }
+    TextAsk(
+        title = tr(R.string.cloud_passphrase, "Passphrase"), initial = "",
+        secret = Secret(if (short) tr(R.string.cloud_passphrase_short, "The passphrase needs at least 8 characters.") else null), onDismiss = onDismiss,
+    ) { if (it.length < dev.asfakul.yumeiro.ui.screens.downloads.CloudPick.MIN_PASS) short = true else onOk(it) }
+}
+
 /** A hidden-text field (a passphrase), with the [error] shown under it. */
 private class Secret(val error: String?)
 

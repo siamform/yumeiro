@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">پوشهٔ پیش‌فرض</string>
     <string name="cloud_custom_text">متن دلخواه برای {Custom}</string>
     <string name="cloud_storage_line">%1$d فایل · %2$s در YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">ذخیره در YTG Cloud</string>
+    <string name="cloud_reading_packing">در حال بسته‌بندی %1$s برای YTG Cloud…</string>
     <string name="cloud_chunks">بخش‌های موازی</string>
     <string name="cloud_destination">مقصد پیش‌فرض</string>
     <string name="saved_messages">پیام‌های ذخیره‌شده</string>

@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Folder bawaan</string>
     <string name="cloud_custom_text">Teks khusus untuk {Custom}</string>
     <string name="cloud_storage_line">%1$d file · %2$s di YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Simpan ke YTG Cloud</string>
+    <string name="cloud_reading_packing">Mengemas %1$s untuk YTG Cloud…</string>
     <string name="cloud_chunks">Bagian paralel</string>
     <string name="cloud_destination">Tujuan bawaan</string>
     <string name="saved_messages">Pesan Tersimpan</string>

@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.r55
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.backup.Backup
+import dev.asfakul.yumeiro.cloud.CloudArchive
 import dev.asfakul.yumeiro.cloud.CloudNaming
 import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudTarget
@@ -96,5 +97,24 @@ class R55CloudGapsTest {
         val without = buildJsonObject { documentContent("/c/p0", "name", null) }
         assertNull(without["thumbnail"])
         assertEquals("inputMessageDocument", without["@type"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun readingArchiveNamesAndPictureTypes() {
+        assertEquals("0001 - Ch. 1 Start", CloudArchive.entryName(0, "Ch. 1: Start"))
+        assertEquals("0012 - a b", CloudArchive.entryName(11, "a/b"))
+        assertEquals("0003", CloudArchive.entryName(2, "  "))
+        val dir = kotlin.io.path.createTempDirectory().toFile()
+        fun pic(vararg b: Int) = java.io.File(dir, "p" + b.size + b[0]).apply { writeBytes(ByteArray(b.size) { b[it].toByte() }) }
+        assertEquals("jpg", CloudArchive.imageExt(pic(0xFF, 0xD8, 0xFF, 0xE0)))
+        assertEquals("png", CloudArchive.imageExt(pic(0x89, 'P'.code, 'N'.code, 'G'.code)))
+        assertEquals("webp", CloudArchive.imageExt(pic(*"RIFF\u0000\u0000\u0000\u0000WEBP".map { it.code }.toIntArray())))
+        assertEquals("gif", CloudArchive.imageExt(pic(*"GIF89a".map { it.code }.toIntArray())))
+    }
+
+    @Test fun archiveWithNothingSavedIsRefused() {
+        val c = ApplicationProvider.getApplicationContext<Context>()
+        val out = java.io.File(c.cacheDir, "none.cbz")
+        assertTrue(runCatching { CloudArchive.pack(c, CloudArchive.Title(true, "p", "u", "t"), out) }.exceptionOrNull() is CloudArchive.NothingSaved)
+        assertFalse(out.exists())
     }
 }

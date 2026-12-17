@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Standaardmap</string>
     <string name="cloud_custom_text">Eigen tekst voor {Custom}</string>
     <string name="cloud_storage_line">%1$d bestanden · %2$s in YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Opslaan in YTG Cloud</string>
+    <string name="cloud_reading_packing">%1$s inpakken voor YTG Cloud…</string>
     <string name="cloud_chunks">Parallelle delen</string>
     <string name="cloud_destination">Standaardbestemming</string>
     <string name="saved_messages">Opgeslagen berichten</string>

@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">既定のフォルダ</string>
     <string name="cloud_custom_text">{Custom} に入れる文字</string>
     <string name="cloud_storage_line">%1$d 件のファイル · YTG Cloud に %2$s</string>
+    <string name="save_to_ytg_cloud_short">YTG Cloud に保存</string>
+    <string name="cloud_reading_packing">YTG Cloud 用に %1$s をまとめています…</string>
     <string name="cloud_chunks">並列チャンク</string>
     <string name="cloud_destination">既定の保存先</string>
     <string name="saved_messages">保存済みメッセージ</string>

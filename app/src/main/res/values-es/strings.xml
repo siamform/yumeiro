@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Carpeta predeterminada</string>
     <string name="cloud_custom_text">Texto propio para {Custom}</string>
     <string name="cloud_storage_line">%1$d archivos · %2$s en YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Guardar en YTG Cloud</string>
+    <string name="cloud_reading_packing">Empaquetando %1$s para YTG Cloud…</string>
     <string name="cloud_chunks">Partes en paralelo</string>
     <string name="cloud_destination">Destino predeterminado</string>
     <string name="saved_messages">Mensajes guardados</string>

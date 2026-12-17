@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Thư mục mặc định</string>
     <string name="cloud_custom_text">Chữ riêng cho {Custom}</string>
     <string name="cloud_storage_line">%1$d tệp · %2$s trong YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Lưu vào YTG Cloud</string>
+    <string name="cloud_reading_packing">Đang đóng gói %1$s cho YTG Cloud…</string>
     <string name="cloud_chunks">Phần song song</string>
     <string name="cloud_destination">Đích mặc định</string>
     <string name="saved_messages">Tin nhắn đã lưu</string>

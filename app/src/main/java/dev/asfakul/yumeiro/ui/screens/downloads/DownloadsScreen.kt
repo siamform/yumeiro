@@ -115,6 +115,14 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     // r39 item 31: saved manga and novel chapters have their own section here.
     val reading by rememberSavedReading()
     var removeReading by remember { mutableStateOf<SavedReading?>(null) }
+    // r55 item 27: "ask every time" encryption asks the passphrase before packing.
+    var cloudAsk by remember { mutableStateOf<SavedReading?>(null) }
+    val cloudReading: (SavedReading) -> Unit = { r ->
+        dev.asfakul.yumeiro.cloud.CloudSettings.init(context)
+        if (dev.asfakul.yumeiro.cloud.CloudSettings.state.value.encrypt == dev.asfakul.yumeiro.cloud.CloudSettings.Encrypt.ASK && dev.asfakul.yumeiro.cloud.XChaCha.available()) cloudAsk = r
+        else saveReadingToCloud(context, r, null)
+    }
+    cloudAsk?.let { r -> dev.asfakul.yumeiro.ui.screens.cloud.CloudPassphraseAsk(onDismiss = { cloudAsk = null }) { pass -> cloudAsk = null; saveReadingToCloud(context, r, pass) } }
     val readingScope = androidx.compose.runtime.rememberCoroutineScope()
     removeReading?.let { r ->
         dev.asfakul.yumeiro.ui.components.TsukiDialog(
@@ -200,7 +208,7 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
             if (showTips) item("tips") { TipsCard(onClose = { DownloadSettings.setShowTips(context, false) }) }
             if (split.isEmpty && reading.isEmpty()) item("empty") { EmptyDownloads(onBrowse) }
             downloadSections(split, filter, days, open, onPlayVideo)
-            if (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT) readingDownloadSection(reading, onOpenReading) { removeReading = it }
+            if (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT) readingDownloadSection(reading, onOpenReading, onCloud = { cloudReading(it) }) { removeReading = it }
         }
     }
 }

@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">기본 폴더</string>
     <string name="cloud_custom_text">{Custom}에 넣을 문구</string>
     <string name="cloud_storage_line">파일 %1$d개 · YTG Cloud에 %2$s</string>
+    <string name="save_to_ytg_cloud_short">YTG Cloud에 저장</string>
+    <string name="cloud_reading_packing">YTG Cloud용으로 %1$s 묶는 중…</string>
     <string name="cloud_chunks">병렬 청크</string>
     <string name="cloud_destination">기본 저장 위치</string>
     <string name="saved_messages">저장된 메시지</string>

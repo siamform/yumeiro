@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Папка по умолчанию</string>
     <string name="cloud_custom_text">Свой текст для {Custom}</string>
     <string name="cloud_storage_line">Файлов: %1$d · %2$s в YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Сохранить в YTG Cloud</string>
+    <string name="cloud_reading_packing">Упаковка %1$s для YTG Cloud…</string>
     <string name="cloud_chunks">Параллельные части</string>
     <string name="cloud_destination">Место по умолчанию</string>
     <string name="saved_messages">Избранное</string>

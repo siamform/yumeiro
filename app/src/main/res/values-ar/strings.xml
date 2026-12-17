@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">المجلد الافتراضي</string>
     <string name="cloud_custom_text">نص مخصص لـ {Custom}</string>
     <string name="cloud_storage_line">%1$d ملفات · %2$s في YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">الحفظ في YTG Cloud</string>
+    <string name="cloud_reading_packing">جارٍ تجهيز %1$s لـ YTG Cloud…</string>
     <string name="cloud_chunks">أجزاء متوازية</string>
     <string name="cloud_destination">الوجهة الافتراضية</string>
     <string name="saved_messages">الرسائل المحفوظة</string>

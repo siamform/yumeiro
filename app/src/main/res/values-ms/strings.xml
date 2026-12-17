@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Folder lalai</string>
     <string name="cloud_custom_text">Teks sendiri untuk {Custom}</string>
     <string name="cloud_storage_line">%1$d fail · %2$s dalam YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Simpan ke YTG Cloud</string>
+    <string name="cloud_reading_packing">Membungkus %1$s untuk YTG Cloud…</string>
     <string name="cloud_chunks">Bahagian selari</string>
     <string name="cloud_destination">Destinasi lalai</string>
     <string name="saved_messages">Mesej Tersimpan</string>

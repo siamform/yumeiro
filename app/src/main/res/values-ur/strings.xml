@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">طے شدہ فولڈر</string>
     <string name="cloud_custom_text">{Custom} کے لیے اپنا متن</string>
     <string name="cloud_storage_line">%1$d فائلیں · YTG Cloud میں %2$s</string>
+    <string name="save_to_ytg_cloud_short">YTG Cloud میں محفوظ کریں</string>
+    <string name="cloud_reading_packing">YTG Cloud کے لیے %1$s پیک ہو رہا ہے…</string>
     <string name="cloud_chunks">متوازی حصے</string>
     <string name="cloud_destination">طے شدہ منزل</string>
     <string name="saved_messages">محفوظ پیغامات</string>

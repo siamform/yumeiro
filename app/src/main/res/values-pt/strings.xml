@@ -5647,6 +5647,8 @@
     <string name="cloud_default_folder">Pasta padrão</string>
     <string name="cloud_custom_text">Texto próprio para {Custom}</string>
     <string name="cloud_storage_line">%1$d arquivos · %2$s no YTG Cloud</string>
+    <string name="save_to_ytg_cloud_short">Salvar no YTG Cloud</string>
+    <string name="cloud_reading_packing">Empacotando %1$s para o YTG Cloud…</string>
     <string name="cloud_chunks">Partes em paralelo</string>
     <string name="cloud_destination">Destino padrão</string>
     <string name="saved_messages">Mensagens salvas</string>
