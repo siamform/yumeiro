@@ -50,8 +50,12 @@ class R53GroupDDeviceTest {
         // The link ChapterUpdates now puts on the notification ("open:m:<library key>").
         val tap = Intent(ctx, MainActivity::class.java).setAction(AppNotifier.ACTION_OPEN_INBOX)
             .putExtra(AppNotifier.EXTRA_ITEM, "ch-m|$key-12").putExtra(AppNotifier.EXTRA_LINK, "open:m:$key")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        ctx.startActivity(tap)
+        // Delivered to the running activity's own intent handler (what onNewIntent runs for the singleTop activity);
+        // relaunching through startActivity from the test thread stalled the emulator (run 49906838380).
+        rule.runOnUiThread {
+            MainActivity::class.java.getDeclaredMethod("handleIntent", Intent::class.java)
+                .apply { isAccessible = true }.invoke(rule.activity, tap)
+        }
         val end = android.os.SystemClock.uptimeMillis() + 15_000
         var title = false
         var inbox = false
