@@ -234,7 +234,8 @@ class R53Item21DeviceTest {
             val n = rule.onAllNodes(androidx.compose.ui.test.isFocused(), true).fetchSemanticsNodes().firstOrNull() ?: return null
             var cur: androidx.compose.ui.semantics.SemanticsNode? = n
             while (cur != null) {
-                cur.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.let { return it }
+                val key = androidx.compose.ui.semantics.SemanticsProperties.TestTag
+                if (cur.config.contains(key)) return cur.config[key]
                 cur = cur.parent
             }
             return null
