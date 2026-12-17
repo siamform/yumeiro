@@ -226,7 +226,8 @@ jobs:
           ram-size: ${{ matrix.device.ram }}
           heap-size: ${{ matrix.device.heap }}
           disable-animations: true
-          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
+          # r58: live run 50114709355 hung 82 min after the tests, saving a boot snapshot no later job uses.
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none -no-snapshot-save
           script: bash scripts/device-check.sh
       - name: Upload results
         if: always()
