@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d개는 확장 프로그램에서 실패</string>
     <string name="skip_part_timeout">%1$d개는 응답이 너무 느림</string>
     <string name="the_site_sent_an_empty_answer">사이트가 빈 응답을 보냈습니다. 사이트가 다운됐거나 사용 중인 네트워크를 차단하고 있을 수 있습니다. 나중에 다시 시도하거나 다른 소스를 사용해 보세요</string>
+    <string name="fx_title">Mihon / Aniyomi용으로 내보내기</string>
+    <string name="fx_hint">Mihon 및 Aniyomi 확장 프로그램에서 저장한 만화와 애니메이션을 읽은 챕터와 함께 .tachibk 파일로 만듭니다. 다른 소스의 작품은 포함되지 않습니다.</string>
+    <string name="fx_save">.tachibk 파일 저장</string>
+    <string name="fx_done">만화 %1$d개와 애니메이션 %2$d개를 내보냈습니다</string>
+    <string name="fx_none">Mihon 또는 Aniyomi 확장 프로그램에서 저장한 작품이 없습니다</string>
+    <string name="fx_failed">파일을 쓸 수 없습니다</string>
 </resources>

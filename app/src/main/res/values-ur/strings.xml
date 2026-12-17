@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d اپنی ایکسٹینشن میں ناکام ہوئے</string>
     <string name="skip_part_timeout">%1$d جواب دینے میں بہت سست</string>
     <string name="the_site_sent_an_empty_answer">سائٹ نے خالی جواب بھیجا۔ ہو سکتا ہے سائٹ بند ہو یا آپ کا نیٹ ورک بلاک کر رہی ہو۔ بعد میں دوبارہ کوشش کریں، یا کوئی دوسرا سورس آزمائیں</string>
+    <string name="fx_title">Mihon / Aniyomi کے لیے ایکسپورٹ کریں</string>
+    <string name="fx_hint">Mihon اور Aniyomi ایکسٹینشنز سے محفوظ مانگا اور اینیمے، پڑھے گئے ابواب کے ساتھ، ایک ‎.tachibk فائل میں۔ دوسرے ذرائع کے ٹائٹل شامل نہیں ہوتے۔</string>
+    <string name="fx_save">‎.tachibk فائل محفوظ کریں</string>
+    <string name="fx_done">%1$d مانگا اور %2$d اینیمے ایکسپورٹ ہوئے</string>
+    <string name="fx_none">Mihon یا Aniyomi ایکسٹینشن سے کوئی محفوظ ٹائٹل نہیں</string>
+    <string name="fx_failed">وہ فائل لکھی نہیں جا سکی</string>
 </resources>

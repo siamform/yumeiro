@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d с ошибкой в расширении</string>
     <string name="skip_part_timeout">%1$d слишком долго отвечают</string>
     <string name="the_site_sent_an_empty_answer">Сайт прислал пустой ответ. Возможно, он не работает или блокирует вашу сеть. Попробуйте позже или выберите другой источник</string>
+    <string name="fx_title">Экспорт для Mihon / Aniyomi</string>
+    <string name="fx_hint">Сохранённая манга и аниме из расширений Mihon и Aniyomi, с прочитанными главами, в файле .tachibk. Тайтлы из других источников не попадают.</string>
+    <string name="fx_save">Сохранить файл .tachibk</string>
+    <string name="fx_done">Экспортировано: манга — %1$d, аниме — %2$d</string>
+    <string name="fx_none">Нет сохранённых тайтлов из расширений Mihon или Aniyomi</string>
+    <string name="fx_failed">Не удалось записать файл</string>
 </resources>

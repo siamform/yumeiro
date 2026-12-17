@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d فشلت في إضافتها</string>
     <string name="skip_part_timeout">%1$d بطيئة جدًا في الرد</string>
     <string name="the_site_sent_an_empty_answer">أرسل الموقع ردًا فارغًا. قد يكون متوقفًا أو يحظر شبكتك. حاول لاحقًا أو جرّب مصدرًا آخر</string>
+    <string name="fx_title">تصدير إلى Mihon / Aniyomi</string>
+    <string name="fx_hint">المانغا والأنمي المحفوظة من إضافات Mihon وAniyomi، مع الفصول المقروءة، في ملف ‎.tachibk. العناوين من مصادر أخرى لا تُضمَّن.</string>
+    <string name="fx_save">حفظ ملف ‎.tachibk</string>
+    <string name="fx_done">تم تصدير %1$d مانغا و%2$d أنمي</string>
+    <string name="fx_none">لا يوجد عنوان محفوظ من إضافة Mihon أو Aniyomi</string>
+    <string name="fx_failed">تعذّرت كتابة هذا الملف</string>
 </resources>

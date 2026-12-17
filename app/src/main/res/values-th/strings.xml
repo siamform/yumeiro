@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d ล้มเหลวในส่วนขยาย</string>
     <string name="skip_part_timeout">%1$d ตอบช้าเกินไป</string>
     <string name="the_site_sent_an_empty_answer">เว็บไซต์ส่งคำตอบว่างเปล่า เว็บอาจล่มหรือบล็อกเครือข่ายของคุณ ลองใหม่ภายหลัง หรือลองแหล่งอื่น</string>
+    <string name="fx_title">ส่งออกสำหรับ Mihon / Aniyomi</string>
+    <string name="fx_hint">มังงะและอนิเมะที่บันทึกไว้จากส่วนขยายของ Mihon และ Aniyomi พร้อมตอนที่อ่านแล้ว เป็นไฟล์ .tachibk เรื่องจากแหล่งอื่นจะไม่รวมอยู่</string>
+    <string name="fx_save">บันทึกไฟล์ .tachibk</string>
+    <string name="fx_done">ส่งออกมังงะ %1$d เรื่องและอนิเมะ %2$d เรื่องแล้ว</string>
+    <string name="fx_none">ไม่มีเรื่องที่บันทึกไว้จากส่วนขยายของ Mihon หรือ Aniyomi</string>
+    <string name="fx_failed">เขียนไฟล์นั้นไม่ได้</string>
 </resources>

@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d gagal di ekstensinya</string>
     <string name="skip_part_timeout">%1$d terlalu lambat menjawab</string>
     <string name="the_site_sent_an_empty_answer">Situs mengirim jawaban kosong. Situs mungkin sedang mati atau memblokir jaringanmu. Coba lagi nanti, atau coba sumber lain</string>
+    <string name="fx_title">Ekspor untuk Mihon / Aniyomi</string>
+    <string name="fx_hint">Manga dan anime tersimpan dari ekstensi Mihon dan Aniyomi, beserta bab yang sudah dibaca, sebagai file .tachibk. Judul dari sumber lain tidak disertakan.</string>
+    <string name="fx_save">Simpan file .tachibk</string>
+    <string name="fx_done">%1$d manga dan %2$d anime diekspor</string>
+    <string name="fx_none">Tidak ada judul tersimpan dari ekstensi Mihon atau Aniyomi</string>
+    <string name="fx_failed">Tidak bisa menulis file itu</string>
 </resources>

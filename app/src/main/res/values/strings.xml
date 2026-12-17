@@ -5563,4 +5563,10 @@
     <string name="a_new_chapter_is_out">A new chapter is out. Tap to read.</string>
     <string name="new_chapters_are_out">%1$d new chapters are out. Tap to read.</string>
     <string name="the_site_sent_an_empty_answer">The site sent an empty answer. It may be down or blocking your network. Try again later, or try another source</string>
+    <string name="fx_title">Export for Mihon / Aniyomi</string>
+    <string name="fx_hint">Saved manga and anime from Mihon and Aniyomi extensions, with read chapters, as a .tachibk file. Titles from other sources stay out.</string>
+    <string name="fx_save">Save a .tachibk file</string>
+    <string name="fx_done">%1$d manga and %2$d anime exported</string>
+    <string name="fx_none">No saved title comes from a Mihon or Aniyomi extension</string>
+    <string name="fx_failed">Couldn\'t write that file</string>
 </resources>

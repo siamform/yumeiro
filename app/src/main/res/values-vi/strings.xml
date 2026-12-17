@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d lỗi trong tiện ích</string>
     <string name="skip_part_timeout">%1$d phản hồi quá chậm</string>
     <string name="the_site_sent_an_empty_answer">Trang web gửi về câu trả lời trống. Có thể trang đang lỗi hoặc chặn mạng của bạn. Hãy thử lại sau, hoặc thử nguồn khác</string>
+    <string name="fx_title">Xuất cho Mihon / Aniyomi</string>
+    <string name="fx_hint">Manga và anime đã lưu từ tiện ích Mihon và Aniyomi, kèm các chương đã đọc, thành tệp .tachibk. Tựa từ nguồn khác không được đưa vào.</string>
+    <string name="fx_save">Lưu tệp .tachibk</string>
+    <string name="fx_done">Đã xuất %1$d manga và %2$d anime</string>
+    <string name="fx_none">Không có tựa đã lưu nào từ tiện ích Mihon hoặc Aniyomi</string>
+    <string name="fx_failed">Không ghi được tệp đó</string>
 </resources>

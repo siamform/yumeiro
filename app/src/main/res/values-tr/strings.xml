@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d tanesi eklentisinde başarısız oldu</string>
     <string name="skip_part_timeout">%1$d tanesi yanıt vermekte çok yavaş</string>
     <string name="the_site_sent_an_empty_answer">Site boş bir yanıt gönderdi. Site çalışmıyor ya da ağınızı engelliyor olabilir. Daha sonra tekrar deneyin veya başka bir kaynak deneyin</string>
+    <string name="fx_title">Mihon / Aniyomi için dışa aktar</string>
+    <string name="fx_hint">Mihon ve Aniyomi uzantılarından kaydedilen manga ve animeler, okunan bölümlerle birlikte bir .tachibk dosyası olarak. Diğer kaynaklardaki başlıklar dahil edilmez.</string>
+    <string name="fx_save">.tachibk dosyası kaydet</string>
+    <string name="fx_done">%1$d manga ve %2$d anime dışa aktarıldı</string>
+    <string name="fx_none">Mihon veya Aniyomi uzantısından kaydedilmiş başlık yok</string>
+    <string name="fx_failed">Dosya yazılamadı</string>
 </resources>

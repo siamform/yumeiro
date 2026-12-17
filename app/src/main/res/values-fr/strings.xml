@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d en échec dans leur extension</string>
     <string name="skip_part_timeout">%1$d trop lentes à répondre</string>
     <string name="the_site_sent_an_empty_answer">Le site a renvoyé une réponse vide. Il est peut-être en panne ou bloque votre réseau. Réessayez plus tard ou essayez une autre source</string>
+    <string name="fx_title">Exporter pour Mihon / Aniyomi</string>
+    <string name="fx_hint">Les mangas et animes enregistrés des extensions Mihon et Aniyomi, avec les chapitres lus, dans un fichier .tachibk. Les titres d’autres sources restent à part.</string>
+    <string name="fx_save">Enregistrer un fichier .tachibk</string>
+    <string name="fx_done">%1$d mangas et %2$d animes exportés</string>
+    <string name="fx_none">Aucun titre enregistré ne vient d’une extension Mihon ou Aniyomi</string>
+    <string name="fx_failed">Impossible d’écrire ce fichier</string>
 </resources>

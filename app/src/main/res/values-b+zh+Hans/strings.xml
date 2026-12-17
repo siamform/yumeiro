@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d 个在其扩展中失败</string>
     <string name="skip_part_timeout">%1$d 个响应太慢</string>
     <string name="the_site_sent_an_empty_answer">网站返回了空内容。它可能已关闭或屏蔽了你的网络。请稍后再试，或换一个来源</string>
+    <string name="fx_title">导出到 Mihon / Aniyomi</string>
+    <string name="fx_hint">来自 Mihon 和 Aniyomi 扩展的已保存漫画和动画（含已读章节），保存为 .tachibk 文件。其他来源的作品不包含在内。</string>
+    <string name="fx_save">保存 .tachibk 文件</string>
+    <string name="fx_done">已导出 %1$d 部漫画和 %2$d 部动画</string>
+    <string name="fx_none">没有来自 Mihon 或 Aniyomi 扩展的已保存作品</string>
+    <string name="fx_failed">无法写入该文件</string>
 </resources>

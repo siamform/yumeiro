@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d 件は拡張機能内で失敗</string>
     <string name="skip_part_timeout">%1$d 件は応答が遅すぎ</string>
     <string name="the_site_sent_an_empty_answer">サイトから空の応答が返されました。サイトが停止しているか、お使いのネットワークをブロックしている可能性があります。後でもう一度試すか、別のソースを試してください</string>
+    <string name="fx_title">Mihon / Aniyomi 用に書き出す</string>
+    <string name="fx_hint">Mihon と Aniyomi の拡張機能で保存したマンガとアニメを、既読の章も含めて .tachibk ファイルにします。ほかのソースの作品は含まれません。</string>
+    <string name="fx_save">.tachibk ファイルを保存</string>
+    <string name="fx_done">マンガ %1$d 件とアニメ %2$d 件を書き出しました</string>
+    <string name="fx_none">Mihon または Aniyomi の拡張機能から保存した作品はありません</string>
+    <string name="fx_failed">そのファイルに書き込めませんでした</string>
 </resources>

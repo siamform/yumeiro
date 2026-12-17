@@ -5558,4 +5558,10 @@
     <string name="skip_part_failed">%1$d در افزونهٔ خود ناموفق بودند</string>
     <string name="skip_part_timeout">%1$d برای پاسخ بیش از حد کند</string>
     <string name="the_site_sent_an_empty_answer">سایت پاسخ خالی فرستاد. ممکن است از دسترس خارج باشد یا شبکه‌ی شما را مسدود کرده باشد. بعداً دوباره امتحان کنید یا منبع دیگری را امتحان کنید</string>
+    <string name="fx_title">خروجی برای Mihon / Aniyomi</string>
+    <string name="fx_hint">مانگا و انیمه‌های ذخیره‌شده از افزونه‌های Mihon و Aniyomi، همراه با فصل‌های خوانده‌شده، در یک فایل ‎.tachibk. عنوان‌های منابع دیگر شامل نمی‌شوند.</string>
+    <string name="fx_save">ذخیرهٔ فایل ‎.tachibk</string>
+    <string name="fx_done">%1$d مانگا و %2$d انیمه صادر شد</string>
+    <string name="fx_none">هیچ عنوان ذخیره‌شده‌ای از افزونهٔ Mihon یا Aniyomi نیست</string>
+    <string name="fx_failed">نوشتن این فایل ممکن نشد</string>
 </resources>
