@@ -64,8 +64,9 @@ object CloudSettings {
         prefs?.edit()?.apply(write)?.apply()
     }
 
-    fun setDestination(chatId: Long, name: String, account: String = "") =
-        edit({ copy(destination = chatId, destinationName = name, destinationAccount = account) }) { putLong("destination", chatId); putString("destination_name", name); putString("destination_account", account) }
+    /** [slot] is the Telegram account slot id that owns the channel (TgAccountSlots), not a credential. */
+    fun setDestination(chatId: Long, name: String, slot: String = "") =
+        edit({ copy(destination = chatId, destinationName = name, destinationAccount = slot) }) { putLong("destination", chatId); putString("destination_name", name); putString("destination_account", slot) }
 
     /** Where new uploads go for the default account [active]: the chosen channel when it is that account's, else Saved Messages. Pure. */
     fun destinationFor(s: State, active: String): Long = if (s.destination != SAVED && s.destinationAccount == active) s.destination else SAVED
