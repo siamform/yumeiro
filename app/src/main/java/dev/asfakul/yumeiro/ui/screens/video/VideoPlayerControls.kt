@@ -608,8 +608,8 @@ fun VideoPlayerCenterControls(
     val skips = !compact && dev.asfakul.yumeiro.player.VideoPrefs.Extra.PREV_NEXT !in off
     val seeks = dev.asfakul.yumeiro.player.VideoPrefs.Extra.SEEK !in off
     val seekStep by dev.asfakul.yumeiro.player.VideoPrefs.seekStepSec.collectAsState() // r50 item 12
-    // r42: AnymeX's centre controls: previous / next as 44 dp tiles (24 dp icons, 16 dp corners), play / pause an
-    // 80 dp target with a 42 dp icon, 32 dp between them (20 dp when the seek buttons sit in the row too).
+    // r42: play / pause an 80 dp target with a 42 dp icon, 32 dp between the centre buttons (20 dp with the seek buttons).
+    // r53 item 21: previous / rewind / forward / next are 52 dp round glass buttons (26 dp icons), like play / pause.
     Row(
         modifier = modifier.padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(
@@ -620,7 +620,7 @@ fun VideoPlayerCenterControls(
         @Composable
         fun side(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, tag: String, enabledLook: Boolean = true) {
             if (compact) CenterRoundButton(icon, label, onClick, tag, 38, 20, enabledLook = enabledLook)
-            else PlayerTile(icon, label, onClick, tag, kind = PlayerKit.Kind.NORMAL, enabledLook = enabledLook, slot = 48.dp)
+            else PlayerTile(icon, label, onClick, tag, kind = PlayerKit.Kind.ROUND, enabledLook = enabledLook, slot = 56.dp)
         }
         if (skips) side(Icons.Rounded.SkipPrevious, tr(R.string.previous_video, "Previous video"), onPrevious, "video_previous_btn", hasPrevious)
         if (seeks) side(Icons.Rounded.FastRewind, tr(R.string.rewind_n_s, "Rewind %1\$d s", seekStep), onRewind10s, "video_rewind_10s_btn")
@@ -638,10 +638,12 @@ fun VideoPlayerCenterControls(
                 .size(if (compact) 50.dp else PlayerKit.PlaySize)
                 .graphicsLayer { scaleX = playScale; scaleY = playScale }
                 .clip(CircleShape)
-                .background(if (compact) Color.White else Color.White.copy(alpha = if (playPressed) 0.16f else 0.08f))
+                // r53 item 21: the same round glass as the side buttons (D53-11); the docked player keeps its solid disc.
+                .then(if (compact) Modifier else Modifier.background(PlayerKit.GlassScrim))
+                .background(if (compact) Color.White else PlayerKit.GlassFill.copy(alpha = if (playPressed) 0.24f else PlayerKit.GlassFill.alpha))
                 .then(if (compact) Modifier else Modifier.border(
                     if (playFocused) 2.dp else PlayerKit.Rim,
-                    if (playFocused) Color.White else Color.White.copy(alpha = 0.14f), CircleShape,
+                    if (playFocused) Color.White else PlayerKit.GlassRim, CircleShape,
                 ))
                 .then(if (playFocus != null) Modifier.focusRequester(playFocus) else Modifier)
                 .clickable(interactionSource = playSource, indication = if (compact) androidx.compose.material3.ripple() else null) { onPlayPause() }

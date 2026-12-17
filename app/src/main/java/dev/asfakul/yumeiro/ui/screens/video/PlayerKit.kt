@@ -48,7 +48,17 @@ object PlayerKit {
         COMPACT(36.dp, 20.dp, 12.dp),
         NORMAL(44.dp, 24.dp, 16.dp),
         PRIMARY(48.dp, 26.dp, 18.dp),
+        /** r53 item 21: the centre buttons (previous, rewind, forward, next) are round glass: corner = half the tile. */
+        ROUND(52.dp, 26.dp, 26.dp),
     }
+
+    /**
+     * r53 item 21: the round glass of the centre controls (D53-11). A dark wash under a light frost keeps the button
+     * readable on bright and dark frames alike; the rim catches the light.
+     */
+    val GlassScrim = Color.Black.copy(alpha = 0.28f)
+    val GlassFill = Color.White.copy(alpha = 0.14f)
+    val GlassRim = Color.White.copy(alpha = 0.24f)
 
     val Rim = 0.5.dp
     val TileFill = Color.White.copy(alpha = 0.06f)
@@ -114,8 +124,9 @@ internal fun PlayerTile(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val shape = RoundedCornerShape(kind.radius)
     val primary = kind == PlayerKit.Kind.PRIMARY
-    val fill = when { active -> PlayerKit.ActiveFill; primary -> PlayerKit.PrimaryFill; else -> PlayerKit.TileFill }
-    val rim = when { focused -> Color.White; active -> PlayerKit.ActiveRim; primary -> PlayerKit.PrimaryRim; else -> PlayerKit.TileRim }
+    val glass = kind == PlayerKit.Kind.ROUND
+    val fill = when { active -> PlayerKit.ActiveFill; primary -> PlayerKit.PrimaryFill; glass -> PlayerKit.GlassFill; else -> PlayerKit.TileFill }
+    val rim = when { focused -> Color.White; active -> PlayerKit.ActiveRim; primary -> PlayerKit.PrimaryRim; glass -> PlayerKit.GlassRim; else -> PlayerKit.TileRim }
     val tint = iconTint ?: when {
         active -> SpotifyGreen
         !enabledLook -> Color.White.copy(alpha = 0.4f)
@@ -140,6 +151,7 @@ internal fun PlayerTile(
             Modifier.size(kind.tile)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .clip(shape)
+                .then(if (glass) Modifier.background(PlayerKit.GlassScrim) else Modifier)
                 .background(if (pressed) fill.copy(alpha = (fill.alpha + 0.10f).coerceAtMost(1f)) else fill)
                 .border(BorderStroke(if (focused) 2.dp else PlayerKit.Rim, rim), shape)
                 .testTag("${tag}_tile"),
