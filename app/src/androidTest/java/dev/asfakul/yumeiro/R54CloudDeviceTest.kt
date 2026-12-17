@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -432,8 +433,9 @@ class R54CloudDeviceTest {
                             }
                         }
                         path.endsWith("/plain.mp4") -> {
-                            // r55: the "does it serve ranges?" check (bytes=0-0, closed after the headers) is not a download.
-                            if (request.method == "GET" && range != "bytes=0-0") plainGets.incrementAndGet()
+                            // r56: every GET counts. A host without ranges answers the bytes=0-0 check with 200 and the
+                            // whole body, and the downloader keeps reading that answer as the download (ForceGrab.probe).
+                            if (request.method == "GET") plainGets.incrementAndGet()
                             MockResponse.Builder().addHeader("Content-Type", mime).body(Buffer().write(fileBytes)).build()
                         }
                         else -> MockResponse.Builder().code(404).build()
@@ -477,7 +479,7 @@ class R54CloudDeviceTest {
         log("CLOUD_E plain status=${p.status} error=${p.error} gets=$gets file=${OnlineDownloads.fileOf(ctx, p).length()}")
         assertEquals(Status.FAILED, p.status)
         assertTrue("says sign in: ${p.error}", p.error?.contains(signIn) == true)
-        assertEquals("downloaded once", 1, gets)
+        assertTrue("downloaded once (a range check that is closed may come first): $gets GETs", gets in 1..2)
         assertEquals("the file stays for the upload", fileBytes.size.toLong(), OnlineDownloads.fileOf(ctx, p).length())
 
         // Retry: the file on the phone is uploaded, not downloaded again.
@@ -487,7 +489,7 @@ class R54CloudDeviceTest {
         log("CLOUD_E retry status=${again.status} error=${again.error} gets=${plainGets.get()}")
         assertEquals(Status.FAILED, again.status)
         assertTrue(again.error?.contains(signIn) == true)
-        assertEquals("no second download on retry", 1, plainGets.get())
+        assertEquals("no second download on retry", gets, plainGets.get())
         OnlineDownloads.delete(ctx, ranged); OnlineDownloads.delete(ctx, plain)
     }
 
@@ -587,18 +589,32 @@ class R54CloudDeviceTest {
 
     @Test fun h_cloudIsASpaceToolThatCanGoAndComeBack() {
         rule.runOnUiThread { dev.asfakul.yumeiro.ui.space.SpacePrefs.reset(ctx) }
+        dismissMessage()
         FirstRun.toTabs(rule)
         FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
         FirstRun.clickTag(rule, "yumix_logo")
         waitTag("space_tile_cloud", 20_000)
+        rule.waitForIdle(); Thread.sleep(1_500)
         FirstRun.shot("r56_cloud_h_space")
-        click("space_add_tool")
-        click("space_remove_cloud")
+        scrollClick("space_add_tool")
+        waitTag("space_edit_sheet")
+        // The edit sheet scrolls (TV: short screen); a row below the fold must be scrolled to before it is tapped.
+        scrollClick("space_remove_cloud")
         waitTag("space_add_cloud")
         assertFalse("removed from Space", dev.asfakul.yumeiro.ui.space.SpacePrefs.current(ctx).any { it.id == "cloud" })
-        click("space_add_cloud")
+        scrollClick("space_add_cloud")
         waitTag("space_remove_cloud")
         assertTrue("back in Space", dev.asfakul.yumeiro.ui.space.SpacePrefs.current(ctx).any { it.id == "cloud" })
+        scrollClick("space_remove_cloud", click = false)
+        rule.waitForIdle(); Thread.sleep(1_000)
         FirstRun.shot("r56_cloud_h_space_edit")
+    }
+
+    private fun scrollClick(tag: String, click: Boolean = true) {
+        waitTag(tag)
+        val n = rule.onNodeWithTag(tag, true)
+        runCatching { n.performScrollTo() }
+        if (click) n.performClick()
+        rule.waitForIdle()
     }
 }

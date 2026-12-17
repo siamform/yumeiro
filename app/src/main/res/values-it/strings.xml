@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Mostra tutti i file</string>
     <string name="cloud_needs_internet">Serve internet</string>
     <string name="cloud_folder_empty">Questa cartella è vuota</string>
-    <string name="cloud_items_n">%1$d elementi</string>
     <string name="cloud_save_to_phone">Salva su questo telefono</string>
     <string name="cloud_move">Sposta</string>
     <string name="cloud_copy">Copia</string>

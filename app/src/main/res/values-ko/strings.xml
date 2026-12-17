@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">모든 파일 보기</string>
     <string name="cloud_needs_internet">인터넷 필요</string>
     <string name="cloud_folder_empty">이 폴더는 비어 있습니다</string>
-    <string name="cloud_items_n">%1$d개 항목</string>
     <string name="cloud_save_to_phone">이 휴대폰에 저장</string>
     <string name="cloud_move">이동</string>
     <string name="cloud_copy">복사</string>

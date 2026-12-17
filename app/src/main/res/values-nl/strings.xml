@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Alle bestanden tonen</string>
     <string name="cloud_needs_internet">Internet nodig</string>
     <string name="cloud_folder_empty">Deze map is leeg</string>
-    <string name="cloud_items_n">%1$d items</string>
     <string name="cloud_save_to_phone">Opslaan op deze telefoon</string>
     <string name="cloud_move">Verplaatsen</string>
     <string name="cloud_copy">Kopiëren</string>

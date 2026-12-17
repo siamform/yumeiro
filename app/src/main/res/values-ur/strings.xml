@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">سب فائلیں دکھائیں</string>
     <string name="cloud_needs_internet">انٹرنیٹ درکار</string>
     <string name="cloud_folder_empty">یہ فولڈر خالی ہے</string>
-    <string name="cloud_items_n">%1$d آئٹمز</string>
     <string name="cloud_save_to_phone">اس فون پر محفوظ کریں</string>
     <string name="cloud_move">منتقل کریں</string>
     <string name="cloud_copy">کاپی کریں</string>

@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">すべてのファイルを表示</string>
     <string name="cloud_needs_internet">インターネットが必要</string>
     <string name="cloud_folder_empty">このフォルダは空です</string>
-    <string name="cloud_items_n">%1$d 件</string>
     <string name="cloud_save_to_phone">この端末に保存</string>
     <string name="cloud_move">移動</string>
     <string name="cloud_copy">コピー</string>

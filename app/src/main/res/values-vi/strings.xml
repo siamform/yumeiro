@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Hiện tất cả tệp</string>
     <string name="cloud_needs_internet">Cần internet</string>
     <string name="cloud_folder_empty">Thư mục này trống</string>
-    <string name="cloud_items_n">%1$d mục</string>
     <string name="cloud_save_to_phone">Lưu vào điện thoại này</string>
     <string name="cloud_move">Di chuyển</string>
     <string name="cloud_copy">Sao chép</string>

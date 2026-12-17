@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">सभी फ़ाइलें दिखाएँ</string>
     <string name="cloud_needs_internet">इंटरनेट चाहिए</string>
     <string name="cloud_folder_empty">यह फ़ोल्डर खाली है</string>
-    <string name="cloud_items_n">%1$d आइटम</string>
     <string name="cloud_save_to_phone">इस फ़ोन में सहेजें</string>
     <string name="cloud_move">ले जाएँ</string>
     <string name="cloud_copy">कॉपी करें</string>

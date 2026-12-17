@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Tüm dosyaları göster</string>
     <string name="cloud_needs_internet">İnternet gerekir</string>
     <string name="cloud_folder_empty">Bu klasör boş</string>
-    <string name="cloud_items_n">%1$d öğe</string>
     <string name="cloud_save_to_phone">Bu telefona kaydet</string>
     <string name="cloud_move">Taşı</string>
     <string name="cloud_copy">Kopyala</string>

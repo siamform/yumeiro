@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Показати всі файли</string>
     <string name="cloud_needs_internet">Потрібен інтернет</string>
     <string name="cloud_folder_empty">Ця папка порожня</string>
-    <string name="cloud_items_n">Елементів: %1$d</string>
     <string name="cloud_save_to_phone">Зберегти на цей телефон</string>
     <string name="cloud_move">Перемістити</string>
     <string name="cloud_copy">Копіювати</string>

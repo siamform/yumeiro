@@ -61,6 +61,7 @@ import dev.asfakul.yumeiro.cloud.CloudPlay
 import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudThumbs
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.online.download.DownloadSize
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.components.Icon
@@ -143,7 +144,7 @@ private fun FolderRow(f: String, count: Int, onOpen: () -> Unit, onDialog: (Clou
     val name = f.substringAfterLast('/')
     CloudRow(
         lead = { Icon(Icons.Default.Folder, null, tint = p.accent, modifier = Modifier.size(30.dp)) },
-        info = RowInfo(name, tr(R.string.cloud_items_n, "%1\$d items", count)), tag = "cloud_folder_$name", onClick = onOpen,
+        info = RowInfo(name, trPlural(R.plurals.cloud_items, count, "%1\$d item", "%1\$d items", count)), tag = "cloud_folder_$name", onClick = onOpen,
         menu = listOf(
             tr(R.string.rename, "Rename") to { onDialog(CloudDialog.RenameFolder(f)) },
             tr(R.string.delete, "Delete") to { onDialog(CloudDialog.DeleteFolder(f)) },

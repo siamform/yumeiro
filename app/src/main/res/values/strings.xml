@@ -5637,7 +5637,6 @@
     <string name="cloud_show_all">Show all files</string>
     <string name="cloud_needs_internet">Needs internet</string>
     <string name="cloud_folder_empty">This folder is empty</string>
-    <string name="cloud_items_n">%1$d items</string>
     <string name="cloud_save_to_phone">Save to this phone</string>
     <string name="cloud_move">Move</string>
     <string name="cloud_copy">Copy</string>

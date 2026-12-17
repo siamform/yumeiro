@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">نمایش همهٔ فایل‌ها</string>
     <string name="cloud_needs_internet">به اینترنت نیاز دارد</string>
     <string name="cloud_folder_empty">این پوشه خالی است</string>
-    <string name="cloud_items_n">%1$d مورد</string>
     <string name="cloud_save_to_phone">ذخیره روی این گوشی</string>
     <string name="cloud_move">انتقال</string>
     <string name="cloud_copy">کپی</string>
