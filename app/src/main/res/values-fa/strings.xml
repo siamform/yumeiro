@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">کمی فضای ذخیره‌سازی آزاد کنید و دوباره تلاش کنید</string>
     <string name="allow_the_permission_in_android_settings">مجوز را در تنظیمات Android → Apps → Yumeiro فعال کنید</string>
     <string name="download_the_update_again_from_the">به‌روزرسانی را دوباره از صفحه رسمی GitHub دانلود کنید</string>
+    <string name="source_missing_install_again">منبع را دوباره از Yumix نصب کنید، یا عنوان را از منبع دیگری باز کنید</string>
     <string name="try_another_search_category_or_source">جستجو، دسته‌بندی یا منبع دیگری را امتحان کنید</string>
     <string name="retry_many_problems_are_temporary">دوباره تلاش کنید — بسیاری از مشکلات موقتی هستند</string>
     <string name="try_another_source_server_or_quality">منبع، سرور یا کیفیت دیگری را امتحان کنید</string>

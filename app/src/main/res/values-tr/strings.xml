@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">Biraz depolama alanı açın ve tekrar deneyin</string>
     <string name="allow_the_permission_in_android_settings">Android ayarlarından izni verin: Ayarlar → Uygulamalar → Yumeiro</string>
     <string name="download_the_update_again_from_the">Güncellemeyi resmi GitHub sürümler sayfasından tekrar indirin</string>
+    <string name="source_missing_install_again">Kaynağı Yumix\'ten yeniden yükleyin veya başlığı başka bir kaynaktan açın</string>
     <string name="try_another_search_category_or_source">Başka bir arama, kategori veya kaynak deneyin</string>
     <string name="retry_many_problems_are_temporary">Tekrar deneyin — birçok sorun geçicidir</string>
     <string name="try_another_source_server_or_quality">Başka bir kaynak, sunucu veya kalite deneyin</string>

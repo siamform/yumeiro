@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">Kosongkan ruang penyimpanan dan coba lagi</string>
     <string name="allow_the_permission_in_android_settings">Izinkan izin di Pengaturan Android → Aplikasi → Yumeiro</string>
     <string name="download_the_update_again_from_the">Unduh ulang pembaruan dari halaman rilis resmi GitHub</string>
+    <string name="source_missing_install_again">Pasang lagi sumbernya di Yumix, atau buka judul ini dari sumber lain</string>
     <string name="try_another_search_category_or_source">Coba pencarian, kategori, atau Sumber lain</string>
     <string name="retry_many_problems_are_temporary">Coba lagi — banyak masalah bersifat sementara</string>
     <string name="try_another_source_server_or_quality">Coba Sumber, server, atau kualitas lain</string>

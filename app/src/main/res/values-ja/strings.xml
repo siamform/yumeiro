@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">ストレージの空き容量を確保してから再試行してください</string>
     <string name="allow_the_permission_in_android_settings">Androidの設定 › アプリ › Yumeiro から権限を許可してください</string>
     <string name="download_the_update_again_from_the">GitHubの公式リリースページからアップデートを再度ダウンロードしてください</string>
+    <string name="source_missing_install_again">Yumix でソースを再インストールするか、別のソースから作品を開いてください</string>
     <string name="try_another_search_category_or_source">別の検索、カテゴリ、またはソースをお試しください</string>
     <string name="retry_many_problems_are_temporary">再試行してください（多くの場合、一時的な問題です）</string>
     <string name="try_another_source_server_or_quality">別のソース、サーバー、または画質をお試しください</string>

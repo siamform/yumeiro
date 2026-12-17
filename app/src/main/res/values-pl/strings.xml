@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">Zwolnij trochę miejsca w pamięci i spróbuj ponownie</string>
     <string name="allow_the_permission_in_android_settings">Przyznaj uprawnienia w Ustawieniach Androida → Aplikacje → Yumeiro</string>
     <string name="download_the_update_again_from_the">Pobierz aktualizację ponownie z oficjalnej strony wydań na GitHub</string>
+    <string name="source_missing_install_again">Zainstaluj źródło ponownie w Yumix albo otwórz tytuł z innego źródła</string>
     <string name="try_another_search_category_or_source">Spróbuj innego wyszukiwania, kategorii lub źródła</string>
     <string name="retry_many_problems_are_temporary">Spróbuj ponownie — wiele problemów jest tymczasowych</string>
     <string name="try_another_source_server_or_quality">Spróbuj innego źródła, serwera lub jakości</string>

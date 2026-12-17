@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">Giải phóng dung lượng lưu trữ và thử lại</string>
     <string name="allow_the_permission_in_android_settings">Cho phép quyền trong Cài đặt Android → Ứng dụng → Yumeiro</string>
     <string name="download_the_update_again_from_the">Tải xuống lại bản cập nhật từ trang phát hành GitHub chính thức</string>
+    <string name="source_missing_install_again">Cài lại nguồn trong Yumix, hoặc mở tựa này từ một nguồn khác</string>
     <string name="try_another_search_category_or_source">Thử tìm kiếm, danh mục hoặc nguồn khác</string>
     <string name="retry_many_problems_are_temporary">Thử lại — nhiều sự cố chỉ là tạm thời</string>
     <string name="try_another_source_server_or_quality">Thử nguồn, máy chủ hoặc chất lượng khác</string>

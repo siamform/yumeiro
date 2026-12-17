@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">釋放一些儲存空間後重試</string>
     <string name="allow_the_permission_in_android_settings">在 Android 設定 → 應用程式 → Yumeiro 中授予權限</string>
     <string name="download_the_update_again_from_the">從官方 GitHub Releases 頁面重新下載更新</string>
+    <string name="source_missing_install_again">在 Yumix 中重新安裝此來源，或從其他來源開啟此作品</string>
     <string name="try_another_search_category_or_source">嘗試其他搜尋、分類或來源</string>
     <string name="retry_many_problems_are_temporary">重試 — 許多問題都是暫時的</string>
     <string name="try_another_source_server_or_quality">嘗試其他來源、伺服器或畫質</string>

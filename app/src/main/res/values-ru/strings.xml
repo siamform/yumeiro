@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">Освободите место в памяти и повторите попытку</string>
     <string name="allow_the_permission_in_android_settings">Предоставьте разрешение в Настройках Android → Приложения → Yumeiro</string>
     <string name="download_the_update_again_from_the">Скачайте обновление повторно на официальной странице GitHub</string>
+    <string name="source_missing_install_again">Установите источник заново в Yumix или откройте тайтл из другого источника</string>
     <string name="try_another_search_category_or_source">Попробуйте другой поиск, категорию или источник</string>
     <string name="retry_many_problems_are_temporary">Повторите попытку — многие ошибки временные</string>
     <string name="try_another_source_server_or_quality">Попробуйте другой источник, сервер или качество</string>

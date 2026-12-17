@@ -3125,6 +3125,7 @@
     <string name="free_some_storage_space_and_retry">Kosongkan sedikit ruang storan dan cuba lagi</string>
     <string name="allow_the_permission_in_android_settings">Benarkan kebenaran dalam Tetapan Android → Apl → Yumeiro</string>
     <string name="download_the_update_again_from_the">Muat turun semula kemas kini dari halaman keluaran GitHub rasmi</string>
+    <string name="source_missing_install_again">Pasang semula sumber dalam Yumix, atau buka tajuk daripada sumber lain</string>
     <string name="try_another_search_category_or_source">Cuba carian, kategori atau sumber lain</string>
     <string name="retry_many_problems_are_temporary">Cuba lagi — kebanyakan masalah adalah sementara</string>
     <string name="try_another_source_server_or_quality">Cuba sumber, pelayan atau kualiti lain</string>
