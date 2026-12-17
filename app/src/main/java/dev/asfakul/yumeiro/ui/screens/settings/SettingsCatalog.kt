@@ -103,7 +103,8 @@ object SettingsCatalog {
             listOf("cloud", "drive", "telegram drive", "upload", "saved messages", "tdenc2", "encrypt", "passphrase", "storage", "folder", "file name", "template"), route = "cloud",
             settings = listOf(tr(R.string.cloud_destination, "Default destination"), tr(R.string.cloud_template, "File name template"),
                 tr(R.string.cloud_chunks, "Parallel chunks"), tr(R.string.cloud_encryption, "Encryption"),
-                tr(R.string.cloud_default_folder, "Default folder"), tr(R.string.cloud_custom_text, "Custom text for {Custom}"))),
+                tr(R.string.cloud_default_folder, "Default folder"), tr(R.string.cloud_custom_text, "Custom text for {Custom}"),
+                tr(R.string.cloud_restore, "Find my files in Telegram"))),
 
         // r31 §3 (C2a): the Extensions and Market buttons moved here from the Yumix page.
         EXTENSIONS(Group.PROVIDERS, tr(R.string.extensions, "Extensions"), tr(R.string.extensions_settings_summary, "Turn Yumix extensions on or off, set them up and fix problems"),

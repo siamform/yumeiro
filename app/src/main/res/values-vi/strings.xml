@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Hiện tất cả tệp</string>
     <string name="cloud_needs_internet">Cần internet</string>
     <string name="cloud_folder_empty">Thư mục này trống</string>
-    <string name="cloud_items_n">%1$d mục</string>
     <string name="cloud_save_to_phone">Lưu vào điện thoại này</string>
     <string name="cloud_move">Di chuyển</string>
     <string name="cloud_copy">Sao chép</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">Đích mặc định</string>
     <string name="saved_messages">Tin nhắn đã lưu</string>
     <string name="cloud_no_channels">Bạn không sở hữu kênh nào có thể đăng bài</string>
+    <string name="cloud_restore">Tìm tệp của tôi trong Telegram</string>
+    <string name="cloud_restore_busy">Đang tìm trong Telegram…</string>
+    <string name="cloud_restore_found">Tệp đã thêm từ Telegram: %1$d</string>
+    <string name="cloud_restore_none">Không còn tệp YTG Cloud nào khác trong Telegram</string>
+    <string name="cloud_restore_help">Sau khi cài lại hoặc trên thiết bị khác: liệt kê các tệp tài khoản này đã lưu trong YTG Cloud.</string>
     <string name="cloud_pick_channel">Dùng một kênh của tôi…</string>
     <string name="cloud_encryption">Mã hóa</string>
     <string name="cloud_enc_standard">Bật, cụm mật khẩu lưu trên điện thoại này</string>

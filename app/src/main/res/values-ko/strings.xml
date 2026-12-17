@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">모든 파일 보기</string>
     <string name="cloud_needs_internet">인터넷 필요</string>
     <string name="cloud_folder_empty">이 폴더는 비어 있습니다</string>
-    <string name="cloud_items_n">%1$d개 항목</string>
     <string name="cloud_save_to_phone">이 휴대폰에 저장</string>
     <string name="cloud_move">이동</string>
     <string name="cloud_copy">복사</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">기본 저장 위치</string>
     <string name="saved_messages">저장된 메시지</string>
     <string name="cloud_no_channels">게시할 수 있는 채널이 없습니다</string>
+    <string name="cloud_restore">Telegram에서 내 파일 찾기</string>
+    <string name="cloud_restore_busy">Telegram에서 찾는 중…</string>
+    <string name="cloud_restore_found">Telegram에서 추가한 파일: %1$d</string>
+    <string name="cloud_restore_none">Telegram에 다른 YTG Cloud 파일이 없습니다</string>
+    <string name="cloud_restore_help">재설치 후나 다른 기기에서: 이 계정이 YTG Cloud에 보관 중인 파일을 보여 줍니다.</string>
     <string name="cloud_pick_channel">내 채널 중 하나 사용…</string>
     <string name="cloud_encryption">암호화</string>
     <string name="cloud_enc_standard">켜짐, 암호 문구를 이 휴대폰에 보관</string>

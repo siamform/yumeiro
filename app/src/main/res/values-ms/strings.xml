@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Tunjukkan semua fail</string>
     <string name="cloud_needs_internet">Perlu internet</string>
     <string name="cloud_folder_empty">Folder ini kosong</string>
-    <string name="cloud_items_n">%1$d item</string>
     <string name="cloud_save_to_phone">Simpan ke telefon ini</string>
     <string name="cloud_move">Alih</string>
     <string name="cloud_copy">Salin</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">Destinasi lalai</string>
     <string name="saved_messages">Mesej Tersimpan</string>
     <string name="cloud_no_channels">Anda tiada saluran yang boleh anda siarkan</string>
+    <string name="cloud_restore">Cari fail saya dalam Telegram</string>
+    <string name="cloud_restore_busy">Mencari dalam Telegram…</string>
+    <string name="cloud_restore_found">Fail ditambah daripada Telegram: %1$d</string>
+    <string name="cloud_restore_none">Tiada fail YTG Cloud lain dalam Telegram</string>
+    <string name="cloud_restore_help">Selepas pasang semula atau pada peranti lain: menyenaraikan fail yang akaun ini sudah simpan dalam YTG Cloud.</string>
     <string name="cloud_pick_channel">Guna salah satu saluran saya…</string>
     <string name="cloud_encryption">Penyulitan</string>
     <string name="cloud_enc_standard">Hidup, frasa laluan disimpan pada telefon ini</string>

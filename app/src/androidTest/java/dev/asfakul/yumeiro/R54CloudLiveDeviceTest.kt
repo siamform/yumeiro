@@ -78,7 +78,9 @@ import java.util.Collections
  * c) an encrypted save (file downloaded, then sealed and uploaded);  d) the Files tab lists both, plays the
  * multi-part file from Telegram with a seek, the sealed one decrypts and a wrong passphrase is said;
  * e) rename (name with a dot) reaches the Telegram captions, copy and delete remove the parts from Telegram;
- * f) an upload interrupted after two parts goes on from the third;  z) the test clips are deleted, log out.
+ * f) an upload interrupted after two parts goes on from the third (and leaves no extra message, r56);
+ * g) r56: the list wiped as after a reinstall comes back from Telegram ("Find my files in Telegram");
+ * z) the test clips are deleted, log out.
  */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -370,6 +372,44 @@ class R54CloudLiveDeviceTest {
         val url = CloudPlay.streamUrl(ctx, e, null, window = 0L)
         assertArrayEquals("resumed file is the clip", clip, get(url))
         TgAccounts.server.unpublish(url)
+        // r56 GAP-B: the part that was being sent when the upload stopped left no second message behind.
+        val tagged = CloudTd(CloudPlay.client(ctx)).recent(e.chatId).count { m ->
+            ((m["content"] as? JsonObject)?.get("caption") as? JsonObject)?.get("text")?.jsonPrimitive?.content.orEmpty().contains("TDMP1 ${e.setId} ")
+        }
+        log("LIVE f messages with the set tag=$tagged parts=${e.parts.size}")
+        assertEquals("one message per part, no leftovers", e.parts.size, tagged)
+    }
+
+    /**
+     * r56 GAP-A: the list is wiped (as after a reinstall); "Find my files in Telegram" on the empty Files tab puts the
+     * files back from their captions: same messages, names, sizes, sealed flag, and the sealed one still decrypts.
+     */
+    @Test fun g_listComesBackFromTelegram() = runBlocking<Unit> {
+        need()
+        val before = CloudIndex.data.value.entries
+        assertTrue("files saved by b..f", before.isNotEmpty())
+        before.forEach { CloudIndex.remove(it.id) }
+        openFiles()
+        click("cloud_restore")
+        fun back() = before.all { b -> CloudIndex.data.value.entries.any { it.parts.map { p -> p.messageId } == b.parts.map { p -> p.messageId } } }
+        // Telegram's search can lag a few seconds behind a fresh upload: ask again a few times.
+        var tries = 0
+        waitMs(180_000, "restored ${CloudIndex.data.value.entries.size}/${before.size} (${message()})") {
+            if (!back() && ++tries % 50 == 0) runBlocking { runCatching { dev.asfakul.yumeiro.cloud.CloudRestore.run(ctx) } }
+            back()
+        }
+        FirstRun.shot("r56_live_restored")
+        before.forEach { b ->
+            val r = CloudIndex.data.value.entries.first { it.parts.map { p -> p.messageId } == b.parts.map { p -> p.messageId } }
+            made += r.setId
+            log("LIVE g restored ${r.name} parts=${r.parts.size} enc=${r.encrypted}")
+            assertEquals("name", b.name, r.name); assertEquals("size", b.size, r.size); assertEquals("sealed", b.encrypted, r.encrypted)
+        }
+        CloudIndex.data.value.entries.firstOrNull { it.encrypted }?.let { sealed ->
+            val u = CloudPlay.streamUrl(ctx, sealed, null, window = 0L)
+            assertEquals("restored sealed file decrypts", sha(clip), sha(get(u)))
+            TgAccounts.server.unpublish(u)
+        }
     }
 
     /**

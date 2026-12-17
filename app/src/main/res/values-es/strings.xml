@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Mostrar todos los archivos</string>
     <string name="cloud_needs_internet">Necesita internet</string>
     <string name="cloud_folder_empty">Esta carpeta está vacía</string>
-    <string name="cloud_items_n">%1$d elementos</string>
     <string name="cloud_save_to_phone">Guardar en este teléfono</string>
     <string name="cloud_move">Mover</string>
     <string name="cloud_copy">Copiar</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">Destino predeterminado</string>
     <string name="saved_messages">Mensajes guardados</string>
     <string name="cloud_no_channels">No tienes ningún canal en el que puedas publicar</string>
+    <string name="cloud_restore">Buscar mis archivos en Telegram</string>
+    <string name="cloud_restore_busy">Buscando en Telegram…</string>
+    <string name="cloud_restore_found">Archivos añadidos desde Telegram: %1$d</string>
+    <string name="cloud_restore_none">No hay más archivos de YTG Cloud en Telegram</string>
+    <string name="cloud_restore_help">Tras reinstalar o en otro dispositivo: muestra los archivos que esta cuenta ya guarda en YTG Cloud.</string>
     <string name="cloud_pick_channel">Usar uno de mis canales…</string>
     <string name="cloud_encryption">Cifrado</string>
     <string name="cloud_enc_standard">Activado, la frase se guarda en este teléfono</string>

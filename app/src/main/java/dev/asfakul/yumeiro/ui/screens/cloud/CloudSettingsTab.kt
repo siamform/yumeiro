@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.cloud.XChaCha
 import dev.asfakul.yumeiro.cloud.CloudPlay
+import dev.asfakul.yumeiro.cloud.CloudRestore
 import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudTd
 import dev.asfakul.yumeiro.l10n.tr
@@ -90,6 +91,13 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
         }
         // r53: the same accounts as the Telegram tab; the default one holds new uploads.
         if (signedIn) GlassGroup { Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) { dev.asfakul.yumeiro.ui.screens.sites.TelegramAccountsList(onSwitched = {}, onAdd = onOpenTelegram) } }
+        if (signedIn) GlassGroup {
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                CloudRestoreButton()
+                Text(tr(R.string.cloud_restore_help, "After a reinstall or on another device: lists the files this account already keeps in YTG Cloud."),
+                    color = p.textTertiary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 6.dp))
+            }
+        }
         DestinationGroup(s, signedIn)
         FolderGroup(s)
         NamingGroup(s)
@@ -101,6 +109,27 @@ internal fun CloudSettingsTab(onOpenTelegram: () -> Unit) {
         }
         if (XChaCha.available()) EncryptionGroup(s)
     }
+}
+
+/** r56 item 27 (GAP-A): puts back the files of this account that YTG Cloud's list on this device lacks. */
+@Composable
+internal fun CloudRestoreButton() {
+    val context = LocalContext.current
+    val p = LocalMtPalette.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    TextButton(enabled = !busy, modifier = Modifier.testTag("cloud_restore"), onClick = {
+        busy = true
+        scope.launch {
+            runCatching { CloudRestore.run(context) }
+                .onSuccess { n ->
+                    if (n > 0) AppMessages.success(context, tr(R.string.cloud_restore_found, "Files added from Telegram: %1\$d", n))
+                    else AppMessages.info(context, tr(R.string.cloud_restore_none, "No other YTG Cloud files in Telegram"))
+                }
+                .onFailure { AppMessages.error(context, CloudActions.failText(it)) }
+            busy = false
+        }
+    }) { Text(if (busy) tr(R.string.cloud_restore_busy, "Looking in Telegram…") else tr(R.string.cloud_restore, "Find my files in Telegram"), color = p.accent) }
 }
 
 /** r55 item 27 (12): the folder the download popup starts on. */

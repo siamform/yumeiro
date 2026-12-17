@@ -61,6 +61,7 @@ import dev.asfakul.yumeiro.cloud.CloudPlay
 import dev.asfakul.yumeiro.cloud.CloudSettings
 import dev.asfakul.yumeiro.cloud.CloudThumbs
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.l10n.trPlural
 import dev.asfakul.yumeiro.online.download.DownloadSize
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.components.Icon
@@ -100,7 +101,7 @@ internal fun CloudFilesTab() {
     Column(Modifier.fillMaxSize()) {
         FilesHeader(only?.second, folder, onShowAll = { only = null }, onOpen = { folder = it }, onNewFolder = { dialog = CloudDialog.NewFolder(folder) })
         if (folders.isEmpty() && files.isEmpty()) {
-            CloudEmpty(if (data.entries.isEmpty()) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty"))
+            FilesEmpty(none = data.entries.isEmpty())
         } else LazyColumn(Modifier.fillMaxSize().testTag("cloud_files"), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp)) {
             items(folders, key = { "d:$it" }) { f ->
                 FolderRow(f, count = data.entries.count { it.folder == f || it.folder.startsWith("$f/") }, onOpen = { folder = f }, onDialog = { dialog = it })
@@ -109,6 +110,16 @@ internal fun CloudFilesTab() {
         }
     }
     dialog?.let { d -> CloudDialogs(d, folders = data.folders, onDismiss = { dialog = null }, onPassphrase = { e, how, pass -> dialog = null; use(e, how, pass) }) }
+}
+
+/** Empty folder, or an empty YTG Cloud with "Find my files in Telegram" when signed in. */
+@Composable
+private fun FilesEmpty(none: Boolean) {
+    val context = LocalContext.current
+    // r56 GAP-A: after a reinstall or on another device the list starts empty; the files are still in Telegram.
+    CloudEmpty(if (none) tr(R.string.cloud_empty, "Nothing in YTG Cloud yet. Pick YTG Cloud in any download popup.") else tr(R.string.cloud_folder_empty, "This folder is empty")) {
+        if (none && dev.asfakul.yumeiro.online.telegram.td.TgAccounts.signedInHint(context)) CloudRestoreButton()
+    }
 }
 
 /** The folders and files shown: one title's files when [titleKey] is set (no folders), else [folder]'s listing. */
@@ -139,7 +150,7 @@ private fun FolderRow(f: String, count: Int, onOpen: () -> Unit, onDialog: (Clou
     val name = f.substringAfterLast('/')
     CloudRow(
         lead = { Icon(Icons.Default.Folder, null, tint = p.accent, modifier = Modifier.size(30.dp)) },
-        info = RowInfo(name, tr(R.string.cloud_items_n, "%1\$d items", count)), tag = "cloud_folder_$name", onClick = onOpen,
+        info = RowInfo(name, trPlural(R.plurals.cloud_items, count, "%1\$d item", "%1\$d items", count)), tag = "cloud_folder_$name", onClick = onOpen,
         menu = listOf(
             tr(R.string.rename, "Rename") to { onDialog(CloudDialog.RenameFolder(f)) },
             tr(R.string.delete, "Delete") to { onDialog(CloudDialog.DeleteFolder(f)) },
@@ -229,11 +240,12 @@ private fun CloudRow(lead: @Composable () -> Unit, info: RowInfo, tag: String, o
 }
 
 @Composable
-internal fun CloudEmpty(text: String) {
+internal fun CloudEmpty(text: String, action: @Composable () -> Unit = {}) {
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxSize().padding(32.dp).testTag("cloud_empty"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Default.CloudQueue, null, tint = p.textTertiary, modifier = Modifier.size(56.dp))
         Spacer(Modifier.size(12.dp))
         Text(text, color = p.textSecondary, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        action()
     }
 }

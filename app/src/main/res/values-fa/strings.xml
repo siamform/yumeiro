@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">نمایش همهٔ فایل‌ها</string>
     <string name="cloud_needs_internet">به اینترنت نیاز دارد</string>
     <string name="cloud_folder_empty">این پوشه خالی است</string>
-    <string name="cloud_items_n">%1$d مورد</string>
     <string name="cloud_save_to_phone">ذخیره روی این گوشی</string>
     <string name="cloud_move">انتقال</string>
     <string name="cloud_copy">کپی</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">مقصد پیش‌فرض</string>
     <string name="saved_messages">پیام‌های ذخیره‌شده</string>
     <string name="cloud_no_channels">کانالی ندارید که بتوانید در آن پست بگذارید</string>
+    <string name="cloud_restore">پیدا کردن فایل‌هایم در تلگرام</string>
+    <string name="cloud_restore_busy">در حال جستجو در تلگرام…</string>
+    <string name="cloud_restore_found">فایل‌های افزوده‌شده از تلگرام: %1$d</string>
+    <string name="cloud_restore_none">فایل دیگری از YTG Cloud در تلگرام نیست</string>
+    <string name="cloud_restore_help">پس از نصب دوباره یا در دستگاهی دیگر: فایل‌هایی را که این حساب در YTG Cloud دارد نشان می‌دهد.</string>
     <string name="cloud_pick_channel">استفاده از یکی از کانال‌هایم…</string>
     <string name="cloud_encryption">رمزگذاری</string>
     <string name="cloud_enc_standard">روشن، عبارت عبور روی این گوشی می‌ماند</string>

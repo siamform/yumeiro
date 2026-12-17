@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">Alle bestanden tonen</string>
     <string name="cloud_needs_internet">Internet nodig</string>
     <string name="cloud_folder_empty">Deze map is leeg</string>
-    <string name="cloud_items_n">%1$d items</string>
     <string name="cloud_save_to_phone">Opslaan op deze telefoon</string>
     <string name="cloud_move">Verplaatsen</string>
     <string name="cloud_copy">Kopiëren</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">Standaardbestemming</string>
     <string name="saved_messages">Opgeslagen berichten</string>
     <string name="cloud_no_channels">Je hebt geen kanaal waarin je kunt posten</string>
+    <string name="cloud_restore">Mijn bestanden in Telegram zoeken</string>
+    <string name="cloud_restore_busy">Zoeken in Telegram…</string>
+    <string name="cloud_restore_found">Bestanden toegevoegd uit Telegram: %1$d</string>
+    <string name="cloud_restore_none">Geen andere YTG Cloud-bestanden in Telegram</string>
+    <string name="cloud_restore_help">Na een herinstallatie of op een ander apparaat: toont de bestanden die dit account al in YTG Cloud heeft.</string>
     <string name="cloud_pick_channel">Een van mijn kanalen gebruiken…</string>
     <string name="cloud_encryption">Versleuteling</string>
     <string name="cloud_enc_standard">Aan, wachtwoordzin blijft op deze telefoon</string>

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -82,6 +83,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *    downloader takes Offline picks, Yumeiro's takes over when it can't (31).
  * g) Accounts (32): a new account slot becomes the default, a file saved with another slot says so, an unused slot
  *    goes away and the first account is the default again.
+ * h) Space (31): YTG Cloud is a Space tile by default; it can be removed and added back from "Add tool".
  */
 @RunWith(AndroidJUnit4::class)
 class R54CloudDeviceTest {
@@ -410,6 +412,7 @@ class R54CloudDeviceTest {
 
     private val fileBytes = ByteArray(3 * 1024 * 1024) { (it % 253).toByte() }
     private val plainGets = AtomicInteger()
+    private val plainFull = AtomicInteger() // GETs without a Range header: always a whole download
     private val rangeGets = AtomicInteger()
 
     private fun startServer() {
@@ -431,8 +434,10 @@ class R54CloudDeviceTest {
                             }
                         }
                         path.endsWith("/plain.mp4") -> {
-                            // r55: the "does it serve ranges?" check (bytes=0-0, closed after the headers) is not a download.
-                            if (request.method == "GET" && range != "bytes=0-0") plainGets.incrementAndGet()
+                            // r56: every GET counts. A host without ranges answers the bytes=0-0 check with 200 and the
+                            // whole body, and the downloader keeps reading that answer as the download (ForceGrab.probe).
+                            if (request.method == "GET") plainGets.incrementAndGet()
+                            if (request.method == "GET" && range == null) plainFull.incrementAndGet()
                             MockResponse.Builder().addHeader("Content-Type", mime).body(Buffer().write(fileBytes)).build()
                         }
                         else -> MockResponse.Builder().code(404).build()
@@ -476,17 +481,23 @@ class R54CloudDeviceTest {
         log("CLOUD_E plain status=${p.status} error=${p.error} gets=$gets file=${OnlineDownloads.fileOf(ctx, p).length()}")
         assertEquals(Status.FAILED, p.status)
         assertTrue("says sign in: ${p.error}", p.error?.contains(signIn) == true)
-        assertEquals("downloaded once", 1, gets)
+        assertTrue("downloaded once (a range check that is closed may come first): $gets GETs", gets in 1..2)
         assertEquals("the file stays for the upload", fileBytes.size.toLong(), OnlineDownloads.fileOf(ctx, p).length())
 
-        // Retry: the file on the phone is uploaded, not downloaded again.
+        // Retry: the file on the phone is uploaded, not downloaded again. A size check (bytes=0-0, closed after the
+        // headers) may be made; a download would rewrite the file (new modified time) or ask without a Range.
+        val kept = OnlineDownloads.fileOf(ctx, p)
+        val stamp = kept.lastModified()
+        val full = plainFull.get()
         OnlineDownloads.start(ctx, plain)
         Thread.sleep(15_000) // the retry runs (it may fail again at once)
         val again = waitItem(plain, 150_000, "retry fails") { it.status == Status.FAILED || it.status == Status.DONE }
-        log("CLOUD_E retry status=${again.status} error=${again.error} gets=${plainGets.get()}")
+        log("CLOUD_E retry status=${again.status} error=${again.error} gets=${plainGets.get()} full=${plainFull.get()} same=${kept.lastModified() == stamp}")
         assertEquals(Status.FAILED, again.status)
         assertTrue(again.error?.contains(signIn) == true)
-        assertEquals("no second download on retry", 1, plainGets.get())
+        assertEquals("no second whole GET on retry", full, plainFull.get())
+        assertEquals("the kept file was not written again", stamp, kept.lastModified())
+        assertEquals(fileBytes.size.toLong(), kept.length())
         OnlineDownloads.delete(ctx, ranged); OnlineDownloads.delete(ctx, plain)
     }
 
@@ -580,5 +591,38 @@ class R54CloudDeviceTest {
         assertEquals(first, TgAccountSlots.active(ctx))
         assertFalse(slot in TgAccountSlots.ids(ctx))
         assertEquals(firstKey, TgAccountSlots.currentKey(ctx))
+    }
+
+    // ---- h) YTG Cloud is a Space tile by default, removable and added back (31) ----
+
+    @Test fun h_cloudIsASpaceToolThatCanGoAndComeBack() {
+        rule.runOnUiThread { dev.asfakul.yumeiro.ui.space.SpacePrefs.reset(ctx) }
+        dismissMessage()
+        FirstRun.toTabs(rule)
+        FirstRun.tapVisible(rule, FirstRun.navTag(rule, "nav_tab_yumix"))
+        FirstRun.clickTag(rule, "yumix_logo")
+        waitTag("space_tile_cloud", 20_000)
+        rule.waitForIdle(); Thread.sleep(1_500)
+        FirstRun.shot("r56_cloud_h_space")
+        scrollClick("space_add_tool")
+        waitTag("space_edit_sheet")
+        // The edit sheet scrolls (TV: short screen); a row below the fold must be scrolled to before it is tapped.
+        scrollClick("space_remove_cloud")
+        waitTag("space_add_cloud")
+        assertFalse("removed from Space", dev.asfakul.yumeiro.ui.space.SpacePrefs.current(ctx).any { it.id == "cloud" })
+        scrollClick("space_add_cloud")
+        waitTag("space_remove_cloud")
+        assertTrue("back in Space", dev.asfakul.yumeiro.ui.space.SpacePrefs.current(ctx).any { it.id == "cloud" })
+        scrollClick("space_remove_cloud", click = false)
+        rule.waitForIdle(); Thread.sleep(1_000)
+        FirstRun.shot("r56_cloud_h_space_edit")
+    }
+
+    private fun scrollClick(tag: String, click: Boolean = true) {
+        waitTag(tag)
+        val n = rule.onNodeWithTag(tag, true)
+        runCatching { n.performScrollTo() }
+        if (click) n.performClick()
+        rule.waitForIdle()
     }
 }

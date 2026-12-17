@@ -9,6 +9,9 @@ import android.content.Context
 import dev.asfakul.yumeiro.online.telegram.td.TdClient
 import dev.asfakul.yumeiro.online.telegram.td.TgAccounts
 import dev.asfakul.yumeiro.online.telegram.td.TgAuthState
+import dev.asfakul.yumeiro.online.telegram.td.long
+import dev.asfakul.yumeiro.online.telegram.td.obj
+import dev.asfakul.yumeiro.online.telegram.td.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -96,20 +99,29 @@ object CloudUpload {
         CloudSettings.init(context); CloudIndex.init(context)
         // Asked before anything changes, so a missing passphrase never drops a half-done upload.
         val pass = if (meta.encrypt) CloudJobs.passphrase(meta.id) ?: CloudSettings.savedPassphrase() ?: throw NeedsPassphrase() else null
+        val resumed = CloudJobs.load(context, meta.id) != null
         var job = openJob(context, td, meta, src)
+        // r56: the record exists before the first part goes, so a part cut off mid-send is found again on retry.
+        CloudJobs.save(context, job)
         val seal = pass?.let { CloudJobs.seal(job, it) }
         val plan = CloudSplit.plan(src.total.coerceAtLeast(1), job.partSize)
         val tmp = File(context.cacheDir, "ytg_cloud_up/${meta.id}").apply { mkdirs() }
         val look = Look(context, meta, src, fresh = job.parts.isEmpty())
+        // r56 GAP-C: a slice of a saved file is quick to make, so only a link (network) is fetched one part ahead;
+        // a > 2 GB file no longer needs room for two ~1.9 GB slices next to itself.
+        val ahead = src.link != null
         try {
             coroutineScope {
-                var next = plan.indices.firstOrNull { it >= job.parts.size }?.let { i -> async(Dispatchers.IO) { look.prepare(i, plan[i], tmp, seal) } }
-                for (i in job.parts.size until plan.size) {
+                val first = job.parts.size
+                var next = plan.indices.firstOrNull { it >= first }?.let { i -> async(Dispatchers.IO) { look.prepare(i, plan[i], tmp, seal) } }
+                for (i in first until plan.size) {
                     val part = next!!.await()
                     // One part ahead: the next is made while this one uploads.
-                    next = if (i + 1 < plan.size) async(Dispatchers.IO) { look.prepare(i + 1, plan[i + 1], tmp, seal) } else null
-                    job = sendPart(td, job, part, PartAt(i, plan.size, src.total, meta.name, look.thumbFor(i)), onProgress)
+                    next = if (ahead && i + 1 < plan.size) async(Dispatchers.IO) { look.prepare(i + 1, plan[i + 1], tmp, seal) } else null
+                    val at = PartAt(i, plan.size, src.total, meta.name, look.thumbFor(i), resumed = resumed && i == first)
+                    job = sendPart(td, job, part, at, onProgress)
                     if (part.parentFile == tmp) part.delete()
+                    if (!ahead && i + 1 < plan.size) next = async(Dispatchers.IO) { look.prepare(i + 1, plan[i + 1], tmp, seal) }
                     CloudJobs.save(context, job)
                 }
             }
@@ -163,14 +175,32 @@ object CloudUpload {
         fun sha256(): String = digest?.digest()?.joinToString("") { "%02x".format(it) }.orEmpty()
     }
 
-    /** Part [index] of [count] in a [total]-byte file called [name]. */
-    private class PartAt(val index: Int, val count: Int, val total: Long, val name: String, val thumb: CloudTd.Thumb?)
+    /**
+     * Part [index] of [count] in a [total]-byte file called [name]. [resumed]: the run before may have been cut off
+     * while this part was being sent (see [CloudTd.alreadySent]).
+     */
+    private class PartAt(val index: Int, val count: Int, val total: Long, val name: String, val thumb: CloudTd.Thumb?, val resumed: Boolean = false)
 
     private suspend fun sendPart(td: CloudTd, job: Job, part: File, at: PartAt, onProgress: (Long, Long) -> Unit): Job {
         val done = job.parts.sumOf { it.size }
         val tag = CloudSplit.caption(job.setId, at.index, at.count, at.total)
-        val sent = CloudTd.withCooldown { td.sendFile(job.chatId, CloudTd.Doc(part.absolutePath, at.name + "\n" + tag, tag, at.thumb)) { up -> onProgress(done + up, at.total) } }
+        val sent = (if (at.resumed) alreadySent(td, job.chatId, tag, part.length()) else null)
+            ?: CloudTd.withCooldown { td.sendFile(job.chatId, CloudTd.Doc(part.absolutePath, at.name + "\n" + tag, tag, at.thumb)) { up -> onProgress(done + up, at.total) } }
         return job.copy(parts = job.parts + CloudPart(sent.messageId, sent.remoteFileId, part.length()))
+    }
+
+    /**
+     * r56: before part [tag] is sent again: the copy Telegram already has from an earlier run that was cut off after
+     * the send ([size] bytes), else null. Unsent or wrong-size leftovers of that part are deleted first (TDLib sends a
+     * pending message again by itself after a restart, which made a second copy of the part).
+     */
+    private suspend fun alreadySent(td: CloudTd, chatId: Long, tag: String, size: Long): CloudTd.Sent? {
+        val mine = td.recent(chatId).filter { it.obj("content")?.obj("caption")?.str("text")?.contains(tag) == true }
+        val keep = mine.firstOrNull { it.obj("sending_state") == null && CloudTd.document(it)?.long("size") == size }
+        val drop = mine.filter { it !== keep }.map { it.long("id") }
+        if (drop.isNotEmpty()) runCatching { td.delete(chatId, drop) }
+        val d = keep?.let(CloudTd::document) ?: return null
+        return CloudTd.Sent(keep.long("id"), d.obj("remote")?.str("id").orEmpty(), d.long("size"))
     }
 
     /** The job to go on with: a retry of the same file goes on; a different file under the same id starts clean. */

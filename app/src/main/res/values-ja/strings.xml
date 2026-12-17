@@ -5632,7 +5632,6 @@
     <string name="cloud_show_all">すべてのファイルを表示</string>
     <string name="cloud_needs_internet">インターネットが必要</string>
     <string name="cloud_folder_empty">このフォルダは空です</string>
-    <string name="cloud_items_n">%1$d 件</string>
     <string name="cloud_save_to_phone">この端末に保存</string>
     <string name="cloud_move">移動</string>
     <string name="cloud_copy">コピー</string>
@@ -5654,6 +5653,11 @@
     <string name="cloud_destination">既定の保存先</string>
     <string name="saved_messages">保存済みメッセージ</string>
     <string name="cloud_no_channels">投稿できるチャンネルを持っていません</string>
+    <string name="cloud_restore">Telegram で自分のファイルを探す</string>
+    <string name="cloud_restore_busy">Telegram を検索中…</string>
+    <string name="cloud_restore_found">Telegram から追加したファイル: %1$d</string>
+    <string name="cloud_restore_none">Telegram に他の YTG Cloud ファイルはありません</string>
+    <string name="cloud_restore_help">再インストール後や別の端末で: このアカウントが YTG Cloud に保存しているファイルを表示します。</string>
     <string name="cloud_pick_channel">自分のチャンネルを使う…</string>
     <string name="cloud_encryption">暗号化</string>
     <string name="cloud_enc_standard">オン（パスフレーズをこの端末に保存）</string>

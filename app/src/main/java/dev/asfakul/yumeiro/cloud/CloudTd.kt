@@ -14,9 +14,11 @@ import dev.asfakul.yumeiro.online.telegram.td.str
 import dev.asfakul.yumeiro.online.telegram.td.type
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -30,7 +32,7 @@ import kotlinx.serialization.json.putJsonObject
  * stack). Files go to Saved Messages or a channel the account owns or runs; each message is one part with a
  * "TDMP1 <set> <n>/<count> <bytes>" caption line, so a part can always be found again.
  */
-class CloudTd(private val client: TdClient) {
+class CloudTd(internal val client: TdClient) {
     /** A channel the account can post to. */
     data class Channel(val chatId: Long, val title: String)
 
@@ -75,9 +77,16 @@ class CloudTd(private val client: TdClient) {
         val done = CompletableDeferred<JsonObject>()
         var tempId = 0L
         var fileId = 0
+        // r56: every send result seen while waiting, by temporary id: one that came before sendMessage answered (a fast
+        // failure) was dropped and the send waited for ever.
+        val results = java.util.concurrent.ConcurrentHashMap<Long, JsonObject>()
         val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
-            client.updates.collect { u -> onSendUpdate(u, tempId, fileId, done, onProgress) }
+            client.updates.collect { u ->
+                if (u.type() == "updateMessageSendSucceeded" || u.type() == "updateMessageSendFailed") results[u.long("old_message_id")] = u
+                onSendUpdate(u, tempId, fileId, done, onProgress)
+            }
         }
+        var sent = false
         try {
             val temp = client.call("sendMessage") {
                 put("chat_id", chatId)
@@ -87,13 +96,27 @@ class CloudTd(private val client: TdClient) {
             fileId = document(temp)?.int("id") ?: 0
             // The answer can come before the watcher saw the id: a message that is already sent has no sending state.
             if (temp.obj("sending_state") == null) done.complete(temp)
+            results[tempId]?.let { onSendUpdate(it, tempId, fileId, done, onProgress) }
             val msg = awaitSent(done, chatId, doc.setTag)
             val sentDoc = document(msg)
+            sent = true
             Sent(msg.long("id"), sentDoc?.obj("remote")?.str("id").orEmpty(), sentDoc?.long("size") ?: 0L)
         } finally {
             watcher.cancel()
+            // r56: a stopped or refused send leaves nothing behind. TDLib keeps an unsent message and sends it again
+            // after a restart, so the retry's own send made a second copy of the part (or a failed message stayed).
+            // A failed send has a new id of its own (updateMessageSendFailed.message).
+            val failedId = results[tempId]?.takeIf { it.type() == "updateMessageSendFailed" }?.obj("message")?.long("id") ?: 0L
+            val left = listOf(tempId, failedId).filter { it != 0L }.distinct()
+            if (!sent && left.isNotEmpty()) withContext(NonCancellable) { runCatching { delete(chatId, left) } }
         }
     }
+
+    /** r56: the chat's newest messages (part tags are looked up here). */
+    suspend fun recent(chatId: Long): List<JsonObject> = runCatching {
+        val h = client.call("getChatHistory") { put("chat_id", chatId); put("from_message_id", 0); put("offset", 0); put("limit", RECENT); put("only_local", false) }
+        (h["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+    }.getOrDefault(emptyList())
 
     /** One TDLib update while [sendFile] waits: the send finished or failed, or the upload moved on. */
     private fun onSendUpdate(u: JsonObject, tempId: Long, fileId: Int, done: CompletableDeferred<JsonObject>, onProgress: (Long) -> Unit) {
@@ -109,16 +132,11 @@ class CloudTd(private val client: TdClient) {
     private suspend fun awaitSent(done: CompletableDeferred<JsonObject>, chatId: Long, setTag: String, exclude: Set<Long> = emptySet()): JsonObject {
         while (true) {
             withTimeoutOrNull(POLL_MS) { done.await() }?.let { return it }
-            findByTag(chatId, setTag, exclude)?.let { return it }
+            recent(chatId).firstOrNull { m ->
+                m.long("id") !in exclude && m.obj("sending_state") == null && m.obj("content")?.obj("caption")?.str("text")?.contains(setTag) == true
+            }?.let { return it }
         }
     }
-
-    private suspend fun findByTag(chatId: Long, tag: String, exclude: Set<Long>): JsonObject? = runCatching {
-        val h = client.call("getChatHistory") { put("chat_id", chatId); put("from_message_id", 0); put("offset", 0); put("limit", 20); put("only_local", false) }
-        (h["messages"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.firstOrNull { m ->
-            m.long("id") !in exclude && m.obj("sending_state") == null && m.obj("content")?.obj("caption")?.str("text")?.contains(tag) == true
-        }
-    }.getOrNull()
 
     suspend fun delete(chatId: Long, messageIds: List<Long>) {
         if (messageIds.isEmpty()) return
@@ -169,6 +187,8 @@ class CloudTd(private val client: TdClient) {
 
     companion object {
         private const val POLL_MS = 60_000L
+        /** Newest messages looked at for a part's tag (TDLib gives at most 100). */
+        private const val RECENT = 50
 
         /** The inputMessageDocument of one part (with its picture when there is one). */
         internal fun kotlinx.serialization.json.JsonObjectBuilder.documentContent(path: String, caption: String, thumb: Thumb?) {
