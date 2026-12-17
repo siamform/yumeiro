@@ -28,7 +28,11 @@ object SiteHttp {
         NetworkClient.get(WebsiteSources.contextOrNull()).newCall(req).execute().use { r ->
             if (!r.isSuccessful && r.code != 403 && r.code != 503) throw java.io.IOException("HTTP ${r.code}")
             if (r.body.contentLength() > MAX_BYTES) throw java.io.IOException("Page too large")
-            r.body.string() to r.request.url.toString()
+            // r55 SEC: a page sent without a length (chunked) is capped too, so a hostile site can't fill memory.
+            val src = r.body.source()
+            src.request(MAX_BYTES + 1)
+            if (src.buffer.size > MAX_BYTES) throw java.io.IOException("Page too large")
+            src.buffer.readString(r.body.contentType()?.charset() ?: Charsets.UTF_8) to r.request.url.toString()
         }
     }
 }
