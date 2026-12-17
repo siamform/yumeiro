@@ -583,6 +583,17 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     var dlSheet by remember { mutableStateOf(false) }
     val item = MangaItem(providerId, url, details?.title?.takeIf { it.isNotBlank() } ?: title,
         details?.cover?.takeIf { it.isNotBlank() } ?: entry?.cover ?: cover?.takeIf { it.isNotBlank() })
+    // r53 item 18: progress on the user's trackers marks the chapters up to it read here (only adds).
+    LaunchedEffect(providerId, url, chapters?.size) {
+        val ch = chapters
+        if (ch.isNullOrEmpty()) return@LaunchedEffect
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val remote = dev.asfakul.yumeiro.tracking.TrackPull.remoteProgress(context, dev.asfakul.yumeiro.tracking.mal.MalTrack.mangaKey(providerId, url), item.title, true)
+            val read = MangaLibrary.get(providerId, url)?.readChapters.orEmpty().toSet()
+            val mark = dev.asfakul.yumeiro.tracking.TrackPull.chaptersToMark(ch, remote, read)
+            if (mark.isNotEmpty()) MangaLibrary.markRead(context, item, mark, true)
+        }
+    }
     // Saved before the details arrived (or saved from an older build without a cover): fill it in now.
     // FINAL-18: refreshMeta loads the library file when it is not loaded yet; with a fast source the
     // details arrived before the IO load above finished, so the file was read on the main thread

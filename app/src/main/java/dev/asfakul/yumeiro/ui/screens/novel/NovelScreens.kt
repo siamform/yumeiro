@@ -700,6 +700,17 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
         )
     }
     val item = NovelItem(pluginId, d?.name ?: name, path, d?.cover ?: cover)
+    // r53 item 18: progress on the user's trackers marks the chapters up to it read here (only adds).
+    LaunchedEffect(pluginId, path, d?.chapters?.size) {
+        val ch = d?.chapters
+        if (ch.isNullOrEmpty()) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            val remote = dev.asfakul.yumeiro.tracking.TrackPull.remoteProgress(context, dev.asfakul.yumeiro.tracking.mal.MalTrack.novelKey(pluginId, path), item.name, true)
+            val read = NovelLibrary.entries.value[NovelLibrary.key(pluginId, path)]?.readChapters.orEmpty().toSet()
+            val mark = dev.asfakul.yumeiro.tracking.TrackPull.numberedToMark(ch.map { Triple(it.path, it.name, it.number) }, remote, read)
+            if (mark.isNotEmpty()) NovelLibrary.markRead(context, item, mark, true)
+        }
+    }
     // B20: this profile opened the novel (weak interest); its genres stand in until AniList's tags arrive.
     val tasteRef = remember(pluginId, path, item.name, d) { dev.asfakul.yumeiro.intel.TasteRefs.novel(pluginId, path, item.name, item.cover, d?.genres.orEmpty()) }
     // r41 item 63: rich details (AniList novels, then MangaBaka), saved for offline; tabs above the chapters.
