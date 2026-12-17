@@ -43,6 +43,17 @@ class R53Item2DeviceTest {
     private fun log(s: String) = Log.i("YuR53Item2", s)
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
 
+    /** On screen, not just kept in the tree: the pager keeps pages it has shown composed off to the side. */
+    private fun shown(tag: String): Boolean {
+        val w = ctx.resources.displayMetrics.widthPixels
+        return runCatching {
+            rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().any {
+                val b = it.boundsInWindow
+                b.width > 0f && b.left < w - 1f && b.right > 1f
+            }
+        }.getOrDefault(false)
+    }
+
     @Before fun setUp() {
         FirstRun.toTabs(rule)
         FirstRun.dismissPrompts(rule)
@@ -107,11 +118,11 @@ class R53Item2DeviceTest {
         toYumix()
         val tag = FirstRun.navTag(rule, "nav_tab_yumix")
         val before = has(tag)
-        val pageBefore = has("online_home")
+        val pageBefore = shown("online_home")
         val ok = NavPrefs.setTab(ctx, Screen.Videos.route, false)
         settle()
         val after = has("nav_tab_yumix") || has("tv_nav_tab_yumix")
-        val pageAfter = has("online_home")
+        val pageAfter = shown("online_home")
         log("R53_ITEM2_C setTab=$ok before=$before after=$after page=$pageBefore→$pageAfter bar=${NavPrefs.config.value.routes} · ${FirstRun.onScreen(rule)}")
         FirstRun.shot("r53_item2_c_after")
         assertTrue("Yumix taken off the bar (accepted=$ok), its link still shows", !ok || !after)
@@ -129,7 +140,7 @@ class R53Item2DeviceTest {
             runCatching { rule.onNodeWithTag("tab_pager", useUnmergedTree = true).performTouchInput { swipeLeft() } }
             settle(1_500)
         }
-        val yumix = has("online_home")
+        val yumix = shown("online_home")
         log("R53_ITEM2_D yumixPage=$yumix bar=${NavPrefs.config.value.routes} · ${FirstRun.onScreen(rule)}")
         FirstRun.shot("r53_item2_d_after_swipes")
         assertTrue("swiping past the last tab opened the Yumix page that is off the bar", !yumix)
