@@ -32,7 +32,9 @@ class SettingsSearchCoverageTest {
             // PC-1: player controls moved here from Video quality.
             "Previous and next video", "Rewind and forward buttons", "Seek step", "Fullscreen button",
             // r48 #91: open in full screen, hide the phone's own videos.
-            "Start videos in full screen", "Show device videos")
+            "Start videos in full screen", "Show device videos",
+            // r53 item 28: device videos already in My titles stay out of All videos.
+            "Hide videos that are in My titles")
         put(Category.VIDEO_QUALITY, "Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer",
             "Anime4K enhancement", "Anime4K preset", "Default player", "Torrent streaming",
             // B23: the Anticipation Engine.

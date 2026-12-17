@@ -94,7 +94,9 @@ class LibraryHeadersTest {
         // else may: the field is right under the tabs and the covers right under the field.
         if (has("reading_library_search")) {
             val toField = (top("reading_library_search") - bottom("lib_cat_reading")) / dp
-            assertTrue("Reading grid: search right under the tabs (gap ${toField}dp)", toField < 28f)
+            // The field is the list's first row: 8 dp list padding + the category row + 14 dp row spacing (29 dp
+            // measured, the same place the covers start without a search). A header in between would add 40+ dp.
+            assertTrue("Reading grid: search right under the tabs (gap ${toField}dp)", toField < 32f)
             val toCovers = (top("reading_manga_cover") - bottom("reading_library_search")) / dp
             assertTrue("Reading grid: covers right under the search (gap ${toCovers}dp)", toCovers < 28f)
         } else {
