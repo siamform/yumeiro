@@ -39,7 +39,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 object HeadlessCapture {
     private const val TAG = "HeadlessCapture"
-    private val main = Handler(Looper.getMainLooper())
+    // Lazy so the pure helpers below (isTurnstile, askedForHumanCheck) load on a plain JVM too.
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private const val PROGRESSIVE_GRACE_MS = 2_500L
 
     /**

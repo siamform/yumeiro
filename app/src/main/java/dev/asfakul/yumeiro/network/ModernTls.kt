@@ -43,6 +43,13 @@ object ModernTls {
     /** Application.onCreate, before the first network client. One small prefs read (the file the network uses anyway). */
     fun install(context: Context) {
         if (installed) return
+        // JVM unit tests: java.security providers are global to the test JVM and outlive each Robolectric sandbox, so a
+        // provider inserted by one test (Android 7-9 config) stayed for every later test (CI 50224449685: a screen test
+        // went from 0.1 s to a 45 s timeout). Robolectric sets up its own Conscrypt; real devices are covered by
+        // R58ModernTlsDeviceTest.
+        if (Build.FINGERPRINT == "robolectric") return
+        // Already present in this process (e.g. a second Application in the same VM): never stack a second copy.
+        if (Security.getProvider("Conscrypt") != null) { installed = true; return }
         val old = StrictMode.allowThreadDiskReads()
         // A missing native library (an unusual processor) must never stop the app: the platform TLS stays in use.
         runCatching { if (enabled(context)) insertConscrypt() }
