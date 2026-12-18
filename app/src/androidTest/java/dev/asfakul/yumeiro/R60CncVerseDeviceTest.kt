@@ -57,6 +57,13 @@ class R60CncVerseDeviceTest {
             }
             log("${api.name}: raw home → ${raw.getOrNull()?.items?.map { it.name + ":" + it.list.size }?.take(4)} err=${raw.exceptionOrNull()}")
             raw.exceptionOrNull()?.let { Log.e("MTDeviceTest", "R60 ${api.name} raw home", it) }
+            log("${api.name}: mainPage=${api.mainPage.map { it.name + "|" + it.data }.take(6)} hasMainPage=${api.hasMainPage}")
+            raw.getOrNull()?.items?.firstOrNull()?.list?.take(2)?.forEach { r ->
+                val m = runCatching { with(OnlineRepository) { r.toItem(api.name, feed = true) } }
+                log("${api.name}: item '${r.name}' ${r.javaClass.simpleName} type=${r.type} url=${r.url.take(80)} → ${m.getOrNull()} err=${m.exceptionOrNull()}")
+            }
+            val secs = runCatching { withTimeoutOrNull(90_000) { OnlineRepository.sections(api, api.mainPage.take(2)) } }
+            log("${api.name}: sections=${secs.getOrNull()?.map { it.title + ":" + it.items.size }} err=${secs.exceptionOrNull()}")
             val rows = runCatching { withTimeoutOrNull(90_000) { OnlineRepository.home(api, force = true) } }
             log("${api.name}: app home rows=${rows.getOrNull()?.size} err=${rows.exceptionOrNull()}")
             val rawSearch = runCatching { withTimeoutOrNull(60_000) { api.search(QUERY) } }
