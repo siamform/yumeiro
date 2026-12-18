@@ -42,6 +42,25 @@ object HeadlessCapture {
     private val main = Handler(Looper.getMainLooper())
     private const val PROGRESSIVE_GRACE_MS = 2_500L
 
+    /**
+     * r58 (item 33b, hamyra.xyz): pages whose off-screen load ran Cloudflare's Turnstile widget (a per-play human
+     * check). Kept so a page that then gave no stream can say why, instead of only "no stream". Host -> last time.
+     */
+    private val humanCheck = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private const val HUMAN_CHECK_KEEP_MS = 10 * 60_000L
+
+    /** Pure → unit-tested: a request of Cloudflare's Turnstile widget. */
+    fun isTurnstile(url: String): Boolean {
+        val u = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+        return u.host.equals("challenges.cloudflare.com", true) && u.path.orEmpty().contains("turnstile", true)
+    }
+
+    /** True when an off-screen load of a page on [host] met a Turnstile check in the last few minutes. */
+    fun askedForHumanCheck(host: String?): Boolean {
+        val at = humanCheck[host?.lowercase()?.removePrefix("www.") ?: return false] ?: return false
+        return System.currentTimeMillis() - at < HUMAN_CHECK_KEEP_MS
+    }
+
     /** JS that starts the page's player (muted autoplay is allowed) and clicks common play buttons. */
     private const val NUDGE_JS = """
 (function(){
@@ -150,6 +169,9 @@ object HeadlessCapture {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 // Ads never load, so they can't be captured as "the stream" (black screen bug).
                 if (AdFilter.isAd(request.url.toString())) return AdFilter.blocked()
+                if (isTurnstile(request.url.toString())) {
+                    android.net.Uri.parse(pageUrl).host?.lowercase()?.removePrefix("www.")?.let { humanCheck[it] = System.currentTimeMillis() }
+                }
                 val c = capture.onRequest(request.url.toString(), request.method, request.requestHeaders.orEmpty())
                 if (c != null) main.post { deliver(c) }
                 return null

@@ -103,7 +103,11 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
     private suspend fun capture(frame: String, emit: (ExtractorLink) -> Unit) {
         val ctx = WebsiteSources.contextOrNull() ?: return
         val req = dev.asfakul.yumeiro.online.web.HeadlessCapture.capture(ctx, frame, source, referer = page)
-        Log.i(TAG, "$source: off-screen player ${SiteText.host(frame)}: ${if (req == null) "no stream" else "stream"}")
+        val checked = req == null && (
+            dev.asfakul.yumeiro.online.web.HeadlessCapture.askedForHumanCheck(SiteText.host(frame)) ||
+                dev.asfakul.yumeiro.online.web.HeadlessCapture.askedForHumanCheck(SiteText.host(page))
+            )
+        Log.i(TAG, "$source: off-screen player ${SiteText.host(frame)}: ${if (req != null) "stream" else if (checked) "no stream (the site asked for a human check: Cloudflare Turnstile)" else "no stream"}")
         if (req == null) return
         val type = if (req.url.contains(".m3u8", true)) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
         emit(newExtractorLink(source, "$source · " + (SiteText.host(frame) ?: "player"), req.url, type) {

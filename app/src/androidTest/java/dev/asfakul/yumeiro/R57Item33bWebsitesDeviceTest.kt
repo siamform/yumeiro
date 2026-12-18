@@ -268,6 +268,12 @@ class R57Item33bWebsitesDeviceTest {
             if (played || tried.size >= 3) break
         }
         assertTrue("$address: no title opened:\n" + tried.joinToString("\n"), opened)
+        // r58: a site whose player sits behind Cloudflare's per-play Turnstile check (hamyra.xyz) can't be played
+        // off screen from a datacenter runner; it is reported as such (MANUAL M58-33b), never counted as a pass.
+        if (!played && dev.asfakul.yumeiro.online.web.HeadlessCapture.askedForHumanCheck(hostOf(p.base))) {
+            log("R57I33B_RESULT_${x.uppercase()} MANUAL human check (Turnstile) on $address: " + tried.joinToString(" | "))
+            assumeTrue("$address asks for a per-play human check (MANUAL M58-33b)", false)
+        }
         assertTrue("$address: no title reached its first frame:\n" + tried.joinToString("\n"), played)
         log("R57I33B_RESULT_${x.uppercase()} PASS")
     }
