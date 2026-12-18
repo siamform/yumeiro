@@ -39,13 +39,13 @@ class R58WireGuardConfigTest {
     """.trimIndent()
 
     @Test fun onlyYumeiroGoesThroughTheTunnel() {
-        val plain = YuWireGuard.parse(conf(), pkg)
+        val plain = WgConfig.parse(conf(), pkg)
         assertEquals(setOf(pkg), plain.`interface`.includedApplications)
         assertTrue(plain.`interface`.excludedApplications.isEmpty())
         // A file made for the WireGuard app may name other apps; Yumeiro never routes them.
-        val other = YuWireGuard.parse(conf("IncludedApplications = com.android.chrome, org.telegram.messenger"), pkg)
+        val other = WgConfig.parse(conf("IncludedApplications = com.android.chrome, org.telegram.messenger"), pkg)
         assertEquals(setOf(pkg), other.`interface`.includedApplications)
-        val excl = YuWireGuard.parse(conf("ExcludedApplications = com.android.chrome"), pkg)
+        val excl = WgConfig.parse(conf("ExcludedApplications = com.android.chrome"), pkg)
         assertEquals(setOf(pkg), excl.`interface`.includedApplications)
         assertTrue(excl.`interface`.excludedApplications.isEmpty())
         // Keys, addresses and DNS are kept as written.
@@ -56,22 +56,22 @@ class R58WireGuardConfigTest {
     }
 
     @Test fun unusableConfigsAreRefusedWithAReason() {
-        val noPeer = runCatching { YuWireGuard.parse(conf().substringBefore("[Peer]"), pkg) }.exceptionOrNull()
+        val noPeer = runCatching { WgConfig.parse(conf().substringBefore("[Peer]"), pkg) }.exceptionOrNull()
         assertTrue("no peer: $noPeer", noPeer is IllegalArgumentException && "Peer" in noPeer.message.orEmpty())
-        val noEndpoint = runCatching { YuWireGuard.parse(conf(peer = "AllowedIPs = 0.0.0.0/0"), pkg) }.exceptionOrNull()
+        val noEndpoint = runCatching { WgConfig.parse(conf(peer = "AllowedIPs = 0.0.0.0/0"), pkg) }.exceptionOrNull()
         assertTrue("no endpoint: $noEndpoint", noEndpoint is IllegalArgumentException && "Endpoint" in noEndpoint.message.orEmpty())
-        val badKey = runCatching { YuWireGuard.parse(conf().replace(me.privateKey.toBase64(), "not-a-key"), pkg) }.exceptionOrNull()
+        val badKey = runCatching { WgConfig.parse(conf().replace(me.privateKey.toBase64(), "not-a-key"), pkg) }.exceptionOrNull()
         assertTrue("bad key: $badKey", badKey is IllegalArgumentException && "private key" in badKey.message.orEmpty())
-        val junk = runCatching { YuWireGuard.parse("hello", pkg) }.exceptionOrNull()
+        val junk = runCatching { WgConfig.parse("hello", pkg) }.exceptionOrNull()
         assertTrue("junk: $junk", junk is IllegalArgumentException)
     }
 
     @Test fun theSummaryNeverShowsAKey() {
-        val full = YuWireGuard.summary(YuWireGuard.parse(conf(), pkg))
+        val full = WgConfig.summary(WgConfig.parse(conf(), pkg))
         assertEquals("vpn.example.net:51820", full.endpoint)
         assertEquals("10.66.66.2/32", full.addresses)
         assertTrue(full.fullRoute)
-        val split = YuWireGuard.summary(YuWireGuard.parse(conf(peer = "Endpoint = 203.0.113.7:51820\nAllowedIPs = 10.66.66.0/24"), pkg))
+        val split = WgConfig.summary(WgConfig.parse(conf(peer = "Endpoint = 203.0.113.7:51820\nAllowedIPs = 10.66.66.0/24"), pkg))
         assertFalse(split.fullRoute)
         val shown = "$full $split"
         for (k in listOf(me.privateKey, me.publicKey, server.publicKey)) assertFalse(k.toBase64() in shown)

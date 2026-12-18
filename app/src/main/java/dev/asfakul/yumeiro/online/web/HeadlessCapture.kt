@@ -57,8 +57,8 @@ object HeadlessCapture {
 
     /** True when an off-screen load of a page on [host] met a Turnstile check in the last few minutes. */
     fun askedForHumanCheck(host: String?): Boolean {
-        val at = humanCheck[host?.lowercase()?.removePrefix("www.") ?: return false] ?: return false
-        return System.currentTimeMillis() - at < HUMAN_CHECK_KEEP_MS
+        val at = host?.lowercase()?.removePrefix("www.")?.let { humanCheck[it] }
+        return at != null && System.currentTimeMillis() - at < HUMAN_CHECK_KEEP_MS
     }
 
     /** JS that starts the page's player (muted autoplay is allowed) and clicks common play buttons. */

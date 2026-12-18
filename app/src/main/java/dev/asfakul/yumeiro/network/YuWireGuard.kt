@@ -56,51 +56,19 @@ object YuWireGuard {
         }
     }
 
-    /** Parses a wg-quick config and limits it to [pkg]. Throws with a message the user can read. */
-    fun parse(text: String, pkg: String): Config {
-        val parsed = try {
-            Config.parse(BufferedReader(StringReader(text)))
-        } catch (e: com.wireguard.config.BadConfigException) {
-            throw IllegalArgumentException("${e.section.name.lowercase().replaceFirstChar { it.uppercase() }} › ${e.location.name.lowercase().replace('_', ' ')}: ${e.reason.name.lowercase().replace('_', ' ')}")
-        } catch (e: Exception) {
-            throw IllegalArgumentException(e.message ?: "not a WireGuard config")
-        }
-        require(parsed.peers.isNotEmpty()) { "the config has no [Peer]" }
-        require(parsed.peers.all { it.endpoint.isPresent }) { "every [Peer] needs an Endpoint" }
-        val i = parsed.`interface`
-        val only = Interface.Builder()
-            .setKeyPair(i.keyPair)
-            .addAddresses(i.addresses)
-            .addDnsServers(i.dnsServers)
-            .addDnsSearchDomains(i.dnsSearchDomains)
-            .includeApplication(pkg)
-        i.listenPort.ifPresent { only.setListenPort(it) }
-        i.mtu.ifPresent { only.setMtu(it) }
-        return Config.Builder().setInterface(only.build()).addPeers(parsed.peers).build()
-    }
-
-    fun summary(cfg: Config) = Summary(
-        endpoint = cfg.peers.firstOrNull()?.endpoint?.orElse(null)?.toString().orEmpty(),
-        addresses = cfg.`interface`.addresses.joinToString(", "),
-        peers = cfg.peers.size,
-        fullRoute = cfg.peers.any { p -> p.allowedIps.any { it.mask == 0 } },
-    )
-
     fun savedText(context: Context): String? =
         context.getSharedPreferences(SECRET_PREFS, Context.MODE_PRIVATE).getString("conf", null)?.let { SecretBox.open(it) }
-
-    fun savedSummary(context: Context): Summary? =
-        savedText(context)?.let { t -> runCatching { summary(parse(t, context.packageName)) }.getOrNull() }
 
     fun isOn(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, false)
 
     /** Saves a config after checking it. Returns an error for the user, or null. Disk: call off the main thread. */
     fun save(context: Context, text: String): String? {
-        val cfg = runCatching { parse(text, context.packageName) }.getOrElse { return it.message }
-        val sealed = SecretBox.seal(cfg.toWgQuickString()) ?: return "couldn't store it safely on this device"
+        val cfg = runCatching { WgConfig.parse(text, context.packageName) }
+        val sealed = cfg.getOrNull()?.let { SecretBox.seal(it.toWgQuickString()) }
+        val error = cfg.exceptionOrNull()?.message ?: if (sealed == null) "couldn't store it safely on this device" else null
+        if (error != null) return error
         context.getSharedPreferences(SECRET_PREFS, Context.MODE_PRIVATE).edit().putString("conf", sealed).commit()
-        if (_status.value.phase == Phase.ON) return connect(context)
-        return null
+        return if (_status.value.phase == Phase.ON) connect(context) else null
     }
 
     /** Turns the tunnel off and forgets the config. */
@@ -116,19 +84,26 @@ object YuWireGuard {
     @Synchronized
     fun connect(context: Context): String? {
         val app = context.applicationContext ?: context
-        val text = savedText(app) ?: return fail("no config saved")
-        val cfg = runCatching { parse(text, app.packageName) }.getOrElse { return fail(it.message ?: "bad config") }
-        if (VpnService.prepare(app) != null) return fail("Android hasn't allowed Yumeiro to start a VPN")
+        val text = savedText(app)
+        val cfg = text?.let { runCatching { WgConfig.parse(it, app.packageName) } }
+        val bad = cfg?.exceptionOrNull()
+        val refused = when {
+            text == null -> "no config saved"
+            bad != null -> bad.message ?: "bad config"
+            VpnService.prepare(app) != null -> "Android hasn't allowed Yumeiro to start a VPN"
+            else -> null
+        }
+        if (refused != null) return fail(refused)
         _status.value = Status(Phase.CONNECTING)
-        return try {
+        val up = runCatching {
             val b = backend ?: GoBackend(app).also { backend = it }
-            b.setState(tunnel, Tunnel.State.UP, cfg)
+            b.setState(tunnel, Tunnel.State.UP, cfg?.getOrNull())
+        }
+        return up.exceptionOrNull()?.let { fail(WgConfig.reason(it)) } ?: run {
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, true).apply()
             _status.value = Status(Phase.ON)
-            Log.i(TAG, "up: ${cfg.peers.size} peer(s)")
+            Log.i(TAG, "up: ${cfg?.getOrNull()?.peers?.size} peer(s)")
             null
-        } catch (t: Throwable) {
-            fail(reason(t))
         }
     }
 
@@ -142,11 +117,8 @@ object YuWireGuard {
 
     /** Milliseconds since the last handshake with the first peer, or null (none yet / tunnel down). */
     fun lastHandshakeAgoMs(): Long? {
-        val b = backend ?: return null
-        if (_status.value.phase != Phase.ON) return null
-        val stats = runCatching { b.getStatistics(tunnel) }.getOrNull() ?: return null
-        val key = stats.peers().firstOrNull() ?: return null
-        val at = stats.peer(key)?.latestHandshakeEpochMillis() ?: 0L
+        val stats = backend?.takeIf { _status.value.phase == Phase.ON }?.let { b -> runCatching { b.getStatistics(tunnel) }.getOrNull() }
+        val at = stats?.peers()?.firstOrNull()?.let { stats.peer(it)?.latestHandshakeEpochMillis() } ?: 0L
         return if (at <= 0L) null else (System.currentTimeMillis() - at).coerceAtLeast(0L)
     }
 
@@ -159,8 +131,46 @@ object YuWireGuard {
     }
 
     private fun fail(why: String): String { _status.value = Status(Phase.FAILED, why); Log.w(TAG, "failed: $why"); return why }
+}
 
-    private fun reason(t: Throwable): String {
+/** Pure parts (unit-tested): reading a config, limiting it to Yumeiro, what the screen may show, readable errors. */
+object WgConfig {
+    /** Parses a wg-quick config and limits it to [pkg]. Throws with a message the user can read. */
+    fun parse(text: String, pkg: String): Config {
+        val parsed = try {
+            Config.parse(BufferedReader(StringReader(text)))
+        } catch (e: com.wireguard.config.BadConfigException) {
+            val where = "${e.section.name.lowercase().replaceFirstChar { it.uppercase() }} › ${e.location.name.lowercase().replace('_', ' ')}"
+            throw IllegalArgumentException("$where: ${e.reason.name.lowercase().replace('_', ' ')}", e)
+        } catch (e: java.io.IOException) {
+            throw IllegalArgumentException(e.message ?: "not a WireGuard config", e)
+        }
+        require(parsed.peers.isNotEmpty()) { "the config has no [Peer]" }
+        require(parsed.peers.all { it.endpoint.isPresent }) { "every [Peer] needs an Endpoint" }
+        val i = parsed.`interface`
+        val only = Interface.Builder()
+            .setKeyPair(i.keyPair)
+            .addAddresses(i.addresses)
+            .addDnsServers(i.dnsServers)
+            .addDnsSearchDomains(i.dnsSearchDomains)
+            .includeApplication(pkg)
+        i.listenPort.ifPresent { only.setListenPort(it) }
+        i.mtu.ifPresent { only.setMtu(it) }
+        return Config.Builder().setInterface(only.build()).addPeers(parsed.peers).build()
+    }
+
+    /** The saved config's summary for the screen, or null. Disk: call off the main thread. */
+    fun savedSummary(context: Context): YuWireGuard.Summary? =
+        YuWireGuard.savedText(context)?.let { t -> runCatching { summary(parse(t, context.packageName)) }.getOrNull() }
+
+    fun summary(cfg: Config) = YuWireGuard.Summary(
+        endpoint = cfg.peers.firstOrNull()?.endpoint?.orElse(null)?.toString().orEmpty(),
+        addresses = cfg.`interface`.addresses.joinToString(", "),
+        peers = cfg.peers.size,
+        fullRoute = cfg.peers.any { p -> p.allowedIps.any { it.mask == 0 } },
+    )
+
+    fun reason(t: Throwable): String {
         val be = generateSequence(t) { it.cause }.filterIsInstance<com.wireguard.android.backend.BackendException>().firstOrNull()
         return when (be?.reason) {
             com.wireguard.android.backend.BackendException.Reason.VPN_NOT_AUTHORIZED -> "Android hasn't allowed Yumeiro to start a VPN"

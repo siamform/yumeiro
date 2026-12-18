@@ -549,3 +549,8 @@ configurations.matching { (it.name.startsWith("mobile") || it.name.startsWith("d
   }
 }
 
+// r58 item 33: the JVM unit tests (Robolectric) bring their own desktop Conscrypt; the Android build of Conscrypt
+// would replace its classes there and fail to load its Android-only native library (CI 50220627625).
+configurations.configureEach {
+  if (name.endsWith("UnitTestRuntimeClasspath")) exclude(group = "org.conscrypt", module = "conscrypt-android")
+}

@@ -44,22 +44,21 @@ object ModernTls {
     fun install(context: Context) {
         if (installed) return
         val old = StrictMode.allowThreadDiskReads()
-        try {
-            if (!enabled(context)) return
-            val provider = org.conscrypt.Conscrypt.newProvider()
-            // Right after Android's network-security-config provider (AndroidNSSP, trust anchors such as the bundled
-            // ISRG Root X1 that Android 7 lacks), before the platform's AndroidOpenSSL: TLS sockets come from Conscrypt,
-            // certificate trust still follows res/xml/network_security_config.xml.
-            val at = Security.getProviders().indexOfFirst { it.name == "AndroidNSSP" }.let { if (it >= 0) it + 2 else 1 }
-            if (Security.insertProviderAt(provider, at) >= 1 || Security.getProvider(provider.name) != null) {
-                installed = true
-                Log.i(TAG, "Conscrypt ${org.conscrypt.Conscrypt.version()?.let { "${it.major()}.${it.minor()}.${it.patch()}" }} first")
-            }
-        } catch (t: Throwable) {
-            // A missing native library (an unusual processor) must never stop the app: the platform TLS stays in use.
-            Log.w(TAG, "Conscrypt not installed: ${t.javaClass.simpleName}")
-        } finally {
-            StrictMode.setThreadPolicy(old)
+        // A missing native library (an unusual processor) must never stop the app: the platform TLS stays in use.
+        runCatching { if (enabled(context)) insertConscrypt() }
+            .onFailure { Log.w(TAG, "Conscrypt not installed: ${it.javaClass.simpleName}") }
+        StrictMode.setThreadPolicy(old)
+    }
+
+    private fun insertConscrypt() {
+        val provider = org.conscrypt.Conscrypt.newProvider()
+        // Right after Android's network-security-config provider (AndroidNSSP, trust anchors such as the bundled
+        // ISRG Root X1 that Android 7 lacks), before the platform's AndroidOpenSSL: TLS sockets come from Conscrypt,
+        // certificate trust still follows res/xml/network_security_config.xml.
+        val at = Security.getProviders().indexOfFirst { it.name == "AndroidNSSP" }.let { if (it >= 0) it + 2 else 1 }
+        if (Security.insertProviderAt(provider, at) >= 1 || Security.getProvider(provider.name) != null) {
+            installed = true
+            Log.i(TAG, "Conscrypt ${org.conscrypt.Conscrypt.version()?.let { "${it.major()}.${it.minor()}.${it.patch()}" }} after AndroidNSSP")
         }
     }
 }
