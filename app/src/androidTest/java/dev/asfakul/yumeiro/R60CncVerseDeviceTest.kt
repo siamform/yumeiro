@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lagradost.cloudstream3.APIHolder
@@ -35,7 +36,13 @@ class R60CncVerseDeviceTest {
     private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
     private fun log(s: String) = Log.i("MTDeviceTest", "R60 $s")
 
-    @Test fun cncVerseRunsEndToEnd() = runBlocking<Unit> {
+    @Test fun cncVerseRunsEndToEnd() {
+        // A user installs it from the Extensions screen, so the app's screen is up (CNC Verse casts its context to it).
+        val sc = ActivityScenario.launch(MainActivity::class.java)
+        try { runBlocking { run() } } finally { sc.close() }
+    }
+
+    private suspend fun run() {
         ExtensionManager.start(ctx); ExtensionManager.ensureLoaded(ctx)
         val before = APIHolder.allProviders.toList().toSet()
         val inst = runCatching { ExtensionManager.installFromUrl(ctx, URL, dev.asfakul.yumeiro.online.ExtensionReview.Mode.AUTO) }
