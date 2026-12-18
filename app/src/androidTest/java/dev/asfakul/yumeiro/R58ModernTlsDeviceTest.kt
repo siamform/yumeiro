@@ -42,7 +42,7 @@ class R58ModernTlsDeviceTest {
 
     /** Trust still follows network_security_config.xml: Android 7 has no ISRG Root X1 of its own, the app bundles it. */
     @Test fun letsEncryptRootStillTrusted() {
-        val (code, _) = get("https://valid-isrgrootx1.letsencrypt.org/")
+        val (code, _) = get("https://valid.x1.test-certs.letsencrypt.org/")
         assertTrue("Let's Encrypt test site opens (HTTP $code)", code in 200..399 || code == 404)
     }
 }

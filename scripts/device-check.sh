@@ -148,19 +148,25 @@ seed_yumeiro_on() {
 # (10.66.66.1/24, UDP 51820; the emulator reaches the host as 10.0.2.2) with a web server that answers only on wg0,
 # keys made for this run only. The client config and a one-time nonce go to /data/local/tmp; nothing is echoed.
 if echo "$FILTER" | grep -q "R58WireGuard"; then
-  (
-    set -e
-    command -v wg > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1 || true; sudo apt-get install -y -qq wireguard-tools > /dev/null 2>&1; }
+  # r59: a `( set -e ... ) || echo` subshell ignores set -e, so r58 never saw the failing step ("0 peer").
+  # Each step now reports itself (no key material is ever printed).
+  wg_step() { local name=$1; shift; if ! out=$("$@" 2>&1); then echo "R58_WG step FAILED: $name: $(echo "$out" | head -3 | tr '\n' ' ')"; return 1; fi; }
+  wg_setup() {
+    command -v wg > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1 || true; wg_step apt-wireguard-tools sudo apt-get install -y -qq wireguard-tools || return 1; }
+    sudo modprobe wireguard > /dev/null 2>&1 || echo "R58_WG modprobe wireguard: not loaded ($(uname -r))"
     W=$(mktemp -d); chmod 700 "$W"
-    wg genkey > "$W/s.key"; wg pubkey < "$W/s.key" > "$W/s.pub"
-    wg genkey > "$W/c.key"; wg pubkey < "$W/c.key" > "$W/c.pub"
+    wg genkey > "$W/s.key" && wg pubkey < "$W/s.key" > "$W/s.pub" || { echo "R58_WG step FAILED: genkey"; return 1; }
+    wg genkey > "$W/c.key" && wg pubkey < "$W/c.key" > "$W/c.pub" || { echo "R58_WG step FAILED: genkey"; return 1; }
     sudo ip link del wg-yu > /dev/null 2>&1 || true
-    sudo ip link add wg-yu type wireguard
-    sudo ip addr add 10.66.66.1/24 dev wg-yu
-    sudo wg set wg-yu listen-port 51820 private-key "$W/s.key" peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32
-    sudo ip link set wg-yu up
+    if ! wg_step ip-link-add sudo ip link add wg-yu type wireguard; then
+      # Kernel module missing on this runner: fall back to the userspace implementation if the distro has it.
+      { sudo apt-get install -y -qq wireguard-go > /dev/null 2>&1 && wg_step wireguard-go sudo wireguard-go wg-yu; } || return 1
+    fi
+    wg_step ip-addr sudo ip addr add 10.66.66.1/24 dev wg-yu || return 1
+    wg_step wg-set sudo wg set wg-yu listen-port 51820 private-key "$W/s.key" peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 || return 1
+    wg_step ip-up sudo ip link set wg-yu up || return 1
     # Direct connections to the test server (from the emulator via the host) are refused; only wg-yu may reach it.
-    sudo iptables -I INPUT -p tcp --dport 8866 ! -i wg-yu -j REJECT --reject-with tcp-reset
+    wg_step iptables sudo iptables -I INPUT -p tcp --dport 8866 ! -i wg-yu -j REJECT --reject-with tcp-reset || return 1
     mkdir -p "$W/www"; head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$W/www/nonce.txt"
     (cd "$W/www" && nohup python3 -m http.server 8866 --bind 10.66.66.1 > /dev/null 2>&1 &)
     printf '[Interface]\nPrivateKey = %s\nAddress = 10.66.66.2/32\n\n[Peer]\nPublicKey = %s\nEndpoint = 10.0.2.2:51820\nAllowedIPs = 10.66.66.0/24\nPersistentKeepalive = 5\n' \
@@ -171,8 +177,9 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
     adb shell appops set dev.asfakul.yumeiro.debug ACTIVATE_VPN allow > /dev/null 2>&1
     rm -f "$W/s.key" "$W/c.key" "$W/yu_wg.conf"
     sleep 1
-    echo "R58_WG server up: $(sudo wg show wg-yu | grep -c peer) peer, http $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://10.66.66.1:8866/nonce.txt || echo none) from host (expect 000/reset), appops $(adb shell appops get dev.asfakul.yumeiro.debug ACTIVATE_VPN | tr -d '\r')"
-  ) || echo "R58_WG server setup FAILED"
+    echo "R58_WG server up: $(sudo wg show wg-yu peers | grep -c .) peer, listen $(sudo wg show wg-yu listen-port), http $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://10.66.66.1:8866/nonce.txt || echo none) from host (expect 000/reset), appops $(adb shell appops get dev.asfakul.yumeiro.debug ACTIVATE_VPN | tr -d '\r')"
+  }
+  wg_setup || echo "R58_WG server setup FAILED"
 fi
 for N in $(seq 1 "$REPEAT"); do
 for C in $(echo "$FILTER" | tr ',' ' '); do
@@ -494,6 +501,10 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
   echo "::endgroup::"
 done
 done
+# r59: server-side view of the tunnel (handshake time and byte counts only; never keys).
+if echo "$FILTER" | grep -q "R58WireGuard" && ip link show wg-yu > /dev/null 2>&1; then
+  echo "R58_WG after: handshake=$(sudo wg show wg-yu latest-handshakes | awk '{print $2}') transfer=$(sudo wg show wg-yu transfer | awk '{print $2 "/" $3}')"
+fi
 mkdir -p stress && timeout 120 adb pull /sdcard/Android/data/dev.asfakul.yumeiro.debug/files/stress stress/ || true
 timeout 120 adb pull /sdcard/Android/data/dev.asfakul.yumeiro.debug/files/shots stress/ || true
 timeout 120 adb pull /sdcard/Android/data/dev.asfakul.yumeiro.debug/files/feedpos stress/ || true
