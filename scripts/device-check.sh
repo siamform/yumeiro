@@ -155,7 +155,6 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
     command -v wg > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1 || true; wg_step apt-wireguard-tools sudo apt-get install -y -qq wireguard-tools || return 1; }
     sudo modprobe wireguard > /dev/null 2>&1 || echo "R58_WG modprobe wireguard: not loaded ($(uname -r))"
     W=$(mktemp -d); chmod 700 "$W"
-    wg genkey > "$W/s.key" && wg pubkey < "$W/s.key" > "$W/s.pub" || { echo "R58_WG step FAILED: genkey"; return 1; }
     wg genkey > "$W/c.key" && wg pubkey < "$W/c.key" > "$W/c.pub" || { echo "R58_WG step FAILED: genkey"; return 1; }
     sudo ip link del wg-yu > /dev/null 2>&1 || true
     if ! wg_step ip-link-add sudo ip link add wg-yu type wireguard; then
@@ -163,11 +162,12 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
       { sudo apt-get install -y -qq wireguard-go > /dev/null 2>&1 && wg_step wireguard-go sudo wireguard-go wg-yu; } || return 1
     fi
     wg_step ip-addr sudo ip addr add 10.66.66.1/24 dev wg-yu || return 1
-    # r59: root could not fopen the key in the runner's private temp dir ("fopen: Permission denied"); pipe it in.
-    # A redirect still failed (fopen of /dev/stdin re-opens the file path); a pipe has no path to re-open.
-    if ! out=$(cat "$W/s.key" | sudo wg set wg-yu listen-port 51820 private-key /dev/stdin peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 2>&1); then
-      echo "R58_WG step FAILED: wg-set: $(echo "$out" | head -2 | tr '\n' ' ')"; return 1
-    fi
+    # r59: as root, `wg set private-key <file>` could not fopen a key the runner wrote (temp dir, stdin redirect and
+    # pipe all gave "fopen: Permission denied", likely sudo's use_pty). The server key is made and read by root only.
+    sudo sh -c 'umask 077; mkdir -p /run/yu-wg && wg genkey > /run/yu-wg/s.key && wg pubkey < /run/yu-wg/s.key > /run/yu-wg/s.pub' || { echo "R58_WG step FAILED: root genkey"; return 1; }
+    sudo cat /run/yu-wg/s.pub > "$W/s.pub"
+    wg_step wg-set sudo wg set wg-yu listen-port 51820 private-key /run/yu-wg/s.key peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 || return 1
+    sudo rm -rf /run/yu-wg
     wg_step ip-up sudo ip link set wg-yu up || return 1
     # Direct connections to the test server (from the emulator via the host) are refused; only wg-yu may reach it.
     wg_step iptables sudo iptables -I INPUT -p tcp --dport 8866 ! -i wg-yu -j REJECT --reject-with tcp-reset || return 1
@@ -179,7 +179,7 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
     adb push "$W/www/nonce.txt" /data/local/tmp/yu_wg_nonce > /dev/null 2>&1
     adb shell chmod 644 /data/local/tmp/yu_wg.conf /data/local/tmp/yu_wg_nonce > /dev/null 2>&1
     adb shell appops set dev.asfakul.yumeiro.debug ACTIVATE_VPN allow > /dev/null 2>&1
-    rm -f "$W/s.key" "$W/c.key" "$W/yu_wg.conf"
+    rm -f "$W/c.key" "$W/yu_wg.conf"
     sleep 1
     echo "R58_WG server up: $(sudo wg show wg-yu peers | grep -c .) peer, listen $(sudo wg show wg-yu listen-port), http $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://10.66.66.1:8866/nonce.txt || echo none) from host (expect 000/reset), appops $(adb shell appops get dev.asfakul.yumeiro.debug ACTIVATE_VPN | tr -d '\r')"
   }
