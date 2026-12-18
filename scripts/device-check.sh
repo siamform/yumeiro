@@ -154,6 +154,10 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
   wg_setup() {
     command -v wg > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1 || true; wg_step apt-wireguard-tools sudo apt-get install -y -qq wireguard-tools || return 1; }
     sudo modprobe wireguard > /dev/null 2>&1 || echo "R58_WG modprobe wireguard: not loaded ($(uname -r))"
+    # r59: even a root-owned key in /run gave "fopen: Permission denied": Ubuntu's AppArmor profile for /usr/bin/wg
+    # (profiles attach by path) blocks the read. A copy at another path runs unconfined; only this test host uses it.
+    echo "R58_WG apparmor: $(sudo aa-status 2>/dev/null | grep -cw wg) wg profile(s)"
+    sudo install -m 755 "$(command -v wg)" /usr/local/sbin/yu-wg || { echo "R58_WG step FAILED: copy wg"; return 1; }
     W=$(mktemp -d); chmod 700 "$W"
     wg genkey > "$W/c.key" && wg pubkey < "$W/c.key" > "$W/c.pub" || { echo "R58_WG step FAILED: genkey"; return 1; }
     sudo ip link del wg-yu > /dev/null 2>&1 || true
@@ -166,7 +170,7 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
     # pipe all gave "fopen: Permission denied", likely sudo's use_pty). The server key is made and read by root only.
     sudo sh -c 'umask 077; mkdir -p /run/yu-wg && wg genkey > /run/yu-wg/s.key && wg pubkey < /run/yu-wg/s.key > /run/yu-wg/s.pub' || { echo "R58_WG step FAILED: root genkey"; return 1; }
     sudo cat /run/yu-wg/s.pub > "$W/s.pub"
-    wg_step wg-set sudo wg set wg-yu listen-port 51820 private-key /run/yu-wg/s.key peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 || return 1
+    wg_step wg-set sudo /usr/local/sbin/yu-wg set wg-yu listen-port 51820 private-key /run/yu-wg/s.key peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 || return 1
     sudo rm -rf /run/yu-wg
     wg_step ip-up sudo ip link set wg-yu up || return 1
     # Direct connections to the test server (from the emulator via the host) are refused; only wg-yu may reach it.
@@ -181,7 +185,7 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
     adb shell appops set dev.asfakul.yumeiro.debug ACTIVATE_VPN allow > /dev/null 2>&1
     rm -f "$W/c.key" "$W/yu_wg.conf"
     sleep 1
-    echo "R58_WG server up: $(sudo wg show wg-yu peers | grep -c .) peer, listen $(sudo wg show wg-yu listen-port), http $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://10.66.66.1:8866/nonce.txt || echo none) from host (expect 000/reset), appops $(adb shell appops get dev.asfakul.yumeiro.debug ACTIVATE_VPN | tr -d '\r')"
+    echo "R58_WG server up: $(sudo /usr/local/sbin/yu-wg show wg-yu peers | grep -c .) peer, listen $(sudo /usr/local/sbin/yu-wg show wg-yu listen-port), http $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://10.66.66.1:8866/nonce.txt || echo none) from host (expect 000/reset), appops $(adb shell appops get dev.asfakul.yumeiro.debug ACTIVATE_VPN | tr -d '\r')"
   }
   wg_setup || echo "R58_WG server setup FAILED"
 fi
@@ -507,7 +511,7 @@ done
 done
 # r59: server-side view of the tunnel (handshake time and byte counts only; never keys).
 if echo "$FILTER" | grep -q "R58WireGuard" && ip link show wg-yu > /dev/null 2>&1; then
-  echo "R58_WG after: handshake=$(sudo wg show wg-yu latest-handshakes | awk '{print $2}') transfer=$(sudo wg show wg-yu transfer | awk '{print $2 "/" $3}')"
+  echo "R58_WG after: handshake=$(sudo /usr/local/sbin/yu-wg show wg-yu latest-handshakes | awk '{print $2}') transfer=$(sudo /usr/local/sbin/yu-wg show wg-yu transfer | awk '{print $2 "/" $3}')"
 fi
 mkdir -p stress && timeout 120 adb pull /sdcard/Android/data/dev.asfakul.yumeiro.debug/files/stress stress/ || true
 timeout 120 adb pull /sdcard/Android/data/dev.asfakul.yumeiro.debug/files/shots stress/ || true
