@@ -1468,6 +1468,8 @@ private fun VideoPlayerModalContent(
     // R28-05: a single network link (Telegram with an account, a shared link) has no other source to fail over to.
     // Before, it waited forever on "Reading video details…" while VLC played the same link. Now the player type
     // rotates: reopen, software decoder (Auto), then another installed player, then a clear error.
+    // r59 (FINAL-49): the network-link start rotation effects sit in their own composable lambda, outside VideoPlayerModalContent's register budget.
+    val networkStartEffects: @Composable () -> Unit = {
     if (onFatalError == null && isNetworkStream) LaunchedEffect(video.id) {
         val done = mutableListOf<dev.asfakul.yumeiro.player.StartRotation.Step>()
         while (true) {
@@ -1572,6 +1574,8 @@ private fun VideoPlayerModalContent(
             }
         }
     }
+    }
+    networkStartEffects()
     // r34 item 2: Open in… (More menu). One sheet in the app's modal style; only installed players are listed.
     if (chrome.showTogether) dev.asfakul.yumeiro.ui.screens.watch.WatchTogetherSheet(onDismiss = { chrome.showTogether = false })
     if (chrome.showOpenIn) {
@@ -1759,6 +1763,8 @@ private fun VideoPlayerModalContent(
     }
 
     // Background play (media notification) and picture-in-picture
+    // r59 (FINAL-49): background play, picture-in-picture, heat and black-frame effects sit in their own composable lambda, outside VideoPlayerModalContent's register budget.
+    val lifecycleEffects: @Composable () -> Unit = {
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentBackgroundPlay by rememberUpdatedState(backgroundPlayEnabled)
     // Media session + notification for background play. Android 12+ forbids promoting a
@@ -1910,6 +1916,8 @@ private fun VideoPlayerModalContent(
             }
         }
     }
+    }
+    lifecycleEffects()
 
     // r39 item 44: the frozen frame with no error (clock stopped while the player wants to play and has data):
     // nudge, then reopen this source (a plain link with its next header variant), then the next source. Silent
