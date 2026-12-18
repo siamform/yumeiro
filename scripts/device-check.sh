@@ -144,6 +144,36 @@ seed_yumeiro_on() {
   done
   echo "SEED_YUMEIRO $(adb shell "run-as dev.asfakul.yumeiro.debug ls shared_prefs" 2>/dev/null | tr -d '\r' | grep -c '^yumeiro_') prefs present"
 }
+# r58 item 33: R58WireGuardDeviceTest needs a real WireGuard server. A kernel WireGuard peer on this CI host
+# (10.66.66.1/24, UDP 51820; the emulator reaches the host as 10.0.2.2) with a web server that answers only on wg0,
+# keys made for this run only. The client config and a one-time nonce go to /data/local/tmp; nothing is echoed.
+if echo "$FILTER" | grep -q "R58WireGuard"; then
+  (
+    set -e
+    command -v wg > /dev/null 2>&1 || { sudo apt-get update -qq > /dev/null 2>&1 || true; sudo apt-get install -y -qq wireguard-tools > /dev/null 2>&1; }
+    W=$(mktemp -d); chmod 700 "$W"
+    wg genkey > "$W/s.key"; wg pubkey < "$W/s.key" > "$W/s.pub"
+    wg genkey > "$W/c.key"; wg pubkey < "$W/c.key" > "$W/c.pub"
+    sudo ip link del wg-yu > /dev/null 2>&1 || true
+    sudo ip link add wg-yu type wireguard
+    sudo ip addr add 10.66.66.1/24 dev wg-yu
+    sudo wg set wg-yu listen-port 51820 private-key "$W/s.key" peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32
+    sudo ip link set wg-yu up
+    # Direct connections to the test server (from the emulator via the host) are refused; only wg-yu may reach it.
+    sudo iptables -I INPUT -p tcp --dport 8866 ! -i wg-yu -j REJECT --reject-with tcp-reset
+    mkdir -p "$W/www"; head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$W/www/nonce.txt"
+    (cd "$W/www" && nohup python3 -m http.server 8866 --bind 10.66.66.1 > /dev/null 2>&1 &)
+    printf '[Interface]\nPrivateKey = %s\nAddress = 10.66.66.2/32\n\n[Peer]\nPublicKey = %s\nEndpoint = 10.0.2.2:51820\nAllowedIPs = 10.66.66.0/24\nPersistentKeepalive = 5\n' \
+      "$(cat "$W/c.key")" "$(cat "$W/s.pub")" > "$W/yu_wg.conf"
+    adb push "$W/yu_wg.conf" /data/local/tmp/yu_wg.conf > /dev/null 2>&1
+    adb push "$W/www/nonce.txt" /data/local/tmp/yu_wg_nonce > /dev/null 2>&1
+    adb shell chmod 644 /data/local/tmp/yu_wg.conf /data/local/tmp/yu_wg_nonce > /dev/null 2>&1
+    adb shell appops set dev.asfakul.yumeiro.debug ACTIVATE_VPN allow > /dev/null 2>&1
+    rm -f "$W/s.key" "$W/c.key" "$W/yu_wg.conf"
+    sleep 1
+    echo "R58_WG server up: $(sudo wg show wg-yu | grep -c peer) peer, http $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://10.66.66.1:8866/nonce.txt || echo none) from host (expect 000/reset), appops $(adb shell appops get dev.asfakul.yumeiro.debug ACTIVATE_VPN | tr -d '\r')"
+  ) || echo "R58_WG server setup FAILED"
+fi
 for N in $(seq 1 "$REPEAT"); do
 for C in $(echo "$FILTER" | tr ',' ' '); do
   adb_alive || break 2

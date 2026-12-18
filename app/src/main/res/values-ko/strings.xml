@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">스크린샷을 %1$s에 저장했습니다</string>
     <string name="player_screenshot_protected">보호된 동영상이라 캡처할 수 없습니다</string>
     <string name="player_screenshot_failed">스크린샷을 찍을 수 없습니다</string>
+    <string name="modern_tls_engine">최신 TLS 엔진</string>
+    <string name="modern_tls_engine_sub">Conscrypt를 사용해 TLS 1.3이 필요한 사이트도 구형 Android에서 열리게 합니다. Android 9 이하에서는 기본으로 켜져 있습니다. 웹 페이지에는 영향이 없습니다</string>
+    <string name="applies_after_you_restart_yumeiro">Yumeiro를 다시 시작하면 적용됩니다.</string>
+    <string name="in_use_conscrypt">사용 중: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">사용 중: Android 자체 TLS.</string>
+    <string name="android_didnt_allow_the_vpn">Android가 VPN을 허용하지 않아 꺼진 상태로 둡니다.</string>
+    <string name="wireguard_card_sub">Yumeiro의 트래픽만 내 WireGuard 서버나 직접 고른 VPN으로 보냅니다. .conf 파일을 붙여넣거나 가져오세요. Yumeiro는 서버를 제공하지 않습니다.</string>
+    <string name="wireguard_config">WireGuard 설정</string>
+    <string name="wg_import_file">파일 가져오기</string>
+    <string name="wg_config_saved">설정을 저장했습니다.</string>
+    <string name="wireguard_server_summary">서버 %1$s · 주소 %2$s</string>
+    <string name="use_wireguard">WireGuard 사용</string>
+    <string name="wireguard_full_route_sub">Yumeiro의 모든 트래픽이 터널을 지나며, 집 네트워크의 기기(캐스트, 서버)에 연결되지 않을 수 있습니다</string>
+    <string name="wireguard_split_route_sub">설정의 AllowedIPs만 터널을 지납니다</string>
+    <string name="this_device_cant_show_vpn_permission">이 기기는 Android의 VPN 권한 화면을 표시할 수 없어 여기서 WireGuard를 시작할 수 없습니다.</string>
+    <string name="wg_replace">바꾸기</string>
+    <string name="wg_config_removed">설정을 삭제했습니다.</string>
+    <string name="wg_remove">삭제</string>
+    <string name="wireguard_on_handshake">켜짐 · 마지막 핸드셰이크 %1$s초 전</string>
+    <string name="wireguard_on_no_handshake">켜짐 · 아직 핸드셰이크가 없습니다. 서버 주소와 키를 확인하세요.</string>
+    <string name="wireguard_footnote">Android는 한 번에 VPN 하나만 허용합니다. 켜면 다른 VPN 앱이 끊깁니다. WireGuard 서버는 Yumeiro가 여는 사이트를 볼 수 있습니다.</string>
+    <string name="secure_connections">보안 연결</string>
 </resources>

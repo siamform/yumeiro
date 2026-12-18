@@ -5719,4 +5719,27 @@
     <string name="player_screenshot_saved">Screenshot saved to %1$s</string>
     <string name="player_screenshot_protected">This video is protected, so it can\'t be captured</string>
     <string name="player_screenshot_failed">Couldn\'t take a screenshot</string>
+    <!-- r58 item 33: Modern TLS (Conscrypt) and WireGuard -->
+    <string name="modern_tls_engine">Modern TLS engine</string>
+    <string name="modern_tls_engine_sub">Uses Conscrypt, so sites that need TLS 1.3 open on older Android. On by default on Android 9 and older. Web pages are not affected</string>
+    <string name="applies_after_you_restart_yumeiro">Applies after you restart Yumeiro.</string>
+    <string name="in_use_conscrypt">In use: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">In use: Android\'s own TLS.</string>
+    <string name="android_didnt_allow_the_vpn">Android didn\'t allow the VPN, so it stays off.</string>
+    <string name="wireguard_card_sub">Send only Yumeiro\'s traffic through your own WireGuard server or a VPN you chose. Paste or import its .conf file. Yumeiro ships no servers.</string>
+    <string name="wireguard_config">WireGuard config</string>
+    <string name="wg_import_file">Import file</string>
+    <string name="wg_config_saved">Config saved.</string>
+    <string name="wireguard_server_summary">Server %1$s · address %2$s</string>
+    <string name="use_wireguard">Use WireGuard</string>
+    <string name="wireguard_full_route_sub">All of Yumeiro\'s traffic uses the tunnel; home network devices (casting, servers) may be out of reach</string>
+    <string name="wireguard_split_route_sub">Only the config\'s AllowedIPs use the tunnel</string>
+    <string name="this_device_cant_show_vpn_permission">This device can\'t show Android\'s VPN permission screen, so WireGuard can\'t start here.</string>
+    <string name="wg_replace">Replace</string>
+    <string name="wg_config_removed">Config removed.</string>
+    <string name="wg_remove">Remove</string>
+    <string name="wireguard_on_handshake">On · last handshake %1$s s ago</string>
+    <string name="wireguard_on_no_handshake">On · no handshake yet. Check the server address and keys.</string>
+    <string name="wireguard_footnote">Android allows one VPN at a time: this turns off another VPN app. Your WireGuard server sees which sites Yumeiro opens.</string>
+    <string name="secure_connections">Secure connections</string>
 </resources>

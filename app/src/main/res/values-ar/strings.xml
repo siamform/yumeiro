@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">تم حفظ لقطة الشاشة في %1$s</string>
     <string name="player_screenshot_protected">هذا الفيديو محمي، لذا لا يمكن التقاطه</string>
     <string name="player_screenshot_failed">تعذّر التقاط لقطة الشاشة</string>
+    <string name="modern_tls_engine">محرك TLS حديث</string>
+    <string name="modern_tls_engine_sub">يستخدم Conscrypt لتفتح المواقع التي تتطلب TLS 1.3 على إصدارات Android القديمة. مفعّل افتراضيًا على Android 9 وما قبله. لا يؤثر في صفحات الويب</string>
+    <string name="applies_after_you_restart_yumeiro">يُطبَّق بعد إعادة تشغيل Yumeiro.</string>
+    <string name="in_use_conscrypt">المستخدم: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">المستخدم: TLS الخاص بـ Android.</string>
+    <string name="android_didnt_allow_the_vpn">لم يسمح Android بالـ VPN، لذا يبقى متوقفًا.</string>
+    <string name="wireguard_card_sub">أرسل حركة Yumeiro فقط عبر خادم WireGuard الخاص بك أو VPN تختاره. الصق ملف ‎.conf أو استورده. لا يوفّر Yumeiro أي خوادم.</string>
+    <string name="wireguard_config">إعداد WireGuard</string>
+    <string name="wg_import_file">استيراد ملف</string>
+    <string name="wg_config_saved">تم حفظ الإعداد.</string>
+    <string name="wireguard_server_summary">الخادم %1$s · العنوان %2$s</string>
+    <string name="use_wireguard">استخدام WireGuard</string>
+    <string name="wireguard_full_route_sub">تمر كل حركة Yumeiro عبر النفق؛ قد يتعذر الوصول إلى أجهزة الشبكة المنزلية (البث، الخوادم)</string>
+    <string name="wireguard_split_route_sub">تمر عبر النفق عناوين AllowedIPs في الإعداد فقط</string>
+    <string name="this_device_cant_show_vpn_permission">لا يستطيع هذا الجهاز عرض شاشة إذن VPN في Android، لذا لا يمكن تشغيل WireGuard هنا.</string>
+    <string name="wg_replace">استبدال</string>
+    <string name="wg_config_removed">تمت إزالة الإعداد.</string>
+    <string name="wg_remove">إزالة</string>
+    <string name="wireguard_on_handshake">يعمل · آخر مصافحة قبل %1$s ث</string>
+    <string name="wireguard_on_no_handshake">يعمل · لا مصافحة بعد. تحقق من عنوان الخادم والمفاتيح.</string>
+    <string name="wireguard_footnote">يسمح Android بـ VPN واحد في كل مرة: هذا يوقف تطبيق VPN آخر. يرى خادم WireGuard المواقع التي يفتحها Yumeiro.</string>
+    <string name="secure_connections">اتصالات آمنة</string>
 </resources>

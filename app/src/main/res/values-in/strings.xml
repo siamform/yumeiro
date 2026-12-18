@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">Tangkapan layar disimpan di %1$s</string>
     <string name="player_screenshot_protected">Video ini dilindungi, jadi tidak dapat ditangkap</string>
     <string name="player_screenshot_failed">Tidak dapat mengambil tangkapan layar</string>
+    <string name="modern_tls_engine">Mesin TLS modern</string>
+    <string name="modern_tls_engine_sub">Memakai Conscrypt agar situs yang butuh TLS 1.3 bisa dibuka di Android lama. Aktif secara bawaan di Android 9 ke bawah. Halaman web tidak terpengaruh</string>
+    <string name="applies_after_you_restart_yumeiro">Berlaku setelah Yumeiro dimulai ulang.</string>
+    <string name="in_use_conscrypt">Dipakai: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">Dipakai: TLS bawaan Android.</string>
+    <string name="android_didnt_allow_the_vpn">Android tidak mengizinkan VPN, jadi tetap mati.</string>
+    <string name="wireguard_card_sub">Kirim hanya lalu lintas Yumeiro lewat server WireGuard milikmu atau VPN pilihanmu. Tempel atau impor file .conf-nya. Yumeiro tidak menyediakan server.</string>
+    <string name="wireguard_config">Konfigurasi WireGuard</string>
+    <string name="wg_import_file">Impor file</string>
+    <string name="wg_config_saved">Konfigurasi disimpan.</string>
+    <string name="wireguard_server_summary">Server %1$s · alamat %2$s</string>
+    <string name="use_wireguard">Pakai WireGuard</string>
+    <string name="wireguard_full_route_sub">Semua lalu lintas Yumeiro lewat terowongan; perangkat di jaringan rumah (casting, server) mungkin tidak terjangkau</string>
+    <string name="wireguard_split_route_sub">Hanya AllowedIPs di konfigurasi yang lewat terowongan</string>
+    <string name="this_device_cant_show_vpn_permission">Perangkat ini tidak bisa menampilkan layar izin VPN Android, jadi WireGuard tidak bisa dimulai di sini.</string>
+    <string name="wg_replace">Ganti</string>
+    <string name="wg_config_removed">Konfigurasi dihapus.</string>
+    <string name="wg_remove">Hapus</string>
+    <string name="wireguard_on_handshake">Aktif · handshake terakhir %1$s dtk lalu</string>
+    <string name="wireguard_on_no_handshake">Aktif · belum ada handshake. Periksa alamat server dan kuncinya.</string>
+    <string name="wireguard_footnote">Android hanya mengizinkan satu VPN sekaligus: ini memutus aplikasi VPN lain. Server WireGuard-mu melihat situs yang dibuka Yumeiro.</string>
+    <string name="secure_connections">Koneksi aman</string>
 </resources>

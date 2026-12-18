@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">اسکرین‌شات در %1$s ذخیره شد</string>
     <string name="player_screenshot_protected">این ویدیو محافظت‌شده است و نمی‌توان از آن عکس گرفت</string>
     <string name="player_screenshot_failed">گرفتن اسکرین‌شات ممکن نشد</string>
+    <string name="modern_tls_engine">موتور TLS مدرن</string>
+    <string name="modern_tls_engine_sub">از Conscrypt استفاده می‌کند تا سایت‌هایی که TLS 1.3 لازم دارند روی اندرویدهای قدیمی هم باز شوند. در اندروید ۹ و قدیمی‌تر به‌طور پیش‌فرض روشن است. روی صفحه‌های وب اثری ندارد</string>
+    <string name="applies_after_you_restart_yumeiro">پس از راه‌اندازی دوباره Yumeiro اعمال می‌شود.</string>
+    <string name="in_use_conscrypt">در حال استفاده: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">در حال استفاده: TLS خود اندروید.</string>
+    <string name="android_didnt_allow_the_vpn">اندروید اجازه VPN نداد، پس خاموش می‌ماند.</string>
+    <string name="wireguard_card_sub">فقط ترافیک Yumeiro را از سرور WireGuard خودتان یا VPN دلخواهتان بفرستید. فایل ‎.conf را بچسبانید یا وارد کنید. Yumeiro هیچ سروری ندارد.</string>
+    <string name="wireguard_config">پیکربندی WireGuard</string>
+    <string name="wg_import_file">وارد کردن فایل</string>
+    <string name="wg_config_saved">پیکربندی ذخیره شد.</string>
+    <string name="wireguard_server_summary">سرور %1$s · نشانی %2$s</string>
+    <string name="use_wireguard">استفاده از WireGuard</string>
+    <string name="wireguard_full_route_sub">همه ترافیک Yumeiro از تونل می‌گذرد؛ ممکن است دستگاه‌های شبکه خانگی (پخش، سرورها) در دسترس نباشند</string>
+    <string name="wireguard_split_route_sub">فقط AllowedIPs پیکربندی از تونل می‌گذرد</string>
+    <string name="this_device_cant_show_vpn_permission">این دستگاه نمی‌تواند صفحه اجازه VPN اندروید را نشان دهد، پس WireGuard اینجا اجرا نمی‌شود.</string>
+    <string name="wg_replace">جایگزینی</string>
+    <string name="wg_config_removed">پیکربندی حذف شد.</string>
+    <string name="wg_remove">حذف</string>
+    <string name="wireguard_on_handshake">روشن · آخرین دست‌دهی %1$s ثانیه پیش</string>
+    <string name="wireguard_on_no_handshake">روشن · هنوز دست‌دهی نشده. نشانی سرور و کلیدها را بررسی کنید.</string>
+    <string name="wireguard_footnote">اندروید هم‌زمان فقط یک VPN را می‌پذیرد: این کار برنامه VPN دیگر را قطع می‌کند. سرور WireGuard شما می‌بیند Yumeiro چه سایت‌هایی را باز می‌کند.</string>
+    <string name="secure_connections">اتصال‌های امن</string>
 </resources>

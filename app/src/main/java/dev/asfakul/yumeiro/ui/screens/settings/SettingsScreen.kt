@@ -583,6 +583,9 @@ private fun CategoryPage(
                 Category.NETWORK -> {
                     item("c") { NetworkSettingsCard() }
                     if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.APP_PROXY)) item("proxy") { GroupLabel(tr(R.string.proxy, "Proxy")); ProxySettingsCard() }
+                    // r58 item 33 (network parity): the user's own WireGuard config and the modern TLS engine.
+                    item("wireguard") { GroupLabel("WireGuard"); WireGuardSettingsCard() }
+                    item("tls") { GroupLabel(tr(R.string.secure_connections, "Secure connections")); ModernTlsCard() }
                 }
                 Category.PRIVACY -> {
                     item("lock") { PrivacyLockSections() }

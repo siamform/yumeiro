@@ -124,6 +124,11 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         dev.asfakul.yumeiro.ui.theme.PosterTheme.load(this)
         // r44 N7: Settings → YouTube (download codec, audio rate / format) apply from the first download.
         dev.asfakul.yumeiro.youtube.YtPrefs.init(this)
+        // r58 item 33: a WireGuard tunnel the user left on comes back while Yumeiro is in front (Android lets a VPN
+        // service start only then). Off by default: one prefs read, nothing else.
+        if (savedInstanceState == null) lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { dev.asfakul.yumeiro.network.YuWireGuard.restoreIfOn(this@MainActivity) }
+        }
         lifecycleScope.launch {
             dev.asfakul.yumeiro.player.HeatGuard.level.collect { dev.asfakul.yumeiro.ui.motion.FluidMotion.onHeatChanged() }
         }

@@ -8,12 +8,14 @@
         <exclude domain="sharedpref" path="mt_updater.xml" />
         <exclude domain="sharedpref" path="online_secrets.xml" />
         <exclude domain="sharedpref" path="mt_proxy_secret.xml" />
+        <exclude domain="sharedpref" path="mt_wireguard_secret.xml" />
         <exclude domain="root" path="app_webview/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="mt_updater.xml" />
         <exclude domain="sharedpref" path="online_secrets.xml" />
         <exclude domain="sharedpref" path="mt_proxy_secret.xml" />
+        <exclude domain="sharedpref" path="mt_wireguard_secret.xml" />
         <exclude domain="root" path="app_webview/" />
     </device-transfer>
 </data-extraction-rules>

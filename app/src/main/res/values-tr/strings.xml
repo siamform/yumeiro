@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">Ekran görüntüsü %1$s konumuna kaydedildi</string>
     <string name="player_screenshot_protected">Bu video korumalı, yakalanamaz</string>
     <string name="player_screenshot_failed">Ekran görüntüsü alınamadı</string>
+    <string name="modern_tls_engine">Modern TLS motoru</string>
+    <string name="modern_tls_engine_sub">Conscrypt kullanır; TLS 1.3 isteyen siteler eski Android\'de de açılır. Android 9 ve öncesinde varsayılan olarak açık. Web sayfaları etkilenmez</string>
+    <string name="applies_after_you_restart_yumeiro">Yumeiro yeniden başlatılınca geçerli olur.</string>
+    <string name="in_use_conscrypt">Kullanımda: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">Kullanımda: Android\'in kendi TLS\'i.</string>
+    <string name="android_didnt_allow_the_vpn">Android VPN\'e izin vermedi, bu yüzden kapalı kalıyor.</string>
+    <string name="wireguard_card_sub">Yalnızca Yumeiro trafiğini kendi WireGuard sunucun ya da seçtiğin bir VPN üzerinden gönder. .conf dosyasını yapıştır veya içe aktar. Yumeiro sunucu sağlamaz.</string>
+    <string name="wireguard_config">WireGuard yapılandırması</string>
+    <string name="wg_import_file">Dosya içe aktar</string>
+    <string name="wg_config_saved">Yapılandırma kaydedildi.</string>
+    <string name="wireguard_server_summary">Sunucu %1$s · adres %2$s</string>
+    <string name="use_wireguard">WireGuard kullan</string>
+    <string name="wireguard_full_route_sub">Yumeiro\'nun tüm trafiği tünelden geçer; ev ağındaki cihazlara (yayınlama, sunucular) erişilemeyebilir</string>
+    <string name="wireguard_split_route_sub">Yalnızca yapılandırmadaki AllowedIPs tünelden geçer</string>
+    <string name="this_device_cant_show_vpn_permission">Bu cihaz Android\'in VPN izin ekranını gösteremiyor, bu yüzden WireGuard burada başlayamaz.</string>
+    <string name="wg_replace">Değiştir</string>
+    <string name="wg_config_removed">Yapılandırma kaldırıldı.</string>
+    <string name="wg_remove">Kaldır</string>
+    <string name="wireguard_on_handshake">Açık · son el sıkışma %1$s sn önce</string>
+    <string name="wireguard_on_no_handshake">Açık · henüz el sıkışma yok. Sunucu adresini ve anahtarları kontrol et.</string>
+    <string name="wireguard_footnote">Android aynı anda tek VPN\'e izin verir: bu, başka bir VPN uygulamasını kapatır. WireGuard sunucun Yumeiro\'nun açtığı siteleri görür.</string>
+    <string name="secure_connections">Güvenli bağlantılar</string>
 </resources>

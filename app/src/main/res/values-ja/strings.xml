@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">スクリーンショットを %1$s に保存しました</string>
     <string name="player_screenshot_protected">この動画は保護されているため、キャプチャできません</string>
     <string name="player_screenshot_failed">スクリーンショットを撮れませんでした</string>
+    <string name="modern_tls_engine">最新の TLS エンジン</string>
+    <string name="modern_tls_engine_sub">Conscrypt を使い、TLS 1.3 が必要なサイトを古い Android でも開けるようにします。Android 9 以前ではデフォルトでオン。ウェブページには影響しません</string>
+    <string name="applies_after_you_restart_yumeiro">Yumeiro の再起動後に反映されます。</string>
+    <string name="in_use_conscrypt">使用中：Conscrypt。</string>
+    <string name="in_use_androids_own_tls">使用中：Android 標準の TLS。</string>
+    <string name="android_didnt_allow_the_vpn">Android が VPN を許可しなかったため、オフのままです。</string>
+    <string name="wireguard_card_sub">Yumeiro の通信だけを、自分の WireGuard サーバーや自分で選んだ VPN 経由にします。.conf ファイルを貼り付けるかインポートしてください。Yumeiro はサーバーを提供しません。</string>
+    <string name="wireguard_config">WireGuard 設定</string>
+    <string name="wg_import_file">ファイルをインポート</string>
+    <string name="wg_config_saved">設定を保存しました。</string>
+    <string name="wireguard_server_summary">サーバー %1$s · アドレス %2$s</string>
+    <string name="use_wireguard">WireGuard を使う</string>
+    <string name="wireguard_full_route_sub">Yumeiro のすべての通信がトンネルを通ります。家庭内ネットワークの機器（キャスト、サーバー）に届かなくなる場合があります</string>
+    <string name="wireguard_split_route_sub">設定の AllowedIPs だけがトンネルを通ります</string>
+    <string name="this_device_cant_show_vpn_permission">この端末は Android の VPN 許可画面を表示できないため、ここでは WireGuard を開始できません。</string>
+    <string name="wg_replace">置き換え</string>
+    <string name="wg_config_removed">設定を削除しました。</string>
+    <string name="wg_remove">削除</string>
+    <string name="wireguard_on_handshake">オン · 最後のハンドシェイク %1$s 秒前</string>
+    <string name="wireguard_on_no_handshake">オン · まだハンドシェイクがありません。サーバーのアドレスと鍵を確認してください。</string>
+    <string name="wireguard_footnote">Android で同時に使える VPN は 1 つだけです。オンにすると他の VPN アプリは切断されます。WireGuard サーバーには Yumeiro が開くサイトが見えます。</string>
+    <string name="secure_connections">安全な接続</string>
 </resources>

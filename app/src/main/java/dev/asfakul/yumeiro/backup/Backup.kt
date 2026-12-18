@@ -60,7 +60,9 @@ object Backup {
     /** Shared preferences that must stay on this device. */
     internal val excludedPrefs = setOf(
         "mt_updater", "online_secrets", "privacy", "WebViewChromiumPrefs", "fcm_push", "push_wake",
-        "mt_oauth_guard", "yt_account", "site_logins", "telegram_account", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
+        "mt_oauth_guard", "yt_account", "site_logins", "telegram_account", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS,
+        // r58 item 33: the WireGuard config holds a private key; it stays on this device.
+        dev.asfakul.yumeiro.network.YuWireGuard.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
     )
     // r55 item 27: sealed Telegram / YTG Cloud secrets (api hash, TDLib database keys, cloud passphrases). They only open
     // with this phone's Keystore key, and the TDLib database itself is never backed up, so they have no place in a zip.

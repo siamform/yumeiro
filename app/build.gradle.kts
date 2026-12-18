@@ -418,6 +418,9 @@ dependencies {
   implementation(libs.okhttp.dnsoverhttps)
   implementation(libs.okhttp.brotli)
   implementation(libs.okhttp.zstd)
+  // r58 item 33: Conscrypt (TLS 1.3 and current ciphers on Android 7–9) and the user's own WireGuard config.
+  implementation(libs.conscrypt.android)
+  implementation(libs.wireguard.tunnel)
 
   // Online: runs CloudStream-compatible extensions (MainAPI providers / extractors).
   implementation(libs.cloudstream.library)

@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">Đã lưu ảnh chụp vào %1$s</string>
     <string name="player_screenshot_protected">Video này được bảo vệ nên không thể chụp</string>
     <string name="player_screenshot_failed">Không thể chụp màn hình</string>
+    <string name="modern_tls_engine">Bộ máy TLS hiện đại</string>
+    <string name="modern_tls_engine_sub">Dùng Conscrypt để các trang cần TLS 1.3 mở được trên Android cũ. Mặc định bật trên Android 9 trở xuống. Không ảnh hưởng trang web</string>
+    <string name="applies_after_you_restart_yumeiro">Có hiệu lực sau khi khởi động lại Yumeiro.</string>
+    <string name="in_use_conscrypt">Đang dùng: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">Đang dùng: TLS của Android.</string>
+    <string name="android_didnt_allow_the_vpn">Android không cho phép VPN nên nó vẫn tắt.</string>
+    <string name="wireguard_card_sub">Chỉ gửi lưu lượng của Yumeiro qua máy chủ WireGuard của bạn hoặc VPN bạn chọn. Dán hoặc nhập tệp .conf. Yumeiro không cung cấp máy chủ.</string>
+    <string name="wireguard_config">Cấu hình WireGuard</string>
+    <string name="wg_import_file">Nhập tệp</string>
+    <string name="wg_config_saved">Đã lưu cấu hình.</string>
+    <string name="wireguard_server_summary">Máy chủ %1$s · địa chỉ %2$s</string>
+    <string name="use_wireguard">Dùng WireGuard</string>
+    <string name="wireguard_full_route_sub">Toàn bộ lưu lượng của Yumeiro đi qua đường hầm; thiết bị trong mạng nhà (truyền, máy chủ) có thể không truy cập được</string>
+    <string name="wireguard_split_route_sub">Chỉ AllowedIPs trong cấu hình đi qua đường hầm</string>
+    <string name="this_device_cant_show_vpn_permission">Thiết bị này không hiển thị được màn hình cấp quyền VPN của Android nên không thể khởi động WireGuard ở đây.</string>
+    <string name="wg_replace">Thay thế</string>
+    <string name="wg_config_removed">Đã xoá cấu hình.</string>
+    <string name="wg_remove">Xoá</string>
+    <string name="wireguard_on_handshake">Bật · lần bắt tay gần nhất %1$s giây trước</string>
+    <string name="wireguard_on_no_handshake">Bật · chưa bắt tay. Hãy kiểm tra địa chỉ máy chủ và khoá.</string>
+    <string name="wireguard_footnote">Android chỉ cho một VPN mỗi lúc: việc này sẽ ngắt ứng dụng VPN khác. Máy chủ WireGuard của bạn thấy Yumeiro mở những trang nào.</string>
+    <string name="secure_connections">Kết nối an toàn</string>
 </resources>

@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">Скриншот сохранён в %1$s</string>
     <string name="player_screenshot_protected">Это видео защищено, его нельзя захватить</string>
     <string name="player_screenshot_failed">Не удалось сделать скриншот</string>
+    <string name="modern_tls_engine">Современный TLS</string>
+    <string name="modern_tls_engine_sub">Использует Conscrypt, чтобы сайты, требующие TLS 1.3, открывались на старых Android. По умолчанию включено на Android 9 и старше. Веб-страницы не затрагиваются</string>
+    <string name="applies_after_you_restart_yumeiro">Применится после перезапуска Yumeiro.</string>
+    <string name="in_use_conscrypt">Используется: Conscrypt.</string>
+    <string name="in_use_androids_own_tls">Используется: встроенный TLS Android.</string>
+    <string name="android_didnt_allow_the_vpn">Android не разрешил VPN, поэтому он остаётся выключенным.</string>
+    <string name="wireguard_card_sub">Направляйте только трафик Yumeiro через свой сервер WireGuard или выбранный вами VPN. Вставьте или импортируйте файл .conf. Yumeiro не поставляет серверы.</string>
+    <string name="wireguard_config">Конфигурация WireGuard</string>
+    <string name="wg_import_file">Импорт файла</string>
+    <string name="wg_config_saved">Конфигурация сохранена.</string>
+    <string name="wireguard_server_summary">Сервер %1$s · адрес %2$s</string>
+    <string name="use_wireguard">Использовать WireGuard</string>
+    <string name="wireguard_full_route_sub">Весь трафик Yumeiro идёт через туннель; устройства домашней сети (трансляция, серверы) могут стать недоступны</string>
+    <string name="wireguard_split_route_sub">Через туннель идут только AllowedIPs из конфигурации</string>
+    <string name="this_device_cant_show_vpn_permission">Это устройство не может показать разрешение VPN Android, поэтому WireGuard здесь не запустится.</string>
+    <string name="wg_replace">Заменить</string>
+    <string name="wg_config_removed">Конфигурация удалена.</string>
+    <string name="wg_remove">Удалить</string>
+    <string name="wireguard_on_handshake">Вкл · последнее рукопожатие %1$s с назад</string>
+    <string name="wireguard_on_no_handshake">Вкл · рукопожатия ещё не было. Проверьте адрес сервера и ключи.</string>
+    <string name="wireguard_footnote">Android допускает только один VPN: другое VPN-приложение отключится. Ваш сервер WireGuard видит, какие сайты открывает Yumeiro.</string>
+    <string name="secure_connections">Защищённые соединения</string>
 </resources>

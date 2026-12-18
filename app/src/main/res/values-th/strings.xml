@@ -5712,4 +5712,26 @@
     <string name="player_screenshot_saved">บันทึกภาพหน้าจอไว้ที่ %1$s</string>
     <string name="player_screenshot_protected">วิดีโอนี้ได้รับการป้องกัน จึงจับภาพไม่ได้</string>
     <string name="player_screenshot_failed">ถ่ายภาพหน้าจอไม่ได้</string>
+    <string name="modern_tls_engine">เอนจิน TLS ใหม่</string>
+    <string name="modern_tls_engine_sub">ใช้ Conscrypt เพื่อให้เว็บไซต์ที่ต้องใช้ TLS 1.3 เปิดได้บน Android รุ่นเก่า เปิดไว้เป็นค่าเริ่มต้นบน Android 9 และเก่ากว่า ไม่มีผลกับหน้าเว็บ</string>
+    <string name="applies_after_you_restart_yumeiro">มีผลหลังจากเริ่ม Yumeiro ใหม่</string>
+    <string name="in_use_conscrypt">ใช้อยู่: Conscrypt</string>
+    <string name="in_use_androids_own_tls">ใช้อยู่: TLS ของ Android เอง</string>
+    <string name="android_didnt_allow_the_vpn">Android ไม่อนุญาต VPN จึงยังปิดอยู่</string>
+    <string name="wireguard_card_sub">ส่งเฉพาะการรับส่งข้อมูลของ Yumeiro ผ่านเซิร์ฟเวอร์ WireGuard ของคุณเองหรือ VPN ที่คุณเลือก วางหรือนำเข้าไฟล์ .conf Yumeiro ไม่มีเซิร์ฟเวอร์ให้</string>
+    <string name="wireguard_config">การตั้งค่า WireGuard</string>
+    <string name="wg_import_file">นำเข้าไฟล์</string>
+    <string name="wg_config_saved">บันทึกการตั้งค่าแล้ว</string>
+    <string name="wireguard_server_summary">เซิร์ฟเวอร์ %1$s · ที่อยู่ %2$s</string>
+    <string name="use_wireguard">ใช้ WireGuard</string>
+    <string name="wireguard_full_route_sub">ข้อมูลทั้งหมดของ Yumeiro ผ่านอุโมงค์ อุปกรณ์ในเครือข่ายบ้าน (แคสต์ เซิร์ฟเวอร์) อาจเข้าถึงไม่ได้</string>
+    <string name="wireguard_split_route_sub">เฉพาะ AllowedIPs ในการตั้งค่าเท่านั้นที่ผ่านอุโมงค์</string>
+    <string name="this_device_cant_show_vpn_permission">อุปกรณ์นี้แสดงหน้าขออนุญาต VPN ของ Android ไม่ได้ จึงเริ่ม WireGuard ที่นี่ไม่ได้</string>
+    <string name="wg_replace">แทนที่</string>
+    <string name="wg_config_removed">นำการตั้งค่าออกแล้ว</string>
+    <string name="wg_remove">นำออก</string>
+    <string name="wireguard_on_handshake">เปิด · แฮนด์เชกล่าสุด %1$s วินาทีที่แล้ว</string>
+    <string name="wireguard_on_no_handshake">เปิด · ยังไม่มีแฮนด์เชก ตรวจสอบที่อยู่เซิร์ฟเวอร์และคีย์</string>
+    <string name="wireguard_footnote">Android ให้ใช้ VPN ได้ทีละตัว: การเปิดนี้จะตัดแอป VPN อื่น เซิร์ฟเวอร์ WireGuard ของคุณเห็นว่า Yumeiro เปิดเว็บไซต์ใด</string>
+    <string name="secure_connections">การเชื่อมต่อที่ปลอดภัย</string>
 </resources>
