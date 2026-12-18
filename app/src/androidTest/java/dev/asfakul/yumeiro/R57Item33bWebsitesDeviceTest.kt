@@ -171,7 +171,8 @@ class R57Item33bWebsitesDeviceTest {
         val api = videoSource(hostOf(video.first().base))
         val titles = runCatching { runBlocking { OnlineRepository.home(api) } }.getOrDefault(emptyList()).flatMap { it.items }.map { it.name }.filter { it.length >= 3 }
         tap("online_filter_$pick")
-        wait("feed shows $pick", 30_000) { has("online_filter_active") && hasLabel(pick) }
+        // r59: a single-site pick opens that site's own page (HuePage, "hue_page"); the old "online_filter_active" strip is gone (GROUP G1/G2).
+        wait("feed shows $pick", 30_000) { (has("hue_page") || has("online_filter_active")) && hasLabel(pick) }
         if (titles.isNotEmpty()) wait("a $pick title in the feed", 120_000) { titles.take(20).any { hasLabel(it.take(18)) } }
         FirstRun.shot("r57_i33b_a_feed_one_site")
         assertTrue("pick not saved: ${YumixDefaults.picked.value}", YumixDefaults.picked.value == pick)

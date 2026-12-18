@@ -95,7 +95,13 @@ class WebsiteProvider(val profile: SiteProbe.Profile, displayName: String) : Mai
         val raw = BridgeIds.unfix(mainUrl, data)
         val play = runCatching { json.decodeFromString<Play>(raw) }.getOrElse { Play(raw) }
         val html = if (play.links.isEmpty()) SiteHttp.read(profile, play.page) else null
-        val links = play.links.ifEmpty { SiteLinks.of(html.orEmpty(), play.page) }
+        // r59 item 33b: a DooPlay page (mlfbd.best) names its servers only through its player request; those embeds
+        // come first, so the site's own default server is the frame opened off-screen when no extractor knows it.
+        val links = play.links.ifEmpty {
+            val page = SiteLinks.of(html.orEmpty(), play.page)
+            val doo = runCatching { SiteDooPlay.links(html.orEmpty(), play.page) }.getOrDefault(emptyList())
+            (doo + page).distinctBy { it.url }
+        }
         return SitePlay(name, play.page, html != null && SiteTraits.drm(html)).run(links, subtitleCallback, callback)
     }
 
