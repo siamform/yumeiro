@@ -1192,30 +1192,10 @@ private fun VideoPlayerModalContent(
     }
 
     // r52 Q16: "Time by speech" lines the selected subtitle file up with the speech around the current position.
-    var timingBySpeech by remember(video.id) { mutableStateOf(false) }
-    fun timeBySpeech() {
-        val selected = exoPlayer.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
-            ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).label } }
-        val sub = externalSubs.firstOrNull { it.label != null && it.label == selected } ?: externalSubs.lastOrNull()
-        if (sub == null || timingBySpeech) {
-            if (sub == null) showToast(tr(R.string.time_by_speech_needs_file, "Time by speech works with subtitle files. Load one first"))
-        } else {
-            timingBySpeech = true
-            val pos = exoPlayer.currentPosition
-            val uri = video.uri
-            coroutineScope.launch {
-                val shift = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    dev.asfakul.yumeiro.stream.SpeechAudio.findShift(context, uri, sub.uri, sub.language, pos)
-                }
-                timingBySpeech = false
-                if (shift == null) showToast(tr(R.string.time_by_speech_failed, "Couldn't match the subtitles to the speech here"))
-                else {
-                    subtitleDelayMs = shift
-                    applySubtitleDelay(shift)
-                    showToast(tr(R.string.subtitle_delay_ms, "Subtitle delay: %1\$s ms", if (shift >= 0) "+$shift" else "$shift"))
-                }
-            }
-        }
+    // r59 (FINAL-49): its state and action live in rememberTimeBySpeech, outside this function's register budget.
+    val timeBySpeech = rememberTimeBySpeech(video.uri, exoPlayer, { externalSubs }, ::showToast) { shift ->
+        subtitleDelayMs = shift
+        applySubtitleDelay(shift)
     }
 
     // External Subtitle Picker
@@ -3074,7 +3054,7 @@ private fun VideoPlayerModalContent(
         }
 
         if (chrome.showSubtitleDialog) androidx.compose.runtime.CompositionLocalProvider(
-            LocalTimeBySpeech provides TimeBySpeech(timingBySpeech) { timeBySpeech() },
+            LocalTimeBySpeech provides timeBySpeech,
         ) {
             SubtitleOptionsDialog(
                 subtitleTracks = subtitleTracksList,
@@ -3158,13 +3138,7 @@ private fun VideoPlayerModalContent(
         if (chrome.showTranslateDialog) {
             // r53 item 24: "Search subtitles online" inside the translation: the subtitle picked there is loaded and
             // becomes the translation's source, and the translation comes back.
-            androidx.compose.runtime.DisposableEffect(Unit) {
-                PlayerSubtitleHooks.translateSearch.value = {
-                    chrome.showTranslateDialog = false
-                    PlayerSubtitleHooks.searchOnline.value?.invoke() ?: run { chrome.translateAfterSearch = true; chrome.showOnlineSubtitleDialog = true }
-                }
-                onDispose { PlayerSubtitleHooks.translateSearch.value = null }
-            }
+            TranslateSearchHook(chrome) // r59 (FINAL-49): own function, outside this one's register budget
             // R28 item 6: any video can be translated, not only online episodes. Online ones keep their session
             // (its tracks and episode); everything else is searched by its file / post name, and a subtitle the
             // person loaded (file or "Search online") is the English source when it is English.
@@ -3230,6 +3204,60 @@ private fun VideoPlayerModalContent(
 
 /** r50 item 12: the user's seek step (Settings → Quality and audio → Seek step), 10 s by default. */
 private val SEEK_STEP_MS: Long get() = dev.asfakul.yumeiro.player.VideoPrefs.seekStepMs()
+
+/** r53 item 24: while the translation dialog is open, its "Search subtitles online" opens the subtitle search. */
+@Composable
+private fun TranslateSearchHook(chrome: PlayerChromeState) {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        PlayerSubtitleHooks.translateSearch.value = {
+            chrome.showTranslateDialog = false
+            PlayerSubtitleHooks.searchOnline.value?.invoke() ?: run { chrome.translateAfterSearch = true; chrome.showOnlineSubtitleDialog = true }
+        }
+        onDispose { PlayerSubtitleHooks.translateSearch.value = null }
+    }
+}
+
+/**
+ * r52 Q16 "Time by speech": lines the selected subtitle file up with the speech around the current position and hands
+ * the found shift to [onShift]. r59 (FINAL-49): moved out of VideoPlayerModalContent (226 registers > 224).
+ */
+@Composable
+private fun rememberTimeBySpeech(
+    videoUri: String,
+    exoPlayer: ExoPlayer,
+    subs: () -> List<MediaItem.SubtitleConfiguration>,
+    toast: (String) -> Unit,
+    onShift: (Long) -> Unit,
+): TimeBySpeech {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope { kotlinx.coroutines.Dispatchers.Main.immediate }
+    var busy by remember(videoUri) { mutableStateOf(false) }
+    val currentOnShift by rememberUpdatedState(onShift)
+    val currentToast by rememberUpdatedState(toast)
+    return TimeBySpeech(busy) {
+        val selected = exoPlayer.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
+            ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).label } }
+        val all = subs()
+        val sub = all.firstOrNull { it.label != null && it.label == selected } ?: all.lastOrNull()
+        if (sub == null || busy) {
+            if (sub == null) currentToast(tr(R.string.time_by_speech_needs_file, "Time by speech works with subtitle files. Load one first"))
+        } else {
+            busy = true
+            val pos = exoPlayer.currentPosition
+            scope.launch {
+                val shift = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    dev.asfakul.yumeiro.stream.SpeechAudio.findShift(context, videoUri, sub.uri, sub.language, pos)
+                }
+                busy = false
+                if (shift == null) currentToast(tr(R.string.time_by_speech_failed, "Couldn't match the subtitles to the speech here"))
+                else {
+                    currentOnShift(shift)
+                    currentToast(tr(R.string.subtitle_delay_ms, "Subtitle delay: %1\$s ms", if (shift >= 0) "+$shift" else "$shift"))
+                }
+            }
+        }
+    }
+}
 
 private fun queryDisplayName(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
