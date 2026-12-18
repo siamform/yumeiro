@@ -42,7 +42,7 @@ import org.junit.runner.RunWith
  * r60 (owner), the watch page under a playing online stream:
  *  a. A "More like this" card used to close the stream; it now leaves it playing in the mini player and opens the
  *     card's title page.
- *  b. My List on the action bar: a tap adds the title, the segment then reads its status (In My List · Planning).
+ *  b. My List on the action bar: a tap adds the title, the segment then reads its status (for example Watch later).
  * The video is a local MockWebServer clip. Log tag YuR60Watch: R60WATCH_RESULT_<case> PASS.
  */
 @RunWith(AndroidJUnit4::class)
@@ -127,16 +127,21 @@ class R60WatchPageDeviceTest {
         runCatching { OnlineBookmarks.remove(ctx, detail.api, detail.url) }
         play()
         assertTrue("My List is on the action bar", waitFor(10_000) { has("online_watch_mylist") })
-        fun state() = rule.onAllNodesWithTag("online_watch_mylist", true).fetchSemanticsNodes().first().config
-            .getOrElse(SemanticsProperties.StateDescription) { "" }
-        assertTrue("not in My List before", state().isEmpty() && !OnlineBookmarks.isSaved(detail.api, detail.url))
+        fun state() = rule.onAllNodesWithTag("online_watch_mylist", true).fetchSemanticsNodes().firstOrNull()?.config
+            ?.getOrElse(SemanticsProperties.StateDescription) { "" } ?: "?"
+        assertTrue("not in My List before · '${state()}'", state().isEmpty() && !OnlineBookmarks.isSaved(detail.api, detail.url))
         rule.onAllNodesWithTag("online_watch_mylist", true)[0].performClick()
         assertTrue("the title is in My List", waitFor(5_000) { OnlineBookmarks.isSaved(detail.api, detail.url) })
-        // Closing the category question keeps it in Planning.
-        runCatching { FirstRun.shell("input keyevent 4") }
-        assertTrue("the segment shows the status · '${state()}'", waitFor(5_000) { state().isNotEmpty() })
+        // The category question only shows when the user made categories (none on a fresh install).
+        assertTrue("the segment shows the status · '${state()}'", waitFor(5_000) { state().let { it.isNotEmpty() && it != "?" } })
         FirstRun.shot("r60_watch_b_saved")
         log("R60WATCH_B state='${state()}'")
+        // A second tap opens the status menu; Remove takes it off My List.
+        rule.onAllNodesWithTag("online_watch_mylist", true)[0].performClick()
+        assertTrue("the status menu opens", waitFor(5_000) { has("online_watch_mylist_status") && has("online_watch_mylist_remove") })
+        FirstRun.shot("r60_watch_b_menu")
+        rule.onAllNodesWithTag("online_watch_mylist_remove", true)[0].performClick()
+        assertTrue("Remove takes it off My List", waitFor(5_000) { !OnlineBookmarks.isSaved(detail.api, detail.url) && state().isEmpty() })
         log("R60WATCH_RESULT_B PASS")
     }
 }
