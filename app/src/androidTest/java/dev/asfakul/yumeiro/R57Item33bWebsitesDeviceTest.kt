@@ -126,6 +126,8 @@ class R57Item33bWebsitesDeviceTest {
     }
 
     private fun openShowVideosFrom() {
+        // Sub-pages (the Extensions page of step 1) hide the tab bar: go Back to the tabs first (run 50218865901).
+        repeat(6) { if (FirstRun.hasNav(rule, "nav_tab_yumix")) return@repeat; FirstRun.shell("input keyevent 4"); settle() }
         FirstRun.toTabs(rule)
         FirstRun.tapVisible(rule, "nav_tab_yumix"); rule.waitForIdle()
         FirstRun.tapVisible(rule, "quick_card_hues"); rule.waitForIdle()
