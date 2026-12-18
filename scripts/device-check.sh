@@ -163,7 +163,10 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
       { sudo apt-get install -y -qq wireguard-go > /dev/null 2>&1 && wg_step wireguard-go sudo wireguard-go wg-yu; } || return 1
     fi
     wg_step ip-addr sudo ip addr add 10.66.66.1/24 dev wg-yu || return 1
-    wg_step wg-set sudo wg set wg-yu listen-port 51820 private-key "$W/s.key" peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 || return 1
+    # r59: root could not fopen the key in the runner's private temp dir ("fopen: Permission denied"); pass it on stdin.
+    if ! out=$(sudo wg set wg-yu listen-port 51820 private-key /dev/stdin peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 < "$W/s.key" 2>&1); then
+      echo "R58_WG step FAILED: wg-set: $(echo "$out" | head -2 | tr '\n' ' ')"; return 1
+    fi
     wg_step ip-up sudo ip link set wg-yu up || return 1
     # Direct connections to the test server (from the emulator via the host) are refused; only wg-yu may reach it.
     wg_step iptables sudo iptables -I INPUT -p tcp --dport 8866 ! -i wg-yu -j REJECT --reject-with tcp-reset || return 1
