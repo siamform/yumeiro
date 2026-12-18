@@ -163,8 +163,9 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
       { sudo apt-get install -y -qq wireguard-go > /dev/null 2>&1 && wg_step wireguard-go sudo wireguard-go wg-yu; } || return 1
     fi
     wg_step ip-addr sudo ip addr add 10.66.66.1/24 dev wg-yu || return 1
-    # r59: root could not fopen the key in the runner's private temp dir ("fopen: Permission denied"); pass it on stdin.
-    if ! out=$(sudo wg set wg-yu listen-port 51820 private-key /dev/stdin peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 < "$W/s.key" 2>&1); then
+    # r59: root could not fopen the key in the runner's private temp dir ("fopen: Permission denied"); pipe it in.
+    # A redirect still failed (fopen of /dev/stdin re-opens the file path); a pipe has no path to re-open.
+    if ! out=$(cat "$W/s.key" | sudo wg set wg-yu listen-port 51820 private-key /dev/stdin peer "$(cat "$W/c.pub")" allowed-ips 10.66.66.2/32 2>&1); then
       echo "R58_WG step FAILED: wg-set: $(echo "$out" | head -2 | tr '\n' ' ')"; return 1
     fi
     wg_step ip-up sudo ip link set wg-yu up || return 1
