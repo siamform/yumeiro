@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">เปิด · ยังไม่มีแฮนด์เชก ตรวจสอบที่อยู่เซิร์ฟเวอร์และคีย์</string>
     <string name="wireguard_footnote">Android ให้ใช้ VPN ได้ทีละตัว: การเปิดนี้จะตัดแอป VPN อื่น เซิร์ฟเวอร์ WireGuard ของคุณเห็นว่า Yumeiro เปิดเว็บไซต์ใด</string>
     <string name="secure_connections">การเชื่อมต่อที่ปลอดภัย</string>
+    <string name="reset_profile">รีเซ็ตโปรไฟล์</string>
+    <string name="reset_profile_q">รีเซ็ต %1$s ใช่ไหม</string>
+    <string name="reset_profile_body">ประวัติ รายการ คลัง ความคืบหน้าการอ่าน ดาวน์โหลด การตั้งค่า ส่วนขยาย และการลงชื่อเข้าใช้จะถูกลบออกจากโทรศัพท์นี้ ชื่อ รูปภาพ และการล็อกยังคงอยู่ โปรไฟล์อื่นไม่ได้รับผลกระทบ แอปจะเริ่มใหม่ เลิกทำไม่ได้</string>
 </resources>

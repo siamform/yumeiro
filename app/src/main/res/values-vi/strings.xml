@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Bật · chưa bắt tay. Hãy kiểm tra địa chỉ máy chủ và khoá.</string>
     <string name="wireguard_footnote">Android chỉ cho một VPN mỗi lúc: việc này sẽ ngắt ứng dụng VPN khác. Máy chủ WireGuard của bạn thấy Yumeiro mở những trang nào.</string>
     <string name="secure_connections">Kết nối an toàn</string>
+    <string name="reset_profile">Đặt lại hồ sơ</string>
+    <string name="reset_profile_q">Đặt lại %1$s?</string>
+    <string name="reset_profile_body">Lịch sử, danh sách, thư viện, tiến độ đọc, bản tải xuống, cài đặt, tiện ích và thông tin đăng nhập của hồ sơ sẽ bị xóa khỏi điện thoại này. Tên, ảnh và khóa vẫn được giữ. Các hồ sơ khác không bị ảnh hưởng. Ứng dụng sẽ khởi động lại. Không thể hoàn tác.</string>
 </resources>

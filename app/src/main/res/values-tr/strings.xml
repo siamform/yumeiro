@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Açık · henüz el sıkışma yok. Sunucu adresini ve anahtarları kontrol et.</string>
     <string name="wireguard_footnote">Android aynı anda tek VPN\'e izin verir: bu, başka bir VPN uygulamasını kapatır. WireGuard sunucun Yumeiro\'nun açtığı siteleri görür.</string>
     <string name="secure_connections">Güvenli bağlantılar</string>
+    <string name="reset_profile">Profili sıfırla</string>
+    <string name="reset_profile_q">%1$s sıfırlansın mı?</string>
+    <string name="reset_profile_body">Geçmişi, listeleri, kitaplığı, okuma ilerlemesi, indirmeleri, ayarları, uzantıları ve oturum açma bilgileri bu telefondan kaldırılır. Adı, resmi ve kilidi kalır. Diğer profillere dokunulmaz. Uygulama yeniden başlar. Bu geri alınamaz.</string>
 </resources>

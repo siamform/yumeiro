@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">آن · ابھی ہینڈ شیک نہیں ہوا۔ سرور کا پتہ اور کیز چیک کریں۔</string>
     <string name="wireguard_footnote">Android ایک وقت میں ایک VPN کی اجازت دیتا ہے: اس سے دوسری VPN ایپ بند ہو جائے گی۔ آپ کا WireGuard سرور دیکھتا ہے کہ Yumeiro کون سی سائٹس کھولتا ہے۔</string>
     <string name="secure_connections">محفوظ کنکشن</string>
+    <string name="reset_profile">پروفائل ری سیٹ کریں</string>
+    <string name="reset_profile_q">%1$s ری سیٹ کریں؟</string>
+    <string name="reset_profile_body">اس کی ہسٹری، فہرستیں، لائبریری، پڑھنے کی پیش رفت، ڈاؤن لوڈز، ترتیبات، ایکسٹینشنز اور سائن اِن اس فون سے ہٹا دیے جائیں گے۔ نام، تصویر اور لاک برقرار رہیں گے۔ دوسری پروفائلز متاثر نہیں ہوں گی۔ ایپ دوبارہ شروع ہوگی۔ اسے واپس نہیں کیا جا سکتا۔</string>
 </resources>

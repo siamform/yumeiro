@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">已开启 · 尚未握手。请检查服务器地址和密钥。</string>
     <string name="wireguard_footnote">Android 同一时间只允许一个 VPN：开启后会断开其他 VPN 应用。你的 WireGuard 服务器能看到 Yumeiro 打开了哪些网站。</string>
     <string name="secure_connections">安全连接</string>
+    <string name="reset_profile">重置个人资料</string>
+    <string name="reset_profile_q">要重置 %1$s 吗？</string>
+    <string name="reset_profile_body">其历史记录、列表、媒体库、阅读进度、下载、设置、扩展和登录信息将从此手机中删除。名称、头像和锁保留。其他个人资料不受影响。应用将重新启动。此操作无法撤消。</string>
 </resources>

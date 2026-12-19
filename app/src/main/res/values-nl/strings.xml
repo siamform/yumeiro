@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Aan · nog geen handshake. Controleer het serveradres en de sleutels.</string>
     <string name="wireguard_footnote">Android staat één VPN tegelijk toe: dit verbreekt een andere VPN-app. Je WireGuard-server ziet welke sites Yumeiro opent.</string>
     <string name="secure_connections">Veilige verbindingen</string>
+    <string name="reset_profile">Profiel resetten</string>
+    <string name="reset_profile_q">%1$s resetten?</string>
+    <string name="reset_profile_body">De geschiedenis, lijsten, bibliotheek, leesvoortgang, downloads, instellingen, extensies en aanmeldingen worden van deze telefoon verwijderd. Naam, afbeelding en vergrendeling blijven. Andere profielen blijven ongemoeid. De app start opnieuw. Dit kan niet ongedaan worden gemaakt.</string>
 </resources>

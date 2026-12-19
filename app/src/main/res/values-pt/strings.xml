@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Ligado · ainda sem handshake. Confira o endereço do servidor e as chaves.</string>
     <string name="wireguard_footnote">O Android permite uma VPN por vez: isto desliga outro app de VPN. Seu servidor WireGuard vê quais sites o Yumeiro abre.</string>
     <string name="secure_connections">Conexões seguras</string>
+    <string name="reset_profile">Redefinir perfil</string>
+    <string name="reset_profile_q">Redefinir %1$s?</string>
+    <string name="reset_profile_body">O histórico, as listas, a biblioteca, o progresso de leitura, os downloads, as configurações, as extensões e os logins são removidos deste telefone. O nome, a foto e o bloqueio ficam. Os outros perfis não são alterados. O app reinicia. Não é possível desfazer.</string>
 </resources>

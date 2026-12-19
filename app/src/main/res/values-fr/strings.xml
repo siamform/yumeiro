@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Actif · pas encore de handshake. Vérifiez l\'adresse du serveur et les clés.</string>
     <string name="wireguard_footnote">Android n\'autorise qu\'un VPN à la fois : cela coupe une autre app VPN. Votre serveur WireGuard voit les sites que Yumeiro ouvre.</string>
     <string name="secure_connections">Connexions sécurisées</string>
+    <string name="reset_profile">Réinitialiser le profil</string>
+    <string name="reset_profile_q">Réinitialiser %1$s ?</string>
+    <string name="reset_profile_body">Son historique, ses listes, sa bibliothèque, sa progression de lecture, ses téléchargements, ses réglages, ses extensions et ses connexions sont supprimés de ce téléphone. Son nom, son image et son verrou restent. Les autres profils ne sont pas touchés. L’app redémarre. Action irréversible.</string>
 </resources>
