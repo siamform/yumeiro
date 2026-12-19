@@ -149,6 +149,29 @@ internal object Journeys {
         }
     }
 
+    /**
+     * r63 item 28a: the player screen was not in the baseline profile (no VideoPlayerModalKt rules), so its first
+     * composition ran uncompiled and the first video of a session froze the main thread (device run 50495817495:
+     * 3.5 s in the player's first frame). Opens a short H.264 file through the app's own "Open with Yumeiro"
+     * (VIEW, video/mp4), lets it play, shows the controls with a tap, then goes back.
+     */
+    fun playLocalVideo(device: UiDevice) {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context
+        val own = java.io.File(ctx.getExternalFilesDir(null) ?: return, "yu_profile.mp4")
+        ctx.assets.open("yu_profile.mp4").use { i -> own.outputStream().use { i.copyTo(it) } }
+        val path = "/sdcard/Movies/yu_profile.mp4"
+        device.executeShellCommand("cp ${own.absolutePath} $path")
+        device.executeShellCommand("am start -W -a android.intent.action.VIEW -d file://$path -t video/mp4 -p $TARGET")
+        device.wait(Until.hasObject(By.pkg(TARGET).depth(0)), 10_000)
+        Thread.sleep(5_000)
+        device.click(device.displayWidth / 2, device.displayHeight / 2)
+        device.waitForIdle(2_000)
+        snapshot(device, "player")
+        device.pressBack()
+        device.waitForIdle(2_000)
+        device.executeShellCommand("rm $path")
+    }
+
     /** Screenshot + window dump into the additional output dir the workflow uploads (what the journey saw). */
     fun snapshot(device: UiDevice, name: String) = runCatching {
         val dir = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
