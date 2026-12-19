@@ -5813,4 +5813,12 @@
     <string name="cloud_uploading">Uploading</string>
     <string name="cloud_upload_failed">Failed: %1$s</string>
     <string name="cloud_upload_waiting">Waiting</string>
+    <!-- r62 library lane: auto-download new episodes -->
+    <string name="auto_download_new_episodes">Download new episodes automatically</string>
+    <string name="auto_download_new_episodes_body">New episodes of the titles you pick below are queued as normal downloads</string>
+    <string name="auto_download_wifi_only">Only on Wi-Fi</string>
+    <string name="auto_download_wifi_only_body">On mobile data, new episodes wait for Wi-Fi</string>
+    <string name="auto_download_keep_free">Keep this much space free</string>
+    <string name="auto_download_titles">Titles</string>
+    <string name="auto_download_no_titles">Add a series to My List to pick it here</string>
 </resources>
