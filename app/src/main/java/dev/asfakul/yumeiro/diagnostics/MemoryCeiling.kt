@@ -58,6 +58,7 @@ object MemoryCeiling {
         Handler(Looper.getMainLooper()).post {
             runCatching { dev.asfakul.yumeiro.ui.screens.sites.WebsiteTab.trim(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
             runCatching { dev.asfakul.yumeiro.player.PlaybackSession.releaseIfDetached() }
+            runCatching { dev.asfakul.yumeiro.ui.screens.manga.trimMangaPages(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
         }
     }
 }
