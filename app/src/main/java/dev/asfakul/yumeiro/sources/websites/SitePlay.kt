@@ -34,9 +34,6 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
     /** r56 item 33: a page on the way asked for copy protection (see [SiteTraits.drm]). */
     @Volatile private var drm = drmSeen
 
-    /** r57: the start link each stream came from, so the site's own player is known to have given none. */
-    private val gave = java.util.Collections.synchronizedSet(HashSet<String>())
-
     private class Hop(val link: SiteLinks.Link, val referer: String, val root: String = link.url)
 
     suspend fun run(links: List<SiteLinks.Link>, subs: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean = coroutineScope {
@@ -94,21 +91,22 @@ class SitePlay(private val source: String, private val page: String, drmSeen: Bo
     private val refused = java.util.Collections.synchronizedSet(HashSet<Int>())
 
     /**
-     * The site's own player frame (its default server) that gave no stream is opened off-screen: also when another
-     * server gave one (r57 kissasian: Server 1 is a script-only player, Servers 2/3 were dead mirrors).
+     * The site's own player frame (its default server) is opened off-screen only when no link gave a stream.
+     * r62 (crash lane): it was also opened after other servers gave streams (r57 kissasian), so a hidden WebView
+     * played the site's player (muted autoplay) next to ExoPlayer: a second decode and renderer memory during
+     * playback (A35 died at PSS 1 GB). Dead mirrors are handled by the session's failover and fresh re-extract.
      */
     private suspend fun captureOwn(links: List<SiteLinks.Link>, emit: (ExtractorLink) -> Unit) {
-        val own = links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }
-        val ownUnused = own != null && own.url !in gave
-        if (found == 0 || (ownUnused && found < ENOUGH)) capture(own?.url ?: page, emit)
+        if (found > 0) return
+        capture(links.firstOrNull { it.frame && !SiteLinks.isMedia(it.url) }?.url ?: page, emit)
     }
 
     /** A video file plays as is; a page of a host an extractor knows gives that extractor's streams. */
     private suspend fun play(h: Hop, subs: (SubtitleFile) -> Unit, emit: (ExtractorLink) -> Unit) {
         if (found >= ENOUGH) return
         when {
-            SiteLinks.isMedia(h.link.url) -> { gave += h.root; emit(direct(h.link, h.referer)) }
-            known(h.link.url) -> withTimeoutOrNull(EXTRACTOR_MS) { runCatching { loadExtractor(h.link.url, h.referer, subs) { gave += h.root; emit(it) } } }
+            SiteLinks.isMedia(h.link.url) -> emit(direct(h.link, h.referer))
+            known(h.link.url) -> withTimeoutOrNull(EXTRACTOR_MS) { runCatching { loadExtractor(h.link.url, h.referer, subs) { emit(it) } } }
         }
     }
 
