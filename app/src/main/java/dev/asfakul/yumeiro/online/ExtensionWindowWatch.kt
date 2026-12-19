@@ -143,11 +143,9 @@ object ExtensionWindowWatch {
         Log.i(TAG, "window from $name: $kind -> $action texts=${snap.texts.take(3)}")
         when (action) {
             ExtensionPopups.Action.SHOW_FRAMED -> frame(root, lp, name)
-            // r61: a concealed promotional window is also quieted (its content hidden, its pages paused): it can stay
-            // attached all session, and an alpha-0 window with a web page still drew and ran every frame (ConcealedPages).
-            ExtensionPopups.Action.DROP -> concealQuiet(root, lp)
+            ExtensionPopups.Action.DROP -> conceal(root, lp)
             ExtensionPopups.Action.HOLD_AND_CARD, ExtensionPopups.Action.HOLD_DEFERRED -> {
-                concealQuiet(root, lp)
+                conceal(root, lp)
                 ExtensionPopups.hold(key, name, snap, root, deferredCard = action == ExtensionPopups.Action.HOLD_DEFERRED,
                     functional = kind == ExtensionPopups.Kind.FUNCTIONAL)
             }
@@ -162,11 +160,6 @@ object ExtensionWindowWatch {
         if (r === newWindow || !r.isAttachedToWindow) return@any false
         val imeUp = Build.VERSION.SDK_INT >= 30 && r.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true
         imeUp || (r.hasWindowFocus() && r.findFocus()?.onCheckIsTextEditor() == true)
-    }
-
-    /** Conceals a promotional window and stops its content drawing and its pages running. Not for security checks. */
-    private fun concealQuiet(root: View, lp: WindowManager.LayoutParams) {
-        if (conceal(root, lp)) ConcealedPages.quiet(root)
     }
 
     private fun conceal(root: View, lp: WindowManager.LayoutParams): Boolean {
@@ -196,7 +189,6 @@ object ExtensionWindowWatch {
         val saved = concealed.remove(view) ?: return false
         if (!view.isAttachedToWindow) return false
         view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        ConcealedPages.wake(view)
         val ok = runCatching { windowManager?.updateViewLayout(view, saved) }.onFailure { Log.w(TAG, "could not reveal: $it") }.isSuccess
         if (ok) frame(view, saved, extName)
         return ok
