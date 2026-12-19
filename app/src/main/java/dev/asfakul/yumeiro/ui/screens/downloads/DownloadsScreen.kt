@@ -204,6 +204,8 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
                 Column {
                     Text(stringResource(R.string.offline_settings), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp))
                     DownloadSettingsCard()
+                    androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 10.dp))
+                    AutoDownloadSection()
                 }
             }
             if (showTips) item("tips") { TipsCard(onClose = { DownloadSettings.setShowTips(context, false) }) }
