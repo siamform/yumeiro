@@ -64,12 +64,15 @@ class R62OfflinePlayDeviceTest {
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun hasText(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    // r63: waits go through rule.waitUntil. The Compose test runner moves the app's frames and effects on only while
+    // the test syncs with it; plain Thread.sleep loops left the player screen unbuilt for ~30 s (run 50490023937:
+    // ExoPlayer Init only when the failure message synced, then open -> first frame 579-721 ms). waitUntil polls
+    // without waiting for the app to be idle, so a busy app is still timed as a person feels it.
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
-        val t0 = SystemClock.uptimeMillis()
-        var ok = false
-        while (SystemClock.uptimeMillis() - t0 < ms) { if (runCatching(cond).getOrDefault(false)) { ok = true; break }; Thread.sleep(20) }
+        val ok = runCatching { rule.waitUntil(ms) { runCatching(cond).getOrDefault(false) }; true }.getOrDefault(false)
         assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", ok)
     }
+    private fun pause(ms: Long) { val until = SystemClock.uptimeMillis() + ms; runCatching { rule.waitUntil(ms + 5_000) { SystemClock.uptimeMillis() > until } } }
     private fun vm() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
     private fun position(): Long { var p = -1L; inst.runOnMainSync { p = PlaybackSession.playerForTest?.currentPosition ?: -1L }; return p }
 
@@ -131,8 +134,7 @@ class R62OfflinePlayDeviceTest {
         val n = PlaybackTimings.finishedSeeks.size
         val from = position()
         val t = doubleTap(fx)
-        val t0 = SystemClock.uptimeMillis()
-        while (PlaybackTimings.finishedSeeks.size <= n && SystemClock.uptimeMillis() - t0 < 15_000) Thread.sleep(10)
+        runCatching { rule.waitUntil(15_000) { PlaybackTimings.finishedSeeks.size > n } }
         val s = PlaybackTimings.finishedSeeks.getOrNull(n)
         val ms = if (s == null) -1L else s.frameAt - t
         val pos = position()
@@ -147,7 +149,7 @@ class R62OfflinePlayDeviceTest {
             // A double tap lost to the input pipeline (no seek at all) is made once more; a slow seek is not retried.
             if (j.ms < 0L) { log("R62PLAY $case no seek, once more"); j = jump(case, fx) }
             out += case to (j.ms in 0..SEEK_MS)
-            Thread.sleep(1_200)
+            pause(1_200)
         }
         return out
     }
@@ -166,21 +168,21 @@ class R62OfflinePlayDeviceTest {
         wait("show folder", 15_000) { hasText("R62 Offline Show") }
         if (!has("library_download")) rule.onAllNodesWithText("R62 Offline Show", substring = true, useUnmergedTree = true)[0].performClick()
         wait("episode row", 15_000) { has("library_download") }
-        Thread.sleep(1_500) // the page settles, as a person reads it before tapping
+        pause(1_500) // the page settles, as a person reads it before tapping
         val (x, y) = screenXY(bounds("library_download"), 0.5f, 0.5f)
         val t = tap(x, y)
         wait("first frame", 30_000) { PlaybackTimings.firstFrameAt > 0L }
         val start = PlaybackTimings.firstFrameAt - t
         log("R62PLAY a-start ms=$start player=${PlaybackTimings.startMs}")
         wait("player shown", 10_000) { has("video_player_root") }
-        Thread.sleep(1_500)
+        pause(1_500)
         finish("a", listOf("a-start" to (start in 0..START_MS)) + jumps("a"))
     }
 
     @Test fun b_overHomeTabsStartsAndSeeksAtOnce() {
         FirstRun.toTabs(rule)
         rule.runOnUiThread { PlaybackSession.releaseNow(); PlaybackTimings.opened() }
-        Thread.sleep(1_500)
+        pause(1_500)
         val file = OnlineDownloads.fileOf(ctx, item)
         val v = VideoItem(id = "r62-play", title = "R62 play", durationMs = 40_000L, uri = Uri.fromFile(file).toString(), playbackPositionMs = 0L)
         var t = 0L
@@ -189,7 +191,7 @@ class R62OfflinePlayDeviceTest {
         val start = PlaybackTimings.firstFrameAt - t
         log("R62PLAY b-start ms=$start player=${PlaybackTimings.startMs}")
         wait("player shown", 10_000) { has("video_player_root") }
-        Thread.sleep(1_500)
+        pause(1_500)
         finish("b", listOf("b-start" to (start in 0..START_MS)) + jumps("b"))
     }
 

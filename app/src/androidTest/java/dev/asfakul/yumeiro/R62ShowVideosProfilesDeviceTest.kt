@@ -76,6 +76,13 @@ class R62ShowVideosProfilesDeviceTest {
     private val fakeNames = fakes.map { it.name }.toSet()
 
     @Before fun putFourHundredExtensionsIntoTheStore() {
+        // r63: the files below are written under a running app. On the 2 GB phone its own start (extension store and
+        // profile scope loading and saving) was still going and saved over them (run 50490023937: installed=0), so
+        // the app is let finish starting first.
+        FirstRun.toTabs(rule)
+        runBlocking { ExtensionManager.ensureLoaded(ctx) }
+        runCatching { rule.waitUntil(300_000) { ExtensionManager.state.value.ready } }
+        settle(1_500)
         stateBefore = stateFile.takeIf { it.isFile }?.readText()
         scopeBefore = scopeFile.takeIf { it.isFile }?.readText()
         Profiles.select(ctx, Profiles.DEFAULT)
