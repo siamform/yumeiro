@@ -13,8 +13,6 @@ mkdir -p stress
 # sit above the app and swallow test input. Hide them; every ANR is still in logcat ("ANR in")
 # and /data/anr, which the evidence step below collects.
 adb shell settings put global hide_error_dialogs 1 || true
-# r63: dark mode for the changelog screenshot lane (the app's System theme then shows Tsuki Night).
-if [ "${NIGHT:-false}" = "true" ]; then adb shell cmd uimode night yes || true; fi
 # r51 P1 item 2: weekly regression suites (device-check.yml schedule / input weekly). The phone default suite is
 # split in two halves (one job each, inside the 110 min limit); LeakDetectionDeviceTest is the P2 item 8 leak check.
 case "${SUITE:-}" in
