@@ -39,6 +39,8 @@ object ProfileData {
         "manga_offline/", "manga_offline_books/", "novel_offline/",
         // r62 (library lane): the player queue and the episode-alert ledger.
         "last_queue.json", "episode_alerts.json",
+        // r63 item 7: the tracker send queue and MAL title links.
+        "tracking_v2.json", "mal_links.json",
     ).distinct()
 
     /** Pure: [rel] (a path under `filesDir`) is one of the main profile's own files, or inside one of its folders. */
@@ -101,6 +103,7 @@ object ProfileData {
         }
         step("secrets") { dev.asfakul.yumeiro.intel.ai.AiSettings.forgetProfile(app, id) }
         step("youtube") { dev.asfakul.yumeiro.youtube.YtAccount.forgetProfile(app, id) }
+        step("trackers") { dev.asfakul.yumeiro.online.OnlineSettings.forgetProfileSecrets(app, id) } // r63 item 7
         step("web") { forgetWeb(app, id, id == current) }
         step("extensions") { if (deleting) ProfileScope.dropProfile(app, id) else ProfileScope.resetProfile(app, id) }
         // Telegram / YTG Cloud: its TDLib folders and hints (its sealed key went with "telegram_account").
