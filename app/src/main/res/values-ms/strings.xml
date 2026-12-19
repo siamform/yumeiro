@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Hidup · belum ada jabat tangan. Semak alamat pelayan dan kunci.</string>
     <string name="wireguard_footnote">Android membenarkan satu VPN pada satu masa: ini memutuskan aplikasi VPN lain. Pelayan WireGuard anda melihat laman yang dibuka Yumeiro.</string>
     <string name="secure_connections">Sambungan selamat</string>
+    <string name="reset_profile">Tetapkan semula profil</string>
+    <string name="reset_profile_q">Tetapkan semula %1$s?</string>
+    <string name="reset_profile_body">Sejarah, senarai, pustaka, kemajuan membaca, muat turun, tetapan, sambungan dan log masuknya dibuang daripada telefon ini. Nama, gambar dan kuncinya kekal. Profil lain tidak disentuh. Apl dimulakan semula. Tindakan ini tidak boleh dibuat asal.</string>
 </resources>

@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Увімк. · рукостискання ще не було. Перевірте адресу сервера й ключі.</string>
     <string name="wireguard_footnote">Android дозволяє лише один VPN: інший VPN-застосунок відключиться. Ваш сервер WireGuard бачить, які сайти відкриває Yumeiro.</string>
     <string name="secure_connections">Захищені з\'єднання</string>
+    <string name="reset_profile">Скинути профіль</string>
+    <string name="reset_profile_q">Скинути %1$s?</string>
+    <string name="reset_profile_body">Історію, списки, бібліотеку, прогрес читання, завантаження, налаштування, розширення та входи буде видалено з цього телефона. Ім’я, фото й блокування залишаться. Інші профілі не зачіпаються. Застосунок перезапуститься. Це не можна скасувати.</string>
 </resources>

@@ -5754,4 +5754,7 @@
     <string name="ws_v_unreachable">This website didn\'t answer. Check the address and your connection.</string>
     <string name="ws_v_login_wall">This website shows only a sign-in page. Yumeiro can\'t add members-only websites.</string>
     <string name="ws_hosts_refused">The video hosts of this title refused to answer (HTTP %1$s). Try another title or later.</string>
+    <string name="reset_profile">Reset profile</string>
+    <string name="reset_profile_q">Reset %1$s?</string>
+    <string name="reset_profile_body">Its history, lists, library, reading progress, downloads, settings, extensions and sign-ins are removed from this phone. Its name, picture and lock stay. Other profiles are not touched. The app restarts. This can\'t be undone.</string>
 </resources>

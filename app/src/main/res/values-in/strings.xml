@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Aktif · belum ada handshake. Periksa alamat server dan kuncinya.</string>
     <string name="wireguard_footnote">Android hanya mengizinkan satu VPN sekaligus: ini memutus aplikasi VPN lain. Server WireGuard-mu melihat situs yang dibuka Yumeiro.</string>
     <string name="secure_connections">Koneksi aman</string>
+    <string name="reset_profile">Atur ulang profil</string>
+    <string name="reset_profile_q">Atur ulang %1$s?</string>
+    <string name="reset_profile_body">Riwayat, daftar, perpustakaan, progres membaca, unduhan, setelan, ekstensi, dan info masuknya dihapus dari ponsel ini. Nama, gambar, dan kuncinya tetap. Profil lain tidak tersentuh. Aplikasi dimulai ulang. Ini tidak dapat dibatalkan.</string>
 </resources>

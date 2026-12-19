@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">オン · まだハンドシェイクがありません。サーバーのアドレスと鍵を確認してください。</string>
     <string name="wireguard_footnote">Android で同時に使える VPN は 1 つだけです。オンにすると他の VPN アプリは切断されます。WireGuard サーバーには Yumeiro が開くサイトが見えます。</string>
     <string name="secure_connections">安全な接続</string>
+    <string name="reset_profile">プロフィールをリセット</string>
+    <string name="reset_profile_q">%1$s をリセットしますか？</string>
+    <string name="reset_profile_body">履歴、リスト、ライブラリ、読書の進捗、ダウンロード、設定、拡張機能、ログイン情報がこの端末から削除されます。名前、画像、ロックは残ります。他のプロフィールには影響しません。アプリが再起動します。元に戻せません。</string>
 </resources>

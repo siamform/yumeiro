@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">روشن · هنوز دست‌دهی نشده. نشانی سرور و کلیدها را بررسی کنید.</string>
     <string name="wireguard_footnote">اندروید هم‌زمان فقط یک VPN را می‌پذیرد: این کار برنامه VPN دیگر را قطع می‌کند. سرور WireGuard شما می‌بیند Yumeiro چه سایت‌هایی را باز می‌کند.</string>
     <string name="secure_connections">اتصال‌های امن</string>
+    <string name="reset_profile">بازنشانی نمایه</string>
+    <string name="reset_profile_q">%1$s بازنشانی شود؟</string>
+    <string name="reset_profile_body">سابقه، فهرست‌ها، کتابخانه، پیشرفت خواندن، بارگیری‌ها، تنظیمات، افزونه‌ها و ورودهای آن از این گوشی حذف می‌شود. نام، تصویر و قفل آن می‌ماند. نمایه‌های دیگر دست نمی‌خورند. برنامه دوباره راه‌اندازی می‌شود. این کار برگشت‌پذیر نیست.</string>
 </resources>

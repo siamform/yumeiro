@@ -5738,4 +5738,7 @@
     <string name="wireguard_on_no_handshake">Wł. · jeszcze bez handshake. Sprawdź adres serwera i klucze.</string>
     <string name="wireguard_footnote">Android pozwala na jedną sieć VPN naraz: to rozłączy inną aplikację VPN. Twój serwer WireGuard widzi, jakie strony otwiera Yumeiro.</string>
     <string name="secure_connections">Bezpieczne połączenia</string>
+    <string name="reset_profile">Zresetuj profil</string>
+    <string name="reset_profile_q">Zresetować %1$s?</string>
+    <string name="reset_profile_body">Historia, listy, biblioteka, postęp czytania, pobrane pliki, ustawienia, rozszerzenia i logowania zostaną usunięte z tego telefonu. Nazwa, zdjęcie i blokada zostaną. Inne profile pozostaną bez zmian. Aplikacja uruchomi się ponownie. Tego nie można cofnąć.</string>
 </resources>
