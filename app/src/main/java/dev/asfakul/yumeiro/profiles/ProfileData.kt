@@ -106,6 +106,7 @@ object ProfileData {
         step("trackers") { dev.asfakul.yumeiro.online.OnlineSettings.forgetProfileSecrets(app, id) } // r63 item 7
         step("web") { forgetWeb(app, id, id == current) }
         step("extensions") { if (deleting) ProfileScope.dropProfile(app, id) else ProfileScope.resetProfile(app, id) }
+        step("extension switches") { dev.asfakul.yumeiro.online.ExtensionManager.forgetProfileFlags(app, id) } // r63 item 7
         // Telegram / YTG Cloud: its TDLib folders and hints (its sealed key went with "telegram_account").
         // Off the caller's thread: closing TDLib can take a moment.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
