@@ -10,14 +10,12 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import dev.asfakul.yumeiro.data.model.VideoItem
 import dev.asfakul.yumeiro.online.download.DownloadSettings
 import dev.asfakul.yumeiro.online.download.OnlineDownloads
@@ -31,7 +29,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * r62 item 28a (owner: "a downloaded video still shows loading, and seeking to another timestamp takes time").
@@ -43,15 +40,21 @@ import java.io.File
  *  a) opened from Downloads (as a person does): tap on the episode → first frame < [START_MS];
  *     then double-tap forward, forward, back: each jump → first frame at the new place < [SEEK_MS].
  *  b) opened over the home tabs (the r58 case: Yumix drew under the full-screen player): same bars.
+ * r63: no Compose test rule. Its test clock moves the app's frames only while the test syncs with it, so the
+ * first frame waited on the harness (run 50492197160: YuStall kind=harness at the player's effects, start 2.1 s
+ * in-app while the decoders were ready 0.4 s after open). The app now runs on the real frame clock
+ * (ActivityScenario) and is driven the way a person drives it: UiAutomator finds the rows by their text and the
+ * taps are real touch events.
  * The spinner time (what was seen as "loading") is logged. Markers: R62PLAY <case> ... and R62PLAY_RESULT PASS|FAIL.
  */
 @RunWith(AndroidJUnit4::class)
 @org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 class R62OfflinePlayDeviceTest {
     @get:Rule val hang = HangDumpRule()
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = inst.targetContext
+    private val device by lazy { UiDevice.getInstance(inst) }
+    private var scenario: ActivityScenario<MainActivity>? = null
     private fun log(s: String) = Log.i("R62PLAY", s)
 
     private val item = OnlineDownloads.Item(
@@ -62,21 +65,23 @@ class R62OfflinePlayDeviceTest {
     private var before: List<OnlineDownloads.Item> = emptyList()
     private var tipsBefore = true
 
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
-    private fun hasText(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    // r63: waits go through rule.waitUntil. The Compose test runner moves the app's frames and effects on only while
-    // the test syncs with it; plain Thread.sleep loops left the player screen unbuilt for ~30 s (run 50490023937:
-    // ExoPlayer Init only when the failure message synced, then open -> first frame 579-721 ms). waitUntil polls
-    // without waiting for the app to be idle, so a busy app is still timed as a person feels it.
+    /** Plain polling: with no test rule the app keeps its own frame clock, so nothing here holds it back. */
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
-        val ok = runCatching { rule.waitUntil(ms) { runCatching(cond).getOrDefault(false) }; true }.getOrDefault(false)
-        assertTrue("$what (after ${ms}ms) · ${FirstRun.onScreen(rule)}", ok)
+        val end = SystemClock.uptimeMillis() + ms
+        while (SystemClock.uptimeMillis() < end) { if (runCatching(cond).getOrDefault(false)) return; SystemClock.sleep(50) }
+        assertTrue("$what (after ${ms}ms)", runCatching(cond).getOrDefault(false))
     }
-    private fun pause(ms: Long) { val until = SystemClock.uptimeMillis() + ms; runCatching { rule.waitUntil(ms + 5_000) { SystemClock.uptimeMillis() > until } } }
-    private fun vm() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
+    private fun pause(ms: Long) = SystemClock.sleep(ms)
+    private fun onMain(block: (MainActivity) -> Unit) { scenario!!.onActivity { block(it) } }
+    private fun vm(a: MainActivity) = ViewModelProvider(a)[MainViewModel::class.java]
     private fun position(): Long { var p = -1L; inst.runOnMainSync { p = PlaybackSession.playerForTest?.currentPosition ?: -1L }; return p }
+    private fun playerUp(): Boolean = PlaybackSession.playerForTest != null
 
     @Before fun setUp() {
+        FirstRun.grant()
+        runCatching { dev.asfakul.yumeiro.notify.ReliabilityGuide.markPrompted(ctx) }
+        // The welcome guide counts as answered, as after a person's first run (FirstRun.toTabs taps Skip).
+        dev.asfakul.yumeiro.ui.screens.extras.SetupGuide.close(ctx)
         DownloadSettings.init(ctx); OnlineDownloads.ensureLoaded(ctx)
         tipsBefore = DownloadSettings.showTips.value; DownloadSettings.setShowTips(ctx, false)
         before = OnlineDownloads.items.value
@@ -84,10 +89,16 @@ class R62OfflinePlayDeviceTest {
         out.parentFile?.mkdirs()
         inst.context.assets.open("r57_longgop720.mp4").use { i -> out.outputStream().use { i.copyTo(it) } }
         OnlineDownloads.setItemsForTest(ctx, listOf(item.copy(bytes = out.length(), total = out.length())))
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        dev.asfakul.yumeiro.online.OnboardingGate.release()
+        FirstRun.touchMode()
+        wait("the app on screen", 30_000) { device.hasObject(By.pkg(ctx.packageName).depth(0)) }
+        pause(4_000) // the start settles, as a person looks at Home before going anywhere
     }
 
     @After fun tearDown() {
-        runCatching { rule.runOnUiThread { runCatching { vm().closeVideoPlayer() }; PlaybackSession.releaseNow() } }
+        runCatching { onMain { a -> runCatching { vm(a).closeVideoPlayer() }; PlaybackSession.releaseNow() } }
+        runCatching { scenario?.close() }
         runCatching { OnlineDownloads.removeFiles(OnlineDownloads.fileOf(ctx, item)) }
         OnlineDownloads.setItemsForTest(ctx, before)
         DownloadSettings.setShowTips(ctx, tipsBefore)
@@ -95,14 +106,6 @@ class R62OfflinePlayDeviceTest {
 
     /** Uptime → elapsedRealtime (PlaybackTimings' clock). */
     private fun toRealtime(uptime: Long) = uptime + (SystemClock.elapsedRealtime() - SystemClock.uptimeMillis())
-
-    private fun bounds(tag: String): Rect = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().first().boundsInWindow
-
-    private fun screenXY(r: Rect, fx: Float, fy: Float): Pair<Float, Float> {
-        val win = IntArray(2)
-        inst.runOnMainSync { rule.activity.window.decorView.getLocationOnScreen(win) }
-        return (win[0] + r.left + r.width * fx) to (win[1] + r.top + r.height * fy)
-    }
 
     /** One real tap; returns the up event's time (elapsedRealtime). Not synchronous: a busy app gets it late, as a finger's. */
     private fun tap(x: Float, y: Float): Long {
@@ -120,8 +123,15 @@ class R62OfflinePlayDeviceTest {
         e.recycle()
     }
 
+    private fun tapText(text: String): Long {
+        val o = device.findObject(By.text(text)) ?: throw AssertionError("'$text' not on screen")
+        val r = o.visibleBounds
+        return tap(r.exactCenterX(), r.exactCenterY())
+    }
+
+    /** A double tap at [fx] of the screen's width, half way down (the player is full screen). */
     private fun doubleTap(fx: Float): Long {
-        val (x, y) = screenXY(bounds("video_player_root"), fx, 0.5f)
+        val x = device.displayWidth * fx; val y = device.displayHeight * 0.5f
         tap(x, y)
         Thread.sleep(70)
         return tap(x, y)
@@ -134,7 +144,8 @@ class R62OfflinePlayDeviceTest {
         val n = PlaybackTimings.finishedSeeks.size
         val from = position()
         val t = doubleTap(fx)
-        runCatching { rule.waitUntil(15_000) { PlaybackTimings.finishedSeeks.size > n } }
+        val end = SystemClock.uptimeMillis() + 15_000
+        while (SystemClock.uptimeMillis() < end && PlaybackTimings.finishedSeeks.size <= n) SystemClock.sleep(20)
         val s = PlaybackTimings.finishedSeeks.getOrNull(n)
         val ms = if (s == null) -1L else s.frameAt - t
         val pos = position()
@@ -161,36 +172,32 @@ class R62OfflinePlayDeviceTest {
     }
 
     @Test fun a_fromDownloadsStartsAndSeeksAtOnce() {
-        FirstRun.toTabs(rule)
-        rule.runOnUiThread { PlaybackSession.releaseNow(); PlaybackTimings.opened() }
-        rule.runOnUiThread { DownloadsNav.open() }
-        wait("downloads page") { has("downloads_screen") }
-        wait("show folder", 15_000) { hasText("R62 Offline Show") }
-        if (!has("library_download")) rule.onAllNodesWithText("R62 Offline Show", substring = true, useUnmergedTree = true)[0].performClick()
-        wait("episode row", 15_000) { has("library_download") }
+        onMain { PlaybackSession.releaseNow(); PlaybackTimings.opened() }
+        onMain { DownloadsNav.open() }
+        wait("show folder", 20_000) { device.hasObject(By.text("R62 Offline Show")) || device.hasObject(By.text("Episode 1")) }
+        if (!device.hasObject(By.text("Episode 1"))) { tapText("R62 Offline Show") }
+        wait("episode row", 15_000) { device.hasObject(By.text("Episode 1")) }
         pause(1_500) // the page settles, as a person reads it before tapping
-        val (x, y) = screenXY(bounds("library_download"), 0.5f, 0.5f)
-        val t = tap(x, y)
+        val t = tapText("Episode 1")
         wait("first frame", 30_000) { PlaybackTimings.firstFrameAt > 0L }
         val start = PlaybackTimings.firstFrameAt - t
         log("R62PLAY a-start ms=$start player=${PlaybackTimings.startMs}")
-        wait("player shown", 10_000) { has("video_player_root") }
+        wait("player shown", 10_000) { playerUp() }
         pause(1_500)
         finish("a", listOf("a-start" to (start in 0..START_MS)) + jumps("a"))
     }
 
     @Test fun b_overHomeTabsStartsAndSeeksAtOnce() {
-        FirstRun.toTabs(rule)
-        rule.runOnUiThread { PlaybackSession.releaseNow(); PlaybackTimings.opened() }
+        onMain { PlaybackSession.releaseNow(); PlaybackTimings.opened() }
         pause(1_500)
         val file = OnlineDownloads.fileOf(ctx, item)
         val v = VideoItem(id = "r62-play", title = "R62 play", durationMs = 40_000L, uri = Uri.fromFile(file).toString(), playbackPositionMs = 0L)
         var t = 0L
-        rule.runOnUiThread { t = SystemClock.elapsedRealtime(); vm().playVideo(v) }
+        onMain { a -> t = SystemClock.elapsedRealtime(); vm(a).playVideo(v) }
         wait("first frame", 30_000) { PlaybackTimings.firstFrameAt > 0L }
         val start = PlaybackTimings.firstFrameAt - t
         log("R62PLAY b-start ms=$start player=${PlaybackTimings.startMs}")
-        wait("player shown", 10_000) { has("video_player_root") }
+        wait("player shown", 10_000) { playerUp() }
         pause(1_500)
         finish("b", listOf("b-start" to (start in 0..START_MS)) + jumps("b"))
     }
