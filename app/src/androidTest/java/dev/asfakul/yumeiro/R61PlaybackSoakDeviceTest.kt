@@ -81,7 +81,34 @@ class R61PlaybackSoakDeviceTest {
         assertTrue("PSS grew ${last - start} MB in $MINUTES minutes of playback:\n$log", last - start < MAX_GROWTH_MB)
     }
 
+    /**
+     * The crash came after short-drama episodes played one after another (onshort.net, about a minute each). Every
+     * switch opens the next video the way the episode list does; memory after 30 switches must stay near the start.
+     */
+    @Test fun memoryStaysFlatAcrossManyEpisodeSwitches() {
+        val urls = listOf(
+            "https://storage.googleapis.com/exoplayer-test-media-0/shortform_1.mp4",
+            "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4",
+            "https://storage.googleapis.com/exoplayer-test-media-1/mp4/frame-counter-one-hour.mp4",
+        )
+        var start = 0
+        var last = 0
+        for (i in 0 until SWITCHES) {
+            PlaybackDiagnostics.reset("")
+            rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = urls[i % urls.size], title = "Episode ${i + 1}")) }
+            rule.waitUntil(75_000) { PlaybackDiagnostics.state.value.firstFrame || PlaybackDiagnostics.state.value.error != null }
+            assertTrue("episode ${i + 1}: ${PlaybackDiagnostics.state.value}", PlaybackDiagnostics.state.value.firstFrame)
+            Thread.sleep(12_000)
+            last = sample("episode ${i + 1} created=${PlaybackSession.created} reused=${PlaybackSession.reused}")
+            if (i == 2) start = last
+        }
+        File(ctx.filesDir, "stress").apply { mkdirs() }.resolve("switch.txt").writeText(log.toString())
+        Log.i("YuSoak", "switch growth=${last - start}MB over ${SWITCHES - 3} switches")
+        assertTrue("PSS grew ${last - start} MB over ${SWITCHES - 3} episode switches:\n$log", last - start < MAX_GROWTH_MB)
+    }
+
     private companion object {
+        const val SWITCHES = 30
         const val MINUTES = 12
         const val MAX_GROWTH_MB = 120
     }
