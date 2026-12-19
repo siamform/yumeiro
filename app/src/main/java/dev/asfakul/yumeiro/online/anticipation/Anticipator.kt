@@ -208,7 +208,18 @@ object Anticipator {
         val key = episodeKey(api, url, version, data)
         val mem = prepared.remove(key)?.takeIf { AnticipationPolicy.fresh(it.at, now) }
         val kept = app?.let { c -> runCatching { NextVault.take(c, key, now) }.getOrNull() }
-        return mem ?: kept
+        return unexpired(mem ?: kept, now)
+    }
+
+    /**
+     * r62 item 3: the prepared links whose signature ran out (see [dev.asfakul.yumeiro.stream.SignedUrl]) are
+     * dropped; none left = null, so the episode asks its source again for fresh links instead of playing a 403.
+     */
+    internal fun unexpired(p: Prepared?, now: Long): Prepared? {
+        p ?: return null
+        val live = p.links.filterNot { dev.asfakul.yumeiro.stream.SignedUrl.expired(it.url, now) }
+        if (live.size < p.links.size) Log.i("Anticipator", "${p.links.size - live.size} of ${p.links.size} prepared links expired")
+        return if (live.isEmpty()) null else p.copy(links = live)
     }
 
     /** Peek without taking (UI: "ready" marks). */
