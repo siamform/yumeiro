@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.tracking.RefractLists.UserList
 import dev.asfakul.yumeiro.tracking.TrackerLists.Entry
 import dev.asfakul.yumeiro.tracking.TrackerLists.Kind
 import dev.asfakul.yumeiro.tracking.TrackerLists.Service

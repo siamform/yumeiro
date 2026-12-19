@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.tracking.TrackerLists.Entry
 import dev.asfakul.yumeiro.tracking.TrackerLists.Status
 import okhttp3.OkHttpClient
 import org.json.JSONArray
