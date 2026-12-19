@@ -119,9 +119,13 @@ class NewEpisodesWorker(context: Context, params: WorkerParameters) : CoroutineW
     }
 
     private suspend fun load(b: OnlineBookmarks.Bookmark): OnlineDetail? {
-        detailForTest?.let { return it(b) }
-        val api = ExtensionManager.provider(b.api) ?: return null
-        return withTimeoutOrNull(30_000) { runCatching { OnlineRepository.load(api, b.url, force = true) }.getOrNull() }
+        val fake = detailForTest
+        val api = if (fake == null) ExtensionManager.provider(b.api) else null
+        return when {
+            fake != null -> fake(b)
+            api == null -> null
+            else -> withTimeoutOrNull(30_000) { runCatching { OnlineRepository.load(api, b.url, force = true) }.getOrNull() }
+        }
     }
 
     private suspend fun check(ctx: Context, watch: List<OnlineBookmarks.Bookmark>) {
@@ -171,7 +175,8 @@ class NewEpisodesWorker(context: Context, params: WorkerParameters) : CoroutineW
         )
         val waiting = if (decision == AutoDownloadRules.Decision.WAIT_WIFI || decision == AutoDownloadRules.Decision.WAIT_STORAGE) want.map { it.key } else emptyList()
         // Written first: a re-run, a second worker or a crash after posting can't announce these again.
-        alerts.record(ctx, seen = f.eps.map { it.first.key }, notified = plan.toNotify.map { it.key }, waiting = waiting, now = now)
+        alerts.record(ctx, seen = f.eps.map { it.first.key }, notified = plan.toNotify.map { it.key }, now = now)
+        alerts.markDownload(ctx, waiting, queued = false, now = now)
         if (plan.seededOnly) Log.i(TAG, "first check of ${f.b.key}: ${f.eps.size} episodes written down")
         if (f.b.notify && plan.toNotify.isNotEmpty()) notify(ctx, f.b, plan.toNotify, now)
         if (decision == AutoDownloadRules.Decision.DOWNLOAD) {
@@ -179,7 +184,7 @@ class NewEpisodesWorker(context: Context, params: WorkerParameters) : CoroutineW
             val queued = runCatching { enqueueForTest?.invoke(f.detail, f.version, picks)
                 ?: dev.asfakul.yumeiro.online.download.OnlineDownloads.enqueueEpisodes(ctx, f.detail, f.version, picks) }
                 .onFailure { Log.w(TAG, "auto-download ${f.b.key}", it) }.isSuccess
-            if (queued) alerts.record(ctx, seen = emptyList(), downloaded = want.map { it.key }, now = now)
+            if (queued) alerts.markDownload(ctx, want.map { it.key }, queued = true, now = now)
             Log.i(TAG, "auto-download ${f.b.key}: ${picks.size} queued=$queued")
         } else if (want.isNotEmpty()) Log.i(TAG, "auto-download ${f.b.key}: ${decision.name}")
     }

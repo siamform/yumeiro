@@ -42,8 +42,8 @@ object AutoDownloadRules {
         else -> Decision.DOWNLOAD
     }
 
-    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(
-        dev.asfakul.yumeiro.profiles.Profiles.prefsName(c.applicationContext, PREFS), Context.MODE_PRIVATE)
+    private fun prefs(c: Context) =
+        c.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c.applicationContext, PREFS), Context.MODE_PRIVATE)
 
     /** Reads the open profile's rules (cheap once read). */
     @Synchronized
@@ -71,7 +71,6 @@ object AutoDownloadRules {
     fun setWifiOnly(c: Context, on: Boolean) = set(c) { it.copy(wifiOnly = on) }
     fun setMinFreeMb(c: Context, mb: Int) = set(c) { it.copy(minFreeMb = mb.coerceIn(128, 65_536)) }
     fun setTitle(c: Context, titleKey: String, on: Boolean) = set(c) { it.copy(titles = if (on) it.titles + titleKey else it.titles - titleKey) }
-    fun isOn(c: Context, titleKey: String): Boolean = init(c).let { it.enabled && titleKey in it.titles }
 
     /** The network now is not metered (Wi-Fi / Ethernet). */
     fun unmetered(c: Context): Boolean = runCatching {

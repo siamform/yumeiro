@@ -227,11 +227,12 @@ internal fun CategoryEditSheet(domain: Domain, onDismiss: () -> Unit) {
  * Set categories for one title: a check per category, Save. On Video one status default is kept (the last one
  * ticked replaces the other status), Favorites and own categories add up. [onRemove]: Remove from library.
  */
+@Suppress("LongParameterList")
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun CategoryPickSheet(
     domain: Domain, title: String, initial: Set<String>, onDismiss: () -> Unit, onRemove: (() -> Unit)?,
-    /** r62 item 28: an own title (My titles) stays under All with nothing picked. */
+    // r62 item 28 (allowEmpty): an own title (My titles) stays under All with nothing picked.
     allowEmpty: Boolean = domain == Domain.READING,
     onSave: (List<String>) -> Unit,
 ) {

@@ -31,17 +31,17 @@ object EpisodeAlerts {
     /** [waiting]: an auto-download was wanted but held (no Wi-Fi, low storage); retried for [DOWNLOAD_RETRY_MS]. */
     data class Entry(
         val firstSeenUtc: Long, val notified: Boolean = false, val downloaded: Boolean = false, val waiting: Boolean = false,
-        /** Last check that still listed it: an episode a title still lists is never forgotten (and never re-announced). */
+        // lastSeenUtc: the last check that still listed it; an episode a title still lists is never forgotten (nor re-announced).
         val lastSeenUtc: Long = firstSeenUtc,
     )
 
     /** One episode as the source lists it now: its [key] and place [index] in watch order. */
     data class Ep(val key: String, val index: Int)
 
-    /** What a check found for one title: [fresh] never seen before; [toNotify] fresh and not yet announced. */
     /** Unseen keys beyond the count's growth that still count as new (a swapped or re-added episode). */
     const val RENUMBER_SLACK = 2
 
+    /** What a check found for one title: [fresh] never seen before; [toNotify] fresh and not yet announced. */
     data class Plan(val fresh: List<Ep>, val toNotify: List<Ep>, val retryDownload: List<Ep>, val seededOnly: Boolean)
 
     /** The key of one episode. Season/episode numbers when the source has them (stable across link tokens), else place. */
@@ -71,24 +71,27 @@ object EpisodeAlerts {
     private fun file(c: Context): File = dev.asfakul.yumeiro.profiles.Profiles.file(c, FILE)
 
     @Synchronized
-    @Synchronized
     fun snapshot(c: Context): Map<String, Entry> = HashMap(load(c))
 
     /**
-     * Writes [seen] (first seen now, unless already known) and marks [notified] / [downloaded], then saves. Called
+     * Writes [seen] (first seen now, unless already known; last seen now) and marks [notified], then saves. Called
      * before the notification is posted.
      */
     @Synchronized
-    fun record(
-        c: Context, seen: Collection<String>, notified: Collection<String> = emptyList(), downloaded: Collection<String> = emptyList(),
-        waiting: Collection<String> = emptyList(), now: Long = System.currentTimeMillis(),
-    ) {
+    fun record(c: Context, seen: Collection<String>, notified: Collection<String> = emptyList(), now: Long = System.currentTimeMillis()) {
         val m = load(c)
         seen.forEach { k -> m[k] = m[k]?.copy(lastSeenUtc = maxOf(now, m.getValue(k).lastSeenUtc)) ?: Entry(now) }
         notified.forEach { k -> m[k] = (m[k] ?: Entry(now)).copy(notified = true) }
-        waiting.forEach { k -> m[k] = (m[k] ?: Entry(now)).copy(waiting = true) }
-        downloaded.forEach { k -> m[k] = (m[k] ?: Entry(now)).copy(downloaded = true, waiting = false) }
         m.entries.removeAll { now - it.value.lastSeenUtc > KEEP_MS }
+        save(c, m)
+    }
+
+    /** Auto-download of [keys]: [queued] true marks them downloaded; false marks them held (retried for a week). */
+    @Synchronized
+    fun markDownload(c: Context, keys: Collection<String>, queued: Boolean, now: Long = System.currentTimeMillis()) {
+        if (keys.isEmpty()) return
+        val m = load(c)
+        keys.forEach { k -> m[k] = (m[k] ?: Entry(now)).let { if (queued) it.copy(downloaded = true, waiting = false) else it.copy(waiting = true) } }
         save(c, m)
     }
 
@@ -111,8 +114,10 @@ object EpisodeAlerts {
     @Synchronized
     internal fun resetForTests(c: Context? = null) { cache = null; c?.let { runCatching { file(it).delete() } } }
 
+    private fun Boolean.bit() = if (this) 1 else 0
+
     internal fun encode(m: Map<String, Entry>): String = JSONObject().put("v", 1).put("e", JSONObject().apply {
-        m.forEach { (k, e) -> put(k, JSONObject().put("t", e.firstSeenUtc).put("s", e.lastSeenUtc).apply { if (e.notified) put("n", 1); if (e.downloaded) put("d", 1); if (e.waiting) put("w", 1) }) }
+        m.forEach { (k, e) -> put(k, JSONObject().put("t", e.firstSeenUtc).put("s", e.lastSeenUtc).put("n", e.notified.bit()).put("d", e.downloaded.bit()).put("w", e.waiting.bit())) }
     }).toString()
 
     internal fun decode(s: String): MutableMap<String, Entry> = runCatching {
