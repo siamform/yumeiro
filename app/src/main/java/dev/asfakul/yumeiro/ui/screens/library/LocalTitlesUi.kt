@@ -139,6 +139,7 @@ private fun ShelfEmpty(shelf: LocalTitleShelf.Shelf) {
 @Composable
 fun LocalTitlesGrid(videos: List<VideoItem>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { dev.asfakul.yumeiro.player.PlayerWarmup.start(context) } // r62 item 28a
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { LocalLibrary.init(context) } }
     val stored by LocalLibrary.titles.collectAsState()
     // r53 item 28: All / Favourites / Watching.
@@ -195,6 +196,7 @@ private fun episodesText(n: Int) = if (n == 1) tr(R.string.one_video, "1 video")
 @Composable
 fun LocalTitleScreen(id: String, videos: List<VideoItem>, onBack: () -> Unit, onPlay: (VideoItem, List<VideoItem>) -> Unit) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { dev.asfakul.yumeiro.player.PlayerWarmup.start(context) } // r62 item 28a
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { LocalLibrary.init(context) } }
