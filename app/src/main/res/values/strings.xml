@@ -5746,4 +5746,15 @@
     <string name="wireguard_on_no_handshake">On · no handshake yet. Check the server address and keys.</string>
     <string name="wireguard_footnote">Android allows one VPN at a time: this turns off another VPN app. Your WireGuard server sees which sites Yumeiro opens.</string>
     <string name="secure_connections">Secure connections</string>
+    <string name="cloud_upload">Upload</string>
+    <string name="cloud_upload_title">Upload to YTG Cloud</string>
+    <string name="cloud_upload_files">%1$s files from this device</string>
+    <string name="cloud_upload_many_names">Each file keeps its own name.</string>
+    <string name="cloud_upload_parts">Files over 2 GB (4 GB with Telegram Premium) are sent in parts and joined again when played.</string>
+    <string name="cloud_upload_no_picker">This device has no file picker.</string>
+    <string name="cloud_upload_queued">Uploading %1$s to YTG Cloud</string>
+    <string name="cloud_upload_none">Nothing to upload: the files are empty or already uploading.</string>
+    <string name="cloud_uploading">Uploading</string>
+    <string name="cloud_upload_failed">Failed: %1$s</string>
+    <string name="cloud_upload_waiting">Waiting</string>
 </resources>
