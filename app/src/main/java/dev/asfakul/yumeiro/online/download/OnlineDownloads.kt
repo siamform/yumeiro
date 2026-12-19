@@ -668,7 +668,8 @@ object OnlineDownloads {
     /** B19: deletes every download of profile [profile] (list entries and files), when that profile is removed. */
     fun removeProfile(context: Context, profile: String) {
         ensureLoaded(context)
-        if (profile == Profiles.DEFAULT) return
+        // r62 (profiles lane): the default profile's reset removes its own items too; only its folder stays (the
+        // other profiles' folders live under it).
         val gone = _all.value.filter { it.profile == profile }
         gone.forEach { item ->
             if (item.fileName.isNotBlank()) runCatching { removeFiles(fileOf(context, item)) }
@@ -676,7 +677,8 @@ object OnlineDownloads {
             runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork("dl_${item.id}") }
             DownloadNotices.close(context, item.id)
         }
+        gone.filter { it.api == CloudSave.DEVICE_API }.forEach { dev.asfakul.yumeiro.cloud.CloudDeviceFile.release(context, android.net.Uri.parse(it.url)) }
         if (gone.isNotEmpty()) update { list -> list.filterNot { it.profile == profile } }
-        runCatching { profileRoot(context, profile).deleteRecursively() }
+        if (profile != Profiles.DEFAULT) runCatching { profileRoot(context, profile).deleteRecursively() }
     }
 }
