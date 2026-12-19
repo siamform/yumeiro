@@ -5,6 +5,23 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
+## v2.7.2: slow sites and security checks work like other CloudStream apps
+
+Fixes for extensions that loaded in other CloudStream apps but not in Yumeiro. Each was checked in the real app on an
+Android emulator (phone API 36) with a test that failed before the fix and passes after it.
+
+### Fixed
+- Slow extension homes (CNC Verse Mobile's PixarM answers in about 45 s) failed with "The server took too long to
+  answer", because Yumeiro gave each home row 25 s. Home rows and searches now get CloudStream's own time: what the
+  extension asks for (5 s to 8 min), else 2 minutes. Rows still appear one by one as they arrive.
+- An extension's own security check (AnimePahe's Cloudflare check) was closed by Yumeiro when Yumeiro's own background
+  check had judged the site blocked, so the extension never got its pass and its home came back empty. The extension's
+  check now runs as it does in CloudStream; only a check whose own page is a firewall block, or a site you paused,
+  is closed.
+- An empty home from an extension with settings said "needs setting up" even when the site was behind a browser
+  check, a firewall or an error. It now shows that reason and its fix; "needs setting up" is kept for sites that
+  answered but showed nothing.
+
 ## v2.7.1: CNC Verse, subtitles at the bottom, the mini player and My List
 
 A small update with fixes the owner reported after v2.7.0. Each was checked in the real app on an Android emulator
