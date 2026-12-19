@@ -47,15 +47,13 @@ object MangaTlOrder {
     /** Two blocks of one bubble: same letter size (within 1.6x) and closer than [JOIN_GAP] letters on both axes. */
     fun sameBubble(a: MangaTlPlan.Box, b: MangaTlPlan.Box): Boolean {
         val la = letter(a); val lb = letter(b)
-        if (maxOf(la, lb) > minOf(la, lb) * 8 / 5) return false
         val pad = (minOf(la, lb) * JOIN_GAP).toInt().coerceAtLeast(2)
         val gx = maxOf(a.l, b.l) - minOf(a.r, b.r) // > 0: horizontal gap
         val gy = maxOf(a.t, b.t) - minOf(a.b, b.b)
-        if (gx > pad || gy > pad) return false
         // Side by side (columns) they must overlap in height; one above the other (lines) they must overlap in width.
         val overlapY = minOf(a.b, b.b) - maxOf(a.t, b.t)
         val overlapX = minOf(a.r, b.r) - maxOf(a.l, b.l)
-        return overlapY > 0 || overlapX > 0
+        return maxOf(la, lb) <= minOf(la, lb) * 8 / 5 && gx <= pad && gy <= pad && (overlapY > 0 || overlapX > 0)
     }
 
     /**
@@ -67,18 +65,20 @@ object MangaTlOrder {
         val parent = IntArray(boxes.size) { it }
         fun find(i: Int): Int { var x = i; while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x] }; return x }
         for (i in boxes.indices) for (j in i + 1 until boxes.size) {
-            if (sameBubble(boxes[i], boxes[j])) { val a = find(i); val b = find(j); if (a != b) parent[b] = a }
+            val a = find(i); val b = find(j)
+            if (a != b && sameBubble(boxes[i], boxes[j])) parent[b] = a
         }
-        val groups = boxes.indices.groupBy { find(it) }.values
-        return groups.map { idx ->
-            val parts = idx.map { boxes[it] }
-            if (parts.size == 1) parts[0] else {
-                val cols = src.cjk && parts.all { vertical(it) }
-                val sorted = if (cols) parts.sortedByDescending { it.r } else parts.sortedWith(compareBy<MangaTlPlan.Box> { it.t }.thenBy { it.l })
-                MangaTlPlan.Box(parts.minOf { it.l }, parts.minOf { it.t }, parts.maxOf { it.r }, parts.maxOf { it.b },
-                    MangaTlPlan.join(sorted.map { it.text }, src), parts.sumOf { it.lines.coerceAtLeast(1) })
-            }
-        }
+        return boxes.indices.groupBy { find(it) }.values.map { idx -> joinParts(idx.map { boxes[it] }, src) }
+    }
+
+    private fun joinParts(parts: List<MangaTlPlan.Box>, src: MangaTlPlan.Src): MangaTlPlan.Box {
+        if (parts.size == 1) return parts[0]
+        val cols = src.cjk && parts.all { vertical(it) }
+        val sorted = if (cols) parts.sortedByDescending { it.r } else parts.sortedWith(compareBy<MangaTlPlan.Box> { it.t }.thenBy { it.l })
+        return MangaTlPlan.Box(
+            parts.minOf { it.l }, parts.minOf { it.t }, parts.maxOf { it.r }, parts.maxOf { it.b },
+            MangaTlPlan.join(sorted.map { it.text }, src), parts.sumOf { it.lines.coerceAtLeast(1) },
+        )
     }
 
     /**
@@ -86,21 +86,24 @@ object MangaTlOrder {
      * the row's, if shorter). Rows go top to bottom; inside a row [Dir.RTL] sorts by right edge, highest first,
      * [Dir.LTR] by left edge. [Dir.TTB] is top edge, then left.
      */
-    fun <T> order(items: List<T>, dir: Dir, box: (T) -> IntArray): List<T> {
-        if (items.size < 2) return items
-        if (dir == Dir.TTB) return items.sortedWith(compareBy<T> { box(it)[1] }.thenBy { box(it)[0] })
-        val byTop = items.sortedBy { box(it)[1] }
+    fun <T> order(items: List<T>, dir: Dir, box: (T) -> IntArray): List<T> = when {
+        items.size < 2 -> items
+        dir == Dir.TTB -> items.sortedWith(compareBy<T> { box(it)[1] }.thenBy { box(it)[0] })
+        else -> rows(items, box).flatMap { row -> if (dir == Dir.RTL) row.sortedByDescending { box(it)[2] } else row.sortedBy { box(it)[0] } }
+    }
+
+    private fun <T> rows(items: List<T>, box: (T) -> IntArray): List<List<T>> {
         val rows = ArrayList<MutableList<T>>()
         var rowT = 0; var rowB = 0
-        for (it in byTop) {
-            val (_, t, _, b) = box(it).toList()
+        for (it in items.sortedBy { box(it)[1] }) {
+            val r = box(it); val t = r[1]; val b = r[3]
             val h = (b - t).coerceAtLeast(1)
             val overlap = minOf(b, rowB) - maxOf(t, rowT)
             if (rows.isNotEmpty() && overlap * 2 >= minOf(h, (rowB - rowT).coerceAtLeast(1))) {
                 rows.last() += it; rowB = maxOf(rowB, b)
             } else { rows += mutableListOf(it); rowT = t; rowB = b }
         }
-        return rows.flatMap { row -> if (dir == Dir.RTL) row.sortedByDescending { box(it)[2] } else row.sortedBy { box(it)[0] } }
+        return rows
     }
 
     fun boxes(list: List<MangaTlPlan.Box>, dir: Dir): List<MangaTlPlan.Box> = order(list, dir) { intArrayOf(it.l, it.t, it.r, it.b) }

@@ -13,7 +13,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.sources.manga.MangaTlEngineKind
-import dev.asfakul.yumeiro.sources.manga.MangaTlOnline
+import dev.asfakul.yumeiro.sources.manga.MangaTlKeys
 import dev.asfakul.yumeiro.sources.manga.MangaTlOrder
 import dev.asfakul.yumeiro.sources.manga.MangaTlPlan
 import dev.asfakul.yumeiro.sources.manga.MangaTranslate
@@ -62,7 +62,7 @@ class R62MangaTlOnlineDeviceTest {
     private fun thanks(t: String) = "thank" in t.lowercase()
 
     @After fun tearDown() {
-        MangaTlOnline.setKey(ctx, MangaTlEngineKind.GEMINI, null)
+        MangaTlKeys.setKey(ctx, MangaTlEngineKind.GEMINI, null)
         MangaTranslate.release(); MangaTranslate.clear(ctx)
     }
 
@@ -107,8 +107,8 @@ class R62MangaTlOnlineDeviceTest {
         val key = keyFromDevice()
         log("C key present=${key.isNotEmpty()}")
         assertTrue("no Gemini key on the device (run through device-check with the secret)", key.isNotEmpty())
-        MangaTlOnline.setKey(ctx, MangaTlEngineKind.GEMINI, key)
-        assertTrue(MangaTlOnline.usable(ctx, MangaTlEngineKind.GEMINI))
+        MangaTlKeys.setKey(ctx, MangaTlEngineKind.GEMINI, key)
+        assertTrue(MangaTlKeys.usable(ctx, MangaTlEngineKind.GEMINI))
         MangaTranslate.clear(ctx)
         val s = MangaTranslate.Settings(true, "ja", "en", false, MangaTlEngineKind.GEMINI)
         val out = MangaTranslate.page(ctx, "r62|tl_page|gemini", listOf(page), s)

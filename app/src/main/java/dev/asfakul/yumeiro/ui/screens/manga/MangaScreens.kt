@@ -923,7 +923,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
     val opts = BitmapFactory.Options().apply { inSampleSize = plan.sample }
     // r48 (#91): two decodes at a time at most (a fling no longer decodes a dozen big pages at once).
     pageCache.get(key)?.let { return@withContext it }
-    val strips: List<Bitmap> = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.decode { pageCache.get(key)?.strips ?: decodeStrips(img.bytes, bounds.outWidth, plan, opts).also { dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteDecoded() } }
+    val strips: List<Bitmap> = dev.asfakul.yumeiro.sources.manga.MangaPageLoad.decode { pageCache.get(key)?.strips ?: decodeStrips(img.bytes, bounds.outWidth, plan, opts) }
     pageCache.get(key)?.let { return@withContext it }
     PageBitmap(strips, strips.maxOf { it.width }, strips.sumOf { it.height }).also { pageCache.put(key, it); pageCacheGen.intValue += 1; dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteWidth(it.width) }
 }
@@ -931,6 +931,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
 /** A page's bitmaps: one, or one per band of a tall page (a format that can't be split stays one bitmap). */
 private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul.yumeiro.sources.manga.MangaPagePlan.Plan, opts: BitmapFactory.Options): List<Bitmap> {
     fun whole() = listOf(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: error("This page isn't an image"))
+    dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteDecoded() // r62: tests check retranslating decodes nothing
     if (plan.bands.size == 1) return whole()
     @Suppress("DEPRECATION")
     val dec = runCatching { android.graphics.BitmapRegionDecoder.newInstance(bytes, 0, bytes.size, false) }.getOrNull()
@@ -1060,8 +1061,9 @@ private fun MangaReaderChapter(
     fun retranslate(all: Boolean) {
         val prov = provider ?: return
         val list = pages ?: return
-        if (all) { MangaTranslate.forget(context, list.map { tlPageId(prov, it) }, tlEff); tlGen++ }
-        else list.getOrNull(current)?.let { p ->
+        if (all) {
+            MangaTranslate.forget(context, list.map { tlPageId(prov, it) }, tlEff); tlGen++
+        } else list.getOrNull(current)?.let { p ->
             MangaTranslate.forget(context, listOf(tlPageId(prov, p)), tlEff)
             tlPageGen = tlPageGen + (p.index to (tlPageGen[p.index] ?: 0) + 1)
         }
@@ -1384,12 +1386,13 @@ private fun MangaReaderChapter(
                     .background(Color.Black.copy(alpha = 0.75f), yuRound(12)).clickable { if (tlEff.from == tlEff.dst) tlSheet = true else tlTry++ }
                     .padding(horizontal = 12.dp, vertical = 6.dp).testTag("tl_status"))
         }
-        if (tlSheet) TranslateSheet(tl, MangaTlPlan.fromProvider(provider?.lang), tlStyle, tlOriginal,
+        if (tlSheet) TranslateSheet(tl, MangaTlPlan.fromProvider(provider?.lang), tlStyle, tlOriginal, TlSheetActions(
             onChange = { tl = it; MangaTranslate.save(context, it) },
             onStyle = { tlStyle = it; dev.asfakul.yumeiro.sources.manga.MangaTlStyle.save(context, it) },
             onShowOriginal = { tlOriginal = it },
             onRetranslatePage = { retranslate(false) }, onRetranslateChapter = { retranslate(true) },
-            onDismiss = { tlSheet = false })
+            onDismiss = { tlSheet = false },
+        ))
         if (settingsOpen) MangaReaderSettingsSheet(mode, rs, onMode = { changeMode(it, own = true) }, onChange = { rs = it; MangaReaderPrefs.save(context, it) },
             onDismiss = { settingsOpen = false; scope.launch { kotlinx.coroutines.delay(60); runCatching { surface.requestFocus() } } })
         // Back closes a menu reached with the remote first (focus on its buttons), then leaves the reader.
@@ -1712,7 +1715,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
             if (p.strips.size == 1) Box(if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
                 Image(p.strips[0].asImageBitmap(), tr(R.string.page_2, "Page %1\$s", page.index + 1), contentScale = if (fillWidth) ContentScale.FillWidth else ContentScale.Fit,
                     colorFilter = filter, modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
-                bubbles?.let { TlOverlay(it, page.index, p.width, p.height, fillWidth, view.style, Modifier.matchParentSize()) }
+                bubbles?.let { TlOverlay(TlPage(it, page.index, p.width, p.height), fillWidth, view.style, Modifier.matchParentSize()) }
                 TlPill(tlState, page.index, Modifier.align(Alignment.TopEnd)) { tlTry++ }
             } else {
                 // A tall page: each strip is drawn on its own, so no single bitmap passes the draw or texture limit.
@@ -1730,7 +1733,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
                         top += h
                     }
                 }
-                bubbles?.let { TlOverlay(it, page.index, p.width, p.height, true, view.style, Modifier.matchParentSize()) }
+                bubbles?.let { TlOverlay(TlPage(it, page.index, p.width, p.height), true, view.style, Modifier.matchParentSize()) }
                 TlPill(tlState, page.index, Modifier.align(Alignment.TopEnd)) { tlTry++ }
                 }
             }

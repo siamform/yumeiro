@@ -78,28 +78,44 @@ object MangaChapterPreload {
         limitBytes: Long = Long.MAX_VALUE, allowed: () -> Boolean = { true },
     ) {
         if (provider.ecosystem == "offline" || chapters.isEmpty()) return
-        val bytes = MangaPageBytes.of(context)
-        val gen = cancelGen
-        var used = 0L
-        fun stop(r: Reason, done: Int) { _status.value = Status(done, chapters.size, used, false, r) }
+        val r = Run(cancelGen, limitBytes, allowed)
         _status.value = Status(0, chapters.size, 0, true)
-        for ((i, ch) in chapters.withIndex()) {
+        var stopped: Reason? = null
+        var done = 0
+        for (ch in chapters) {
             coroutineContext.ensureActive()
-            if (gen != cancelGen) return stop(Reason.CANCELLED, i)
-            if (!allowed()) return stop(Reason.METERED, i)
-            try {
-                val list = fresh(provider.id + "|" + ch.url, System.currentTimeMillis()) ?: provider.pages(ch.url).also { keep(provider.id, ch.url, it) }
-                for (p in list) {
-                    coroutineContext.ensureActive()
-                    if (gen != cancelGen) return stop(Reason.CANCELLED, i)
-                    if (used >= limitBytes) return stop(Reason.LIMIT, i)
-                    var fetched = 0
-                    bytes.get(key(provider.id, p)) { provider.image(p).bytes.also { fetched = it.size } }
-                    used += fetched
-                }
-            } catch (e: CancellationException) { _status.value = _status.value?.copy(running = false); throw e } catch (_: Exception) { continue }
-            _status.value = Status(i + 1, chapters.size, used, true)
+            stopped = stopReason(r) ?: chapter(context, provider, ch, r)
+            if (stopped != null) break
+            done++ // a chapter that failed to load is skipped, and counts as handled
+            _status.value = Status(done, chapters.size, r.used, true)
         }
-        _status.value = Status(chapters.size, chapters.size, used, false)
+        _status.value = Status(done, chapters.size, r.used, false, stopped)
     }
+
+    private class Run(val gen: Int, val limit: Long, val allowed: () -> Boolean) { var used = 0L }
+
+    private fun stopReason(r: Run): Reason? = when {
+        r.gen != cancelGen -> Reason.CANCELLED
+        !r.allowed() -> Reason.METERED
+        r.used >= r.limit -> Reason.LIMIT
+        else -> null
+    }
+
+    /** One chapter's pages to disk; the reason it stopped early, or null (done, or skipped after an error). */
+    private suspend fun chapter(context: Context, provider: MangaProvider, ch: MangaChapter, r: Run): Reason? = try {
+        val bytes = MangaPageBytes.of(context)
+        val list = fresh(provider.id + "|" + ch.url, System.currentTimeMillis()) ?: provider.pages(ch.url).also { keep(provider.id, ch.url, it) }
+        var why: Reason? = null
+        for (p in list) {
+            coroutineContext.ensureActive()
+            why = stopReason(r)
+            if (why != null) break
+            var fetched = 0
+            bytes.get(key(provider.id, p)) { provider.image(p).bytes.also { fetched = it.size } }
+            r.used += fetched
+        }
+        why
+    } catch (e: CancellationException) {
+        _status.value = _status.value?.copy(running = false); throw e
+    } catch (_: Exception) { null }
 }

@@ -47,7 +47,7 @@ class R62MangaTranslateTest {
     private class Fake : MangaTlEngine {
         var ocrCalls = 0
         var translated = 0
-        override fun ocr(bitmap: Bitmap, src: MangaTlPlan.Src): List<MangaTlPlan.Box> {
+        override fun ocr(bitmap: Bitmap, src: MangaTlPlan.Src, quality: MangaTranslate.Quality): List<MangaTlPlan.Box> {
             ocrCalls++
             return listOf(
                 // left bubble: こんにちは (two columns, right column first)
@@ -73,7 +73,7 @@ class R62MangaTranslateTest {
         MangaTranslate.release(); MangaTranslate.clear(c)
         MangaTranslate.engineFactory = { MlKitTlEngine(it.applicationContext) }
         MangaTlOnline.googleBase = MangaTlOnline.GOOGLE_BASE; MangaTlOnline.providerForTests = null
-        MangaTlOnline.setKey(c, MangaTlEngineKind.GEMINI, null)
+        MangaTlKeys.setKey(c, MangaTlEngineKind.GEMINI, null)
         server?.close()
     }
 
@@ -174,8 +174,8 @@ class R62MangaTranslateTest {
     }
 
     @Test fun googleAnswerSegmentsAreJoined() {
-        assertEquals("Hello there.", MangaTlOnline.parseGoogle("[[[\"Hello \",\"a\"],[\"there.\",\"b\"]],null,\"ja\"]"))
-        assertEquals("", MangaTlOnline.parseGoogle("[null]"))
+        assertEquals("Hello there.", MangaTlParse.parseGoogle("[[[\"Hello \",\"a\"],[\"there.\",\"b\"]],null,\"ja\"]"))
+        assertEquals("", MangaTlParse.parseGoogle("[null]"))
     }
 
     @Test fun geminiWithTheOwnKeyGetsTheBubblesInOrderAndAWrongLengthIsAFailure() = runBlocking {
@@ -189,8 +189,8 @@ class R62MangaTranslateTest {
                 override suspend fun chat(key: String, request: AiRequest): AiReply { asked = request; keyUsed = key; return AiReply(answer, request.model) }
             }
         }
-        MangaTlOnline.setKey(c, MangaTlEngineKind.GEMINI, "  test-key-not-real  ")
-        assertTrue(MangaTlOnline.hasOwnKey(c, MangaTlEngineKind.GEMINI))
+        MangaTlKeys.setKey(c, MangaTlEngineKind.GEMINI, "  test-key-not-real  ")
+        assertTrue(MangaTlKeys.hasOwnKey(c, MangaTlEngineKind.GEMINI))
         val out = MangaTlOnline.translate(c, MangaTlEngineKind.GEMINI, listOf("ありがとう", "こんにちは"), "ja", "en")
         assertEquals(listOf("Thank you", "Hello"), out)
         assertEquals("test-key-not-real", keyUsed)
@@ -203,18 +203,18 @@ class R62MangaTranslateTest {
     }
 
     @Test fun listAnswersAreReadInEveryUsualShape() {
-        assertEquals(listOf("a", "b"), MangaTlOnline.parseList("{\"t\":[\"a\",\"b\"]}", 2))
-        assertEquals(listOf("a", "b"), MangaTlOnline.parseList("```json\n{\"translations\":[\"a\",\" b \"]}\n```", 2))
-        assertEquals(listOf("a"), MangaTlOnline.parseList("[\"a\"]", 1))
-        assertNull(MangaTlOnline.parseList("{\"t\":[\"a\"]}", 2))
-        assertNull(MangaTlOnline.parseList("not json", 1))
+        assertEquals(listOf("a", "b"), MangaTlParse.parseList("{\"t\":[\"a\",\"b\"]}", 2))
+        assertEquals(listOf("a", "b"), MangaTlParse.parseList("```json\n{\"translations\":[\"a\",\" b \"]}\n```", 2))
+        assertEquals(listOf("a"), MangaTlParse.parseList("[\"a\"]", 1))
+        assertNull(MangaTlParse.parseList("{\"t\":[\"a\"]}", 2))
+        assertNull(MangaTlParse.parseList("not json", 1))
     }
 
     @Test fun engineWithoutKeyIsNotUsable() {
-        MangaTlOnline.setKey(c, MangaTlEngineKind.GROQ, null)
-        assertFalse(MangaTlOnline.usable(c, MangaTlEngineKind.GROQ))
-        assertTrue(MangaTlOnline.usable(c, MangaTlEngineKind.GOOGLE))
-        assertTrue(MangaTlOnline.usable(c, MangaTlEngineKind.MLKIT))
+        MangaTlKeys.setKey(c, MangaTlEngineKind.GROQ, null)
+        assertFalse(MangaTlKeys.usable(c, MangaTlEngineKind.GROQ))
+        assertTrue(MangaTlKeys.usable(c, MangaTlEngineKind.GOOGLE))
+        assertTrue(MangaTlKeys.usable(c, MangaTlEngineKind.MLKIT))
     }
 
     // endregion
