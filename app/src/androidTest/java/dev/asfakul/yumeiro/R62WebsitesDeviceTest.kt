@@ -131,7 +131,19 @@ class R62WebsitesDeviceTest {
     private fun play(link: OnlineLink): PlaybackDiagnostics.Snapshot {
         PlaybackDiagnostics.reset("")
         rule.runOnUiThread { OnlinePlayback.play(ctx, "R62 403 test", link, emptyList()) }
-        runCatching { rule.waitUntil(90_000) { PlaybackDiagnostics.state.value.let { it.firstFrame || (it.error != null && it.state == "IDLE") } } }
+        // r63: an error is final only when the player stays stopped on it. Right after a 403 the snapshot is IDLE with
+        // the error for a moment before the retry chain starts its next try (run 50490385006, api36: the test
+        // returned 40 ms before "header variant BROWSER for HTTP 403" started the retry).
+        var stoppedSince = 0L
+        runCatching {
+            rule.waitUntil(90_000) {
+                val st = PlaybackDiagnostics.state.value
+                val stopped = st.error != null && st.state == "IDLE"
+                val now = SystemClock.uptimeMillis()
+                if (!stopped) stoppedSince = 0L else if (stoppedSince == 0L) stoppedSince = now
+                st.firstFrame || (stopped && now - stoppedSince >= GIVE_UP_MS)
+            }
+        }
         return PlaybackDiagnostics.state.value
     }
 
@@ -204,6 +216,8 @@ class R62WebsitesDeviceTest {
         val VIDEO_SITES = listOf("emwbd.site", "hamyra.xyz", "mlfbd.best", "movibd.top", "ww3.hdwebmovies.pics")
         val OTHER_SITES = listOf("example.com", "en.wikipedia.org")
         const val SITE = "https://site.example"
+        /** How long the player must stay stopped on an error before the test takes it as final (the retry chain starts within this). */
+        const val GIVE_UP_MS = 8_000L
         const val PAGE = "https://site.example/movie/x36xhzz/"
         const val UPSTREAM = "https://test-streams.mux.dev/x36xhzz/"
     }
