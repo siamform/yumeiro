@@ -480,7 +480,9 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
     timeout 1800 adb shell am instrument -w -r -e class "$C" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
     r54_cleanup
   else
-  timeout 900 adb shell am instrument -w -r -e class "$C" -e rounds $R -e hprof $H -e gate1Baseline "$GB" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
+  # r63: the playback soaks play for longer than 15 min in total (owner flow 3+6+22 min, soak 2x12 min).
+  T=900; case "$C" in *.R62OwnerFlowDeviceTest) T=2700;; *.R61PlaybackSoakDeviceTest) T=2100;; esac
+  timeout $T adb shell am instrument -w -r -e class "$C" -e rounds $R -e hprof $H -e gate1Baseline "$GB" dev.asfakul.yumeiro.debug.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C.txt" 2>&1; RC=$?
   fi
   grep -E "INSTRUMENTATION_STATUS: (class|test|stack)=|INSTRUMENTATION_STATUS_CODE|INSTRUMENTATION_CODE|OK \(|FAILURES|Tests run" "inst-$C.txt" | cut -c1-400 | tail -150
   if [ $RC -eq 124 ]; then echo "TIMEOUT in $C (last test started above)"; echo "TESTS_FAILED" > failed.txt; adb shell am force-stop dev.asfakul.yumeiro.debug || true; fi
