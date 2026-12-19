@@ -16,7 +16,6 @@ import org.json.JSONArray
 object RefractParse {
     private val IMDB_ID = Regex("tt\\d{5,10}")
 
-
     /** Pure → unit tested: Refract's library status in the app's one vocabulary. */
     fun status(s: String?): Status? = when (s) {
         "in_progress", "up_to_date" -> Status.CURRENT
