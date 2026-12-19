@@ -5,10 +5,19 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
-## v2.7.2: slow sites and security checks work like other CloudStream apps
+## v2.7.2: Refract lists in the app, and slow sites and security checks work like other CloudStream apps
 
-Fixes for extensions that loaded in other CloudStream apps but not in Yumeiro. Each was checked in the real app on an
+Refract now shows your data, and fixes for extensions that loaded in other CloudStream apps but not in Yumeiro. Each was checked in the real app on an
 Android emulator (phone API 36) with a test that failed before the fix and passes after it.
+
+### Added
+- Refract shows your data, not only "Connected". Library › Tracking has a Refract tab with your Library (by status),
+  your Watchlist and your custom Lists, read from Refract's API with your personal key. Smart lists are left out
+  because Refract's API does not serve them yet.
+- Stream details › Tracker has a Refract row. It finds the title in your Refract library (or by name), shows its
+  status, and lets you change it. New episodes and finished films go to your Refract history.
+- A Refract key without a needed permission now says which one to add. New keys need Profile read, Library read and
+  write, Lists read, and History read and write.
 
 ### Fixed
 - Slow extension homes (CNC Verse Mobile's PixarM answers in about 45 s) failed with "The server took too long to
