@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.online.ExtensionPopups
 import dev.asfakul.yumeiro.online.ExtensionWindowWatch
+import dev.asfakul.yumeiro.ui.components.AppMessages
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
