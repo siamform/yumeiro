@@ -24,6 +24,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -194,6 +195,9 @@ object Anticipator {
             // Profile isolation: nothing prepared for one profile is offered in another.
             launch { dev.asfakul.yumeiro.profiles.Profiles.currentFlow.drop(1).collect { clear(); touched = null } }
             while (true) {
+                // r63 item 8 (idle): no session and nothing left to clear -> sleep until the next playback
+                // instead of waking every 2 s for the rest of the process's life.
+                if (lastSeen == 0L && OnlineSession.state.value == null) OnlineSession.state.first { it != null }
                 delay(AnticipationPolicy.TICK_MS)
                 try { tick(c) } catch (e: CancellationException) { throw e } catch (e: Throwable) { Log.w(TAG, "tick", e) }
             }
