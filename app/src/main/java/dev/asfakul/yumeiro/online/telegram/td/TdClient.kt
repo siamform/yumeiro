@@ -94,7 +94,8 @@ class TdHub(private val transport: TdTransport, private val pollSeconds: Double 
             val raw = try { transport.receive(pollSeconds) } catch (e: Throwable) { null } ?: continue
             val o = runCatching { TdJson.parseToJsonElement(raw).jsonObject }.getOrNull() ?: continue
             val id = o["@client_id"]?.jsonPrimitive?.intOrNull ?: continue
-            clients[id]?.deliver(o)
+            // r62 crash: this thread has no catch above it; one bad update must not close the app (or stop Telegram).
+            runCatching { clients[id]?.deliver(o) }.onFailure { android.util.Log.w("TdHub", "update dropped: " + it.javaClass.simpleName) }
         }
     }
 }
