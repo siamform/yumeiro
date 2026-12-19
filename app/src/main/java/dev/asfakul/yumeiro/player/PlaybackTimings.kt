@@ -43,6 +43,8 @@ object PlaybackTimings {
     @Volatile private var spinnerSince = 0L
     @Volatile var spinnerShows = 0; private set
     @Volatile var spinnerTotalMs = 0L; private set
+    /** Time the platform took to set up the decoders before the first frame (part of [startMs] no app code runs in). */
+    @Volatile var decoderInitMs = 0L; private set
 
     /** The finished seeks since [opened] (device tests, diagnostics). */
     val finishedSeeks: List<Seek> get() = seeks.toList()
@@ -52,7 +54,7 @@ object PlaybackTimings {
 
     /** A new video is being opened (PlaybackSession.acquire, or a reused player getting new media). */
     fun opened(now: Long = SystemClock.elapsedRealtime()) {
-        openAt = now; firstFrameAt = 0L; seekAt = 0L; seeks.clear()
+        openAt = now; firstFrameAt = 0L; seekAt = 0L; seeks.clear(); decoderInitMs = 0L
         spinnerSince = 0L; spinnerShows = 0; spinnerTotalMs = 0L
     }
 
@@ -65,12 +67,14 @@ object PlaybackTimings {
     /** Pure: the frame that ends a seek. A frame from before the seek call does not count. */
     internal fun seekLatency(seekAt: Long, frameAt: Long): Long = if (seekAt <= 0L || frameAt < seekAt) -1L else frameAt - seekAt
 
+    internal fun onDecoderInit(ms: Long) { if (openAt > 0L && firstFrameAt == 0L && ms > 0L) decoderInitMs += ms }
+
     internal fun onSeek(from: Long, to: Long, at: Long) { seekAt = at; seekFrom = from; seekTo = to }
 
     internal fun onFrame(renderAt: Long) {
         if (openAt > 0L && firstFrameAt == 0L) {
             firstFrameAt = renderAt
-            Log.i(TAG, "open -> first frame ${renderAt - openAt} ms")
+            Log.i(TAG, "open -> first frame ${renderAt - openAt} ms (decoder setup $decoderInitMs ms)")
         }
         val ms = seekLatency(seekAt, renderAt)
         if (ms >= 0L) {
@@ -92,5 +96,11 @@ object PlaybackTimings {
         }
 
         override fun onRenderedFirstFrame(eventTime: AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) = onFrame(renderTimeMs)
+
+        override fun onVideoDecoderInitialized(eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
+            onDecoderInit(initializationDurationMs)
+
+        override fun onAudioDecoderInitialized(eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
+            onDecoderInit(initializationDurationMs)
     }
 }

@@ -55,6 +55,19 @@ class R62PlaybackTimingsTest {
         assertTrue(PlaybackTimings.finishedSeeks.isEmpty())
     }
 
+    @Test fun decoderSetupCountsOnlyBeforeTheFirstFrame() {
+        PlaybackTimings.opened(now = 1_000L)
+        PlaybackTimings.onDecoderInit(220L) // video
+        PlaybackTimings.onDecoderInit(80L) // audio
+        assertEquals(300L, PlaybackTimings.decoderInitMs)
+        PlaybackTimings.onFrame(1_900L)
+        PlaybackTimings.onDecoderInit(150L) // a later re-init (format change) is not part of the start
+        assertEquals(300L, PlaybackTimings.decoderInitMs)
+        assertEquals(900L, PlaybackTimings.startMs)
+        PlaybackTimings.opened(now = 5_000L)
+        assertEquals(0L, PlaybackTimings.decoderInitMs)
+    }
+
     @Test fun savedFilesWaitBeforeTheCircleStreamsDoNot() {
         assertEquals(0L, SpinnerRule.delayMs(network = true))
         assertTrue(SpinnerRule.delayMs(network = false) in 300L..500L)
