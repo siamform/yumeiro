@@ -38,8 +38,25 @@ class R61PlaybackSoakDeviceTest {
     private val log = StringBuilder()
 
     @Before fun clean() {
+        settle()
         rule.runOnUiThread { PlaybackSession.releaseNow() }
         PlaybackDiagnostics.reset("")
+    }
+
+    /**
+     * Waits (at most [SETTLE_MAX_MS]) for a freshly booted emulator to calm down. Device runs 50452086383 and
+     * 50453921257 died of an ANR in their first 30 s at load average 31, with system apps not responding too;
+     * that measured the boot, not the episode switches.
+     */
+    private fun settle() {
+        val until = System.currentTimeMillis() + SETTLE_MAX_MS
+        var load = Double.MAX_VALUE
+        while (System.currentTimeMillis() < until) {
+            load = runCatching { File("/proc/loadavg").readText().substringBefore(' ').toDouble() }.getOrDefault(-1.0)
+            if (load in 0.0..SETTLED_LOAD) break
+            Thread.sleep(5_000)
+        }
+        Log.i("YuSoak", "settled load=$load")
     }
 
     private fun webViews(v: View?): Int = when (v) {
@@ -111,5 +128,7 @@ class R61PlaybackSoakDeviceTest {
         const val SWITCHES = 30
         const val MINUTES = 12
         const val MAX_GROWTH_MB = 120
+        const val SETTLE_MAX_MS = 150_000L
+        const val SETTLED_LOAD = 6.0
     }
 }
