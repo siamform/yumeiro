@@ -65,6 +65,7 @@ class RenderGoneGuard(val inner: WebViewClient, private val label: String = "ext
 
     companion object {
         /** True when [client]'s class (or a parent below WebViewClient) answers onRenderProcessGone itself. */
+        @androidx.annotation.RequiresApi(26)
         fun handlesRenderGone(client: WebViewClient): Boolean = client is RenderGoneGuard || runCatching {
             client.javaClass.getMethod("onRenderProcessGone", WebView::class.java, RenderProcessGoneDetail::class.java).declaringClass != WebViewClient::class.java
         }.getOrDefault(true)

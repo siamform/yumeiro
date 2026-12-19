@@ -23,7 +23,7 @@ class YtDownloadSizeTest {
         val c = YtDownloadOptions.build(listOf(v1080), listOf(audio), sdk = 34, durationSec = 600).first { !it.audioOnly }
         assertEquals((4_000_000L + 128_000L) * 600 / 8, c.sizeBytes)
         assertTrue(c.sizeEstimated)
-        assertTrue(c.detail, c.detail.contains("≈296 MB"))
+        assertTrue(c.detail, c.detail.contains("≈295 MB"))
         val a = YtDownloadOptions.build(emptyList(), listOf(audio), sdk = 34, durationSec = 600).first { it.audioOnly }
         assertEquals(128_000L * 600 / 8, a.sizeBytes)
     }

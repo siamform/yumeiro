@@ -54,7 +54,8 @@ object DiagLog {
     fun install(context: Context) {
         val f = File(File(context.filesDir, "diag").apply { mkdirs() }, "events.jsonl")
         synchronized(ring) {
-            if (file != null) return
+            // Once per file: a second install of the same file would merge the ring into it twice.
+            if (file?.path == f.path) return
             val before = ring.toList()
             file = f
             // Queued under the lock, so it runs before the append of any event logged after the snapshot.
