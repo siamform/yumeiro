@@ -63,6 +63,10 @@ object DiagLog {
         }
     }
 
+    /** Tests only: Robolectric keeps the same files dir (and this object) across tests, so a test can install again. */
+    @androidx.annotation.VisibleForTesting
+    internal fun forgetInstall() = synchronized(ring) { file = null }
+
     private fun mergeOnDisk(f: File, before: List<Event>) {
         run {
             val old = runCatching { f.readLines().mapNotNull { decode(it) } }.getOrDefault(emptyList())
