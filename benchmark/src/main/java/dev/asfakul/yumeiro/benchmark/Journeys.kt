@@ -156,13 +156,8 @@ internal object Journeys {
      * (VIEW, video/mp4), lets it play, shows the controls with a tap, then goes back.
      */
     fun playLocalVideo(device: UiDevice) {
-        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context
-        val own = java.io.File(ctx.getExternalFilesDir(null) ?: return, "yu_profile.mp4")
-        ctx.assets.open("yu_profile.mp4").use { i -> own.outputStream().use { i.copyTo(it) } }
-        val path = "/sdcard/Movies/yu_profile.mp4"
-        device.executeShellCommand("cp ${own.absolutePath} $path")
-        device.executeShellCommand("am start -W -a android.intent.action.VIEW -d file://$path -t video/mp4 -p $TARGET")
-        device.wait(Until.hasObject(By.pkg(TARGET).depth(0)), 10_000)
+        val path = LocalVideo.put(device) ?: return
+        LocalVideo.open(device, path)
         Thread.sleep(5_000)
         device.click(device.displayWidth / 2, device.displayHeight / 2)
         device.waitForIdle(2_000)

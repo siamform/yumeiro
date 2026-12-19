@@ -5,7 +5,9 @@
  */
 package dev.asfakul.yumeiro.player
 
+import android.os.Build
 import android.os.SystemClock
+import android.os.Trace
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
@@ -28,6 +30,10 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 @OptIn(UnstableApi::class)
 object PlaybackTimings {
     private const val TAG = "YuTiming"
+    /** Async trace section from [opened] to the first rendered frame; the macrobenchmark reads it (PlayerOpenBenchmark). */
+    internal const val OPEN_SECTION = "YuPlayerOpen"
+    @Volatile private var traceCookie = 0
+    @Volatile private var sectionOpen = false
 
     /** One finished seek: [ms] from the seek call to its first rendered frame, rendered at [frameAt] (elapsedRealtime). */
     data class Seek(val fromMs: Long, val toMs: Long, val ms: Long, val frameAt: Long = 0L)
@@ -54,7 +60,11 @@ object PlaybackTimings {
 
     /** A new video is being opened (PlaybackSession.acquire, or a reused player getting new media). */
     fun opened(now: Long = SystemClock.elapsedRealtime()) {
+        endOpenSection()
         openAt = now; firstFrameAt = 0L; seekAt = 0L; seeks.clear(); decoderInitMs = 0L
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            traceCookie++; sectionOpen = true; Trace.beginAsyncSection(OPEN_SECTION, traceCookie)
+        }
         spinnerSince = 0L; spinnerShows = 0; spinnerTotalMs = 0L
     }
 
@@ -69,11 +79,16 @@ object PlaybackTimings {
 
     internal fun onDecoderInit(ms: Long) { if (openAt > 0L && firstFrameAt == 0L && ms > 0L) decoderInitMs += ms }
 
+    private fun endOpenSection() {
+        if (sectionOpen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { sectionOpen = false; Trace.endAsyncSection(OPEN_SECTION, traceCookie) }
+    }
+
     internal fun onSeek(from: Long, to: Long, at: Long) { seekAt = at; seekFrom = from; seekTo = to }
 
     internal fun onFrame(renderAt: Long) {
         if (openAt > 0L && firstFrameAt == 0L) {
             firstFrameAt = renderAt
+            endOpenSection()
             Log.i(TAG, "open -> first frame ${renderAt - openAt} ms (decoder setup $decoderInitMs ms)")
         }
         val ms = seekLatency(seekAt, renderAt)
