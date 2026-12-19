@@ -189,7 +189,11 @@ class R62YtDownloadSizeDeviceTest {
             waitFor(5_000) { want.isNotBlank() && textOf("download_size").contains(want) }
             audioSeen += want to textOf("download_size")
         }
-        val audioOk = audioSeen.isNotEmpty() && audioSeen.all { (want, line) -> want.isNotBlank() && line.contains(want) }
+        // r63: with an audio choice picked, the chips say "Audio only" (they kept the opening "Video + audio").
+        val audioChipOk = audioSeen.isEmpty() || rule.onAllNodes(
+            androidx.compose.ui.test.hasText("Audio only") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("download_facts")), true,
+        ).fetchSemanticsNodes().isNotEmpty()
+        val audioOk = audioSeen.isNotEmpty() && audioSeen.all { (want, line) -> want.isNotBlank() && line.contains(want) } && audioChipOk
         FirstRun.shot("r62_yt_audio_picked")
         rule.runOnUiThread { DownloadPrompt.dismiss() }
         settle()
@@ -208,7 +212,7 @@ class R62YtDownloadSizeDeviceTest {
         }
 
         val line = "REAL=${real != null} popup=$popup audioSized=$audioSized audioChips=${audioChips.map { it.second }} av1InList=$av1InList av1Chip=$av1Chip " +
-            "codec=$seen codecOk=$codecOk changes=$changes audio=$audioSeen audioOk=$audioOk av1Merge=$av1Merge h264Merge=$h264Merge realDownloads=$realDl"
+            "codec=$seen codecOk=$codecOk changes=$changes audio=$audioSeen audioChip=$audioChipOk audioOk=$audioOk av1Merge=$av1Merge h264Merge=$h264Merge realDownloads=$realDl"
         val pass = popup && audioSized && av1Chip == av1InList && (real != null || av1Chip == (Build.VERSION.SDK_INT >= av1MinSdk)) &&
             codecOk && changes && (real != null || wantDistinct == codecChips.size) && audioOk && av1Merge && h264Merge && realOk
         log("R62_YT ${if (pass) "PASS" else "FAIL"} $line")

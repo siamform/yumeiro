@@ -214,7 +214,7 @@ internal fun DownloadSheetContent(
         }
         val sizeBytes = (probed as? DownloadSheet.SizeState.Known)?.size?.bytes ?: 0L
         Column(Modifier.fillMaxWidth().testTag("download_summary")) {
-            DownloadFacts(DownloadSheet.facts(described?.quality ?: req.quality, req.facts))
+            DownloadFacts(DownloadSheet.facts(described?.quality ?: req.quality, described?.facts ?: req.facts))
             Text(DownloadSheet.sizeLine(probed, free, req.sizeNote), color = p.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("download_size"))
         }
         if (sizeBytes > 0 && free in 1 until sizeBytes)

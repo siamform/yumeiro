@@ -140,8 +140,9 @@ object DownloadPrompt {
     /**
      * r62 items 5, 6: what the popup shows for its current pick: the quality line and size (null = not known here; the
      * popup then asks [Request.sizeFor]). An estimate has [DownloadSize.Size.exact] false and reads "about".
+     * r63: [facts], when set, replace the request's chips for this pick ("Audio only" after picking an audio choice).
      */
-    data class Described(val quality: String, val size: dev.asfakul.yumeiro.online.download.DownloadSize.Size?)
+    data class Described(val quality: String, val size: dev.asfakul.yumeiro.online.download.DownloadSize.Size?, val facts: List<String>? = null)
 
     /** Whether [ask] shows the popup (true) or starts at once. */
     internal fun shows(askFirst: Boolean, request: Request, hosts: Int): Boolean = (askFirst || request.alwaysAsk) && hosts > 0
