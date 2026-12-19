@@ -26,7 +26,7 @@ object EpisodeAlerts {
     const val KEEP_MS = 180L * 24 * 3_600_000
     /** A missed auto-download (no Wi-Fi, low storage) is retried for this long after the episode was first seen. */
     const val DOWNLOAD_RETRY_MS = 7L * 24 * 3_600_000
-    private const val FILE = "episode_alerts.json"
+    internal const val FILE = "episode_alerts.json"
 
     /** [waiting]: an auto-download was wanted but held (no Wi-Fi, low storage); retried for [DOWNLOAD_RETRY_MS]. */
     data class Entry(
@@ -67,8 +67,6 @@ object EpisodeAlerts {
     // ---------------------------------------------------------------- store (per profile, one writer at a time)
 
     private var cache: Pair<String, MutableMap<String, Entry>>? = null
-
-    private fun file(c: Context): File = dev.asfakul.yumeiro.profiles.Profiles.file(c, FILE)
 
     @Synchronized
     fun snapshot(c: Context): Map<String, Entry> = HashMap(load(c))
@@ -114,8 +112,6 @@ object EpisodeAlerts {
     @Synchronized
     internal fun resetForTests(c: Context? = null) { cache = null; c?.let { runCatching { file(it).delete() } } }
 
-    private fun Boolean.bit() = if (this) 1 else 0
-
     internal fun encode(m: Map<String, Entry>): String = JSONObject().put("v", 1).put("e", JSONObject().apply {
         m.forEach { (k, e) -> put(k, JSONObject().put("t", e.firstSeenUtc).put("s", e.lastSeenUtc).put("n", e.notified.bit()).put("d", e.downloaded.bit()).put("w", e.waiting.bit())) }
     }).toString()
@@ -127,3 +123,7 @@ object EpisodeAlerts {
         out
     }.getOrDefault(HashMap())
 }
+
+private fun Boolean.bit() = if (this) 1 else 0
+
+private fun file(c: Context): File = dev.asfakul.yumeiro.profiles.Profiles.file(c, EpisodeAlerts.FILE)

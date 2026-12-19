@@ -138,15 +138,6 @@ object ResetCenter {
         context.getSharedPreferences("provider_overrides", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    private fun removeWhere(context: Context, name: String, test: (String) -> Boolean) {
-        val p = dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name) // r41 item 57: the real file
-        val gone = p.all.keys.filter(test)
-        if (gone.isEmpty()) return
-        val ed = p.edit()
-        gone.forEach { ed.remove(it) }
-        ed.commit()
-    }
-
     /** Erases everything, like a fresh install (Android closes the app). */
     fun eraseEverything(context: Context) {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -156,4 +147,13 @@ object ResetCenter {
             Restart.now(context)
         }
     }
+}
+
+private fun removeWhere(context: Context, name: String, test: (String) -> Boolean) {
+    val p = dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name) // r41 item 57: the real file
+    val gone = p.all.keys.filter(test)
+    if (gone.isEmpty()) return
+    val ed = p.edit()
+    gone.forEach { ed.remove(it) }
+    ed.commit()
 }

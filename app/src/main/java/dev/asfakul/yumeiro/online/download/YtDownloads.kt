@@ -48,14 +48,8 @@ object YtDownloads {
         ?: clenOf(runCatching { s.content }.getOrNull())
 
     /** r62 item 5: the `clen=` (content length) query value of a googlevideo link, 0 when absent. Pure. */
-    internal fun clenOf(url: String?): Long {
-        if (url.isNullOrEmpty()) return 0
-        val q = url.substringAfter('?', "")
-        for (part in q.split('&')) {
-            if (part.startsWith("clen=")) return part.removePrefix("clen=").toLongOrNull()?.takeIf { it > 0 } ?: 0
-        }
-        return 0
-    }
+    internal fun clenOf(url: String?): Long = url.orEmpty().substringAfter('?', "").split('&')
+        .firstOrNull { it.startsWith("clen=") }?.removePrefix("clen=")?.toLongOrNull()?.takeIf { it > 0 } ?: 0
 
     /**
      * r44 N7: bits per second. NewPipe's averageBitrate is in kbps (160 for itag 251) and its DASH bitrate in bps, so the
