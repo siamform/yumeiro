@@ -15,7 +15,6 @@ import org.json.JSONObject
 object RefractWrite {
     private val JSON = "application/json".toMediaType()
 
-
     /**
      * Sets [status] for the Refract title [id] (blocking), the watchlist with it (Planning = on it), logs a finished movie's
      * play, and a show's episodes [before]+1..[progress] by absolute number. Throws [TitleTrack.TrackError] (401 = add the key again).
