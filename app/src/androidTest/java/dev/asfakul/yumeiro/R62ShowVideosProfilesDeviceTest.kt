@@ -79,6 +79,10 @@ class R62ShowVideosProfilesDeviceTest {
         stateBefore = stateFile.takeIf { it.isFile }?.readText()
         scopeBefore = scopeFile.takeIf { it.isFile }?.readText()
         Profiles.select(ctx, Profiles.DEFAULT)
+        // The fake entries never load as providers, and the Yumeiro extension is off on a fresh install, so Yumix
+        // would show "Turn on the Yumeiro extension" instead of its filter. On, as on the owner's phone; restored after.
+        hubWasOn = dev.asfakul.yumeiro.sources.hub.YumeiroHub.switchedOn(ctx)
+        if (!hubWasOn) dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, true)
         val o = stateBefore?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject().put("version", 1).put("repos", JSONArray()).put("removedDefaults", JSONArray())
         val list = o.optJSONArray("installed") ?: JSONArray()
         val plugins = File(extDir, "plugins").apply { mkdirs() }
@@ -90,8 +94,11 @@ class R62ShowVideosProfilesDeviceTest {
         log("store: ${list.length()} installed (${fakes.size} fake)")
     }
 
+    private var hubWasOn = true
+
     @After fun restore() {
         runCatching { switchTo(Profiles.DEFAULT) }
+        if (!hubWasOn) runCatching { dev.asfakul.yumeiro.sources.hub.YumeiroHub.setEnabled(ctx, false) }
         added.forEach { runCatching { Profiles.remove(ctx, it) } }
         stateBefore?.let { stateFile.writeText(it) } ?: stateFile.delete()
         scopeBefore?.let { scopeFile.writeText(it) } ?: scopeFile.delete()
