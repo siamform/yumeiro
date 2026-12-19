@@ -25,13 +25,15 @@ import android.webkit.WebViewClient
  * onRenderProcessGone. Without a handler, Android kills the whole app when that page's renderer dies (it is the
  * first thing the system kills under memory pressure). Every other call goes to the extension's own client
  * unchanged; only a gone renderer is answered here: the dead WebView is detached and destroyed, the app lives.
+ * Also used for Yumeiro's own small detached WebViews (pop-up sink, Reddit feed) whose clients had no handler:
+ * all WebViews share one renderer, so one unhandled WebView is enough for Chromium to kill the app.
  */
 @Suppress("TooManyFunctions", "DEPRECATION", "OVERRIDE_DEPRECATION")
-class RenderGoneGuard(val inner: WebViewClient) : WebViewClient() {
+class RenderGoneGuard(val inner: WebViewClient, private val label: String = "extension WebView") : WebViewClient() {
     @androidx.annotation.RequiresApi(26)
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail?): Boolean {
         val own = runCatching { inner.onRenderProcessGone(view, detail) }.getOrDefault(false)
-        DiagLog.log(DiagLog.Cat.ERROR, "extension WebView", "page renderer gone (crashed=${detail?.didCrash()}) · the app kept running")
+        DiagLog.log(DiagLog.Cat.ERROR, label, "page renderer gone (crashed=${detail?.didCrash()}) · the app kept running")
         if (!own) dev.asfakul.yumeiro.online.web.SafeWebView.dispose(view)
         return true
     }

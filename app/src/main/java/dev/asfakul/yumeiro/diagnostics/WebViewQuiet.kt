@@ -39,12 +39,15 @@ import java.util.WeakHashMap
 object WebViewQuiet {
     private const val TAG = "YuWebQuiet"
     const val TICK_MS = 2_000L
+    private const val GUARD_EVERY = 5
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private val quieted: MutableMap<WebView, Int> = Collections.synchronizedMap(WeakHashMap())
+    private val handles = Collections.synchronizedMap(WeakHashMap<Class<*>, Boolean>())
     private val guarded: MutableSet<WebView> = Collections.newSetFromMap(Collections.synchronizedMap(WeakHashMap()))
     @Volatile private var running = false
     private var wasCovered = false
     private var lastRoots = -1
+    private var ticks = 0
 
     /** For the device test and the memory trail: the last walk's numbers. */
     data class Stats(val roots: Int, val attached: Int, val drawing: Int, val quieted: Int, val guarded: Int, val at: Long)
@@ -78,7 +81,9 @@ object WebViewQuiet {
     fun step(): Stats {
         val covered = coveredNow()
         val roots = WindowRoots.all()
-        val walk = covered || covered != wasCovered || roots.size != lastRoots
+        // Every [GUARD_EVERY] ticks too: a WebView added to a window that was already there (or given a new client)
+        // gets its renderer-gone guard within ~10 s.
+        val walk = covered || covered != wasCovered || roots.size != lastRoots || ++ticks % GUARD_EVERY == 0
         lastRoots = roots.size
         if (!walk) return last
         if (!covered && wasCovered) restoreAll()
@@ -114,11 +119,13 @@ object WebViewQuiet {
     }
 
     private fun guard(w: WebView) {
-        if (Build.VERSION.SDK_INT < 26 || !guarded.add(w)) return
+        if (Build.VERSION.SDK_INT < 26) return
         runCatching {
+            // Checked on every walk: the owner may set a new client after the guard went on.
             val client = w.webViewClient
-            if (RenderGoneGuard.handlesRenderGone(client)) return
+            if (client is RenderGoneGuard || handles.getOrPut(client.javaClass) { RenderGoneGuard.handlesRenderGone(client) }) return
             w.webViewClient = RenderGoneGuard(client)
+            guarded.add(w)
             Log.i(TAG, "renderer-gone guard added to ${w.javaClass.name} (client ${client.javaClass.name})")
         }
     }
