@@ -79,9 +79,17 @@ object Profiles {
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** r63: the thread loading the list; a lookup it makes while loading (a routed settings file) sees the main profile. */
+    @Volatile private var loading: Thread? = null
+
     @Synchronized
     fun init(context: Context) {
-        if (loaded) return
+        if (loaded || loading === Thread.currentThread()) return
+        loading = Thread.currentThread()
+        try { load(context) } finally { loading = null }
+    }
+
+    private fun load(context: Context) {
         val p = prefs(context)
         val list = runCatching { JSONArray(p.getString("list", "[]")) }.getOrDefault(JSONArray()).let { a ->
             (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(::from) }

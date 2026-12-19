@@ -109,11 +109,13 @@ object ProfilePrefs {
 
     /** The file name to open for [name] in the current profile. */
     fun route(context: Context, name: String?): String? {
-        if (name == null || bypass.get() == true) return name
+        // r63: decide first, then ask for the profile. Asking first made `Profiles.init` -> its own "profiles" file
+        // -> route -> `Profiles.currentId` -> `Profiles.init` recurse until the stack overflowed (CI 50470733588:
+        // StackOverflowError inside AccentTone.<clinit>, 144 unit tests failed and the job hung). The main profile
+        // keeps the plain names (nothing moves on update); an extension's own file name is still noted by [routed].
+        if (name == null || bypass.get() == true || !routed(context, name)) return name
         val id = runCatching { Profiles.currentId(context) }.getOrDefault(Profiles.DEFAULT)
-        // The main profile keeps the plain names (nothing moves on update); an extension's own file name is still
-        // noted there, so a reset or a backup of the main profile knows it is the profile's own.
-        return if (!routed(context, name) || id == Profiles.DEFAULT) name else "$name@p$id"
+        return if (id == Profiles.DEFAULT) name else "$name@p$id"
     }
 
     /**
