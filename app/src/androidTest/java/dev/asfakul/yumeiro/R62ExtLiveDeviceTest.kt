@@ -63,7 +63,7 @@ class R62ExtLiveDeviceTest {
                 log("R62_ROWS ${api.name} ${home.map { it.name + ":" + it.list.size }.take(24)}")
                 stage = "search"
                 for (q in queries) {
-                    hits = runCatching { withTimeoutOrNull(60_000) { api.search(q) }?.size ?: -1 }.getOrElse { log("R62_SEARCH ${api.name} '$q' ${it.message?.take(160)}"); -2 }
+                    hits = runCatching { withTimeoutOrNull(60_000) { api.search(q, 1) }?.items?.size ?: -1 }.getOrElse { log("R62_SEARCH ${api.name} '$q' ${it.message?.take(160)}"); -2 }
                     if (hits > 0) break
                 }
                 val item = home.flatMap { it.list }.firstOrNull() ?: error("no home titles")
