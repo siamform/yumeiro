@@ -53,6 +53,31 @@ object FakeExtension {
             .setNegativeButton("Cancel", null).show()
     }
 
+    /**
+     * r61 (crash log `native crash-1797657737584`): a promotional window whose body is a web page that animates every
+     * frame, as an ad banner does. The page counts its animation frames in `window.yuFrames`.
+     */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    fun animatedAd(activity: Activity): Pair<AlertDialog, android.webkit.WebView> {
+        val web = android.webkit.WebView(activity)
+        web.settings.javaScriptEnabled = true
+        web.loadDataWithBaseURL(
+            "https://ads.fakeext-test.org/",
+            "<html><body><h3>Donate on Ko-fi</h3><div id=\"b\" style=\"width:120px;height:40px;background:#f60\"></div>" +
+                "<script>window.yuFrames=0;(function f(t){window.yuFrames++;document.getElementById('b').style.marginLeft=" +
+                "(Math.sin(t/200)*60+60)+'px';requestAnimationFrame(f);})(0);</script></body></html>",
+            "text/html", "utf-8", null,
+        )
+        val box = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(TextView(activity).apply { text = "If you enjoy these extensions, consider donating." })
+            addView(web, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 300))
+        }
+        val d = AlertDialog.Builder(activity).setTitle("Support the developer").setView(box)
+            .setPositiveButton("Donate", null).setNegativeButton("Later", null).show()
+        return d to web
+    }
+
     fun login(activity: Activity): AlertDialog = AlertDialog.Builder(activity)
         .setTitle("Log in to FakeExt")
         .setView(EditText(activity).apply { hint = "Username" })
