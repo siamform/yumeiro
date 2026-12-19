@@ -5566,6 +5566,10 @@
     <string name="fx_none">Mihon または Aniyomi の拡張機能から保存した作品はありません</string>
     <string name="fx_failed">そのファイルに書き込めませんでした</string>
     <string name="rf_title">Refract 個人キー</string>
+    <string name="rf_library">ライブラリ</string>
+    <string name="rf_watchlist">ウォッチリスト</string>
+    <string name="rf_lists">リスト</string>
+    <string name="rf_scope_missing">この Refract キーではこの操作ができません。Refract で %1$s を付けた新しいキーを作成し、設定 › トラッキングで追加してください。</string>
     <string name="rf_hint">Refract アプリで Integrations → Access and connected apps を開き、Profile read, Library read/write, Lists read と History read/write を付けたキーを作成して、ここに貼り付けてください。</string>
     <string name="rf_how">キーの作り方</string>
     <string name="rf_label">キー (rfk_…)</string>

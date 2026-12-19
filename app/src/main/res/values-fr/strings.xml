@@ -5566,6 +5566,10 @@
     <string name="fx_none">Aucun titre enregistré ne vient d’une extension Mihon ou Aniyomi</string>
     <string name="fx_failed">Impossible d’écrire ce fichier</string>
     <string name="rf_title">Clé personnelle Refract</string>
+    <string name="rf_library">Bibliothèque</string>
+    <string name="rf_watchlist">À regarder</string>
+    <string name="rf_lists">Listes</string>
+    <string name="rf_scope_missing">Votre clé Refract ne permet pas cela. Créez une nouvelle clé dans Refract avec %1$s, puis ajoutez-la dans Réglages › Suivi.</string>
     <string name="rf_hint">Dans l’app Refract, ouvrez Integrations → Access and connected apps, créez une clé avec Profile read, Library read/write, Lists read et History read/write, puis collez-la ici.</string>
     <string name="rf_how">Comment créer une clé</string>
     <string name="rf_label">Clé (rfk_…)</string>

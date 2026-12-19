@@ -5566,6 +5566,10 @@
     <string name="fx_none">Không có tựa đã lưu nào từ tiện ích Mihon hoặc Aniyomi</string>
     <string name="fx_failed">Không ghi được tệp đó</string>
     <string name="rf_title">Khóa cá nhân Refract</string>
+    <string name="rf_library">Thư viện</string>
+    <string name="rf_watchlist">Danh sách xem</string>
+    <string name="rf_lists">Danh sách</string>
+    <string name="rf_scope_missing">Khóa Refract của bạn không làm được việc này. Hãy tạo khóa mới trong Refract với %1$s, rồi thêm vào Cài đặt › Theo dõi.</string>
     <string name="rf_hint">Trong ứng dụng Refract, mở Integrations → Access and connected apps, tạo khóa có Profile read, Library read/write, Lists read và History read/write rồi dán vào đây.</string>
     <string name="rf_how">Cách tạo khóa</string>
     <string name="rf_label">Khóa (rfk_…)</string>

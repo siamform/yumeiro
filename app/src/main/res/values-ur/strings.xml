@@ -5566,6 +5566,10 @@
     <string name="fx_none">Mihon یا Aniyomi ایکسٹینشن سے کوئی محفوظ ٹائٹل نہیں</string>
     <string name="fx_failed">وہ فائل لکھی نہیں جا سکی</string>
     <string name="rf_title">Refract ذاتی کلید</string>
+    <string name="rf_library">لائبریری</string>
+    <string name="rf_watchlist">واچ لسٹ</string>
+    <string name="rf_lists">فہرستیں</string>
+    <string name="rf_scope_missing">آپ کی Refract کلید یہ نہیں کر سکتی۔ Refract میں %1$s کے ساتھ نئی کلید بنائیں، پھر اسے ترتیبات › ٹریکنگ میں شامل کریں۔</string>
     <string name="rf_hint">Refract ایپ میں Integrations ← Access and connected apps کھولیں، Profile read, Library read/write, Lists read اور History read/write کے ساتھ ایک کلید بنائیں اور یہاں پیسٹ کریں۔</string>
     <string name="rf_how">کلید کیسے بنائیں</string>
     <string name="rf_label">کلید (rfk_…)</string>

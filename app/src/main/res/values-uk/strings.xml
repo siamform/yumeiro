@@ -5566,6 +5566,10 @@
     <string name="fx_none">Немає збережених тайтлів із розширень Mihon або Aniyomi</string>
     <string name="fx_failed">Не вдалося записати файл</string>
     <string name="rf_title">Особистий ключ Refract</string>
+    <string name="rf_library">Бібліотека</string>
+    <string name="rf_watchlist">Буду дивитися</string>
+    <string name="rf_lists">Списки</string>
+    <string name="rf_scope_missing">Ваш ключ Refract не дозволяє цього. Створіть у Refract новий ключ із %1$s і додайте його в Налаштування › Відстеження.</string>
     <string name="rf_hint">У застосунку Refract відкрийте Integrations → Access and connected apps, створіть ключ із Profile read, Library read/write, Lists read і History read/write та вставте його сюди.</string>
     <string name="rf_how">Як створити ключ</string>
     <string name="rf_label">Ключ (rfk_…)</string>

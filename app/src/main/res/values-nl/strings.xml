@@ -5566,6 +5566,10 @@
     <string name="fx_none">Geen opgeslagen titel komt uit een Mihon- of Aniyomi-extensie</string>
     <string name="fx_failed">Kon dat bestand niet schrijven</string>
     <string name="rf_title">Persoonlijke Refract-sleutel</string>
+    <string name="rf_library">Bibliotheek</string>
+    <string name="rf_watchlist">Kijklijst</string>
+    <string name="rf_lists">Lijsten</string>
+    <string name="rf_scope_missing">Je Refract-sleutel mag dit niet. Maak in Refract een nieuwe sleutel met %1$s en voeg die toe via Instellingen › Tracking.</string>
     <string name="rf_hint">Open in de Refract-app Integrations → Access and connected apps, maak een sleutel met Profile read, Library read/write, Lists read en History read/write en plak die hier.</string>
     <string name="rf_how">Zo maak je een sleutel</string>
     <string name="rf_label">Sleutel (rfk_…)</string>

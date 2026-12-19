@@ -5566,6 +5566,10 @@
     <string name="fx_none">لا يوجد عنوان محفوظ من إضافة Mihon أو Aniyomi</string>
     <string name="fx_failed">تعذّرت كتابة هذا الملف</string>
     <string name="rf_title">مفتاح Refract الشخصي</string>
+    <string name="rf_library">المكتبة</string>
+    <string name="rf_watchlist">قائمة المشاهدة</string>
+    <string name="rf_lists">القوائم</string>
+    <string name="rf_scope_missing">لا يسمح مفتاح Refract بهذا. أنشئ مفتاحًا جديدًا في Refract مع %1$s، ثم أضفه في الإعدادات › التتبع.</string>
     <string name="rf_hint">في تطبيق Refract افتح Integrations ← Access and connected apps، وأنشئ مفتاحًا مع Profile read, Library read/write, Lists read وHistory read/write، ثم الصقه هنا.</string>
     <string name="rf_how">كيفية إنشاء مفتاح</string>
     <string name="rf_label">المفتاح (rfk_…)</string>

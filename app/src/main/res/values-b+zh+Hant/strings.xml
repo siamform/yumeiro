@@ -5566,6 +5566,10 @@
     <string name="fx_none">沒有來自 Mihon 或 Aniyomi 擴充功能的已儲存作品</string>
     <string name="fx_failed">無法寫入該檔案</string>
     <string name="rf_title">Refract 個人金鑰</string>
+    <string name="rf_library">媒體庫</string>
+    <string name="rf_watchlist">待看清單</string>
+    <string name="rf_lists">清單</string>
+    <string name="rf_scope_missing">你的 Refract 金鑰無法執行此操作。請在 Refract 中建立具有 %1$s 的新金鑰，然後在「設定 › 追蹤」中新增。</string>
     <string name="rf_hint">在 Refract 應用程式中開啟 Integrations → Access and connected apps，建立一個帶有 Profile read, Library read/write, Lists read 和 History read/write 的金鑰，然後貼到這裡。</string>
     <string name="rf_how">如何建立金鑰</string>
     <string name="rf_label">金鑰 (rfk_…)</string>

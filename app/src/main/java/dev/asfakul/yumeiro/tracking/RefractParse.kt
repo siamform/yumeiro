@@ -14,6 +14,8 @@ import org.json.JSONArray
 
 /** r61 (message 16): Refract's answers (OpenAPI `LibraryItem`, `ListItem`, `List`) in the app's tracker vocabulary. Pure → unit tested. */
 object RefractParse {
+    private val IMDB_ID = Regex("tt\\d{5,10}")
+
 
     /** Pure → unit tested: Refract's library status in the app's one vocabulary. */
     fun status(s: String?): Status? = when (s) {
@@ -35,7 +37,7 @@ object RefractParse {
     }
 
     /** Pure → unit tested: a key-free poster for an IMDb id. */
-    fun poster(imdb: String?): String? = imdb?.takeIf { it.matches(Regex("tt\\d{5,10}")) }?.let { "https://images.metahub.space/poster/medium/$it/img" }
+    fun poster(imdb: String?): String? = imdb?.takeIf { it.matches(IMDB_ID) }?.let { "https://images.metahub.space/poster/medium/$it/img" }
 
     /** Pure → unit tested: `LibraryItem` / `ListItem` rows (a missing status, as on the watchlist and lists, is [fallback]). */
     fun parseItems(a: JSONArray, fallback: Status = Status.PLANNING): List<Entry> = (0 until a.length()).mapNotNull { i ->

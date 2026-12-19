@@ -5566,6 +5566,10 @@
     <string name="fx_none">Żaden zapisany tytuł nie pochodzi z rozszerzenia Mihon ani Aniyomi</string>
     <string name="fx_failed">Nie udało się zapisać pliku</string>
     <string name="rf_title">Osobisty klucz Refract</string>
+    <string name="rf_library">Biblioteka</string>
+    <string name="rf_watchlist">Do obejrzenia</string>
+    <string name="rf_lists">Listy</string>
+    <string name="rf_scope_missing">Twój klucz Refract na to nie pozwala. Utwórz w Refract nowy klucz z %1$s i dodaj go w Ustawienia › Śledzenie.</string>
     <string name="rf_hint">W aplikacji Refract otwórz Integrations → Access and connected apps, utwórz klucz z Profile read, Library read/write, Lists read i History read/write i wklej go tutaj.</string>
     <string name="rf_how">Jak utworzyć klucz</string>
     <string name="rf_label">Klucz (rfk_…)</string>

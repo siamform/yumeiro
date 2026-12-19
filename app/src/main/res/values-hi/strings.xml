@@ -5566,6 +5566,10 @@
     <string name="fx_none">कोई सेव किया गया टाइटल Mihon या Aniyomi एक्सटेंशन से नहीं है</string>
     <string name="fx_failed">वह फ़ाइल लिखी नहीं जा सकी</string>
     <string name="rf_title">Refract निजी कुंजी</string>
+    <string name="rf_library">लाइब्रेरी</string>
+    <string name="rf_watchlist">वॉचलिस्ट</string>
+    <string name="rf_lists">सूचियाँ</string>
+    <string name="rf_scope_missing">आपकी Refract कुंजी यह नहीं कर सकती। Refract में %1$s के साथ नई कुंजी बनाएँ, फिर उसे सेटिंग्स › ट्रैकिंग में जोड़ें।</string>
     <string name="rf_hint">Refract ऐप में Integrations → Access and connected apps खोलें, Profile read, Library read/write, Lists read और History read/write के साथ एक कुंजी बनाएं और यहां पेस्ट करें।</string>
     <string name="rf_how">कुंजी कैसे बनाएं</string>
     <string name="rf_label">कुंजी (rfk_…)</string>

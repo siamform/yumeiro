@@ -5566,6 +5566,10 @@
     <string name="fx_none">Nessun titolo salvato proviene da un’estensione di Mihon o Aniyomi</string>
     <string name="fx_failed">Impossibile scrivere il file</string>
     <string name="rf_title">Chiave personale Refract</string>
+    <string name="rf_library">Libreria</string>
+    <string name="rf_watchlist">Da guardare</string>
+    <string name="rf_lists">Liste</string>
+    <string name="rf_scope_missing">La tua chiave Refract non lo consente. Crea una nuova chiave in Refract con %1$s, poi aggiungila in Impostazioni › Tracciamento.</string>
     <string name="rf_hint">Nell’app Refract apri Integrations → Access and connected apps, crea una chiave con Profile read, Library read/write, Lists read e History read/write e incollala qui.</string>
     <string name="rf_how">Come creare una chiave</string>
     <string name="rf_label">Chiave (rfk_…)</string>

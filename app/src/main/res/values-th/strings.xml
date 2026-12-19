@@ -5566,6 +5566,10 @@
     <string name="fx_none">ไม่มีเรื่องที่บันทึกไว้จากส่วนขยายของ Mihon หรือ Aniyomi</string>
     <string name="fx_failed">เขียนไฟล์นั้นไม่ได้</string>
     <string name="rf_title">คีย์ส่วนตัว Refract</string>
+    <string name="rf_library">คลังของฉัน</string>
+    <string name="rf_watchlist">รายการที่จะดู</string>
+    <string name="rf_lists">รายการ</string>
+    <string name="rf_scope_missing">คีย์ Refract ของคุณทำสิ่งนี้ไม่ได้ สร้างคีย์ใหม่ใน Refract ที่มี %1$s แล้วเพิ่มในการตั้งค่า › การติดตาม</string>
     <string name="rf_hint">ในแอป Refract เปิด Integrations → Access and connected apps สร้างคีย์ที่มี Profile read, Library read/write, Lists read และ History read/write แล้ววางที่นี่</string>
     <string name="rf_how">วิธีสร้างคีย์</string>
     <string name="rf_label">คีย์ (rfk_…)</string>

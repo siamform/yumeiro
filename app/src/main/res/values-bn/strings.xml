@@ -5566,6 +5566,10 @@
     <string name="fx_none">Mihon বা Aniyomi এক্সটেনশনের কোনো সেভ করা টাইটেল নেই</string>
     <string name="fx_failed">ফাইলটি লেখা যায়নি</string>
     <string name="rf_title">Refract ব্যক্তিগত কী</string>
+    <string name="rf_library">লাইব্রেরি</string>
+    <string name="rf_watchlist">ওয়াচলিস্ট</string>
+    <string name="rf_lists">তালিকা</string>
+    <string name="rf_scope_missing">আপনার Refract কী এটি করতে পারে না। Refract-এ %1$s সহ একটি নতুন কী তৈরি করুন, তারপর সেটিংস › ট্র্যাকিং-এ যোগ করুন।</string>
     <string name="rf_hint">Refract অ্যাপে Integrations → Access and connected apps খুলুন, Profile read, Library read/write, Lists read ও History read/write দিয়ে একটি কী তৈরি করুন, তারপর এখানে পেস্ট করুন।</string>
     <string name="rf_how">কীভাবে কী তৈরি করবেন</string>
     <string name="rf_label">কী (rfk_…)</string>

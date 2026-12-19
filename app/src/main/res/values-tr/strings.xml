@@ -5566,6 +5566,10 @@
     <string name="fx_none">Mihon veya Aniyomi uzantısından kaydedilmiş başlık yok</string>
     <string name="fx_failed">Dosya yazılamadı</string>
     <string name="rf_title">Refract kişisel anahtarı</string>
+    <string name="rf_library">Kitaplık</string>
+    <string name="rf_watchlist">İzleme listesi</string>
+    <string name="rf_lists">Listeler</string>
+    <string name="rf_scope_missing">Refract anahtarınız buna izin vermiyor. Refract\'te %1$s ile yeni bir anahtar oluşturun ve Ayarlar › Takip bölümüne ekleyin.</string>
     <string name="rf_hint">Refract uygulamasında Integrations → Access and connected apps bölümünü açın, Profile read, Library read/write, Lists read ve History read/write ile bir anahtar oluşturup buraya yapıştırın.</string>
     <string name="rf_how">Anahtar nasıl oluşturulur</string>
     <string name="rf_label">Anahtar (rfk_…)</string>

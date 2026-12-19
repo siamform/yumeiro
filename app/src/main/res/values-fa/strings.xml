@@ -5566,6 +5566,10 @@
     <string name="fx_none">هیچ عنوان ذخیره‌شده‌ای از افزونهٔ Mihon یا Aniyomi نیست</string>
     <string name="fx_failed">نوشتن این فایل ممکن نشد</string>
     <string name="rf_title">کلید شخصی Refract</string>
+    <string name="rf_library">کتابخانه</string>
+    <string name="rf_watchlist">فهرست تماشا</string>
+    <string name="rf_lists">فهرست‌ها</string>
+    <string name="rf_scope_missing">کلید Refract شما اجازهٔ این کار را ندارد. در Refract کلید تازه‌ای با %1$s بسازید و آن را در تنظیمات › ردیابی اضافه کنید.</string>
     <string name="rf_hint">در برنامهٔ Refract بخش Integrations ← Access and connected apps را باز کنید، یک کلید با Profile read, Library read/write, Lists read و History read/write بسازید و اینجا بچسبانید.</string>
     <string name="rf_how">چگونه کلید بسازیم</string>
     <string name="rf_label">کلید (rfk_…)</string>

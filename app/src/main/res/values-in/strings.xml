@@ -5566,6 +5566,10 @@
     <string name="fx_none">Tidak ada judul tersimpan dari ekstensi Mihon atau Aniyomi</string>
     <string name="fx_failed">Tidak bisa menulis file itu</string>
     <string name="rf_title">Kunci pribadi Refract</string>
+    <string name="rf_library">Pustaka</string>
+    <string name="rf_watchlist">Daftar tonton</string>
+    <string name="rf_lists">Daftar</string>
+    <string name="rf_scope_missing">Kunci Refract Anda tidak bisa melakukan ini. Buat kunci baru di Refract dengan %1$s, lalu tambahkan di Setelan › Pelacakan.</string>
     <string name="rf_hint">Di aplikasi Refract buka Integrations → Access and connected apps, buat kunci dengan Profile read, Library read/write, Lists read dan History read/write, lalu tempel di sini.</string>
     <string name="rf_how">Cara membuat kunci</string>
     <string name="rf_label">Kunci (rfk_…)</string>
