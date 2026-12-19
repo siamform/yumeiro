@@ -59,7 +59,13 @@ class R61ParityDeviceTest {
         var rawHomes = 0; var appHomes = 0
         val emptyHomes = mutableListOf<String>()
         val notes = mutableListOf<String>()
+        val misread = mutableListOf<String>()
         for (api in apis) {
+            val t1 = System.currentTimeMillis()
+            val rows = runCatching { withTimeoutOrNull(180_000) { OnlineRepository.home(api, force = true) } }
+            log("${api.name}: app home ${System.currentTimeMillis() - t1}ms rows=${rows.getOrNull()?.size} err=${rows.exceptionOrNull()}")
+            rows.exceptionOrNull()?.let { Log.e("MTDeviceTest", "R61 ${api.name} app home", it) }
+            log("${api.name}: home row limit ${OnlineRepository.homeRowLimit(api)}ms")
             val t0 = System.currentTimeMillis()
             val raw = runCatching {
                 withTimeoutOrNull(180_000) { api.mainPage.firstOrNull()?.let { api.getMainPage(1, MainPageRequest(it.name, it.data, false)) } }
@@ -73,12 +79,17 @@ class R61ParityDeviceTest {
             }
             val secs = runCatching { withTimeoutOrNull(90_000) { OnlineRepository.sections(api, api.mainPage.take(2)) } }
             log("${api.name}: sections=${secs.getOrNull()?.map { it.title + ":" + it.items.size }} err=${secs.exceptionOrNull()}")
-            val t1 = System.currentTimeMillis()
-            val rows = runCatching { withTimeoutOrNull(180_000) { OnlineRepository.home(api, force = true) } }
-            log("${api.name}: app home ${System.currentTimeMillis() - t1}ms rows=${rows.getOrNull()?.size} err=${rows.exceptionOrNull()}")
-            rows.exceptionOrNull()?.let { Log.e("MTDeviceTest", "R61 ${api.name} app home", it) }
             log("${api.name}: needsSetup=${dev.asfakul.yumeiro.online.ExtensionSetup.needsSetup(api, rows.exceptionOrNull())} mainUrl=${api.mainUrl} rowsDeclared=${api.mainPage.size} timeoutMs=${runCatching { api.getMainPageTimeoutMs }.getOrNull()} sequential=${api.sequentialMainPage}")
             if (raw.getOrNull()?.items?.any { it.list.isNotEmpty() } == true) { rawHomes++; if (rows.getOrNull().orEmpty().isNotEmpty()) appHomes++ else emptyHomes += api.name }
+            if (rows.getOrNull().isNullOrEmpty() && rows.exceptionOrNull() == null) {
+                // r61: what the extension's own page shows for an empty home: "needs setting up" only when the site answered.
+                val d = dev.asfakul.yumeiro.online.EmptyHome.probe(api, dev.asfakul.yumeiro.network.NetworkClient.get())
+                val setup = dev.asfakul.yumeiro.online.ExtensionSetup.needsSetup(api, null) && dev.asfakul.yumeiro.online.ExtensionSetup.setupIsTheReason(d.kind)
+                log("${api.name}: empty home shows ${if (setup) "needs setting up" else d.message} (${d.kind})")
+                if (setup && d.kind != dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED) notes += "${api.name}: setup shown for ${d.kind}"
+                if (setup && raw.getOrNull()?.items?.any { it.list.isNotEmpty() } != true && d.kind == dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED) log("${api.name}: site answered but nothing parsed")
+                misread += listOfNotNull(api.name.takeIf { setup && d.kind != dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED })
+            }
             val rawSearch = runCatching { withTimeoutOrNull(60_000) { api.search(QUERY) } }
             log("${api.name}: raw search → ${rawSearch.getOrNull()?.size} err=${rawSearch.exceptionOrNull()}")
             rawSearch.exceptionOrNull()?.let { Log.e("MTDeviceTest", "R61 ${api.name} raw search", it) }
@@ -109,10 +120,13 @@ class R61ParityDeviceTest {
             }
             step.exceptionOrNull()?.let { Log.e("MTDeviceTest", "R61 ${api.name} pipeline", it); notes += "${api.name}: $it" }
         }
-        log("RESULT ${if (emptyHomes.isEmpty() && appHomes > 0) "PASS" else "FAIL"} homes app=$appHomes raw=$rawHomes empty=$emptyHomes playable=$playable notes=$notes")
+        log("RESULT ${if (emptyHomes.isEmpty() && misread.isEmpty()) "PASS" else "FAIL"} homes app=$appHomes raw=$rawHomes empty=$emptyHomes playable=$playable notes=$notes")
         assertTrue("$only did not install: ${inst.exceptionOrNull()}", inst.isSuccess)
         // The site answers its home to the extension; Yumeiro must show those rows (links depend on the site's region).
-        assertTrue("home rows the extension returned were dropped: $emptyHomes", emptyHomes.isEmpty() && appHomes > 0)
+        assertTrue("home rows the extension returned were dropped: $emptyHomes", emptyHomes.isEmpty())
+        // r61: a site that blocks this network (CI's datacenter) is not "needs setting up".
+        assertTrue("an unreachable site was shown as needing setup: $misread", misread.isEmpty())
+        for (api in apis) assertTrue("${api.name}: home rows get CloudStream's budget", OnlineRepository.homeRowLimit(api) >= 60_000L)
     }
 
     private fun probe(url: String, headers: Map<String, String>, referer: String?): String = runCatching {
