@@ -37,6 +37,8 @@ object ProfileData {
         "library_categories_video.json", "library_categories_reading.json",
         "title_art/", "title_notes.json", "next_vault.json", "anticipation.json",
         "manga_offline/", "manga_offline_books/", "novel_offline/",
+        // r62 (library lane): the player queue and the episode-alert ledger.
+        "last_queue.json", "episode_alerts.json",
     ).distinct()
 
     /** Pure: [rel] (a path under `filesDir`) is one of the main profile's own files, or inside one of its folders. */
@@ -89,9 +91,9 @@ object ProfileData {
         step("prefs") {
             if (id != Profiles.DEFAULT) {
                 (Profiles.SCOPED_PREFS + ProfilePrefs.PER_PROFILE_TOO).forEach { n -> runCatching { ProfilePrefs.raw(app, "$n@p$id").edit().clear().commit(); app.deleteSharedPreferences("$n@p$id") } }
-                if (deleting) ProfilePrefs.removeProfile(app, id) else ProfilePrefs.resetProfile(app, id)
+                if (deleting) ProfilePrefFiles.removeProfile(app, id) else ProfilePrefFiles.resetProfile(app, id)
             } else {
-                ProfilePrefs.resetProfile(app, id)
+                ProfilePrefFiles.resetProfile(app, id)
                 // The plain "online_settings" file is device-wide (tracker sign-ins, push); only the main profile's
                 // adult switch in it is its own.
                 wipeLocalAdultSwitch(app)
@@ -152,7 +154,7 @@ object ProfileData {
             val at = n.lastIndexOf("@p")
             if (!f.name.endsWith(".xml") || at <= 0) null else n.substring(at + 2).takeIf { it.isNotEmpty() && it !in known && it.all(Char::isDigit) }
         }?.toSet().orEmpty()
-        gone.forEach { id -> runCatching { ProfilePrefs.removeProfile(app, id) } }
+        gone.forEach { id -> runCatching { ProfilePrefFiles.removeProfile(app, id) } }
     }
 
     private inline fun step(what: String, block: () -> Unit) {

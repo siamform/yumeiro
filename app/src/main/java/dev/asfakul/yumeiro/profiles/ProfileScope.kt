@@ -97,24 +97,6 @@ object ProfileScope {
         /** Nobody has [key] any more (its profile was removed): drop the entry and its file. */
         fun orphan(key: String): Boolean = owners[key]?.isEmpty() == true
 
-        /** r62: the keys [profile] has (a key with no record belongs to everyone, so it is not listed). */
-        fun keysOf(profile: String): Set<String> = owners.filterValues { profile in it }.keys
-
-        /**
-         * r62 item 7: [to] gets every key [from] has (a complete clone of its sources). With [onlyIfEmpty] (the repair
-         * for profiles made before r62) nothing changes when [to] already has something of its own here. Runs once
-         * per profile and store.
-         */
-        fun cloneTo(from: String, to: String, onlyIfEmpty: Boolean = false): Table {
-            if (to in cloned) return this
-            val skip = onlyIfEmpty && keysOf(to).isNotEmpty()
-            val next = if (skip) owners else owners.mapValues { (_, o) -> if (from in o) o + to else o }
-            return copy(owners = next, cloned = cloned + to)
-        }
-
-        /** r62: [profile] is reset: it has nothing here and its clone may run again. */
-        fun clearProfile(profile: String): Table = copy(owners = owners.mapValues { (_, o) -> o - profile }, cloned = cloned - profile)
-
         fun toJson(): JSONObject = JSONObject().put("init", init).put("v2", v2).put("owners", JSONObject().apply {
             owners.forEach { (k, v) -> put(k, JSONArray(v.sorted())) }
         }).apply { if (cloned.isNotEmpty()) put("cl", JSONArray(cloned.sorted())) }
@@ -314,3 +296,22 @@ object ProfileScope {
 
     internal fun resetForTests(context: Context) { synchronized(this) { tables.clear(); clones.clear(); v3 = false; loaded = false }; file(context).delete() }
 }
+
+// r62 item 7: the clone operations of a store's table (outside the class, which keeps its r41 shape).
+/** r62: the keys [profile] has (a key with no record belongs to everyone, so it is not listed). */
+internal fun ProfileScope.Table.keysOf(profile: String): Set<String> = owners.filterValues { profile in it }.keys
+
+/**
+ * r62 item 7: [to] gets every key [from] has (a complete clone of its sources). With [onlyIfEmpty] (the repair
+ * for profiles made before r62) nothing changes when [to] already has something of its own here. Runs once
+ * per profile and store.
+ */
+internal fun ProfileScope.Table.cloneTo(from: String, to: String, onlyIfEmpty: Boolean = false): ProfileScope.Table {
+    if (to in cloned) return this
+    val skip = onlyIfEmpty && keysOf(to).isNotEmpty()
+    val next = if (skip) owners else owners.mapValues { (_, o) -> if (from in o) o + to else o }
+    return copy(owners = next, cloned = cloned + to)
+}
+
+/** r62: [profile] is reset: it has nothing here and its clone may run again. */
+internal fun ProfileScope.Table.clearProfile(profile: String): ProfileScope.Table = copy(owners = owners.mapValues { (_, o) -> o - profile }, cloned = cloned - profile)

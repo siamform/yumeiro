@@ -91,7 +91,6 @@ object ResetCenter {
 
     /** Runs at launch, before anything loads (from [PendingRestore]). */
     internal fun applyNow(context: Context, ids: Set<String>) {
-        val files = context.filesDir
         // R17 (G9 S24): both resets go value by value through [PrefSections]. Before, "Reset
         // settings" cleared whole files, so playlists, favourites and resume points kept in the
         // player's files went with the switches, and the history reset left device resume points,
@@ -108,19 +107,7 @@ object ResetCenter {
             prefNames.forEach { name -> removeWhere(context, name) { k -> PrefSections.isHistory(name, k) } }
             HistoryWipe.dropSearchCaches(context, live = false)
         }
-        if ("extensions" in ids) {
-            val alone = runCatching { dev.asfakul.yumeiro.profiles.Profiles.all(context).size <= 1 }.getOrDefault(true)
-            if (alone) {
-                sourceDirs.forEach { d -> File(files, d).walkBottomUp().forEach { it.setWritable(true); it.delete() } }
-                context.getSharedPreferences("tachiyomi_bridge", Context.MODE_PRIVATE).edit().clear().commit()
-            } else {
-                // r62 item 7: other profiles keep theirs; the open profile owns nothing any more (a file nobody else
-                // has goes when its store is next read).
-                runCatching { dev.asfakul.yumeiro.profiles.ProfileScope.removeAllOf(context, current) }
-            }
-            // r62: routed to the open profile's own file (ProfilePrefs).
-            context.getSharedPreferences("provider_overrides", Context.MODE_PRIVATE).edit().clear().commit()
-        }
+        if ("extensions" in ids) resetExtensions(context, current)
         if ("settings" in ids) {
             // Library, sources and device-bound files (never in [prefNames]) survive; so do the
             // first-run guides, which would otherwise run again.
@@ -133,6 +120,22 @@ object ResetCenter {
             // r58 item 33: the WireGuard tunnel goes down and its config goes too.
             runCatching { dev.asfakul.yumeiro.network.YuWireGuard.remove(context) }
         }
+    }
+
+    /** The "extensions" reset of the open profile [current]. */
+    private fun resetExtensions(context: Context, current: String) {
+        val files = context.filesDir
+        val alone = runCatching { dev.asfakul.yumeiro.profiles.Profiles.all(context).size <= 1 }.getOrDefault(true)
+        if (alone) {
+            sourceDirs.forEach { d -> File(files, d).walkBottomUp().forEach { it.setWritable(true); it.delete() } }
+            context.getSharedPreferences("tachiyomi_bridge", Context.MODE_PRIVATE).edit().clear().commit()
+        } else {
+            // r62 item 7: other profiles keep theirs; the open profile owns nothing any more (a file nobody else
+            // has goes when its store is next read).
+            runCatching { dev.asfakul.yumeiro.profiles.ProfileScope.removeAllOf(context, current) }
+        }
+        // r62: routed to the open profile's own file (ProfilePrefs).
+        context.getSharedPreferences("provider_overrides", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
     private fun removeWhere(context: Context, name: String, test: (String) -> Boolean) {

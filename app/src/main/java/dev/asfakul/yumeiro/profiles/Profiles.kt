@@ -135,7 +135,7 @@ object Profiles {
      */
     fun add(context: Context, name: String, tone: AccentTone): Profile {
         val profile = addLocked(context, name, tone)
-        runCatching { ProfilePrefs.markNew(context, profile.id) }
+        runCatching { ProfilePrefFiles.markNew(context, profile.id) }
         runCatching { ProfileScope.cloneNew(context, profile.id) }
         return profile
     }
@@ -373,11 +373,14 @@ object Profiles {
      * Another profile is deleted; the default profile (which can not be deleted) loses its lock, its
      * lists, history, YouTube history and private downloads, and keeps everything shared.
      */
-    fun resetForgotten(context: Context, id: String): Boolean {
-        if (find(context, id) == null) return false
-        if (id != DEFAULT) return remove(context, id)
+    fun resetForgotten(context: Context, id: String): Boolean = when {
+        find(context, id) == null -> false
+        id != DEFAULT -> remove(context, id)
         // r62: everything of the default profile's own goes (the same as a reset), and its lock and picture too.
-        if (!reset(context, DEFAULT)) return false
+        else -> reset(context, DEFAULT) && forgetMainLock(context)
+    }
+
+    private fun forgetMainLock(context: Context): Boolean {
         runCatching { ProfileData.wipeLocalAdultSwitch(context) }
         runCatching { ProfilePhotos.file(context, DEFAULT).delete() }
         synchronized(this) {
