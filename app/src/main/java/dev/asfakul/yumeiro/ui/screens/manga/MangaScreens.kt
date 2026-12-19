@@ -882,6 +882,22 @@ private val pageCache = object : android.util.LruCache<String, PageBitmap>(
  */
 private val pageCacheGen = androidx.compose.runtime.mutableIntStateOf(0)
 
+/**
+ * r62 (crash lane, P0 app closing): decoded pages were never given back, so after reading manga they stayed in
+ * native memory while the person watched video (A35 killed at PSS 1012 MB). Called from the app's onTrimMemory and
+ * the memory ceiling: hidden UI / running low keeps a quarter (the pages just read, so going back is still instant),
+ * critical or the app in the background frees them all. Downloaded page bytes on disk are not touched.
+ */
+@Suppress("DEPRECATION")
+fun trimMangaPages(level: Int) {
+    when {
+        level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> pageCache.evictAll()
+        level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> pageCache.trimToSize(pageCache.maxSize() / 4)
+    }
+}
+
 /** Decoded bytes reading ahead may hold (with the page on screen) without pushing a page it made out of the cache. */
 private fun readAheadBudget(): Int = pageCache.maxSize() / 4 * 3
 
@@ -938,6 +954,8 @@ fun MangaReaderScreen(providerId: String, mangaUrl: String, mangaTitle: String, 
     var cur by rememberSaveable { mutableStateOf(chapterUrl to chapterName) }
     var chapters by remember { mutableStateOf<List<MangaChapter>>(emptyList()) }
     val readerContext = LocalContext.current
+    // r62 (crash lane): leaving the reader keeps only a quarter of the decoded pages in memory.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { pageCache.trimToSize(pageCache.maxSize() / 4) } }
     LaunchedEffect(providerId, mangaUrl) {
         // MANGA-ORDER-1: no connection, a broken source or a removed one: Previous / Next move through the chapters
         // saved on the phone (in chapter order), with no network request for chapters that aren't there.
