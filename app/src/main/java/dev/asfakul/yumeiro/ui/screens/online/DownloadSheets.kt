@@ -402,8 +402,10 @@ internal fun askYouTubeInSharedPopup(context: android.content.Context, item: YtI
         offer = one.offer(choices, item.music),
         alwaysAsk = one.alwaysAsk(choices, item.music),
         // OWN-18: the size follows the picked quality.
-        sizeFor = { h -> one.choose(choices, item.music, dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = h))?.sizeBytes?.takeIf { it > 0 }
-            ?.let { dev.asfakul.yumeiro.online.download.DownloadSize.Size(it, exact = true) } },
+        // r62 items 5, 6: and the picked codec and audio: [describe] gives the exact choice's size (≈ when worked out
+        // from the bitrate); [sizeFor] stays for callers that only know the height.
+        describe = { pick -> one.pickInfo(choices, item.music, pick) },
+        sizeFor = { h -> one.pickInfo(choices, item.music, dev.asfakul.yumeiro.online.download.DownloadTracks.Pick(maxHeight = h))?.size },
         // r34 item 27: the codec / audio rate from Settings → YouTube is shown while choosing.
         facts = listOfNotNull("YouTube", if (best.audioOnly) tr(R.string.audio_only, "Audio only") else tr(R.string.video_audio, "Video + audio"), dev.asfakul.yumeiro.youtube.YtPrefs.downloadSummary()),
         startWith = { keep, pick ->
