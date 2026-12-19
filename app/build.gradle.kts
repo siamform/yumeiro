@@ -470,6 +470,8 @@ dependencies {
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
   testImplementation(libs.okhttp.mockwebserver)
+  // r62 ext: SkyStream runtime script (sky_runtime.js) checked on Rhino in unit tests.
+  testImplementation(libs.rhino)
 
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
