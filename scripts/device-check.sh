@@ -189,6 +189,8 @@ if echo "$FILTER" | grep -q "R58WireGuard"; then
   }
   wg_setup || echo "R58_WG server setup FAILED"
 fi
+# r62: the Gemini key for R62MangaTlOnline* reaches the device only as a 0600 file, never printed.
+if [ -n "${GEMINI_API_KEY:-}" ]; then ( umask 077; printf %s "$GEMINI_API_KEY" > /tmp/yu_gk ); adb push /tmp/yu_gk /data/local/tmp/yu_gemini_key > /dev/null 2>&1; rm -f /tmp/yu_gk; fi
 for N in $(seq 1 "$REPEAT"); do
 for C in $(echo "$FILTER" | tr ',' ' '); do
   adb_alive || break 2
@@ -509,6 +511,7 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
   echo "::endgroup::"
 done
 done
+[ -n "${GEMINI_API_KEY:-}" ] && { adb shell rm -f /data/local/tmp/yu_gemini_key > /dev/null 2>&1 || true; }
 # r59: server-side view of the tunnel (handshake time and byte counts only; never keys).
 if echo "$FILTER" | grep -q "R58WireGuard" && ip link show wg-yu > /dev/null 2>&1; then
   echo "R58_WG after: handshake=$(sudo /usr/local/sbin/yu-wg show wg-yu latest-handshakes | awk '{print $2}') transfer=$(sudo /usr/local/sbin/yu-wg show wg-yu transfer | awk '{print $2 "/" $3}')"
