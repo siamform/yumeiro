@@ -1715,7 +1715,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
             if (p.strips.size == 1) Box(if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
                 Image(p.strips[0].asImageBitmap(), tr(R.string.page_2, "Page %1\$s", page.index + 1), contentScale = if (fillWidth) ContentScale.FillWidth else ContentScale.Fit,
                     colorFilter = filter, modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
-                bubbles?.let { TlOverlay(TlPage(it, page.index, p.width, p.height), fillWidth, view.style, Modifier.matchParentSize()) }
+                bubbles?.let { TlOverlay(TlPageBoxes(it, page.index, p.width, p.height), fillWidth, view.style, Modifier.matchParentSize()) }
                 TlPill(tlState, page.index, Modifier.align(Alignment.TopEnd)) { tlTry++ }
             } else {
                 // A tall page: each strip is drawn on its own, so no single bitmap passes the draw or texture limit.
@@ -1733,7 +1733,7 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
                         top += h
                     }
                 }
-                bubbles?.let { TlOverlay(TlPage(it, page.index, p.width, p.height), true, view.style, Modifier.matchParentSize()) }
+                bubbles?.let { TlOverlay(TlPageBoxes(it, page.index, p.width, p.height), true, view.style, Modifier.matchParentSize()) }
                 TlPill(tlState, page.index, Modifier.align(Alignment.TopEnd)) { tlTry++ }
                 }
             }

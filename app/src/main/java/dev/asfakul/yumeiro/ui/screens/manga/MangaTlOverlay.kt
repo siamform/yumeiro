@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -89,14 +91,14 @@ internal fun TlBubbleText(text: String, s: MangaTlStyle.Style, modifier: Modifie
 }
 
 /** One page's translations and the page's size in pixels (what [TlOverlay] places them on). */
-internal data class TlPage(val bubbles: List<MangaTlPlan.Bubble>, val index: Int, val w: Int, val h: Int)
+internal data class TlPageBoxes(val bubbles: List<MangaTlPlan.Bubble>, val index: Int, val w: Int, val h: Int)
 
 /**
  * F-11 / r62: translated bubbles drawn over one page, placed with the same scaling as the page image, in the
  * person's style. Box numbers (test tags) follow reading order. Long-press hides one box.
  */
 @Composable
-internal fun TlOverlay(page: TlPage, fillWidth: Boolean, style: MangaTlStyle.Style, modifier: Modifier) {
+internal fun TlOverlay(page: TlPageBoxes, fillWidth: Boolean, style: MangaTlStyle.Style, modifier: Modifier) {
     val bubbles = page.bubbles; val pageIndex = page.index; val w = page.w; val h = page.h
     BoxWithConstraints(modifier) {
         val (k, dx, dy) = MangaTlPlan.fit(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), w, h, fillWidth)
