@@ -143,9 +143,11 @@ object ExtensionWindowWatch {
         Log.i(TAG, "window from $name: $kind -> $action texts=${snap.texts.take(3)}")
         when (action) {
             ExtensionPopups.Action.SHOW_FRAMED -> frame(root, lp, name)
-            ExtensionPopups.Action.DROP -> conceal(root, lp)
+            // r61: a concealed promotional window is also quieted (its content hidden, its pages paused): it can stay
+            // attached all session, and an alpha-0 window with a web page still drew and ran every frame (ConcealedPages).
+            ExtensionPopups.Action.DROP -> if (conceal(root, lp)) ConcealedPages.quiet(root)
             ExtensionPopups.Action.HOLD_AND_CARD, ExtensionPopups.Action.HOLD_DEFERRED -> {
-                conceal(root, lp)
+                if (conceal(root, lp)) ConcealedPages.quiet(root)
                 ExtensionPopups.hold(key, name, snap, root, deferredCard = action == ExtensionPopups.Action.HOLD_DEFERRED,
                     functional = kind == ExtensionPopups.Kind.FUNCTIONAL)
             }
@@ -189,6 +191,7 @@ object ExtensionWindowWatch {
         val saved = concealed.remove(view) ?: return false
         if (!view.isAttachedToWindow) return false
         view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        ConcealedPages.wake(view)
         val ok = runCatching { windowManager?.updateViewLayout(view, saved) }.onFailure { Log.w(TAG, "could not reveal: $it") }.isSuccess
         if (ok) frame(view, saved, extName)
         return ok
