@@ -158,6 +158,20 @@ object Discover {
         )
     }
 
+    /**
+     * r65 item 16: the shelves Home shows for [section] when the profile switched Yumix cards off. A card and its
+     * shelf are one thing to the user: Genres off hides the genre grids, Streaming service off the service tiles,
+     * If you like off its row. (Discover off hides the whole Discover block; Home checks that one.)
+     */
+    internal fun shelves(section: Section, hidden: Set<YumixDeck.Card>): List<Shelf> = shelves(section).filter { sh ->
+        when (sh) {
+            is Genres -> YumixDeck.Card.GENRES !in hidden
+            is Services -> YumixDeck.Card.SERVICES !in hidden
+            is IfYouLike -> YumixDeck.Card.IF_YOU_LIKE !in hidden
+            is Row -> true
+        }
+    }
+
     /** The phone's region for streaming services (ISO 3166-1, US when the locale has none). */
     fun region(locale: Locale = Locale.getDefault()): String = locale.country.uppercase().takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } } ?: "US"
 

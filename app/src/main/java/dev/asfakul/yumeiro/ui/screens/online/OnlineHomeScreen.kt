@@ -797,9 +797,11 @@ fun OnlineHomeScreen(
                             PosterShelf(tr(R.string.fresh_from_your_sources, "Fresh from your sources"), "Mixed from ${ready.size} of ${providers.size} sources", picks, horizontal = false, onClick = openInfo, onSeeAll = null)
                         }
                         // Group O (F5, F6, F9): Discover (section bar, then that section's shelves, one list item each).
-                        if (discoverOn && yx("discover")) {
+                        // r65 item 16: the Discover card's switch hides the Discover block too; Genres / Streaming service /
+                        // If you like hide their own shelves (Discover.shelves(section, hidden)).
+                        if (discoverOn && yx("discover") && YumixDeck.Card.DISCOVER !in deckHidden) {
                             st.item("discover_bar") { DiscoverBar(Discover.section, onPick = { Discover.section = it }) }
-                            Discover.shelves(Discover.section).forEach { sh ->
+                            Discover.shelves(Discover.section, deckHidden).forEach { sh ->
                                 st.item("discover_${Discover.section.name}_${sh.key}", contentType = "discover") {
                                     DiscoverShelf(sh, discoverSeeds, onOpen = openInfo)
                                 }
