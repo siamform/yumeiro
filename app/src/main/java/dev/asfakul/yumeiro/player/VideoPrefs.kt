@@ -40,6 +40,13 @@ object VideoPrefs {
         SOFTWARE("Software", "FFmpeg and software decoders first. Slower, but plays files the phone's decoders get wrong"),
     }
 
+    /** r65: which playback engine plays videos. Auto = Media3, and libmpv for a video Media3 can't decode or read. */
+    enum class Engine(val label: String, val detail: String) {
+        AUTO("Auto", "Recommended. Media3 first; mpv takes over on its own when a video won't decode or its file can't be read"),
+        MEDIA3("Media3", "Only Media3 (ExoPlayer): best for streaming, quality switching and protected video"),
+        MPV("mpv", "mpv first for every video it can play (not protected streams). Plays the most file types; uses more battery"),
+    }
+
     enum class Renderer(val label: String, val detail: String) {
         AUTO("Auto", "Recommended. Picks the best surface for this device and video"),
         SURFACE("SurfaceView", "Lowest battery use, best for HDR"),
@@ -101,6 +108,7 @@ object VideoPrefs {
     private val _audio = MutableStateFlow(AudioDefault.SUB); val audio: StateFlow<AudioDefault> = _audio.asStateFlow()
     private val _speed = MutableStateFlow(1f); val speed: StateFlow<Float> = _speed.asStateFlow()
     private val _decoder = MutableStateFlow(Decoder.AUTO); val decoder: StateFlow<Decoder> = _decoder.asStateFlow()
+    private val _engine = MutableStateFlow(Engine.AUTO); val engine: StateFlow<Engine> = _engine.asStateFlow()
     private val _renderer = MutableStateFlow(Renderer.AUTO); val renderer: StateFlow<Renderer> = _renderer.asStateFlow()
     private val _anime4k = MutableStateFlow(false); val anime4k: StateFlow<Boolean> = _anime4k.asStateFlow()
     private val _gpuTier = MutableStateFlow(GpuTier.MID); val gpuTier: StateFlow<GpuTier> = _gpuTier.asStateFlow()
@@ -138,6 +146,7 @@ object VideoPrefs {
         _speed.value = p.getFloat("speed", 1f).takeIf { it in 0.25f..4f } ?: 1f
         _decoder.value = enumOf(p.getString("decoder", null), Decoder.AUTO)
         _renderer.value = enumOf(p.getString("renderer", null), Renderer.AUTO)
+        _engine.value = enumOf(p.getString("engine", null), Engine.AUTO)
         _anime4k.value = p.getBoolean("anime4k", false)
         _gpuTier.value = enumOf(p.getString("gpu_tier", null), GpuTier.MID)
         _defaultPlayer.value = enumOf(p.getString("default_player", null), DefaultPlayer.YUMEIRO)
@@ -174,6 +183,7 @@ object VideoPrefs {
     fun setSeekStep(c: Context, sec: Int) { val v = sec.coerceIn(SEEK_STEP_MIN, SEEK_STEP_MAX); _seekStepSec.value = v; edit(c) { putInt("seek_step_sec", v) } }
     fun setSpeed(c: Context, v: Float) { _speed.value = v; edit(c) { putFloat("speed", v) } }
     fun setDecoder(c: Context, v: Decoder) { _decoder.value = v; edit(c) { putString("decoder", v.name) } }
+    fun setEngine(c: Context, v: Engine) { _engine.value = v; edit(c) { putString("engine", v.name) } }
     fun setRenderer(c: Context, v: Renderer) { _renderer.value = v; edit(c) { putString("renderer", v.name) } }
     fun setAnime4k(c: Context, v: Boolean) { _anime4k.value = v; edit(c) { putBoolean("anime4k", v) } }
     fun setGpuTier(c: Context, v: GpuTier) { _gpuTier.value = v; edit(c) { putString("gpu_tier", v.name) } }

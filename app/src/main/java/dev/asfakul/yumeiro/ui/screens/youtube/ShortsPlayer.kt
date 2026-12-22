@@ -202,7 +202,7 @@ private fun ShortsPlayer(items: List<YtItem>, startIndex: Int, onClose: () -> Un
         dev.asfakul.yumeiro.player.PictureLook.setTitle(null)
         val fx = dev.asfakul.yumeiro.player.PictureChain.effects(anime4k = false, hdr = false, withAnime4k = false)
         if (fx.isNotEmpty() || dev.asfakul.yumeiro.stream.StreamMediaFactory.usedEffects(l.player))
-            runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(l.player, fx) }
+            l.exo?.let { e -> runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(e, fx) } }
         l.player.repeatMode = Player.REPEAT_MODE_ONE
         l.player.setPlaybackSpeed(1f)
         l.player.prepare()

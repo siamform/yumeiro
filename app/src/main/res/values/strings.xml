@@ -2017,6 +2017,8 @@
     <string name="couldnt_refresh_the_stream">Couldn\'t refresh the stream</string>
     <string name="the_videos_link_expired_and_a">The video\'s link expired and a new one couldn\'t be fetched. Check your connection and retry.</string>
     <string name="this_source_failed_trying_the_next">This source failed — trying the next one</string>
+    <string name="playing_this_video_with_mpv">Playing this video with mpv</string>
+    <string name="player_engine">Player engine</string>
     <string name="rejoining_the_live_stream">Rejoining the live stream</string>
     <string name="no_captions_in_this_video_load">No captions in this video — load a file or search online</string>
     <string name="that_audio_track_didnt_load_switched">That audio track didn\'t load — switched back</string>

@@ -471,7 +471,10 @@ private fun VideoPlayerModalContent(
     var ladderStep by remember(video.id) { mutableStateOf<dev.asfakul.yumeiro.online.AccessLadder.Step?>(null) }
     // R15 (ADR-006): the player comes from the process-wide PlaybackSession (one player at a time;
     // the next video reuses it instead of building a second one next to it).
-    val lease = remember(video.id) { dev.asfakul.yumeiro.player.PlaybackSession.acquire(context, video.id, video.uri) }
+    // r65: a lease can be swapped once for the second engine (libmpv) when Media3 can't decode or read the video.
+    var lease by remember(video.id) { mutableStateOf(dev.asfakul.yumeiro.player.PlaybackSession.acquire(context, video.id, video.uri)) }
+    /** r65: where the video was when it moved to mpv (the new player starts there); null = not switched. */
+    var engineSwitchAtMs by remember(video.id) { mutableStateOf<Long?>(null) }
     val needsResolve = remember(video.id) { !lease.resumed && isNetworkStream && !StreamResolver.isConfident(originalRequest) }
     var resolving by remember(video.id) { mutableStateOf(needsResolve) }
     var errorTitle by remember(video.id) { mutableStateOf<String?>(null) }
@@ -509,7 +512,7 @@ private fun VideoPlayerModalContent(
             // A4K-3: Anime4K (× iterations) and the picture preset / controls, in the defined order, for this title.
             dev.asfakul.yumeiro.player.PictureLook.setTitle(dev.asfakul.yumeiro.player.PictureLook.titleKey(video.title))
             val fx = dev.asfakul.yumeiro.player.PictureChain.effects(dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value, hdr = false)
-            if (fx.isNotEmpty()) runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(this, fx) }
+            if (fx.isNotEmpty()) (this as? ExoPlayer)?.let { e -> runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(e, fx) } }
             dev.asfakul.yumeiro.player.PictureChain.syncFrameRate(this)
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
@@ -518,7 +521,12 @@ private fun VideoPlayerModalContent(
                 trackSelectionParameters = trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             }
-            if (!needsResolve) {
+            val switchedAt = engineSwitchAtMs
+            if (switchedAt != null) {
+                // r65: the same media (as resolved for Media3) on mpv, from where Media3 stopped.
+                StreamMediaFactory.setMedia(this, video.uri, externalSubs, video.title, startPositionMs = switchedAt.takeIf { it > 0L } ?: C.TIME_UNSET)
+                prepare()
+            } else if (!needsResolve) {
                 // R29: a device file made skippable in an earlier session plays from its indexed copy.
                 if (!isNetworkStream) dev.asfakul.yumeiro.player.SeekRepair.restore(context, video.uri)
                 // Same media as every other path: the source's subtitles and separate audio come along.
@@ -908,6 +916,7 @@ private fun VideoPlayerModalContent(
                 hintCodes = dev.asfakul.yumeiro.online.AccessLadder.HINT_CODES,
                 autoDecoderCanSwitch = dev.asfakul.yumeiro.player.VideoPrefs.decoder.value == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO &&
                     !dev.asfakul.yumeiro.stream.DecoderAuto.softwareFirst,
+                engineCanSwitch = dev.asfakul.yumeiro.player.mpv.MpvEngine.canSwitch(dev.asfakul.yumeiro.player.VideoPrefs.engine.value, lease.onMpv, current),
             ),
         ) {
             if (onFatalError == null) dev.asfakul.yumeiro.online.AccessLadder.hint(originalRequest.url, originalRequest.pageUrl)
@@ -918,7 +927,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.RecoveryRouter.Step.DropGpuEffect -> {
                 // The GPU enhancement can't run on this video (HDR, protected or a GPU that
                 // refuses the shader): play without it instead of failing.
-                runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(exoPlayer, emptyList()) }
+                (exoPlayer as? ExoPlayer)?.let { e -> runCatching { dev.asfakul.yumeiro.stream.StreamMediaFactory.setEffects(e, emptyList()) } }
                 if (dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees != 0) { dev.asfakul.yumeiro.player.VideoRotation.gpuDegrees = 0; chrome.rotation = 0 }
                 showToast(
                     if (dev.asfakul.yumeiro.player.PictureChain.lastHadLook) tr(R.string.look_off_for_this_video, "The visual preset is off for this video (not supported here)")
@@ -938,6 +947,16 @@ private fun VideoPlayerModalContent(
                     if (pos0 > 0L) exoPlayer.seekTo(pos0)
                     exoPlayer.prepare(); exoPlayer.playWhenReady = true
                 }
+                return
+            }
+            dev.asfakul.yumeiro.player.RecoveryRouter.Step.SwitchEngine -> {
+                // r65: Media3 can't decode or read this video: the same video on libmpv, from the same position.
+                val next = dev.asfakul.yumeiro.player.PlaybackSession.switchToMpv(context, lease) ?: return
+                android.util.Log.i("VideoPlayer", "r65 engine: ${error.errorCodeName} → mpv at $pos0 ms")
+                showToast(tr(R.string.playing_this_video_with_mpv, "Playing this video with mpv"))
+                isBuffering = true
+                engineSwitchAtMs = pos0
+                lease = next
                 return
             }
             dev.asfakul.yumeiro.player.RecoveryRouter.Step.LocalFailure -> {
@@ -1890,12 +1909,12 @@ private fun VideoPlayerModalContent(
         if (!isPlaying) return@LaunchedEffect
         while (true) {
             delay(1_000L)
-            val counters = exoPlayer.videoDecoderCounters
+            val counters = (exoPlayer as? ExoPlayer)?.videoDecoderCounters
             counters?.ensureUpdated()
             val action = blackWatch.observe(
                 positionMs = exoPlayer.currentPosition,
                 renderedFrames = counters?.renderedOutputBufferCount?.toLong() ?: -1L,
-                hasVideo = exoPlayer.videoFormat != null && counters != null,
+                hasVideo = (exoPlayer as? ExoPlayer)?.videoFormat != null && counters != null,
                 playing = exoPlayer.isPlaying,
             )
             when (action) {
@@ -2697,7 +2716,7 @@ private fun VideoPlayerModalContent(
 
                 // Round 13: Settings → Player → Player info overlay ("Stats for nerds").
                 val infoOverlay by dev.asfakul.yumeiro.player.VideoPrefs.infoOverlay.collectAsState()
-                if (infoOverlay && !docked) PlayerInfoOverlay(exoPlayer, video.title, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 76.dp))
+                if (infoOverlay && !docked) (exoPlayer as? ExoPlayer)?.let { e -> PlayerInfoOverlay(e, video.title, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 76.dp)) }
 
                 // Center playback controls (Rewind, Play/Pause, Forward). Not under an error card:
                 // the dimmed buttons showed through it and could take D-pad focus.
@@ -3224,7 +3243,7 @@ private fun TranslateSearchHook(chrome: PlayerChromeState) {
 @Composable
 private fun rememberTimeBySpeech(
     videoUri: String,
-    exoPlayer: ExoPlayer,
+    exoPlayer: Player,
     subs: () -> List<MediaItem.SubtitleConfiguration>,
     toast: (String) -> Unit,
     onShift: (Long) -> Unit,
@@ -3338,7 +3357,9 @@ internal fun codecName(mime: String?): String? {
  * Video is briefly disabled and re-enabled so the renderer rebuilds its pipeline with the effects.
  */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-internal fun applyEngineLevel(player: androidx.media3.exoplayer.ExoPlayer, height: Int?, upscale: Boolean, previewing: Boolean = false) {
+internal fun applyEngineLevel(target: Player, height: Int?, upscale: Boolean, previewing: Boolean = false) {
+    // r65: GPU effects (Anime4K, engine-made qualities, the picture grade) are Media3's; mpv plays without them.
+    val player = target as? androidx.media3.exoplayer.ExoPlayer ?: return
     val prefs = dev.asfakul.yumeiro.player.VideoPrefs
     val fx = buildList<androidx.media3.common.Effect> {
         if (height != null) add(androidx.media3.effect.Presentation.createForHeight(height))

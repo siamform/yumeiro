@@ -1,0 +1,89 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.net.Uri
+import android.util.Log
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.asfakul.yumeiro.data.model.VideoItem
+import dev.asfakul.yumeiro.player.PlaybackDiagnostics
+import dev.asfakul.yumeiro.player.PlaybackSession
+import dev.asfakul.yumeiro.player.VideoPrefs
+import dev.asfakul.yumeiro.player.mpv.MpvPlayer
+import dev.asfakul.yumeiro.ui.viewmodel.MainViewModel
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * r65 agent-1-player: libmpv is the second engine. With Settings › Quality and audio › Player engine = Auto, a file
+ * Media3 can't read (an ASF/WMV clip: no Media3 extractor) moves to mpv by itself and plays from the same place;
+ * with "mpv" a normal MP4 starts on mpv; with Auto a normal MP4 stays on Media3. Real files, real player screen.
+ * Log tag YuR65Mpv; "R65_MPV PASS".
+ */
+@RunWith(AndroidJUnit4::class)
+class R65MpvEngineDeviceTest {
+    @get:Rule(order = 0) val hang = HangDumpRule()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = inst.targetContext
+    private fun log(s: String) = Log.i("YuR65Mpv", s)
+
+    private data class Run(val ok: Boolean, val onMpv: Boolean, val switches: Int, val line: String)
+
+    private fun engineState(): Triple<Long, Boolean, String> {
+        var r = Triple(0L, false, "none")
+        inst.runOnMainSync {
+            val p = PlaybackSession.enginePlayerForTest
+            r = Triple(p?.currentPosition ?: 0L, p is MpvPlayer, p?.javaClass?.simpleName ?: "none")
+        }
+        return r
+    }
+
+    private fun play(asset: String, wantMpv: Boolean): Run {
+        val dir = File(ctx.getExternalFilesDir(null), "r65mpv").apply { mkdirs() }
+        val f = File(dir, asset).apply { writeBytes(inst.context.assets.open(asset).use { it.readBytes() }) }
+        val before = PlaybackSession.engineSwitches
+        val item = VideoItem(id = "r65-$asset", title = asset, durationMs = 6_000L, uri = Uri.fromFile(f).toString(), playbackPositionMs = 0L)
+        rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].playVideo(item) }
+        fun done(): Boolean {
+            val st = PlaybackDiagnostics.state.value
+            val (pos, mpv, _) = engineState()
+            return st.uri.contains(asset) && st.firstFrame && pos >= 2_000 && mpv == wantMpv
+        }
+        runCatching { rule.waitUntil(60_000) { done() } }
+        val st = PlaybackDiagnostics.state.value
+        val (pos, mpv, name) = engineState()
+        val ok = done()
+        val switches = PlaybackSession.engineSwitches - before
+        val line = "$asset ok=$ok engine=$name switches=$switches frame=${st.firstFrame} ${st.width}x${st.height} pos=$pos err=${st.error}"
+        log(line)
+        rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].closeVideoPlayer() }
+        Thread.sleep(800)
+        f.delete()
+        return Run(ok, mpv, switches, line)
+    }
+
+    @After fun restore() { VideoPrefs.setEngine(ctx, VideoPrefs.Engine.AUTO) }
+
+    @Test fun mpvTakesOverWhatMedia3CannotPlay() {
+        FirstRun.toTabs(rule)
+        val fails = mutableListOf<String>()
+        VideoPrefs.setEngine(ctx, VideoPrefs.Engine.AUTO)
+        play("yumeiro_test_clip.mp4", wantMpv = false).let { if (!it.ok || it.switches != 0) fails += "auto mp4: ${it.line}" }
+        play("r65_asf_wmv2.wmv", wantMpv = true).let { if (!it.ok || it.switches != 1) fails += "auto wmv: ${it.line}" }
+        VideoPrefs.setEngine(ctx, VideoPrefs.Engine.MPV)
+        play("yumeiro_test_clip.mp4", wantMpv = true).let { if (!it.ok || it.switches != 0) fails += "mpv mp4: ${it.line}" }
+        log("R65_MPV ${if (fails.isEmpty()) "PASS" else "FAIL $fails"}")
+        assertTrue(fails.toString(), fails.isEmpty())
+    }
+}

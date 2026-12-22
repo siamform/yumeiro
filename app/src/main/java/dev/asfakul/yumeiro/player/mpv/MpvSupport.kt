@@ -1,0 +1,152 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.player.mpv
+
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.TrackSelectionParameters
+import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import com.google.common.collect.ImmutableList
+import dev.asfakul.yumeiro.stream.StreamRequest
+import `is`.xyz.mpv.MPVNode
+import java.util.Locale
+
+/** r65: the libmpv settings Yumeiro uses (pure, unit-tested in MpvSupportTest). */
+object MpvOptions {
+    /** What one file needs: the address to open, plain string properties and string-list properties. */
+    data class File(val url: String, val strings: Map<String, String>, val lists: Map<String, List<String>>)
+
+    /**
+     * Set once when libmpv starts. Hardware decoding first (MediaCodec, copied back so the GPU output and filters
+     * work), software FFmpeg when the phone has no decoder for the codec. That fallback is the reason mpv is here.
+     */
+    fun global(lowEnd: Boolean, caFile: String): Map<String, String> = linkedMapOf(
+        "vo" to "gpu",
+        "gpu-context" to "android",
+        "opengl-es" to "yes",
+        "hwdec" to "mediacodec-copy",
+        "hwdec-codecs" to "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1",
+        "ao" to "audiotrack,opensles",
+        "audio-set-media-role" to "yes",
+        "tls-verify" to "yes",
+        "tls-ca-file" to caFile,
+        "cache" to "yes",
+        "demuxer-max-bytes" to if (lowEnd) "48MiB" else "150MiB",
+        "demuxer-max-back-bytes" to if (lowEnd) "16MiB" else "50MiB",
+        "network-timeout" to "30",
+        "keep-open" to "yes",
+        "save-position-on-quit" to "no",
+        "input-default-bindings" to "no",
+        "idle" to "yes",
+        "sub-ass" to "yes",
+        "sub-auto" to "no",
+        "subs-with-matching-audio" to "yes",
+    )
+
+    /** mpv takes seconds as text. */
+    fun seconds(ms: Long): String = String.format(Locale.US, "%.3f", ms / 1000.0)
+
+    /**
+     * Everything for one file: the resolved address, its User-Agent and headers (Referer, Origin, Cookie and the
+     * source's own), separate audio tracks the source gives (played together with the video, like Media3's
+     * merging source), side-loaded subtitles and where to start.
+     */
+    fun loadOptions(request: StreamRequest?, uri: String, startMs: Long, subtitles: List<String>): File {
+        val headers = request?.requestHeaders().orEmpty()
+        val ua = request?.userAgent?.takeIf { it.isNotBlank() } ?: headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value
+        val strings = linkedMapOf(
+            "start" to if (startMs > 0L && startMs != C.TIME_UNSET) seconds(startMs) else "none",
+            "user-agent" to (ua ?: DEFAULT_UA),
+        )
+        val fields = headers.filterKeys { !it.equals("User-Agent", true) }
+            .filter { (k, v) -> k.isNotBlank() && v.isNotBlank() && '\n' !in v && '\r' !in v }
+            .map { (k, v) -> "$k: $v" }
+        return File(
+            url = request?.url ?: uri,
+            strings = strings,
+            lists = linkedMapOf(
+                "http-header-fields" to fields,
+                "audio-files" to request?.audioTracks.orEmpty().map { it.url },
+                "sub-files" to subtitles.distinct(),
+            ),
+        )
+    }
+
+    /** The same browser-like default the extension client sends when a source gives none. */
+    const val DEFAULT_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+}
+
+/** r65: libmpv's track list in Media3's shape, and Media3's track choices back to mpv (pure, unit-tested). */
+@OptIn(UnstableApi::class)
+object MpvTracks {
+    data class Track(
+        val id: Int, val type: String, val lang: String?, val title: String?, val codec: String?,
+        val selected: Boolean, val default: Boolean, val channels: Int?, val w: Int?, val h: Int?,
+    )
+
+    fun parse(node: MPVNode): List<Track> = node.asArray().orEmpty().mapNotNull { t ->
+        val id = t["id"]?.asInt()?.toInt() ?: return@mapNotNull null
+        val type = t["type"]?.asString() ?: return@mapNotNull null
+        Track(
+            id = id, type = type, lang = t["lang"]?.asString(), title = t["title"]?.asString(),
+            codec = t["codec"]?.asString(), selected = t["selected"]?.asBoolean() == true,
+            default = t["default"]?.asBoolean() == true, channels = t["demux-channel-count"]?.asInt()?.toInt(),
+            w = t["demux-w"]?.asInt()?.toInt(), h = t["demux-h"]?.asInt()?.toInt(),
+        )
+    }
+
+    fun toTracks(list: List<Track>): Tracks =
+        if (list.isEmpty()) Tracks.EMPTY else Tracks(ImmutableList.copyOf(list.map { MpvPlayer.group(it) }))
+
+    /**
+     * Media3's choice to mpv: an explicit override of an mpv track wins, a switched-off subtitle type means none,
+     * and otherwise the preferred languages decide (mpv's alang / slang).
+     */
+    fun selection(p: TrackSelectionParameters, tracks: List<Track>): Map<String, String> {
+        val out = linkedMapOf<String, String>()
+        p.preferredAudioLanguages.takeIf { it.isNotEmpty() }?.let { out["alang"] = it.joinToString(",") }
+        p.preferredTextLanguages.takeIf { it.isNotEmpty() }?.let { out["slang"] = it.joinToString(",") }
+        p.overrides.values.forEach { o -> overrideOf(o.mediaTrackGroup.id, tracks)?.let { (k, v) -> out[k] = v } }
+        if (C.TRACK_TYPE_TEXT in p.disabledTrackTypes) out["sid"] = "no"
+        if (C.TRACK_TYPE_AUDIO in p.disabledTrackTypes) out["aid"] = "no"
+        return out
+    }
+
+    private val OVERRIDE_KEYS = mapOf("audio" to "aid", "sub" to "sid", "video" to "vid")
+
+    /** "mpv:<type>:<id>" (MpvPlayer.group) back to mpv's aid / sid / vid, when that track still exists. */
+    private fun overrideOf(groupId: String, tracks: List<Track>): Pair<String, String>? {
+        val parts = groupId.split(':').takeIf { it.size == 3 && it[0] == "mpv" }
+        val key = parts?.let { OVERRIDE_KEYS[it[1]] }
+        val n = parts?.get(2)?.toIntOrNull()
+        val exists = parts != null && n != null && tracks.any { it.type == parts[1] && it.id == n }
+        return if (key != null && exists) key to "$n" else null
+    }
+
+    /** END_FILE's reason as mpv's word (libmpv may hand the number). */
+    fun endReason(data: MPVNode): String? = data["reason"]?.let { r ->
+        r.asString() ?: when (r.asInt()?.toInt()) { 0 -> "eof"; 2 -> "stop"; 3 -> "quit"; 4 -> "error"; 5 -> "redirect"; else -> null }
+    }
+
+    fun endError(data: MPVNode): Int = data["error"]?.asInt()?.toInt() ?: data["file_error"]?.asInt()?.toInt() ?: 0
+}
+
+/** r65: mpv's error codes as Media3's, so the existing recovery (link failover, the next source) handles them. */
+object MpvErrors {
+    fun code(mpvError: Int): Int = when (mpvError) {
+        -13 -> PlaybackException.ERROR_CODE_IO_UNSPECIFIED // loading failed: network / HTTP, the link chain decides
+        -16, -17 -> PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED
+        -18 -> PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+        -14 -> PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED
+        -15 -> PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+        else -> PlaybackException.ERROR_CODE_UNSPECIFIED
+    }
+
+    fun toPlaybackException(mpvError: Int): PlaybackException =
+        PlaybackException("mpv could not play this file (mpv error $mpvError)", null, code(mpvError))
+}

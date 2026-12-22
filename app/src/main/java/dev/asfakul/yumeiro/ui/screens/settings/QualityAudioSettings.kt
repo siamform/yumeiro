@@ -105,6 +105,7 @@ fun QualityAndAudioCard() {
     val audio by VideoPrefs.audio.collectAsState()
     val speed by VideoPrefs.speed.collectAsState()
     val decoder by VideoPrefs.decoder.collectAsState()
+    val engine by VideoPrefs.engine.collectAsState()
     val renderer by VideoPrefs.renderer.collectAsState()
     val anime4k by VideoPrefs.anime4k.collectAsState()
     val tier by VideoPrefs.gpuTier.collectAsState()
@@ -151,6 +152,8 @@ fun QualityAndAudioCard() {
     }
     GroupLabel(tr(R.string.picture, "Picture"))
     SettingsCard {
+        ChoiceRow(tr(R.string.player_engine, "Player engine"), "qa_engine", VideoPrefs.Engine.entries, engine, { it.label }, { it.detail }) { VideoPrefs.setEngine(context, it) }
+        SettingsDivider()
         ChoiceRow(tr(R.string.video_decoder, "Video decoder"), "qa_decoder", VideoPrefs.Decoder.entries, decoder, { it.label }, { it.detail }) { VideoPrefs.setDecoder(context, it) }
         SettingsDivider()
         ChoiceRow(tr(R.string.video_renderer, "Video renderer"), "qa_renderer", VideoPrefs.Renderer.entries, renderer, { it.label }, { it.detail }) { VideoPrefs.setRenderer(context, it) }
