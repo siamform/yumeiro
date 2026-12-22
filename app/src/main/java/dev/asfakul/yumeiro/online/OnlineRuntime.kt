@@ -21,9 +21,16 @@ object OnlineRuntime {
     @Volatile private var initialized = false
     @Volatile private var extClient: okhttp3.OkHttpClient? = null
 
+    /** r65 CRASH-1: total time for one extension HTTP request (connect, redirects, body). */
+    const val EXT_CALL_TIMEOUT_S = 90L
+
     /** HTTP client for extension traffic: the app's client + browser-check handling. */
     fun extensionClient(context: Context): okhttp3.OkHttpClient = extClient ?: synchronized(this) {
         extClient ?: NetworkClient.get(context.applicationContext).newBuilder()
+            // r65 CRASH-1: a whole extension request ends after EXT_CALL_TIMEOUT_S. The read timeout alone let a
+            // site that trickles bytes hold a request (and its thread) for 542 s in a 2.7.2 crash trail. Playback
+            // and downloads use NetworkClient directly, never this client. NiceHttp's per-call timeout still wins.
+            .callTimeout(EXT_CALL_TIMEOUT_S, java.util.concurrent.TimeUnit.SECONDS)
             .addInterceptor(BrowserCheck.Interceptor)
             .addNetworkInterceptor(BrowserCheck.HopInterceptor) // VERIFY-2: the pass and its agent on redirect hops too
             .build().also { extClient = it }
