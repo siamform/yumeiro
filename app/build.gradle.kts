@@ -1,4 +1,7 @@
 import java.util.Properties
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
   alias(libs.plugins.android.application)
@@ -363,7 +366,7 @@ val nextlibNoFfmpeg = layout.buildDirectory.file("nextlib-noffmpeg/nextlib-media
 val stripNextlibFfmpeg = tasks.register("stripNextlibFfmpeg") {
   val upstream = configurations.detachedConfiguration(
     libs.nextlib.media3ext.get().let { d -> dependencies.create("${d.module.group}:${d.module.name}:${d.versionConstraint.requiredVersion}@aar") },
-  ).apply { isTransitive = false }
+  ).apply { isTransitive = false }.let { project.files(it) } // a plain file collection: configuration-cache safe
   val drop = nextlibFfmpegLibs
   val out = nextlibNoFfmpeg
   inputs.files(upstream)
@@ -372,11 +375,11 @@ val stripNextlibFfmpeg = tasks.register("stripNextlibFfmpeg") {
     val target = out.get().asFile
     target.parentFile.mkdirs()
     var dropped = 0
-    java.util.zip.ZipFile(upstream.singleFile).use { zin ->
-      java.util.zip.ZipOutputStream(target.outputStream()).use { zout ->
+    ZipFile(upstream.singleFile).use { zin ->
+      ZipOutputStream(target.outputStream()).use { zout ->
         for (entry in zin.entries()) {
           if (entry.name.startsWith("jni/") && entry.name.substringAfterLast('/') in drop) { dropped++; continue }
-          zout.putNextEntry(java.util.zip.ZipEntry(entry.name))
+          zout.putNextEntry(ZipEntry(entry.name))
           if (!entry.isDirectory) zin.getInputStream(entry).use { it.copyTo(zout) }
           zout.closeEntry()
         }
