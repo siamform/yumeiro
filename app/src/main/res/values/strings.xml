@@ -6083,4 +6083,7 @@
     <string name="r72_order_save">Save order</string>
     <string name="r72_order_saved">Saved. Extensions are asked in your order</string>
     <string name="r72_order_default_saved">Extensions are back in their default order</string>
+    <string name="r72_yumeiro_wwe">Yumeiro WWE</string>
+    <string name="r72_wwe_mega_archive">WWE Mega Archive</string>
+    <string name="r72_wwe_plot">Published free by %1$s on its official YouTube channel.</string>
 </resources>

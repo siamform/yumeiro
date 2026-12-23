@@ -86,6 +86,8 @@ internal object YumixFeed {
         SCIFI("Sci-fi & Fantasy", emptySet(), Regex("sci-?fi|science fiction|fantasy|isekai", RegexOption.IGNORE_CASE)),
         KIDS("Kids", setOf("cartoon"), Regex("kids|cartoon|family|children", RegexOption.IGNORE_CASE)),
         DOCS("Documentary", setOf("documentary"), Regex("documentar", RegexOption.IGNORE_CASE)),
+        // 22-Dec item 39: WWE gets its own chip (before Sports, which also matches it).
+        WWE("WWE", emptySet(), Regex("\\b(wwe|wwf|wcw|nxt|smack ?down|wrestlemania|royal rumble|summerslam|survivor series|wrestling)\\b", RegexOption.IGNORE_CASE)),
         SPORTS("Sports", emptySet(), Regex("sport|football|soccer|cricket|nba|nfl|ufc|wwe|f1\\b|racing|\\bmatch(es)?\\b", RegexOption.IGNORE_CASE)),
         LIVE("Live", setOf("live"), Regex("\\blive\\b|\\bchannels?\\b", RegexOption.IGNORE_CASE)),
     }
