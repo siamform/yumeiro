@@ -71,6 +71,10 @@ class MpvEngineTest {
         assertTrue(MpvEngine.startOnMpv(Engine.MPV, plain))
         assertFalse(MpvEngine.startOnMpv(Engine.MPV, drm))
         assertFalse(MpvEngine.startOnMpv(Engine.AUTO, plain))
+        // Owner 2026-12-23: Auto starts a container Media3 can't read on mpv at once; never a protected stream.
+        assertTrue(MpvEngine.startOnMpv(Engine.AUTO, plain, media3CannotRead = { true }))
+        assertFalse(MpvEngine.startOnMpv(Engine.AUTO, drm, media3CannotRead = { true }))
+        assertFalse(MpvEngine.startOnMpv(Engine.MEDIA3, plain, media3CannotRead = { true }))
     }
 
     @Test fun loadOptionsCarryTheSourcesHeadersAudioAndStart() {
@@ -129,5 +133,17 @@ class MpvEngineTest {
         assertEquals(PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, MpvErrors.code(-18))
         assertEquals(PlaybackException.ERROR_CODE_UNSPECIFIED, MpvErrors.code(-1))
         assertEquals(PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, MpvErrors.toPlaybackException(-18).errorCode)
+    }
+
+    @Test fun containersMedia3CannotRead() {
+        assertTrue(MpvEngine.media3CannotRead("file:///sdcard/Movies/clip.WMV", null))
+        assertTrue(MpvEngine.media3CannotRead("https://h.example/v/a.rmvb?token=1#t=3", null))
+        assertTrue(MpvEngine.media3CannotRead("content://media/external/video/media/12", "video/x-ms-asf"))
+        assertTrue(MpvEngine.media3CannotRead("content://media/external/video/media/12", "video/x-ms-wmv; charset=x"))
+        assertFalse(MpvEngine.media3CannotRead("file:///sdcard/Movies/clip.mp4", null))
+        assertFalse(MpvEngine.media3CannotRead("https://h.example/master.m3u8", null))
+        assertFalse(MpvEngine.media3CannotRead("content://media/external/video/media/12", "video/mp4"))
+        assertFalse(MpvEngine.media3CannotRead("https://h.example/wmv/", null))
+        assertFalse(MpvEngine.media3CannotRead(null, null))
     }
 }

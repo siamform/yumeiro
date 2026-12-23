@@ -38,7 +38,7 @@ class R65MpvEngineDeviceTest {
     private val ctx get() = inst.targetContext
     private fun log(s: String) = Log.i("YuR65Mpv", s)
 
-    private data class Run(val ok: Boolean, val onMpv: Boolean, val switches: Int, val line: String)
+    private data class Run(val ok: Boolean, val onMpv: Boolean, val switches: Int, val line: String, val frameMs: Long = 0L)
 
     private fun engineState(): Triple<Long, Boolean, String> {
         var r = Triple(0L, false, "none")
@@ -49,28 +49,32 @@ class R65MpvEngineDeviceTest {
         return r
     }
 
-    private fun play(asset: String, wantMpv: Boolean): Run {
+    private fun play(asset: String, wantMpv: Boolean, saveAs: String = asset): Run {
         val dir = File(ctx.getExternalFilesDir(null), "r65mpv").apply { mkdirs() }
-        val f = File(dir, asset).apply { writeBytes(inst.context.assets.open(asset).use { it.readBytes() }) }
+        val f = File(dir, saveAs).apply { writeBytes(inst.context.assets.open(asset).use { it.readBytes() }) }
+        val started = android.os.SystemClock.elapsedRealtime()
+        var frameAt = 0L
         val before = PlaybackSession.engineSwitches
         val item = VideoItem(id = "r65-$asset", title = asset, durationMs = 6_000L, uri = Uri.fromFile(f).toString(), playbackPositionMs = 0L)
         rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].playVideo(item) }
         fun done(): Boolean {
             val st = PlaybackDiagnostics.state.value
             val (pos, mpv, _) = engineState()
-            return st.uri.contains(asset) && st.firstFrame && pos >= 2_000 && mpv == wantMpv
+            if (frameAt == 0L && st.uri.contains(saveAs) && st.firstFrame && mpv == wantMpv) frameAt = android.os.SystemClock.elapsedRealtime()
+            return st.uri.contains(saveAs) && st.firstFrame && pos >= 2_000 && mpv == wantMpv
         }
         runCatching { rule.waitUntil(60_000) { done() } }
         val st = PlaybackDiagnostics.state.value
         val (pos, mpv, name) = engineState()
         val ok = done()
         val switches = PlaybackSession.engineSwitches - before
-        val line = "$asset ok=$ok engine=$name switches=$switches frame=${st.firstFrame} ${st.width}x${st.height} pos=$pos err=${st.error}"
+        val frameMs = if (frameAt > 0L) frameAt - started else -1L
+        val line = "$saveAs ok=$ok engine=$name switches=$switches frame=${st.firstFrame} ${st.width}x${st.height} pos=$pos firstFrameMs=$frameMs err=${st.error}"
         log(line)
         rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].closeVideoPlayer() }
         Thread.sleep(800)
         f.delete()
-        return Run(ok, mpv, switches, line)
+        return Run(ok, mpv, switches, line, frameMs)
     }
 
     @After fun restore() { VideoPrefs.setEngine(ctx, VideoPrefs.Engine.AUTO) }
@@ -80,10 +84,15 @@ class R65MpvEngineDeviceTest {
         val fails = mutableListOf<String>()
         VideoPrefs.setEngine(ctx, VideoPrefs.Engine.AUTO)
         play("yumeiro_test_clip.mp4", wantMpv = false).let { if (!it.ok || it.switches != 0) fails += "auto mp4: ${it.line}" }
-        play("r65_asf_wmv2.wmv", wantMpv = true).let { if (!it.ok || it.switches != 1) fails += "auto wmv: ${it.line}" }
+        // Owner 2026-12-23 ("3 to 5 sec"): a .wmv starts on mpv at once (no Media3 failure first), first frame within 5 s.
+        play("r65_asf_wmv2.wmv", wantMpv = true).let { if (!it.ok || it.switches != 0 || it.frameMs !in 0..MAX_FIRST_FRAME_MS) fails += "auto wmv: ${it.line}" }
+        // A WMV named .mp4 still reaches mpv through Media3's failure (the fallback), within 5 s too.
+        play("r65_asf_wmv2.wmv", wantMpv = true, saveAs = "disguised_wmv.mp4").let { if (!it.ok || it.switches != 1 || it.frameMs !in 0..MAX_FIRST_FRAME_MS) fails += "auto disguised wmv: ${it.line}" }
         VideoPrefs.setEngine(ctx, VideoPrefs.Engine.MPV)
         play("yumeiro_test_clip.mp4", wantMpv = true).let { if (!it.ok || it.switches != 0) fails += "mpv mp4: ${it.line}" }
         log("R65_MPV ${if (fails.isEmpty()) "PASS" else "FAIL $fails"}")
         assertTrue(fails.toString(), fails.isEmpty())
     }
+
+    private companion object { const val MAX_FIRST_FRAME_MS = 5_000L }
 }

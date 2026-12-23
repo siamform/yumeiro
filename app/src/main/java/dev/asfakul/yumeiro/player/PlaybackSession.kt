@@ -163,7 +163,8 @@ object PlaybackSession {
 
     @MainThread
     fun acquire(context: Context, key: String, uri: String): Lease {
-        val wantMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, StreamRepository.requestFor(uri))
+        val request = StreamRepository.requestFor(uri)
+        val wantMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, request) { dev.asfakul.yumeiro.player.mpv.MpvEngine.media3CannotRead(context, uri, request) }
         main.removeCallbacks(releaseLater)
         val cur = current
         val net = StreamMediaFactory.isNetworkUri(uri)
