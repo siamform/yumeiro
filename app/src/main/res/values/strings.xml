@@ -5996,4 +5996,5 @@
     <string name="r71_phone_music">Music on this phone</string>
     <string name="r71_offline_gallery">Offline gallery</string>
     <string name="r71_offline_gallery_detail">Downloaded movies, series, videos and songs</string>
+    <string name="r71_server_down">This site\'s server is down or busy (HTTP %1$d). Yumeiro tried again. Try another source, or try later</string>
 </resources>
