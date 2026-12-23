@@ -5412,7 +5412,6 @@
     <string name="quick_skip_seconds">+%1$d s</string>
     <string name="quick_skip_label">Avanzar %1$d segundos</string>
     <string name="ym_cached">En caché</string>
-    <string name="ym_cached_hint">Ya reproducida, suena sin conexión hasta que se necesite espacio</string>
     <string name="show_videos_layout">Diseño de «Mostrar videos de»</string>
     <string name="show_videos_modern">Moderno: agrupado por proveedor</string>
     <string name="show_videos_classic">Clásico: una lista con chips de proveedor</string>

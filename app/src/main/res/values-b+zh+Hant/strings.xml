@@ -5412,7 +5412,6 @@
     <string name="quick_skip_seconds">+%1$d 秒</string>
     <string name="quick_skip_label">快轉 %1$d 秒</string>
     <string name="ym_cached">已快取</string>
-    <string name="ym_cached_hint">播放過，空間不足前可離線播放</string>
     <string name="show_videos_layout">「影片來源」版面</string>
     <string name="show_videos_modern">現代：依提供者分組</string>
     <string name="show_videos_classic">經典：一個帶提供者標籤的清單</string>

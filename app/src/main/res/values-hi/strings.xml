@@ -5412,7 +5412,6 @@
     <string name="quick_skip_seconds">+%1$d से.</string>
     <string name="quick_skip_label">%1$d सेकंड आगे जाएँ</string>
     <string name="ym_cached">कैश में</string>
-    <string name="ym_cached_hint">पहले चलाया गया, जगह की ज़रूरत होने तक ऑफ़लाइन चलता है</string>
     <string name="show_videos_layout">\"वीडियो यहाँ से दिखाएँ\" का लेआउट</string>
     <string name="show_videos_modern">मॉडर्न: प्रोवाइडर के हिसाब से समूह</string>
     <string name="show_videos_classic">क्लासिक: प्रोवाइडर चिप वाली एक सूची</string>

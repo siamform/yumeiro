@@ -5412,7 +5412,6 @@
     <string name="quick_skip_seconds">+%1$d 秒</string>
     <string name="quick_skip_label">快进 %1$d 秒</string>
     <string name="ym_cached">已缓存</string>
-    <string name="ym_cached_hint">播放过，空间不足前可离线播放</string>
     <string name="show_videos_layout">“视频来源”布局</string>
     <string name="show_videos_modern">现代：按提供者分组</string>
     <string name="show_videos_classic">经典：一个带提供者标签的列表</string>

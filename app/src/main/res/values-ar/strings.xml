@@ -5412,7 +5412,6 @@
     <string name="quick_skip_seconds">+%1$d ث</string>
     <string name="quick_skip_label">تقدّم %1$d ثانية</string>
     <string name="ym_cached">في الذاكرة المؤقتة</string>
-    <string name="ym_cached_hint">شُغّل من قبل، يعمل دون اتصال إلى أن تلزم المساحة</string>
     <string name="show_videos_layout">تخطيط «عرض الفيديوهات من»</string>
     <string name="show_videos_modern">حديث: مجمّع حسب المزوّد</string>
     <string name="show_videos_classic">كلاسيكي: قائمة واحدة مع شرائح المزوّدين</string>

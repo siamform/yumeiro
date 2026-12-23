@@ -1983,6 +1983,14 @@ fun MTPlayerApp(
                 value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.music.Ringtones.sourceOf(context, track) != null }
             }
             val pins by dev.asfakul.yumeiro.youtube.music.SpeedDial.pinned.collectAsState()
+            // 22-Dec item 17: a song in the offline cache shows its size and can be removed from it.
+            val cachedBytes by androidx.compose.runtime.produceState(0L, track) {
+                value = yt?.let { y ->
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { dev.asfakul.yumeiro.youtube.music.SongCache.sizeOf(context, y.id) }.getOrDefault(0L)
+                    }
+                } ?: 0L
+            }
             SongActionBottomSheet(
                 track = track,
                 onDismiss = viewModel::closeTrackOptions,
@@ -2007,6 +2015,12 @@ fun MTPlayerApp(
                         storageAsk.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
                     } else setRingtone(track)
                 }) else null,
+                removeCached = yt?.takeIf { cachedBytes > 0 }?.let { y ->
+                    tr(R.string.ym_cache_remove, "Remove from offline cache (%1\$s)", dev.asfakul.yumeiro.youtube.music.SongCache.label(cachedBytes)) to {
+                        ringScope.launch(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.youtube.music.SongCache.remove(context, y.id) }
+                        Unit
+                    }
+                },
             )
         }
         editingTrack?.let { t ->

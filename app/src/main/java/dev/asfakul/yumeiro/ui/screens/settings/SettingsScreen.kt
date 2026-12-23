@@ -547,6 +547,7 @@ private fun CategoryPage(
                             color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
                         }
                     }
+                    item("ym_cache") { GroupLabel(tr(R.string.ym_cache_group, "Offline cache")); SongCacheCard() }
                     item("lyrics") {
                         GroupLabel(tr(R.string.lyrics_and_scrobbling, "Lyrics and scrobbling"))
                         SettingsCard {
