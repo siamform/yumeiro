@@ -6074,4 +6074,13 @@
     <string name="r72_sd_protection">Protection</string>
     <string name="r72_shelf_mixed">Yumeiro Cloud and %1$s of your extensions</string>
     <string name="r72_no_sources_responded">No sources responded for this section</string>
+    <string name="r72_reorder">Reorder extensions</string>
+    <string name="r72_order_hint">Drag a row by its handle, or use the arrows. Yumix and playback ask your extensions in this order.</string>
+    <string name="r72_move_up">Move %1$s up</string>
+    <string name="r72_move_down">Move %1$s down</string>
+    <string name="r72_order_default">Default order</string>
+    <string name="r72_order_custom">Your order: asked and played first to last</string>
+    <string name="r72_order_save">Save order</string>
+    <string name="r72_order_saved">Saved. Extensions are asked in your order</string>
+    <string name="r72_order_default_saved">Extensions are back in their default order</string>
 </resources>

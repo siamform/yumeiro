@@ -279,7 +279,11 @@ object ExtensionManager {
             all.filter { !it.enabled }.forEach { runtime[it.key] = LoadInfo() }
             // SPD-1 (ADR-038): the feed used to wait here for every extension. Each one is published as soon
             // as it is loaded (pinned first), and the next files are opened while the current one loads.
-            val pins = runCatching { PinnedExtensions.init(context); PinnedExtensions.pins.value }.getOrDefault(emptyList())
+            // 22-Dec item 38: then the person's own extension order, so the first ones they ordered are ready first.
+            val pins = runCatching {
+                PinnedExtensions.init(context); ExtensionOrder.init(context)
+                (PinnedExtensions.pins.value + ExtensionOrder.order.value).distinct()
+            }.getOrDefault(emptyList())
             val order = if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.E4_SPEED_ORDER)) {
                 runCatching { ExtensionSpeed.init(context) }
                 StartupSpeed.loadOrder(all.filter { it.enabled }, { it.name }, pins, ExtensionSpeed::stat, System.currentTimeMillis())
@@ -338,7 +342,8 @@ object ExtensionManager {
      */
     fun feedProviders(adultOn: Boolean, adultPrivate: Boolean): List<MainAPI> =
         if (!_state.value.usable) emptyList()
-        else providers().filterNot { (!adultOn || adultPrivate) && AdultContent.isAdultApi(it.name) }
+        // 22-Dec item 38: in the person's own order ("Show videos from" › Reorder), which is the source priority.
+        else ExtensionOrder.sorted(providers().filterNot { (!adultOn || adultPrivate) && AdultContent.isAdultApi(it.name) }) { it.name }
 
     private val providerMemo = StampMemo<List<MainAPI>>()
 

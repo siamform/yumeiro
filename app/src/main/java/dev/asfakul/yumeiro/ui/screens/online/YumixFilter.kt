@@ -106,6 +106,7 @@ internal fun yumixRowStatus(readyTitles: Int?, failed: Boolean, needsSetup: Bool
  * horizontal strip of round shortcuts, so 30 extensions stay readable and nothing is clipped.
  */
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod") // One sheet, many optional parts (pins, defaults, order), each off by default.
 @Composable
 internal fun SourceFilterSheet(
     names: List<String>,
@@ -130,9 +131,14 @@ internal fun SourceFilterSheet(
      * same name ("Aniketo", "Aniketo · Repo") fold into one entry that opens to every installed copy.
      */
     origin: ((String) -> String?)? = null,
+    /** 22-Dec item 38: the saved extension order and where a new one is saved; null = no Reorder here. */
+    order: List<String>? = null,
+    onSaveOrder: ((List<String>) -> Unit)? = null,
 ) {
     val p = LocalMtPalette.current
     val t = texts
+    var editingOrder by rememberSaveable { mutableStateOf(false) }
+    val canReorder = order != null && onSaveOrder != null && names.size > 1
     var openGroups by remember { mutableStateOf(setOfNotNull(selected?.let { sameNameBase(it, names) })) }
     var openProviders by rememberSaveable { mutableStateOf(listOfNotNull(selected?.let { s -> providerOf(s, group) })) }
     var editingDefaults by rememberSaveable { mutableStateOf(false) }
@@ -191,6 +197,12 @@ internal fun SourceFilterSheet(
                     Text(stringResource(R.string.clear), color = p.accent, fontWeight = FontWeight.SemiBold)
                 }
             }
+            if (editingOrder && order != null && onSaveOrder != null) {
+                ExtensionOrderEditor(names, order, t.tag, ::nameOf, onCancel = { editingOrder = false }) { picked ->
+                    onSaveOrder(picked); editingOrder = false
+                }
+                return@Column
+            }
             if (editingDefaults && defaults != null && onSaveDefaults != null) {
                 DefaultsEditor(names, defaults, pins, t.tag, ::nameOf, onCancel = { editingDefaults = false }) { picked ->
                     onSaveDefaults(picked); editingDefaults = false
@@ -226,6 +238,10 @@ internal fun SourceFilterSheet(
                 if (query.isBlank() && source == null) item("all") {
                     val mine = defaults?.count { it in names } ?: 0
                     FilterRow(null, t.allTitle, if (mine > 0) trPlural(R.plurals.your_default_extensions_mixed_in_one, mine, "Your %1\$d default extension, mixed in one feed", "Your %1\$d default extensions, mixed in one feed", mine) else t.allSub, selected == null, tagPrefix = t.tag) { onPick(null) }
+                }
+                // 22-Dec item 38: the person's own order of extensions (the source priority), one tap from the list.
+                if (canReorder && query.isBlank() && source == null) item("reorder") {
+                    ReorderRow(order.orEmpty().isNotEmpty(), t.tag) { editingOrder = true; searching = false; query = "" }
                 }
                 if (shown.isEmpty()) item("none") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("${t.tag}_empty")) {

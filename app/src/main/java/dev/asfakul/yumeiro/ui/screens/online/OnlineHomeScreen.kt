@@ -219,7 +219,10 @@ fun OnlineHomeScreen(
     val adultOn by dev.asfakul.yumeiro.online.OnlineSettings.adult.collectAsState()
     val adultPrivate by dev.asfakul.yumeiro.online.OnlineSettings.adultPrivate.collectAsState()
     // 18+ Hues stay out of the feed when 18+ is off or kept private (they are still searchable).
-    val providers = remember(engine.generation, engine.usable, adultOn, adultPrivate) {
+    // 22-Dec item 38: in the person's own order (saved in "Show videos from" › Reorder); a new order re-sorts at once.
+    remember { dev.asfakul.yumeiro.online.ExtensionOrder.init(context); true }
+    val extOrder by dev.asfakul.yumeiro.online.ExtensionOrder.order.collectAsState()
+    val providers = remember(engine.generation, engine.usable, adultOn, adultPrivate, extOrder) {
         ExtensionManager.feedProviders(adultOn, adultPrivate)
     }
     // H-5 (owner item 5): "All" mixes only the default extensions when some are set.
@@ -501,6 +504,13 @@ fun OnlineHomeScreen(
                 selected = picked.singleOrNull()
                 android.util.Log.i("YuYumix", "default extensions: ${if (picked.isEmpty()) "every extension" else picked.sorted().joinToString()}")
                 dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (picked.isEmpty()) tr(R.string.yumix_will_mix_every_extension, "Yumix will mix every extension") else tr(R.string.yumix_will_open_with_n, "Yumix will open with these extensions: %1\$d", picked.size))
+            },
+            order = extOrder,
+            onSaveOrder = { names ->
+                dev.asfakul.yumeiro.online.ExtensionOrder.set(context, names)
+                dev.asfakul.yumeiro.online.HomeMix.refresh()
+                android.util.Log.i("YuYumix", "extension order: ${if (names.isEmpty()) "default" else names.joinToString()}")
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (names.isEmpty()) tr(R.string.r72_order_default_saved, "Extensions are back in their default order") else tr(R.string.r72_order_saved, "Saved. Extensions are asked in your order"))
             },
         )
 
