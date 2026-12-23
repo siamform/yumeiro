@@ -76,6 +76,25 @@ class R71StreamingDeviceTest {
         }
     }
 
+    /** 22-Dec item 34: a torrent-style name carrying every fact, next to a plain server that carries none. */
+    private class RichServers(base: String) : MainAPI() {
+        override var name = "YuR72 RichServers"
+        override var mainUrl = base
+        override val supportedTypes = setOf(TvType.Movie)
+        override suspend fun load(url: String): LoadResponse = newMovieLoadResponse("R72 details", url, TvType.Movie, url)
+        override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
+            listOf(
+                "Plain" to Qualities.P720.value,
+                "Dune.Part.Two.2024.2160p.WEB-DL.DV.x265.DDP5.1.Hindi.English-FLUX 👤 152 💾 12.4 GB" to Qualities.P2160.value,
+            ).forEach { (n, q) ->
+                callback(newDrmExtractorLink("RichServers", n, "$mainUrl/ck/${n.take(5)}/manifest.mpd", ExtractorLinkType.DASH, CLEARKEY_DRM_UUID) {
+                    quality = q; kid = "p-YcNz4hkDPCEJH6YHvzuA"; key = "dqbGXF6nYgRr10mi5jLMuw"; kty = "oct"
+                })
+            }
+            return true
+        }
+    }
+
     @Before fun setUp() {
         dev.asfakul.yumeiro.online.OnlineRuntime.init(ctx)
         dev.asfakul.yumeiro.cache.DataCache.init(ctx)
@@ -165,6 +184,50 @@ class R71StreamingDeviceTest {
         assertEquals("the tapped source plays", second, st.link?.name)
         FirstRun.shot("r71_stream_picked_playing")
         Log.i("R71_STREAM", "RESULT_PICK PASS ${st.link?.name}")
+    }
+
+    /** 22-Dec item 34: badges on the rows, the "i" opens Source details with the facts the name gave, Play there plays it. */
+    @Test fun sourceDetailsShowWhatTheSourceGives() {
+        val base = "http://127.0.0.1:${server.localPort}"
+        val api = RichServers(base)
+        SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.CLOUDSTREAM, listOf(api))
+        OnlineRepository.clearCaches()
+        val detail = runBlocking { OnlineRepository.load(api, "$base/title/details") }
+        rule.runOnUiThread { OnlineSession.play(ctx, detail) }
+        waitFor("sources listed", 60_000) { OnlineSession.state.value?.let { it.picking && it.linksDone && it.links.size == 2 } == true }
+        val infos = { rule.onAllNodesWithTag("source_info", useUnmergedTree = true).fetchSemanticsNodes().size }
+        if (infos() < 2) rule.onAllNodesWithTag("watch_server_group_header", useUnmergedTree = true).fetchSemanticsNodes().indices.forEach {
+            runCatching { rule.onAllNodesWithTag("watch_server_group_header", useUnmergedTree = true)[it].performScrollTo().performClick() }
+        }
+        waitFor("an i on every source", 15_000) { infos() >= 2 }
+        waitFor("badges on the rows", 10_000) { rule.onAllNodesWithTag("source_badges", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        FirstRun.shot("r72_source_badges")
+        val links = OnlineSession.state.value!!.links
+        val rich = links.indexOfFirst { it.name.startsWith("Dune") }
+        assertTrue("rich source listed: ${links.map { it.name }}", rich >= 0)
+        val sheetOpen = { rule.onAllNodesWithTag("source_details_sheet", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val richShown = { rule.onAllNodesWithText("x265", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        // Rows may be grouped, so the i of the rich source is found by opening each until its sheet shows the facts.
+        for (i in 0 until infos()) {
+            val info = rule.onAllNodesWithTag("source_info", useUnmergedTree = true)[i]
+            runCatching { info.performScrollTo() }
+            info.performClick()
+            waitFor("details sheet", 10_000, sheetOpen)
+            rule.waitForIdle()
+            if (richShown()) break
+            androidx.test.espresso.Espresso.pressBack()
+            waitFor("details sheet closed", 10_000) { !sheetOpen() }
+        }
+        listOf("4K", "12 GB", "x265", "Dolby Vision", "WEB-DL", "152").forEach { fact ->
+            waitFor("fact $fact", 5_000) { rule.onAllNodesWithText(fact, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        }
+        assertTrue("the link is shown", rule.onAllNodesWithTag("source_details_url", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        FirstRun.shot("r72_source_details_sheet")
+        assertFalse("nothing played while reading details", PlaybackDiagnostics.state.value.firstFrame)
+        rule.onAllNodesWithTag("source_details_play", useUnmergedTree = true)[0].performClick()
+        waitFor("first frame", 60_000) { PlaybackDiagnostics.state.value.firstFrame }
+        assertEquals("Play in the sheet plays that source", links[rich].name, OnlineSession.state.value?.link?.name)
+        Log.i("R71_STREAM", "RESULT_DETAILS PASS ${OnlineSession.state.value?.link?.name}")
     }
 
     /** Full player: the prompt's own list. Phone watch page: the source rows under the player (opened if folded). */

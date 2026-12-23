@@ -481,8 +481,13 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
                     Text(listOf(if (badges) facts.line else facts.copy(quality = null).line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.takeIf { it != dev.asfakul.yumeiro.online.OnlineSession.SAVED_VIA }?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
                         color = when { failed -> errInk; facts.low -> dev.asfakul.yumeiro.ui.theme.WarnTone; else -> ink.copy(alpha = 0.55f) }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("online_player_source_detail"))
+                    val sd = remember(l, state.version) { dev.asfakul.yumeiro.online.SourceDetails.of(l, state.version) }
+                    SourceBadgeRow(sd, ink.copy(alpha = 0.75f), SpotifyGreen, showQuality = badges)
                 }
                 if (current) Icon(Icons.Default.CheckCircle, stringResource(R.string.playing), tint = SpotifyGreen, modifier = Modifier.size(18.dp))
+                var info by remember { mutableStateOf(false) }
+                SourceInfoButton(ink.copy(alpha = 0.6f)) { info = true }
+                if (info) SourceDetailsSheet(dev.asfakul.yumeiro.online.SourceDetails.of(l, state.version), onDismiss = { info = false }, onPlay = if (current) null else ({ onPick(i) }))
             }
         }
         }
@@ -524,6 +529,9 @@ private fun PickSourcePrompt(state: OnlineSession.State, compact: Boolean) {
                         Text(l.name.ifBlank { l.source }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (line.isNotBlank()) Text(line, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    var info by remember { mutableStateOf(false) }
+                    SourceInfoButton(Color.White.copy(alpha = 0.6f)) { info = true }
+                    if (info) SourceDetailsSheet(dev.asfakul.yumeiro.online.SourceDetails.of(l, state.version), onDismiss = { info = false }, onPlay = { OnlineSession.pick(context, i) })
                     Icon(Icons.Default.PlayArrow, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
                 }
             }
@@ -903,7 +911,8 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                                 val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
                                 val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(v))
-                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = dev.asfakul.yumeiro.online.StreamPrefs.factsLine(facts).ifBlank { null }, low = facts.low, extension = l.via) {
+                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = dev.asfakul.yumeiro.online.StreamPrefs.factsLine(facts).ifBlank { null }, low = facts.low, extension = l.via,
+                                    details = dev.asfakul.yumeiro.online.SourceDetails.of(l, v)) {
                                     // 22-Dec item 30: a pick while waiting for one starts where it should (resume / failed point).
                                     if (state.picking) OnlineSession.pick(context, i) else OnlineSession.switchSource(context, i, pos())
                                 }

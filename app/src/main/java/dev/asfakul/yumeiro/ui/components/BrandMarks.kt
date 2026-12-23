@@ -49,8 +49,7 @@ object BrandMarks {
     /**
      * Owner 2026-12-23 (logos come from Google): services without a vector mark show their own full-colour logo, the
      * site icon Google's favicon service serves for the official site (subdl.com, getrefract.app). Drawn untinted.
-     */
-    /**
+     *
      * 22-Dec item 12: the rating chip's mark for a score's source ("IMDb", "MyAnimeList", ...); null for an extension's
      * own score (the chip shows that extension's logo).
      */

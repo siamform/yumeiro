@@ -121,6 +121,7 @@ internal object AudiobookBanglaParse {
 internal object FeedParse {
     private val ITEM = Regex("<item[\\s>][\\s\\S]*?</item>", RegexOption.IGNORE_CASE)
     private val ENCLOSURE = Regex("<enclosure[^>]*url=\"([^\"]+)\"[^>]*>", RegexOption.IGNORE_CASE)
+    private val ITEM_IMAGE = Regex("<itunes:image[^>]*href=\"([^\"]+)\"")
     private val CHANNEL_IMAGE = Regex("<itunes:image[^>]*href=\"([^\"]+)\"|<image>[\\s\\S]*?<url>([^<]+)</url>", RegexOption.IGNORE_CASE)
 
     fun title(xml: String?): String? = tag(xml.orEmpty().substringBefore("<item"), "title")?.takeIf { it.isNotBlank() }
@@ -136,14 +137,14 @@ internal object FeedParse {
             val length = ArchiveParse.seconds(tag(item, "itunes:duration"))
             Story(
                 id = tag(item, "guid")?.takeIf { it.isNotBlank() } ?: url, providerId = providerId, title = title, author = author,
-                cover = Regex("<itunes:image[^>]*href=\"([^\"]+)\"").find(item)?.groupValues?.get(1) ?: art,
+                cover = ITEM_IMAGE.find(item)?.groupValues?.get(1) ?: art,
                 description = tag(item, "description").orEmpty(), durationSec = length, chapters = listOf(Chapter(title, url, length)),
             )
         }.toList()
     }
 
     private fun tag(x: String, name: String): String? {
-        val m = Regex("<$name(?:\\s[^>]*)?>([\\s\\S]*?)</$name>", RegexOption.IGNORE_CASE).find(x) ?: return null
+        val m = dev.asfakul.yumeiro.text.RegexCache.get("<$name(?:\\s[^>]*)?>([\\s\\S]*?)</$name>", RegexOption.IGNORE_CASE).find(x) ?: return null
         return Html.text(m.groupValues[1].replace("<![CDATA[", "").replace("]]>", ""))
     }
 }

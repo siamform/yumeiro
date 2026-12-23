@@ -43,6 +43,13 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.audiostory.AudiobookBanglaParse", // 22-Dec item 19 story cards
+        "dev.asfakul.yumeiro.audiostory.FeedParse", // 22-Dec item 19 feeds
+        "dev.asfakul.yumeiro.audiostory.Html", // 22-Dec item 19 text clean-up
+        "dev.asfakul.yumeiro.audiostory.AudioStoryRepository", // 22-Dec item 19 search
+        "dev.asfakul.yumeiro.audiostory.AudioStoryCatalog", // 22-Dec item 19 adult filter
+        "dev.asfakul.yumeiro.online.SourceDetails", // 22-Dec item 34 source facts
+        "dev.asfakul.yumeiro.online.OpenFlow", // r71 title match
         "dev.asfakul.yumeiro.subtitles.auto.AutoCues", // r65 #109-5 cue sentence ends
         "dev.asfakul.yumeiro.online.telegram.td.TgBotSearch", // r67 bot search patterns
         "dev.asfakul.yumeiro.online.meta.TrackerRatings", // r69 tracker rating patterns

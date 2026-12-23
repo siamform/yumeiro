@@ -92,5 +92,4 @@ class R71ServerRetryTest {
         assertEquals(600L, ServerRetry.waitMs(1, "120")) // a long Retry-After is not waited for
         assertTrue(ServerRetry.isReadMethod("GET") && !ServerRetry.isReadMethod("POST"))
     }
-
 }

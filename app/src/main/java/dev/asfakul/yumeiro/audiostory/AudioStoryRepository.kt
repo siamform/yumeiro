@@ -73,7 +73,7 @@ object AudioStoryRepository {
     }
 
     private suspend fun archive(p: StoryProvider, q: String, page: Int, language: String?): List<Story> {
-        val words = q.replace(Regex("[^\\p{L}\\p{N} ]"), " ").trim()
+        val words = q.replace(dev.asfakul.yumeiro.text.RegexCache.get("[^\\p{L}\\p{N} ]"), " ").trim()
         var full = "(${p.query})"
         if (words.isNotEmpty()) full += " AND (title:($words) OR creator:($words) OR subject:($words))"
         if (language == "bn" && "bn" !in p.languages) full += " AND language:(Bengali OR ben)"

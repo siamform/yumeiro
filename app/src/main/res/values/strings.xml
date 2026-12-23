@@ -6053,4 +6053,23 @@
     <string name="r71_aa_websites">Websites</string>
     <string name="r71_aa_checking">Checking the link…</string>
     <string name="r71_aa_add_kind">Add %1$s</string>
+    <string name="r72_source_details">Source details</string>
+    <string name="r72_link_copied">Link copied</string>
+    <string name="r72_play_this_source">Play this source</string>
+    <string name="r72_sd_quality">Quality</string>
+    <string name="r72_sd_size">Size</string>
+    <string name="r72_sd_languages">Languages</string>
+    <string name="r72_sd_audio_tracks">Audio tracks</string>
+    <string name="r72_sd_version">Version</string>
+    <string name="r72_sd_dubbed">Dubbed</string>
+    <string name="r72_sd_subbed">Subbed</string>
+    <string name="r72_sd_codec">Codec</string>
+    <string name="r72_sd_sound">Sound</string>
+    <string name="r72_sd_hdr">HDR</string>
+    <string name="r72_sd_release">Release</string>
+    <string name="r72_sd_group">Release group</string>
+    <string name="r72_sd_seeders">Seeders</string>
+    <string name="r72_sd_format">Format</string>
+    <string name="r72_sd_from">From extension</string>
+    <string name="r72_sd_protection">Protection</string>
 </resources>
