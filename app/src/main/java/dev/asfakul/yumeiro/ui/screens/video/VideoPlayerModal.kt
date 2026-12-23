@@ -1986,6 +1986,8 @@ private fun VideoPlayerModalContent(
         }
     }
 
+    // 22-Dec item 10: a new video starts with nothing loaded (not the last one's bar).
+    LaunchedEffect(video.id) { dev.asfakul.yumeiro.player.SeekBuffer.clear() }
     // Progress updates ticker. r53 item 11: keyed on the lease too, so it reads the player that plays now (another
     // video can get a new ExoPlayer from PlaybackSession; the old block kept reading the released one).
     LaunchedEffect(isPlaying, isUserSeeking, lease) {
@@ -1993,6 +1995,10 @@ private fun VideoPlayerModalContent(
         while (true) {
             // Duration also while paused/buffering (it used to wait for the first playing tick).
             if (exoPlayer.duration > 0 && exoPlayer.duration != durationMs) durationMs = exoPlayer.duration
+            // 22-Dec item 10: the loaded part of the video for the seek bar's light bar (it also grows while paused).
+            dev.asfakul.yumeiro.player.SeekBuffer.set(
+                dev.asfakul.yumeiro.player.SeekBuffer.fraction(exoPlayer.bufferedPosition, exoPlayer.duration, !isNetworkStream && dev.asfakul.yumeiro.player.SeekRepair.isLocal(video.uri)),
+            )
             if (isPlaying && !isUserSeeking) {
                 val now = System.currentTimeMillis()
                 val pos = exoPlayer.currentPosition
