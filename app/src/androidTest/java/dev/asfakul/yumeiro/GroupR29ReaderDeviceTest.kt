@@ -477,6 +477,18 @@ exports.default = new Yu();
             fun originalShown() = texts().let { t -> t.any { it.startsWith("C1P1 ") } && t.none { it.startsWith("ES:") } }
             openNovel()
             compose.onNodeWithTag("novel_translate", true).performClick()
+            if (!tl.allowedOn(ctx)) {
+                // A TV: ML Kit's terms exclude TVs, so the on-device engine is refused with a note (Google Translate on
+                // a TV is test l). Nothing may be translated or saved.
+                compose.waitUntil(10_000) {
+                    compose.onAllNodes(hasTestTag("novel_tl_note"), true).fetchSemanticsNodes().isNotEmpty()
+                }
+                val saved = dev.asfakul.yumeiro.sources.novel.NovelTranslations.has(ctx, dev.asfakul.yumeiro.sources.novel.NovelTranslations.Key("yur29", "novel/three/1", "es"))
+                log("R_K tv refused calls=${calls.get()} saved=$saved")
+                assertTrue("a TV ran the on-device engine (${calls.get()} calls, saved=$saved)", calls.get() == 0 && !saved && !translatedShown())
+                log("RESULT_K PASS (tv)")
+                return
+            }
             compose.waitUntil(20_000) { translatedShown() }
             compose.waitUntil(10_000) { dev.asfakul.yumeiro.sources.novel.NovelTranslations.has(ctx, dev.asfakul.yumeiro.sources.novel.NovelTranslations.Key("yur29", "novel/three/1", "es")) }
             val first = calls.get()
