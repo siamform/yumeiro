@@ -107,6 +107,11 @@ class R69RatingsDeviceTest {
     }
 
     private fun shown(text: String) = rule.onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    /** [text] inside the page's ratings row (not the links or tabs that also name the trackers). */
+    private fun chip(text: String) = rule.onAllNodes(
+        androidx.compose.ui.test.hasText(text, substring = true) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("online_detail_ratings")),
+        useUnmergedTree = true,
+    ).fetchSemanticsNodes().isNotEmpty()
     private fun waitFor(what: String, ms: Long = 30_000, ok: () -> Boolean) {
         runCatching { rule.waitUntil(ms) { ok() } }.onFailure { throw AssertionError("timed out: $what · asked=$asked") }
     }
@@ -127,10 +132,12 @@ class R69RatingsDeviceTest {
                 else ShelfCard(d.name, null, ShelfLayout.Card.STANDARD, "r69_shelf", onClick = {}) { dev.asfakul.yumeiro.ui.components.ScoredCover(OnlineBookmarks.get(d.api, d.url)?.score) {} }
             }
         }
-        waitFor("rating chips") { listOf("TMDB", "AniList", "MyAnimeList", "Trakt", "Your Refract").all(::shown) }
+        val facts = runBlocking { TitleFacts.load(ctx, d) }
+        log("facts rating=${facts.rating} ratings=${facts.ratings} imdb=${d.imdbId} tmdb=${d.tmdbId}")
+        waitFor("rating chips") { listOf("TMDB", "AniList", "MyAnimeList", "Trakt", "Your Refract").all(::chip) }
         assertTrue("IMDb chip", rule.onAllNodesWithTag("online_detail_imdb", true).fetchSemanticsNodes().isNotEmpty())
         // Each with the tracker's own number, nothing rounded up: AniList 84 % → 8.4, Trakt 8.1234 → 8.1, Refract 9/10.
-        listOf(" 8.0", " 7.6", " 8.4", " 8.3", " 8.1", " 9.0").forEach { assertTrue("score $it shown", shown(it)) }
+        listOf(" 8.0", " 7.6", " 8.4", " 8.3", " 8.1", " 9.0").forEach { assertTrue("score $it shown", chip(it)) }
         log("chips shown; asked=$asked")
         assertTrue("Trakt asked with Yumeiro's client id: $asked", asked.any { it.contains("/movies/$imdb/ratings") })
         assertTrue("MyAnimeList by the MAL id AniList gave: $asked", asked.any { it.endsWith("/v4/anime/$mal") })
