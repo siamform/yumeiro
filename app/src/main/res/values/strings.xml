@@ -1145,6 +1145,7 @@
     <string name="st_everyday">Everyday speech, as people talk</string>
     <string name="st_everyday_needs_ai">This style needs Yumeiro AI. On this phone translates word for word.</string>
     <string name="st_ai">Uses this episode\'s English subtitles. Translated by your Yumeiro AI provider; the lines are sent to it.</string>
+    <string name="st_google">Uses this episode\'s English subtitles. Translated by Google Translate; the lines are sent to Google.</string>
     <string name="st_tv_needs_key">On TV, subtitles are translated by Yumeiro AI. Add a free key in Settings → Yumeiro AI.</string>
     <string name="st_progress">%1$d of %2$d lines · %3$s. Keep watching; the track turns on when it\'s done.</string>
     <string name="st_downloading_pack">Downloading the %1$s language pack (once, about 30 MB)</string>
