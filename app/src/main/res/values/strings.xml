@@ -5823,4 +5823,5 @@
     <string name="auto_download_keep_free">Keep this much space free</string>
     <string name="auto_download_titles">Titles</string>
     <string name="auto_download_no_titles">Add a series to My List to pick it here</string>
+    <string name="pause_youre_watching">You\'re watching</string>
 </resources>

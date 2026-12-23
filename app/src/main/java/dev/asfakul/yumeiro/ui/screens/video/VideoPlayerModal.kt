@@ -2233,6 +2233,18 @@ private fun VideoPlayerModalContent(
     val isLandscapeNow = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
         android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val docked = watchPage != null && !isFullscreen && !hideChrome && !isLandscapeNow
+    // 22-Dec item 9: paused and untouched for a while, the controls give way to the "You're watching" card.
+    val firstFrameNow by dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.collectAsState()
+    val pauseCardWaits = dev.asfakul.yumeiro.player.PauseInfo.mayWait(
+        playing = isPlaying, firstFrame = firstFrameNow.firstFrame, ended = isEnded, buffering = isBuffering, dialogOpen = isAnyDialogOpen,
+        locked = isScreenLocked, seeking = isUserSeeking, small = hideChrome || docked, error = playerError != null,
+    )
+    LaunchedEffect(pauseCardWaits, isControlsVisible, keyTick) {
+        if (pauseCardWaits && isControlsVisible) {
+            delay(if (keyDriven) dev.asfakul.yumeiro.player.PauseInfo.WAIT_KEYS_MS else dev.asfakul.yumeiro.player.PauseInfo.WAIT_MS)
+            isControlsVisible = false
+        }
+    }
     // The user's own theme (Settings → Appearance) for everything that is not drawn over video.
     val appPalette = dev.asfakul.yumeiro.ui.theme.LocalAppPalette.current ?: dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current
     // Docked on a light theme the status bar sits on the light page: use dark icons there.
@@ -2836,6 +2848,9 @@ private fun VideoPlayerModalContent(
         val handle = remember(lease) {
             PlayerHandle(positionMs = { exoPlayer.currentPosition }, durationMs = { exoPlayer.duration.takeIf { it > 0 } ?: 0L }, seekTo = { seekPlayer(it, allowSwitch = false) }, pause = { exoPlayer.pause() }, selectAudio = { k -> selectAudioByKey(k) })
         }
+        val onlineForCard by dev.asfakul.yumeiro.online.OnlineSession.state.collectAsState()
+        val pauseCard = remember(video.title, onlineForCard?.detail, onlineForCard?.index) { dev.asfakul.yumeiro.player.PauseInfo.card(video.title, onlineForCard) }
+        PauseInfoOverlay(visible = pauseCardWaits && !isControlsVisible, card = pauseCard)
         androidx.compose.runtime.CompositionLocalProvider(LocalPlayerDocked provides docked) {
             overlay?.invoke(this, isControlsVisible && !isScreenLocked && !hideChrome, handle)
         }
