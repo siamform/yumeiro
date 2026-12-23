@@ -176,14 +176,18 @@ object TitleFacts {
     }
 
     /** TMDB production companies and networks (with logos) from the hub's title answer, cached 7 days. */
-    internal suspend fun hubStudios(tmdb: Int, tv: Boolean): List<Studio> {
+    internal suspend fun hubStudios(tmdb: Int, tv: Boolean): List<Studio> = hubTitle(tmdb, tv)?.let(::parseHubStudios).orEmpty()
+
+    /**
+     * The hub's `/title` answer (companies, TMDB score), cached 7 days; one request serves the companies and
+     * 22-Dec item 5's TMDB rating chip ([TrackerRatings]).
+     */
+    internal suspend fun hubTitle(tmdb: Int, tv: Boolean): String? {
         val key = "tm${if (tv) "t" else "m"}$tmdb"
-        val text = dev.asfakul.yumeiro.cache.DataCache.read(STUDIO_NS, key, CACHE_MS)
+        return dev.asfakul.yumeiro.cache.DataCache.read(STUDIO_NS, key, CACHE_MS)
             ?: hubGet("/title?type=${if (tv) "tv" else "movie"}&id=$tmdb")?.also { body ->
-                if (parseHubStudios(body).isNotEmpty()) dev.asfakul.yumeiro.cache.DataCache.write(STUDIO_NS, key, body)
+                if (root(body)?.let { "companies" in it || "rating" in it } == true) dev.asfakul.yumeiro.cache.DataCache.write(STUDIO_NS, key, body)
             }
-            ?: return emptyList()
-        return parseHubStudios(text)
     }
 
     /** `{"companies":[{"name":"A24","logo":"https://…","net":true}]}` → studios (pure). */

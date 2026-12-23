@@ -71,8 +71,7 @@ object TrackerRatings {
 
     private suspend fun tmdb(ids: Ids): Rating? {
         val id = ids.tmdb ?: return null
-        val body = cached("tm${if (ids.tv) "t" else "m"}$id") { TitleFacts.hubGet("/title?type=${if (ids.tv) "tv" else "movie"}&id=$id") }
-        return body?.let(::parseHub)
+        return TitleFacts.hubTitle(id, ids.tv)?.let(::parseHub)
     }
 
     private const val AL_SCORE = "query(\$id:Int,\$mal:Int){Media(id:\$id,idMal:\$mal,type:ANIME){averageScore idMal}}"
