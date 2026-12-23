@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -497,6 +498,58 @@ exports.default = new Yu();
         } finally {
             tl.release(); tl.engineFactory = keepFactory; tl.save(ctx, keepSettings)
             dev.asfakul.yumeiro.sources.novel.NovelTranslations.delete(ctx, dev.asfakul.yumeiro.sources.novel.NovelTranslations.Key("yur29", "novel/three/1", "es"))
+        }
+    }
+
+    /** #109 item 1: Google Translate picked in the reader's Aa panel translates the chapter (a local server stands in for Google). */
+    @Test fun l_novelGoogleTranslate() {
+        startNovel()
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val server = mockwebserver3.MockWebServer()
+        server.dispatcher = object : mockwebserver3.Dispatcher() {
+            override fun dispatch(request: mockwebserver3.RecordedRequest): mockwebserver3.MockResponse {
+                asked.incrementAndGet()
+                val q = request.body?.utf8().orEmpty().substringAfter("q=").let { java.net.URLDecoder.decode(it, "UTF-8") }
+                val out = q.split('\n').joinToString("\n") { "G:$it" }
+                val body = org.json.JSONArray().put(org.json.JSONArray().put(org.json.JSONArray().put(out).put(q))).put(org.json.JSONObject.NULL).put("en")
+                return mockwebserver3.MockResponse.Builder().body(body.toString()).build()
+            }
+        }
+        server.start()
+        val tl = dev.asfakul.yumeiro.sources.manga.MangaTranslate
+        val online = dev.asfakul.yumeiro.sources.manga.MangaTlOnline
+        val key = dev.asfakul.yumeiro.sources.novel.NovelTranslations.Key("yur29", "novel/three/1", "es")
+        val keepSettings = tl.settings(ctx)
+        try {
+            online.googleBase = server.url("/translate_a/single").toString()
+            tl.save(ctx, keepSettings.copy(dst = "es", engine = dev.asfakul.yumeiro.sources.manga.MangaTlEngineKind.MLKIT))
+            dev.asfakul.yumeiro.sources.novel.NovelTranslations.delete(ctx, key)
+            openNovel()
+            compose.onNodeWithTag("novel_text_size", true).performClick(); compose.waitForIdle()
+            compose.waitUntil(5_000) { shown("novel_tl_engine_google") }
+            runCatching { compose.onNodeWithTag("novel_tl_engine_google", true).performScrollTo() }
+            compose.onNodeWithTag("novel_tl_engine_google", true).performClick(); compose.waitForIdle()
+            val picked = tl.settings(ctx).engine
+            FirstRun.shot("r29r_l_engine")
+            log("R_L picked=$picked")
+            assertEquals(dev.asfakul.yumeiro.sources.manga.MangaTlEngineKind.GOOGLE, picked)
+            compose.onNodeWithTag("novel_text_size", true).performClick(); compose.waitForIdle()
+            compose.onNodeWithTag("novel_translate", true).performClick()
+            fun texts(): List<String> = runCatching {
+                compose.onAllNodes(hasAnyAncestor(hasTestTag("novel_text")), true).fetchSemanticsNodes()
+                    .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text }
+            }.getOrDefault(emptyList())
+            runCatching { compose.waitUntil(30_000) { texts().any { it.startsWith("G:C1P1 ") } } }
+            val shownNow = texts().any { it.startsWith("G:C1P1 ") }
+            SystemClock.sleep(500); FirstRun.shot("r29r_l_google")
+            log("R_L requests=${asked.get()} translated=$shownNow")
+            assertTrue("the chapter was not translated by Google (${asked.get()} requests)", shownNow && asked.get() >= 1)
+            log("RESULT_L PASS")
+        } finally {
+            online.googleBase = dev.asfakul.yumeiro.sources.manga.MangaTlOnline.GOOGLE_BASE
+            tl.save(ctx, keepSettings)
+            dev.asfakul.yumeiro.sources.novel.NovelTranslations.delete(ctx, key)
+            server.close()
         }
     }
 
