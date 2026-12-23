@@ -205,7 +205,9 @@ class R71StreamingDeviceTest {
         val rich = links.indexOfFirst { it.name.startsWith("Dune") }
         assertTrue("rich source listed: ${links.map { it.name }}", rich >= 0)
         val sheetOpen = { rule.onAllNodesWithTag("source_details_sheet", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        val richShown = { rule.onAllNodesWithText("x265", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        // "Dolby Vision" is only in the sheet (the row's name says "DV", its line "Dolby 5.1"): "x265" is in the row's name
+        // too, so on TV, where the rows stay composed behind the sheet, it matched the wrong sheet (run 51458114104).
+        val richShown = { rule.onAllNodesWithText("Dolby Vision", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         // Rows may be grouped, so the i of the rich source is found by opening each until its sheet shows the facts.
         for (i in 0 until infos()) {
             val info = rule.onAllNodesWithTag("source_info", useUnmergedTree = true)[i]
