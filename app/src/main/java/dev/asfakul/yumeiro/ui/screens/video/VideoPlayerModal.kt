@@ -1992,10 +1992,7 @@ private fun VideoPlayerModalContent(
     // video can get a new ExoPlayer from PlaybackSession; the old block kept reading the released one).
     LaunchedEffect(isPlaying, isUserSeeking, lease) {
         var ticks = 0
-        android.util.Log.d("YuTickerDbg", "start lease=${System.identityHashCode(lease.player)} playing=$isPlaying seeking=$isUserSeeking")
         while (true) {
-            if (ticks % 8 == 0) android.util.Log.d("YuTickerDbg", "tick=$ticks p=${System.identityHashCode(exoPlayer)} buf=${exoPlayer.bufferedPosition} dur=${exoPlayer.duration} pos=${exoPlayer.currentPosition} f=${dev.asfakul.yumeiro.player.SeekBuffer.fraction.value}")
-            if (!isPlaying) ticks++
             // Duration also while paused/buffering (it used to wait for the first playing tick).
             if (exoPlayer.duration > 0 && exoPlayer.duration != durationMs) durationMs = exoPlayer.duration
             // 22-Dec item 10: the loaded part of the video for the seek bar's light bar (it also grows while paused).

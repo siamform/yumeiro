@@ -51,8 +51,15 @@ class R65SeekLoadedDeviceTest {
 
     private fun play(item: VideoItem) {
         rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].playVideo(item) }
-        rule.waitUntil(120_000) { PlaybackDiagnostics.state.value.firstFrame }
+        // The player of this video, really playing (firstFrame can still be the last test's).
+        rule.waitUntil(120_000) { var on = false; inst.runOnMainSync { on = PlaybackSession.playerForTest?.isPlaying == true }; on }
         inst.runOnMainSync { PlaybackSession.playerForTest?.pause() }
+    }
+
+    /** Lets [ms] pass for the app too: in a Compose test the app's delays only run with the test clock. */
+    private fun waitApp(ms: Long) {
+        val end = System.currentTimeMillis() + ms
+        rule.waitUntil(ms + 5_000) { System.currentTimeMillis() >= end }
     }
 
     private fun showControls() {
@@ -81,15 +88,10 @@ class R65SeekLoadedDeviceTest {
             val url = server.url("/r65/loaded.mp4").toString()
             play(VideoItem(id = "r65-loaded-net", title = "Loaded bar", durationMs = 60_000L, uri = url, playbackPositionMs = 0L))
             showControls()
-            repeat(4) { i ->
-                var st = ""
-                inst.runOnMainSync { PlaybackSession.playerForTest?.let { p -> st = "p=${System.identityHashCode(p)} playing=${p.isPlaying} state=${p.playbackState} pwr=${p.playWhenReady} pos=${p.currentPosition} buf=${p.bufferedPosition} dur=${p.duration}" } }
-                log("diag $i $st fraction=${SeekBuffer.fraction.value} loaded=${shownLoaded()}")
-                Thread.sleep(500)
-            }
+            waitApp(1_000)
             val f1 = SeekBuffer.fraction.value
             val s1 = shownLoaded()
-            Thread.sleep(6_000)
+            waitApp(6_000)
             showControls(); rule.waitForIdle()
             val f2 = SeekBuffer.fraction.value
             val s2 = shownLoaded()
