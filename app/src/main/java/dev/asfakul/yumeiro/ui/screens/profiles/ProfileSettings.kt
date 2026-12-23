@@ -159,7 +159,12 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                         enabled = !photoBusy, modifier = Modifier.testTag("profile_photo_remove")) { Text(stringResource(R.string.remove_picture), color = TextSecondary) }
                 }
                 // R70 item 6: pick the moon's face (choosing one drops a picked photo, so the tap always shows).
-                FaceRow(p) { face -> photoScope.launch { if (p.photo > 0L) dev.asfakul.yumeiro.profiles.ProfilePhotos.remove(context, p.id); Profiles.setFace(context, p.id, face) } }
+                FaceRow(p) { face ->
+                    photoScope.launch {
+                        if (p.photo > 0L) dev.asfakul.yumeiro.profiles.ProfilePhotos.remove(context, p.id)
+                        Profiles.setFace(context, p.id, face)
+                    }
+                }
                 ToneRow(p.tone) { Profiles.setTone(context, p.id, it) }
                 Spacer(Modifier.height(8.dp))
                 ActionRow(tr(R.string.rename, "Rename"), "profile_rename") { rename = true }
