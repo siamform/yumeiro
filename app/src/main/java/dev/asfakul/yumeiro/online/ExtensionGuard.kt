@@ -134,7 +134,19 @@ object ExtensionGuard {
         if (className.isBlank()) return false
         if (TRUSTED_PREFIXES.any { className.startsWith(it) }) return false
         if (className.startsWith("com.lagradost.")) return false // the bundled CloudStream library
-        // Anything else was loaded from an extension's dex (e.g. "com.example.HiAnimeProvider").
-        return true
+        ExtensionPopups.testExtensionPrefix?.let { if (className.startsWith(it)) return true }
+        // r70 item 8: a release build shortens our own and our libraries' class names (R8: "bb", "a.b.c"),
+        // so a name alone can't tell. A class our own class loader can resolve is part of the APK; an
+        // extension's classes live only in its own dex loader (a child of ours, never found from here).
+        // Before this, every obfuscated frame counted as "extension code": freezes blamed extensions
+        // ("extension code: bb.run") and app crashes on background threads were swallowed.
+        return !inApk(className)
+    }
+
+    private val apkClass = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    /** True when [className] resolves from the app's own class loader (cached; never initialises the class). */
+    internal fun inApk(className: String): Boolean = apkClass.getOrPut(className) {
+        runCatching { Class.forName(className, false, ExtensionGuard::class.java.classLoader) }.isSuccess
     }
 }
