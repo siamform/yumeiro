@@ -149,9 +149,9 @@ internal fun HeroTrailer(trailers: List<TitleFacts.Trailer>, modifier: Modifier 
         withContext(Dispatchers.Default) { delay(HeroTrailers.DELAY_MS) }
         if (HeroTrailers.allowed(mode, HeroTrailers.unmetered(context))) {
             HeroTrailers.lastStartAfterMs = android.os.SystemClock.elapsedRealtime() - shownAt
-            withContext(Dispatchers.IO) { HeroTrailers.resolve(context, trailer) }?.let { req ->
-                player = HeroTrailers.player(context, req, trailer.name) { framed = it }
-            }
+            val req = withContext(Dispatchers.IO) { HeroTrailers.resolve(context, trailer) }
+            // ExoPlayer lives on the main thread; never build it on whatever thread the effect resumed on.
+            if (req != null) withContext(Dispatchers.Main.immediate) { player = HeroTrailers.player(context, req, trailer.name) { framed = it } }
         }
     }
     DisposableEffect(Unit) { onDispose { player?.release(); player = null } }

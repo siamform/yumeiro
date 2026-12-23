@@ -13,7 +13,9 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -226,7 +228,9 @@ class GroupEWebsitesDeviceTest {
             if (WebsiteTab.tabs.value.size == 1) return@repeat
             click("browser_menu")
             assertTrue("page menu did not open", waitFor(5_000) { has("browser_close_tab") })
-            click("browser_close_tab")
+            // r71: run 51396960327 — on the 2 GB phone the sheet was still sliding in (711 ms frames) and the tap at its
+            // old position was lost twice; press the item itself (its own click action), as TalkBack would.
+            compose.onNodeWithTag("browser_close_tab", true).performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
             waitFor(5_000) { WebsiteTab.tabs.value.size == 1 }
         }
         assertTrue("Close tab did not leave one tab: ${WebsiteTab.tabs.value.size}", waitFor(5_000) { WebsiteTab.tabs.value.size == 1 })
