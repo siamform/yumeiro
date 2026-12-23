@@ -36,6 +36,13 @@ object SongCache {
     private const val PREFS = "ym_song_cache"
     private const val PREF_ON = "auto_cache"
     private const val PLAYED = "played:"
+    private const val PREF_DAYS = "keep_days"
+    private const val PREF_MAX_MB = "max_mb"
+    /** 22-Dec item 17 (owner: full control): how long a song stays after its last play; 0 = until removed. */
+    val KEEP_DAY_CHOICES = listOf(7, 15, 30, 0)
+    /** The cache's size limit in MB; 0 = no limit (only the free-space guard). */
+    val MAX_MB_CHOICES = listOf(0, 500, 1024, 2048, 5120)
+    private const val MB = 1024L * 1024L
 
     @Volatile private var cache: SimpleCache? = null
     private val _changed = MutableStateFlow(0)
@@ -63,20 +70,72 @@ object SongCache {
         notifyChanged()
     }
 
-    /** A play of [videoId] now: its 15 days start again. */
+    /** Days a song is kept after its last play (7 / 15 / 30; 0 = until removed). */
+    fun keepDays(context: Context): Int = prefs(context).getInt(PREF_DAYS, 15)
+
+    /** Sets [keepDays] and removes what ran out under the new rule. Disk work: off the main thread. */
+    fun setKeepDays(context: Context, days: Int) {
+        prefs(context).edit().putInt(PREF_DAYS, days.coerceAtLeast(0)).apply()
+        prune(context)
+        notifyChanged()
+    }
+
+    /** The size limit in MB (0 = no limit). */
+    fun maxMb(context: Context): Int = prefs(context).getInt(PREF_MAX_MB, 0)
+
+    /** Sets [maxMb] and trims the cache to it (least recently played first). Disk work: off the main thread. */
+    fun setMaxMb(context: Context, mb: Int) {
+        prefs(context).edit().putInt(PREF_MAX_MB, mb.coerceAtLeast(0)).apply()
+        prune(context)
+        notifyChanged()
+    }
+
+    /** A play of [videoId] now: its kept days start again; the size limit is applied (never to this song). */
     fun touch(context: Context, videoId: String, now: Long = System.currentTimeMillis()) {
         prefs(context).edit().putLong(PLAYED + videoId, now).apply()
+        if (maxMb(context) > 0) runCatching { trimToLimit(context, get(context), keep = videoId) }
     }
 
     /** When [videoId] was last played (0 = never recorded). */
     fun lastPlayed(context: Context, videoId: String): Long = prefs(context).getLong(PLAYED + videoId, 0L)
 
     /** Pure: a song last played at [lastPlayed] has run out at [now]. */
-    internal fun expired(lastPlayed: Long, now: Long): Boolean = lastPlayed > 0 && now - lastPlayed >= RETENTION_MS
+    internal fun expired(lastPlayed: Long, now: Long, days: Int = 15): Boolean =
+        days > 0 && lastPlayed > 0 && now - lastPlayed >= days * 24L * 60 * 60 * 1000
 
     /**
-     * Removes songs not played for 15 days. A song cached before this rule (no play time yet) gets its 15 days from
-     * now. When free space is short, the least recently played go first. Disk work: off the main thread.
+     * Pure: which songs go so that [sizes] (id to bytes) fits [limitBytes], least recently played ([played]) first,
+     * never [keep]. Empty when it already fits or there is no limit.
+     */
+    internal fun overLimit(sizes: Map<String, Long>, played: Map<String, Long>, limitBytes: Long, keep: String? = null): List<String> {
+        var total = sizes.values.sum()
+        val out = mutableListOf<String>()
+        if (limitBytes <= 0) return out
+        for (id in sizes.keys.filter { it != keep }.sortedBy { played[it] ?: 0L }) {
+            if (total <= limitBytes) break
+            total -= sizes[id] ?: 0L
+            out += id
+        }
+        return out
+    }
+
+    private fun trimToLimit(context: Context, c: SimpleCache, keep: String?): Int {
+        val p = prefs(context)
+        val ids = c.keys.toList().mapNotNull { idOf(it) }
+        val sizes = ids.associateWith { c.getCachedBytes(keyFor(it), 0, Long.MAX_VALUE) }
+        val gone = overLimit(sizes, ids.associateWith { p.getLong(PLAYED + it, 0L) }, maxMb(context) * MB, keep)
+        if (gone.isEmpty()) return 0
+        val e = p.edit()
+        gone.forEach { runCatching { c.removeResource(keyFor(it)) }; e.remove(PLAYED + it) }
+        e.apply()
+        notifyChanged()
+        return gone.size
+    }
+
+    /**
+     * Removes songs not played for [keepDays] days (15 by default). A song cached before this rule (no play time yet)
+     * gets its days from now. Over the [maxMb] limit, or when free space is short, the least recently played go
+     * first. Disk work: off the main thread.
      */
     fun prune(context: Context, now: Long = System.currentTimeMillis()): Int = prune(context, get(context), now)
 
@@ -86,10 +145,11 @@ object SongCache {
         var removed = 0
         val ids = c.keys.toList().mapNotNull { k -> idOf(k)?.let { k to it } }
         val played = ids.associate { (_, id) -> id to p.getLong(PLAYED + id, 0L).takeIf { it > 0 } }
+        val days = keepDays(context)
         ids.forEach { (k, id) ->
             val at = played[id]
             if (at == null) e.putLong(PLAYED + id, now)
-            else if (expired(at, now)) { runCatching { c.removeResource(k) }; e.remove(PLAYED + id); removed++ }
+            else if (expired(at, now, days)) { runCatching { c.removeResource(k) }; e.remove(PLAYED + id); removed++ }
         }
         val dir = File(context.applicationContext.cacheDir, "ym_song_cache")
         if (dir.usableSpace in 1 until MIN_FREE_BYTES) {
@@ -99,6 +159,7 @@ object SongCache {
                 .forEach { (k, id) -> runCatching { c.removeResource(k) }; e.remove(PLAYED + id); removed++ }
         }
         e.apply()
+        removed += trimToLimit(context, c, keep = null)
         if (removed > 0) notifyChanged()
         return removed
     }
@@ -162,6 +223,7 @@ object SongCache {
     /** "12.3 MB" style size for the cache rows. Pure. */
     fun label(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
+        if (mb >= 1024) return String.format(java.util.Locale.US, "%.1f GB", mb / 1024.0)
         return if (mb >= 1) String.format(java.util.Locale.US, "%.1f MB", mb) else String.format(java.util.Locale.US, "%d KB", (bytes / 1024).coerceAtLeast(if (bytes > 0) 1 else 0))
     }
 

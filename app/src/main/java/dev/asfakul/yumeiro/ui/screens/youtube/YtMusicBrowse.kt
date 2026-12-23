@@ -488,7 +488,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                 }
                 if (chip == CHIP_HOME && cachedSongs.isNotEmpty()) item("ym_cached") {
                     Column(Modifier.testTag("ytmusic_cached")) {
-                        YmShelfHeader(tr(R.string.ym_cached, "Cached"), tr(R.string.ym_cached_hint, "Played before, plays offline for 15 days after the last play"), Icons.Default.OfflinePin, null)
+                        YmShelfHeader(tr(R.string.ym_cached, "Cached"), tr(R.string.ym_cached_hint, "Played before, plays with no connection"), Icons.Default.OfflinePin, null)
                         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             itemsIndexed(cachedSongs, key = { _, it -> "c${it.id}" }) { _, it ->
                                 YmCover(it.title, it.channel.removeSuffix(" - Topic"), it.thumbnail, 132.dp, round = false, onLong = { menu(it) }) { onPlay(it, cachedSongs) }

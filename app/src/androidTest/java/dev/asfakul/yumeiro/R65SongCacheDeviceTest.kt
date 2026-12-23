@@ -65,7 +65,7 @@ class R65SongCacheDeviceTest {
         return total
     }
 
-    @After fun tidy() { SongCache.setEnabled(ctx, true); SongCache.clear(ctx) }
+    @After fun tidy() { SongCache.setEnabled(ctx, true); SongCache.setKeepDays(ctx, 15); SongCache.setMaxMb(ctx, 0); SongCache.clear(ctx) }
 
     @Test fun a_halfPlayedSongIsFinishedThenPlaysOffline() {
         val id = "r65cacheA"; val b = body(1)
@@ -120,5 +120,39 @@ class R65SongCacheDeviceTest {
         rule.waitUntil(10_000) { "r65clear" !in SongCache.cachedIds(ctx) }
         FirstRun.shot("r65_cache_settings")
         log("R65_CACHE PASS settings")
+    }
+
+    /** Owner decision (full control): keep-days and size-limit choices, the list of cached songs, per-song remove. */
+    @Test fun d_fullControlListRemoveKeepAndLimit() {
+        val now = System.currentTimeMillis()
+        listOf("r65keep", "r65stale", "r65drop").forEachIndexed { i, id -> SongCache.fill(ctx, id, ByteArrayDataSource(body(20 + i))) }
+        SongCache.touch(ctx, "r65keep", now); SongCache.touch(ctx, "r65drop", now)
+        SongCache.touch(ctx, "r65stale", now - 8 * day)
+        rule.setContent { MTPlayerTheme { SongCacheCard() } }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("setting_ym_cache_manage", true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithTag("setting_ym_cache_manage", true).onFirst().performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("setting_ym_cache_item_r65drop", true).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("all three listed", 3, listOf("r65keep", "r65stale", "r65drop").count {
+            rule.onAllNodesWithTag("setting_ym_cache_item_$it", true).fetchSemanticsNodes().isNotEmpty()
+        })
+        FirstRun.shot("r65_cache_list")
+        rule.onAllNodesWithTag("setting_ym_cache_del_r65drop", true).onFirst().performClick()
+        rule.waitUntil(10_000) { "r65drop" !in SongCache.cachedIds(ctx) }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("setting_ym_cache_item_r65drop", true).fetchSemanticsNodes().isEmpty() }
+        assertTrue("others stay", SongCache.cachedIds(ctx).containsAll(listOf("r65keep", "r65stale")))
+        // 7 days: the song last played 8 days ago goes at once.
+        rule.onAllNodesWithTag("setting_ym_cache_keep_7", true).onFirst().performClick()
+        rule.waitUntil(10_000) { "r65stale" !in SongCache.cachedIds(ctx) }
+        assertEquals(7, SongCache.keepDays(ctx))
+        assertTrue("played today: kept", "r65keep" in SongCache.cachedIds(ctx))
+        rule.onAllNodesWithTag("setting_ym_cache_keep_0", true).onFirst().performClick()
+        rule.waitUntil(10_000) { SongCache.keepDays(ctx) == 0 }
+        SongCache.touch(ctx, "r65keep", now - 400 * day); SongCache.prune(ctx, now)
+        assertTrue("until removed: kept after 400 days", "r65keep" in SongCache.cachedIds(ctx))
+        rule.onAllNodesWithTag("setting_ym_cache_limit_500", true).onFirst().performClick()
+        rule.waitUntil(10_000) { SongCache.maxMb(ctx) == 500 }
+        assertTrue("under the limit: kept", "r65keep" in SongCache.cachedIds(ctx))
+        FirstRun.shot("r65_cache_controls")
+        log("R65_CACHE PASS control left=${SongCache.cachedIds(ctx)}")
     }
 }
