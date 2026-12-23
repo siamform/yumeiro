@@ -499,6 +499,8 @@ dependencies {
   implementation(libs.kotlinx.serialization.protobuf)
   // Mangayomi-style JavaScript sources
   implementation(libs.quickjs.kt)
+  // #109 item 6: MiruTime Lua plugins (MIT, sandboxed in MiruLua).
+  implementation(libs.luaj.jse)
   // SMB shares (home servers)
   implementation(libs.smbj)
 

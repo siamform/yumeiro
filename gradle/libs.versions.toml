@@ -186,6 +186,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-serialization-json-okio = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json-okio", version = "1.11.0" }
 kotlinx-serialization-protobuf = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-protobuf", version = "1.11.0" }
 # JavaScript sources (Mangayomi format): QuickJS with async/await and Kotlin suspend bindings
+luaj-jse = { module = "org.luaj:luaj-jse", version = "3.0.1" }
 quickjs-kt = { group = "io.github.dokar3", name = "quickjs-kt-android", version = "1.0.18" }
 # Home servers: SMB / Windows shares
 smbj = { group = "com.hierynomus", name = "smbj", version = "0.15.0" }
