@@ -48,6 +48,7 @@ class R65MpvCookiesDeviceTest {
     private val refused = AtomicInteger()
     private val served = AtomicInteger()
     private lateinit var clip: ByteArray
+    @Volatile private var wantAgent: String? = null
     private fun log(s: String) = Log.i("YuR65MpvCk", s)
 
     @Before fun setUp() {
@@ -59,7 +60,8 @@ class R65MpvCookiesDeviceTest {
                     return MockResponse.Builder().addHeader("Set-Cookie", "sess=$SESSION; Path=/").body("<html>page</html>").build()
                 }
                 val cookie = request.headers["Cookie"].orEmpty()
-                if (!cookie.contains("sess=$SESSION") || request.headers["Referer"] != REFERER) {
+                val agentOk = wantAgent == null || request.headers["User-Agent"] == wantAgent
+                if (!cookie.contains("sess=$SESSION") || request.headers["Referer"] != REFERER || !agentOk) {
                     refused.incrementAndGet()
                     log("refused ${request.url.encodedPath} ua=${request.headers["User-Agent"]} cookie=${cookie.isNotEmpty()} referer=${request.headers["Referer"]}")
                     return MockResponse.Builder().code(403).build()
@@ -80,6 +82,7 @@ class R65MpvCookiesDeviceTest {
     @After fun tearDown() {
         rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].closeVideoPlayer() }
         VideoPrefs.setEngine(ctx, VideoPrefs.Engine.AUTO)
+        dev.asfakul.yumeiro.player.VideoAgent.set(ctx, dev.asfakul.yumeiro.player.VideoAgent.Mode.AUTO, "")
         NetworkClient.cookies.clear()
         server.close()
     }
@@ -111,12 +114,24 @@ class R65MpvCookiesDeviceTest {
     @Test fun bothEnginesSendTheSessionCookie() {
         FirstRun.toTabs(rule)
         val fails = listOf(play(VideoPrefs.Engine.MEDIA3, "/m3.mp4"), play(VideoPrefs.Engine.MPV, "/mpv.mp4")).filter { it.isNotEmpty() }
-        log("R65_MPV_COOKIE ${if (fails.isEmpty()) "PASS" else "FAIL $fails"}")
+        assertTrue(fails.toString(), fails.isEmpty())
+        log("R65_MPV_COOKIE PASS")
+    }
+
+    /** Settings → Video user agent (Custom) reaches every request of both engines; the host refuses any other agent. */
+    @Test fun customVideoAgentReachesBothEngines() {
+        FirstRun.toTabs(rule)
+        dev.asfakul.yumeiro.player.VideoAgent.set(ctx, dev.asfakul.yumeiro.player.VideoAgent.Mode.CUSTOM, AGENT)
+        wantAgent = AGENT
+        val fails = listOf(play(VideoPrefs.Engine.MEDIA3, "/ua-m3.mp4"), play(VideoPrefs.Engine.MPV, "/ua-mpv.mp4")).filter { it.isNotEmpty() }
+        wantAgent = null
+        log("R65_VIDEO_AGENT ${if (fails.isEmpty()) "PASS" else "FAIL $fails"}")
         assertTrue(fails.toString(), fails.isEmpty())
     }
 
     companion object {
         const val SESSION = "yu20abc"
         const val REFERER = "https://site.example/"
+        const val AGENT = "YumeiroTest/20 (custom)"
     }
 }

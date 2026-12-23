@@ -8,6 +8,7 @@ package dev.asfakul.yumeiro.ui.screens.settings
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.player.VideoAgent
 import dev.asfakul.yumeiro.ui.theme.pageBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -97,6 +99,21 @@ private fun <T> ChoiceRow(title: String, tag: String, options: List<T>, selected
     )
 }
 
+/** 22-Dec item 20: the agent online videos are played with; Custom shows a field for it. */
+@Composable
+private fun VideoAgentRow() {
+    val context = LocalContext.current
+    remember(context) { VideoAgent.init(context); true }
+    val mode by VideoAgent.mode.collectAsState()
+    val saved by VideoAgent.custom.collectAsState()
+    ChoiceRow(tr(R.string.video_agent, "Video user agent"), "qa_video_agent", VideoAgent.Mode.entries, mode, { it.label }, { it.detail }) { VideoAgent.set(context, it) }
+    if (mode == VideoAgent.Mode.CUSTOM) {
+        var text by remember { mutableStateOf(saved) }
+        OutlinedTextField(text, { text = it.take(VideoAgent.MAX); VideoAgent.set(context, VideoAgent.Mode.CUSTOM, text) }, singleLine = true,
+            label = { Text(stringResource(R.string.ws_agent_link)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("qa_video_agent_custom"))
+    }
+}
+
 @Composable
 fun QualityAndAudioCard() {
     val context = LocalContext.current
@@ -125,6 +142,8 @@ fun QualityAndAudioCard() {
         ChoiceRow(tr(R.string.default_speed, "Default speed"), "qa_speed", VideoPrefs.SPEEDS, speed, { if (it == 1f) tr(R.string.normal_1x, "Normal (1x)") else "${it}x" }) { VideoPrefs.setSpeed(context, it) }
         SettingsDivider()
         SettingsToggleRow(tr(R.string.resume_playback, "Resume playback"), tr(R.string.continue_where_you_left_off_off, "Continue where you left off. Off: every video starts from the beginning"), resume, { VideoPrefs.setResume(context, it) }, "qa_resume")
+        SettingsDivider()
+        VideoAgentRow()
         SettingsDivider()
         // B17: search the other installed extensions for the same title and play the first working source.
         remember(context) { dev.asfakul.yumeiro.online.OtherSources.init(context); true }

@@ -32,7 +32,10 @@ object OnlinePlayback {
             formatFromSource = !isYouTubePage(link.url),
             // Like CloudStream: a desktop-browser UA unless the extension asks for another one. Many
             // video hosts answer 401/403 to the player's default UA.
-            userAgent = link.headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value ?: com.lagradost.cloudstream3.USER_AGENT,
+            // 22-Dec item 20: Settings → Video user agent can replace it.
+            userAgent = dev.asfakul.yumeiro.player.VideoAgent.agentFor(
+                link.headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value, com.lagradost.cloudstream3.USER_AGENT,
+            ),
             referer = link.referer ?: link.headers.entries.firstOrNull { it.key.equals("Referer", true) }?.value,
             headers = headers,
             logoUrl = poster,

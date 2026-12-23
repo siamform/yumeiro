@@ -5125,6 +5125,15 @@
     <string name="ws_adblock_link">Ad blocking</string>
     <string name="ws_adblock_link_line">Block lists, manual blocklist and whitelist</string>
     <string name="ws_add_list_hint">List address (https://…)</string>
+    <string name="video_agent">Video user agent</string>
+    <string name="video_agent_auto_line">The extension\'s own agent, else a desktop browser</string>
+    <string name="video_agent_browser">Mobile browser</string>
+    <string name="video_agent_browser_line">Chrome on Android</string>
+    <string name="video_agent_player">Media player</string>
+    <string name="video_agent_player_line">What Android video players send</string>
+    <string name="video_agent_vlc">VLC</string>
+    <string name="video_agent_vlc_line">Many IPTV and file hosts expect it</string>
+    <string name="video_agent_custom_line">The agent you type below</string>
     <string name="ws_agent_android">Android default</string>
     <string name="ws_agent_android_line">The WebView\'s own user agent</string>
     <string name="ws_agent_auto">Automatic (recommended)</string>
