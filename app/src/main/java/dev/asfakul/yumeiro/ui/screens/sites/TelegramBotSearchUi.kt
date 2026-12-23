@@ -66,8 +66,7 @@ internal fun TelegramBotSearch(s: TgSession, library: TgLibrary, onBack: () -> U
             search = { b, q -> engine.search(b, q) },
             press = { h -> h.button?.let { engine.press(h.bot, it) }.orEmpty() },
             thumb = { id -> library.smallFile(id) },
-            play = { v, bot -> TgPlay.play(context, s, v, "@$bot") },
-            download = { v, bot -> TgPlay.download(context, s, v, "@$bot") },
+            open = { v, bot, save -> if (save) TgPlay.download(context, s, v, "@$bot") else TgPlay.play(context, s, v, "@$bot") },
         )
     }
     TgBotSearchPage(bots, actions, onBack)
@@ -80,8 +79,8 @@ internal class BotActions(
     val search: suspend (List<String>, String) -> List<TgBotSearch.Hit>,
     val press: suspend (TgBotSearch.Hit) -> List<TgBotSearch.Hit>,
     val thumb: suspend (Int) -> String?,
-    val play: (TgVideo, String) -> Unit,
-    val download: ((TgVideo, String) -> Unit)? = null,
+    /** Plays a bot's video, or downloads it when the third argument is true. */
+    val open: (TgVideo, String, Boolean) -> Unit,
 )
 
 /** The page's results and whether a search is running. */
@@ -193,7 +192,7 @@ private fun BotHitRow(i: Int, h: TgBotSearch.Hit, busy: Boolean, actions: BotAct
     when {
         v != null -> TgVideoTile(
             v, title = h.title, thumb = { if (v.thumbFileId != 0) actions.thumb(v.thumbFileId) else null }, progress = 0f,
-            onPlay = { actions.play(v, h.bot) }, onDownload = actions.download?.let { d -> { d(v, h.bot) } }, modifier = Modifier.testTag("tg_bot_video_$i"),
+            onPlay = { actions.open(v, h.bot, false) }, onDownload = { actions.open(v, h.bot, true) }, modifier = Modifier.testTag("tg_bot_video_$i"),
         )
         h.button != null -> GlassOutlinedButton(
             onClick = onPress, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("tg_bot_button_$i"),

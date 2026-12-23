@@ -132,7 +132,7 @@ class R67TgBotSearchDeviceTest {
                     TgBotSearchPage(bots, BotActions(
                         add = { TgBotSearch.Bots.add(ctx, it) }, remove = { TgBotSearch.Bots.remove(ctx, it) },
                         search = { b, q -> engine.search(b, q) }, press = { h -> engine.press(h.bot, h.button!!) },
-                        thumb = { null }, play = { v, b -> played += v to b }, download = { v, _ -> saved += v.fileId },
+                        thumb = { null }, open = { v, b, save -> if (save) saved += v.fileId else played += v to b },
                     ), onBack = {})
                 }
             }
