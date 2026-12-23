@@ -248,7 +248,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleRelease(): ListenableFuture<*> {
         released = true
-        main.removeCallbacks(stallCheck); main.removeCallbacks(loadAnyway); loadPending = false
+        main.removeCallbacks(stallCheck)
         fontScope.cancel()
         holder?.removeCallback(holderCallback); holder = null
         val m = mpv; mpv = null
@@ -331,7 +331,6 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     private fun attach(s: Surface) {
         surface = s
-        if (loadPending) { loadPending = false; main.removeCallbacks(loadAnyway); loadNow(); return }
         onNative { m ->
             m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize)
             // A file that started with no picture output has its video track off; turn it back on.
@@ -347,28 +346,12 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     private fun detach() {
         if (surface == null) return
         surface = null
-        onNative { m -> m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() }
-    }
-
-    /**
-     * r70 (TV api34 run 51340498405): a file opened before its video surface exists starts its decoder with no
-     * picture output, and the decoder is opened a second time when the surface arrives. On Android TV
-     * (c2.goldfish.h264, mediacodec-copy) that second open never returned, and it held libmpv's core, so even the
-     * software fallback ([stallCheck]) could not run. When a view is set but its surface is not ready yet, the file
-     * now waits for it (at most [MpvSurfaceWait.SURFACE_WAIT_MS]) and the decoder opens once, with its output in place.
-     */
-    private var loadPending = false
-    private val loadAnyway = Runnable { if (loadPending && !released) { loadPending = false; loadNow() } }
-
-    private fun load() {
-        main.removeCallbacks(loadAnyway)
-        loadPending = MpvSurfaceWait.waitForSurface(surface != null, holder != null || texture != null)
-        if (loadPending) { main.postDelayed(loadAnyway, MpvSurfaceWait.SURFACE_WAIT_MS); return }
-        loadNow()
+        // r70: no picture output, no video decoding (it is reopened, once, when a surface comes back; see load()).
+        onNative { m -> runCatching { m.setPropertyString("vid", MpvVideoTrack.onLoad(false)) }; m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() }
     }
 
     /** Loads [item] into libmpv with the video's headers, its separate audio tracks, subtitles and the start position. */
-    private fun loadNow() {
+    private fun load() {
         val mi = item ?: return
         val uri = mi.localConfiguration?.uri?.toString() ?: return
         val request = StreamRepository.requestFor(uri) ?: StreamRepository.requestFor(mi.mediaId)
@@ -386,6 +369,12 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             subtitleStyle(m)
             file.lists.forEach { (k, v) -> m.setPropertyNode(k, MPVNode.ArrayNode(v.map { MPVNode.StringNode(it) }.toTypedArray())) }
             if (s != null) { m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize) }
+            // r70 (TV api34 run 51340498405, api36 run 51349149340): a file opened with no surface used to start its
+            // video decoder with no output and open it again when the surface came; that second MediaCodec open
+            // (c2.goldfish.h264, mediacodec-copy) could hang and hold libmpv's core, so the picture and even the
+            // software fallback never came. With no surface the file opens with its video off; [attach] turns it
+            // on, so the decoder opens once, with its output in place.
+            m.setPropertyString("vid", MpvVideoTrack.onLoad(s != null))
             m.command("loadfile", file.url, "replace")
         }
     }

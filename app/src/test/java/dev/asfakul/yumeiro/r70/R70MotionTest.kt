@@ -5,7 +5,7 @@
  */
 package dev.asfakul.yumeiro.r70
 
-import dev.asfakul.yumeiro.player.mpv.MpvSurfaceWait
+import dev.asfakul.yumeiro.player.mpv.MpvVideoTrack
 import dev.asfakul.yumeiro.ui.components.TabItemsMotion
 import dev.asfakul.yumeiro.ui.components.TabSwitch
 import org.junit.Assert.assertEquals
@@ -13,7 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 22-Dec item 7 (title-page tab motion) and the r70 mpv TV fix (open the file once its surface exists). */
+/** 22-Dec item 7 (title-page tab motion) and the r70 mpv fix (the video decoder opens once, with its surface). */
 class R70MotionTest {
     @Test fun rowsOfANewTabPlayOnlyRightAfterTheSwitch() {
         assertTrue(TabItemsMotion.play(switchedAt = 1_000, now = 1_000, reduced = false, lowRam = false))
@@ -40,10 +40,8 @@ class R70MotionTest {
         assertEquals("the same tab again changes nothing", 400L, s.at)
     }
 
-    @Test fun mpvWaitsForTheSurfaceOnlyWhenAViewIsComing() {
-        assertTrue(MpvSurfaceWait.waitForSurface(hasSurface = false, viewSet = true))
-        assertFalse(MpvSurfaceWait.waitForSurface(hasSurface = true, viewSet = true))
-        assertFalse("audio-only or background: no view, open at once", MpvSurfaceWait.waitForSurface(hasSurface = false, viewSet = false))
-        assertTrue(MpvSurfaceWait.SURFACE_WAIT_MS in 500..3_000)
+    @Test fun mpvOpensTheVideoOnlyOnceItsSurfaceExists() {
+        assertEquals("auto", MpvVideoTrack.onLoad(hasSurface = true))
+        assertEquals("no surface yet: video off until attach turns it on", "no", MpvVideoTrack.onLoad(hasSurface = false))
     }
 }

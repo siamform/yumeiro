@@ -259,11 +259,8 @@ object MpvErrors {
         PlaybackException("mpv could not play this file (mpv error $mpvError)", null, code(mpvError))
 }
 
-/** r70 (TV run 51340498405): a file opens once its picture output exists, when a view is coming (MpvPlayer.load). */
-object MpvSurfaceWait {
-    /** How long a file waits for the video surface of a view that is set but not ready yet. */
-    const val SURFACE_WAIT_MS = 1_500L
-
-    /** Pure: wait when a view is set but its surface is not ready; audio-only / background opens at once. */
-    fun waitForSurface(hasSurface: Boolean, viewSet: Boolean): Boolean = !hasSurface && viewSet
+/** r70 (TV run 51340498405, api36 run 51349149340): the video track a file opens with (MpvPlayer.load / attach). */
+object MpvVideoTrack {
+    /** Pure: with a surface the video plays at once; without one it stays off until the surface comes. */
+    fun onLoad(hasSurface: Boolean): String = if (hasSurface) "auto" else "no"
 }
