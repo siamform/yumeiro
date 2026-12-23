@@ -75,7 +75,12 @@ class R65MpvCookiesDeviceTest {
                 return b.body(Buffer().write(clip, from.toInt(), (to - from + 1).toInt())).build()
             }
         }
-        server.start()
+        // The device's own network address: the app sends loopback addresses through its cookie-free local client
+        // (its own proxies), so a 127.0.0.1 server would never see the shared session cookie (run 51264845173).
+        val lan = java.net.NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
+            .flatMap { it.inetAddresses.toList() }.firstOrNull { it is java.net.Inet4Address && !it.isLoopbackAddress }
+        if (lan != null) server.start(lan, 0) else server.start()
+        log("server ${server.url("/")}")
         PlaybackDiagnostics.reset("")
     }
 
@@ -100,6 +105,7 @@ class R65MpvCookiesDeviceTest {
         rule.runOnUiThread { OnlinePlayback.play(ctx, "Cookie test", link, emptyList()) }
         val wantMpv = engine == VideoPrefs.Engine.MPV
         runCatching { rule.waitUntil(60_000) { PlaybackDiagnostics.state.value.firstFrame && position() >= 1_500 && onMpv() == wantMpv } }
+        FirstRun.shot("r65_cookie_${engine.name.lowercase()}_${path.trim('/').substringBefore('.')}")
         val s = PlaybackDiagnostics.state.value
         val line = "$engine frame=${s.firstFrame} mpv=${onMpv()} pos=${position()} served=${served.get()} refused=${refused.get()} err=${s.error}"
         log(line)

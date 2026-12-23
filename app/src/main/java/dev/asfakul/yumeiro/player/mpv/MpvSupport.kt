@@ -26,7 +26,10 @@ object MpvOptions {
      * work), software FFmpeg when the phone has no decoder for the codec. That fallback is the reason mpv is here.
      */
     fun global(lowEnd: Boolean, caFile: String): Map<String, String> = linkedMapOf(
-        "vo" to "gpu",
+        // r65 (online player, run 51264845173): no picture output until a surface is attached. With "gpu" here a
+        // file opened before the surface made libmpv fail its video output ("Missing surface pointer") and play the
+        // file without video; the surface turns "gpu" on when it arrives.
+        "vo" to "null",
         "gpu-context" to "android",
         "opengl-es" to "yes",
         "hwdec" to "mediacodec-copy",

@@ -87,7 +87,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     private var speed = 1f
     private var volume = 1f
     private var trackParams: TrackSelectionParameters = TrackSelectionParameters.DEFAULT
-    private var surface: Surface? = null
+    @Volatile private var surface: Surface? = null
     private var surfaceSize = "0x0"
     private val holderCallback = object : SurfaceHolder.Callback {
         override fun surfaceCreated(holder: SurfaceHolder) = attach(holder.surface)
@@ -116,7 +116,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             when (property) {
                 "time-pos" -> {
                     timePosS = value
-                    if (voReady && !frameShown) { frameShown = true; framePending = true; changed() }
+                    if (voReady && surface != null && !frameShown) { frameShown = true; framePending = true; changed() }
                 }
                 "duration" -> durationS = value
                 "demuxer-cache-time" -> cacheS = value
@@ -276,7 +276,11 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     private fun attach(s: Surface) {
         surface = s
-        onNative { m -> m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize) }
+        onNative { m ->
+            m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize)
+            // A file that started with no picture output has its video track off; turn it back on.
+            if (runCatching { m.getPropertyString("vid") }.getOrNull() == "no") runCatching { m.setPropertyString("vid", "auto") }
+        }
     }
 
     private fun sized(w: Int, h: Int) {
