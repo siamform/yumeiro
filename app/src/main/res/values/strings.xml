@@ -425,6 +425,8 @@
     <string name="join_the_yumeiro_community">Join the Yumeiro community</string>
     <string name="get_yumeiro_news_first_on_telegram">Get Yumeiro news first on Telegram, ask for help and share ideas.</string>
     <string name="closes_in_s">Closes in %1$ss</string>
+    <string name="follow_strict_body">Yumeiro is free and made by one developer. Join the community to keep it growing: pick one to continue.</string>
+    <string name="follow_strict_hint">Open one to continue</string>
     <string name="yume_guide">Yume · guide</string>
     <string name="clear_all_notifications">Clear all notifications?</string>
     <string name="they_are_removed_from_this_page">They are removed from this page. Your settings stay the same.</string>
