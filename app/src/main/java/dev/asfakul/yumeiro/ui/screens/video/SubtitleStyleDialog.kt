@@ -114,6 +114,9 @@ fun SubtitleStyleEditor(modifier: Modifier = Modifier) {
             }
         }
 
+        Label(tr(R.string.sub_font, "FONT"))
+        SubtitleFontPicker(s)
+
         Label("BACKGROUND")
         ChipRow(SubtitleStyle.Edge.entries.map { it.label to it }, current = s.edge.takeIf { !s.followSystem }, tag = "sub_edge") { v -> change { it.copy(edge = v) } }
 
@@ -187,7 +190,8 @@ private fun SubtitlePreview(s: SubtitleStyle) {
     ) {
         Text(
             stringResource(R.string.subtitles_look_like_this),
-            style = TextStyle(color = color, fontSize = size, fontWeight = if (!s.followSystem && s.bold) FontWeight.Bold else FontWeight.Normal, shadow = shadow, textAlign = TextAlign.Center),
+            style = TextStyle(color = color, fontSize = size, fontWeight = if (!s.followSystem && s.bold) FontWeight.Bold else FontWeight.Normal, shadow = shadow, textAlign = TextAlign.Center,
+                fontFamily = subtitleFontFamily(if (s.followSystem) dev.asfakul.yumeiro.player.SubtitleFonts.DEFAULT else s.font)),
             modifier = Modifier
                 .padding(bottom = (10 + (if (s.followSystem) 0f else s.lift) * 120).dp)
                 .then(if (edge == SubtitleStyle.Edge.BOX) Modifier.background(Color.Black.copy(alpha = 0.7f)) else Modifier)

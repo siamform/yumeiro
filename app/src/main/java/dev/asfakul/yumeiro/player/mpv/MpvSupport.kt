@@ -48,6 +48,18 @@ object MpvOptions {
         "subs-with-matching-audio" to "yes",
     )
 
+    /**
+     * 22-Dec item 18: libmpv's subtitle font. [family] null = libass's default; otherwise text subtitles use it and
+     * ASS / SSA styles take it too (only the font is overridden). Commas and '=' would split mpv's list. Pure.
+     */
+    fun subtitleFont(family: String?): Map<String, String> {
+        val f = family?.replace(Regex("[,=\\r\\n\"]"), " ")?.trim()?.takeIf { it.isNotEmpty() }
+        return linkedMapOf(
+            "sub-font" to (f ?: "sans-serif"),
+            "sub-ass-style-overrides" to (f?.let { "FontName=$it" } ?: ""),
+        )
+    }
+
     /** mpv takes seconds as text. */
     fun seconds(ms: Long): String = String.format(Locale.US, "%.3f", ms / 1000.0)
 

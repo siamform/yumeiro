@@ -5824,4 +5824,22 @@
     <string name="auto_download_titles">Titles</string>
     <string name="auto_download_no_titles">Add a series to My List to pick it here</string>
     <string name="pause_youre_watching">You\'re watching</string>
+    <string name="sub_font">FONT</string>
+    <string name="sub_font_add">+ Add font</string>
+    <string name="sub_font_added">Font added: %1$s</string>
+    <string name="sub_font_bad">This font can\'t be used</string>
+    <string name="sub_font_no_picker">No file picker on this device</string>
+    <string name="sub_font_remove">Remove %1$s</string>
+    <string name="sub_font_err_open">The file can\'t be opened</string>
+    <string name="sub_font_err_big">The font is too big</string>
+    <string name="sub_font_err_type">This is not a .ttf or .otf font</string>
+    <string name="sub_font_err_read">Android can\'t read this font</string>
+    <string name="sub_font_err_save">The font couldn\'t be saved</string>
+    <string name="sub_font_default">Default</string>
+    <string name="sub_font_sans">Sans</string>
+    <string name="sub_font_serif">Serif</string>
+    <string name="sub_font_mono">Mono</string>
+    <string name="sub_font_condensed">Condensed</string>
+    <string name="sub_font_casual">Casual</string>
+    <string name="sub_font_cursive">Handwriting</string>
 </resources>

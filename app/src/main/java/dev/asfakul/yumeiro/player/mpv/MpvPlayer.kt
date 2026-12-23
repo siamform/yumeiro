@@ -32,6 +32,11 @@ import dev.asfakul.yumeiro.stream.StreamRepository
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
 import java.util.concurrent.Executors
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * r65 (agent-1-player): libmpv as Yumeiro's second playback engine, behind the Media3 [Player] interface, so the
@@ -72,6 +77,8 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     @Volatile private var framePending = false
     @Volatile private var trackList: List<MpvTracks.Track> = emptyList()
     @Volatile private var error: PlaybackException? = null
+    // 22-Dec item 18: the chosen subtitle font follows the style while this player lives.
+    private val fontScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
 
     // ---- state owned by main ----
     private var item: MediaItem? = null
@@ -214,6 +221,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleRelease(): ListenableFuture<*> {
         released = true
+        fontScope.cancel()
         holder?.removeCallback(holderCallback); holder = null
         val m = mpv; mpv = null
         nativeThread.execute {
@@ -294,9 +302,26 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         onNative { m ->
             m.setPropertyBoolean("pause", pause)
             file.strings.forEach { (k, v) -> m.setPropertyString(k, v) }
+            subtitleFont(m)
             file.lists.forEach { (k, v) -> m.setPropertyNode(k, MPVNode.ArrayNode(v.map { MPVNode.StringNode(it) }.toTypedArray())) }
             if (s != null) { m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO) }
             m.command("loadfile", file.url, "replace")
+        }
+    }
+
+    /** 22-Dec item 18: the style's font for every subtitle libmpv draws (text and ASS / SSA alike). Native thread. */
+    private fun subtitleFont(m: MPV) {
+        val st = dev.asfakul.yumeiro.player.SubtitleStyleSettings.style.value
+        val family = if (st.followSystem) null else dev.asfakul.yumeiro.player.SubtitleFonts.mpvFamily(app, st.font)
+        MpvOptions.subtitleFont(family).forEach { (k, v) -> runCatching { m.setPropertyString(k, v) } }
+    }
+
+    init {
+        fontScope.launch {
+            dev.asfakul.yumeiro.player.SubtitleStyleSettings.style
+                .map { if (it.followSystem) dev.asfakul.yumeiro.player.SubtitleFonts.DEFAULT else it.font }
+                .distinctUntilChanged().drop(1)
+                .collect { onNative { m -> subtitleFont(m) } }
         }
     }
 
@@ -317,6 +342,8 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         `is`.xyz.mpv.Utils.copyAssets(app) // cacert.pem for libmpv's own TLS, fonts.conf for libass
         val m = MPV(app, app.filesDir.resolve("mpv").path, app.cacheDir.resolve("mpv").path)
         MpvOptions.global(dev.asfakul.yumeiro.DeviceClass.lowEnd, app.filesDir.resolve("cacert.pem").path).forEach { (k, v) -> m.setOptionString(k, v) }
+        // 22-Dec item 18: fonts the user added are found by name.
+        m.setOptionString("sub-fonts-dir", dev.asfakul.yumeiro.player.SubtitleFonts.dir(app).apply { mkdirs() }.path)
         m.setPropertyDouble("speed", speed.toDouble())
         m.setPropertyDouble("volume", (volume * 100).toDouble())
         m.addObserver(observer)
