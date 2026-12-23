@@ -331,9 +331,24 @@ object UniversalAdd {
                 }
                 Kind.TACHI_APK -> Outcome(Kind.TACHI_APK, installApk(context, head))
                 Kind.SKY_PLUGIN -> error(notYetMessage(Kind.SKY_PLUGIN))
-                else -> error(tr(R.string.ua_unknown_file, "This file isn't an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk)"))
+                Kind.MIRUTIME_REPO -> Outcome(Kind.MIRUTIME_REPO, installLua(context, uri, displayName))
+                else -> error(tr(R.string.ua_unknown_file, "This file isn't an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk, MiruTime .lua)"))
             }
         }
+    }
+
+    /** #109 item 6: a MiruTime plugin `.lua` from storage is kept as a one-file repository and installed right away. */
+    private suspend fun installLua(context: Context, uri: Uri, displayName: String?): String {
+        val reg = dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(MAX_BYTES) } ?: error(tr(R.string.ua_could_not_open_file, "Could not open the file"))
+        require(dev.asfakul.yumeiro.sources.ecosystem.MiruIndexParser.single(String(bytes, Charsets.UTF_8), "x.lua") != null) {
+            tr(R.string.ua_unknown_file, "This file isn't an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk, MiruTime .lua)")
+        }
+        val url = reg.saveLocal(context, displayName ?: "plugin.lua", bytes)
+        val parsed = reg.addRepo(context, url).getOrThrow()
+        val repo = reg.state.value.repos.first { it.url == url }
+        val done = reg.install(context, repo, parsed.plugins.single()).getOrThrow()
+        return tr(R.string.ua_installed, "%1\$s installed", done.name)
     }
 
     private suspend fun addAs(context: Context, kind: Kind, url: String, body: ByteArray?): Outcome = when (kind) {

@@ -209,4 +209,24 @@ class R65MiruTimeDeviceTest {
         log("R_video PASS")
         log("RESULT PASS")
     }
+
+    /** #109 item 6: "install .lua files directly from the device's storage" — the file is kept and installed at once. */
+    @Test fun luaFileFromStorageInstallsAndWorks() = runBlocking {
+        val code = manga.replace("yumanga", "yufile").replace("Yu Manga Shelf", "Yu File Comics")
+        val f = java.io.File(ctx.cacheDir, "Yu File Comics.lua").apply { writeText(code) }
+        val outcome = dev.asfakul.yumeiro.sources.UniversalAdd.addFile(ctx, android.net.Uri.fromFile(f), f.name).getOrThrow()
+        log("R_file ${outcome.message}")
+        assertEquals(dev.asfakul.yumeiro.sources.UniversalAdd.Kind.MIRUTIME_REPO, outcome.kind)
+        val local = EcosystemRegistry.state.value.repos.single { it.url.startsWith(EcosystemRegistry.LOCAL_SCHEME) && "Yu_File_Comics" in it.url }
+        try {
+            val mp = SourceHub.mangaProviders().firstOrNull { it.name == "Yu File Comics" }
+            assertNotNull("the picked file is a manga source: ${SourceHub.mangaProviders().map { it.name }}", mp)
+            val ch = mp!!.chapters(mp.popular(1).items.single().url).single()
+            assertEquals(listOf("$base/m/p1.png", "$base/m/p2.png"), mp.pages(ch.url).map { it.imageUrl })
+            log("RESULT_FILE PASS")
+        } finally {
+            EcosystemRegistry.state.value.installed.filter { it.repoUrl == local.url }.forEach { EcosystemRegistry.uninstall(ctx, it.key) }
+            EcosystemRegistry.removeRepo(ctx, local.url)
+        }
+    }
 }

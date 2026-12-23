@@ -4561,7 +4561,7 @@
     <string name="ua_kind_lnreader">LNReader plugin list</string>
     <string name="ua_not_yet">This is a %1$s. Yumeiro recognises it, but can\'t run it in this version yet. Nothing was added.</string>
     <string name="ua_installed">%1$s installed</string>
-    <string name="ua_unknown_file">This file isn\'t an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk)</string>
+    <string name="ua_unknown_file">This file isn\'t an extension Yumeiro knows (.cs3, Aniyomi or Mihon .apk, MiruTime .lua)</string>
     <string name="ua_cs_repo_added">%1$s added. Its extensions are in the market</string>
     <string name="ua_tachi_repo_added">%1$s repository added (%2$s extensions)</string>
     <string name="ua_added">%1$s added</string>

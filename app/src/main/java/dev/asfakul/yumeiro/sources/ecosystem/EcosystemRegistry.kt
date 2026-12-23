@@ -267,6 +267,7 @@ object EcosystemRegistry {
 
     fun removeRepo(context: Context, url: String) {
         val kept = SCOPE.release(context, SCOPE.SCRIPT_REPOS, url)
+        if (!kept && url.startsWith(LOCAL_SCHEME)) runCatching { localFile(context, url).delete() }
         change(context) { s ->
             if (kept) s.repos.firstOrNull { it.url == url }?.let { r -> otherState = otherState.copy(repos = otherState.repos.filterNot { it.url == url } + r) }
             s.copy(repos = s.repos.filterNot { it.url == url })
@@ -477,7 +478,31 @@ object EcosystemRegistry {
 
     // region io
 
+    // region local plugin files (#109 item 6: a MiruTime .lua picked from storage)
+
+    /** Plugin files picked from storage are kept here and read through a [LOCAL_SCHEME] link, like a one-file repository. */
+    const val LOCAL_SCHEME = "yumeiro-local:///"
+
+    private fun localDir(context: Context) = File(context.filesDir, "ecosystem_local").apply { mkdirs() }
+
+    /** Keeps [bytes] as `<name>.lua` and returns its local link (same name = replaced, so a newer file updates it). */
+    fun saveLocal(context: Context, displayName: String, bytes: ByteArray): String {
+        require(bytes.size <= MAX_FILE_BYTES) { "The file is too big" }
+        val name = RepoFormats.safeId(displayName.substringBeforeLast('.').ifBlank { "plugin" }) + ".lua"
+        File(localDir(context), name).writeBytes(bytes)
+        return LOCAL_SCHEME + name
+    }
+
+    private fun localFile(context: Context, url: String): File {
+        val name = url.removePrefix(LOCAL_SCHEME)
+        require(name.isNotEmpty() && '/' !in name && '\\' !in name && !name.startsWith(".")) { "Not a saved plugin file" }
+        return File(localDir(context), name).also { require(it.isFile) { "The saved plugin file is gone; pick it again" } }
+    }
+
+    // endregion
+
     private fun fetchBytes(context: Context, url: String, cap: Long): ByteArray {
+        if (url.startsWith(LOCAL_SCHEME)) return localFile(context, url).also { require(it.length() <= cap) { "The file is too big" } }.readBytes()
         require(url.startsWith("https://") || url.startsWith("http://")) { "Only web links can be used" }
         return NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code}")
