@@ -514,6 +514,8 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.VideoPrefs.quality.value.height.takeIf { it > 0 }?.let { h ->
                 trackSelectionParameters = trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, h).build()
             }
+            // #109 item 4: the preferred audio languages, in order; none of them in the video = its default track.
+            trackSelectionParameters = dev.asfakul.yumeiro.player.AudioPriority.apply(trackSelectionParameters, dev.asfakul.yumeiro.player.VideoPrefs.audioLangs.value)
             if (!PlayerSettings.captionsDefault.value && !offlineSubs) {
                 trackSelectionParameters = trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()

@@ -5821,4 +5821,8 @@
     <string name="auto_download_keep_free">Keep this much space free</string>
     <string name="auto_download_titles">Titles</string>
     <string name="auto_download_no_titles">Add a series to My List to pick it here</string>
+    <string name="preferred_audio_languages">Preferred audio languages</string>
+    <string name="preferred_audio_none">Not set · the video\'s own default track</string>
+    <string name="preferred_audio_hint">The first language a video has is picked when it starts. A video with none of them plays its own default track.</string>
+    <string name="remove_from_list">Remove</string>
 </resources>
