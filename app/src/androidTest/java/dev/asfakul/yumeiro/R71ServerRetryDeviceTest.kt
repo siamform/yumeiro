@@ -35,7 +35,7 @@ class R71ServerRetryDeviceTest {
     }
     @After fun down() { server.close(); ServerRetry.forgetForTest() }
 
-    @Test fun retryAndClearMessage() = runBlocking {
+    @Test fun retryAndClearMessage(): Unit = runBlocking {
         val app = com.lagradost.cloudstream3.app
         server.enqueue(MockResponse.Builder().code(503).body("busy").build())
         server.enqueue(MockResponse.Builder().code(200).body("<html>ok</html>").build())
