@@ -93,10 +93,10 @@ class R65Issue109DeviceTest {
         rule.onNodeWithText("details of Series #30").assertExists()
         open = null; rule.waitForIdle()
         FirstRun.shot("r65_109_3_back")
-        rule.onNodeWithTag("hue_tab_all", true).assertIsNotSelected()
         rule.onNodeWithText("Series #30", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithTag("online_home_list").performScrollToNode(hasTestTag("hue_tabs")); rule.waitForIdle()
         rule.onNodeWithTag("hue_tab_$series", true).assertIsSelected()
+        rule.onNodeWithTag("hue_tab_all", true).assertIsNotSelected()
         log("R65_109_3 PASS")
     }
 }
