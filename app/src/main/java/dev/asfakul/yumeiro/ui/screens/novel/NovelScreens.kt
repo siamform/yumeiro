@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -80,6 +81,7 @@ import dev.asfakul.yumeiro.sources.novel.NovelChapterCache
 import dev.asfakul.yumeiro.sources.novel.NovelOffline
 import dev.asfakul.yumeiro.sources.novel.NovelReaderPrefs
 import dev.asfakul.yumeiro.sources.novel.NovelSpeech
+import dev.asfakul.yumeiro.sources.novel.NovelTranslations
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -890,6 +892,9 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
     var tlOn by remember { mutableStateOf(false) }
     var tlNote by remember { mutableStateOf<String?>(null) }
     var tlDst by remember { mutableStateOf(MangaTranslate.settings(context).dst) }
+    /** #109 item 2: the translation on screen is saved on the phone; [tlRedo] asks for a fresh one. */
+    var tlSaved by remember { mutableStateOf(false) }
+    var tlRedo by remember { mutableIntStateOf(0) }
     val list = rememberLazyListState()
     val surface = remember { androidx.compose.ui.focus.FocusRequester() }
     val nextButton = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -1032,9 +1037,17 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs); keep() }
     }
-    LaunchedEffect(tlOn, paras, tlDst) {
+    // #109 item 2: a chapter translated before opens translated (from the phone, no network).
+    LaunchedEffect(paras, tlDst) {
+        if (paras != null && !tlOn && withContext(Dispatchers.IO) { NovelTranslations.has(context, NovelTranslations.Key(pluginId, current, tlDst)) }) tlOn = true
+    }
+    LaunchedEffect(tlOn, paras, tlDst, tlRedo) {
         val ps = paras ?: return@LaunchedEffect
+        tlSaved = false
         if (!tlOn) { translated = null; return@LaunchedEffect }
+        val originals = ps.map { it.text }
+        val kept = withContext(Dispatchers.IO) { NovelTranslations.load(context, NovelTranslations.Key(pluginId, current, tlDst), originals) }
+        if (kept != null) { translated = kept; tlSaved = true; tlNote = null; return@LaunchedEffect }
         if (!MangaTranslate.allowedOn(context)) { tlNote = tr(R.string.translation_isnt_available_on_this_device, "Translation isn't available on this device"); tlOn = false; return@LaunchedEffect }
         val s = MangaTranslate.settings(context)
         val from = NovelSources.plugin(pluginId)?.languageCode ?: MangaTlPlan.detect(ps.take(20).joinToString(" ") { it.text })
@@ -1046,7 +1059,10 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
                 out += MangaTranslate.texts(context, chunk.map { it.text }, from, s.dst, s.wifiOnly)
                 translated = out.toList() + ps.drop(out.size).map { it.text }
             }
-            if (out.all { it.isBlank() }) { tlNote = tr(R.string.translation_failed_check_the_language_pack, "Translation failed. Check the language pack in Manga translation settings."); translated = null; tlOn = false }
+            if (out.all { it.isBlank() }) { tlNote = tr(R.string.translation_failed_check_the_language_pack, "Translation failed. Check the language pack in Manga translation settings."); translated = null; tlOn = false } else if (NovelTranslations.complete(originals, out)) {
+                val chapterAt = current
+                tlSaved = withContext(Dispatchers.IO) { NovelTranslations.save(context, NovelTranslations.Key(pluginId, chapterAt, s.dst), originals, out) }
+            }
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             tlNote = tr(R.string.novel_translation_failed, "Translation failed: %1\$s", e.message ?: "error"); translated = null; tlOn = false
         }
@@ -1108,6 +1124,14 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
                         onClick = { menu = false; ttsStop(); autoOn = true }, modifier = Modifier.testTag("novel_menu_autoscroll"))
                     if (chapters.isNotEmpty()) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.chapters, "Chapters")) }, leadingIcon = { Icon(Icons.Default.FormatListNumbered, null) },
                         onClick = { menu = false; showChapters = true }, modifier = Modifier.testTag("novel_menu_chapters"))
+                    if (tlSaved) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.novel_translate_again, "Translate again")) }, leadingIcon = { Icon(Icons.Default.Translate, null) },
+                        onClick = {
+                            menu = false; NovelTranslations.delete(context, NovelTranslations.Key(pluginId, current, tlDst)); tlOn = true; tlRedo++
+                        }, modifier = Modifier.testTag("novel_menu_tl_again"))
+                    if (tlSaved) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.novel_delete_translation, "Delete saved translation")) }, leadingIcon = { Icon(Icons.Default.Delete, null) },
+                        onClick = {
+                            menu = false; NovelTranslations.delete(context, NovelTranslations.Key(pluginId, current, tlDst)); tlOn = false; tlSaved = false
+                        }, modifier = Modifier.testTag("novel_menu_tl_delete"))
                     if (webUrl != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.open_in_browser, "Open in browser")) }, leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
                         onClick = { menu = false; openWeb() }, modifier = Modifier.testTag("novel_menu_browser"))
                 }

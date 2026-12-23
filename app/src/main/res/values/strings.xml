@@ -4788,6 +4788,8 @@
     <string name="novel_tts_failed">Read aloud stopped: %1$s</string>
     <string name="novel_translation_failed">Translation failed: %1$s</string>
     <string name="novel_show_original">Show original</string>
+    <string name="novel_translate_again">Translate again</string>
+    <string name="novel_delete_translation">Delete saved translation</string>
     <string name="novel_read_aloud">Read aloud</string>
     <string name="novel_auto_scroll">Auto-scroll</string>
     <string name="novel_tts_prev_para">Previous paragraph</string>
