@@ -87,7 +87,7 @@ object RepoFormats {
     /** [ref] resolved against [base] (absolute links pass through; `./x` and `/x` are handled). */
     fun resolve(base: String, ref: String): String {
         val r = ref.trim()
-        if (r.startsWith("http://") || r.startsWith("https://")) return r
+        if (r.startsWith("http://") || r.startsWith("https://") || r.startsWith(EcosystemRegistry.LOCAL_SCHEME)) return r
         if (r.startsWith("//")) return base.substringBefore("//") + r
         if (r.startsWith("/")) {
             val scheme = base.substringBefore("://")

@@ -226,6 +226,9 @@ class MiruTimePluginsTest {
         val one = RepoFormats.parse(plugin, "https://repo.example/en/testsrc.lua")
         assertNotNull(one)
         assertEquals("testsrc", one!!.plugins.single().id)
+        // A .lua picked from storage keeps its local link as the file to read (it used to be joined onto itself).
+        val local = dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.LOCAL_SCHEME + "Yu_File.lua"
+        assertEquals(local, MiruIndexParser.single(plugin, local)!!.plugins.single().files[MiruIndexParser.FILE])
         assertEquals(setOf("x", "y"), MiruIndexParser.requiredLibs("require_lib(\"x\") require_lib('y') require_lib(z)"))
         assertEquals(UniversalAdd.Kind.MIRUTIME_REPO, UniversalAdd.sniff("https://repo.example/index.yaml", "languages:\n  en:\n    url: \"x\"".toByteArray()))
         assertEquals(UniversalAdd.Kind.MIRUTIME_REPO, UniversalAdd.sniff("https://repo.example/a.lua", plugin.toByteArray()))
