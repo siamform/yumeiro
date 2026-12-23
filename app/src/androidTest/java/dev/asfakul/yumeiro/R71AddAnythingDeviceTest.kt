@@ -89,7 +89,9 @@ class R71AddAnythingDeviceTest {
         FirstRun.dismissPrompts(rule)
         rule.waitForIdle()
         FirstRun.shot("r71_add_anything_home")
-        rule.onNodeWithTag("topbar_yumix_logo", useUnmergedTree = true).performSemanticsAction(SemanticsActions.OnClick)
+        // The logo Row's own tag is "yumix_logo" (topbar_yumix_logo is only its tour key, not a test tag; run 51442818219).
+        rule.waitUntil(30_000) { rule.onAllNodesWithTag("yumix_logo", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithTag("yumix_logo", useUnmergedTree = true)[0].performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("space_add_anything", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("space_add_anything", useUnmergedTree = true).performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("add_anything_field").fetchSemanticsNodes().isNotEmpty() }

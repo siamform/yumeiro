@@ -78,6 +78,10 @@ class R72HomeMixDeviceTest {
         assertEquals("a Top Rated row is not Hot", 0, shown("R72 Not Hot"))
         val sub = rule.onAllNodes(hasText("of your extensions", substring = true) and inShelf, true).fetchSemanticsNodes().size
         FirstRun.shot("r72_home_mix_hot")
+        // The 2 GB phone laid the lazy row out again after the shot and the card had left it (run 51442818219):
+        // it is scrolled back into view right before the tap.
+        runCatching { list[0].performScrollToNode(hasText("R72 Beta Mix", substring = true)) }
+        rule.waitUntil(10_000) { shown("R72 Beta Mix") > 0 }
         rule.onAllNodes(hasText("R72 Beta Mix", substring = true) and inShelf, true)[0].performClick()
         rule.waitForIdle()
         assertEquals("an extension card opens in its extension", "ExtB", opened?.api)
