@@ -76,6 +76,8 @@ class R69RatingsDeviceTest {
     }
 
     @Before fun setUp() {
+        // The app's start-up: CloudStream's id keys (without them AniList / IMDb ids share one key).
+        dev.asfakul.yumeiro.online.OnlineRuntime.init(ctx)
         OnlineSettings.init(ctx)
         oldTrakt = OnlineSettings.secret("trakt_client"); oldRefract = OnlineSettings.secret("refract_key")
         OnlineSettings.setSecret(ctx, "trakt_client", "r69client")
