@@ -126,7 +126,12 @@ class R72ExtensionOrderDeviceTest {
             rule.waitForIdle()
             wait("$b dragged below $a") { rows().take(2) == listOf(a, b) }
             press("online_filter_order_down_$a")
-        } else press("online_filter_order_up_$b")
+        } else {
+            // With the remote: $a back up with its up arrow, then down again (the top row's up arrow is off).
+            press("online_filter_order_up_$a")
+            wait("$a back on top") { rows().take(2) == listOf(a, b) }
+            press("online_filter_order_down_$a")
+        }
         wait("top two are $b, $a") { rows().take(3) == listOf(b, a, c) }
         val shown = rows()
         FirstRun.shot("r72order_editor")

@@ -528,6 +528,9 @@ private fun PickSourcePrompt(state: OnlineSession.State, compact: Boolean) {
                     Column(Modifier.weight(1f)) {
                         Text(l.name.ifBlank { l.source }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (line.isNotBlank()) Text(line, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // 22-Dec item 34: the same badges as the watch page's source rows.
+                        val sd = remember(l, state.version) { dev.asfakul.yumeiro.online.SourceDetails.of(l, state.version) }
+                        SourceBadgeRow(sd, Color.White.copy(alpha = 0.75f), SpotifyGreen, showQuality = badges)
                     }
                     var info by remember { mutableStateOf(false) }
                     SourceInfoButton(Color.White.copy(alpha = 0.6f)) { info = true }
@@ -659,9 +662,15 @@ private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> U
     // r37 item 24: the picked extension had nothing; Yumeiro found sources elsewhere and goes on.
     if (state.fallback) { Column(Modifier.align(Alignment.Center)) { ExtensionFallbackCard(state, compact = true) }; return }
     state.offer?.let { o -> Column(Modifier.align(Alignment.Center)) { AlternativeOfferCard(state, o, compact = true) }; return }
-    Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp).testTag("online_resolving"), horizontalAlignment = Alignment.CenterHorizontally) {
+    val wide = dev.asfakul.yumeiro.ui.screens.watch.LocalWatchWide.current
+    Column(
+        Modifier.align(Alignment.Center).then(if (wide) Modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()) else Modifier)
+            .padding(horizontal = 24.dp).testTag("online_resolving"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         if (state.picking && state.phase != OnlineSession.Phase.FAILED) {
-            PickSourcePrompt(state, compact = true)
+            // r72 (TV): no source rows under a wide page, so the prompt lists them itself.
+            PickSourcePrompt(state, compact = !dev.asfakul.yumeiro.ui.screens.watch.LocalWatchWide.current)
         } else if (state.phase == OnlineSession.Phase.FAILED) {
             Icon(Icons.Default.ErrorOutline, null, tint = WarnColor, modifier = Modifier.size(28.dp))
             Spacer(Modifier.height(6.dp))
