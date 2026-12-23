@@ -334,7 +334,8 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         onNative { m ->
             m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize)
             // A file that started with no picture output has its video track off; turn it back on.
-            if (runCatching { m.getPropertyString("vid") }.getOrNull() == "no") runCatching { m.setPropertyString("vid", "auto") }
+            // r70 (api36 run 51353528229): tracked here, not read back from mpv (mid-load it does not read "no").
+            MpvVideoTrack.onAttach(videoOff)?.let { v -> videoOff = false; runCatching { m.setPropertyString("vid", v) } }
         }
     }
 
@@ -343,11 +344,14 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         onNative { it.setPropertyString("android-surface-size", surfaceSize) }
     }
 
+    /** The video track was turned off for want of a surface (read / written on the native thread only). */
+    @Volatile private var videoOff = false
+
     private fun detach() {
         if (surface == null) return
         surface = null
         // r70: no picture output, no video decoding (it is reopened, once, when a surface comes back; see load()).
-        onNative { m -> runCatching { m.setPropertyString("vid", MpvVideoTrack.onLoad(false)) }; m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() }
+        onNative { m -> videoOff = true; runCatching { m.setPropertyString("vid", MpvVideoTrack.onLoad(false)) }; m.setPropertyString("vo", "null"); m.setOptionString("force-window", "no"); m.detachSurface() }
     }
 
     /** Loads [item] into libmpv with the video's headers, its separate audio tracks, subtitles and the start position. */
@@ -374,6 +378,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             // (c2.goldfish.h264, mediacodec-copy) could hang and hold libmpv's core, so the picture and even the
             // software fallback never came. With no surface the file opens with its video off; [attach] turns it
             // on, so the decoder opens once, with its output in place.
+            videoOff = s == null
             m.setPropertyString("vid", MpvVideoTrack.onLoad(s != null))
             m.command("loadfile", file.url, "replace")
         }

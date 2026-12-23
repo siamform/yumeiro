@@ -43,5 +43,8 @@ class R70MotionTest {
     @Test fun mpvOpensTheVideoOnlyOnceItsSurfaceExists() {
         assertEquals("auto", MpvVideoTrack.onLoad(hasSurface = true))
         assertEquals("no surface yet: video off until attach turns it on", "no", MpvVideoTrack.onLoad(hasSurface = false))
+        // api36 run 51353528229: load (no surface) then attach on the same queue must turn the video back on.
+        assertEquals("auto", MpvVideoTrack.onAttach(videoOff = true))
+        assertEquals("a track the viewer chose is left alone", null, MpvVideoTrack.onAttach(videoOff = false))
     }
 }

@@ -263,4 +263,7 @@ object MpvErrors {
 object MpvVideoTrack {
     /** Pure: with a surface the video plays at once; without one it stays off until the surface comes. */
     fun onLoad(hasSurface: Boolean): String = if (hasSurface) "auto" else "no"
+
+    /** Pure: the `vid` to set when a surface arrives; only a track this player turned off is turned back on. */
+    fun onAttach(videoOff: Boolean): String? = if (videoOff) onLoad(hasSurface = true) else null
 }
