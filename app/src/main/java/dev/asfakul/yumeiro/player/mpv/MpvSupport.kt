@@ -16,6 +16,8 @@ import dev.asfakul.yumeiro.stream.StreamRequest
 import `is`.xyz.mpv.MPVNode
 import java.util.Locale
 
+private val FONT_UNSAFE = Regex("[,=\\r\\n\"]")
+
 /** r65: the libmpv settings Yumeiro uses (pure, unit-tested in MpvSupportTest). */
 object MpvOptions {
     /** What one file needs: the address to open, plain string properties and string-list properties. */
@@ -56,7 +58,7 @@ object MpvOptions {
      * ASS / SSA styles take it too (only the font is overridden). Commas and '=' would split mpv's list. Pure.
      */
     fun subtitleFont(family: String?): Map<String, String> {
-        val f = family?.replace(Regex("[,=\\r\\n\"]"), " ")?.trim()?.takeIf { it.isNotEmpty() }
+        val f = family?.replace(FONT_UNSAFE, " ")?.trim()?.takeIf { it.isNotEmpty() }
         return linkedMapOf(
             "sub-font" to (f ?: "sans-serif"),
             "sub-ass-style-overrides" to (f?.let { "FontName=$it" } ?: ""),

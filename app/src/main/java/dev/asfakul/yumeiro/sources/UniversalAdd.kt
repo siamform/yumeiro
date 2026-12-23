@@ -76,6 +76,8 @@ object UniversalAdd {
         HIKARI_REPO(tr(R.string.ua_kind_hikari, "Hikari extensions repository")),
         /** R28 item 39: Sora (Sulfur) modules: video ones join Sources, manga ones the reader, novel ones Novels. */
         SORA_MODULE(tr(R.string.ua_kind_sora, "Sora module")),
+        /** #109 item 6: a MiruTime index.yaml (or one plugin .lua): novel, manga and video Lua plugins. */
+        MIRUTIME_REPO(tr(R.string.ua_kind_mirutime, "MiruTime plugins")),
         /** R28 item 39: Legado (阅读) book sources, read in Novels. */
         LEGADO_SOURCES(tr(R.string.ua_kind_legado, "Legado book sources")),
         /** R28 item 39: an LNReader plugin list, read in Novels. */
@@ -160,6 +162,8 @@ object UniversalAdd {
             val branches = if (branch.isNotBlank()) listOf(branch) else listOf("builds", "repo", "main", "master")
             val sub = if (p.isBlank()) "" else "$p/"
             for (b in branches) for (f in listOf("repo.json", "index.min.json", "plugins.json", "index.json", "manifest.json")) out += "$raw/$b/$sub$f"
+            // #109 item 6: MiruTime repositories keep an index.yaml on their default branch.
+            out += "$raw/${branch.ifBlank { "HEAD" }}/${sub}index.yaml"
             return out.toList()
         }
         out += clean
@@ -219,6 +223,8 @@ object UniversalAdd {
                 else -> null
             }
         }
+        // #109 item 6: MiruTime repositories are YAML (sources: / languages:) or a single plugin .lua.
+        if (dev.asfakul.yumeiro.sources.ecosystem.MiruIndexParser.looksLike(text)) return Kind.MIRUTIME_REPO
         // Protobuf store index (Mihon v2) has no text marker; trust the file name.
         val path = url.substringBefore('?').lowercase()
         if (path.endsWith("/index.pb") || path.endsWith("/index.pb.gz")) return Kind.TACHI_REPO
@@ -353,7 +359,7 @@ object UniversalAdd {
             .let { Outcome(kind, tr(R.string.ua_nuvio_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources; their streams join a title's sources", it.name, it.plugins.size.toString())) }
         Kind.SKYSTREAM_REPO -> if (kind.notYet) error(notYetMessage(kind)) else dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
-        Kind.ZANGETSU_REPO, Kind.SORA_MODULE -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
+        Kind.ZANGETSU_REPO, Kind.SORA_MODULE, Kind.MIRUTIME_REPO -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
         Kind.LEGADO_SOURCES, Kind.LNREADER_REPO -> dev.asfakul.yumeiro.sources.novel.NovelSources.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_novel_repo_added, "%1\$s added (%2\$s). Install them in Novels → Novel sources", kind.label, it.toString())) }

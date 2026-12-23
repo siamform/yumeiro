@@ -7,6 +7,9 @@ package dev.asfakul.yumeiro.player
 
 import dev.asfakul.yumeiro.online.OnlineSession
 
+private val PAUSE_TAGS = Regex("<[^>]+>")
+private val PAUSE_SPACES = Regex("\\s+")
+
 /**
  * 22-Dec item 9: the "You're watching" card over a paused video (like Netflix's / Prime Video's pause screen): after
  * [WAIT_MS] paused without a touch the controls fade and the title, season / episode and synopsis show; a tap
@@ -41,7 +44,7 @@ object PauseInfo {
     }
 
     /** Extension synopses often carry HTML tags and entities. */
-    internal fun plain(s: String): String = s.replace(Regex("<[^>]+>"), " ")
+    internal fun plain(s: String): String = s.replace(PAUSE_TAGS, " ")
         .replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&nbsp;", " ")
-        .replace(Regex("\\s+"), " ").trim()
+        .replace(PAUSE_SPACES, " ").trim()
 }

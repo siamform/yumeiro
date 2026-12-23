@@ -144,7 +144,7 @@ internal fun ScriptReposTab() {
             item("inst") { SectionTitle(tr(R.string.installed, "Installed"), tr(R.string.sources, "%1\$s sources", state.installed.size.toString())) }
             items(state.installed, key = { "i" + it.key }) { p ->
                 // R28 item 39: a Sora module says where it opens (video in Sources, manga in the reader, novel in Novels).
-                val where = if (p.ecosystem == dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SORA) when (dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.kind(p)) {
+                val where = if (p.ecosystem == dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SORA || p.ecosystem == dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.MIRUTIME) when (dev.asfakul.yumeiro.sources.ecosystem.MiruTimeAdapter.kindOf(p)) {
                     dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.MANGA -> " · " + tr(R.string.manga, "Manga")
                     dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.NOVEL -> " · " + tr(R.string.novel, "Novel")
                     else -> ""

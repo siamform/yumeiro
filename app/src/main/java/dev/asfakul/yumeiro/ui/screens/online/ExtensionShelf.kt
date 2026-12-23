@@ -41,6 +41,8 @@ object ExtensionShelf {
         STREMIO("Stremio", "ST", 0xFF7B5BD6, Opens.HubTab(2)),
         MANGAYOMI("Mangayomi", "MY", 0xFFE0794A, Opens.HubTab(3)),
         SORA("Sora", "SO", 0xFF3FA7D6, Opens.HubTab(5)),
+        // #109 item 6: MiruTime Lua plugins.
+        MIRUTIME("MiruTime", "MT", 0xFFD0697A, Opens.HubTab(5)),
         VEGA("Vega", "VG", 0xFFD65B7B, Opens.HubTab(5)),
         NUVIO("Nuvio", "NV", 0xFF4CAF7A, Opens.HubTab(5)),
         SKYSTREAM("SkyStream", "SK", 0xFF5AA0E6, Opens.HubTab(5)),
@@ -72,6 +74,7 @@ object ExtensionShelf {
 
     fun providerOf(e: SourceHub.Ecosystem): Provider? = when (e) {
         SourceHub.Ecosystem.SORA -> Provider.SORA
+        SourceHub.Ecosystem.MIRUTIME -> Provider.MIRUTIME
         SourceHub.Ecosystem.VEGA -> Provider.VEGA
         SourceHub.Ecosystem.NUVIO -> Provider.NUVIO
         SourceHub.Ecosystem.SKYSTREAM -> Provider.SKYSTREAM
@@ -88,6 +91,7 @@ object ExtensionShelf {
     fun novelProvider(format: String): Provider = when (format) {
         NovelBackends.LEGADO -> Provider.LEGADO
         NovelBackends.SORA -> Provider.SORA
+        NovelBackends.MIRUTIME -> Provider.MIRUTIME
         NovelBackends.MANGAYOMI -> Provider.MANGAYOMI
         else -> Provider.LNREADER
     }
@@ -119,7 +123,11 @@ object ExtensionShelf {
         runCatching {
             EcosystemRegistry.state.value.installed.forEach { p ->
                 val prov = providerOf(p.ecosystem) ?: return@forEach
-                val media = if (p.ecosystem == SourceHub.Ecosystem.SORA) soraMedia(SoraAdapter.kind(p)) else Media.ANIME
+                val media = when (p.ecosystem) {
+                    SourceHub.Ecosystem.SORA -> soraMedia(SoraAdapter.kind(p))
+                    SourceHub.Ecosystem.MIRUTIME -> soraMedia(dev.asfakul.yumeiro.sources.ecosystem.MiruTimeAdapter.kind(p))
+                    else -> Media.ANIME
+                }
                 out += Row("eco:" + p.key, p.name, p.version, prov, media, null, p.lang)
             }
         }
@@ -169,7 +177,7 @@ object ExtensionShelf {
         }
         runCatching { JsSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.MANGAYOMI, null) } }
         runCatching {
-            EcosystemRegistry.state.value.repos.forEach { r -> providerOf(r.ecosystem)?.let { out += Repo(r.url, r.name.ifBlank { host(r.url) }, it, if (it == Provider.SORA) null else Media.ANIME) } }
+            EcosystemRegistry.state.value.repos.forEach { r -> providerOf(r.ecosystem)?.let { out += Repo(r.url, r.name.ifBlank { host(r.url) }, it, if (it == Provider.SORA || it == Provider.MIRUTIME) null else Media.ANIME) } }
         }
         runCatching { NovelSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.LNREADER, Media.NOVEL) } }
         return out.distinctBy { it.provider to it.url }.sortedWith(compareBy({ it.provider.ordinal }, { it.name.lowercase() }))

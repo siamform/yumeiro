@@ -43,6 +43,18 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.player.mpv.MpvSupportKt", // r65 player patterns
+        "dev.asfakul.yumeiro.player.VideoAgentKt", // r65 player patterns
+        "dev.asfakul.yumeiro.player.SubtitleFontsKt", // r65 player patterns
+        "dev.asfakul.yumeiro.player.PauseInfoKt", // r65 player patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruTimeAdapter", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruHostKt", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruHost", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruIndexKt", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruTextKt", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruHtmlKt", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruMapKt", // r65 #109-6 MiruTime patterns
+        "dev.asfakul.yumeiro.sources.ecosystem.MiruCrypto", // r65 #109-6 MiruTime patterns
         "dev.asfakul.yumeiro.online.OnlineSettings", // r63 item 7 per-profile tracker sign-in names
         "dev.asfakul.yumeiro.profiles.ProfilePrefs", // r62 item 7 extension settings file names
         "dev.asfakul.yumeiro.tracking.RefractParse", // r61 Refract poster IMDb ids

@@ -206,6 +206,8 @@ object ProvidersPage {
         CLOUDSTREAM("src_page_cloudstream", Section.VIDEO, null),
         ANIYOMI("src_page_aniyomi", Section.VIDEO, SourcePage.ANIYOMI),
         SORA("src_page_sora", Section.VIDEO, SourcePage.SCRIPTS),
+        // #109 item 6: MiruTime Lua plugins (video, manga and novel rows, as Sora).
+        MIRUTIME("src_page_mirutime", Section.VIDEO, SourcePage.SCRIPTS),
         MANGAYOMI("src_page_js", Section.VIDEO, SourcePage.JS),
         STREMIO("src_page_stremio", Section.VIDEO, SourcePage.STREMIO),
         NUVIO("src_page_nuvio", Section.VIDEO, SourcePage.SCRIPTS),
@@ -216,10 +218,12 @@ object ProvidersPage {
         MIHON("src_page_mihon", Section.MANGA, SourcePage.MIHON),
         MANGAYOMI_MANGA("src_page_js_manga", Section.MANGA, SourcePage.JS),
         SORA_MANGA("src_page_sora_manga", Section.MANGA, SourcePage.SCRIPTS),
+        MIRUTIME_MANGA("src_page_mirutime_manga", Section.MANGA, SourcePage.SCRIPTS),
         LNREADER("src_page_novel_lnreader", Section.NOVEL, null),
         LEGADO("src_page_novel_legado", Section.NOVEL, null),
         MANGAYOMI_NOVEL("src_page_novel_mangayomi", Section.NOVEL, null),
         SORA_NOVEL("src_page_novel_sora", Section.NOVEL, null),
+        MIRUTIME_NOVEL("src_page_novel_mirutime", Section.NOVEL, null),
     }
 
     fun sectionTitle(s: Section): String = when (s) {
@@ -236,6 +240,7 @@ object ProvidersPage {
     /** Script-ecosystem rows: which ecosystems each one counts. */
     fun ecosystems(e: Entry): Set<dev.asfakul.yumeiro.sources.SourceHub.Ecosystem> = when (e) {
         Entry.SORA, Entry.SORA_MANGA -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SORA)
+        Entry.MIRUTIME, Entry.MIRUTIME_MANGA -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.MIRUTIME)
         Entry.NUVIO -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.NUVIO)
         Entry.VEGA -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.VEGA)
         Entry.LEGACY -> setOf(dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.SKYSTREAM, dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.ZANGETSU, dev.asfakul.yumeiro.sources.SourceHub.Ecosystem.HIKARI)
@@ -247,6 +252,7 @@ object ProvidersPage {
         Entry.LEGADO -> dev.asfakul.yumeiro.sources.novel.NovelBackends.LEGADO
         Entry.MANGAYOMI_NOVEL -> dev.asfakul.yumeiro.sources.novel.NovelBackends.MANGAYOMI
         Entry.SORA_NOVEL -> dev.asfakul.yumeiro.sources.novel.NovelBackends.SORA
+        Entry.MIRUTIME_NOVEL -> dev.asfakul.yumeiro.sources.novel.NovelBackends.MIRUTIME
         else -> null
     }
 }
@@ -280,7 +286,7 @@ internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit
     fun scriptStatus(e: ProvidersPage.Entry, kind: dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind? = null): Pair<String, String?> {
         val eco = ProvidersPage.ecosystems(e)
         val repos = scripts.repos.count { it.ecosystem in eco }
-        val inst = scripts.installed.filter { it.ecosystem in eco && (kind == null || dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.kind(it) == kind) }
+        val inst = scripts.installed.filter { it.ecosystem in eco && (kind == null || dev.asfakul.yumeiro.sources.ecosystem.MiruTimeAdapter.kindOf(it) == kind) }
         if (inst.isEmpty() && repos == 0) return notSet to null
         val bad = inst.count { scriptProblems[it.key] != null }
         return "${count(inst.size, "source")} · ${count(repos, "repository", "repositories")}" to (if (bad > 0) tr(R.string.not_loaded, "%1\$s not loaded", bad) else null)
@@ -306,6 +312,7 @@ internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit
                     ProvidersPage.Entry.CLOUDSTREAM -> SourcePageRow(e.tag, Icons.Filled.Movie, "CloudStream", tr(R.string.movies_series_anime_and_live_tv, "Movies, series, anime and live TV"), tr(R.string.extensions_and_repositories, "Extensions and repositories"), null, null, open)
                     ProvidersPage.Entry.ANIYOMI -> { val (s, a) = tachiStatus(TachiyomiExtensions.Kind.ANIME); SourcePageRow(e.tag, Icons.Filled.Extension, tr(R.string.aniyomi, "Aniyomi"), tr(R.string.anime_extensions, "Anime extensions"), s, a, f, open) }
                     ProvidersPage.Entry.SORA -> { val (s, a) = scriptStatus(e, dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.VIDEO); SourcePageRow(e.tag, Icons.Filled.Terminal, "Sora", tr(R.string.prov_sora_about, "Sora modules"), s, a, f, open) }
+                    ProvidersPage.Entry.MIRUTIME -> { val (s, a) = scriptStatus(e, dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.VIDEO); SourcePageRow(e.tag, Icons.Filled.Terminal, "MiruTime", tr(R.string.prov_mirutime_about, "MiruTime Lua plugins"), s, a, f, open) }
                     ProvidersPage.Entry.MANGAYOMI -> SourcePageRow(e.tag, Icons.Filled.Code, "Mangayomi", tr(R.string.mangayomi_format_sources, "Mangayomi-format sources"), jsStatus(null), null, f, open)
                     ProvidersPage.Entry.STREMIO -> SourcePageRow(e.tag, Icons.Filled.Hub, tr(R.string.stremio, "Stremio"), tr(R.string.catalogs_and_streams, "Catalogs and streams"), if (addons.isEmpty()) notSet else count(addons.size, "add-on"), null, f, open)
                     ProvidersPage.Entry.NUVIO -> { val (s, a) = scriptStatus(e); SourcePageRow(e.tag, Icons.Filled.Terminal, "Nuvio", tr(R.string.prov_nuvio_about, "Nuvio providers"), s, a, f, open) }
@@ -316,10 +323,12 @@ internal fun SourcesHome(lastOpened: SourcePage?, onOpenCloudStream: (() -> Unit
                     ProvidersPage.Entry.MIHON -> { val (s, a) = tachiStatus(TachiyomiExtensions.Kind.MANGA); SourcePageRow(e.tag, Icons.Filled.MenuBook, tr(R.string.mihon, "Mihon") + " / " + tr(R.string.aniyomi, "Aniyomi"), tr(R.string.manga_extensions, "Manga extensions"), s, a, f, open) }
                     ProvidersPage.Entry.MANGAYOMI_MANGA -> SourcePageRow(e.tag, Icons.Filled.Code, "Mangayomi", tr(R.string.mangayomi_format_sources, "Mangayomi-format sources"), jsStatus(0), null, f, open)
                     ProvidersPage.Entry.SORA_MANGA -> { val (s, a) = scriptStatus(e, dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.MANGA); SourcePageRow(e.tag, Icons.Filled.Terminal, "Sora", tr(R.string.prov_sora_about, "Sora modules"), s, a, f, open) }
+                    ProvidersPage.Entry.MIRUTIME_MANGA -> { val (s, a) = scriptStatus(e, dev.asfakul.yumeiro.sources.ecosystem.SoraAdapter.Kind.MANGA); SourcePageRow(e.tag, Icons.Filled.Terminal, "MiruTime", tr(R.string.prov_mirutime_about, "MiruTime Lua plugins"), s, a, f, open) }
                     ProvidersPage.Entry.LNREADER -> SourcePageRow(e.tag, Icons.Filled.MenuBook, "LNReader", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
                     ProvidersPage.Entry.LEGADO -> SourcePageRow(e.tag, Icons.Filled.MenuBook, "Legado", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
                     ProvidersPage.Entry.MANGAYOMI_NOVEL -> SourcePageRow(e.tag, Icons.Filled.Code, "Mangayomi", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
                     ProvidersPage.Entry.SORA_NOVEL -> SourcePageRow(e.tag, Icons.Filled.Terminal, "Sora", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
+                    ProvidersPage.Entry.MIRUTIME_NOVEL -> SourcePageRow(e.tag, Icons.Filled.Terminal, "MiruTime", tr(R.string.prov_novel_about, "Novel plugins"), novelStatus(e), null, null, open)
                 }
             }
         }

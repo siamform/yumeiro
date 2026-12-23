@@ -76,10 +76,10 @@ object EcosystemRegistry {
     const val MAX_TOTAL_BYTES = 50L * 1024 * 1024
 
     /** Ecosystems that can run in this version (Vega ADR-047, Nuvio ADR-057, SkyStream ADR-058 behind scripts_skystream). */
-    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter, SoraAdapter).associateBy { it.ecosystem }
+    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter, SoraAdapter, MiruTimeAdapter).associateBy { it.ecosystem }
 
     /** Script ecosystems the registry knows the format of. */
-    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI, SourceHub.Ecosystem.SORA)
+    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI, SourceHub.Ecosystem.SORA, SourceHub.Ecosystem.MIRUTIME)
 
     data class Repo(val url: String, val ecosystem: SourceHub.Ecosystem, val name: String, val addedAt: Long) {
         val key: String get() = sha256(url).take(12)
@@ -196,7 +196,28 @@ object EcosystemRegistry {
     suspend fun inspect(context: Context, url: String): ParsedRepo = withContext(Dispatchers.IO) {
         val parsed = RepoFormats.parse(fetchText(context, url, MAX_MANIFEST_BYTES), url) ?: error("This repository file is not valid")
         if (parsed.ecosystem == SourceHub.Ecosystem.SKYSTREAM && parsed.children.isNotEmpty() &&
-            FeatureFlags.on(context, SkyStreamAdapter.flag)) expandSky(parsed) { fetchText(context, it, MAX_MANIFEST_BYTES) } else parsed
+            FeatureFlags.on(context, SkyStreamAdapter.flag)) expandSky(parsed) { fetchText(context, it, MAX_MANIFEST_BYTES) }
+        else if (parsed.ecosystem == SourceHub.Ecosystem.MIRUTIME && parsed.children.isNotEmpty()) expandMiru(parsed, url) { fetchText(context, it, MAX_MANIFEST_BYTES) }
+        else parsed
+    }
+
+    /**
+     * #109 item 6: a MiruTime root index lists one index per language and the shared libraries; each plugin keeps
+     * the library list so it can load them. Same caps as SkyStream; a language that fails is skipped.
+     */
+    internal fun expandMiru(repo: ParsedRepo, url: String, read: (String) -> String): ParsedRepo {
+        val libs = runCatching { MiniYaml.parse(read(url))?.let { MiruIndexParser.libraries(it, url) } }.getOrNull()
+        val plugins = LinkedHashMap<String, PluginEntry>()
+        repo.plugins.forEach { plugins.putIfAbsent(it.id, it) }
+        repo.children.distinct().take(SkyStreamRepoParser.MAX_CHILDREN).forEach { u ->
+            val child = runCatching { RepoFormats.parse(read(u), u) }.onFailure { Log.w(TAG, "miru index $u: ${it.message}") }.getOrNull()
+            child?.takeIf { it.ecosystem == SourceHub.Ecosystem.MIRUTIME }?.plugins?.forEach { p ->
+                val meta = if (libs.isNullOrEmpty()) p.meta else kotlinx.serialization.json.JsonObject(p.meta.orEmpty() + (MiruIndexParser.LIBS to libs))
+                val id = if (plugins.containsKey(p.id)) RepoFormats.safeId(p.id + "_" + p.lang.orEmpty()) else p.id
+                plugins.putIfAbsent(id, p.copy(id = id, meta = meta))
+            }
+        }
+        return repo.copy(plugins = plugins.values.take(SkyStreamRepoParser.MAX_PLUGINS))
     }
 
     /**

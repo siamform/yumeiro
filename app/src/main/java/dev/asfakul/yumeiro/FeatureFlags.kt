@@ -211,6 +211,7 @@ object FeatureFlags {
         SCRIPTS_HIKARI("scripts_hikari", true),
         /** R28 item 39: Sora (Sulfur) modules: video ones run as normal sources, manga ones in the reader, novel ones in Novels. */
         SCRIPTS_SORA("scripts_sora", true),
+        SCRIPTS_MIRUTIME("scripts_mirutime", true),
         /** R28 item 39: Legado book sources (JSON rules) and Mangayomi novel sources read in Novels. */
         NOVEL_FORMATS("novel_formats", true),
         /** F-05-N-ERR: a script error is reported as "Error: message" (then the stack), not a bare stack line. */

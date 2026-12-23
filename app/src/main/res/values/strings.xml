@@ -1756,6 +1756,9 @@
     <string name="tap_again_to_install">Tap again to install</string>
     <string name="install_anyway">Install anyway</string>
     <string name="browse">Browse</string>
+    <string name="ua_kind_mirutime">MiruTime plugins</string>
+    <string name="prov_mirutime_about">MiruTime Lua plugins</string>
+    <string name="mirutime_help">MiruTime plugins are Lua files listed in an index.yaml (or shared as one .lua link). They run in a sandboxed Lua engine: no access to your files, your apps or your home network, and each call is time-limited. Novel plugins open in Novels, manga plugins in the Manga reader and video plugins in Home, search and the player. Plugin filters and plugin settings are not offered yet.</string>
     <string name="every_window_an_extension_opens_is">Every window an extension opens is shown.</string>
     <string name="logins_and_choices_are_shown_donation">Logins and choices are shown. Donation and promo messages wait in a quiet note, at most once a week per extension, never during a video.</string>
     <string name="logins_and_choices_are_shown_donation_2">Logins and choices are shown. Donation and promo messages are not shown.</string>

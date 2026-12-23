@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+private val AGENT_BREAKS = Regex("[\\r\\n\\t]+")
+
 /**
  * 22-Dec item 20: Settings → Quality & audio → Video user agent. The agent online videos are played with (every
  * request of both engines: page, manifest, segments, keys, subtitles). Automatic keeps the extension's own agent,
@@ -50,7 +52,7 @@ object VideoAgent {
     }
 
     /** One header line: no line breaks, at most [MAX] characters. Pure. */
-    fun clean(s: String): String = s.replace(Regex("[\\r\\n\\t]+"), " ").trim().take(MAX)
+    fun clean(s: String): String = s.replace(AGENT_BREAKS, " ").trim().take(MAX)
 
     /** The agent to send for an online video whose extension named [extension] (null: none). Pure. */
     fun agentFor(mode: Mode, custom: String, extension: String?, fallback: String): String = when (mode) {

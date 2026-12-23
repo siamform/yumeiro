@@ -15,6 +15,8 @@ import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
 
+private val FONT_FILE_UNSAFE = Regex("[^A-Za-z0-9._ -]")
+
 /**
  * 22-Dec item 18: the subtitle font. Built-in choices are the phone's own font families; "Add font" copies a .ttf /
  * .otf file into the app (so it stays after the original is moved) and lists it with its real family name. The
@@ -112,7 +114,7 @@ object SubtitleFonts {
 
     /** A file name that is safe in the fonts folder, keeping a font extension. Pure. */
     internal fun safeName(shown: String): String {
-        val base = shown.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._ -]"), "_").trim().trimStart('.').take(80)
+        val base = shown.substringAfterLast('/').replace(FONT_FILE_UNSAFE, "_").trim().trimStart('.').take(80)
         val ext = base.substringAfterLast('.', "").lowercase()
         return if (ext in EXTENSIONS && base.length > ext.length + 1) base else (base.ifBlank { "font" } + ".ttf")
     }

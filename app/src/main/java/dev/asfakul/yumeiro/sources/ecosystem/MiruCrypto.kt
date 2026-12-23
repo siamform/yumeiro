@@ -24,21 +24,45 @@ import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
+private const val MAX_INFLATE = 8 * 1024 * 1024
+
+private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
+
+private fun inflateCapped(b: ByteArray, nowrap: Boolean): ByteArray {
+    val inf = Inflater(nowrap).apply { setInput(b) }
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(8192)
+    try {
+        while (!inf.finished()) {
+            val n = inf.inflate(buf)
+            if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break
+            out.write(buf, 0, n)
+            check(out.size() <= MAX_INFLATE) { "inflate: output too large" }
+        }
+    } finally {
+        inf.end()
+    }
+    return out.toByteArray()
+}
+
 /**
  * #109 item 6: MiruTime's encoding and crypto functions. Keys and IVs are raw strings (bytes as Lua holds them),
  * cipher text is Base64 unless the guide says otherwise; a decrypt that fails returns nil instead of raising.
  */
 object MiruCrypto {
-    private const val MAX_INFLATE = 8 * 1024 * 1024
-
     private fun b64(s: String): ByteArray = runCatching { Base64.getDecoder().decode(s.trim()) }
         .getOrElse { Base64.getUrlDecoder().decode(s.trim().trimEnd('=')) }
 
-    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
-
     private fun digest(alg: String, a: Varargs) = LuaValue.valueOf(hex(MessageDigest.getInstance(alg).digest(MiruLua.bytes(a.arg1()))))
 
-    private fun orNil(block: () -> LuaValue): LuaValue = runCatching(block).getOrElse { if (it is LuaError) throw it; LuaValue.NIL }
+    /** A failed decode/decrypt is nil for the plugin; a sandbox stop (LuaError) still propagates. */
+    private fun orNil(block: () -> LuaValue): LuaValue = try {
+        block()
+    } catch (e: LuaError) {
+        throw e
+    } catch (_: Exception) {
+        LuaValue.NIL
+    }
 
     fun install(t: LuaTable) {
         encoding(t)
@@ -50,7 +74,7 @@ object MiruCrypto {
         t.fn("base64_encode") { a -> LuaValue.valueOf(Base64.getEncoder().encodeToString(MiruLua.bytes(a.arg1()))) }
         t.fn("base64_decode") { a -> orNil { LuaValue.valueOf(String(b64(a.checkjstring(1)), Charsets.UTF_8)) } }
         t.fn("base64_decode_bytes") { a -> orNil { MiruLua.raw(b64(a.checkjstring(1))) } }
-        t.fn("inflate") { a -> orNil { MiruLua.raw(inflate(MiruLua.bytes(a.arg1()), a.arg(2).optboolean(false))) } }
+        t.fn("inflate") { a -> orNil { MiruLua.raw(inflateCapped(MiruLua.bytes(a.arg1()), a.arg(2).optboolean(false))) } }
         t.fn("unpack_packed") { a ->
             val src = a.optjstring(1, "")
             LuaValue.valueOf(dev.asfakul.yumeiro.sources.js.JsUnpacker.unpack(src).takeIf { it != src }.orEmpty())
@@ -99,23 +123,8 @@ object MiruCrypto {
     /** `(data, key, iv)`; data is Base64 for CBC/GCM, raw bytes for CTR (which both encrypts and decrypts). */
     private fun aes(alg: String, a: Varargs, spec: java.security.spec.AlgorithmParameterSpec, raw: Boolean = false): ByteArray {
         val key = MiruLua.bytes(a.arg(2))
-        if (key.size !in setOf(16, 24, 32)) throw IllegalArgumentException("AES key must be 16, 24 or 32 bytes")
+        require(key.size in setOf(16, 24, 32)) { "AES key must be 16, 24 or 32 bytes" }
         val data = if (raw) MiruLua.bytes(a.arg1()) else b64(a.checkjstring(1))
         return Cipher.getInstance(alg).apply { init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), spec) }.doFinal(data)
-    }
-
-    private fun inflate(b: ByteArray, nowrap: Boolean): ByteArray {
-        val inf = Inflater(nowrap).apply { setInput(b) }
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(8192)
-        try {
-            while (!inf.finished()) {
-                val n = inf.inflate(buf)
-                if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break
-                out.write(buf, 0, n)
-                if (out.size() > MAX_INFLATE) throw IllegalStateException("inflate: output too large")
-            }
-        } finally { inf.end() }
-        return out.toByteArray()
     }
 }

@@ -24,6 +24,7 @@ import org.luaj.vm2.compiler.LuaC
 import org.luaj.vm2.lib.Bit32Lib
 import org.luaj.vm2.lib.CoroutineLib
 import org.luaj.vm2.lib.DebugLib
+import org.luaj.vm2.lib.PackageLib
 import org.luaj.vm2.lib.StringLib
 import org.luaj.vm2.lib.TableLib
 import org.luaj.vm2.lib.VarArgFunction
@@ -47,6 +48,7 @@ object MiruLua {
     fun sandbox(deadline: Long, clock: () -> Long = System::currentTimeMillis): Globals {
         val g = Globals()
         g.load(JseBaseLib())
+        g.load(PackageLib()) // the libraries register in package.loaded; package itself is removed below
         g.load(Bit32Lib())
         g.load(TableLib())
         g.load(StringLib())
@@ -104,20 +106,20 @@ object MiruLua {
 
     /** Lua value → JSON; a table with keys 1..n is an array, otherwise an object with sorted keys ([strict] = json_encode). */
     fun toJson(v: LuaValue, strict: Boolean = false, depth: Int = 0): JsonElement {
-        if (depth > 64) throw LuaError("json_encode: too deep (cycle?)")
+        if (depth > 64) luaFail("json_encode: too deep (cycle?)")
         return when {
-            v.isnil() -> if (strict && depth == 0) throw LuaError("json_encode: nil") else JsonNull
+            v.isnil() -> if (strict && depth == 0) luaFail("json_encode: nil") else JsonNull
             v.isboolean() -> JsonPrimitive(v.toboolean())
             v.type() == LuaValue.TNUMBER -> number(v, strict)
             v.isstring() -> JsonPrimitive(v.tojstring())
             v.istable() -> table(v.checktable(), strict, depth)
-            else -> if (strict) throw LuaError("json_encode: unsupported ${v.typename()}") else JsonNull
+            else -> if (strict) luaFail("json_encode: unsupported ${v.typename()}") else JsonNull
         }
     }
 
     private fun number(v: LuaValue, strict: Boolean): JsonElement {
         val d = v.todouble()
-        if (d.isNaN() || d.isInfinite()) return if (strict) throw LuaError("json_encode: not a finite number") else JsonNull
+        if (d.isNaN() || d.isInfinite()) return if (strict) luaFail("json_encode: not a finite number") else JsonNull
         return if (d == Math.floor(d) && Math.abs(d) < 1e15) JsonPrimitive(d.toLong()) else JsonPrimitive(d)
     }
 
@@ -139,3 +141,6 @@ object MiruLua {
 
     // endregion
 }
+
+/** A plugin-visible error (Lua `error`), the Lua counterpart of Kotlin's `error()`. */
+internal fun luaFail(message: String): Nothing = throw LuaError(message)

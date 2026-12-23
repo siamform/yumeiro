@@ -27,6 +27,8 @@ object NovelBackends {
     const val LNREADER = "lnreader"
     const val LEGADO = "legado"
     const val SORA = "sora"
+    /** #109 item 6: MiruTime Lua plugins. */
+    const val MIRUTIME = "mirutime"
     const val MANGAYOMI = "mangayomi"
     /** r55 item 33: a novel website added by its address (sources/websites). */
     const val WEBSITE = "website"
