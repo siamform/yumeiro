@@ -83,6 +83,8 @@ class R69RatingsDeviceTest {
         OnlineSettings.setSecret(ctx, "trakt_client", "r69client")
         OnlineSettings.setSecret(ctx, "refract_key", "rfk_r69testkey0000")
         // IMDb as the free sources gave it (cached), so the page asks no real server.
+        dev.asfakul.yumeiro.cache.DataCache.init(ctx)
+        assertTrue("data cache on (Settings)", dev.asfakul.yumeiro.cache.DataCache.Settings.enabled)
         dev.asfakul.yumeiro.cache.DataCache.write("facts", imdb, """{"rating":8.0,"votes":120000}""")
         TitleFacts.hubGet = { path -> asked += "hub $path"; if (path.contains("id=$tmdb")) """{"rating":7.6,"votes":420,"companies":[]}""" else null }
         TitleFacts.aniList = { q, v -> asked += "anilist $v"; if (q.contains("averageScore")) JSONObject("""{"Media":{"averageScore":84,"idMal":$mal}}""") else null }
