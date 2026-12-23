@@ -161,7 +161,9 @@ object UniversalAdd {
             if (p.contains('.')) { out += "$raw/${branch.ifBlank { "HEAD" }}/$p"; return out.toList() }
             val branches = if (branch.isNotBlank()) listOf(branch) else listOf("builds", "repo", "main", "master")
             val sub = if (p.isBlank()) "" else "$p/"
-            for (b in branches) for (f in listOf("repo.json", "index.min.json", "plugins.json", "index.json", "manifest.json")) out += "$raw/$b/$sub$f"
+            // r72 item 41: each file on every branch before the next file, so a repository file anywhere wins over a bare
+            // plugin list (Kekik keeps plugins.json on builds and repo.json on master).
+            for (f in listOf("repo.json", "index.min.json", "plugins.json", "index.json", "manifest.json")) for (b in branches) out += "$raw/$b/$sub$f"
             // #109 item 6: MiruTime repositories keep an index.yaml on their default branch.
             out += "$raw/${branch.ifBlank { "HEAD" }}/${sub}index.yaml"
             return out.toList()
