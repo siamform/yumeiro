@@ -68,9 +68,12 @@ object MpvOptions {
      * source's own), separate audio tracks the source gives (played together with the video, like Media3's
      * merging source), side-loaded subtitles and where to start.
      */
-    fun loadOptions(request: StreamRequest?, uri: String, startMs: Long, subtitles: List<String>): File {
-        val headers = request?.requestHeaders().orEmpty()
-        val ua = request?.userAgent?.takeIf { it.isNotBlank() } ?: headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value
+    fun loadOptions(
+        request: StreamRequest?, uri: String, startMs: Long, subtitles: List<String>,
+        cookies: Cookies = Cookies(),
+    ): File {
+        val (headers, passAgent) = withCookies(request?.requestHeaders().orEmpty(), cookies.jar, cookies.pass)
+        val ua = passAgent ?: request?.userAgent?.takeIf { it.isNotBlank() } ?: headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value
         val strings = linkedMapOf(
             "start" to if (startMs > 0L && startMs != C.TIME_UNSET) seconds(startMs) else "none",
             "user-agent" to (ua ?: DEFAULT_UA),
@@ -87,6 +90,27 @@ object MpvOptions {
                 "sub-files" to subtitles.distinct(),
             ),
         )
+    }
+
+    /** The cookies the app holds for one stream: the shared client's [jar] and a passed browser check ([pass]). */
+    data class Cookies(val jar: Map<String, String> = emptyMap(), val pass: Pair<Map<String, String>, String>? = null)
+
+    /**
+     * 22-Dec item 20: libmpv fetches with its own HTTP stack, so it never saw the cookies Media3 gets from the shared
+     * client: the stream server's session cookies ([jar]) and a passed browser check for the host ([pass]: cookies and
+     * the agent that earned them). The source's own Cookie names win; a pass the source brings itself is left alone.
+     * Returns the headers and, when the app's pass is used, the agent to send with it. Pure.
+     */
+    fun withCookies(headers: Map<String, String>, jar: Map<String, String>, pass: Pair<Map<String, String>, String>?): Pair<Map<String, String>, String?> {
+        val key = headers.keys.firstOrNull { it.equals("Cookie", true) }
+        val own = key?.let { headers[it] }.orEmpty().split(';').mapNotNull { part ->
+            part.substringBefore('=').trim().takeIf { it.isNotEmpty() }?.let { it to part.substringAfter('=', "").trim() }
+        }.toMap()
+        val usePass = pass != null && own.keys.none { it == "cf_clearance" }
+        val merged = own + (jar + (if (usePass) pass!!.first else emptyMap())).filterKeys { it !in own }
+        if (merged == own) return headers to null
+        val out = headers.filterKeys { it != key } + ("Cookie" to merged.entries.joinToString("; ") { "${it.key}=${it.value}" })
+        return out to (if (usePass) pass!!.second else null)
     }
 
     /** The same browser-like default the extension client sends when a source gives none. */

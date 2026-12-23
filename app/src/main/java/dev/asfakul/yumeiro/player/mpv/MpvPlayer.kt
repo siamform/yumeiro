@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * r65 (agent-1-player): libmpv as Yumeiro's second playback engine, behind the Media3 [Player] interface, so the
@@ -296,7 +297,11 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         val mi = item ?: return
         val uri = mi.localConfiguration?.uri?.toString() ?: return
         val request = StreamRepository.requestFor(uri) ?: StreamRepository.requestFor(mi.mediaId)
-        val file = MpvOptions.loadOptions(request, uri, startMs, mi.localConfiguration?.subtitleConfigurations.orEmpty().map { it.uri.toString() })
+        val target = request?.url ?: uri
+        val http = target.toHttpUrlOrNull()
+        val jar = http?.let { u -> dev.asfakul.yumeiro.network.NetworkClient.cookies.cookiesFor(u).associate { it.name to it.value } }.orEmpty()
+        val pass = http?.let { dev.asfakul.yumeiro.online.web.BrowserCheck.clearanceFor(it.host) }?.let { it.cookies to it.userAgent }
+        val file = MpvOptions.loadOptions(request, uri, startMs, mi.localConfiguration?.subtitleConfigurations.orEmpty().map { it.uri.toString() }, MpvOptions.Cookies(jar, pass))
         val pause = !playWhenReady
         val s = surface
         onNative { m ->
