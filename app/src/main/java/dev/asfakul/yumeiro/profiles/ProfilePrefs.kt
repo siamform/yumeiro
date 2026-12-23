@@ -57,6 +57,8 @@ object ProfilePrefs {
         "rebuild_preference",
         // Download quality, auto-delete, parallel downloads, downloader (r62, library and cloud lanes).
         "download_settings",
+        // 22-Dec item 30: Streaming (source pick, switch on failure, recap skipping, quality badges).
+        "yu_streaming",
     )
 
     /**

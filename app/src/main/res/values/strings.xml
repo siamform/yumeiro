@@ -6025,4 +6025,25 @@
     <string name="r71_tp_size_small">Small</string>
     <string name="r71_tp_size_medium">Medium</string>
     <string name="r71_tp_size_large">Large</string>
+    <string name="r71_source_failed_pick">This source didn\'t play. Pick another one.</string>
+    <string name="r71_pick_source">Pick a source to play</string>
+    <string name="r71_pick_source_below">Pick a source below to play</string>
+    <string name="r71_st_streaming">Streaming</string>
+    <string name="r71_st_pick">Starting a video</string>
+    <string name="r71_st_auto_switch">Switch to the next source</string>
+    <string name="r71_st_auto_switch_sub">When a source fails, the next one plays by itself. Off: you pick the next one</string>
+    <string name="r71_st_autoplay">Autoplay</string>
+    <string name="r71_st_autoplay_sub">The video starts as soon as its page opens</string>
+    <string name="r71_st_auto_next">Play the next episode</string>
+    <string name="r71_st_auto_next_sub">When an episode ends, the next one starts by itself</string>
+    <string name="r71_st_skip_recap">Skip recaps too</string>
+    <string name="r71_st_skip_recap_sub">With Skip automatically on, “Previously on” recaps are skipped as well</string>
+    <string name="r71_st_stream_badges">Quality on sources</string>
+    <string name="r71_st_stream_badges_sub">1080p, 720p… on each source in the list</string>
+    <string name="r71_st_poster_badges">Quality on posters</string>
+    <string name="r71_st_poster_badges_sub">HD, CAM… on poster cards where the source gives it</string>
+    <string name="r71_st_pick_best">Play the best source</string>
+    <string name="r71_st_pick_best_sub">Starts at once on the best match for your quality and audio</string>
+    <string name="r71_st_pick_ask">Let me pick</string>
+    <string name="r71_st_pick_ask_sub">Lists the sources and waits for you to choose one</string>
 </resources>

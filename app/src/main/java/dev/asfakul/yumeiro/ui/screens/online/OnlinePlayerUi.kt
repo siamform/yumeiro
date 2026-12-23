@@ -77,6 +77,7 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -476,7 +477,8 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
                 Column(Modifier.weight(1f)) {
                     Text(l.name.ifBlank { l.source }, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(state.version)) }
-                    Text(listOf(facts.line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.takeIf { it != dev.asfakul.yumeiro.online.OnlineSession.SAVED_VIA }?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
+                    val badges by dev.asfakul.yumeiro.online.StreamPrefs.streamBadges.collectAsState()
+                    Text(listOf(if (badges) facts.line else facts.copy(quality = null).line, l.source.takeIf { it != l.name }.orEmpty(), l.via?.takeIf { it != dev.asfakul.yumeiro.online.OnlineSession.SAVED_VIA }?.let { "from $it" }.orEmpty(), if (failed) "didn't work" else "").filter { it.isNotBlank() }.joinToString(" · "),
                         color = when { failed -> errInk; facts.low -> dev.asfakul.yumeiro.ui.theme.WarnTone; else -> ink.copy(alpha = 0.55f) }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("online_player_source_detail"))
                 }
@@ -495,6 +497,42 @@ private fun SourcesPanel(state: OnlineSession.State, selectAudio: (String) -> Bo
     }
 }
 
+/**
+ * 22-Dec item 30: Streaming → "Let me pick" (or a failed source with "Switch to the next source" off). Compact (the
+ * watch page lists the sources under it): a line. Full (in the player): the line and the first playable sources.
+ */
+@Composable
+private fun PickSourcePrompt(state: OnlineSession.State, compact: Boolean) {
+    val context = LocalContext.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.testTag("online_pick_source")) {
+        Icon(Icons.Default.TouchApp, null, tint = SpotifyGreen, modifier = Modifier.size(if (compact) 28.dp else 34.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(state.message ?: if (compact) tr(R.string.r71_pick_source_below, "Pick a source below to play") else tr(R.string.r71_pick_source, "Pick a source to play"),
+            color = Color.White.copy(alpha = 0.85f), fontSize = if (compact) 12.sp else 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (!compact) {
+            val badges by dev.asfakul.yumeiro.online.StreamPrefs.streamBadges.collectAsState()
+            val pickable = state.links.indices.filter { !state.links[it].audioOnly && state.links[it].url !in state.failed }.take(PICK_SHOWN)
+            Spacer(Modifier.height(10.dp))
+            pickable.forEach { i ->
+                val l = state.links[i]
+                val facts = remember(l) { dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(state.version)) }
+                val line = if (badges) facts.line else facts.copy(quality = null).line
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(yuRound(12)).background(Color.White.copy(alpha = 0.08f))
+                    .clickable { OnlineSession.pick(context, i) }.padding(horizontal = 12.dp, vertical = 10.dp).testTag("online_pick_source_item"),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(l.name.ifBlank { l.source }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (line.isNotBlank()) Text(line, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.Default.PlayArrow, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+    }
+}
+
+private const val PICK_SHOWN = 6
+
 /** "Finding the best source…" card, also used for the error state. */
 @Composable
 internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlayer: Boolean, onRetry: (() -> Unit)? = null) {
@@ -510,6 +548,8 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
                 ExtensionFallbackCard(state, compact = false)
             } else if (offer != null) {
                 AlternativeOfferCard(state, offer, compact = false)
+            } else if (state.picking && state.phase != OnlineSession.Phase.FAILED) {
+                PickSourcePrompt(state, compact = false)
             } else if (state.phase == OnlineSession.Phase.FAILED) {
                 Icon(Icons.Default.ErrorOutline, null, tint = WarnColor, modifier = Modifier.size(34.dp))
                 Spacer(Modifier.height(8.dp))
@@ -612,7 +652,9 @@ private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> U
     if (state.fallback) { Column(Modifier.align(Alignment.Center)) { ExtensionFallbackCard(state, compact = true) }; return }
     state.offer?.let { o -> Column(Modifier.align(Alignment.Center)) { AlternativeOfferCard(state, o, compact = true) }; return }
     Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp).testTag("online_resolving"), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (state.phase == OnlineSession.Phase.FAILED) {
+        if (state.picking && state.phase != OnlineSession.Phase.FAILED) {
+            PickSourcePrompt(state, compact = true)
+        } else if (state.phase == OnlineSession.Phase.FAILED) {
             Icon(Icons.Default.ErrorOutline, null, tint = WarnColor, modifier = Modifier.size(28.dp))
             Spacer(Modifier.height(6.dp))
             Text(
@@ -861,7 +903,10 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                                 val name = l.name.ifBlank { l.source }.ifBlank { tr(R.string.source_3, "Source %1\$s", i + 1) }.let { if (it.length > 40) it.take(39) + "…" else it }
                                 // Round 12: quality, release, format, size and audio under every source.
                                 val facts = dev.asfakul.yumeiro.online.SourceFacts.of(l, l.audioVersion(v))
-                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = facts.line.ifBlank { null }, low = facts.low, extension = l.via) { OnlineSession.switchSource(context, i, pos()) }
+                                dev.asfakul.yumeiro.ui.screens.watch.WatchServer(name, i == state.linkIndex, "online_server", detail = dev.asfakul.yumeiro.online.StreamPrefs.factsLine(facts).ifBlank { null }, low = facts.low, extension = l.via) {
+                                    // 22-Dec item 30: a pick while waiting for one starts where it should (resume / failed point).
+                                    if (state.picking) OnlineSession.pick(context, i) else OnlineSession.switchSource(context, i, pos())
+                                }
                             },
                             filterKey = if (groups.size > 1) g.key else null,
                             // r44 N6: inside the group, one dropdown per extension, the title's own (d.api) first.
@@ -1061,9 +1106,12 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
     // r37 item 14: one switch for every title. With it on, every known intro / recap / outro is skipped by
     // itself; times submitted for another cut of the episode (may be a little off) leave a short Undo note.
     var undo by remember(skips?.key) { mutableStateOf<dev.asfakul.yumeiro.online.anime.AniSkip.Segment?>(null) }
-    LaunchedEffect(current, auto) {
+    // 22-Dec item 30: Streaming → "Skip recaps too" off keeps recaps on the Skip button.
+    val recaps by dev.asfakul.yumeiro.online.StreamPrefs.skipRecap.collectAsState()
+    val autoFor = { seg: dev.asfakul.yumeiro.online.anime.AniSkip.Segment -> auto && (recaps || dev.asfakul.yumeiro.online.StreamPrefs.autoSkips(seg.kind)) }
+    LaunchedEffect(current, auto, recaps) {
         val seg = current ?: return@LaunchedEffect
-        if (!auto || seg.startMs in autoDone) return@LaunchedEffect
+        if (!autoFor(seg) || seg.startMs in autoDone) return@LaunchedEffect
         // r41 item 54: the skip was marked done before the jump was known to land, so a jump the player dropped
         // (made while a resume seek or the first buffering was still going on) left the intro playing for good.
         // Now: the position must still be inside the segment a moment later, then jump and check it landed; up to
@@ -1080,7 +1128,7 @@ internal fun BoxScope.SkipButton(player: dev.asfakul.yumeiro.ui.screens.video.Pl
         }
     }
     LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(UNDO_SKIP_MS); undo = null } }
-    val ask = current != null && !auto
+    val ask = current != null && !autoFor(current)
     // SKIP-1: on TV the button takes D-pad focus when it shows, so OK skips (the remote can't tap it).
     val tv = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
     val skipFocus = remember { androidx.compose.ui.focus.FocusRequester() }

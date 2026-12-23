@@ -263,8 +263,11 @@ internal fun FeedCard(item: OnlineItem, horizontal: Boolean, onClick: () -> Unit
             }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
             Row(Modifier.align(Alignment.BottomEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                item.score?.takeIf { it > 0 }?.let { s -> Badge("★ %.1f".format(java.util.Locale.US, s)) }
-                item.quality?.takeIf { it.isNotBlank() && it != "Unknown" }?.let { Badge(it) }
+                // 22-Dec items 29 / 30: Settings → "Scores on posters" and "Quality on posters".
+                val scores by dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState()
+                val qualities by dev.asfakul.yumeiro.online.StreamPrefs.posterBadges.collectAsState()
+                if (scores.posterScores) item.score?.takeIf { it > 0 }?.let { s -> Badge("★ %.1f".format(java.util.Locale.US, s)) }
+                if (qualities) item.quality?.takeIf { it.isNotBlank() && it != "Unknown" }?.let { Badge(it) }
             }
             PosterMark(mark, Modifier.align(Alignment.TopEnd))
             Box(

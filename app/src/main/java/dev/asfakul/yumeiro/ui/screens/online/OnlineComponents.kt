@@ -183,7 +183,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.PosterTags(item: Online
     val tags = item.tags
     if (tags.isEmpty()) return
     val type = tags.firstOrNull { it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.TYPE }
-    val release = tags.filter { it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.SOURCE || it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.RESOLUTION }
+    // 22-Dec item 30: Settings → Streaming → "Quality on posters" (HD, 1080p, CAM…).
+    val qualities by dev.asfakul.yumeiro.online.StreamPrefs.posterBadges.collectAsState()
+    val release = if (!qualities) emptyList() else tags.filter { it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.SOURCE || it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.RESOLUTION }
         .take(if (compact) 1 else 2)
     val audio = tags.firstOrNull { it.kind == dev.asfakul.yumeiro.online.ReleaseTags.Kind.LANGUAGE }
     val top = (listOfNotNull(type) + release).take(max)

@@ -100,6 +100,8 @@ object OnlineSession {
         val ownDone: Boolean = false,
         /** r37 item 24: the own extension found nothing playable, other extensions did: the player says so and goes on. */
         val fallback: Boolean = false,
+        /** 22-Dec item 30: Streaming → "Let me pick" (or a failed source with auto-switch off): waiting for a pick. */
+        val picking: Boolean = false,
     ) {
         /** r37 item 24: "Show similar sources" is offered once the own extension finished and others found links. */
         val canShowSimilar: Boolean get() = focused && ownDone && !fallback && held.any { !it.audioOnly }
@@ -137,6 +139,11 @@ object OnlineSession {
     /** r37 item 24: the fallback (or Show similar) already started playback outside the gathering loop. */
     @Volatile private var startedOutside = false
     @Volatile private var fallbackResume: Long? = null
+    /** 22-Dec item 30: where a picked source starts (the resume point, or where the failed one stopped). */
+    @Volatile private var pickResume: Long? = null
+
+    /** 22-Dec item 30: the person picked source [linkIndex] while [State.picking]. */
+    fun pick(context: Context, linkIndex: Int) = switchSource(context, linkIndex, pickResume ?: 0L)
 
     /** r37 item 24, pure: whether a title of [api] was opened from one extension picked in "Show videos from". */
     internal fun focusedOn(api: String, picked: String?, ownInstalled: Boolean): Boolean = ownInstalled && picked != null && picked == api
@@ -573,6 +580,12 @@ object OnlineSession {
                 started = true
                 lastPublish = 0L
                 publish(false)
+                // 22-Dec item 30: "Let me pick": the list stays up (and keeps filling), nothing starts by itself.
+                if (!force && StreamPrefs.pick.value == StreamPrefs.Pick.ASK) {
+                    pickResume = resumeMs
+                    _state.update { cur -> if (cur?.data == data) cur.copy(picking = true) else cur }
+                    return
+                }
                 kotlinx.coroutines.withContext(Dispatchers.Main.immediate) {
                     // r55 i33 (run 50040194488, phones): links were gathered, the start never reached the player and the
                     // session sat on RESOLVING for good. A start that finds the session changed or its list still empty
@@ -718,7 +731,7 @@ object OnlineSession {
         // and the session sat on the old error forever (the last resort was never reached).
         val id = videoIdFor(s.api, data) + ":" + link.url.hashCode().toUInt().toString(16) + (if (s.refreshed) "r" else "")
         val resume = resumeMs ?: OnlineHistory.progressFor(s.api, s.detail.url, data, s.episode)?.takeIf { !it.finished }?.positionMs ?: 0L
-        _state.update { cur -> (cur ?: s).copy(phase = Phase.PLAYING, linkIndex = linkIndex, videoId = id, message = null, visible = maxOf(s.visible, linkIndex + 1), offer = null) }
+        _state.update { cur -> (cur ?: s).copy(phase = Phase.PLAYING, linkIndex = linkIndex, videoId = id, message = null, visible = maxOf(s.visible, linkIndex + 1), offer = null, picking = false) }
         dev.asfakul.yumeiro.player.StartTimeline.mark("player start", link.qualityLabel)
         Log.i(TAG, "play ${s.title} via ${link.name}${link.via?.let { " from $it" }.orEmpty()} (${link.qualityLabel}, ${link.formatLabel}) ${link.url.take(120)}")
         // B17: a link from another extension uses that extension's interceptors and site address.
@@ -851,6 +864,15 @@ object OnlineSession {
         if (fromVideoId != null && s.videoId != null && fromVideoId != s.videoId) return true
         if (s.phase == Phase.RESOLVING) return true
         val app = context.applicationContext
+        // 22-Dec item 30: Streaming → "Switch to the next source" off: the failed source is marked and the person picks.
+        val dead = s.link
+        if (!StreamPrefs.autoSwitch.value && dead != null) {
+            dead.takeIf { it.via == null && it.url !in s.failed }?.let { runCatching { ServerMemory.failed(app, s.api, it) } }
+            pickResume = positionMs
+            _state.update { cur -> (cur ?: s).copy(failed = s.failed + dead.url, picking = true, phase = Phase.RESOLVING,
+                message = tr(R.string.r71_source_failed_pick, "This source didn't play. Pick another one.")) }
+            return true
+        }
         s.link?.takeIf { it.via == null && it.url !in s.failed }?.let { runCatching { ServerMemory.failed(app, s.api, it) } } // R28-26
         val failed = s.failed + (s.link?.url ?: "")
         val next = s.links.indices.firstOrNull { it != s.linkIndex && s.links[it].url !in failed }

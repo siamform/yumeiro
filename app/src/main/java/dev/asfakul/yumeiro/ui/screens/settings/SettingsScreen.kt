@@ -532,6 +532,7 @@ private fun CategoryPage(
                 Category.WHOS_WATCHING -> item("ww") { SettingsCard { dev.asfakul.yumeiro.ui.screens.profiles.WhosWatchingSettings(context as? android.app.Activity) } }
                 Category.VIDEO_QUALITY -> {
                     item("q") { QualityAndAudioCard() }
+                    item("stream") { StreamingCard() }
                     item("torrent") { GroupLabel(tr(R.string.torrent_streaming, "Torrent streaming")); TorrServerCard(); Spacer(Modifier.height(10.dp)); DebridSettingsCard() }
                 }
                 Category.TITLE_PAGES -> item("tp") { TitlePageSettings() }
