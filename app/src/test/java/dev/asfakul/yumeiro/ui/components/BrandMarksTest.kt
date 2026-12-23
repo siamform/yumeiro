@@ -19,13 +19,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class BrandMarksTest {
-    @Test fun everyTrackerButRefractHasAMark() {
+    @Test fun everyTrackerHasAMarkOrALogo() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         TrackerLists.Service.entries.forEach { s ->
             val key = s.name.lowercase()
             val id = BrandMarks.of(key)
             if (s == TrackerLists.Service.REFRACT) {
-                assertNull("Refract has no published mark", id)
+                assertNull("Refract has no vector mark", id)
+                assertNotNull("Refract's logo loads", ContextCompat.getDrawable(ctx, BrandMarks.logo(key)!!))
             } else {
                 assertNotNull("$key has no mark", id)
                 assertNotNull("$key drawable does not load", ContextCompat.getDrawable(ctx, id!!))
@@ -33,5 +34,8 @@ class BrandMarksTest {
         }
         listOf("lastfm", "last.fm", "myanimelist", "tmdb").forEach { assertNotNull(it, BrandMarks.of(it)) }
         assertNull(BrandMarks.of("subdl"))
+        // Owner 2026-12-23: SubDL's own logo (from Google's favicon service).
+        assertNotNull(ContextCompat.getDrawable(ctx, BrandMarks.logo("SubDL")!!))
+        assertNull(BrandMarks.logo("anilist"))
     }
 }

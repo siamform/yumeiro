@@ -42,10 +42,12 @@ class R65BrandMarksDeviceTest {
         rule.waitUntil(15_000) { count("tracker_anilist") > 0 }
         val marks = listOf("anilist", "mal", "kitsu", "trakt", "simkl", "lastfm")
         val seen = marks.associateWith { t -> reach("tracker_$t"); count("brand_mark_$t") }
-        val letters = listOf("refract", "subdl").associateWith { t -> reach("tracker_$t"); count("brand_letters_$t") }
-        log("marks=$seen letters=$letters")
+        // Owner 2026-12-23: Refract and SubDL show their own logos (from Google), not a letter.
+        val logos = listOf("refract", "subdl").associateWith { t -> reach("tracker_$t"); count("brand_logo_$t") to count("brand_letters_$t") }
+        log("marks=$seen logos(logo,letters)=$logos")
         FirstRun.shot("r65_brand_tracking")
         marks.forEach { t -> assertTrue("$t has no real mark: $seen", (seen[t] ?: 0) > 0) }
+        logos.forEach { (t, n) -> assertTrue("$t shows no logo: $logos", n.first > 0 && n.second == 0) }
         log("R65_BRAND PASS")
     }
 }
