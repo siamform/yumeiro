@@ -280,7 +280,9 @@ object Discovery {
                 val kind = if (r.category == MediaCategory.MOVIE) "movie" else "tv"
                 HubDiscover.Item(r.title, kind, id.toLong(), r.cover, r.year, null, r.score / 10.0, r.popularity, emptyList(), false).toOnlineItem()
             }
-            MediaCategory.ANIME -> catalogByName(r.title, r.year, animeOnly = true)
+            // 22-Dec item 15: the pick's own catalog id first (it is listed, so the data is there); the name only without it.
+            MediaCategory.ANIME -> r.ids.tmdb?.let { id -> catalogItem(r.title, id.toLong(), r.ids.tmdbKind ?: "tv", r.cover, r.year) }
+                ?: catalogByName(r.title, r.year, animeOnly = true)
             else -> null
         }
     }
@@ -296,6 +298,25 @@ object Discovery {
             pickByName(HubDiscover.parsePage(body)?.items.orEmpty(), title, year, animeOnly)?.toOnlineItem()
         }.getOrNull()
     }
+
+    /** The catalog title page for a known TMDB id ([kind] "movie" or "tv"): no lookup needed. Pure. */
+    fun catalogItem(title: String, id: Long, kind: String, poster: String?, year: Int?): OnlineItem =
+        HubDiscover.Item(title, if (kind == "movie") "movie" else "tv", id, poster, year, null, null, null, emptyList(), false).toOnlineItem()
+
+    /**
+     * 22-Dec item 15 (owner: "if it is listed, it has data"): where a tracked title opens. Its catalog id when the
+     * tracker sent one; else its name, then each of its other names (English, romaji, native…), on the catalog. null
+     * only when none of that finds the title: then (and only then) the caller searches the installed sources.
+     */
+    suspend fun catalogFor(e: dev.asfakul.yumeiro.tracking.TrackerLists.Entry): OnlineItem? {
+        val anime = e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.ANIME
+        if (e.tmdb != null && e.tmdbKind != null) return catalogItem(e.title, e.tmdb, e.tmdbKind, e.poster, e.year)
+        return (listOf(e.title) + e.altTitles).distinct().take(MAX_NAMES).firstNotNullOfOrNull { name ->
+            catalogByName(name, e.year, anime)?.let { it.copy(posterUrl = it.posterUrl ?: e.poster) }
+        }
+    }
+
+    private const val MAX_NAMES = 4
 
     /** Pure: the same name (letters and digits only, any case), the nearest year within one; anime only when asked. */
     internal fun pickByName(items: List<HubDiscover.Item>, title: String, year: Int?, animeOnly: Boolean): HubDiscover.Item? {

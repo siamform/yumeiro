@@ -379,7 +379,7 @@ fun MTPlayerApp(
             } else recScope.launch {
                 // 22-Dec item 15: the title's page first (Play there searches the sources); a search only when the
                 // catalog has no such title or can't be reached.
-                val item = dev.asfakul.yumeiro.intel.Discovery.catalogByName(e.title, e.year, animeOnly = e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.ANIME)
+                val item = dev.asfakul.yumeiro.intel.Discovery.catalogFor(e)
                 if (item != null) navigateSub(Screen.OnlineTitle.route(item.api, item.url))
                 else { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = e.title; navigateSub(Screen.OnlineSearch.route) }
             }
