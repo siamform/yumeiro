@@ -147,6 +147,18 @@ object ExtensionGuard {
 
     /** True when [className] resolves from the app's own class loader (cached; never initialises the class). */
     internal fun inApk(className: String): Boolean = apkClass.getOrPut(className) {
-        runCatching { Class.forName(className, false, ExtensionGuard::class.java.classLoader) }.isSuccess
+        isSystemWebView(className) ||
+            runCatching { Class.forName(className, false, ExtensionGuard::class.java.classLoader) }.isSuccess ||
+            runCatching { Class.forName(className, false, webViewLoader()) }.isSuccess
     }
+
+    /**
+     * The system WebView's own (shortened) classes, e.g. "WV.te.onWindowVisibilityChanged" and its JNI
+     * bridge "J.N" (v2.7.2 report: a 2446 ms WebView freeze was blamed on an extension).
+     */
+    internal fun isSystemWebView(className: String): Boolean =
+        className.startsWith("WV.") || className == "J.N" || className.startsWith("J.N$")
+
+    private fun webViewLoader(): ClassLoader? =
+        if (android.os.Build.VERSION.SDK_INT >= 28) runCatching { android.webkit.WebView.getWebViewClassLoader() }.getOrNull() else null
 }

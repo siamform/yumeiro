@@ -20,6 +20,12 @@ class R70ObfuscatedFramesTest {
         assertFalse(ExtensionWindowWatch.isExtensionClass("org.junit.Assert"))
     }
 
+    @Test fun theSystemWebViewIsNotExtensionCode() {
+        // v2.7.2 report: "extension code: J.N.VJZ < WV.te.onWindowVisibilityChanged < bb.run".
+        assertFalse(ExtensionGuard.frameIsExtension("WV.te"))
+        assertFalse(ExtensionGuard.frameIsExtension("J.N"))
+    }
+
     @Test fun aClassOnlyInAnExtensionDexStillIs() {
         assertTrue(ExtensionGuard.frameIsExtension("com.example.hianime.HiAnimeProvider"))
         assertTrue(ExtensionGuard.frameIsExtension("bb"))
