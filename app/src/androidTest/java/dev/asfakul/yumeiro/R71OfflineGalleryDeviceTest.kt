@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -135,7 +136,7 @@ class R71OfflineGalleryDeviceTest {
         waitFor("song row") { tagged("library_download").isNotEmpty() }
         // The play mark on the poster (the row's left end): the row's centre can fall on its Hide button on a small screen.
         runCatching { rule.onNodeWithTag("library_download", true).performScrollTo() }
-        rule.onNodeWithTag("library_download", true).performTouchInput { click(androidx.compose.ui.geometry.Offset(40f, centerY)) }
+        rule.onNodeWithTag("library_download", true).performTouchInput { this.click(androidx.compose.ui.geometry.Offset(40f, centerY)) }
         rule.waitForIdle()
         waitFor("song handed to the music player") { songs == 1 }
         val t = played!!

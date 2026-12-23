@@ -1240,6 +1240,8 @@ private fun VideoPlayerModalContent(
     fun updateTracksList(tracks: Tracks) {
         val audios = mutableListOf<AudioTrackInfo>()
         val subs = mutableListOf<SubtitleTrackInfo>()
+        // 22-Dec item 26: a separate audio file (often the dub) has no name inside; its source's name is used.
+        val separate = StreamRepository.requestFor(video.uri)?.audioTracks.orEmpty()
 
         for (groupIndex in 0 until tracks.groups.size) {
             val group = tracks.groups[groupIndex]
@@ -1250,12 +1252,13 @@ private fun VideoPlayerModalContent(
                 val isSelected = group.isTrackSelected(trackIndex)
 
                 if (trackType == C.TRACK_TYPE_AUDIO) {
+                    val named = dev.asfakul.yumeiro.online.AudioLabels.separateFor(group.mediaTrackGroup.id, separate)
                     audios.add(
                         AudioTrackInfo(
                             groupIndex = groupIndex,
                             trackIndex = trackIndex,
-                            language = format.language,
-                            label = format.label,
+                            language = format.language ?: named?.language,
+                            label = format.label ?: named?.label,
                             channels = format.channelCount,
                             sampleRate = format.sampleRate,
                             isSelected = isSelected,

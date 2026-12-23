@@ -374,6 +374,7 @@ fun AudioTrackDialog(
                     }
                 }
             }
+            if (audioTracks.size <= 1) NoDubLine(aiDub = onAiDub != null)
             if (onAiDub != null) AiDubRow(onAiDub, dubReady)
             // H-1: the dynamic range compressor, changed live while the video plays.
             dev.asfakul.yumeiro.ui.screens.video.DrcPresetRow()
@@ -1314,6 +1315,14 @@ private fun AudioTrackRow(track: AudioTrackInfo, index: Int, dubOn: Boolean, pic
         }
     }
 }
+
+/** 22-Dec item 26: one sound only says so, instead of a dub that is quietly missing; the AI dub follows. */
+@Composable
+private fun NoDubLine(aiDub: Boolean) = Text(
+    if (aiDub) tr(R.string.r71_no_dub_ai, "No dub on this source. The AI dub below can speak it in your language.")
+    else tr(R.string.r71_no_dub, "No dub on this source"),
+    color = TextSecondary, fontSize = 12.sp, modifier = Modifier.testTag("audio_no_dub"),
+)
 
 /** What the AI dub does now, in one line. */
 @Composable

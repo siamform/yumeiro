@@ -5997,4 +5997,6 @@
     <string name="r71_offline_gallery">Offline gallery</string>
     <string name="r71_offline_gallery_detail">Downloaded movies, series, videos and songs</string>
     <string name="r71_server_down">This site\'s server is down or busy (HTTP %1$d). Yumeiro tried again. Try another source, or try later</string>
+    <string name="r71_no_dub">No dub on this source</string>
+    <string name="r71_no_dub_ai">No dub on this source. The AI dub below can speak it in your language.</string>
 </resources>
