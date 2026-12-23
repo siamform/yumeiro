@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -105,7 +104,6 @@ private class BotResults(private val scope: kotlinx.coroutines.CoroutineScope) {
 
 @Composable
 internal fun TgBotSearchPage(bots: List<String>, actions: BotActions, onBack: () -> Unit) {
-    val p = LocalMtPalette.current
     val scope = rememberCoroutineScope()
     val results = remember { BotResults(scope) }
     var input by rememberSaveable { mutableStateOf("") }
@@ -125,12 +123,9 @@ internal fun TgBotSearchPage(bots: List<String>, actions: BotActions, onBack: ()
             searching = true, onSearching = { if (!it) onBack() },
             query = input, onQuery = { input = it }, placeholder = tr(R.string.tg_bot_query, "Movie or video name"),
             onBack = onBack, onSubmit = { submit(it) },
-        ) {
-            IconButton(onClick = { adding = true }, modifier = Modifier.testTag("tg_bot_add_open")) {
-                Icon(Icons.Default.Add, tr(R.string.tg_bot_add_title, "Add a Telegram bot"), tint = p.textPrimary)
-            }
-        }
-        BotChips(bots, actions.remove)
+        )
+        // The header hides its action buttons while it searches (this page always does), so "add" sits with the chips.
+        BotChips(bots, actions.remove) { adding = true }
         BotResultGrid(results, actions)
     }
 }
@@ -148,11 +143,18 @@ private fun BotAddSheet(add: (String) -> Boolean, onDismiss: () -> Unit) = AddLi
 )
 
 @Composable
-private fun BotChips(bots: List<String>, remove: (String) -> Unit) {
+private fun BotChips(bots: List<String>, remove: (String) -> Unit, add: () -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().testTag("tg_bot_chips"),
     ) {
+        item(key = "+add") {
+            FilterChip(
+                selected = false, onClick = add, label = { Text(tr(R.string.tg_bot_add_title, "Add a Telegram bot")) },
+                leadingIcon = { Icon(Icons.Default.Add, null) },
+                modifier = Modifier.testTag("tg_bot_add_open"),
+            )
+        }
         items(bots, key = { it }) { b ->
             FilterChip(
                 selected = true, onClick = { remove(b) }, label = { Text("@$b") },
