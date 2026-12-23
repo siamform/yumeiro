@@ -81,9 +81,10 @@ object AutoSubs {
 
     /**
      * One "make subtitles" job: the video at [uri] (the player's own address, so its headers apply), kept under
-     * [key]. [lang] is the spoken language (null = let the AI find it); [translateTo] adds a translated copy.
+     * [key]. [lang] is the spoken language (null = let the AI find it); [translateTo] adds a translated copy;
+     * [dub] (22-Dec #1) turns "Speak subtitles" on once the last track is in, so the video is heard in that language.
      */
-    data class Request(val key: String, val uri: String, val engine: Engine, val lang: String?, val translateTo: String?)
+    data class Request(val key: String, val uri: String, val engine: Engine, val lang: String?, val translateTo: String?, val dub: Boolean = false)
 
     /** Starts [req]; [deliver] gets each finished track on the main thread. */
     fun start(c: Context, req: Request, deliver: (OnlineSubtitle) -> Unit) {
@@ -117,7 +118,11 @@ object AutoSubs {
             withContext(Dispatchers.Main) { deliver(track(original)) }
         }
         prune(app)
-        withContext(Dispatchers.Main) { deliver(last) }
+        withContext(Dispatchers.Main) {
+            deliver(last)
+            // 22-Dec #1 AI dub: the finished (translated) track is the one turned on; the voice reads it from here.
+            if (req.dub) dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.setEnabled(app, true)
+        }
         Log.i(TAG, "made ${cues.size} cues (${req.engine}, $spoken → ${translateTo ?: "-"})")
         _status.value = Status.Ready(last.language, cues.size)
     }

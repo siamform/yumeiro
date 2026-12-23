@@ -3095,7 +3095,13 @@ private fun VideoPlayerModalContent(
             AudioTrackDialog(
                 audioTracks = audioTracksList,
                 onSelectTrack = { groupIndex, trackIndex -> switchAudio(groupIndex, trackIndex) },
-                onDismiss = { chrome.showAudioTrackDialog = false }
+                onDismiss = { chrome.showAudioTrackDialog = false },
+                // 22-Dec #1: AI dub is found where people look for a dub, next to the audio tracks.
+                onAiDub = {
+                    chrome.showAudioTrackDialog = false
+                    chrome.autoSubsDub = true
+                    chrome.showAutoSubsDialog = true
+                },
             )
         }
 
@@ -3123,6 +3129,7 @@ private fun VideoPlayerModalContent(
                 },
                 onAutoSubs = {
                     chrome.showSubtitleDialog = false
+                    chrome.autoSubsDub = false
                     chrome.showAutoSubsDialog = true
                 },
                 onSelectInternalTrack = { groupIndex, trackIndex ->
@@ -3228,7 +3235,8 @@ private fun VideoPlayerModalContent(
         val autoKey = remember(video.id) { autoSubsKey(video.id) }
         AutoSubsRestore(exoPlayer, autoKey, hasExternal = { externalSubs.isNotEmpty() }) { deliverAuto.value(it) }
         if (chrome.showAutoSubsDialog) {
-            AutoSubsDialog(autoKey, video.uri, deliver = { deliverAuto.value(it) }, onDismiss = { chrome.showAutoSubsDialog = false })
+            AutoSubsDialog(autoKey, video.uri, deliver = { deliverAuto.value(it) }, onDismiss = { chrome.showAutoSubsDialog = false },
+                dubMode = if (chrome.autoSubsDub) DubMode(hasSubtitle = externalSubs.isNotEmpty()) else null)
         }
 
         if (chrome.showVideoInfoDialog) {
@@ -3443,6 +3451,8 @@ internal class PlayerChromeState {
     var showTranslateDialog by mutableStateOf(false)
     /** #109 item 5: "Subtitles from speech". */
     var showAutoSubsDialog by mutableStateOf(false)
+    /** 22-Dec #1: the same dialog opened as "AI dub" from the Audio menu (speech → subtitles → translation → voice). */
+    var autoSubsDub by mutableStateOf(false)
     /** r53 item 24: the online search was opened from the translation; go back to it afterwards. */
     var translateAfterSearch by mutableStateOf(false)
     var showQualityDialog by mutableStateOf(false)

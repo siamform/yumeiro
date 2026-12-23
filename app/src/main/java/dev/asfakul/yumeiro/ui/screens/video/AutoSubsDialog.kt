@@ -67,17 +67,22 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-internal fun AutoSubsDialog(key: String, uri: String, deliver: (OnlineSubtitle) -> Unit, onDismiss: () -> Unit) {
+internal fun AutoSubsDialog(
+    key: String, uri: String, deliver: (OnlineSubtitle) -> Unit, onDismiss: () -> Unit,
+    dubMode: DubMode? = null,
+) {
+    val dub = dubMode != null
     val context = LocalContext.current
     val status by AutoSubs.status.collectAsState()
     val aiReady = remember { AutoSubs.aiReady(context) }
     var engine by rememberSaveable { mutableStateOf(AutoSubs.Engine.DEVICE) }
     var lang by rememberSaveable { mutableStateOf<String?>(null) }
-    var target by rememberSaveable { mutableStateOf<String?>(null) }
+    // 22-Dec #1: a dub is made in the phone's own language unless the user picks another.
+    var target by rememberSaveable { mutableStateOf(if (dub) DialogText.dubTarget() else null) }
     var models by remember { mutableStateOf<List<AutoModels.Model>?>(null) }
     val saved = remember(status) { AutoSubs.saved(context, key) }
     LaunchedEffect(Unit) { models = AutoModels.available(context) }
-    val busy = AutoSubs.jobKey == key && (status is AutoSubs.Status.Model || status is AutoSubs.Status.Listening || status == AutoSubs.Status.Translating)
+    val busy = DialogText.busy(key, status)
     val world = remember { WorldLanguages.codes.map { it to WorldLanguages.name(it) }.sortedBy { it.second } }
     val spokenOptions = when (engine) {
         AutoSubs.Engine.DEVICE -> models.orEmpty().map { it.lang to "${WorldLanguages.name(it.lang)} · ${it.sizeText}" }
@@ -85,17 +90,16 @@ internal fun AutoSubsDialog(key: String, uri: String, deliver: (OnlineSubtitle) 
     }
     TsukiDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr(R.string.auto_subs_title, "Subtitles from speech"), color = TextPrimary, fontWeight = FontWeight.Bold) },
+        title = { Text(DialogText.title(dub), color = TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).testTag("auto_subs_dialog"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tr(R.string.auto_subs_body, "Yumeiro listens to this video and writes subtitles for it. They are kept, so they are there next time."),
-                    color = TextSecondary, fontSize = 13.sp, lineHeight = 17.sp)
+                DialogIntro(dubMode, onDismiss)
                 EngineChooser(engine, aiReady) { e -> engine = e; lang = if (e == AutoSubs.Engine.AI) AUTO else null }
                 val spokenName = spokenOptions.firstOrNull { it.first == lang }?.second ?: tr(R.string.auto_subs_choose, "Choose")
                 PickRow(tr(R.string.auto_subs_spoken, "Spoken"), Pick(spokenName, spokenOptions, lang), "auto_subs_lang", enabled = !busy) { lang = it }
                 if (engine == AutoSubs.Engine.DEVICE && models == null) Text(tr(R.string.loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
                 val targetName = target?.let { WorldLanguages.name(it) } ?: tr(R.string.off, "Off")
-                PickRow(tr(R.string.auto_subs_translate, "Translate to"), Pick(targetName, listOf(OFF to tr(R.string.off, "Off")) + world, target ?: OFF),
+                PickRow(DialogText.target(dub), Pick(targetName, listOf(OFF to tr(R.string.off, "Off")) + world, target ?: OFF),
                     "auto_subs_target", enabled = !busy) { target = it.takeIf { c -> c != OFF } }
                 StatusLine(status.takeIf { AutoSubs.jobKey == key })
                 saved.forEach { s ->
@@ -106,8 +110,8 @@ internal fun AutoSubsDialog(key: String, uri: String, deliver: (OnlineSubtitle) 
             }
         },
         confirmButton = {
-            StartOrCancel(busy, enabled = lang != null) {
-                AutoSubs.start(context, AutoSubs.Request(key, uri, engine, lang?.takeIf { it != AUTO }, target), deliver)
+            StartOrCancel(busy, enabled = lang != null, dub = dub) {
+                AutoSubs.start(context, AutoSubs.Request(key, uri, engine, lang?.takeIf { it != AUTO }, target, dub = dub), deliver)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("auto_subs_close")) { Text(stringResource(R.string.close), color = TextSecondary) } },
@@ -133,18 +137,52 @@ private fun EngineChooser(engine: AutoSubs.Engine, aiReady: Boolean, onPick: (Au
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun StartOrCancel(busy: Boolean, enabled: Boolean, onStart: () -> Unit) {
+private fun StartOrCancel(busy: Boolean, enabled: Boolean, dub: Boolean, onStart: () -> Unit) {
     if (busy) {
         TextButton(onClick = { AutoSubs.cancel() }, modifier = Modifier.testTag("auto_subs_cancel")) { Text(stringResource(R.string.cancel), color = SpotifyGreen) }
     } else {
         TextButton(onClick = onStart, enabled = enabled, modifier = Modifier.testTag("auto_subs_start")) {
-            Text(tr(R.string.auto_subs_start, "Make subtitles"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+            Text(if (dub) tr(R.string.ai_dub_start, "Dub it") else tr(R.string.auto_subs_start, "Make subtitles"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 /** What a [PickRow] shows: the current [value] text, the (code, name) [options] and the [selected] code. */
 private data class Pick(val value: String, val options: List<Pair<String, String>>, val selected: String?)
+
+/** 22-Dec #1: the dialog opened as "AI dub"; [hasSubtitle] = a subtitle file is loaded, so it can be spoken at once. */
+internal class DubMode(val hasSubtitle: Boolean)
+
+/** The dialog's words and small decisions, kept apart so the composable stays simple. */
+@androidx.annotation.OptIn(UnstableApi::class)
+internal object DialogText {
+    fun title(dub: Boolean) = if (dub) tr(R.string.ai_dub_title, "AI dub") else tr(R.string.auto_subs_title, "Subtitles from speech")
+
+    fun target(dub: Boolean) = if (dub) tr(R.string.ai_dub_into, "Dub into") else tr(R.string.auto_subs_translate, "Translate to")
+
+    /** A job for this video is downloading, listening or translating. */
+    fun busy(key: String, s: AutoSubs.Status) = AutoSubs.jobKey == key &&
+        (s is AutoSubs.Status.Model || s is AutoSubs.Status.Listening || s == AutoSubs.Status.Translating)
+
+    /** 22-Dec #1: the phone's language when Yumeiro knows it, else none (the user picks). */
+    fun dubTarget(): String? = java.util.Locale.getDefault().language.takeIf { it in WorldLanguages.codes }
+}
+
+/** What the dialog does, and for a dub with a subtitle already on, the shortcut that speaks that one. */
+@Composable
+private fun DialogIntro(dubMode: DubMode?, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    Text(
+        if (dubMode != null) tr(R.string.ai_dub_body, "Yumeiro listens to this video, writes what is said, translates it and speaks it over the video with the original turned down. It is kept for next time.")
+        else tr(R.string.auto_subs_body, "Yumeiro listens to this video and writes subtitles for it. They are kept, so they are there next time."),
+        color = TextSecondary, fontSize = 13.sp, lineHeight = 17.sp)
+    if (dubMode?.hasSubtitle == true) {
+        TextButton(onClick = { dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.setEnabled(context, true); onDismiss() },
+            modifier = Modifier.fillMaxWidth().testTag("ai_dub_speak_on")) {
+            Text(tr(R.string.ai_dub_speak_on, "Speak the subtitle that's on"), color = SpotifyGreen)
+        }
+    }
+}
 
 private const val AUTO = "auto"
 private const val OFF = "off"

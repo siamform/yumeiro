@@ -5901,4 +5901,12 @@
     <string name="auto_subs_listening">Listening to the video… %1$s%%</string>
     <string name="auto_subs_translating">Translating…</string>
     <string name="auto_subs_ready">Ready: %1$s (%2$s lines)</string>
+    <string name="ai_dub_title">AI dub</string>
+    <string name="ai_dub_summary">Hear this video in your language: Yumeiro writes, translates and speaks it</string>
+    <string name="ai_dub_turn_off">Turn off</string>
+    <string name="ai_dub_body">Yumeiro listens to this video, writes what is said, translates it and speaks it over the video with the original turned down. It is kept for next time.</string>
+    <string name="ai_dub_speak_on">Speak the subtitle that\'s on</string>
+    <string name="ai_dub_into">Dub into</string>
+    <string name="ai_dub_start">Dub it</string>
+    <string name="dub_needs_media3">AI dub plays on the Media3 engine. Pick it in Settings › Quality and audio › Player engine</string>
 </resources>

@@ -317,7 +317,8 @@ fun AspectRatioDialog(
 fun AudioTrackDialog(
     audioTracks: List<AudioTrackInfo>,
     onSelectTrack: (groupIndex: Int, trackIndex: Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onAiDub: (() -> Unit)? = null,
 ) {
     // Round 9 redesign: language names instead of raw codes, the playing track is obvious
     // (check + "Playing"), unsupported tracks explain why, and the sheet follows the app theme.
@@ -412,6 +413,7 @@ fun AudioTrackDialog(
                     }
                 }
             }
+            if (onAiDub != null) AiDubRow(onAiDub)
             // H-1: the dynamic range compressor, changed live while the video plays.
             dev.asfakul.yumeiro.ui.screens.video.DrcPresetRow()
             // F15: its controls too, live while the video plays.
@@ -1281,5 +1283,40 @@ private fun TimeBySpeechButton() {
             text = if (t.busy) stringResource(R.string.time_by_speech_listening) else stringResource(R.string.time_by_speech),
             fontWeight = FontWeight.Bold, fontSize = 13.sp,
         )
+    }
+}
+
+/**
+ * 22-Dec #1: "AI dub" in the Audio menu. Says what the dub does now (off, getting ready, speaking a language, or
+ * why it can't) and opens the one-step dub (speech → subtitles → translation → voice), or turns it off.
+ */
+@Composable
+private fun AiDubRow(onAiDub: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dub = dev.asfakul.yumeiro.subtitles.dub.SubtitleDub
+    val on by dub.on.collectAsState()
+    val st by dub.status.collectAsState()
+    val line = when (val s = st) {
+        is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Preparing -> stringResource(R.string.dub_preparing)
+        is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Speaking -> stringResource(R.string.dub_speaking, s.language)
+        is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Unavailable -> s.message
+        else -> tr(R.string.ai_dub_summary, "Hear this video in your language: Yumeiro writes, translates and speaks it")
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer)
+            .clickable(onClickLabel = tr(R.string.ai_dub_title, "AI dub")) { onAiDub() }
+            .padding(horizontal = 12.dp, vertical = 10.dp).testTag("ai_dub_btn"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.RecordVoiceOver, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(tr(R.string.ai_dub_title, "AI dub"), color = TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+            Text(line, color = if (st is dev.asfakul.yumeiro.subtitles.dub.SubtitleDub.Status.Unavailable) MaterialTheme.colorScheme.error else TextSecondary,
+                fontSize = 11.sp, modifier = Modifier.testTag("ai_dub_status"))
+        }
+        if (on) TextButton(onClick = { dub.setEnabled(context, false) }, modifier = Modifier.testTag("ai_dub_off")) {
+            Text(tr(R.string.ai_dub_turn_off, "Turn off"), color = SpotifyGreen)
+        }
     }
 }
