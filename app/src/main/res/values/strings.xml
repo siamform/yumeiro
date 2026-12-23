@@ -5909,4 +5909,16 @@
     <string name="ai_dub_into">Dub into</string>
     <string name="ai_dub_start">Dub it</string>
     <string name="dub_needs_media3">AI dub plays on the Media3 engine. Pick it in Settings › Quality and audio › Player engine</string>
+    <string name="tg_bot_search">Search with bots</string>
+    <string name="tg_bot_add_title">Add a Telegram bot</string>
+    <string name="tg_bot_add_hint">A bot that finds movies or videos: inline bots and file search bots both work.</string>
+    <string name="tg_bot_bad_name">That isn\'t a bot name. Type @name or a t.me link.</string>
+    <string name="tg_bot_none">Add a bot to search with it</string>
+    <string name="tg_bot_query">Movie or video name</string>
+    <string name="tg_bot_remove">Remove @%1$s</string>
+    <string name="tg_bot_nothing">The bots found nothing for that.</string>
+    <string name="tg_bot_hint">Type a name and press search. Every bot you added is asked; videos play here, and the bot\'s buttons (quality, next page) work too.</string>
+    <string name="tg_bot_failed">@%1$s didn\'t answer</string>
+    <string name="tg_bot_not_a_bot">@%1$s isn\'t a Telegram bot</string>
+    <string name="tg_bot_no_answer">@%1$s sent nothing back</string>
 </resources>
