@@ -1175,7 +1175,7 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
             when {
                 error != null -> NovelError(pluginId, tr(R.string.couldnt_load_this_chapter, "Couldn't load this chapter"), error!!, "novel_reader_error", onRetry = { attempt++ },
                     secondary = webUrl?.let { tr(R.string.open_in_browser, "Open in browser") to { openWeb() } })
-                ps == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { dev.asfakul.yumeiro.ui.components.YuLoader() }
+                ps == null -> dev.asfakul.yumeiro.ui.components.TextPageSkeleton(Modifier.padding(horizontal = st.margin.dp))
                 else -> LazyColumn(Modifier.fillMaxSize().testTag("novel_text"), state = list, contentPadding = PaddingValues(start = st.margin.dp, end = st.margin.dp, bottom = if (ttsOn || autoOn) 96.dp else 32.dp)) {
                     item("top") { Spacer(Modifier.height(4.dp)) }
                     itemsIndexed(ps, key = { i, _ -> "$current#$i" }) { i, para ->

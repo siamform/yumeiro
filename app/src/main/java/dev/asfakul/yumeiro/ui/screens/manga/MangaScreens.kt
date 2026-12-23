@@ -1226,7 +1226,7 @@ private fun MangaReaderChapter(
             error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_open_chapter, "Couldn't open chapter"), error, primary = tr(R.string.retry, "Retry") to { attempt++ })
             }
-            list == null -> dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.align(Alignment.Center))
+            list == null -> dev.asfakul.yumeiro.ui.components.ReaderPageSkeleton()
             vertical -> {
                 val startPage = anchor.first.coerceIn(0, (list.size - 1).coerceAtLeast(0))
                 val state = rememberLazyListState(initialFirstVisibleItemIndex = startPage)

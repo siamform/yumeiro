@@ -398,8 +398,11 @@ fun TelegramHome(onBack: () -> Unit) {
                                 featured = featured, chatRows = chatRows, onOpenChat = { openChatId = it }, chatCards = chatCards.orEmpty(),
                             )
                         }
-                        signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } -> item("connecting") {
-                            dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_connecting"), size = 48.dp, label = "Connecting to Telegram")
+                        // 22-Dec item 33: a skeleton of this page (not a spinner, not the sign-in card) while the
+                        // sign-in check runs and TDLib connects; it shows only after the shared skeleton delay.
+                        (accountEnabled && signedIn == null) ||
+                            (signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready }) -> item("connecting") {
+                            TelegramHomeSkeleton(Modifier.testTag("tg_connecting"))
                         }
                         else -> {
                             item("hero") { TelegramSignInHero(enabled = accountEnabled, unavailable = accountUnavailable, tv = tv, onQr = { signIn(true) }, onPhone = { signIn(false) }) }
@@ -423,8 +426,8 @@ fun TelegramHome(onBack: () -> Unit) {
                             photo = { library.smallFile(it) }, counts = { library.counts(it) },
                             onOpen = { openChatId = it.id }, onStar = { TgShelf.Favorites.toggle(context, it.id) }, onRetry = { chatsTick++ },
                         )
-                        signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready } ->
-                            dev.asfakul.yumeiro.ui.components.YuLoader(Modifier.fillMaxWidth().padding(48.dp).testTag("tg_connecting"), size = 48.dp, label = "Connecting to Telegram")
+                        (accountEnabled && signedIn == null) || (signedIn == true && auth.let { it is TgAuthState.Starting || it is TgAuthState.Ready }) ->
+                            dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 7, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("tg_connecting"))
                         else -> Column(Modifier.padding(16.dp)) {
                             TelegramSignInHero(enabled = accountEnabled, unavailable = accountUnavailable, tv = tv, onQr = { signIn(true) }, onPhone = { signIn(false) })
                         }

@@ -52,7 +52,6 @@ import dev.asfakul.yumeiro.tracking.TrackerLists
 import dev.asfakul.yumeiro.tracking.TrackerLists.Status
 import dev.asfakul.yumeiro.ui.components.StateMessage
 import dev.asfakul.yumeiro.ui.components.SubPageHeader
-import dev.asfakul.yumeiro.ui.components.YuLoader
 import dev.asfakul.yumeiro.ui.components.YumeIconButton
 import dev.asfakul.yumeiro.ui.screens.settings.SelectChip
 import dev.asfakul.yumeiro.ui.theme.LocalMtPalette
@@ -146,7 +145,7 @@ fun TrackedListsScreen(onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenTit
             failed -> StateMessage(Icons.Default.ErrorOutline, tr(R.string.tl_error, "Couldn't load this list"),
                 scope?.let { tr(R.string.rf_scope_missing, "Your Refract key can't do this. Make a new key in Refract with %1\$s, then add it in Settings › Tracking.", it) } ?: service.label,
                 primary = tr(R.string.retry, "Retry") to { reload++ }, testTag = "tracked_error", suggestions = false)
-            list == null -> Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) { YuLoader() }
+            list == null -> dev.asfakul.yumeiro.ui.components.CoverGridSkeleton(Modifier.padding(16.dp))
             else -> {
                 val shown = remember(list, status, refractView) { if (refractView == RefractLists.View.LIBRARY) TrackerLists.filter(list, status) else list }
                 if (shown.isEmpty()) StateMessage(Icons.Default.Inbox, tr(R.string.tl_empty, "Nothing in this list yet"), null, testTag = "tracked_empty")
@@ -261,7 +260,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.trackingSection(
             when {
                 failed -> Text(tr(R.string.tl_error, "Couldn't load this list"), color = TextSecondary, fontSize = 12.sp,
                     modifier = Modifier.padding(vertical = 8.dp).testTag("lib_tracking_error"))
-                list == null -> Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) { YuLoader() }
+                list == null -> dev.asfakul.yumeiro.ui.components.CoverRowSkeleton(count = 4, modifier = Modifier.testTag("lib_tracking_loading"))
                 shown.isEmpty() -> Text(tr(R.string.tl_empty, "Nothing in this list yet"), color = TextSecondary, fontSize = 12.sp,
                     modifier = Modifier.padding(vertical = 8.dp).testTag("lib_tracking_empty"))
                 else -> androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 4.dp)) {

@@ -305,7 +305,7 @@ fun TrackingScreen(onBack: () -> Unit) {
             if (!secretsReady) { withContext(Dispatchers.IO) { OnlineSettings.warmSecrets(context) }; secretsReady = true }
         }
         if (!secretsReady) {
-            Box(Modifier.fillMaxSize().testTag("tracking_loading"), contentAlignment = Alignment.Center) { dev.asfakul.yumeiro.ui.components.YuLoader() }
+            dev.asfakul.yumeiro.ui.components.SkeletonList(rows = 5, modifier = Modifier.padding(16.dp).testTag("tracking_loading"))
         } else androidx.compose.runtime.key(refresh) {
             Column(Modifier.verticalScroll(dev.asfakul.yumeiro.ui.components.ScrollMemory.scroll("tracking")).padding(horizontal = 16.dp).padding(bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.every_tracker_is_free_kitsu_simkl),
