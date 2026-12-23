@@ -390,6 +390,16 @@ val stripNextlibFfmpeg = tasks.register("stripNextlibFfmpeg") {
   }
 }
 
+// r70 (TV api24 run 51363597926): libmpv's FreeType must not pick up Android 7's private HarfBuzz at run time
+// (SIGSEGV on the first subtitle). Same-length rename of its one lookup string in the merged libmpv.so of every
+// ABI; see build-logic LibmpvHarfbuzzFix. Fails the build when libmpv's layout changes (review on every upgrade).
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("NativeLibs") }.configureEach {
+  doLast {
+    // Every ABI that is packaged (patchTree checks each file); test-only APKs have no libmpv.
+    outputs.files.files.filter { it.isDirectory }.forEach { dev.asfakul.gradlefix.LibmpvHarfbuzzFix.patchTree(it) }
+  }
+}
+
 dependencies {
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
