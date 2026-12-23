@@ -298,7 +298,7 @@ private fun TelegramChannelHeader(page: TelegramPublic.Page) {
     val p = LocalMtPalette.current
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp).testTag("tg_header"), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(56.dp).clip(CircleShape).background(p.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Text(page.title.take(1).uppercase(), color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            dev.asfakul.yumeiro.ui.components.LogoGlyph(dev.asfakul.yumeiro.ui.icons.HugeIcons.Telegram, p.textPrimary, 56.dp)
             page.avatarUrl?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         }
         Spacer(Modifier.width(12.dp))

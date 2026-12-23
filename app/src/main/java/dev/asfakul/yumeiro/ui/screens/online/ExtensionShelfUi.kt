@@ -125,13 +125,28 @@ internal fun ProviderTag(provider: Provider, modifier: Modifier = Modifier) {
     }
 }
 
-/** The extension's own icon, or the provider's monogram badge when it has none. */
+/**
+ * The extension's own icon, else its ecosystem's real logo ([ExtensionShelf.Provider.logo]), else a glyph on the
+ * provider's tint (globe for a website, book for a novel source, puzzle otherwise). Never a monogram (R70 item 6).
+ */
 @Composable
 internal fun ShelfIcon(row: ExtensionShelf.Row, size: androidx.compose.ui.unit.Dp = 44.dp) {
     if (!row.iconUrl.isNullOrBlank()) { ExtensionIcon(row.iconUrl, size); return }
     val tint = Color(row.provider.tint)
+    val glyph = when {
+        row.provider == ExtensionShelf.Provider.WEBSITE -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Globe02
+        row.media == ExtensionShelf.Media.NOVEL -> dev.asfakul.yumeiro.ui.icons.HugeIcons.BookOpen01
+        else -> dev.asfakul.yumeiro.ui.icons.HugeIcons.Puzzle
+    }
     Box(Modifier.size(size).clip(yuRound(12)).background(tint.copy(alpha = 0.18f)).testTag("ext_badge_${row.provider.name.lowercase()}"), contentAlignment = Alignment.Center) {
-        Text(row.provider.mono, color = tint, fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.Bold)
+        var loaded by remember(row.provider) { mutableStateOf(false) }
+        if (!loaded) dev.asfakul.yumeiro.ui.components.LogoGlyph(glyph, tint, size)
+        row.provider.logo?.let { logo ->
+            coil.compose.AsyncImage(
+                model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(yuRound(12)), onSuccess = { loaded = true }, onError = { loaded = false },
+            )
+        }
     }
 }
 

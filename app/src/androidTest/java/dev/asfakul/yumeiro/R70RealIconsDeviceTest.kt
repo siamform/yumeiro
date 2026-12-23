@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.screens.online.ChannelAvatar
@@ -62,5 +63,28 @@ class R70RealIconsDeviceTest {
         assertEquals("source logo shows its glyph", 1, extGlyph)
         assertTrue("channel, shelf and Telegram glyphs: $glyphs", glyphs >= 3)
         log("RESULT_ICONS PASS")
+    }
+
+    /** A profile wears a face on its moon (not its initial); picking another face is saved and shown. */
+    @Test fun profileWearsAFaceAndKeepsThePickedOne() {
+        val p = dev.asfakul.yumeiro.profiles.Profiles.add(ctx, "Moonr70", dev.asfakul.yumeiro.ui.theme.AccentTone.entries.first())
+        try {
+            val auto = dev.asfakul.yumeiro.profiles.ProfileFaces.indexFor(p)
+            val pick = (auto + 3) % dev.asfakul.yumeiro.profiles.ProfileFaces.COUNT
+            val state = androidx.compose.runtime.mutableStateOf(p)
+            rule.setContent { MTPlayerTheme { dev.asfakul.yumeiro.ui.screens.profiles.ProfileAvatar(state.value, 56.dp) } }
+            rule.waitForIdle()
+            assertEquals("no initial", 0, rule.onAllNodesWithText("M", useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals("auto face $auto", 1, rule.onAllNodesWithTag("profile_face_$auto", useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertTrue(dev.asfakul.yumeiro.profiles.Profiles.setFace(ctx, p.id, pick))
+            val saved = dev.asfakul.yumeiro.profiles.Profiles.find(ctx, p.id)!!
+            assertEquals("saved face", pick, saved.face)
+            rule.runOnIdle { state.value = saved }
+            rule.waitForIdle()
+            assertEquals("picked face $pick", 1, rule.onAllNodesWithTag("profile_face_$pick", useUnmergedTree = true).fetchSemanticsNodes().size)
+            log("faces auto=$auto pick=$pick RESULT_FACES PASS")
+        } finally {
+            dev.asfakul.yumeiro.profiles.Profiles.remove(ctx, p.id)
+        }
     }
 }

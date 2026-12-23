@@ -33,25 +33,31 @@ object ExtensionShelf {
         data object Novels : Opens
     }
 
-    /** [mono] is the badge shown when an extension has no icon of its own (no third-party logos are bundled). */
-    enum class Provider(val label: String, val mono: String, val tint: Long, val opens: Opens) {
-        CLOUDSTREAM("CloudStream", "CS", 0xFF4F8CFF, Opens.Here),
-        ANIYOMI("Aniyomi", "AY", 0xFF2DB3A0, Opens.HubTab(0)),
-        MIHON("Mihon", "MH", 0xFF5C6BC0, Opens.HubTab(1)),
-        STREMIO("Stremio", "ST", 0xFF7B5BD6, Opens.HubTab(2)),
-        MANGAYOMI("Mangayomi", "MY", 0xFFE0794A, Opens.HubTab(3)),
-        SORA("Sora", "SO", 0xFF3FA7D6, Opens.HubTab(5)),
+    /**
+     * [logo]: the ecosystem's own logo, shown when one of its extensions has no icon (R70 item 6, owner: "use real
+     * icon … if there is no icon, download logo images"). Loaded from the project's own GitHub organisation avatar or
+     * repository at run time and cached, nothing third-party is bundled; null where the project no longer publishes
+     * one (Mangayomi and Sora repositories are gone, Legado's icon is an XML vector, Hikari only ships layers), and
+     * then a glyph is drawn, never a two-letter monogram.
+     */
+    enum class Provider(val label: String, val tint: Long, val opens: Opens, val logo: String? = null) {
+        CLOUDSTREAM("CloudStream", 0xFF4F8CFF, Opens.Here, "https://github.com/recloudstream.png?size=128"),
+        ANIYOMI("Aniyomi", 0xFF2DB3A0, Opens.HubTab(0), "https://github.com/aniyomiorg.png?size=128"),
+        MIHON("Mihon", 0xFF5C6BC0, Opens.HubTab(1), "https://github.com/mihonapp.png?size=128"),
+        STREMIO("Stremio", 0xFF7B5BD6, Opens.HubTab(2), "https://github.com/Stremio.png?size=128"),
+        MANGAYOMI("Mangayomi", 0xFFE0794A, Opens.HubTab(3), null),
+        SORA("Sora", 0xFF3FA7D6, Opens.HubTab(5), null),
         // #109 item 6: MiruTime Lua plugins.
-        MIRUTIME("MiruTime", "MT", 0xFFD0697A, Opens.HubTab(5)),
-        VEGA("Vega", "VG", 0xFFD65B7B, Opens.HubTab(5)),
-        NUVIO("Nuvio", "NV", 0xFF4CAF7A, Opens.HubTab(5)),
-        SKYSTREAM("SkyStream", "SK", 0xFF5AA0E6, Opens.HubTab(5)),
-        ZANGETSU("Zangetsu", "ZG", 0xFF9A7BD0, Opens.HubTab(5)),
-        HIKARI("Hikari", "HK", 0xFFE6B54A, Opens.HubTab(5)),
-        LNREADER("LNReader", "LN", 0xFF6D8BD6, Opens.Novels),
-        LEGADO("Legado", "LG", 0xFFC9894A, Opens.Novels),
+        MIRUTIME("MiruTime", 0xFFD0697A, Opens.HubTab(5), "https://raw.githubusercontent.com/HnDK0/MiruTime/main/app/src/main/res/mipmap-xxhdpi/ic_launcher.png"),
+        VEGA("Vega", 0xFFD65B7B, Opens.HubTab(5), "https://raw.githubusercontent.com/Zenda-Cross/vega-app/main/assets/vega-icon.png"),
+        NUVIO("Nuvio", 0xFF4CAF7A, Opens.HubTab(5), "https://raw.githubusercontent.com/tapframe/NuvioStreaming/cmp-rewrite/composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher.webp"),
+        SKYSTREAM("SkyStream", 0xFF5AA0E6, Opens.HubTab(5), "https://raw.githubusercontent.com/akashdh11/skystream/master/Website/apple-touch-icon.png"),
+        ZANGETSU("Zangetsu", 0xFF9A7BD0, Opens.HubTab(5), "https://raw.githubusercontent.com/Spyou/zangetsu/main/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png"),
+        HIKARI("Hikari", 0xFFE6B54A, Opens.HubTab(5), null),
+        LNREADER("LNReader", 0xFF6D8BD6, Opens.Novels, "https://github.com/LNReader.png?size=128"),
+        LEGADO("Legado", 0xFFC9894A, Opens.Novels, null),
         // r55 item 33: websites added by their address (Sources → Websites manages them).
-        WEBSITE("Website", "WB", 0xFF4FB0A8, Opens.HubTab(6)),
+        WEBSITE("Website", 0xFF4FB0A8, Opens.HubTab(6), null),
     }
 
     data class Row(

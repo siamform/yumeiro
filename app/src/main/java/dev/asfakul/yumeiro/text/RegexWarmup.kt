@@ -44,6 +44,8 @@ object RegexWarmup {
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
         "dev.asfakul.yumeiro.subtitles.auto.AutoCues", // r65 #109-5 cue sentence ends
+        "dev.asfakul.yumeiro.online.telegram.td.TgBotSearch", // r67 bot search patterns
+        "dev.asfakul.yumeiro.online.meta.TrackerRatings", // r69 tracker rating patterns
         "dev.asfakul.yumeiro.player.mpv.MpvSupportKt", // r65 player patterns
         "dev.asfakul.yumeiro.player.VideoAgentKt", // r65 player patterns
         "dev.asfakul.yumeiro.player.SubtitleFontsKt", // r65 player patterns

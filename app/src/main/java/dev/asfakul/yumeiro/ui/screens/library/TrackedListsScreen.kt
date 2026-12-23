@@ -194,7 +194,7 @@ private fun TrackedCard(e: TrackerLists.Entry, modifier: Modifier = Modifier, ta
     Column(modifier.clip(yuRound(14)).clickable(onClickLabel = e.title, onClick = onClick).testTag(tag)) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.68f).clip(yuRound(14)).background(p.surfaceContainerHigh)) {
             if (e.poster != null) coil.compose.AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Text(e.title.take(1).uppercase(), color = TextSecondary, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.Center))
+            else dev.asfakul.yumeiro.ui.components.LogoGlyph(dev.asfakul.yumeiro.ui.icons.HugeIcons.Image01, TextSecondary, 120.dp, Modifier.align(Alignment.Center), fraction = 0.32f)
             if (e.status == Status.REPEATING) Text(tr(R.string.tl_repeating, "Again"), color = p.onAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(8)).background(p.accent).padding(horizontal = 6.dp, vertical = 2.dp))
             // 22-Dec item 5: the tracker's community score on the poster, like every other poster in the app.

@@ -497,7 +497,7 @@ fun YouTubeWatchPanel(onPlay: (YtItem) -> Unit, modifier: Modifier = Modifier, o
                     Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(SpotifyGreen, AccentSecondary))),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text((info?.channel ?: item.channel).take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                    dev.asfakul.yumeiro.ui.components.LogoGlyph(dev.asfakul.yumeiro.ui.icons.HugeIcons.UserCircle, Color.White, 40.dp, fraction = 0.6f)
                     if (avatar != null) PosterImage(avatar, emptyMap(), Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.width(12.dp))

@@ -62,11 +62,12 @@ object Profiles {
         val photo: Long = 0L,
         /** r37 item 8: shown on "Who's watching?" and the quick switch (off = kept, just not offered). */
         val enabled: Boolean = true,
+        /** R70 item 6: the built-in face on the moon ([ProfileFaces]); -1 = picked from the id. */
+        val face: Int = -1,
     ) {
         val hasPin: Boolean get() = pinHash != null
         val hasRecovery: Boolean get() = recoveryHash != null && recoveryQuestions.size == RECOVERY_QUESTIONS
         val locked: Boolean get() = pinHash != null || biometric
-        val initial: String get() = name.trim().firstOrNull()?.uppercase() ?: "?"
     }
 
     enum class PinCheck { OK, WRONG, LOCKED_OUT, NO_PIN }
@@ -172,6 +173,14 @@ object Profiles {
     fun setTone(context: Context, id: String, tone: AccentTone): Boolean {
         if (find(context, id) == null) return false
         replace(context, id) { it.copy(tone = tone) }
+        return true
+    }
+
+    /** R70 item 6: [id]'s built-in face ([ProfileFaces.COUNT] faces; anything else = picked from the id). */
+    @Synchronized
+    fun setFace(context: Context, id: String, face: Int): Boolean {
+        if (find(context, id) == null) return false
+        replace(context, id) { it.copy(face = ProfileFaces.stored(face)) }
         return true
     }
 
@@ -440,6 +449,8 @@ object Profiles {
         "telegram_shelf", "telegram_cache", "telegram_account", "telegram_accounts", "yumix_defaults",
         // r48 items 28 and 25: release reminders and the kept YouTube Music playlists are the profile's own.
         "release_reminders", "ym_downloaded_playlists",
+        // r67: the Telegram bots a profile found or saved (TgBotSearch) go with it.
+        "telegram_bots",
         // r48 #91: the local library's titles.
         "local_library",
         // r36 N2 (#74): the bottom bar too.
@@ -479,7 +490,7 @@ object Profiles {
     }
 
     private fun json(p: Profile) = JSONObject().put("id", p.id).put("name", p.name).put("tone", p.tone.name)
-        .put("bio", p.biometric).apply { if (p.photo > 0L) put("ph", p.photo) }.apply { if (!p.enabled) put("off", true) }.apply { if (p.pinHash != null) { put("hash", p.pinHash); put("salt", p.salt) } }
+        .put("bio", p.biometric).apply { if (p.photo > 0L) put("ph", p.photo) }.apply { if (!p.enabled) put("off", true) }.apply { if (p.face >= 0) put("fc", p.face) }.apply { if (p.pinHash != null) { put("hash", p.pinHash); put("salt", p.salt) } }
         .apply { if (p.recoveryHash != null) { put("rq", JSONArray(p.recoveryQuestions)); put("rh", p.recoveryHash); put("rs", p.recoverySalt) } }
 
     private fun from(o: JSONObject): Profile? {
@@ -491,6 +502,7 @@ object Profiles {
             recoveryHash = o.optString("rh").ifBlank { null }, recoverySalt = o.optString("rs").ifBlank { null },
             photo = o.optLong("ph", 0L).coerceAtLeast(0L),
             enabled = !o.optBoolean("off", false),
+            face = ProfileFaces.stored(o.optInt("fc", -1)),
         )
     }
 

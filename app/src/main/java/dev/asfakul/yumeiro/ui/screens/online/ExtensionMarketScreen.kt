@@ -494,7 +494,7 @@ private fun MarketCard(
                 if (showRank && ext.rank in 1..999) {
                     Text("${ext.rank}", color = if (ext.rank <= 3) SpotifyGreen else TextTertiary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.width(30.dp))
                 }
-                ExtensionIcon(ext.iconUrl?.replace("%size%", "128"))
+                ExtensionIcon(ext.iconUrl)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     // F-21: shared label. Source count is only known after install, so the market leaves it out.

@@ -424,7 +424,7 @@ internal fun OnlineChip(label: String, selected: Boolean, onClick: () -> Unit, m
 internal fun ExtensionIcon(url: String?, size: Dp = 44.dp) {
     Box(Modifier.size(size).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
         if (url.isNullOrBlank()) Icon(Icons.Default.Extension, null, tint = SpotifyGreen, modifier = Modifier.size(size * 0.5f))
-        else PosterImage(url.replace("%size%", "128"), emptyMap(), Modifier.size(size * 0.7f).clip(yuRound(8)), Icons.Default.Extension)
+        else PosterImage(dev.asfakul.yumeiro.ui.components.LogoUrls.sized(url, 128), emptyMap(), Modifier.size(size * 0.7f).clip(yuRound(8)), Icons.Default.Extension)
     }
 }
 

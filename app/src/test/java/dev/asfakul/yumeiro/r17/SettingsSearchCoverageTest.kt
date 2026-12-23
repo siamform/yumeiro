@@ -42,7 +42,7 @@ class SettingsSearchCoverageTest {
             // B23: the Anticipation Engine.
             "Prepare upcoming episodes", "Ask before playing from another source")
         put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intros & outros", "Skip automatically")
-        put(Category.MUSIC, "Audio quality", "Equalizer & sound effects", "Find lyrics online")
+        put(Category.MUSIC, "Audio quality", "Equalizer & sound effects", "Find lyrics online", "Cache played songs for offline") // 22-Dec item 17
         put(Category.DOWNLOADS, "Ask before each download", "Permanent by default", "Save YouTube and link downloads to phone", "Show tips on the Downloads page",
             "Hide the Private entry", "Connections per download",
             // r62 item 11: new-episode auto-download (also on Downloads -> settings).

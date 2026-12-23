@@ -262,7 +262,7 @@ internal fun RelationsRow(list: List<TitleRelations.Relation>, onOpen: ((dev.asf
                     .semantics(mergeDescendants = true) {}.testTag("online_relation"),
             ) {
                 Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(yuRound(14)).background(p.glass)) {
-                    Text(r.rec.title.take(1).uppercase(), color = p.textTertiary, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.Center))
+                    dev.asfakul.yumeiro.ui.components.LogoGlyph(dev.asfakul.yumeiro.ui.icons.HugeIcons.Image01, p.textTertiary, 112.dp, Modifier.align(Alignment.Center), fraction = 0.32f)
                     r.rec.cover?.let { coil.compose.AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                     Text(
                         relationLabel(r.kind), color = p.onAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1,
