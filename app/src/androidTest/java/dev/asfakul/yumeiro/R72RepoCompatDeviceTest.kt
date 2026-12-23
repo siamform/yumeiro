@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
+import dev.asfakul.yumeiro.online.BackgroundLoad
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.online.ExtensionReview
 import dev.asfakul.yumeiro.online.ExtensionSources
@@ -76,6 +77,9 @@ class R72RepoCompatDeviceTest {
         .take(PER_REPO)
 
     @Test fun popularRepositoriesInstallAndAnswer(): Unit = runBlocking {
+        // As with an open, settled screen: plugins that build WebViews are otherwise held back on purpose (r48/r50).
+        BackgroundLoad.testBackground = false
+        BackgroundLoad.testSettled = true
         ExtensionManager.start(ctx); ExtensionManager.ensureLoaded(ctx)
         // The forms people paste, recognised before anything is added.
         for (link in PASTED) {
@@ -103,11 +107,16 @@ class R72RepoCompatDeviceTest {
                     ExtensionManager.ensureLoaded(ctx)
                     val apis = ExtensionManager.providers().filter { ExtensionManager.extensionOf(it)?.key == ext.key }
                     log("R72_INSTALL ${repo.name} ${ext.name} v${ext.version} sources=${apis.map { it.name }}")
-                    if (apis.isEmpty()) { problems += "no source registered: ${ext.name} (${ExtensionManager.state.value.info(ext.key)})"; continue }
+                    val info = ExtensionManager.state.value.info(ext.key)
+                    // A tool plugin (MegaProvider adds repositories) loads cleanly and registers no source.
+                    if (apis.isEmpty() && info?.loaded == true && info.error == null) { log("R72_UTILITY ${ext.name}"); continue }
+                    if (apis.isEmpty()) { problems += "no source registered: ${ext.name} ($info)"; continue }
                     apis.take(2).forEach { results += walk(it) }
                 }
             }
         } finally {
+            BackgroundLoad.testBackground = null
+            BackgroundLoad.testSettled = null
             installed.forEach { runCatching { ExtensionManager.uninstall(ctx, it.key) } }
             added.forEach { runCatching { ExtensionManager.removeRepository(ctx, it) } }
         }
@@ -128,7 +137,8 @@ class R72RepoCompatDeviceTest {
             "https://raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/repo.json",
             "https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json",
             "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/CNC.json",
-            "https://raw.githubusercontent.com/keyiflerolsun/Kekik-cloudstream/master/repo.json",
+            // Kekik (archived 2025, every builds/*.cs3 now 404) stays in PASTED for detection only.
+            "https://raw.githubusercontent.com/CakesTwix/cloudstream-extensions-uk/master/repo.json",
             "https://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json",
         )
         val PASTED = listOf(

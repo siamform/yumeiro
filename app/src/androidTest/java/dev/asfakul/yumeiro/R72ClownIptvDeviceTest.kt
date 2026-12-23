@@ -127,9 +127,23 @@ class R72ClownIptvDeviceTest {
             if (first.get() > 0 && error.get() == null) {
                 ins.runOnMainSync { pos.set(player!!.currentPosition) }
                 val start = pos.get()
-                val until = SystemClock.elapsedRealtime() + ADVANCE_MS + 2_000
-                while (SystemClock.elapsedRealtime() < until && error.get() == null) {
+                var until = SystemClock.elapsedRealtime() + ADVANCE_MS + 2_000
+                var recovered = false
+                while (SystemClock.elapsedRealtime() < until) {
                     SystemClock.sleep(250)
+                    // As the app's player does (RecoveryRouter H-3): a hardware decoder that fails mid-stream (the
+                    // low-RAM emulator's c2.goldfish.h264) moves the stream to software decoders once, then plays on.
+                    val e = error.get()
+                    if (e != null) {
+                        if (recovered || e.errorCode != PlaybackException.ERROR_CODE_DECODING_FAILED) break
+                        recovered = true
+                        dev.asfakul.yumeiro.stream.DecoderAuto.switchToSoftware()
+                        log("R72CLOWN_SOFTWARE $title after ${pos.get() - start} ms: ${e.cause}")
+                        error.set(null)
+                        until += RECOVER_MS
+                        ins.runOnMainSync { player!!.prepare(); player!!.playWhenReady = true }
+                        continue
+                    }
                     ins.runOnMainSync { pos.set(player!!.currentPosition) }
                     advanced = pos.get() - start
                     if (advanced >= ADVANCE_MS) break
@@ -138,6 +152,7 @@ class R72ClownIptvDeviceTest {
             val e = error.get()
             return Outcome(if (first.get() > 0) first.get() - t0 else -1, advanced, audio.get(), e?.let { "${it.errorCodeName} ${it.cause}" })
         } finally {
+            dev.asfakul.yumeiro.stream.DecoderAuto.reset()
             ins.runOnMainSync { player?.release() }
             reader?.close(); drain.quitSafely()
         }
@@ -148,5 +163,6 @@ class R72ClownIptvDeviceTest {
         val QUERIES = listOf("STAR SPORTS 1 HINDI", "SONY", "ZEE")
         const val FRAME_WAIT_MS = 45_000L
         const val ADVANCE_MS = 6_000L
+        const val RECOVER_MS = 12_000L
     }
 }
