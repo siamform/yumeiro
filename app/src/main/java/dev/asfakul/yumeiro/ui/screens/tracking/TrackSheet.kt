@@ -151,7 +151,7 @@ fun TrackersSheet(key: String, title: String, manga: Boolean, novel: Boolean, ye
 private fun RowHead(s: Service, state: String, stateTag: String, error: Boolean = false, trailing: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).clip(yuRound(10)).background(trackerTone(s)), contentAlignment = Alignment.Center) {
-            Text(mark(s), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black)
+            dev.asfakul.yumeiro.ui.components.BrandMark(s.name, mark(s), Color.White, size = 20.dp)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
