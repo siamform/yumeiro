@@ -87,6 +87,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         runCatching { dev.asfakul.yumeiro.network.Connectivity.start(this) }
         runCatching { dev.asfakul.yumeiro.player.AudioQuality.init(this) }
         runCatching { dev.asfakul.yumeiro.player.VideoPrefs.init(this) }
+        runCatching { dev.asfakul.yumeiro.online.meta.TitlePagePrefs.init(this) }
         runCatching { dev.asfakul.yumeiro.player.VideoAgent.init(this) }
         runCatching { dev.asfakul.yumeiro.player.Anime4kV2.init(this) }
         runCatching { dev.asfakul.yumeiro.player.VisualLook.init(this) }

@@ -73,6 +73,16 @@ internal enum class DetailTab(val id: String) {
                 RELATIONS.takeIf { relations }, SIMILAR.takeIf { similar }, CAST.takeIf { cast }, STAFF.takeIf { staff },
                 PRODUCTION.takeIf { production }, TRAILER.takeIf { trailer })
 
+        /** 22-Dec item 31: without the tabs turned off in Settings → Title pages & ratings. */
+        fun shownBy(page: dev.asfakul.yumeiro.online.meta.TitlePagePrefs.State, tabs: List<DetailTab>): List<DetailTab> = tabs.filter {
+            when (it) {
+                CAST, CHARACTERS, STAFF -> page.people
+                RELATIONS -> page.related
+                SIMILAR -> page.similar
+                else -> true
+            }
+        }
+
         /** The picked tab when it is still there, else the first one. */
         fun pick(picked: String?, available: List<DetailTab>): DetailTab? = available.firstOrNull { it.id == picked } ?: available.firstOrNull()
     }

@@ -26,7 +26,7 @@ object TrackerRatings {
     data class Ids(val imdb: String?, val tmdb: Int?, val tv: Boolean, val aniList: Int?, val mal: Int?, val anime: Boolean)
 
     /** Base URLs; a device test points them at a local server. */
-    internal data class Hosts(val jikan: String = "https://api.jikan.moe", val trakt: String = "https://api.trakt.tv")
+    internal data class Hosts(val jikan: String = "https://api.jikan.moe", val trakt: String = "https://api.trakt.tv", val kitsu: String = "https://kitsu.io/api/edge")
     @Volatile internal var hosts = Hosts()
 
     /** GET [url] with [headers] → body of a 2xx answer, or null. Tests may replace it. */
@@ -56,9 +56,12 @@ object TrackerRatings {
                 val malId = ids.mal ?: alHit?.second
                 if ("MyAnimeList" in have || malId == null) null else safe { jikan(malId) }
             }
+            // 22-Dec item 29: Kitsu's community score too (keyless, found by the MAL id). Every score is loaded (kept a
+            // day); Settings → Title pages & ratings only chooses which are shown, so turning one on shows it at once.
+            val kitsu = async { (ids.mal ?: alHit?.second)?.let { malId -> safe { kitsu(malId) } } }
             val trakt = async { safe { trakt(ids) } }
             val own = async { safe { refract(ids) } }
-            listOfNotNull(tmdb.await(), alHit?.first, mal.await(), trakt.await(), own.await())
+            listOfNotNull(tmdb.await(), alHit?.first, mal.await(), kitsu.await(), trakt.await(), own.await())
         }
     }
 
@@ -87,6 +90,13 @@ object TrackerRatings {
 
     private suspend fun jikan(malId: Int): Rating? =
         cached("mal$malId") { http("${hosts.jikan}/v4/anime/$malId", emptyMap()) }?.let(::parseJikan)
+
+    const val KITSU = "Kitsu"
+
+    private suspend fun kitsu(malId: Int): Rating? = cached("kitsu$malId") {
+        http("${hosts.kitsu}/mappings?filter%5BexternalSite%5D=myanimelist/anime&filter%5BexternalId%5D=$malId&include=item&fields%5Banime%5D=averageRating",
+            mapOf("Accept" to "application/vnd.api+json"))
+    }?.let(::parseKitsu)
 
     private suspend fun trakt(ids: Ids): Rating? {
         val client = runCatching { dev.asfakul.yumeiro.tracking.Trakt.clientId() }.getOrNull().orEmpty()
@@ -150,6 +160,14 @@ object TrackerRatings {
         val d = JSONObject(text).optJSONObject("data") ?: return null
         val v = d.optDouble("score").takeIf { it > 0 && it <= 10 } ?: return null
         Rating("MyAnimeList", v, 10, d.optLong("scored_by").takeIf { it > 0 })
+    }.getOrNull()
+
+    /** Kitsu `mappings?include=item` (by MAL id) → its community score ("83.06" % → 8.3). No vote count is given. */
+    fun parseKitsu(text: String): Rating? = runCatching {
+        val inc = JSONObject(text).optJSONArray("included") ?: return null
+        val anime = (0 until inc.length()).map { inc.getJSONObject(it) }.firstOrNull { it.optString("type") == "anime" } ?: return null
+        val pct = anime.optJSONObject("attributes")?.optString("averageRating")?.toDoubleOrNull()?.takeIf { it > 0 && it <= 100 } ?: return null
+        Rating(KITSU, Math.round(pct / 10.0 * 10) / 10.0, 10)
     }.getOrNull()
 
     /** Trakt `/{movies|shows}/{id}/ratings` → its community score. */

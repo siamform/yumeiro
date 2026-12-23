@@ -337,6 +337,10 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val about = remember(d, facts) { aboutRows(d, facts) }
     val production = remember(facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.production(facts) }
     // r41 item 63: the rich details (AniList for anime; TMDB Cast & Crew for films and series), saved for offline.
+    // 22-Dec items 29 / 31: Settings → Title pages & ratings (this profile's), applied at once.
+    val profileId by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(profileId) { dev.asfakul.yumeiro.online.meta.TitlePagePrefs.init(ctx) }
+    val page by dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState()
     val richRequest = remember(d.api, d.url) { richRequestOf(d) }
     val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
     // r50 items 46 / 47: the overview counts the season on screen (when there are several) against the whole watch
@@ -345,19 +349,20 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val watched = remember(historyVersion, overviewEps, titleHistory) {
         dev.asfakul.yumeiro.online.DetailProgress.watchedCount(overviewEps, { e -> OnlineHistory.progressOf(d.api, e.data)?.finished == true }, titleHistory)
     }
-    val richProgress = remember(watched, rich, ordered.size, overviewEps.size, seasons.size, d.kind) {
-        if (d.kind == OnlineKind.MOVIE || (ordered.size <= 1 && rich?.kind == dev.asfakul.yumeiro.meta.MediaDetails.Kind.MOVIE)) null
+    val richProgress = remember(watched, rich, ordered.size, overviewEps.size, seasons.size, d.kind, page.progress) {
+        val film = d.kind == OnlineKind.MOVIE || (ordered.size <= 1 && rich?.kind == dev.asfakul.yumeiro.meta.MediaDetails.Kind.MOVIE)
+        if (!page.progress || film) null
         else dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(watched,
             if (seasons.size > 1) overviewEps.size.takeIf { it > 0 } else (rich?.episodes ?: ordered.size.takeIf { it > 0 }),
             dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.EPISODE)
     }
     val richRelations = relations.isEmpty() && rich?.relations?.isNotEmpty() == true
-    val tabs = DetailTab.available(
+    val tabs = DetailTab.shownBy(page, DetailTab.available(
         episodes = episodes.isNotEmpty(), details = about.isNotEmpty(), relations = relations.isNotEmpty() || richRelations,
         cast = facts.cast.isNotEmpty() || rich?.cast?.isNotEmpty() == true, production = production.isNotEmpty(), trailer = facts.trailers.isNotEmpty(),
         overview = rich != null, characters = rich?.characters?.isNotEmpty() == true, similar = rich?.recommendations?.isNotEmpty() == true,
         staff = rich?.staff?.isNotEmpty() == true || rich?.crew?.isNotEmpty() == true,
-    )
+    ))
     var pickedTab by rememberSaveable(d.url) { mutableStateOf<String?>(null) }
     val tab = DetailTab.pick(pickedTab, tabs)
     // r70 item 7: the new tab's rows glide in like every other in-page tab (TabItems.kt).
@@ -400,7 +405,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
             dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
             DetailHero(
                 name = d.name, api = d.api, poster = myPoster, background = myBanner, headers = d.posterHeaders,
-                logo = d.logoUrl, onBack = onBack, trailers = facts.trailers,
+                logo = d.logoUrl, onBack = onBack, trailers = facts.trailers, posterWidth = page.posterSize.dp.dp.takeIf { page.poster },
                 topEnd = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         // r44 (message 17): every tracker for this title (it was MyAnimeList only).
@@ -413,7 +418,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     Pill(d.type)
                     year?.let { Pill("$it", TextSecondary) }
                     runtime?.let { Pill(if (it >= 60) "${it / 60}h ${it % 60}m" else "${it}m", TextSecondary) }
-                    (d.contentRating ?: facts.certification)?.let { AgeBadge(it) }
+                    if (page.ageRating) (d.contentRating ?: facts.certification)?.let { AgeBadge(it) }
                     dev.asfakul.yumeiro.online.meta.DetailFacts.statusLabel(d)?.let { st ->
                         Box(Modifier.testTag("online_detail_status")) { Pill(st, if (d.status.equals("Completed", true)) TextSecondary else SpotifyGreen) }
                     }
@@ -425,7 +430,10 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                 )
                 // F8 (Group O): every real score, each named by who gives it.
                 val ownSource = if (dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url) != null) "TMDB" else d.api
-                val ratings = remember(d.score, ownSource, facts) { dev.asfakul.yumeiro.online.meta.TitleFacts.ratingChips(d.score, ownSource, facts) }
+                // 22-Dec item 29: in the person's order, without the services they turned off.
+                val ratings = remember(d.score, ownSource, facts, page) {
+                    dev.asfakul.yumeiro.online.meta.TitlePagePrefs.arrange(dev.asfakul.yumeiro.online.meta.TitleFacts.ratingChips(d.score, ownSource, facts), page)
+                }
                 if (ratings.isNotEmpty()) RatingChips(ratings)
                 val now = remember { System.currentTimeMillis() }
                 dev.asfakul.yumeiro.online.meta.DetailFacts.nextAiringText(d.nextAiring, now)?.let {
@@ -548,7 +556,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 line.forEach { (i, e) ->
                                     val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                                    EpisodeTile(e, tag = if (runs.size > 1) null else labelled[i].second, current = i == resumeIndex, progress = p?.fraction ?: 0f, watched = p?.finished == true || titleHistory.any { h -> dev.asfakul.yumeiro.online.DetailProgress.watchedBy(e, h) }, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
+                                    EpisodeTile(e, tag = if (runs.size > 1) null else labelled[i].second, current = i == resumeIndex, progress = if (page.progress) p?.fraction ?: 0f else 0f, watched = p?.finished == true || titleHistory.any { h -> dev.asfakul.yumeiro.online.DetailProgress.watchedBy(e, h) }, downloaded = e.data in savedData, modifier = Modifier.weight(1f), fresh = statusOf(e, p) == dev.asfakul.yumeiro.online.EpisodeStatus.Fresh, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                                 }
                                 repeat(tileCols - line.size) { Spacer(Modifier.weight(1f)) }
                             }
@@ -556,7 +564,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     } else {
                         items(shownEpisodes, key = { "ep_" + it.index + it.value.data }) { (i, e) ->
                             val p = remember(historyVersion, e.data) { OnlineHistory.progressOf(d.api, e.data) }
-                            EpisodeRow(e, d, stills, progress = p?.fraction ?: 0f, watched = p?.finished == true || titleHistory.any { h -> dev.asfakul.yumeiro.online.DetailProgress.watchedBy(e, h) }, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
+                            EpisodeRow(e, d, stills, progress = if (page.progress) p?.fraction ?: 0f else 0f, watched = p?.finished == true || titleHistory.any { h -> dev.asfakul.yumeiro.online.DetailProgress.watchedBy(e, h) }, status = statusOf(e, p), trailing = { EpisodeDownloadIcon(d, version, i, e) }, onLongClick = { markFor = IndexedValue(i, e) }) { onPlay(version, i) }
                         }
                     }
                     if (EpisodeWindow.hasMore(epLimit, episodes.size)) item("ep_more") {
@@ -584,8 +592,8 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
         } }
         // B20: anime alike in characters and story (AniList tags), beside the source's own "More like this".
         val similarRef = dev.asfakul.yumeiro.intel.TasteRefs.online(d)?.takeIf { it.category == dev.asfakul.yumeiro.intel.MediaCategory.ANIME }
-        if (similarRef != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(similarRef, gutter = 16.dp) }
-        if (d.recommendations.isNotEmpty()) {
+        if (page.similar && similarRef != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(similarRef, gutter = 16.dp) }
+        if (page.similar && d.recommendations.isNotEmpty()) {
             item("recs") {
                 Column {
                     SectionHeader(tr(R.string.more_like_this, "More like this"))
@@ -678,7 +686,9 @@ internal fun AgeBadge(rating: String) {
 private fun DetailHero(
     name: String, api: String, poster: String?, background: String?, headers: Map<String, String>, logo: String?, onBack: () -> Unit,
     pills: @Composable () -> Unit, topEnd: @Composable () -> Unit = {},
-    trailers: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Trailer> = emptyList(), extra: @Composable () -> Unit,
+    trailers: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Trailer> = emptyList(),
+    // 22-Dec item 31: the poster's width from Settings → Title pages & ratings; null = no poster.
+    posterWidth: androidx.compose.ui.unit.Dp? = 110.dp, extra: @Composable () -> Unit,
 ) {
     // r33 item 31: opened from a Yumix card, the hero lands in three beats (backdrop settles, poster rises,
     // title follows); opened any other way it is simply there.
@@ -712,16 +722,18 @@ private fun DetailHero(
         // alignment pushed it up by the logo's height when the page filled in (run 46292085034: 793 → 673 px).
         if (logo != null) coil.compose.AsyncImage(
             model = logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart,
-            modifier = Modifier.padding(start = 140.dp, end = 16.dp, top = 118.dp).fillMaxWidth().height(44.dp).testTag("online_detail_logo"),
+            modifier = Modifier.padding(start = posterWidth?.let { it + 30.dp } ?: 16.dp, end = 16.dp, top = 118.dp).fillMaxWidth().height(44.dp).testTag("online_detail_logo"),
         )
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 170.dp), verticalAlignment = Alignment.Top) {
-            Box(Modifier.width(110.dp).aspectRatio(2f / 3f).graphicsLayer {
-                val b = DetailLaunch.beat(intro(), 1); translationY = rise * (1f - b); val k = 0.9f + 0.1f * b
-                scaleX = k; scaleY = k; alpha = 0.2f + 0.8f * b
-            }.clip(yuRound(14)).testTag("online_detail_poster")) {
-                if (poster != null) PosterImage(poster, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(14)))
+            if (posterWidth != null) {
+                Box(Modifier.width(posterWidth).aspectRatio(2f / 3f).graphicsLayer {
+                    val b = DetailLaunch.beat(intro(), 1); translationY = rise * (1f - b); val k = 0.9f + 0.1f * b
+                    scaleX = k; scaleY = k; alpha = 0.2f + 0.8f * b
+                }.clip(yuRound(14)).testTag("online_detail_poster")) {
+                    if (poster != null) PosterImage(poster, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(14)))
+                }
+                Spacer(Modifier.width(14.dp))
             }
-            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f).graphicsLayer {
                 val b = DetailLaunch.beat(intro(), 2); translationY = rise * 0.6f * (1f - b); alpha = b
             }.padding(top = 6.dp, bottom = 4.dp)) {

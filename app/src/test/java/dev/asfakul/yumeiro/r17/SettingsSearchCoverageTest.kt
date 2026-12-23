@@ -62,6 +62,8 @@ class SettingsSearchCoverageTest {
         put(Category.AI, "Assistant", "Subtitle translation", "Search the web", "Chat", "Recommendations", "Keep honorifics")
         // R28 item 43: extensions never update unless this is on.
         put(Category.ADDONS, "Update add-ons automatically")
+        // 22-Dec items 29 / 31: Settings → Title pages & ratings.
+        put(Category.TITLE_PAGES, "Scores on posters", "Show the poster", "Age rating", "Cast, characters and staff", "Related titles", "More like this", "Watch progress", "Poster size")
         put(Category.BACKUP, "Back up automatically", "Save loaded pages on the phone", "Erase everything")
     }
 

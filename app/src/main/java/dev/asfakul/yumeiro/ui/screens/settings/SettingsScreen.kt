@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.StarRate
 import dev.asfakul.yumeiro.ui.components.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -210,6 +211,7 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.STATS -> CategoryLook(Icons.Default.Insights, Teal)
     Category.PLAYER -> CategoryLook(Icons.Default.PlayCircle, BrandGold)
     Category.VIDEO_QUALITY -> CategoryLook(Icons.Default.Videocam, BrandCoral)
+    Category.TITLE_PAGES -> CategoryLook(Icons.Default.StarRate, BrandAmber)
     Category.SUBTITLES -> CategoryLook(Icons.Default.ClosedCaption, Sky)
     Category.MUSIC -> CategoryLook(Icons.Default.GraphicEq, BrandAmber)
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
@@ -240,7 +242,7 @@ internal fun Category.look(): CategoryLook = when (this) {
 
 /** The page's Japanese name, shown as a watermark on its banner. */
 internal fun Category.kana(): String = when (this) {
-    Category.APPEARANCE -> "彩"; Category.LANGUAGE -> "言葉"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.WHOS_WATCHING -> "誰"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
+    Category.APPEARANCE -> "彩"; Category.LANGUAGE -> "言葉"; Category.NAVIGATION -> "道"; Category.PROFILES -> "人"; Category.WHOS_WATCHING -> "誰"; Category.STATS -> "数"; Category.TELEGRAM -> "電報"; Category.WEBSITES -> "網"; Category.PLAYER -> "映"; Category.VIDEO_QUALITY -> "画"; Category.TITLE_PAGES -> "評"; Category.SUBTITLES -> "字幕"; Category.MUSIC -> "音"
     Category.DOWNLOADS -> "保存"; Category.LIBRARY -> "蔵"; Category.YTG_CLOUD -> "雲"; Category.SOURCES -> "源"; Category.ADDONS -> "拡張"; Category.EXTENSIONS -> "拡張機能"; Category.EXTENSION_MARKET -> "市場"
     Category.SOURCE_STATUS -> "診"; Category.TRACKING -> "記録"; Category.AI -> "知"; Category.YOUTUBE -> "動画"; Category.TOGETHER -> "共"
     Category.NOTIFICATIONS -> "通知"; Category.BACKGROUND -> "電池"; Category.NETWORK -> "接続"; Category.PRIVACY -> "鍵"
@@ -532,6 +534,7 @@ private fun CategoryPage(
                     item("q") { QualityAndAudioCard() }
                     item("torrent") { GroupLabel(tr(R.string.torrent_streaming, "Torrent streaming")); TorrServerCard(); Spacer(Modifier.height(10.dp)); DebridSettingsCard() }
                 }
+                Category.TITLE_PAGES -> item("tp") { TitlePageSettings() }
                 Category.SUBTITLES -> {
                     item("cc") { GroupLabel(tr(R.string.captions, "Captions")); SubtitleDisplayCard() }
                     item("search") { GroupLabel(tr(R.string.subtitle_search, "Subtitle search")); OnlineSettingsCard(OnlinePart.SUBTITLES) }

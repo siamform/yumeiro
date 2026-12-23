@@ -14,6 +14,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +36,9 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  */
 @Composable
 fun ScoreBadge(score: Double?, modifier: Modifier = Modifier) {
+    // 22-Dec item 29: Settings → Title pages & ratings → Scores on posters.
+    val shown by dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState()
+    if (!shown.posterScores) return
     val s = score?.takeIf { it > 0 } ?: return
     val text = scoreText(s)
     Row(
