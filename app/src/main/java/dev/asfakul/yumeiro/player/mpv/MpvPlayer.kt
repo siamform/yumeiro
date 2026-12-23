@@ -33,9 +33,7 @@ import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
 import java.util.concurrent.Executors
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -307,26 +305,50 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         onNative { m ->
             m.setPropertyBoolean("pause", pause)
             file.strings.forEach { (k, v) -> m.setPropertyString(k, v) }
-            subtitleFont(m)
+            subtitleStyle(m)
             file.lists.forEach { (k, v) -> m.setPropertyNode(k, MPVNode.ArrayNode(v.map { MPVNode.StringNode(it) }.toTypedArray())) }
             if (s != null) { m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO) }
             m.command("loadfile", file.url, "replace")
         }
     }
 
-    /** 22-Dec item 18: the style's font for every subtitle libmpv draws (text and ASS / SSA alike). Native thread. */
-    private fun subtitleFont(m: MPV) {
+    /**
+     * 22-Dec item 18: the subtitle style for every subtitle libmpv draws: the font, and (owner 2026-12-23: "it should
+     * support all kind of file type") size, colour, edge, bold and height for SRT / VTT / TTML / ASS / SSA alike.
+     * "Follow Android" reads Android's caption settings, as Media3 does. Native thread.
+     */
+    private fun subtitleStyle(m: MPV) {
         val st = dev.asfakul.yumeiro.player.SubtitleStyleSettings.style.value
         val family = if (st.followSystem) null else dev.asfakul.yumeiro.player.SubtitleFonts.mpvFamily(app, st.font)
-        MpvOptions.subtitleFont(family).forEach { (k, v) -> runCatching { m.setPropertyString(k, v) } }
+        val look = if (st.followSystem) systemLook() else MpvOptions.subtitleLook(st)
+        (MpvOptions.subtitleFont(family) + look).forEach { (k, v) ->
+            runCatching { m.setPropertyString(k, v) }.onFailure { android.util.Log.w(TAG, "subtitle option $k refused") }
+        }
     }
+
+    private fun systemLook(): Map<String, String> {
+        val cm = app.getSystemService(Context.CAPTIONING_SERVICE) as? android.view.accessibility.CaptioningManager
+        if (cm == null || !cm.isEnabled) return MpvOptions.subtitleLook(dev.asfakul.yumeiro.player.SubtitleStyle())
+        val u = cm.userStyle
+        val (style, color) = MpvOptions.fromSystem(cm.fontScale, u.foregroundColor, u.edgeType, u.backgroundColor)
+        return MpvOptions.subtitleLook(style, color)
+    }
+
+    /** Test hook: one libmpv command on the native thread; [done] gets whether it ran. */
+    @androidx.annotation.VisibleForTesting
+    internal fun commandForTest(vararg args: String, done: (Boolean) -> Unit) =
+        onNative { m -> done((runCatching { m.command(*args) }.getOrNull() ?: -1) >= 0) }
+
+    /** Test hook: a libmpv property as text, read on the native thread. */
+    @androidx.annotation.VisibleForTesting
+    internal fun propertyForTest(name: String, done: (String?) -> Unit) =
+        onNative { m -> done(runCatching { m.getPropertyString(name) }.getOrNull()) }
 
     init {
         fontScope.launch {
             dev.asfakul.yumeiro.player.SubtitleStyleSettings.style
-                .map { if (it.followSystem) dev.asfakul.yumeiro.player.SubtitleFonts.DEFAULT else it.font }
-                .distinctUntilChanged().drop(1)
-                .collect { onNative { m -> subtitleFont(m) } }
+                .drop(1)
+                .collect { onNative { m -> subtitleStyle(m) } }
         }
     }
 

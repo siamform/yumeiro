@@ -60,6 +60,50 @@ object MpvOptions {
         )
     }
 
+    /**
+     * Owner 2026-12-23 (22-Dec item 18, "it should support all kind of file type"): the subtitle style for every
+     * subtitle libmpv draws: SRT, VTT, TTML and other text subtitles take size, colour, edge, bold and height; ASS / SSA
+     * take the size and font, and everything else as well when "keep the file's styling" is off. [style] null = follow
+     * Android's caption settings, already turned into a style by the caller ([fromSystem]). Pure.
+     */
+    fun subtitleLook(style: dev.asfakul.yumeiro.player.SubtitleStyle, color: Int = style.color.argb): Map<String, String> {
+        val s = dev.asfakul.yumeiro.player.SubtitleStyleSettings.sanitize(style)
+        val box = s.edge == dev.asfakul.yumeiro.player.SubtitleStyle.Edge.BOX
+        return linkedMapOf(
+            "sub-scale" to String.format(Locale.US, "%.2f", s.size),
+            "sub-color" to argb(color),
+            "sub-bold" to if (s.bold) "yes" else "no",
+            "sub-border-style" to if (box) "background-box" else "outline-and-shadow",
+            "sub-back-color" to if (box) argb(BOX_ARGB) else argb(0),
+            "sub-border-size" to when (s.edge) { dev.asfakul.yumeiro.player.SubtitleStyle.Edge.OUTLINE -> "3"; dev.asfakul.yumeiro.player.SubtitleStyle.Edge.BOX -> "2"; else -> "0" },
+            "sub-shadow-offset" to if (s.edge == dev.asfakul.yumeiro.player.SubtitleStyle.Edge.SHADOW) "2" else "0",
+            // mpv's margin is in pixels of a 720-line picture; 22 is its own default.
+            "sub-margin-y" to (DEFAULT_MARGIN + (s.lift * PICTURE_LINES).toInt()).toString(),
+            "sub-ass-override" to if (s.keepFileStyling) "scale" else "force",
+        )
+    }
+
+    /** mpv's colour text: #AARRGGBB. */
+    fun argb(c: Int): String = String.format(Locale.US, "#%08X", c)
+
+    /** Android's caption settings as a style and its text colour (the Media3 side follows them too). Pure. */
+    fun fromSystem(scale: Float, foreground: Int, edgeType: Int, background: Int): Pair<dev.asfakul.yumeiro.player.SubtitleStyle, Int> {
+        val edge = when {
+            android.graphics.Color.alpha(background) > 0 -> dev.asfakul.yumeiro.player.SubtitleStyle.Edge.BOX
+            edgeType == EDGE_DROP_SHADOW -> dev.asfakul.yumeiro.player.SubtitleStyle.Edge.SHADOW
+            edgeType == EDGE_NONE -> dev.asfakul.yumeiro.player.SubtitleStyle.Edge.NONE
+            else -> dev.asfakul.yumeiro.player.SubtitleStyle.Edge.OUTLINE
+        }
+        val color = if (android.graphics.Color.alpha(foreground) == 0) android.graphics.Color.WHITE else foreground
+        return dev.asfakul.yumeiro.player.SubtitleStyle(followSystem = true, size = scale, edge = edge) to color
+    }
+
+    private const val BOX_ARGB = 0xB3000000.toInt()
+    private const val DEFAULT_MARGIN = 22
+    private const val PICTURE_LINES = 720
+    private const val EDGE_NONE = 0
+    private const val EDGE_DROP_SHADOW = 2
+
     /** mpv takes seconds as text. */
     fun seconds(ms: Long): String = String.format(Locale.US, "%.3f", ms / 1000.0)
 
