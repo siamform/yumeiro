@@ -220,8 +220,16 @@ class GroupEWebsitesDeviceTest {
             log("GROUPE_C low memory released the hidden page; checking that it reloads")
             assertTrue("site A did not reload after a low-memory release", waitFor(20_000) { runCatching { js(web(), "document.title") == "Yu A" }.getOrDefault(false) })
         }
-        click("browser_menu"); click("browser_close_tab")
-        assertTrue("Close tab did not leave one tab", waitFor(10_000) { WebsiteTab.tabs.value.size == 1 })
+        // r70: on the 2 GB emulator a tap that lands while the menu is still opening is dropped (run 51390494142);
+        // wait for the item, and open the menu again once if no tab closed.
+        repeat(2) {
+            if (WebsiteTab.tabs.value.size == 1) return@repeat
+            click("browser_menu")
+            assertTrue("page menu did not open", waitFor(5_000) { has("browser_close_tab") })
+            click("browser_close_tab")
+            waitFor(5_000) { WebsiteTab.tabs.value.size == 1 }
+        }
+        assertTrue("Close tab did not leave one tab: ${WebsiteTab.tabs.value.size}", waitFor(5_000) { WebsiteTab.tabs.value.size == 1 })
         log("GROUPE_C PASS tv=$tv")
     }
 

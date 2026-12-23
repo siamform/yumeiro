@@ -839,10 +839,13 @@ private fun RatingChips(list: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Ra
                     .testTag(if (imdb) "online_detail_imdb" else "online_detail_rating"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (imdb) Text(stringResource(R.string.imdb), color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.clip(yuRound(4)).background(Color(0xFFF5C518)).padding(horizontal = 5.dp, vertical = 1.dp))
-                else {
-                    Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarTone, modifier = Modifier.size(13.dp))
+                // 22-Dec item 12: the source's real mark (IMDb, TMDB, MyAnimeList, AniList, Trakt, Simkl, Refract) or,
+                // for an extension's own score, that extension's logo; never letters in a box.
+                val key = dev.asfakul.yumeiro.ui.components.BrandMarks.ratingKey(r.source)
+                if (key != null) dev.asfakul.yumeiro.ui.components.BrandMark(key, "", dev.asfakul.yumeiro.ui.components.BrandMarks.ratingTint(key),
+                    size = if (imdb) 26.dp else 16.dp, modifier = Modifier.semantics { contentDescription = r.source })
+                else ExtensionLogo(r.source, size = 16.dp, modifier = Modifier.clip(yuRound(4)))
+                if (!imdb) {
                     val name = if (r.source == dev.asfakul.yumeiro.online.meta.TrackerRatings.REFRACT_OWN) tr(R.string.rating_refract_own, "Your Refract") else r.source.take(24)
                     Text(" $name", color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                 }

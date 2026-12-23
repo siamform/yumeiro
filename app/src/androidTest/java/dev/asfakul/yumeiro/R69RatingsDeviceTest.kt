@@ -139,6 +139,14 @@ class R69RatingsDeviceTest {
         assertEquals("IMDb from the cached free sources", 8.0, facts.rating ?: 0.0, 0.0)
         waitFor("rating chips") { listOf("TMDB", "AniList", "MyAnimeList", "Trakt", "Your Refract").all(::chip) }
         assertTrue("IMDb chip", rule.onAllNodesWithTag("online_detail_imdb", true).fetchSemanticsNodes().isNotEmpty())
+        // 22-Dec item 12: every chip shows its source's real mark (Simple Icons) or logo, never letters in a box.
+        fun tagged(t: String) = rule.onAllNodesWithTag(t, true).fetchSemanticsNodes().isNotEmpty()
+        val marks = listOf("imdb", "tmdb", "mal", "anilist", "trakt").filterNot { tagged("brand_mark_$it") }
+        assertTrue("real marks on the rating chips, missing: $marks", marks.isEmpty())
+        assertTrue("Refract's own logo on its chip", tagged("brand_logo_refract"))
+        assertTrue("no letters as a mark", !tagged("brand_letters_imdb") && rule.onAllNodes(
+            androidx.compose.ui.test.hasTestTag("online_detail_ratings"), true).fetchSemanticsNodes().isNotEmpty())
+        log("RESULT_MARKS PASS")
         // Each with the tracker's own number, nothing rounded up: AniList 84 % → 8.4, Trakt 8.1234 → 8.1, Refract 9/10.
         listOf(" 8.0", " 7.6", " 8.4", " 8.3", " 8.1", " 9.0").forEach { assertTrue("score $it shown", chip(it)) }
         log("chips shown; asked=$asked")

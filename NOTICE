@@ -39,6 +39,9 @@ Third-party code included in this repository:
   - Profile faces app/src/main/res/drawable-nodpi/yu_avatar_01..16.png — DiceBear "Lorelei" style (remix of
     Lorelei by Lisa Wischofsky), CC0 1.0 public-domain dedication, https://www.dicebear.com/styles/lorelei/ ,
     generated with the DiceBear HTTP API (MIT software). Details: licenses/DiceBear-Lorelei-CC0.md
+  - Service marks app/src/main/res/drawable/ic_brand_*.xml (AniList, MyAnimeList, Kitsu, Trakt, Simkl, Last.fm, TMDB,
+    IMDb, Telegram, YouTube, Reddit, GitHub, Discord and others) are Simple Icons paths, CC0 1.0,
+    https://simpleicons.org . The marks are trademarks of their owners and only name the service.
   - Ecosystem logos on the extension shelf (CloudStream, Aniyomi, Mihon, Stremio, LNReader, MiruTime, Vega, Nuvio,
     SkyStream, Zangetsu) are not bundled: they load at run time from each project's own GitHub account or repository
     to name the extension format they belong to. The names and logos belong to their projects.
