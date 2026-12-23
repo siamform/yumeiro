@@ -1889,6 +1889,10 @@
     <string name="new_profile">New profile</string>
     <string name="change_picture">Change picture</string>
     <string name="choose_a_picture">Choose a picture</string>
+    <string name="r70_hero_trailer">Trailers on title pages</string>
+    <string name="r70_trailer_sound_on">Turn the trailer sound on</string>
+    <string name="r70_trailer_sound_off">Mute the trailer</string>
+    <string name="r70_age_rating">Age rating %1$s</string>
     <string name="r70_pick_face">Use this face</string>
     <string name="picture_removed">Picture removed</string>
     <string name="change_pin">Change PIN</string>

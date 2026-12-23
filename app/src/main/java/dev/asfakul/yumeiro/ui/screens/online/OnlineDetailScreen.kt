@@ -19,6 +19,7 @@ import dev.asfakul.yumeiro.online.OnlineHistory
 import dev.asfakul.yumeiro.online.OnlineSession
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.filled.SwapVert
@@ -399,7 +400,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
             dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
             DetailHero(
                 name = d.name, api = d.api, poster = myPoster, background = myBanner, headers = d.posterHeaders,
-                logo = d.logoUrl, onBack = onBack,
+                logo = d.logoUrl, onBack = onBack, trailers = facts.trailers,
                 topEnd = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         // r44 (message 17): every tracker for this title (it was MyAnimeList only).
@@ -412,7 +413,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                     Pill(d.type)
                     year?.let { Pill("$it", TextSecondary) }
                     runtime?.let { Pill(if (it >= 60) "${it / 60}h ${it % 60}m" else "${it}m", TextSecondary) }
-                    (d.contentRating ?: facts.certification)?.let { Pill(it, TextSecondary) }
+                    (d.contentRating ?: facts.certification)?.let { AgeBadge(it) }
                     dev.asfakul.yumeiro.online.meta.DetailFacts.statusLabel(d)?.let { st ->
                         Box(Modifier.testTag("online_detail_status")) { Pill(st, if (d.status.equals("Completed", true)) TextSecondary else SpotifyGreen) }
                     }
@@ -655,12 +656,29 @@ internal fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
     }
 }
 
+/**
+ * 22-Dec item 11: the age rating as its own clear badge (white outline, bold), the way streaming apps show
+ * "16+" or "PG-13", instead of a grey pill like the year. TalkBack reads "Age rating PG-13".
+ */
+@Composable
+internal fun AgeBadge(rating: String) {
+    val said = tr(R.string.r70_age_rating, "Age rating %1\$s", rating)
+    Text(
+        rating.take(12), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        modifier = Modifier.clip(yuRound(4)).border(1.dp, Color.White.copy(alpha = 0.85f), yuRound(4))
+            .background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 6.dp, vertical = 1.dp)
+            .semantics { contentDescription = said }.testTag("online_detail_age"),
+    )
+}
+
 /** The top of a title page — backdrop, poster, name and pills — shared by the loading and the loaded page. */
 @OptIn(ExperimentalLayoutApi::class)
+@Suppress("LongParameterList") // Compose slots (pills, topEnd, extra) and the hero's art.
 @Composable
 private fun DetailHero(
     name: String, api: String, poster: String?, background: String?, headers: Map<String, String>, logo: String?, onBack: () -> Unit,
-    pills: @Composable () -> Unit, topEnd: @Composable () -> Unit = {}, extra: @Composable () -> Unit,
+    pills: @Composable () -> Unit, topEnd: @Composable () -> Unit = {},
+    trailers: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Trailer> = emptyList(), extra: @Composable () -> Unit,
 ) {
     // r33 item 31: opened from a Yumix card, the hero lands in three beats (backdrop settles, poster rises,
     // title follows); opened any other way it is simply there.
@@ -673,6 +691,8 @@ private fun DetailHero(
             scaleX = k; scaleY = k; clip = true
         }) {
             if (background != null) PosterImage(background, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
+            // 22-Dec item 11: the trailer, muted, a second after the backdrop (HeroTrailers).
+            HeroTrailer(trailers, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
         }
         Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {

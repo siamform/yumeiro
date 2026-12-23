@@ -221,6 +221,8 @@ fun QualityAndAudioCard() {
         SettingsDivider()
         ChoiceRow(tr(R.string.video_renderer, "Video renderer"), "qa_renderer", VideoPrefs.Renderer.entries, renderer, { it.label }, { it.detail }) { VideoPrefs.setRenderer(context, it) }
         SettingsDivider()
+        val heroTrailer by VideoPrefs.heroTrailer.collectAsState()
+        ChoiceRow(tr(R.string.r70_hero_trailer, "Trailers on title pages"), "qa_hero_trailer", VideoPrefs.HeroTrailer.entries, heroTrailer, { it.label }, { it.detail }) { VideoPrefs.setHeroTrailer(context, it) }
         SettingsToggleRow(tr(R.string.anime4k_enhancement, "Anime4K enhancement"), tr(R.string.sharpens_and_darkens_line_art_on, "Sharpens and darkens line art on the GPU. Best on clean 1080p anime sources. Applies to the next video"), anime4k, { VideoPrefs.setAnime4k(context, it) }, "qa_anime4k")
         if (anime4k) {
             SettingsDivider()

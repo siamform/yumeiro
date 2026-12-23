@@ -26,6 +26,13 @@ object VideoPrefs {
         Q720("720p", 720), Q480("480p", 480), Q360("360p", 360),
     }
 
+    /** 22-Dec item 11: the muted trailer behind a title page's backdrop. Wi-Fi only by default (it is video data). */
+    enum class HeroTrailer(val label: String, val detail: String) {
+        WIFI("On Wi-Fi", "Plays muted after a second, only on Wi-Fi or another unmetered network"),
+        ALWAYS("Always", "Also on mobile data"),
+        OFF("Off", "The backdrop stays a still picture"),
+    }
+
     enum class AudioDefault(val label: String, val detail: String) {
         SUB("Sub", "Original audio with subtitles"),
         DUB("Dub", "Dubbed audio when a source has it"),
@@ -112,6 +119,7 @@ object VideoPrefs {
     private val _decoder = MutableStateFlow(Decoder.AUTO); val decoder: StateFlow<Decoder> = _decoder.asStateFlow()
     private val _engine = MutableStateFlow(Engine.AUTO); val engine: StateFlow<Engine> = _engine.asStateFlow()
     private val _renderer = MutableStateFlow(Renderer.AUTO); val renderer: StateFlow<Renderer> = _renderer.asStateFlow()
+    private val _heroTrailer = MutableStateFlow(HeroTrailer.WIFI); val heroTrailer: StateFlow<HeroTrailer> = _heroTrailer.asStateFlow()
     private val _anime4k = MutableStateFlow(false); val anime4k: StateFlow<Boolean> = _anime4k.asStateFlow()
     private val _gpuTier = MutableStateFlow(GpuTier.MID); val gpuTier: StateFlow<GpuTier> = _gpuTier.asStateFlow()
     private val _defaultPlayer = MutableStateFlow(DefaultPlayer.YUMEIRO); val defaultPlayer: StateFlow<DefaultPlayer> = _defaultPlayer.asStateFlow()
@@ -151,6 +159,7 @@ object VideoPrefs {
         _renderer.value = enumOf(p.getString("renderer", null), Renderer.AUTO)
         _engine.value = enumOf(p.getString("engine", null), Engine.AUTO)
         _anime4k.value = p.getBoolean("anime4k", false)
+        _heroTrailer.value = enumOf(p.getString("hero_trailer", null), HeroTrailer.WIFI)
         _gpuTier.value = enumOf(p.getString("gpu_tier", null), GpuTier.MID)
         _defaultPlayer.value = enumOf(p.getString("default_player", null), DefaultPlayer.YUMEIRO)
         _externalApp.value = p.getString("external_app", "").orEmpty()
@@ -198,6 +207,7 @@ object VideoPrefs {
     fun setDecoder(c: Context, v: Decoder) { _decoder.value = v; edit(c) { putString("decoder", v.name) } }
     fun setEngine(c: Context, v: Engine) { _engine.value = v; edit(c) { putString("engine", v.name) } }
     fun setRenderer(c: Context, v: Renderer) { _renderer.value = v; edit(c) { putString("renderer", v.name) } }
+    fun setHeroTrailer(c: Context, v: HeroTrailer) { _heroTrailer.value = v; edit(c) { putString("hero_trailer", v.name) } }
     fun setAnime4k(c: Context, v: Boolean) { _anime4k.value = v; edit(c) { putBoolean("anime4k", v) } }
     fun setGpuTier(c: Context, v: GpuTier) { _gpuTier.value = v; edit(c) { putString("gpu_tier", v.name) } }
     fun setExternalApp(c: Context, pkg: String) { _externalApp.value = pkg; edit(c) { putString("external_app", pkg) } }
