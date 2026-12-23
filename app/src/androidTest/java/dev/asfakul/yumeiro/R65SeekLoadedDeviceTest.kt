@@ -83,7 +83,7 @@ class R65SeekLoadedDeviceTest {
             showControls()
             repeat(4) { i ->
                 var st = ""
-                inst.runOnMainSync { PlaybackSession.playerForTest?.let { p -> st = "playing=${p.isPlaying} state=${p.playbackState} pwr=${p.playWhenReady} pos=${p.currentPosition} buf=${p.bufferedPosition} dur=${p.duration}" } }
+                inst.runOnMainSync { PlaybackSession.playerForTest?.let { p -> st = "p=${System.identityHashCode(p)} playing=${p.isPlaying} state=${p.playbackState} pwr=${p.playWhenReady} pos=${p.currentPosition} buf=${p.bufferedPosition} dur=${p.duration}" } }
                 log("diag $i $st fraction=${SeekBuffer.fraction.value} loaded=${shownLoaded()}")
                 Thread.sleep(500)
             }
