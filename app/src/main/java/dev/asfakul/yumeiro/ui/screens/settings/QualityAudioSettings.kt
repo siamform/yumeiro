@@ -114,6 +114,48 @@ private fun VideoAgentRow() {
     }
 }
 
+/** #109 item 4: preferred audio languages in priority order (tap to add or remove, arrow to move up). */
+@Composable
+private fun AudioLanguagesRow() {
+    val context = LocalContext.current
+    val langs by VideoPrefs.audioLangs.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    val name = { c: String -> dev.asfakul.yumeiro.online.AudioLanguages.displayName(c) }
+    SettingsActionRow(tr(R.string.preferred_audio_languages, "Preferred audio languages"),
+        if (langs.isEmpty()) tr(R.string.preferred_audio_none, "Not set · the video's own default track") else langs.joinToString(" › ") { name(it) },
+        "qa_audio_langs") { open = true }
+    if (open) TsukiDialog(
+        onDismissRequest = { open = false },
+        title = { Text(tr(R.string.preferred_audio_languages, "Preferred audio languages")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(tr(R.string.preferred_audio_hint, "The first language a video has is picked when it starts. A video with none of them plays its own default track."),
+                    color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 8.dp))
+                langs.forEachIndexed { i, c ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("qa_audio_lang_on_$c"), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${i + 1}. ${name(c)}", color = TextPrimary, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                        if (i > 0) IconButton(onClick = { VideoPrefs.setAudioLangs(context, dev.asfakul.yumeiro.player.AudioPriority.up(langs, i)) }, modifier = Modifier.testTag("qa_audio_lang_up_$c")) {
+                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = tr(R.string.move_up, "Move up"), tint = TextSecondary)
+                        }
+                        IconButton(onClick = { VideoPrefs.setAudioLangs(context, langs - c) }, modifier = Modifier.testTag("qa_audio_lang_remove_$c")) {
+                            Icon(Icons.Default.Remove, contentDescription = tr(R.string.remove_from_list, "Remove"), tint = TextSecondary)
+                        }
+                    }
+                }
+                dev.asfakul.yumeiro.player.AudioPriority.OFFERED.filter { it !in langs }.forEach { c ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(yuRound(10)).clickable { VideoPrefs.setAudioLangs(context, langs + c) }.testTag("qa_audio_lang_add_$c"),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Add, contentDescription = null, tint = SpotifyGreen)
+                        Spacer(Modifier.width(8.dp))
+                        Text(name(c), color = TextPrimary, fontSize = 15.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }, modifier = Modifier.testTag("qa_audio_langs_done")) { Text(stringResource(R.string.close)) } },
+    )
+}
+
 @Composable
 fun QualityAndAudioCard() {
     val context = LocalContext.current
@@ -138,6 +180,8 @@ fun QualityAndAudioCard() {
             { if (it == VideoPrefs.Quality.AUTO) tr(R.string.best_for_your_connection, "Best for your connection") else tr(R.string.never_starts_above_this, "Never starts above this") }) { VideoPrefs.setQuality(context, it) }
         SettingsDivider()
         ChoiceRow(tr(R.string.default_audio, "Default audio"), "qa_audio", VideoPrefs.AudioDefault.entries, audio, { it.label }, { it.detail }) { VideoPrefs.setAudio(context, it) }
+        SettingsDivider()
+        AudioLanguagesRow()
         SettingsDivider()
         ChoiceRow(tr(R.string.default_speed, "Default speed"), "qa_speed", VideoPrefs.SPEEDS, speed, { if (it == 1f) tr(R.string.normal_1x, "Normal (1x)") else "${it}x" }) { VideoPrefs.setSpeed(context, it) }
         SettingsDivider()

@@ -1283,6 +1283,7 @@ internal fun TranslateSubtitlesCard(positionMs: () -> Long, subject: (() -> dev.
             when (engine) {
                 dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.DEVICE -> stringResource(R.string.st_device)
                 dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.AI -> stringResource(R.string.st_ai)
+                dev.asfakul.yumeiro.subtitles.translate.SubtitleTranslate.Engine.GOOGLE -> stringResource(R.string.st_google)
                 null -> stringResource(R.string.st_tv_needs_key)
             },
             color = ink.copy(alpha = 0.6f), fontSize = 11.sp,

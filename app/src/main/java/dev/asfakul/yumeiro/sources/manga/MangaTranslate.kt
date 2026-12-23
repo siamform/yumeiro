@@ -142,6 +142,17 @@ object MangaTranslate {
         }
     }
 
+    /**
+     * #109 item 1: [texts] through the engine picked in the translation settings [s] (on the phone, Google Translate,
+     * or the person's AI) into [Settings.dst]; an online engine sends the texts to it.
+     */
+    suspend fun texts(c: Context, texts: List<String>, from: String, s: Settings): List<String> = when {
+        from == s.dst || texts.isEmpty() -> texts
+        s.engine == MangaTlEngineKind.MLKIT -> texts(c, texts, from, s.dst, s.wifiOnly)
+        s.engine == MangaTlEngineKind.GOOGLE -> withContext(Dispatchers.IO) { MangaTlOnline.googleTexts(texts, from, s.dst) }
+        else -> withContext(Dispatchers.IO) { MangaTlOnline.translate(c, s.engine, texts, from, s.dst) }
+    }
+
     /** TL-2: language packs on this phone (codes; English is built in), and removing one. Blocking. */
     suspend fun packs(c: Context): List<String> = withContext(Dispatchers.IO) { runCatching { engine(c).packs() }.getOrDefault(emptyList()) }
     suspend fun deletePack(c: Context, code: String): Boolean = withContext(Dispatchers.IO) {

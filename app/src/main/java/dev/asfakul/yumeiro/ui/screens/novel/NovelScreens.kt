@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -80,6 +81,7 @@ import dev.asfakul.yumeiro.sources.novel.NovelChapterCache
 import dev.asfakul.yumeiro.sources.novel.NovelOffline
 import dev.asfakul.yumeiro.sources.novel.NovelReaderPrefs
 import dev.asfakul.yumeiro.sources.novel.NovelSpeech
+import dev.asfakul.yumeiro.sources.novel.NovelTranslations
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -114,6 +116,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.asfakul.yumeiro.sources.manga.MangaTlEngineKind
 import dev.asfakul.yumeiro.sources.manga.MangaTlPlan
 import dev.asfakul.yumeiro.sources.manga.MangaTranslate
 import dev.asfakul.yumeiro.sources.novel.NovelChapter
@@ -890,6 +893,10 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
     var tlOn by remember { mutableStateOf(false) }
     var tlNote by remember { mutableStateOf<String?>(null) }
     var tlDst by remember { mutableStateOf(MangaTranslate.settings(context).dst) }
+    var tlEngine by remember { mutableStateOf(MangaTranslate.settings(context).engine) }
+    /** #109 item 2: the translation on screen is saved on the phone; [tlRedo] asks for a fresh one. */
+    var tlSaved by remember { mutableStateOf(false) }
+    var tlRedo by remember { mutableIntStateOf(0) }
     val list = rememberLazyListState()
     val surface = remember { androidx.compose.ui.focus.FocusRequester() }
     val nextButton = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -1032,21 +1039,33 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs); keep() }
     }
-    LaunchedEffect(tlOn, paras, tlDst) {
+    // #109 item 2: a chapter translated before opens translated (from the phone, no network).
+    LaunchedEffect(paras, tlDst) {
+        if (paras != null && !tlOn && withContext(Dispatchers.IO) { NovelTranslations.has(context, NovelTranslations.Key(pluginId, current, tlDst)) }) tlOn = true
+    }
+    LaunchedEffect(tlOn, paras, tlDst, tlRedo) {
         val ps = paras ?: return@LaunchedEffect
+        tlSaved = false
         if (!tlOn) { translated = null; return@LaunchedEffect }
-        if (!MangaTranslate.allowedOn(context)) { tlNote = tr(R.string.translation_isnt_available_on_this_device, "Translation isn't available on this device"); tlOn = false; return@LaunchedEffect }
+        val originals = ps.map { it.text }
+        val kept = withContext(Dispatchers.IO) { NovelTranslations.load(context, NovelTranslations.Key(pluginId, current, tlDst), originals) }
+        if (kept != null) { translated = kept; tlSaved = true; tlNote = null; return@LaunchedEffect }
         val s = MangaTranslate.settings(context)
+        // ML Kit's terms exclude TVs; an online engine (#109 item 1: Google Translate) works there too.
+        if (s.engine == MangaTlEngineKind.MLKIT && !MangaTranslate.allowedOn(context)) { tlNote = tr(R.string.translation_isnt_available_on_this_device, "Translation isn't available on this device"); tlOn = false; return@LaunchedEffect }
         val from = NovelSources.plugin(pluginId)?.languageCode ?: MangaTlPlan.detect(ps.take(20).joinToString(" ") { it.text })
         if (from == s.dst) { tlNote = tr(R.string.this_chapter_is_already_in_your, "This chapter is already in your language"); tlOn = false; return@LaunchedEffect }
         translating = true; tlNote = null
         try {
             val out = ArrayList<String>(ps.size)
             for (chunk in ps.chunked(40)) {
-                out += MangaTranslate.texts(context, chunk.map { it.text }, from, s.dst, s.wifiOnly)
+                out += MangaTranslate.texts(context, chunk.map { it.text }, from, s)
                 translated = out.toList() + ps.drop(out.size).map { it.text }
             }
-            if (out.all { it.isBlank() }) { tlNote = tr(R.string.translation_failed_check_the_language_pack, "Translation failed. Check the language pack in Manga translation settings."); translated = null; tlOn = false }
+            if (out.all { it.isBlank() }) { tlNote = tr(R.string.translation_failed_check_the_language_pack, "Translation failed. Check the language pack in Manga translation settings."); translated = null; tlOn = false } else if (NovelTranslations.complete(originals, out)) {
+                val chapterAt = current
+                tlSaved = withContext(Dispatchers.IO) { NovelTranslations.save(context, NovelTranslations.Key(pluginId, chapterAt, s.dst), originals, out) }
+            }
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             tlNote = tr(R.string.novel_translation_failed, "Translation failed: %1\$s", e.message ?: "error"); translated = null; tlOn = false
         }
@@ -1108,15 +1127,24 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
                         onClick = { menu = false; ttsStop(); autoOn = true }, modifier = Modifier.testTag("novel_menu_autoscroll"))
                     if (chapters.isNotEmpty()) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.chapters, "Chapters")) }, leadingIcon = { Icon(Icons.Default.FormatListNumbered, null) },
                         onClick = { menu = false; showChapters = true }, modifier = Modifier.testTag("novel_menu_chapters"))
+                    if (tlSaved) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.novel_translate_again, "Translate again")) }, leadingIcon = { Icon(Icons.Default.Translate, null) },
+                        onClick = {
+                            menu = false; NovelTranslations.delete(context, NovelTranslations.Key(pluginId, current, tlDst)); tlOn = true; tlRedo++
+                        }, modifier = Modifier.testTag("novel_menu_tl_again"))
+                    if (tlSaved) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.novel_delete_translation, "Delete saved translation")) }, leadingIcon = { Icon(Icons.Default.Delete, null) },
+                        onClick = {
+                            menu = false; NovelTranslations.delete(context, NovelTranslations.Key(pluginId, current, tlDst)); tlOn = false; tlSaved = false
+                        }, modifier = Modifier.testTag("novel_menu_tl_delete"))
                     if (webUrl != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.open_in_browser, "Open in browser")) }, leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
                         onClick = { menu = false; openWeb() }, modifier = Modifier.testTag("novel_menu_browser"))
                 }
             }
         }
-        if (showSize) NovelReaderPanel(st, tlDst,
+        if (showSize) NovelReaderPanel(st, tlDst, tlEngine,
             onSize = { relayout(st.copy(size = it.coerceIn(NovelReaderPrefs.MIN_SIZE, NovelReaderPrefs.MAX_SIZE))) },
             onLayout = { relayout(it) }, onChange = { update(it) },
             onTarget = { code -> MangaTranslate.save(context, MangaTranslate.settings(context).copy(dst = code)); tlDst = code },
+            onEngine = { e -> MangaTranslate.save(context, MangaTranslate.settings(context).copy(engine = e)); tlEngine = e },
             onDone = { showSize = false })
         if (translating) LinearProgressIndicator(Modifier.fillMaxWidth(), color = SpotifyGreen)
         tlNote?.let { Text(it, color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("novel_tl_note")) }
@@ -1223,12 +1251,21 @@ private fun NovelToggle(label: String, on: Boolean, tag: String, set: (Boolean) 
     }
 }
 
+/** #109 item 1: who translates (the same choice as in the manga reader's translation settings). */
+@Composable
+private fun NovelEngineChips(tlEngine: MangaTlEngineKind, onEngine: (MangaTlEngineKind) -> Unit) {
+    Text(tr(R.string.mtl_engine, "Translated by"), color = TextSecondary, fontSize = 12.sp)
+    androidx.compose.foundation.layout.FlowRow {
+        for (e in MangaTlEngineKind.entries) NovelChip(dev.asfakul.yumeiro.ui.screens.manga.engineLabel(e), tlEngine == e, "novel_tl_engine_${e.code}") { onEngine(e) }
+    }
+}
+
 /** R29 item 3: the reader's "Aa" panel: text size, page colour, font, spacing, margins, keys, read aloud, translation. */
 @Composable
 private fun NovelReaderPanel(
-    st: NovelReaderPrefs.Settings, tlDst: String,
+    st: NovelReaderPrefs.Settings, tlDst: String, tlEngine: MangaTlEngineKind,
     onSize: (Int) -> Unit, onLayout: (NovelReaderPrefs.Settings) -> Unit, onChange: (NovelReaderPrefs.Settings) -> Unit,
-    onTarget: (String) -> Unit, onDone: () -> Unit,
+    onTarget: (String) -> Unit, onEngine: (MangaTlEngineKind) -> Unit, onDone: () -> Unit,
 ) {
     // r53 item 16: in landscape the screen is short; the panel takes at most 40% of it (under half of the reader) so the text shows.
     val panelMax = minOf(340.dp, (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.40f).dp)
@@ -1291,6 +1328,7 @@ private fun NovelReaderPanel(
                 NovelChip(shown, tlDst == code, "novel_tl_$code") { onTarget(code) }
             }
         }
+        NovelEngineChips(tlEngine, onEngine)
         Spacer(Modifier.height(6.dp))
     }
 }

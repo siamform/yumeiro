@@ -107,6 +107,8 @@ object VideoPrefs {
     private val _quality = MutableStateFlow(Quality.AUTO); val quality: StateFlow<Quality> = _quality.asStateFlow()
     private val _audio = MutableStateFlow(AudioDefault.SUB); val audio: StateFlow<AudioDefault> = _audio.asStateFlow()
     private val _speed = MutableStateFlow(1f); val speed: StateFlow<Float> = _speed.asStateFlow()
+    /** #109 item 4: audio languages in order of preference (ISO 639-1); empty = the video's own default track. */
+    private val _audioLangs = MutableStateFlow<List<String>>(emptyList()); val audioLangs: StateFlow<List<String>> = _audioLangs.asStateFlow()
     private val _decoder = MutableStateFlow(Decoder.AUTO); val decoder: StateFlow<Decoder> = _decoder.asStateFlow()
     private val _engine = MutableStateFlow(Engine.AUTO); val engine: StateFlow<Engine> = _engine.asStateFlow()
     private val _renderer = MutableStateFlow(Renderer.AUTO); val renderer: StateFlow<Renderer> = _renderer.asStateFlow()
@@ -143,6 +145,7 @@ object VideoPrefs {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         _quality.value = enumOf(p.getString("quality", null), Quality.AUTO)
         _audio.value = enumOf(p.getString("audio", null), AudioDefault.SUB)
+        _audioLangs.value = AudioPriority.parse(p.getString("audio_langs", null))
         _speed.value = p.getFloat("speed", 1f).takeIf { it in 0.25f..4f } ?: 1f
         _decoder.value = enumOf(p.getString("decoder", null), Decoder.AUTO)
         _renderer.value = enumOf(p.getString("renderer", null), Renderer.AUTO)
@@ -179,6 +182,16 @@ object VideoPrefs {
         _audio.value = v; edit(c) { putString("audio", v.name) }
         // The source lists and the audio track picker follow the same default.
         dev.asfakul.yumeiro.online.AudioLanguages.setPreferred(c, if (v == AudioDefault.SUB) dev.asfakul.yumeiro.online.AudioLanguages.ORIG else dev.asfakul.yumeiro.online.AudioLanguages.DUB_OTHER)
+    }
+    /**
+     * #109 item 4: the ordered list. The first language also orders the source list (links in that language first);
+     * clearing the list gives that back to Default audio (Sub / Dub).
+     */
+    fun setAudioLangs(c: Context, v: List<String>) {
+        val list = AudioPriority.parse(AudioPriority.encode(v))
+        _audioLangs.value = list; edit(c) { putString("audio_langs", AudioPriority.encode(list)) }
+        dev.asfakul.yumeiro.online.AudioLanguages.setPreferred(c, list.firstOrNull()
+            ?: if (_audio.value == AudioDefault.SUB) dev.asfakul.yumeiro.online.AudioLanguages.ORIG else dev.asfakul.yumeiro.online.AudioLanguages.DUB_OTHER)
     }
     fun setSeekStep(c: Context, sec: Int) { val v = sec.coerceIn(SEEK_STEP_MIN, SEEK_STEP_MAX); _seekStepSec.value = v; edit(c) { putInt("seek_step_sec", v) } }
     fun setSpeed(c: Context, v: Float) { _speed.value = v; edit(c) { putFloat("speed", v) } }
