@@ -452,6 +452,12 @@ object OnlineSession {
             _state.value = seeded.copy(phase = Phase.RESOLVING, offer = Offer(via, s.api))
             return true
         }
+        // r72: "Let me pick" holds a prepared next episode too: its sources are listed and wait for a tap.
+        if (StreamPrefs.pick.value == StreamPrefs.Pick.ASK) {
+            pickResume = resumeMs
+            _state.value = seeded.copy(phase = Phase.RESOLVING, picking = true)
+            return true
+        }
         _state.value = seeded
         Log.i(TAG, "prepared ${s.title}: ${p.links.size} links${via?.let { " from $it" }.orEmpty()}")
         if (via != null) dev.asfakul.yumeiro.ui.components.AppMessages.show(app, app.getString(dev.asfakul.yumeiro.R.string.an_playing_from, via, s.api))
@@ -581,7 +587,9 @@ object OnlineSession {
                 lastPublish = 0L
                 publish(false)
                 // 22-Dec item 30: "Let me pick": the list stays up (and keeps filling), nothing starts by itself.
-                if (!force && StreamPrefs.pick.value == StreamPrefs.Pick.ASK) {
+                // r72 (run 51420219544): also when the list finishes first (the forced start at the end of the
+                // gathering used to skip this check and played the first source).
+                if (StreamPrefs.pick.value == StreamPrefs.Pick.ASK) {
                     pickResume = resumeMs
                     _state.update { cur -> if (cur?.data == data) cur.copy(picking = true) else cur }
                     return
