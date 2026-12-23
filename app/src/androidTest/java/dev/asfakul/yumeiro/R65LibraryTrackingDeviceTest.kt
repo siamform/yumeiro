@@ -101,11 +101,14 @@ class R65LibraryTrackingDeviceTest {
         log("R65_LIBTRK PASS")
     }
 
-    @Test fun b_signedOutHasNoRow() {
+    /** Owner 2026-12-23: signed out, the row says no tracker is connected and Connect opens the Trackers page. */
+    @Test fun b_signedOutSaysSoAndConnects() {
         openLibrary()
-        settle(1_500)
-        assertTrue("a tracking row without a tracker", !has("lib_tracking"))
-        assertTrue("Tools are still there", has("library_tools_action"))
+        wait("the no-tracker row") { has("lib_tracking_none") && hasLabel("No tracker connected") }
+        assertTrue("no lists without a tracker", !has("lib_tracking"))
+        FirstRun.shot("r65_libtrk_none")
+        FirstRun.clickTag(rule, "lib_tracking_connect"); settle()
+        wait("Connect opens the Trackers page") { has("tracking_screen") }
         log("R65_LIBTRK PASS signed out")
     }
 }

@@ -216,13 +216,18 @@ private fun TrackedCard(e: TrackerLists.Entry, modifier: Modifier = Modifier, ta
 /**
  * 22-Dec item 13: the tracking lists on the Library itself (Video tab, first row), no trip through Tools. The signed-in
  * services as chips (when more than one), the lists (Watching, Planning…) as chips, the list's posters in a row; See all
- * opens the full Tracking page. Hidden while no tracker is signed in (Tools → Tracking explains how to sign in).
+ * opens the full Tracking page. Owner 2026-12-23: with no tracker signed in, the row says so and opens the Trackers
+ * page to connect one.
  */
-internal fun androidx.compose.foundation.lazy.LazyListScope.trackingSection(onOpen: (TrackerLists.Entry) -> Unit, onSeeAll: () -> Unit) {
+internal fun androidx.compose.foundation.lazy.LazyListScope.trackingSection(
+    onOpen: (TrackerLists.Entry) -> Unit,
+    onSeeAll: () -> Unit,
+    onConnect: () -> Unit,
+) {
     item(key = "lib_tracking") {
         val context = LocalContext.current
         val services = remember { TrackerLists.signedIn() }
-        if (services.isEmpty()) return@item
+        if (services.isEmpty()) { NoTrackerRow(onConnect); return@item }
         var serviceIx by rememberSaveable { mutableIntStateOf(0) }
         var status by rememberSaveable { mutableStateOf(Status.CURRENT) }
         val service = services.getOrNull(serviceIx) ?: services.first()
@@ -265,5 +270,18 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.trackingSection(onOp
                 }
             }
         }
+    }
+}
+
+/** 22-Dec item 13 (owner 2026-12-23): the Library's Tracking row with no tracker signed in: a note and the way to connect. */
+@Composable
+private fun NoTrackerRow(onConnect: () -> Unit) {
+    Column(Modifier.fillMaxWidth().testTag("lib_tracking_none")) {
+        LibrarySectionHeader(
+            tr(R.string.tracking, "Tracking"), action = tr(R.string.lib_tracking_connect, "Connect"), onAction = onConnect,
+            testTag = "lib_tracking_connect",
+        )
+        Text(tr(R.string.lib_tracking_none, "No tracker connected. Connect one to see your lists here."), color = TextSecondary,
+            fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onConnect).padding(vertical = 8.dp).testTag("lib_tracking_none_text"))
     }
 }

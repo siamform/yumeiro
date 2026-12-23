@@ -4936,6 +4936,8 @@
     <string name="tl_repeating">Again</string>
     <string name="tl_sign_in_message">Sign in to AniList, MyAnimeList, Simkl, Trakt, Kitsu or Refract to see your lists here.</string>
     <string name="tl_empty">Nothing in this list yet</string>
+    <string name="lib_tracking_none">No tracker connected. Connect one to see your lists here.</string>
+    <string name="lib_tracking_connect">Connect</string>
     <string name="tl_error">Couldn\'t load this list</string>
     <string name="tl_subtitle">Your lists from your trackers</string>
     <string name="tl_open_settings">Tracking settings</string>
