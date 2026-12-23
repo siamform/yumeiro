@@ -159,7 +159,7 @@ class R65MiruTimeDeviceTest {
         runCatching { server.close() }
     }
 
-    @Test fun repositoryInstallsNovelMangaAndVideoPlugins() = runBlocking {
+    @Test fun repositoryInstallsNovelMangaAndVideoPlugins() = runBlocking<Unit> {
         // 1. The root index is recognised, its language index read and the library list kept with each plugin.
         val parsed = EcosystemRegistry.addRepo(ctx, root).getOrThrow()
         assertEquals(SourceHub.Ecosystem.MIRUTIME, parsed.ecosystem)
@@ -211,7 +211,7 @@ class R65MiruTimeDeviceTest {
     }
 
     /** #109 item 6: "install .lua files directly from the device's storage" — the file is kept and installed at once. */
-    @Test fun luaFileFromStorageInstallsAndWorks() = runBlocking {
+    @Test fun luaFileFromStorageInstallsAndWorks() = runBlocking<Unit> {
         val code = manga.replace("yumanga", "yufile").replace("Yu Manga Shelf", "Yu File Comics")
         val f = java.io.File(ctx.cacheDir, "Yu File Comics.lua").apply { writeText(code) }
         val outcome = dev.asfakul.yumeiro.sources.UniversalAdd.addFile(ctx, android.net.Uri.fromFile(f), f.name).getOrThrow()

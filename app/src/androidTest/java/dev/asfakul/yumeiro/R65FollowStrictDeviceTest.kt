@@ -53,8 +53,9 @@ class R65FollowStrictDeviceTest {
         val tapped = SystemClock.elapsedRealtime()
         compose.onNodeWithTag("follow_discord", true).performClick()
         // The link opens another app; the countdown runs on the wall clock while Yumeiro is behind it.
-        val deadline = tapped + 25_000
-        while (closedAt.get() == 0L && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(200)
+        // The card's own timer is a composition coroutine: waitUntil drives the test clock while real time passes
+        // (a plain sleep froze it, so the card never got to count).
+        runCatching { compose.waitUntil(25_000) { closedAt.get() != 0L } }
         val after = closedAt.get() - tapped
         Log.i("MTDeviceTest", "R65FollowStrict: closed $after ms after the link")
         assertFalse("closed by itself after the link", closedAt.get() == 0L)
