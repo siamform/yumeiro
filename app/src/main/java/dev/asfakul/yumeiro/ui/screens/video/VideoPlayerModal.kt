@@ -475,6 +475,8 @@ private fun VideoPlayerModalContent(
     var lease by remember(video.id) { mutableStateOf(dev.asfakul.yumeiro.player.PlaybackSession.acquire(context, video.id, video.uri)) }
     /** r65: where the video was when it moved to mpv (the new player starts there); null = not switched. */
     var engineSwitchAtMs by remember(video.id) { mutableStateOf<Long?>(null) }
+    // r72 item 40: a format guessed from the address is re-detected once per video.
+    var formatReprobed by remember(video.id) { mutableStateOf(false) }
     val needsResolve = remember(video.id) { !lease.resumed && isNetworkStream && !StreamResolver.isConfident(originalRequest) }
     var resolving by remember(video.id) { mutableStateOf(needsResolve) }
     var errorTitle by remember(video.id) { mutableStateOf<String?>(null) }
@@ -919,6 +921,7 @@ private fun VideoPlayerModalContent(
                 autoDecoderCanSwitch = dev.asfakul.yumeiro.player.VideoPrefs.decoder.value == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO &&
                     !dev.asfakul.yumeiro.stream.DecoderAuto.softwareFirst,
                 engineCanSwitch = dev.asfakul.yumeiro.player.mpv.MpvEngine.canSwitch(dev.asfakul.yumeiro.player.VideoPrefs.engine.value, lease.onMpv, current),
+                formatCanReprobe = !formatReprobed && isNetworkStream && dev.asfakul.yumeiro.player.RecoveryRouter.formatGuessed(current, originalRequest),
             ),
         ) {
             if (onFatalError == null) dev.asfakul.yumeiro.online.AccessLadder.hint(originalRequest.url, originalRequest.pageUrl)
@@ -949,6 +952,15 @@ private fun VideoPlayerModalContent(
                     if (pos0 > 0L) exoPlayer.seekTo(pos0)
                     exoPlayer.prepare(); exoPlayer.playWhenReady = true
                 }
+                return
+            }
+            dev.asfakul.yumeiro.player.RecoveryRouter.Step.ReprobeFormat -> {
+                // r72 item 40: the link was opened as a plain file only because its address names no format
+                // (IPTV `/live/user/pass/1234`); detect what it really is (HLS, DASH, TS) and open it again.
+                formatReprobed = true
+                android.util.Log.i("VideoPlayer", "r72 format: ${error.errorCodeName} on a guessed format → re-detect at $pos0 ms")
+                isBuffering = true
+                resolveAndPlay(current.copy(format = StreamFormat.AUTO), pos0, thorough = true)
                 return
             }
             dev.asfakul.yumeiro.player.RecoveryRouter.Step.SwitchEngine -> {
