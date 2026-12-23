@@ -191,7 +191,9 @@ object OnlineSession {
             val provider = kotlinx.coroutines.withContext(Dispatchers.Default) { ExtensionManager.provider(item.api) }
             val detail = provider?.let { p -> runCatching { OnlineRepository.load(p, item.url) }.onFailure { Log.w(TAG, "open ${item.name}", it) }.getOrNull() }
             if (_opening.value != item) return@launch
-            val direct = detail != null && OpenFlow.direct(detail)
+            // 22-Dec item 25: a film plays at once only when the site answered the tapped title; another answer opens
+            // the page, so the person sees what it is instead of another film starting.
+            val direct = OpenFlow.playsAtOnce(item.name, detail)
             if (!direct && dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FAST_TITLE_OPEN)) {
                 // OWN-1: the page slides in under the loading layer, which goes only after the slide. Before, the
                 // layer vanished first, the feed flashed, then the page came in: it looked like a page closing.

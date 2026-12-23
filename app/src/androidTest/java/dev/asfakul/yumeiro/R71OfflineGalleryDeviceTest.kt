@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -132,7 +133,10 @@ class R71OfflineGalleryDeviceTest {
         // 3. The song plays in the music player, from its file.
         click("library_download_folder")
         waitFor("song row") { tagged("library_download").isNotEmpty() }
-        click("library_download")
+        // The play mark on the poster (the row's left end): the row's centre can fall on its Hide button on a small screen.
+        runCatching { rule.onNodeWithTag("library_download", true).performScrollTo() }
+        rule.onNodeWithTag("library_download", true).performTouchInput { click(androidx.compose.ui.geometry.Offset(40f, centerY)) }
+        rule.waitForIdle()
         waitFor("song handed to the music player") { songs == 1 }
         val t = played!!
         assertEquals("download:r71-song", t.id)
