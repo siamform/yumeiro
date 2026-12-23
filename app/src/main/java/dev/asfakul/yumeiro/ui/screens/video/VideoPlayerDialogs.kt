@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -433,6 +434,8 @@ fun SubtitleOptionsDialog(
     onSearchOnline: () -> Unit = {},
     /** R28 item 6: opens the subtitle translation for this video (null: not offered). */
     onTranslate: (() -> Unit)? = null,
+    /** #109 item 5: opens "Subtitles from speech" (null: not offered). */
+    onAutoSubs: (() -> Unit)? = null,
     onSelectInternalTrack: (groupIndex: Int, trackIndex: Int) -> Unit,
     onDisableSubtitles: () -> Unit,
     onAdjustDelay: (Long) -> Unit,
@@ -523,6 +526,20 @@ fun SubtitleOptionsDialog(
                             Icon(imageVector = Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(text = stringResource(R.string.st_title), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                    }
+                    if (onAutoSubs != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onAutoSubs,
+                            shape = yuRound(10),
+                            border = BorderStroke(1.dp, SpotifyGreen.copy(alpha = 0.6f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SpotifyGreen),
+                            modifier = Modifier.fillMaxWidth().testTag("auto_subs_btn"),
+                        ) {
+                            Icon(imageVector = Icons.Default.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = tr(dev.asfakul.yumeiro.R.string.auto_subs_title, "Subtitles from speech"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                     TimeBySpeechButton()

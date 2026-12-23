@@ -191,3 +191,9 @@
 -keep class com.wireguard.android.backend.** { *; }
 -keep class com.wireguard.config.** { *; }
 -keep class com.wireguard.crypto.** { *; }
+
+# #109 item 5: Vosk calls its native library through JNA, which looks classes and members up by name.
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keep class org.vosk.** { *; }
+-dontwarn java.awt.**

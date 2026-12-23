@@ -41,3 +41,6 @@ Third-party code included in this repository:
     RxJava 1 (Apache-2.0), Injekt (MIT, https://github.com/mihonapp/injekt), Jsoup (MIT), LuaJ (MIT, https://github.com/luaj/luaj), OkHttp (Apache-2.0),
     Conscrypt (Apache-2.0, https://github.com/google/conscrypt), WireGuard Android tunnel library
     (Apache-2.0, https://git.zx2c4.com/wireguard-android). "WireGuard" is a registered trademark of Jason A. Donenfeld.
+    Vosk speech recognition (Apache-2.0, https://github.com/alphacep/vosk-api) with JNA (Apache-2.0 / LGPL-2.1,
+    https://github.com/java-native-access/jna), and AndroidX Media3 Transformer (Apache-2.0). Vosk speech models are
+    downloaded by the user from https://alphacephei.com/vosk/models (not included; each model lists its own licence).

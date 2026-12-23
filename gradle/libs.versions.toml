@@ -18,6 +18,8 @@ media3 = "1.11.1"
 nextlib = "1.11.1-0.18.0"
 # r64: libmpv for Android (2nd playback engine). Wrapper MIT; natives GPL. Its FFmpeg also serves NextLib.
 mpvAndroidLib = "0.2.2"
+# #109 item 5: on-device speech recognition for auto subtitles (Apache-2.0, alphacep/vosk-api; JNA is Apache-2.0/LGPL).
+vosk = "0.3.75"
 profileInstaller = "1.4.1"
 # Android UI toolkit used by CloudStream extensions for their own settings dialogs
 appcompat = "1.8.0"
@@ -136,6 +138,9 @@ media3-effect = { group = "androidx.media3", name = "media3-effect", version.ref
 # ADR-022: MP4 join on Android 7–8.1 TV (B-frames, fMP4 DASH tracks); MediaMux uses them below API 28 only.
 media3-muxer = { group = "androidx.media3", name = "media3-muxer", version.ref = "media3" }
 media3-inspector = { group = "androidx.media3", name = "media3-inspector", version.ref = "media3" }
+# #109 item 5: the audio of any playable video (file, progressive, HLS, DASH) as 16 kHz mono PCM for auto subtitles.
+media3-transformer = { group = "androidx.media3", name = "media3-transformer", version.ref = "media3" }
+vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk" }
 mpv-android-lib = { group = "io.github.abdallahmehiz", name = "mpv-android-lib", version.ref = "mpvAndroidLib" }
 nextlib-media3ext = { group = "io.github.anilbeesetti", name = "nextlib-media3ext", version.ref = "nextlib" }
 media3-datasource-okhttp = { group = "androidx.media3", name = "media3-datasource-okhttp", version.ref = "media3" }

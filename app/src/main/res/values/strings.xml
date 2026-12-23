@@ -5879,4 +5879,26 @@
     <string name="preferred_audio_none">Not set · the video\'s own default track</string>
     <string name="preferred_audio_hint">The first language a video has is picked when it starts. A video with none of them plays its own default track.</string>
     <string name="remove_from_list">Remove</string>
+    <string name="auto_subs_translated_label">%1$s (auto, translated)</string>
+    <string name="auto_subs_label">%1$s (auto)</string>
+    <string name="auto_subs_no_speech">No speech was found in this video.</string>
+    <string name="auto_subs_pick_language">Pick the language spoken in the video.</string>
+    <string name="auto_subs_no_model">There is no on-device speech model for this language yet. Try Yumeiro AI.</string>
+    <string name="auto_subs_offline">The video or the speech service couldn\'t be reached. Check your connection.</string>
+    <string name="auto_subs_cant_read">The sound of this video can\'t be read.</string>
+    <string name="auto_subs_detect">Find it by itself</string>
+    <string name="auto_subs_title">Subtitles from speech</string>
+    <string name="auto_subs_body">Yumeiro listens to this video and writes subtitles for it. They are kept, so they are there next time.</string>
+    <string name="auto_subs_device_hint">Offline after a one-time download of the language\'s speech model.</string>
+    <string name="auto_subs_ai_hint">More accurate. The sound is sent to your AI provider\'s speech-to-text.</string>
+    <string name="auto_subs_ai_setup">For Yumeiro AI, add a Groq (free), OpenAI or Mistral key in Settings › Yumeiro AI.</string>
+    <string name="auto_subs_spoken">Spoken</string>
+    <string name="auto_subs_choose">Choose</string>
+    <string name="auto_subs_translate">Translate to</string>
+    <string name="auto_subs_use_saved">Use saved: %1$s</string>
+    <string name="auto_subs_start">Make subtitles</string>
+    <string name="auto_subs_downloading">Downloading the speech model… %1$s%%</string>
+    <string name="auto_subs_listening">Listening to the video… %1$s%%</string>
+    <string name="auto_subs_translating">Translating…</string>
+    <string name="auto_subs_ready">Ready: %1$s (%2$s lines)</string>
 </resources>

@@ -445,6 +445,9 @@ dependencies {
   // ADR-022: Media3 MP4 writer and file reader for the video+audio join on Android 7–8.1 (TV).
   implementation(libs.media3.muxer)
   implementation(libs.media3.inspector)
+  // #109 item 5: auto subtitles. Transformer reads any playable video's audio; Vosk recognises speech on the device.
+  implementation(libs.media3.transformer)
+  implementation(libs.vosk.android)
   // OkHttp data source: one HTTP stack for probing, playlists and playback, with DNS fallback / DoH.
   implementation(libs.media3.datasource.okhttp)
   // FFmpeg audio fallback: AC-3 / E-AC-3 / DTS / TrueHD / Opus / Vorbis tracks the phone can't decode played silent.

@@ -3121,6 +3121,10 @@ private fun VideoPlayerModalContent(
                     chrome.showSubtitleDialog = false
                     chrome.showTranslateDialog = true
                 },
+                onAutoSubs = {
+                    chrome.showSubtitleDialog = false
+                    chrome.showAutoSubsDialog = true
+                },
                 onSelectInternalTrack = { groupIndex, trackIndex ->
                     isSubtitlesDisabled = false
                     val tracks = exoPlayer.currentTracks
@@ -3212,6 +3216,19 @@ private fun VideoPlayerModalContent(
                 },
                 onDismiss = { chrome.showTranslateDialog = false },
             )
+        }
+
+        // #109 item 5: subtitles made from the video's speech; kept ones come back when the video has none.
+        val deliverAuto = androidx.compose.runtime.rememberUpdatedState { sub: dev.asfakul.yumeiro.online.OnlineSubtitle ->
+            if (externalSubs.none { it.uri.toString() == sub.url }) {
+                addExternalSubtitle(Uri.parse(sub.url), dev.asfakul.yumeiro.online.OnlinePlayback.subtitleMime(sub.url),
+                    dev.asfakul.yumeiro.online.OnlinePlayback.languageTag(sub.language) ?: "und", sub.language)
+            }
+        }
+        val autoKey = remember(video.id) { autoSubsKey(video.id) }
+        AutoSubsRestore(exoPlayer, autoKey, hasExternal = { externalSubs.isNotEmpty() }) { deliverAuto.value(it) }
+        if (chrome.showAutoSubsDialog) {
+            AutoSubsDialog(autoKey, video.uri, deliver = { deliverAuto.value(it) }, onDismiss = { chrome.showAutoSubsDialog = false })
         }
 
         if (chrome.showVideoInfoDialog) {
@@ -3424,6 +3441,8 @@ internal class PlayerChromeState {
     var showOnlineSubtitleDialog by mutableStateOf(false)
     /** R28 item 6: the subtitle translation card for this video. */
     var showTranslateDialog by mutableStateOf(false)
+    /** #109 item 5: "Subtitles from speech". */
+    var showAutoSubsDialog by mutableStateOf(false)
     /** r53 item 24: the online search was opened from the translation; go back to it afterwards. */
     var translateAfterSearch by mutableStateOf(false)
     var showQualityDialog by mutableStateOf(false)
