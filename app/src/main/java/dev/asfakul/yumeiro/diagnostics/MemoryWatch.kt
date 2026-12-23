@@ -66,6 +66,12 @@ object MemoryWatch {
         if (dev.asfakul.yumeiro.BuildConfig.DEBUG) MainThreadWatchdog.start()
     }
 
+    /**
+     * r70 item 8: one sample the moment the app is back on screen. A cached app is frozen by Android, so the
+     * 30 s tick stops; v2.7.2's SIGABRT reports (RSS 953 MB) had only a sample from 18 minutes before the kill.
+     */
+    fun onForeground() { handler?.post { runCatching { sample("foreground") } } }
+
     /** A short, non-personal note (screen opened, player started). Safe from any thread. */
     fun breadcrumb(note: String) = add("crumb " + note.take(120))
 
