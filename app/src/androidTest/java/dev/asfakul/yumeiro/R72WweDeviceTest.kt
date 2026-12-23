@@ -87,11 +87,23 @@ class R72WweDeviceTest {
         FirstRun.tapVisible(rule, "online_filter")
         wait("the Show videos from sheet") { has("online_filter_sheet") }
         val row = "online_filter_${YumeiroWwe.NAME}"
+        // Run 51451311247: the sheet folds each ecosystem under its header (r44 N8); WWE sits inside "Yumeiro".
+        wait("the Yumeiro group header") { has(row) || has(GROUP) }
+        if (!has(row)) {
+            val g = rule.onAllNodesWithTag(GROUP, true)
+            if (g.fetchSemanticsNodes().first().config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.StateDescription) { "" } == "Collapsed") {
+                g[0].performClick(); rule.waitForIdle()
+            }
+        }
         wait("Yumeiro WWE in the sheet", 60_000) { has(row) }
         FirstRun.shot("r72wwe_sheet")
         rule.onAllNodesWithTag(row, true)[0].performClick(); rule.waitForIdle()
         wait("a WWE shelf on the WWE page", 120_000) { rule.onAllNodes(hasText("WWE · ", substring = true), true).fetchSemanticsNodes().isNotEmpty() || rule.onAllNodes(hasText(YumeiroWweProvider.ALL_SHELF, substring = true), true).fetchSemanticsNodes().isNotEmpty() }
         FirstRun.shot("r72wwe_page")
         log("R72_WWE PASS titles=${home.size} shelves=$perShelf stream=${streams.isSuccess}")
+    }
+
+    private companion object {
+        const val GROUP = "online_filter_provider_Yumeiro"
     }
 }
