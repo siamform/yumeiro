@@ -9,7 +9,9 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import android.content.Context
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.outlined.Cloud as OutlinedCloud
+import androidx.compose.material.icons.outlined.Headphones as OutlinedHeadphones
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -88,6 +90,8 @@ object NavPrefs {
         // H-12 (owner item 12): straight to "Play link" (URL, M3U8, MPD, RTSP, magnet), the Network Stream page.
         NETWORK_STREAM("network_stream", tr(R.string.network_stream, "Network stream"), tr(R.string.play_a_link_url_m3u8_dash, "Play a link: URL, M3U8, DASH, RTSP or magnet"), nav("network_stream", tr(R.string.stream, "Stream"), dev.asfakul.yumeiro.ui.icons.HugeIcons.Link01Duo, dev.asfakul.yumeiro.ui.icons.HugeIcons.Link01)),
         // r53 (owner, 17 Dec 02:37): YTG Cloud, in Yumeiro Space by default and removable like every tool.
+        // 22-Dec item 19: Audio Stories, in Yumeiro Space by default.
+        AUDIO_STORIES("audio_stories", tr(R.string.r71_audio_stories, "Audio stories"), tr(R.string.r71_audio_stories_detail, "Audiobooks, narrated stories and radio dramas"), nav("audio_stories", tr(R.string.r71_stories_short, "Stories"), androidx.compose.material.icons.Icons.Filled.Headphones, androidx.compose.material.icons.Icons.Outlined.OutlinedHeadphones)),
         CLOUD("cloud", tr(R.string.ytg_cloud, "YTG Cloud"), tr(R.string.ytg_cloud_summary, "Save downloads to your own Telegram and play them from there"), nav("cloud", tr(R.string.ytg_cloud, "YTG Cloud"), androidx.compose.material.icons.Icons.Filled.Cloud, androidx.compose.material.icons.Icons.Outlined.OutlinedCloud)),
         ;
         companion object {

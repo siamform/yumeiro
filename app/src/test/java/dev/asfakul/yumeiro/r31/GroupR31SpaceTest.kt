@@ -45,22 +45,23 @@ class GroupR31SpaceTest {
     @Test fun a_defaultsAreTheFifteenInSpecOrder() {
         val ids = SpacePrefs.current(ctx).map { it.id }
         assertEquals(listOf("yumix", "ytmusic", "youtube", "live", "assistant", "telegram", "cloud", "reddit",
-            "websites", "manga", "novels", "extensions", "settings", "device_videos", "audio"), ids)
-        assertEquals(15, ids.size) // item 37 (r39): the Downloads tool is gone; r53: YTG Cloud joins
+            "websites", "manga", "novels", "extensions", "settings", "device_videos", "audio", "audio_stories"), ids)
+        assertEquals(16, ids.size) // item 37 (r39): the Downloads tool is gone; r53: YTG Cloud joins; 22-Dec item 19: Audio stories
     }
 
     @Test fun a2_ytgCloudJoinsAnArrangedSpaceOnceAndARemovalSticks() {
         // Someone who arranged Space before r53 gets YTG Cloud once, next to Telegram.
         ctx.getSharedPreferences("yumeiro_space", 0).edit().putString("tools", "youtube,telegram,audio").commit()
         SpacePrefs.forgetCache()
-        assertEquals(listOf(Shortcut.YOUTUBE, Shortcut.TELEGRAM, Shortcut.CLOUD, Shortcut.AUDIO), SpacePrefs.current(ctx))
+        // 22-Dec item 19: Audio stories joins the same way, next to Audio.
+        assertEquals(listOf(Shortcut.YOUTUBE, Shortcut.TELEGRAM, Shortcut.CLOUD, Shortcut.AUDIO, Shortcut.AUDIO_STORIES), SpacePrefs.current(ctx))
         SpacePrefs.remove(ctx, Shortcut.CLOUD)
         SpacePrefs.forgetCache()
         assertFalse(Shortcut.CLOUD in SpacePrefs.current(ctx))
         assertTrue(Shortcut.CLOUD in SpacePrefs.addable(ctx))
         // No Telegram tool: it goes last.
-        assertEquals(listOf(Shortcut.AUDIO, Shortcut.CLOUD), SpacePrefs.withNewTools(listOf(Shortcut.AUDIO), emptySet()))
-        assertEquals(listOf(Shortcut.AUDIO), SpacePrefs.withNewTools(listOf(Shortcut.AUDIO), setOf("cloud")))
+        assertEquals(listOf(Shortcut.AUDIO, Shortcut.AUDIO_STORIES, Shortcut.CLOUD), SpacePrefs.withNewTools(listOf(Shortcut.AUDIO), emptySet()))
+        assertEquals(listOf(Shortcut.AUDIO), SpacePrefs.withNewTools(listOf(Shortcut.AUDIO), setOf("cloud", "audio_stories")))
     }
 
     @Test fun b_parseDropsUnknownAndRepeats() {
@@ -82,7 +83,7 @@ class GroupR31SpaceTest {
         SpacePrefs.forgetCache() // a fresh process reads the same order back
         assertEquals(before, SpacePrefs.current(ctx))
         assertEquals(Shortcut.YUMIX, before.first())
-        assertEquals(before.indexOf(Shortcut.DEVICE_VIDEOS) + 1, before.indexOf(Shortcut.REDDIT))
+        assertEquals(before.indexOf(Shortcut.AUDIO_STORIES) + 1, before.indexOf(Shortcut.REDDIT))
         assertEquals(before.size, before.distinct().size)
         SpacePrefs.reset(ctx); assertEquals(SpacePrefs.DEFAULTS, SpacePrefs.current(ctx))
     }
@@ -120,6 +121,6 @@ class GroupR31SpaceTest {
         assertFalse(Shortcut.TELEGRAM in SpacePrefs.current(ctx))
         rule.onNodeWithTag("space_add_telegram", true).performScrollTo().performClick(); rule.waitForIdle()
         assertEquals(Shortcut.TELEGRAM, SpacePrefs.current(ctx).last())
-        assertEquals(15, SpacePrefs.current(ctx).size)
+        assertEquals(16, SpacePrefs.current(ctx).size)
     }
 }
