@@ -76,6 +76,9 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     @Volatile private var framePending = false
     @Volatile private var trackList: List<MpvTracks.Track> = emptyList()
     @Volatile private var error: PlaybackException? = null
+    /** r66 (TV run 51310669650): the hardware decoder gave no picture, so this file is decoded in software. */
+    @Volatile internal var softwareDecoding = false
+        private set
     // 22-Dec item 18: the chosen subtitle font follows the style while this player lives.
     private val fontScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
 
@@ -128,7 +131,10 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         }
         override fun event(eventId: Int, data: MPVNode) {
             when (eventId) {
-                MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> { fileLoaded = true; ended = false; error = null }
+                MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> {
+                    fileLoaded = true; ended = false; error = null
+                    main.removeCallbacks(stallCheck); main.postDelayed(stallCheck, MpvOptions.HW_STALL_MS)
+                }
                 MPV.mpvEvent.MPV_EVENT_END_FILE -> {
                     val reason = MpvTracks.endReason(data)
                     if (reason == "error") error = MpvErrors.toPlaybackException(MpvTracks.endError(data))
@@ -141,6 +147,27 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     }
 
     private fun changed() { if (!released) main.post { if (!released) invalidateState() } }
+
+    /**
+     * r66 (TV api34 run 51310669650): MediaCodec in copy mode started but never gave a frame (c2.goldfish.h264 on
+     * Android TV; some real decoders do the same), so the clock stayed at 0 and the video never began. When a file
+     * that should be playing shows no picture and no time after [MpvOptions.HW_STALL_MS], mpv decodes it in
+     * software from then on (FFmpeg). A video that started is left alone; a paused or buffering one is looked at again.
+     */
+    private val stallCheck: Runnable = object : Runnable {
+        override fun run() {
+            if (released) return
+            val now = MpvOptions.Playing(fileLoaded, playWhenReady, pausedForCache, surface != null, frameShown, timePosS, softwareDecoding)
+            if (!MpvOptions.hardwareStalled(now)) {
+                // Paused or waiting for the network: look again later, until a picture or the clock shows it started.
+                if (MpvOptions.watchAgain(now)) main.postDelayed(this, MpvOptions.HW_STALL_MS)
+                return
+            }
+            softwareDecoding = true
+            android.util.Log.w(TAG, "no picture from the hardware decoder after ${MpvOptions.HW_STALL_MS} ms: decoding in software")
+            onNative { m -> m.setPropertyString("hwdec", "no") }
+        }
+    }
 
     override fun getState(): State {
         val pos = { (timePosS * 1000).toLong().coerceAtLeast(0L) }
@@ -186,7 +213,8 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         item = mediaItems.getOrNull(startIndex.coerceAtLeast(0)) ?: mediaItems.firstOrNull()
         startMs = startPositionMs
         fileLoaded = false; ended = false; error = null; timePosS = 0.0; durationS = 0.0; cacheS = 0.0; trackList = emptyList()
-        frameShown = false; framePending = false
+        frameShown = false; framePending = false; softwareDecoding = false
+        main.removeCallbacks(stallCheck)
         if (prepared) load()
         return Futures.immediateVoidFuture()
     }
@@ -220,6 +248,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleRelease(): ListenableFuture<*> {
         released = true
+        main.removeCallbacks(stallCheck)
         fontScope.cancel()
         holder?.removeCallback(holderCallback); holder = null
         val m = mpv; mpv = null
@@ -334,6 +363,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         val s = surface
         onNative { m ->
             m.setPropertyBoolean("pause", pause)
+            m.setPropertyString("hwdec", MpvOptions.HWDEC)
             file.strings.forEach { (k, v) -> m.setPropertyString(k, v) }
             subtitleStyle(m)
             file.lists.forEach { (k, v) -> m.setPropertyNode(k, MPVNode.ArrayNode(v.map { MPVNode.StringNode(it) }.toTypedArray())) }

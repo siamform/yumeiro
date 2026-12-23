@@ -20,6 +20,29 @@ private val FONT_UNSAFE = Regex("[,=\\r\\n\"]")
 
 /** r65: the libmpv settings Yumeiro uses (pure, unit-tested in MpvSupportTest). */
 object MpvOptions {
+    /** Hardware decoding first (MediaCodec, copied back); see [hardwareStalled] for the way out when it gives nothing. */
+    const val HWDEC = "mediacodec-copy"
+
+    /** r66: how long a file that should be playing may show no picture before mpv decodes it in software. */
+    const val HW_STALL_MS = 6_000L
+
+    /** r66: what the stall check looks at, read from the player at one moment. */
+    data class Playing(val loaded: Boolean, val wanted: Boolean, val buffering: Boolean, val hasSurface: Boolean, val frame: Boolean, val posS: Double, val software: Boolean) {
+        /** A picture came, the clock moved or software decoding is already on: nothing more to watch. */
+        val settled: Boolean get() = frame || posS >= STALL_POS_S || software
+    }
+
+    /**
+     * r66: the hardware decoder is stuck: the file is loaded and should play (not paused, not waiting for the
+     * network), a picture can be shown, yet no frame came and the clock did not move. Pure.
+     */
+    fun hardwareStalled(p: Playing): Boolean = p.loaded && p.wanted && !p.buffering && p.hasSurface && !p.settled
+
+    /** r66: the stall check runs again later (paused or buffering, not started yet). */
+    fun watchAgain(p: Playing): Boolean = p.loaded && !p.settled
+
+    private const val STALL_POS_S = 0.25
+
     /** What one file needs: the address to open, plain string properties and string-list properties. */
     data class File(val url: String, val strings: Map<String, String>, val lists: Map<String, List<String>>)
 
@@ -34,7 +57,7 @@ object MpvOptions {
         "vo" to "null",
         "gpu-context" to "android",
         "opengl-es" to "yes",
-        "hwdec" to "mediacodec-copy",
+        "hwdec" to HWDEC,
         "hwdec-codecs" to "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1",
         "ao" to "audiotrack,opensles",
         "audio-set-media-role" to "yes",
