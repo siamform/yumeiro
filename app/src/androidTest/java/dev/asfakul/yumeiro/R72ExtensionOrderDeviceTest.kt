@@ -59,7 +59,15 @@ class R72ExtensionOrderDeviceTest {
 
     @Before fun setUp() {
         FirstRun.toTabs(rule)
-        runBlocking { ExtensionManager.ensureLoaded(ctx) }
+        runBlocking {
+            ExtensionManager.ensureLoaded(ctx)
+            // Run 51447873327: a fresh emulator has only the built-in Yumeiro source; the editor needs three rows to
+            // move (a, b, c). Two small real extensions (CNC Verse repo, ~40 KB each) make a list worth ordering.
+            val names = com.lagradost.cloudstream3.APIHolder.allProviders.map { it.name }
+            for ((name, url) in EXTRA_SOURCES) if (names.none { it.contains(name, true) }) runCatching {
+                ExtensionManager.installFromUrl(ctx, url, dev.asfakul.yumeiro.online.ExtensionReview.Mode.AUTO)
+            }.onFailure { log("extra source $name install failed: $it") }
+        }
         ExtensionOrder.init(ctx)
         before = ExtensionOrder.order.value
         rule.runOnUiThread { ExtensionOrder.set(ctx, emptyList()) }
@@ -143,5 +151,10 @@ class R72ExtensionOrderDeviceTest {
         press("online_filter_order_reset")
         wait("default order") { ExtensionOrder.order.value.isEmpty() }
         log("R72_ORDER PASS tv=$tv")
+    }
+
+    private companion object {
+        const val CNC = "https://raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/"
+        val EXTRA_SOURCES = listOf("Clown" to CNC + "ClownIPTVProvider.cs3", "Radio" to CNC + "RadioIndiaProvider.cs3")
     }
 }
