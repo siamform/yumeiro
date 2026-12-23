@@ -89,7 +89,9 @@ class R65SeekLoadedDeviceTest {
             val f2 = SeekBuffer.fraction.value
             val s2 = shownLoaded()
             FirstRun.shot("r65_loaded_net")
-            val line = "net f1=$f1 shown1=$s1 f2=$f2 shown2=$s2 played=${PlaybackSession.playerForTest?.currentPosition}"
+            var played: Long? = null
+            inst.runOnMainSync { played = PlaybackSession.playerForTest?.currentPosition }
+            val line = "net f1=$f1 shown1=$s1 f2=$f2 shown2=$s2 played=$played"
             log(line)
             assertTrue("nothing loaded is shown: $line", f1 > 0f && s2 != null)
             assertTrue("the loaded bar did not grow while paused: $line", f2 > f1 && f2 < 1f)
