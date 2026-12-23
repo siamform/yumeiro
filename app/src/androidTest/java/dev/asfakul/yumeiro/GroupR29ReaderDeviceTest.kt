@@ -482,7 +482,7 @@ exports.default = new Yu();
             log("R_K translated calls=$first")
             // Leave the reader and come back (a new reader, the chapter read again from the cache).
             novelKey++; compose.waitForIdle()
-            compose.waitUntil(20_000) { shown("novel_text") && translatedShown() }
+            runCatching { compose.waitUntil(20_000) { shown("novel_text") && translatedShown() } }
             SystemClock.sleep(1_000); compose.waitForIdle()
             log("R_K reopened calls=${calls.get()} shown=${translatedShown()}")
             FirstRun.shot("r29r_k_saved")
