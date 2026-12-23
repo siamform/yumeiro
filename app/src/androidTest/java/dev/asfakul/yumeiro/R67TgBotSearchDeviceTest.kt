@@ -124,6 +124,7 @@ class R67TgBotSearchDeviceTest {
         val client = TdHub(Scripted(), pollSeconds = 0.2).newClient()
         val engine = TgBotSearch(client, replyMs = 10_000, pollMs = 300)
         val played = CopyOnWriteArrayList<Pair<TgVideo, String>>()
+        val saved = CopyOnWriteArrayList<Int>()
         compose.setContent {
             dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
                 Box(Modifier.fillMaxSize().background(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background)) {
@@ -131,7 +132,7 @@ class R67TgBotSearchDeviceTest {
                     TgBotSearchPage(bots, BotActions(
                         add = { TgBotSearch.Bots.add(ctx, it) }, remove = { TgBotSearch.Bots.remove(ctx, it) },
                         search = { b, q -> engine.search(b, q) }, press = { h -> engine.press(h.bot, h.button!!) },
-                        thumb = { null }, play = { v, b -> played += v to b },
+                        thumb = { null }, play = { v, b -> played += v to b }, download = { v, _ -> saved += v.fileId },
                     ), onBack = {})
                 }
             }
@@ -168,6 +169,10 @@ class R67TgBotSearchDeviceTest {
         val (v, from) = played[0]
         assertEquals(72, v.fileId); assertEquals(13L, v.messageId); assertEquals(bot, v.chatId); assertEquals("FileBot", from)
         log("played file ${v.fileId} from @$from")
+        // The same tile offers download (item 16 B: stream or download).
+        compose.onNodeWithTag("tg_download_13").performClick()
+        waitFor("download") { saved.contains(72) }
+        log("download offered and started for file 72")
 
         // 4. Removing the chip forgets the bot.
         compose.onNodeWithTag("tg_bot_chip_FileBot").performClick()
@@ -175,5 +180,5 @@ class R67TgBotSearchDeviceTest {
         log("RESULT_BOTS PASS")
     }
 
-    private fun videoTile(): String? = (0..20).map { "tg_bot_video_$it" }.firstOrNull { compose.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
+    private fun videoTile(): String? = ((0..20).map { "tg_bot_video_$it" } + "tg_video_13").firstOrNull { compose.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
 }

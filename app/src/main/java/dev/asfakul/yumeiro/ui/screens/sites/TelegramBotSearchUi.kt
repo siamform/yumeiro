@@ -67,6 +67,7 @@ internal fun TelegramBotSearch(s: TgSession, library: TgLibrary, onBack: () -> U
             press = { h -> h.button?.let { engine.press(h.bot, it) }.orEmpty() },
             thumb = { id -> library.smallFile(id) },
             play = { v, bot -> TgPlay.play(context, s, v, "@$bot") },
+            download = { v, bot -> TgPlay.download(context, s, v, "@$bot") },
         )
     }
     TgBotSearchPage(bots, actions, onBack)
@@ -80,6 +81,7 @@ internal class BotActions(
     val press: suspend (TgBotSearch.Hit) -> List<TgBotSearch.Hit>,
     val thumb: suspend (Int) -> String?,
     val play: (TgVideo, String) -> Unit,
+    val download: ((TgVideo, String) -> Unit)? = null,
 )
 
 /** The page's results and whether a search is running. */
@@ -191,7 +193,7 @@ private fun BotHitRow(i: Int, h: TgBotSearch.Hit, busy: Boolean, actions: BotAct
     when {
         v != null -> TgVideoTile(
             v, title = h.title, thumb = { if (v.thumbFileId != 0) actions.thumb(v.thumbFileId) else null }, progress = 0f,
-            onPlay = { actions.play(v, h.bot) }, onDownload = null, modifier = Modifier.testTag("tg_bot_video_$i"),
+            onPlay = { actions.play(v, h.bot) }, onDownload = actions.download?.let { d -> { d(v, h.bot) } }, modifier = Modifier.testTag("tg_bot_video_$i"),
         )
         h.button != null -> GlassOutlinedButton(
             onClick = onPress, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("tg_bot_button_$i"),
