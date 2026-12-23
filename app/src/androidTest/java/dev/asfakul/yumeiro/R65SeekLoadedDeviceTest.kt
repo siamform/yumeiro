@@ -81,7 +81,12 @@ class R65SeekLoadedDeviceTest {
             val url = server.url("/r65/loaded.mp4").toString()
             play(VideoItem(id = "r65-loaded-net", title = "Loaded bar", durationMs = 60_000L, uri = url, playbackPositionMs = 0L))
             showControls()
-            Thread.sleep(1_000)
+            repeat(4) { i ->
+                var st = ""
+                inst.runOnMainSync { PlaybackSession.playerForTest?.let { p -> st = "playing=${p.isPlaying} state=${p.playbackState} pwr=${p.playWhenReady} pos=${p.currentPosition} buf=${p.bufferedPosition} dur=${p.duration}" } }
+                log("diag $i $st fraction=${SeekBuffer.fraction.value} loaded=${shownLoaded()}")
+                Thread.sleep(500)
+            }
             val f1 = SeekBuffer.fraction.value
             val s1 = shownLoaded()
             Thread.sleep(6_000)
