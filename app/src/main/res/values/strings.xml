@@ -6046,4 +6046,11 @@
     <string name="r71_st_pick_best_sub">Starts at once on the best match for your quality and audio</string>
     <string name="r71_st_pick_ask">Let me pick</string>
     <string name="r71_st_pick_ask_sub">Lists the sources and waits for you to choose one</string>
+    <string name="r71_aa_sub">Paste a link to an extension, repository, add-on, home server or website. Yumeiro works out what it is.</string>
+    <string name="r71_aa_paste">Paste</string>
+    <string name="r71_aa_file">Choose a file (.cs3, extension .apk, index)</string>
+    <string name="r71_aa_works_with">Works with</string>
+    <string name="r71_aa_websites">Websites</string>
+    <string name="r71_aa_checking">Checking the link…</string>
+    <string name="r71_aa_add_kind">Add %1$s</string>
 </resources>

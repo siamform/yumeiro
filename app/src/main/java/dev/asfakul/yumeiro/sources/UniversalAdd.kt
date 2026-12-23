@@ -289,6 +289,48 @@ object UniversalAdd {
     }
 
     /**
+     * 22-Dec item 32: what a pasted link is, found before anything is added, so Yumeiro Space › Add anything can say
+     * "CloudStream repository" (or Stremio add-on, Nuvio, website…) and add it with one tap. [body] is the file already
+     * downloaded, so adding doesn't fetch it again. A link with no extension format is offered as a [Kind.WEBSITE].
+     */
+    class Detection(val kind: Kind, val url: String, internal val body: ByteArray?)
+
+    suspend fun detect(context: Context, raw: String): Result<Detection> = withContext(Dispatchers.IO) {
+        runCatching {
+            var h = hint(raw)
+            h.shortCode?.let { code -> h = hint(resolveShortCode(context, code)) }
+            val known = h.kind
+            if (known in DIRECT) return@runCatching Detection(known!!, h.url, null)
+            var lastError: Throwable? = null
+            var pageOpened = false
+            for (url in if (known != null) listOf(h.url) else candidates(h.url)) {
+                val body = runCatching { download(context, url) }.onFailure { lastError = it }.getOrNull() ?: continue
+                if (url == h.url.trim().removeSuffix("/")) pageOpened = true
+                val kind = sniff(url, body) ?: known?.takeIf { it in BY_SCHEME } ?: continue
+                return@runCatching Detection(kind, url, body)
+            }
+            // The link opened but holds no extension format: a website (its titles are checked when it is added).
+            if (known == null && pageOpened) return@runCatching Detection(Kind.WEBSITE, h.url, null)
+            throw IllegalStateException(
+                if (lastError != null) tr(R.string.couldnt_open_that_link, "Couldn't open that link: ") + dev.asfakul.yumeiro.online.OnlineErrors.friendly(lastError!!, "it didn't answer")
+                else tr(R.string.yumeiro_couldnt_find_an_extension_repository, "Yumeiro couldn't find an extension, repository, add-on or server at that link"),
+            )
+        }
+    }
+
+    /** Adds what [detect] found, with the engine for its kind. */
+    suspend fun addDetected(context: Context, d: Detection): Result<Outcome> = withContext(Dispatchers.IO) {
+        runCatching {
+            Bridges.start(context.applicationContext)
+            if (d.kind.notYet) error(notYetMessage(d.kind))
+            addAs(context, d.kind, d.url, d.body)
+        }
+    }
+
+    private val DIRECT = setOf(Kind.CS_REPO, Kind.STREMIO, Kind.ANIYOMI_REPO, Kind.TACHI_REPO, Kind.JS_REPO)
+    private val BY_SCHEME = setOf(Kind.SORA_MODULE, Kind.LEGADO_SOURCES, Kind.LNREADER_REPO)
+
+    /**
      * r54 item 33: [url] added as a website source, or null when it isn't one (the caller then says no
      * extension was found, as before). A site behind a browser check says so instead.
      */
