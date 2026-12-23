@@ -8,6 +8,7 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -196,9 +197,7 @@ class R71StreamingDeviceTest {
         rule.runOnUiThread { OnlineSession.play(ctx, detail) }
         waitFor("sources listed", 60_000) { OnlineSession.state.value?.let { it.picking && it.linksDone && it.links.size == 2 } == true }
         val infos = { rule.onAllNodesWithTag("source_info", useUnmergedTree = true).fetchSemanticsNodes().size }
-        if (infos() < 2) rule.onAllNodesWithTag("watch_server_group_header", useUnmergedTree = true).fetchSemanticsNodes().indices.forEach {
-            runCatching { rule.onAllNodesWithTag("watch_server_group_header", useUnmergedTree = true)[it].performScrollTo().performClick() }
-        }
+        openFoldedSources()
         waitFor("an i on every source", 15_000) { infos() >= 2 }
         waitFor("badges on the rows", 10_000) { rule.onAllNodesWithTag("source_badges", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         FirstRun.shot("r72_source_badges")
@@ -235,13 +234,27 @@ class R71StreamingDeviceTest {
         val items = rule.onAllNodesWithTag("online_pick_source_item", useUnmergedTree = true)
         if (items.fetchSemanticsNodes().size >= 2) { items[1].performClick(); return }
         val rows = { rule.onAllNodesWithText(name, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        if (!rows()) rule.onAllNodesWithTag("watch_server_group_header", useUnmergedTree = true).fetchSemanticsNodes().indices.forEach {
-            runCatching { rule.onAllNodesWithTag("watch_server_group_header", useUnmergedTree = true)[it].performScrollTo().performClick() }
-        }
+        if (!rows()) openFoldedSources()
         waitFor("source row $name", 10_000, rows)
         val row = rule.onAllNodesWithText(name, substring = true, useUnmergedTree = true)[0]
         runCatching { row.performScrollTo() }
         row.performClick()
+    }
+
+    /** Opens every folded source group (tapping an open one would fold it). Up to 6 taps: groups hold groups. */
+    private fun openFoldedSources() {
+        val folded = { tag: String ->
+            rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().indexOfFirst {
+                it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.StateDescription)?.contains("Collapsed") == true
+            }
+        }
+        repeat(6) {
+            val tag = listOf("watch_server_group_header", "watch_ext_header").firstOrNull { folded(it) >= 0 } ?: return
+            val node = rule.onAllNodesWithTag(tag, useUnmergedTree = true)[folded(tag)]
+            runCatching { node.performScrollTo() }
+            node.performClick()
+            rule.waitForIdle()
+        }
     }
 
     private companion object { const val BRIDGE = "yu-r71-stream" }

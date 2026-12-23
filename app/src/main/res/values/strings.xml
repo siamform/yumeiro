@@ -6072,4 +6072,6 @@
     <string name="r72_sd_format">Format</string>
     <string name="r72_sd_from">From extension</string>
     <string name="r72_sd_protection">Protection</string>
+    <string name="r72_shelf_mixed">Yumeiro Cloud and %1$s of your extensions</string>
+    <string name="r72_no_sources_responded">No sources responded for this section</string>
 </resources>

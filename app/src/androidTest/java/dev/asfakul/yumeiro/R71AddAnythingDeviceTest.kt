@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -82,7 +84,12 @@ class R71AddAnythingDeviceTest {
         Log.i("R71_ADD", "DETECT PASS")
 
         // The real Space sheet.
-        rule.onNodeWithTag("topbar_yumix_logo", useUnmergedTree = true).performClick()
+        // The Space sheet is opened through the logo's own click action: run 51437984595 showed a touch injected
+        // right after the detection network calls can land while the window is between focus owners.
+        FirstRun.dismissPrompts(rule)
+        rule.waitForIdle()
+        FirstRun.shot("r71_add_anything_home")
+        rule.onNodeWithTag("topbar_yumix_logo", useUnmergedTree = true).performSemanticsAction(SemanticsActions.OnClick)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("space_add_anything", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("space_add_anything", useUnmergedTree = true).performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("add_anything_field").fetchSemanticsNodes().isNotEmpty() }
