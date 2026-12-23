@@ -9,6 +9,11 @@ import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.TsukiDialog
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -110,7 +115,39 @@ enum class DownloadFilter(val label: String) { ALL("All"), OFFLINE(tr(R.string.o
  * the download notification and the "View" action after starting a download.
  */
 @Composable
-fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrowse: () -> Unit, onOpenReading: ((SavedReading) -> Unit)? = null) {
+fun DownloadsScreen(
+    onBack: () -> Unit,
+    onPlayVideo: (VideoItem) -> Unit,
+    onBrowse: () -> Unit,
+    onOpenReading: ((SavedReading) -> Unit)? = null,
+    gallery: OfflineGalleryActions? = null,
+) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalPlaySong provides gallery?.playSong) {
+        DownloadsPage(onBack, onPlayVideo, onBrowse, onOpenReading, gallery)
+    }
+}
+
+/**
+ * 22-Dec item 23: what turns Downloads into the Offline gallery — songs play in the music player, and the videos and
+ * music already on this phone open from the same page.
+ */
+class OfflineGalleryActions(
+    val playSong: (dev.asfakul.yumeiro.data.model.AudioTrack) -> Unit,
+    val deviceVideos: () -> Unit,
+    val deviceMusic: () -> Unit,
+)
+
+/** A downloaded song plays in the music player when the page gives this (else it opens in the video player). */
+internal val LocalPlaySong = androidx.compose.runtime.staticCompositionLocalOf<((dev.asfakul.yumeiro.data.model.AudioTrack) -> Unit)?> { null }
+
+@Composable
+private fun DownloadsPage(
+    onBack: () -> Unit,
+    onPlayVideo: (VideoItem) -> Unit,
+    onBrowse: () -> Unit,
+    onOpenReading: ((SavedReading) -> Unit)?,
+    gallery: OfflineGalleryActions?,
+) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { dev.asfakul.yumeiro.player.PlayerWarmup.start(context) } // r62 item 28a
     // r39 item 31: saved manga and novel chapters have their own section here.
@@ -125,17 +162,7 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     }
     cloudAsk?.let { r -> dev.asfakul.yumeiro.ui.screens.cloud.CloudPassphraseAsk(onDismiss = { cloudAsk = null }) { pass -> cloudAsk = null; saveReadingToCloud(context, r, pass) } }
     val readingScope = androidx.compose.runtime.rememberCoroutineScope()
-    removeReading?.let { r ->
-        dev.asfakul.yumeiro.ui.components.TsukiDialog(
-            tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
-            onDismissRequest = { removeReading = null },
-            title = { Text(r.title, color = TextPrimary) },
-            text = { Text(tr(R.string.rd_remove_ask, "Remove the %1\$d saved chapters from this device?", r.chapters), color = TextSecondary) },
-            confirmButton = { TextButton(onClick = { removeReading = null; readingScope.launch { removeSavedReading(context, r) } }, modifier = Modifier.testTag("confirm_delete")) {
-                Text(stringResource(R.string.remove), color = androidx.compose.material3.MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { removeReading = null }) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
-        )
-    }
+    removeReading?.let { r -> RemoveReadingDialog(r, onDismiss = { removeReading = null }) { removeReading = null; readingScope.launch { removeSavedReading(context, r) } } }
     // G8 D8 (R17): the list file and the settings were read on the main thread when the page opened.
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { OnlineDownloads.ensureLoaded(context); DownloadSettings.init(context) } }
     val all by dev.asfakul.yumeiro.online.download.PrivateDownloads.visibleState()
@@ -143,7 +170,10 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     val quality by DownloadSettings.quality.collectAsState()
     val parallel by DownloadSettings.parallel.collectAsState()
     val showTips by DownloadSettings.showTips.collectAsState()
-    val split = remember(all) { DownloadGroups.split(all) }
+    // 22-Dec item 23: Movies / Series / Videos / Songs, shown when the downloads hold more than one kind.
+    var kind by rememberSaveable { mutableStateOf<dev.asfakul.yumeiro.online.download.OfflineKinds.Kind?>(null) }
+    val kinds = remember(all) { dev.asfakul.yumeiro.online.download.OfflineKinds.counts(all) }
+    val split = remember(all, kind) { DownloadGroups.split(dev.asfakul.yumeiro.online.download.OfflineKinds.filter(all, kind)) }
     var filter by rememberSaveable { mutableStateOf(DownloadFilter.ALL) }
     var filterSheet by remember { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -159,19 +189,10 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
     if (askVault) VaultUnlock(onDismiss = { askVault = false }, onOpen = { askVault = false; vaultOpen = true })
     if (vaultOpen) { PrivateVault(days, onBack = { vaultOpen = false }, onPlayVideo = onPlayVideo); return }
 
-    if (filterSheet) dev.asfakul.yumeiro.ui.components.FilterSheet(
-        onDismiss = { filterSheet = false }, onReset = if (filter != DownloadFilter.ALL) ({ filter = DownloadFilter.ALL }) else null, resultCount = null, tag = "downloads_filter_sheet",
-    ) {
-        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "downloads_filter_group") {
-            DownloadFilter.entries.forEach { f ->
-                val n = when (f) { DownloadFilter.ALL -> all.size; DownloadFilter.OFFLINE -> split.offlineCount; DownloadFilter.PERMANENT -> split.permanentCount; DownloadFilter.ACTIVE -> split.active.size }
-                dev.asfakul.yumeiro.ui.components.FilterPill("${f.label} $n", filter == f, { filter = f }, testTag = "downloads_filter_${f.name.lowercase()}")
-            }
-        }
-    }
+    if (filterSheet) DownloadFilterSheet(filter, all.size, split, onPick = { filter = it }) { filterSheet = false }
     Column(Modifier.fillMaxSize().testTag("downloads_screen")) {
         SubPageHeader(
-            tr(R.string.downloads, "Downloads"), onBack,
+            if (gallery != null) tr(R.string.r71_offline_gallery, "Offline gallery") else tr(R.string.downloads, "Downloads"), onBack,
             subtitle = listOfNotNull(
                 "${split.permanentCount} permanent", "${split.offlineCount} offline",
                 if (split.active.isNotEmpty()) "${split.active.size} in progress" else null,
@@ -209,9 +230,11 @@ fun DownloadsScreen(onBack: () -> Unit, onPlayVideo: (VideoItem) -> Unit, onBrow
                 }
             }
             if (showTips) item("tips") { TipsCard(onClose = { DownloadSettings.setShowTips(context, false) }) }
+            if (kinds.size > 1 || kind != null) item("kinds") { KindPills(kinds, all.size, kind) { kind = it } }
             if (split.isEmpty && reading.isEmpty()) item("empty") { EmptyDownloads(onBrowse) }
             downloadSections(split, filter, days, open, onPlayVideo)
-            if (filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT) readingDownloadSection(reading, onOpenReading, onCloud = { cloudReading(it) }) { removeReading = it }
+            if ((filter == DownloadFilter.ALL || filter == DownloadFilter.PERMANENT) && kind == null) readingDownloadSection(reading, onOpenReading, onCloud = { cloudReading(it) }) { removeReading = it }
+            if (gallery != null) item("on_phone") { OnThisPhone(gallery) }
         }
     }
 }
@@ -325,6 +348,51 @@ private fun TipsCard(onClose: () -> Unit) {
     }
 }
 
+/** 22-Dec item 23: the kinds of downloads as pills (All · Movies · Series · Videos · Songs, with counts). */
+@Composable
+private fun KindPills(counts: Map<dev.asfakul.yumeiro.online.download.OfflineKinds.Kind, Int>, total: Int, kind: dev.asfakul.yumeiro.online.download.OfflineKinds.Kind?, onPick: (dev.asfakul.yumeiro.online.download.OfflineKinds.Kind?) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("downloads_kinds"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        dev.asfakul.yumeiro.ui.components.FilterPill("${tr(R.string.all, "All")} $total", kind == null, { onPick(null) }, testTag = "downloads_kind_all")
+        dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.entries.filter { (counts[it] ?: 0) > 0 }.forEach { k ->
+            dev.asfakul.yumeiro.ui.components.FilterPill("${kindLabel(k)} ${counts[k] ?: 0}", kind == k, { onPick(k) }, testTag = "downloads_kind_${k.name.lowercase()}")
+        }
+    }
+}
+
+@Composable
+private fun kindLabel(k: dev.asfakul.yumeiro.online.download.OfflineKinds.Kind): String = when (k) {
+    dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.MOVIE -> tr(R.string.r71_kind_movies, "Movies")
+    dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.SERIES -> tr(R.string.r71_kind_series, "Series")
+    dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.VIDEO -> tr(R.string.r71_kind_videos, "Videos")
+    dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.SONG -> tr(R.string.r71_kind_songs, "Songs")
+}
+
+/** 22-Dec item 23: the phone's own videos and music, next to the downloads (the same rows as a download folder). */
+@Composable
+private fun OnThisPhone(gallery: OfflineGalleryActions) {
+    Column(Modifier.fillMaxWidth().testTag("downloads_on_phone"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHead(Icons.Default.PhoneAndroid, tr(R.string.r71_on_this_phone, "On this phone"), tr(R.string.r71_on_this_phone_sub, "Videos and music saved on this device, played offline"))
+        PhoneRow(Icons.Default.VideoLibrary, tr(R.string.r71_phone_videos, "Videos on this phone"), "downloads_phone_videos", gallery.deviceVideos)
+        PhoneRow(Icons.Default.LibraryMusic, tr(R.string.r71_phone_music, "Music on this phone"), "downloads_phone_music", gallery.deviceMusic)
+    }
+}
+
+@Composable
+private fun PhoneRow(icon: ImageVector, label: String, tag: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer).clickable(onClick = onClick).padding(14.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = SpotifyGreen, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(label, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Icon(Icons.Default.ChevronRight, null, tint = TextSecondary)
+    }
+}
+
 @Composable
 private fun EmptyDownloads(onBrowse: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(yuRound(16)).background(DarkSurfaceContainer).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -347,9 +415,10 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
     val hideOn = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PRIVATE_DOWNLOADS) }
     val canHide = done && hideOn
     var adding by remember { mutableStateOf(false) }
+    val playSong = LocalPlaySong.current
     Row(
         Modifier.fillMaxWidth().clip(yuRound(14)).background(DarkSurfaceContainer)
-            .clickable(enabled = done) { scope.launch { playDownload(context, d, onPlayVideo) } }.padding(10.dp).testTag("library_download"),
+            .clickable(enabled = done) { scope.launch { playDownload(context, d, onPlayVideo, playSong) } }.padding(10.dp).testTag("library_download"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(54.dp).aspectRatio(2f / 3f).clip(yuRound(8))) {
@@ -420,8 +489,47 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
     }
 }
 
+@Composable
+private fun RemoveReadingDialog(r: SavedReading, onDismiss: () -> Unit, onRemove: () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.TsukiDialog(
+        tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
+        onDismissRequest = onDismiss,
+        title = { Text(r.title, color = TextPrimary) },
+        text = { Text(tr(R.string.rd_remove_ask, "Remove the %1\$d saved chapters from this device?", r.chapters), color = TextSecondary) },
+        confirmButton = { TextButton(onClick = onRemove, modifier = Modifier.testTag("confirm_delete")) {
+            Text(stringResource(R.string.remove), color = androidx.compose.material3.MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+    )
+}
+
+@Composable
+private fun DownloadFilterSheet(filter: DownloadFilter, total: Int, split: DownloadGroups.Split, onPick: (DownloadFilter) -> Unit, onDismiss: () -> Unit) {
+    dev.asfakul.yumeiro.ui.components.FilterSheet(
+        onDismiss = onDismiss, onReset = if (filter != DownloadFilter.ALL) ({ onPick(DownloadFilter.ALL) }) else null, resultCount = null, tag = "downloads_filter_sheet",
+    ) {
+        dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.show, "Show"), "downloads_filter_group") {
+            DownloadFilter.entries.forEach { f ->
+                val n = when (f) { DownloadFilter.ALL -> total; DownloadFilter.OFFLINE -> split.offlineCount; DownloadFilter.PERMANENT -> split.permanentCount; DownloadFilter.ACTIVE -> split.active.size }
+                dev.asfakul.yumeiro.ui.components.FilterPill("${f.label} $n", filter == f, { onPick(f) }, testTag = "downloads_filter_${f.name.lowercase()}")
+            }
+        }
+    }
+}
+
+/** A found file: a song to the music player (Offline gallery), anything else to the video player. */
+private fun openDownload(d: OnlineDownloads.Item, uri: String, onPlayVideo: (VideoItem) -> Unit, playSong: ((dev.asfakul.yumeiro.data.model.AudioTrack) -> Unit)?) {
+    val song = dev.asfakul.yumeiro.online.download.OfflineKinds.of(d) == dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.SONG
+    if (playSong != null && song) playSong(dev.asfakul.yumeiro.online.download.OfflineKinds.track(d, uri))
+    else onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
+}
+
 /** G8 D8 (R17): finding the file (mkdirs + exists) ran on the main thread on every tap. */
-internal suspend fun playDownload(context: android.content.Context, d: OnlineDownloads.Item, onPlayVideo: (VideoItem) -> Unit) {
+internal suspend fun playDownload(
+    context: android.content.Context,
+    d: OnlineDownloads.Item,
+    onPlayVideo: (VideoItem) -> Unit,
+    playSong: ((dev.asfakul.yumeiro.data.model.AudioTrack) -> Unit)? = null,
+) {
     var sidecars = emptyList<dev.asfakul.yumeiro.stream.StreamSubtitle>()
     var skips = emptyList<dev.asfakul.yumeiro.online.anime.AniSkip.Segment>()
     val uri = withContext(Dispatchers.IO) {
@@ -443,7 +551,7 @@ internal suspend fun playDownload(context: android.content.Context, d: OnlineDow
     if (uri != null && sidecars.isNotEmpty()) dev.asfakul.yumeiro.stream.StreamRepository.register(
         dev.asfakul.yumeiro.stream.StreamRequest(url = uri, title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), subtitles = sidecars))
     if (uri != null) dev.asfakul.yumeiro.online.anime.AnimeSync.useOffline(dev.asfakul.yumeiro.online.download.OfflineSkips.keyOf("download:${d.id}"), skips)
-    if (uri != null) onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
+    if (uri != null) openDownload(d, uri, onPlayVideo, playSong)
     else AppMessages.error(context, tr(R.string.this_file_was_moved_or_deleted, "This file was moved or deleted."))
 }
 

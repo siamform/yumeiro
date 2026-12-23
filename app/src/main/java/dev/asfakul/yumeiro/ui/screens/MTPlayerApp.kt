@@ -965,6 +965,7 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.TRACKING -> navigateSub(Screen.Tracking.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.ASSISTANT -> openAssistant(null)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.CLOUD -> navigateSub(Screen.Cloud.route)
+            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.OFFLINE -> navigateSub(Screen.Downloads.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.AUDIO_STORIES -> navigateSub(Screen.AudioStories.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.NETWORK_STREAM -> {
                 dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.openLink()
@@ -1753,6 +1754,14 @@ fun MTPlayerApp(
                                 // r39 item 31: a saved manga / novel opens its title page (chapters read from the phone).
                                 onOpenReading = { r ->
                                     navigateSub(if (r.manga) Screen.MangaTitle.route(r.source, r.url, r.title, r.cover) else Screen.NovelTitle.route(r.source, r.url, r.title, r.cover))
+                                },
+                                // 22-Dec item 23: the Offline gallery — songs in the music player, the phone's own media here too.
+                                gallery = remember {
+                                    dev.asfakul.yumeiro.ui.screens.downloads.OfflineGalleryActions(
+                                        playSong = { t -> viewModel.playTrack(t, listOf(t)) },
+                                        deviceVideos = offlineExits.deviceVideos,
+                                        deviceMusic = offlineExits.deviceMusic,
+                                    )
                                 },
                             )
                         }

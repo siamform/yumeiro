@@ -5986,4 +5986,14 @@
     <string name="r71_under_ai_dub">Under the AI dub</string>
     <string name="r71_ai_dub_ready">Ready: tap to hear the subtitle that\'s on, spoken</string>
     <string name="r71_ai_dub_new">New dub</string>
+    <string name="r71_kind_movies">Movies</string>
+    <string name="r71_kind_series">Series</string>
+    <string name="r71_kind_videos">Videos</string>
+    <string name="r71_kind_songs">Songs</string>
+    <string name="r71_on_this_phone">On this phone</string>
+    <string name="r71_on_this_phone_sub">Videos and music saved on this device, played offline</string>
+    <string name="r71_phone_videos">Videos on this phone</string>
+    <string name="r71_phone_music">Music on this phone</string>
+    <string name="r71_offline_gallery">Offline gallery</string>
+    <string name="r71_offline_gallery_detail">Downloaded movies, series, videos and songs</string>
 </resources>

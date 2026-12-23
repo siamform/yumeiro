@@ -274,7 +274,7 @@
     <ID>CyclomaticComplexMethod:DownloadWorker.kt$DownloadWorker$private suspend fun forced(client: OkHttpClient, item: OnlineDownloads.Item, part: File, progress: (Long, Long) -&gt; Unit, onContainer: (String) -&gt; Unit): Long</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt$DownloadWorker$private suspend fun resolveEpisode(item: OnlineDownloads.Item): OnlineDownloads.Item</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt$DownloadWorker$private suspend fun run(id: String): Result</ID>
-    <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable fun DownloadsScreen(onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)? = null)</ID>
+    <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Boolean, onToggle: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (VideoItem) -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$fun LazyGridScope.downloadSections( split: DownloadGroups.Split, filter: DownloadFilter, days: Int, open: SnapshotStateList&lt;String&gt;, onPlayVideo: (VideoItem) -&gt; Unit, limitFolders: Int = Int.MAX_VALUE, )</ID>
@@ -908,7 +908,7 @@
     <ID>LongMethod:DownloadSheets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun YouTubeDownloadSheet(item: YtItem, onDismiss: () -&gt; Unit)</ID>
     <ID>LongMethod:DownloadSheets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun EpisodeDownloadSheet( d: OnlineDetail, version: String, ordered: List&lt;OnlineEpisode&gt;, season: List&lt;IndexedValue&lt;OnlineEpisode&gt;&gt;, seasonTitle: String?, folder: String, current: Int?, onVersion: ((String) -&gt; Unit)?, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:DownloadWorker.kt$DownloadWorker$private suspend fun run(id: String): Result</ID>
-    <ID>LongMethod:DownloadsScreen.kt$@Composable fun DownloadsScreen(onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)? = null)</ID>
+    <ID>LongMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>LongMethod:DownloadsScreen.kt$@Composable internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (VideoItem) -&gt; Unit)</ID>
     <ID>LongMethod:EqualizerManager.kt$EqualizerManager$private fun attachNow(audioSessionId: Int)</ID>
     <ID>LongMethod:EqualizerScreen.kt$@Composable fun EffectSliderCard( title: String, subtitle: String, value: Int, maxValue: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, isEnabled: Boolean, onValueChange: (Int) -&gt; Unit, testTag: String )</ID>

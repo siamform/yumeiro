@@ -51,7 +51,8 @@ class R71AudioStoriesDeviceTest {
     private fun waitFor(what: String, ms: Long = 45_000, ok: () -> Boolean) {
         runCatching { rule.waitUntil(ms) { ok() } }.onFailure { throw AssertionError("timed out: $what", it) }
     }
-    private fun click(t: String) { rule.onNodeWithTag(t, true).performScrollTo(); rule.onNodeWithTag(t, true).performClick(); rule.waitForIdle() }
+    // Scroll only when the node sits in a scrolling list (a grid cell or a sheet row may not).
+    private fun click(t: String) { runCatching { rule.onNodeWithTag(t, true).performScrollTo() }; rule.onNodeWithTag(t, true).performClick(); rule.waitForIdle() }
 
     @Before fun setUp() {
         dev.asfakul.yumeiro.online.OnlineRuntime.init(ctx)

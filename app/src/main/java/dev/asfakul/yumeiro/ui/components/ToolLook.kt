@@ -99,6 +99,7 @@ object ToolLooks {
         "network_stream" -> ToolLook(SORA, "流")
         "cloud" -> ToolLook(SEIJI, "雲")
         "audio_stories" -> ToolLook(KOBAI, "語")
+        "offline" -> ToolLook(SEIJI, "保")
         else -> NEUTRAL
     }
 
