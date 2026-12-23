@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.novel
 
 import dev.asfakul.yumeiro.ui.screens.details.richTabItems
+import dev.asfakul.yumeiro.ui.components.tabItems
 import androidx.compose.material.icons.filled.Wallpaper
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
@@ -722,6 +723,8 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
     val richTabs = remember(rich) { dev.asfakul.yumeiro.ui.screens.details.RichTab.available(rich) }
     var richTabId by rememberSaveable(path) { mutableStateOf("chapters") }
     val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    // r70 item 7: the new tab's rows glide in like every other in-page tab (TabItems.kt).
+    val tabSwitch = dev.asfakul.yumeiro.ui.components.rememberTabSwitch(richTabs.indexOf(richTab))
     val onChapters = richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
     val openRecNovel = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
     LaunchedEffect(d != null) {
@@ -821,10 +824,10 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
             }
             if (!onChapters) rich?.let {
                 val progress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(entry?.readChapters?.size ?: 0, it.chapters ?: d.chapters.size.takeIf { n -> n > 0 && d.totalPages <= morePage }, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
-                richTabItems(richTab, it, progress, showSynopsis = d.summary.isNullOrBlank(), onOpen = openRecNovel)
+                tabItems(tabSwitch) { richTabItems(richTab, it, progress, showSynopsis = d.summary.isNullOrBlank(), onOpen = openRecNovel) }
             }
             if (onChapters && d.chapters.isEmpty()) item("none") { Text(stringResource(R.string.this_source_listed_no_chapters), color = TextTertiary, modifier = Modifier.padding(vertical = 12.dp)) }
-            if (onChapters) items(chapters, key = { it.path }) { ch ->
+            if (onChapters) tabItems(tabSwitch) { items(chapters, key = { it.path }) { ch ->
                 val current = entry?.chapterPath == ch.path
                 val read = entry?.readChapters?.contains(ch.path) == true
                 Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { markFor = ch }) { openChapter(item, ch) }.padding(vertical = 12.dp).testTag("novel_chapter"), verticalAlignment = Alignment.CenterVertically) {
@@ -850,7 +853,7 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                         }
                     }
                 }
-            }
+            } }
             if (onChapters && d.totalPages > morePage) item("more") {
                 TextButton(onClick = {
                     if (loadingMore) return@TextButton

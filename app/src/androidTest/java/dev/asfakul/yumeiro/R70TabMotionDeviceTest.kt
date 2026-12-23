@@ -92,9 +92,11 @@ class R70TabMotionDeviceTest {
         val (start, rest) = switchToDetails(reduced = false, tag = "motion")
         val dx = start.x - rest.x
         log("start=$start rest=$rest dx=$dx")
-        val ok = dx > 8f
-        log("RESULT_TABS ${if (ok) "PASS" else "FAIL"} dx=$dx")
-        assertTrue("Details rows come in from the right (the tab is to the right of Audio and Season): dx=$dx", ok)
+        // Low-RAM phones skip this motion on purpose (as the feed's card entrance does): rows just appear there.
+        val lowRam = Entrance.lowRam(ctx)
+        val ok = if (lowRam) kotlin.math.abs(dx) < 1f else dx > 8f
+        log("RESULT_TABS ${if (ok) "PASS" else "FAIL"} dx=$dx lowRam=$lowRam")
+        assertTrue("Details rows come in from the right (the tab is to the right of Audio and Season): dx=$dx lowRam=$lowRam", ok)
     }
 
     @Test fun withReducedMotionTheRowsJustAppear() {

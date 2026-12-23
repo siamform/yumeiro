@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.manga
 
 import dev.asfakul.yumeiro.ui.screens.details.richTabItems
+import dev.asfakul.yumeiro.ui.components.tabItems
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -615,6 +616,8 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     }
     var richTabId by rememberSaveable(url) { mutableStateOf("chapters") }
     val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
+    // r70 item 7: the new tab's rows glide in like every other in-page tab (TabItems.kt).
+    val tabSwitch = dev.asfakul.yumeiro.ui.components.rememberTabSwitch(richTabs.indexOf(richTab))
     val readCount = entry?.readChapters?.size ?: 0
     val richProgress = dev.asfakul.yumeiro.ui.screens.details.RichDetails.Progress(readCount, rich?.chapters ?: chapters?.size, dev.asfakul.yumeiro.ui.screens.details.RichDetails.Measure.CHAPTER)
     val openRecManga = dev.asfakul.yumeiro.ui.screens.intel.LocalRecOpener.current
@@ -752,7 +755,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
             if (richTabs.size > 1) item("md_tabs") { dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA) { richTabId = it.id } }
             if (richTab != dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS) rich?.let {
-                richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga)
+                tabItems(tabSwitch) { richTabItems(richTab, it, richProgress, showSynopsis = details?.description.isNullOrBlank(), onOpen = openRecManga) }
             }
             error?.let { e -> item("err") { StateMessage(Icons.Default.ErrorOutline, tr(R.string.couldnt_load, "Couldn't load"), e, primary = tr(R.string.retry, "Retry") to { attempt++ }) } }
             if (richTab == dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS && chapters == null && error == null) item("loading") {
@@ -774,7 +777,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                         IconButton(onClick = { newestFirst = !newestFirst }) { Icon(Icons.Default.SwapVert, stringResource(R.string.sort), tint = TextSecondary) }
                     }
                 }
-                items(list, key = { it.url }) { ch ->
+                tabItems(tabSwitch) { items(list, key = { it.url }) { ch ->
                     val read = entry?.readChapters?.contains(ch.url) == true
                     Surface(shape = yuRound(12), color = GlassFill, modifier = Modifier.fillMaxWidth().clip(yuRound(12))
                         .combinedClickable(onLongClick = { markFor = ch }) { openChapter(item, ch) }.testTag("manga_chapter")) {
@@ -811,7 +814,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                         }
                       }
                     }
-                }
+                } }
             }
         }
     }

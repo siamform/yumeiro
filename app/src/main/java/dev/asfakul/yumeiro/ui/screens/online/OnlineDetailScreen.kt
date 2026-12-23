@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.ui.screens.online
 
 import dev.asfakul.yumeiro.ui.screens.details.richOverviewItems
+import dev.asfakul.yumeiro.ui.components.tabItems
 import dev.asfakul.yumeiro.ui.screens.details.richPeopleItems
 import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
@@ -358,6 +359,8 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     )
     var pickedTab by rememberSaveable(d.url) { mutableStateOf<String?>(null) }
     val tab = DetailTab.pick(pickedTab, tabs)
+    // r70 item 7: the new tab's rows glide in like every other in-page tab (TabItems.kt).
+    val tabSwitch = dev.asfakul.yumeiro.ui.components.rememberTabSwitch(tabs.indexOf(tab))
     // r31 §9: five episodes, then "Show more (total)" adds ten; the episode to continue is always in view.
     // r36 B2 (#62-2): oldest first (watch order) or newest first; play indexes stay the watch-order ones.
     val newestFirst by EpisodeOrder.newestFirst(ctx).collectAsState()
@@ -507,7 +510,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
         }
 
         if (tabs.isNotEmpty()) item("tabs") { DetailTabRow(tabs, tab, facts.trailers.size) { pickedTab = it.id } }
-        when (tab) {
+        tabItems(tabSwitch) { when (tab) {
             DetailTab.EPISODES -> {
                 item("ep_pickers") {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -577,7 +580,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
             DetailTab.PRODUCTION -> productionItems(facts, tagPrefix = "online_detail", loading = false) { title, trailing -> SectionHeader(title, trailing) }
             DetailTab.TRAILER -> trailerItems(ctx, d, facts, tagPrefix = "online_detail") { title, trailing -> SectionHeader(title, trailing) }
             null -> Unit
-        }
+        } }
         // B20: anime alike in characters and story (AniList tags), beside the source's own "More like this".
         val similarRef = dev.asfakul.yumeiro.intel.TasteRefs.online(d)?.takeIf { it.category == dev.asfakul.yumeiro.intel.MediaCategory.ANIME }
         if (similarRef != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(similarRef, gutter = 16.dp) }
