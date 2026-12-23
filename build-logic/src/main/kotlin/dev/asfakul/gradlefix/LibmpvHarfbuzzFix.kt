@@ -57,15 +57,24 @@ object LibmpvHarfbuzzFix {
     val hits = mutableListOf<Int>()
     var i = range.first
     while (i + needle.size < range.last) {
-      if ((i == 0 || data[i - 1] == 0.toByte()) && data[i + needle.size] == 0.toByte() && matches(data, needle, i)) hits += i
+      if (delimited(data, i, needle.size) && matches(data, needle, i)) hits += i
       i++
     }
     return hits
   }
 
+  private fun delimited(data: ByteArray, at: Int, len: Int): Boolean =
+    (at == 0 || data[at - 1] == 0.toByte()) && data[at + len] == 0.toByte()
+
   private fun matches(data: ByteArray, needle: ByteArray, at: Int): Boolean {
     for (k in needle.indices) if (data[at + k] != needle[k]) return false
     return true
+  }
+
+  private fun cString(data: ByteArray, from: Int): String {
+    var p = from
+    while (data[p] != 0.toByte()) p++
+    return String(data, from, p - from, Charsets.US_ASCII)
   }
 
   /** File range of the section called [name] (little-endian ELF32 / ELF64, as every Android ABI is). */
@@ -82,10 +91,7 @@ object LibmpvHarfbuzzFix {
     fun size(i: Int) = if (is64) b.getLong(off(i) + 0x20).toInt() else b.getInt(off(i) + 0x14)
     val names = offset(shstrndx)
     for (i in 0 until shnum) {
-      var p = names + b.getInt(off(i))
-      val sb = StringBuilder()
-      while (elf[p] != 0.toByte()) sb.append(elf[p++].toInt().toChar())
-      if (sb.toString() == name) return offset(i) until offset(i) + size(i)
+      if (cString(elf, names + b.getInt(off(i))) == name) return offset(i) until offset(i) + size(i)
     }
     return null
   }
