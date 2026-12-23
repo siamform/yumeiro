@@ -1633,13 +1633,15 @@ private fun VideoPlayerModalContent(
     // ExoPlayer listener lifecycle
     val currentOnProgressUpdate by rememberUpdatedState(onProgressUpdate)
     DisposableEffect(lease) {
+        // r65: this effect's own lease (after an engine switch `lease` already names the new one).
+        val held = lease
         dev.asfakul.yumeiro.player.PlaybackDiagnostics.reset(video.uri, video.sizeBytes)
         dev.asfakul.yumeiro.player.StartTimeline.mark("player view")
         // BUG-1 (D3): the lease's numbers (frozen once the player moves on); ResumeRules skips a
         // player that has not loaded.
         fun saveResumePoint() {
             if (exoPlayer.currentTimeline.isEmpty) return
-            currentOnProgressUpdate(video.id, lease.positionMs, lease.durationMs)
+            currentOnProgressUpdate(video.id, held.positionMs, held.durationMs)
         }
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() {
@@ -1680,7 +1682,7 @@ private fun VideoPlayerModalContent(
                     clearErrorCard()
                     // SEEK-1: the one quick retry and the link refreshes are per bad spell, not per video: a blip an
                     // hour later used to go straight to the next source.
-                    lease.schedule("stable", PlaybackRecovery.STABLE_RESET_MS) { recovery.onStablePlayback(); onlineQuickRetries = 0; refreshAttempts = 0 }
+                    held.schedule("stable", PlaybackRecovery.STABLE_RESET_MS) { recovery.onStablePlayback(); onlineQuickRetries = 0; refreshAttempts = 0 }
                     if (exoPlayer.duration > 0) {
                         durationMs = exoPlayer.duration
                     }
@@ -1760,23 +1762,23 @@ private fun VideoPlayerModalContent(
                 recoverFrom(error)
             }
         }
-        lease.addListener(listener)
-        healthMonitor.attach(lease)
+        held.addListener(listener)
+        healthMonitor.attach(held)
 
         VideoSessionBridge.player = exoPlayer
         onDispose {
-            lease.removeListener(listener)
-            healthMonitor.detach(lease)
-            lease.cancel("retry")
-            lease.cancel("stable")
+            held.removeListener(listener)
+            healthMonitor.detach(held)
+            held.cancel("retry")
+            held.cancel("stable")
             if (VideoSessionBridge.player === exoPlayer) VideoSessionBridge.player = null
             context.stopService(Intent(context, VideoPlaybackService::class.java))
             // The lease's own numbers: if the player already moved on to the next video, these
             // are this video's last position and length (frozen at the handover).
-            val finalPos = lease.positionMs
-            val finalDur = lease.durationMs
+            val finalPos = held.positionMs
+            val finalDur = held.durationMs
             currentOnProgressUpdate(video.id, finalPos, finalDur)
-            dev.asfakul.yumeiro.player.PlaybackSession.detach(lease)
+            dev.asfakul.yumeiro.player.PlaybackSession.detach(held)
         }
     }
 
@@ -1790,6 +1792,8 @@ private fun VideoPlayerModalContent(
     // connected while the player is visible (as soon as playback starts) and kept until the
     // player closes or background play is turned off in Settings.
     DisposableEffect(lease, backgroundPlayEnabled) {
+        // r65: this effect's own lease (after an engine switch `lease` already names the new one).
+        val held = lease
         var controllerFuture: ListenableFuture<MediaController>? = null
         val connect = {
             if (controllerFuture == null && android.os.Build.FINGERPRINT != "robolectric") {
@@ -1806,10 +1810,10 @@ private fun VideoPlayerModalContent(
         }
         if (backgroundPlayEnabled) {
             if (exoPlayer.isPlaying || exoPlayer.playWhenReady) connect()
-            lease.addListener(sessionListener)
+            held.addListener(sessionListener)
         }
         onDispose {
-            lease.removeListener(sessionListener)
+            held.removeListener(sessionListener)
             controllerFuture?.let { runCatching { MediaController.releaseFuture(it) } }
             controllerFuture = null
             runCatching { context.stopService(Intent(context, VideoPlaybackService::class.java)) }
