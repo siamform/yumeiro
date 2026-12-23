@@ -32,6 +32,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okio.Buffer
+import androidx.compose.foundation.verticalScroll
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,7 +112,12 @@ class R68DebridDeviceTest {
     }
 
     @Test fun a_settingsCardChecksAndSavesTheKey() {
-        rule.setContent { MTPlayerTheme { DebridSettingsCard() } }
+        rule.setContent {
+            MTPlayerTheme {
+                // In Settings the card sits in a scrolling list; a small phone needs the scroll to reach "Check".
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) { DebridSettingsCard() }
+            }
+        }
         rule.onNodeWithTag("debrid_rd", true).performClick()
         rule.waitUntil(10_000) { has("debrid_key_field") }
         rule.onNodeWithTag("debrid_key_field", true).performTextInput(key)

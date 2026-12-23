@@ -94,7 +94,8 @@ private class BotResults(private val scope: kotlinx.coroutines.CoroutineScope) {
         busy = true; note = null
         if (replace) hits.clear()
         job = scope.launch {
-            runCatching { work() }
+            // The bot engine polls the chat (delays of a second or more): it runs off the UI thread, not in its frame clock.
+            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { work() } }
                 .onSuccess { found -> hits.addAll(found); if (hits.isEmpty()) note = BotWords.nothing() }
                 .onFailure { if (it !is CancellationException) note = dev.asfakul.yumeiro.online.telegram.td.TgAuth.errorText(it) }
             busy = false

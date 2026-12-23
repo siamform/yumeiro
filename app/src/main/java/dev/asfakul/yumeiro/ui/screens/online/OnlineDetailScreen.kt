@@ -317,6 +317,13 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
     val facts by androidx.compose.runtime.produceState(dev.asfakul.yumeiro.online.meta.TitleFacts.fromDetail(d), d.api, d.url) {
         value = dev.asfakul.yumeiro.online.meta.TitleFacts.load(ctx, d)
     }
+    // 22-Dec item 5: a saved title keeps its first community score for its Library poster.
+    LaunchedEffect(facts, d.score) {
+        val src = if (dev.asfakul.yumeiro.sources.hub.YumeiroCatalog.refOf(d.url) != null) "TMDB" else d.api
+        val first = dev.asfakul.yumeiro.online.meta.TitleFacts.ratingChips(d.score, src, facts)
+            .firstOrNull { it.source != dev.asfakul.yumeiro.online.meta.TrackerRatings.REFRACT_OWN }
+        first?.let { r -> dev.asfakul.yumeiro.online.OnlineBookmarks.setScore(ctx, d.api, d.url, r.value * 10 / r.max) }
+    }
     val year = d.year ?: facts.released?.take(4)?.toIntOrNull()
     val runtime = d.durationMin ?: facts.runtimeMin
 
@@ -833,7 +840,8 @@ private fun RatingChips(list: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Ra
                     modifier = Modifier.clip(yuRound(4)).background(Color(0xFFF5C518)).padding(horizontal = 5.dp, vertical = 1.dp))
                 else {
                     Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarTone, modifier = Modifier.size(13.dp))
-                    Text(" " + r.source.take(24), color = TextSecondary, fontSize = 11.sp, maxLines = 1)
+                    val name = if (r.source == dev.asfakul.yumeiro.online.meta.TrackerRatings.REFRACT_OWN) tr(R.string.rating_refract_own, "Your Refract") else r.source.take(24)
+                    Text(" $name", color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                 }
                 Text(String.format(java.util.Locale.US, " %.1f", r.value) + if (r.max != 10) "/${r.max}" else "", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 r.votes?.let { Text(" · " + dev.asfakul.yumeiro.online.meta.TitleFacts.votesText(it), color = TextTertiary, fontSize = 11.sp) }

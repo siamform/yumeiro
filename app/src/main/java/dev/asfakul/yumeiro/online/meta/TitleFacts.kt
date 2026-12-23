@@ -151,7 +151,11 @@ object TitleFacts {
             val tmdb = d.tmdbId ?: ref?.id?.toInt() ?: remote.tmdbId
             val tv = ref?.let { it.kind == "tv" } ?: (d.kind != OnlineKind.MOVIE)
             val hub = if (tmdb != null) runCatching { hubStudios(tmdb, tv) }.getOrNull().orEmpty() else emptyList()
-            own.or(remote).let { it.copy(studios = mergeStudios(hub + anime.await(), it.studios)) }
+            val merged = own.or(remote).let { it.copy(studios = mergeStudios(hub + anime.await(), it.studios)) }
+            // 22-Dec item 5: TMDB, AniList, MyAnimeList, Trakt and the person's Refract rating next to IMDb / Simkl.
+            val have = merged.ratings.map { it.source }.toSet() + (if (ref != null) setOf("TMDB") else emptySet())
+            val more = runCatching { TrackerRatings.load(TrackerRatings.ids(d, imdb, tmdb, tv), have) }.getOrNull().orEmpty()
+            merged.copy(ratings = (merged.ratings + more).distinctBy { it.source })
         }
     }
 

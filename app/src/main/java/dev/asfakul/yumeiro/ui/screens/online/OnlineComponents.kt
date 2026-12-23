@@ -243,15 +243,7 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
             PosterImage(item.posterUrl, item.posterHeaders, Modifier.fillMaxSize())
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)))))
             PosterTags(item, compact = true, onVersion = { want -> dev.asfakul.yumeiro.online.VersionHint.set(item.url, want); onClick() })
-            item.score?.takeIf { it > 0 }?.let { s ->
-                Row(
-                    Modifier.align(Alignment.TopEnd).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 4.dp, vertical = 1.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.Star, null, tint = dev.asfakul.yumeiro.ui.theme.StarOnImage, modifier = Modifier.size(10.dp))
-                    Text(String.format(java.util.Locale.US, "%.1f", s), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+            dev.asfakul.yumeiro.ui.components.ScoreBadge(item.score, Modifier.align(Alignment.TopEnd))
             PosterMark(mark, Modifier.align(Alignment.BottomEnd).padding(bottom = if (progress != null && progress > 0f) 3.dp else 0.dp))
             if (progress != null && progress > 0f) {
                 Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {

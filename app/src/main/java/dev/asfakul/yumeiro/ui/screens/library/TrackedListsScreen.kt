@@ -197,6 +197,8 @@ private fun TrackedCard(e: TrackerLists.Entry, modifier: Modifier = Modifier, ta
             else Text(e.title.take(1).uppercase(), color = TextSecondary, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.Center))
             if (e.status == Status.REPEATING) Text(tr(R.string.tl_repeating, "Again"), color = p.onAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(8)).background(p.accent).padding(horizontal = 6.dp, vertical = 2.dp))
+            // 22-Dec item 5: the tracker's community score on the poster, like every other poster in the app.
+            dev.asfakul.yumeiro.ui.components.ScoreBadge(e.score, Modifier.align(Alignment.TopEnd))
             val total = e.total
             if (e.progress > 0 || total != null) {
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))

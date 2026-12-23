@@ -609,6 +609,10 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
     val richRequest = remember(item.title) { dev.asfakul.yumeiro.meta.MediaDetailService.Request(dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA, item.title) }
     val rich = dev.asfakul.yumeiro.ui.screens.details.rememberMediaDetails(richRequest)
     val richTabs = remember(rich) { dev.asfakul.yumeiro.ui.screens.details.RichTab.available(rich) }
+    // 22-Dec item 5: the saved title keeps its score for its Reading poster.
+    LaunchedEffect(rich?.score, entry != null) {
+        rich?.score?.let { sc -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.sources.manga.MangaLibrary.setScore(context, providerId, url, sc) } }
+    }
     var richTabId by rememberSaveable(url) { mutableStateOf("chapters") }
     val richTab = richTabs.firstOrNull { it.id == richTabId } ?: dev.asfakul.yumeiro.ui.screens.details.RichTab.CHAPTERS
     val readCount = entry?.readChapters?.size ?: 0
