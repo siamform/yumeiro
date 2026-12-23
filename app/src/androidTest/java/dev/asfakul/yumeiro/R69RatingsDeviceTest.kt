@@ -82,10 +82,6 @@ class R69RatingsDeviceTest {
         oldTrakt = OnlineSettings.secret("trakt_client"); oldRefract = OnlineSettings.secret("refract_key")
         OnlineSettings.setSecret(ctx, "trakt_client", "r69client")
         OnlineSettings.setSecret(ctx, "refract_key", "rfk_r69testkey0000")
-        // IMDb as the free sources gave it (cached), so the page asks no real server.
-        dev.asfakul.yumeiro.cache.DataCache.init(ctx)
-        assertTrue("data cache on (Settings)", dev.asfakul.yumeiro.cache.DataCache.Settings.enabled)
-        dev.asfakul.yumeiro.cache.DataCache.write("facts", imdb, """{"rating":8.0,"votes":120000}""")
         TitleFacts.hubGet = { path -> asked += "hub $path"; if (path.contains("id=$tmdb")) """{"rating":7.6,"votes":420,"companies":[]}""" else null }
         TitleFacts.aniList = { q, v -> asked += "anilist $v"; if (q.contains("averageScore")) JSONObject("""{"Media":{"averageScore":84,"idMal":$mal}}""") else null }
         TrackerRatings.http = { url, headers ->
@@ -120,6 +116,12 @@ class R69RatingsDeviceTest {
         val api = Source()
         SourceHub.publishVideo(BRIDGE, SourceHub.Ecosystem.CLOUDSTREAM, listOf(api))
         OnlineRepository.clearCaches()
+        // IMDb as the free sources gave it (cached; after clearCaches, which empties the data cache), so the page asks
+        // no real server. Clock-tick safe: the cache drops entries written in the same millisecond as the clear.
+        dev.asfakul.yumeiro.cache.DataCache.init(ctx)
+        assertTrue("data cache on (Settings)", dev.asfakul.yumeiro.cache.DataCache.Settings.enabled)
+        val cleared = System.currentTimeMillis(); while (System.currentTimeMillis() <= cleared) java.util.concurrent.locks.LockSupport.parkNanos(100_000)
+        dev.asfakul.yumeiro.cache.DataCache.write("facts", imdb, """{"rating":8.0,"votes":120000}""")
         val url = "https://r69.invalid/title/$run"
         val d = runBlocking { OnlineRepository.load(api, url) }
         assertEquals(aniList, d.aniListId)
@@ -134,6 +136,7 @@ class R69RatingsDeviceTest {
         }
         val facts = runBlocking { TitleFacts.load(ctx, d) }
         log("facts rating=${facts.rating} ratings=${facts.ratings} imdb=${d.imdbId} tmdb=${d.tmdbId}")
+        assertEquals("IMDb from the cached free sources", 8.0, facts.rating ?: 0.0, 0.0)
         waitFor("rating chips") { listOf("TMDB", "AniList", "MyAnimeList", "Trakt", "Your Refract").all(::chip) }
         assertTrue("IMDb chip", rule.onAllNodesWithTag("online_detail_imdb", true).fetchSemanticsNodes().isNotEmpty())
         // Each with the tracker's own number, nothing rounded up: AniList 84 % → 8.4, Trakt 8.1234 → 8.1, Refract 9/10.
