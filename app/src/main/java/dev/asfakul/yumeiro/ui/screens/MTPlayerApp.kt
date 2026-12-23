@@ -367,6 +367,21 @@ fun MTPlayerApp(
         }
     }
 
+    /** A poster of a tracker's list (Tracking page, Library's Tracking row): manga → manga search; else its page first. */
+    val openTracked: (dev.asfakul.yumeiro.tracking.TrackerLists.Entry) -> Unit = remember(navigateSub) {
+        { e ->
+            if (e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.MANGA) {
+                dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.manga = e.title; navigateSub(Screen.Manga.route)
+            } else recScope.launch {
+                // 22-Dec item 15: the title's page first (Play there searches the sources); a search only when the
+                // catalog has no such title or can't be reached.
+                val item = dev.asfakul.yumeiro.intel.Discovery.catalogByName(e.title, e.year, animeOnly = e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.ANIME)
+                if (item != null) navigateSub(Screen.OnlineTitle.route(item.api, item.url))
+                else { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = e.title; navigateSub(Screen.OnlineSearch.route) }
+            }
+        }
+    }
+
     // B21: the assistant space, opened for a category (null = everything) from every section.
     val openAssistant: (dev.asfakul.yumeiro.intel.MediaCategory?) -> Unit = remember(navigateSub) {
         { c -> navigateSub(Screen.Assistant.route(c?.code)) }
@@ -1282,6 +1297,7 @@ fun MTPlayerApp(
                                 onOpenLocalTitles = { navigateSub(Screen.LocalTitles.route) },
                                 onOpenLocalTitle = { navigateSub(Screen.LocalTitle.route(it)) },
                                 onOpenTracking = { navigateSub(Screen.TrackedLists.route) },
+                                onOpenTrackedTitle = openTracked,
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
                                 onOpenOnlineTitle = openOnlinePage,
                                 onOpenManga = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
@@ -1672,17 +1688,7 @@ fun MTPlayerApp(
                         OpaquePage {
                             dev.asfakul.yumeiro.ui.screens.library.TrackedListsScreen(
                                 onBack = popSub, onOpenSettings = { navigateSub(Screen.Tracking.route) },
-                                onOpenTitle = { e ->
-                                    if (e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.MANGA) {
-                                        dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.manga = e.title; navigateSub(Screen.Manga.route)
-                                    } else recScope.launch {
-                                        // 22-Dec item 15: the title's page first (Play there searches the sources); a
-                                        // search only when the catalog has no such title or can't be reached.
-                                        val item = dev.asfakul.yumeiro.intel.Discovery.catalogByName(e.title, e.year, animeOnly = e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.ANIME)
-                                        if (item != null) navigateSub(Screen.OnlineTitle.route(item.api, item.url))
-                                        else { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = e.title; navigateSub(Screen.OnlineSearch.route) }
-                                    }
-                                },
+                                onOpenTitle = openTracked,
                             )
                         }
                     }
