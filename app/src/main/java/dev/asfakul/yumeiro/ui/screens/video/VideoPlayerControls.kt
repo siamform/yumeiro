@@ -1048,6 +1048,7 @@ internal fun MarkedSeekSlider(
 ) {
     val colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = SpotifyGreen, inactiveTrackColor = Color.White.copy(alpha = 0.25f))
     val marks by dev.asfakul.yumeiro.player.SeekMarks.marks.collectAsState()
+    val loaded by dev.asfakul.yumeiro.player.SeekBuffer.fraction.collectAsState()
     val spans = remember(marks, durationMs) { marks.mapNotNull { m -> dev.asfakul.yumeiro.player.SeekMarks.span(m, durationMs)?.let { m.kind to it } } }
     // r37 item 21: the Material slider takes D-pad Up/Down as value steps, which kept the remote on the bar.
     // Up and Down move focus (to the action row under it, the controls above); Left/Right still seek.
@@ -1092,6 +1093,7 @@ internal fun MarkedSeekSlider(
                     modifier = Modifier.height(SeekBarLook.TRACK).testTag("video_seek_track"),
                     drawStopIndicator = null, thumbTrackGapSize = 0.dp,
                 )
+                if (enabled) LoadedPart(state.value, state.valueRange, loaded)
                 if (spans.isNotEmpty()) {
                     val label = spans.joinToString(", ") { it.first.name.lowercase() }
                     // The player sits on black: the palette's on-image gold reads on every theme.
@@ -1120,9 +1122,32 @@ internal fun MarkedSeekSlider(
     )
 }
 
+/** 22-Dec item 10: what is already loaded, a light white bar from the played part on (like YouTube's). */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.LoadedPart(value: Float, range: ClosedFloatingPointRange<Float>, loaded: Float) {
+    val span = range.endInclusive - range.start
+    val played = if (span > 0f) ((value - range.start) / span).coerceIn(0f, 1f) else 0f
+    if (loaded <= played) return
+    androidx.compose.foundation.Canvas(
+        Modifier.matchParentSize().testTag("video_seek_loaded")
+            .semantics { stateDescription = "loaded ${(loaded * 100).toInt()}%" },
+    ) {
+        val h = minOf(size.height, SeekBarLook.TRACK.toPx())
+        val top = (size.height - h) / 2f
+        drawRoundRect(
+            color = SeekBarLook.LOADED,
+            topLeft = androidx.compose.ui.geometry.Offset(played * size.width, top),
+            size = androidx.compose.ui.geometry.Size((loaded - played) * size.width, h),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
+        )
+    }
+}
+
 /** r44 N13: the player's seek bar sizes (thin, like AnymeX's and Zangetsu's). */
 internal object SeekBarLook {
     val TRACK = 4.dp
     val THUMB = 12.dp
     val THUMB_DRAGGED = 16.dp
+    /** 22-Dec item 10: the loaded part, light white over the 25 % white of the empty track. */
+    val LOADED = Color.White.copy(alpha = 0.45f)
 }

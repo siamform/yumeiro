@@ -19,6 +19,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import dev.asfakul.yumeiro.stream.StreamMediaFactory
+import dev.asfakul.yumeiro.stream.StreamRepository
 
 /**
  * R15 (ADR-006): the one owner of the video player, for the whole process.
@@ -45,7 +46,14 @@ object PlaybackSession {
     /** Stop first, release this much later (ST-7: release() then has little left to wait for). */
     const val STOP_TO_RELEASE_MS = 1_000L
 
-    class Lease internal constructor(val key: String, val player: ExoPlayer, val resumed: Boolean) {
+    /**
+     * r65: [player] is the Media3 [Player] interface, so it is ExoPlayer (Media3, the first engine) or
+     * [dev.asfakul.yumeiro.player.mpv.MpvPlayer] (libmpv, the second). [exo] is set only for ExoPlayer; Media3-only
+     * features (effects, analytics, decoder counters, seek parameters) go through it and are skipped on mpv.
+     */
+    class Lease internal constructor(val key: String, val player: Player, val resumed: Boolean) {
+        val exo: ExoPlayer? get() = player as? ExoPlayer
+        val onMpv: Boolean get() = player is dev.asfakul.yumeiro.player.mpv.MpvPlayer
         private val listeners = ArrayList<Player.Listener>()
         private val analytics = ArrayList<AnalyticsListener>()
         var revoked = false; private set
@@ -55,8 +63,8 @@ object PlaybackSession {
 
         fun addListener(l: Player.Listener) { if (revoked) return; listeners += l; player.addListener(l) }
         fun removeListener(l: Player.Listener) { listeners -= l; player.removeListener(l) }
-        fun addAnalyticsListener(l: AnalyticsListener) { if (revoked) return; analytics += l; player.addAnalyticsListener(l) }
-        fun removeAnalyticsListener(l: AnalyticsListener) { analytics -= l; player.removeAnalyticsListener(l) }
+        fun addAnalyticsListener(l: AnalyticsListener) { if (revoked) return; analytics += l; exo?.addAnalyticsListener(l) }
+        fun removeAnalyticsListener(l: AnalyticsListener) { analytics -= l; exo?.removeAnalyticsListener(l) }
 
         /** Position of this lease's video; frozen once the player moved on to another one. */
         val positionMs: Long get() = if (revoked) frozenPos.coerceAtLeast(0L) else player.currentPosition
@@ -91,7 +99,7 @@ object PlaybackSession {
             frozenPos = runCatching { player.currentPosition }.getOrDefault(0L)
             frozenDur = runCatching { player.duration }.getOrDefault(C.TIME_UNSET)
             listeners.forEach { runCatching { player.removeListener(it) } }
-            analytics.forEach { runCatching { player.removeAnalyticsListener(it) } }
+            analytics.forEach { runCatching { exo?.removeAnalyticsListener(it) } }
             listeners.clear(); analytics.clear()
             revoked = true
         }
@@ -124,7 +132,7 @@ object PlaybackSession {
         main.postDelayed({ timedRelease(p) }, STOP_TO_RELEASE_MS)
     }
 
-    private fun timedRelease(p: ExoPlayer) {
+    private fun timedRelease(p: Player) {
         val t0 = android.os.SystemClock.uptimeMillis()
         runCatching { p.release() }
         lastReleaseMs = android.os.SystemClock.uptimeMillis() - t0
@@ -143,11 +151,20 @@ object PlaybackSession {
     @VisibleForTesting
     var factory: (Context, String, () -> String) -> ExoPlayer = { c, uri, now -> StreamMediaFactory.createPlayer(c, uri, now) }
 
+    /** r65: the second engine's player (tests swap it). */
+    @VisibleForTesting
+    var mpvFactory: (Context) -> Player = { c -> dev.asfakul.yumeiro.player.mpv.MpvPlayer(c) }
+
+    /** r65: videos handed to mpv this process (diagnostics, device tests). */
+    @Volatile var engineSwitches = 0; private set
+
     /** Players alive right now (0 or 1). */
     val alive: Int get() = if (current != null) 1 else 0
 
     @MainThread
     fun acquire(context: Context, key: String, uri: String): Lease {
+        val request = StreamRepository.requestFor(uri)
+        val wantMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, request) { dev.asfakul.yumeiro.player.mpv.MpvEngine.media3CannotRead(context, uri, request) }
         main.removeCallbacks(releaseLater)
         val cur = current
         val net = StreamMediaFactory.isNetworkUri(uri)
@@ -161,8 +178,8 @@ object PlaybackSession {
         if (cur != null) {
             cur.revoke()
             val p = cur.player
-            val reusable = !StreamMediaFactory.usedEffects(p) && StreamMediaFactory.keepsReadAhead(p)
-            if (net == network && reusable && runCatching { reset(p) }.isSuccess) {
+            val e = reusableExo(p, wantMpv)
+            if (net == network && e != null && runCatching { reset(e) }.isSuccess) {
                 currentUri = uri
                 PlaybackTimings.opened()
                 reused++
@@ -174,9 +191,14 @@ object PlaybackSession {
         }
         currentUri = uri
         PlaybackTimings.opened()
-        val p = factory(context.applicationContext, uri) { currentUri ?: uri }
+        val p: Player = if (wantMpv) mpvFactory(context.applicationContext) else factory(context.applicationContext, uri) { currentUri ?: uri }
+        return fresh(context, key, p, net)
+    }
+
+    /** Wires a just-built player of either engine into the session (watch time, timings) and leases it. */
+    private fun fresh(context: Context, key: String, p: Player, net: Boolean): Lease {
         // r62 item 28a: open / seek → first frame, timed on the playback thread (PlaybackTimings).
-        runCatching { p.addAnalyticsListener(PlaybackTimings.listener) }
+        runCatching { (p as? ExoPlayer)?.addAnalyticsListener(PlaybackTimings.listener) }
         // F-17: watching time for the profile statistics (on-device only).
         val app = context.applicationContext
         runCatching {
@@ -187,7 +209,7 @@ object PlaybackSession {
                 }
             })
         }
-        defaults = p.trackSelectionParameters
+        if (p is ExoPlayer) defaults = p.trackSelectionParameters
         network = net
         created++
         return Lease(key, p, resumed = false).also { current = it }
@@ -221,7 +243,29 @@ object PlaybackSession {
     fun isPlaying(): Boolean = current?.player?.isPlaying == true
 
     /** Device tests read the live player (main thread only). */
-    internal val playerForTest: ExoPlayer? get() = current?.player
+    internal val playerForTest: ExoPlayer? get() = current?.exo
+
+    /** r65: the live player of either engine (device tests). */
+    internal val enginePlayerForTest: Player? get() = current?.player
+
+    /**
+     * r65: Media3 could not decode or read [lease]'s video: release Media3 and lease an [mpv.MpvPlayer] for the same
+     * video. The screen keeps its key and loads the same media at the same position into the new lease's player.
+     * Returns null when [lease] is no longer the current one (the screen moved on).
+     */
+    @MainThread
+    fun switchToMpv(context: Context, lease: Lease): Lease? {
+        if (lease.revoked || current !== lease || lease.onMpv) return null
+        main.removeCallbacks(releaseLater)
+        lease.revoke()
+        val old = lease.player
+        runCatching { old.stop() }
+        main.postDelayed({ timedRelease(old) }, STOP_TO_RELEASE_MS)
+        current = null
+        engineSwitches++
+        val p = mpvFactory(context.applicationContext)
+        return fresh(context, lease.key, p, network)
+    }
 
     /** Memory pressure: drop a closed player now instead of waiting for the grace. */
     @MainThread
@@ -240,3 +284,7 @@ object PlaybackSession {
         defaults?.let { p.trackSelectionParameters = it }
     }
 }
+
+/** Media3's player can take the next video unless it ran effects or a different read-ahead, or mpv is wanted. */
+private fun reusableExo(p: Player, wantMpv: Boolean): ExoPlayer? =
+    (p as? ExoPlayer)?.takeIf { !wantMpv && !StreamMediaFactory.usedEffects(it) && StreamMediaFactory.keepsReadAhead(it) }

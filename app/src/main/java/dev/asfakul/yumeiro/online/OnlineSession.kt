@@ -163,16 +163,20 @@ object OnlineSession {
     /** OWN-1: the title page is already pushed under the loading layer; Back belongs to the page. */
     val handoff: StateFlow<Boolean> = _handoff.asStateFlow()
 
+    private fun showsPageFirst(app: Context, item: OnlineItem, always: Boolean): Boolean = always ||
+        OpenFlow.pageFirst(dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FAST_TITLE_OPEN), OpeningKinds.opensPage(app, item))
+
     /**
      * Tap on a poster: movies and live streams start playing straight away; series (or anything
      * that can't play directly) go to [onShowTitle] — the episode list.
      */
-    fun open(context: Context, item: OnlineItem, onShowTitle: (OnlineItem) -> Unit) {
+    fun open(context: Context, item: OnlineItem, pageFirst: Boolean = false, onShowTitle: (OnlineItem) -> Unit) {
         val app = context.applicationContext
         job?.cancel()
         // OWN-6: a source known to open a title page goes there at once; the page shows the card while the
         // details load (CloudStream / Hikari open the details shell first too).
-        if (OpenFlow.pageFirst(dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.FAST_TITLE_OPEN), OpeningKinds.opensPage(app, item))) {
+        // 22-Dec item 15: [pageFirst] (Library): always the title page first, also for a film; Play there starts it.
+        if (showsPageFirst(app, item, pageFirst)) {
             _opening.value = null
             onShowTitle(item)
             job = scope.launch {

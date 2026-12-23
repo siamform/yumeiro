@@ -1,4 +1,7 @@
 import java.util.Properties
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
   alias(libs.plugins.android.application)
@@ -356,6 +359,37 @@ android {
   }
 }
 
+// r64: NextLib's AAR without its FFmpeg libraries (libmpv brings the same FFmpeg ABI line).
+// Built from the upstream artifact at build time: no binaries in git.
+val nextlibFfmpegLibs = setOf("libavcodec.so", "libavutil.so", "libswresample.so", "libswscale.so")
+val nextlibNoFfmpeg = layout.buildDirectory.file("nextlib-noffmpeg/nextlib-media3ext-noffmpeg.aar")
+val stripNextlibFfmpeg = tasks.register("stripNextlibFfmpeg") {
+  val upstream = configurations.detachedConfiguration(
+    libs.nextlib.media3ext.get().let { d -> dependencies.create("${d.module.group}:${d.module.name}:${d.versionConstraint.requiredVersion}@aar") },
+  ).apply { isTransitive = false }.let { project.files(it) } // a plain file collection: configuration-cache safe
+  val drop = nextlibFfmpegLibs
+  val out = nextlibNoFfmpeg
+  inputs.files(upstream)
+  outputs.file(out)
+  doLast {
+    val target = out.get().asFile
+    target.parentFile.mkdirs()
+    var dropped = 0
+    ZipFile(upstream.singleFile).use { zin ->
+      ZipOutputStream(target.outputStream()).use { zout ->
+        for (entry in zin.entries()) {
+          if (entry.name.startsWith("jni/") && entry.name.substringAfterLast('/') in drop) { dropped++; continue }
+          zout.putNextEntry(ZipEntry(entry.name))
+          if (!entry.isDirectory) zin.getInputStream(entry).use { it.copyTo(zout) }
+          zout.closeEntry()
+        }
+      }
+    }
+    // 4 libraries x 4 ABIs; anything else means the upstream layout changed: stop instead of shipping two FFmpegs.
+    check(dropped == 16) { "NextLib layout changed: dropped $dropped FFmpeg libraries, expected 16" }
+  }
+}
+
 dependencies {
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
@@ -414,7 +448,15 @@ dependencies {
   // OkHttp data source: one HTTP stack for probing, playlists and playback, with DNS fallback / DoH.
   implementation(libs.media3.datasource.okhttp)
   // FFmpeg audio fallback: AC-3 / E-AC-3 / DTS / TrueHD / Opus / Vorbis tracks the phone can't decode played silent.
-  implementation(libs.nextlib.media3ext)
+  // r64 (dual engine): one FFmpeg for both engines. NextLib's media3ext glue + libass stay; its own
+  // libavcodec / libavutil / libswresample / libswscale are dropped (see stripNextlibFfmpeg below) so
+  // the copies from libmpv load for both. Same ABI line (LIBAVCODEC_63, LIBAVUTIL_61,
+  // LIBSWRESAMPLE_7, LIBSWSCALE_10); every symbol libmedia3ext.so needs is exported on all 4 ABIs.
+  implementation(files(nextlibNoFfmpeg).builtBy(stripNextlibFfmpeg))
+  // Media3 · exoplayer is already above; NextLib's own POM adds nothing else that is missing.
+  // r64: the 2nd playback engine (libmpv + FFmpeg 8 + libass + libplacebo). Wrapper MIT, natives GPL
+  // (fine with Yumeiro's GPL-3.0). Used when Media3 can't play a file (player/mpv/MpvPlayer).
+  implementation(libs.mpv.android.lib)
   implementation(libs.okhttp)
   implementation(libs.okhttp.dnsoverhttps)
   implementation(libs.okhttp.brotli)

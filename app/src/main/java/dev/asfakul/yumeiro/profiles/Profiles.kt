@@ -137,14 +137,12 @@ object Profiles {
     }
 
     /**
-     * r62 item 7: a new profile is a complete clone of the main profile's sources (extensions, add-ons, plugins,
-     * repositories) and settings, then it is on its own; its history, library and other data start empty.
-     * The clone runs outside this object's lock ([ProfileScope] reads [all] under its own lock).
+     * 22-Dec item 21: a new profile is a fresh instance, like Yumeiro after a first install: no extensions, add-ons,
+     * plugins or repositories ([ProfileScope]), default settings and empty data ([ProfilePrefFiles.markNew]).
      */
     fun add(context: Context, name: String, tone: AccentTone): Profile {
         val profile = addLocked(context, name, tone)
         runCatching { ProfilePrefFiles.markNew(context, profile.id) }
-        runCatching { ProfileScope.cloneNew(context, profile.id) }
         return profile
     }
 

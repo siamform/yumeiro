@@ -302,7 +302,7 @@ fun MTPlayerApp(
     val navGuard = remember(navController) { dev.asfakul.yumeiro.ui.navigation.NavGuard() }
     val navGuardOn = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.NAV_GUARD) }
     val navigateSub: (String) -> Unit = remember(navController) {
-        { route ->
+        fun go(route: String) {
             // OWN-1: a second tap on the same route within the guard window is dropped.
             if (!navGuardOn || navGuard.allowPush(route, android.os.SystemClock.uptimeMillis(), navController.currentBackStackEntry?.id)) runCatching {
                 if (!(dev.asfakul.yumeiro.ui.navigation.SubNav.reusable(route) && navController.popBackStack(route, inclusive = false))) {
@@ -311,6 +311,10 @@ fun MTPlayerApp(
                 navGuard.pushed(navController.currentBackStackEntry?.id)
             }.onFailure { android.util.Log.w("YuNav", "navigate $route failed on ${Thread.currentThread().name}", it) }
         }
+        // r65: a lookup that finishes off the main thread (title page after a catalog search) navigated from a worker
+        // thread, which left a half-made back stack entry and crashed when the screen closed. Always the main thread.
+        val main = android.os.Handler(android.os.Looper.getMainLooper());
+        { route -> if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) go(route) else main.post { go(route) } }
     }
     val popSub: () -> Unit = remember(navController) {
         {
@@ -341,6 +345,15 @@ fun MTPlayerApp(
         }
     }
 
+    // 22-Dec item 15: a Library poster always opens the title page first (a film no longer starts at once); Play
+    // there searches the sources.
+    val openOnlinePage: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = remember(navigateSub) {
+        { item ->
+            dev.asfakul.yumeiro.ui.screens.online.DetailLaunch.clear()
+            dev.asfakul.yumeiro.online.OnlineSession.open(context, item, pageFirst = true) { navigateSub(Screen.OnlineTitle.route(it.api, it.url)) }
+        }
+    }
+
     // B20: a For You / Similar pick opens its catalog title page (films, series, anime found by name and year);
     // otherwise the installed sources are searched by its name, so availability is never claimed without a search.
     val recScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -354,6 +367,21 @@ fun MTPlayerApp(
                     r.category == dev.asfakul.yumeiro.intel.MediaCategory.NOVEL -> { dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.novel = r.title; navigateSub(Screen.Novels.route) }
                     else -> { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = r.title; navigateSub(Screen.OnlineSearch.route) }
                 }
+            }
+        }
+    }
+
+    /** A poster of a tracker's list (Tracking page, Library's Tracking row): manga → manga search; else its page first. */
+    val openTracked: (dev.asfakul.yumeiro.tracking.TrackerLists.Entry) -> Unit = remember(navigateSub) {
+        { e ->
+            if (e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.MANGA) {
+                dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.manga = e.title; navigateSub(Screen.Manga.route)
+            } else recScope.launch {
+                // 22-Dec item 15: the title's page first (Play there searches the sources); a search only when the
+                // catalog has no such title or can't be reached.
+                val item = dev.asfakul.yumeiro.intel.Discovery.catalogFor(e)
+                if (item != null) navigateSub(Screen.OnlineTitle.route(item.api, item.url))
+                else { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = e.title; navigateSub(Screen.OnlineSearch.route) }
             }
         }
     }
@@ -1273,8 +1301,10 @@ fun MTPlayerApp(
                                 onOpenLocalTitles = { navigateSub(Screen.LocalTitles.route) },
                                 onOpenLocalTitle = { navigateSub(Screen.LocalTitle.route(it)) },
                                 onOpenTracking = { navigateSub(Screen.TrackedLists.route) },
+                                onOpenTrackedTitle = openTracked,
+                                onConnectTracker = { navigateSub(Screen.Tracking.route) },
                                 onOpenStats = if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)) ({ navigateSub(Screen.Stats.route) }) else null,
-                                onOpenOnlineTitle = openOnline,
+                                onOpenOnlineTitle = openOnlinePage,
                                 onOpenManga = { navigateSub(Screen.MangaTitle.route(it.providerId, it.url, it.title, it.cover)) },
                                 onOpenNovel = { navigateSub(Screen.NovelTitle.route(it.pluginId, it.path, it.name, it.cover)) },
                             )
@@ -1663,11 +1693,7 @@ fun MTPlayerApp(
                         OpaquePage {
                             dev.asfakul.yumeiro.ui.screens.library.TrackedListsScreen(
                                 onBack = popSub, onOpenSettings = { navigateSub(Screen.Tracking.route) },
-                                onOpenTitle = { e ->
-                                    if (e.kind == dev.asfakul.yumeiro.tracking.TrackerLists.Kind.MANGA) {
-                                        dev.asfakul.yumeiro.ui.screens.intel.IntelSearchPending.manga = e.title; navigateSub(Screen.Manga.route)
-                                    } else { dev.asfakul.yumeiro.ui.screens.online.OnlineSearchPending.query = e.title; navigateSub(Screen.OnlineSearch.route) }
-                                },
+                                onOpenTitle = openTracked,
                             )
                         }
                     }
@@ -1733,7 +1759,7 @@ fun MTPlayerApp(
                         OpaquePage {
                             dev.asfakul.yumeiro.ui.screens.downloads.OfflineTitleScreen(
                                 api = a?.getString("a").orEmpty(), titleUrl = a?.getString("u").orEmpty(), title = a?.getString("t").orEmpty(),
-                                onBack = popSub, onPlayVideo = viewModel::playVideo, onOpenOnline = openOnline,
+                                onBack = popSub, onPlayVideo = viewModel::playVideo, onOpenOnline = openOnlinePage,
                             )
                         }
                     }
@@ -1744,7 +1770,7 @@ fun MTPlayerApp(
                                 dev.asfakul.yumeiro.ui.screens.library.LibraryTopBar(tr(R.string.my_videos, "My videos"), onBack = popSub)
                                 dev.asfakul.yumeiro.ui.screens.library.VideoLibraryContent(
                                     deviceContinue = if (showDeviceVideos) continueWatchingVideos else emptyList(),
-                                    onOpenTitle = openOnline,
+                                    onOpenTitle = openOnlinePage,
                                     onPlayVideo = viewModel::playVideo,
                                     onBrowseOnline = popSub,
                                     onOpenHistory = { navigateSub(Screen.OnlineHistory.route) },

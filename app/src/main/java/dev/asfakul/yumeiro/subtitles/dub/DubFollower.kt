@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
  * delay, and whether it plays. Read on the main thread (the player's own), twice a second while the dub is on.
  */
 @Composable
-fun DubFollower(player: ExoPlayer, subs: List<MediaItem.SubtitleConfiguration>) {
+fun DubFollower(player: androidx.media3.common.Player, subs: List<MediaItem.SubtitleConfiguration>) {
     val context = LocalContext.current
     val on by SubtitleDub.on.collectAsState()
     val files by rememberUpdatedState(subs)

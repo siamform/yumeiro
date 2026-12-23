@@ -588,7 +588,8 @@ private fun TrackerCard(
                     .border(1.dp, tint.copy(alpha = 0.45f), yuRound(13)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(name.take(1), color = tint, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                // 22-Dec item 14: the service's real mark (letters only for a service without one).
+                dev.asfakul.yumeiro.ui.components.BrandMark(tag, name.take(1), tint, size = 24.dp, fontSize = 18.sp)
                 // r39 item 32: the signed-in account's picture over the letter.
                 if (user != null && avatar != null) coil.compose.AsyncImage(model = avatar, contentDescription = user, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     modifier = Modifier.matchParentSize().clip(yuRound(13)).testTag("tracker_${tag}_avatar"))

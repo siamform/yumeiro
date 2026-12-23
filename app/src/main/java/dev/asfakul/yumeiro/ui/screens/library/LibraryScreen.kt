@@ -129,6 +129,8 @@ fun LibraryScreen(
     onOpenLocalTitles: (() -> Unit)? = null,
     onOpenLocalTitle: ((String) -> Unit)? = null, // Q7 (issue #97): a title from the My titles row
     onOpenTracking: () -> Unit = {},
+    onOpenTrackedTitle: ((dev.asfakul.yumeiro.tracking.TrackerLists.Entry) -> Unit)? = null,
+    onConnectTracker: () -> Unit = {},
     onOpenStats: (() -> Unit)? = null,
     onOpenOnlineTitle: (dev.asfakul.yumeiro.online.OnlineItem) -> Unit = {},
     onOpenManga: (dev.asfakul.yumeiro.sources.manga.MangaItem) -> Unit = {},
@@ -629,6 +631,8 @@ fun LibraryScreen(
                         val extras = LibrarySearch.words(videoQuery.value).isEmpty() && catData.tabFor(catSelected) == null
                         // r50 item 48 (owner: "Library must show all liked items"): favourite titles and liked videos.
                         // It belongs to the All tab: a picked category (Dropped, Planning…) shows only that category.
+                        // 22-Dec item 13: the tracking lists first, right on the Library (no trip through Tools).
+                        if (extras && onOpenTrackedTitle != null) trackingSection(onOpenTrackedTitle, onOpenTracking, onConnectTracker)
                         if (extras) likedVideoSection(likedVideos, onPlayVideo, onOpenTitle = { onOpenOnlineTitle(it) })
                         // Q7 (issue #97): the person's own titles sit in the Library itself (All tab), not only in Tools.
                         if (extras && onOpenLocalTitle != null && onOpenLocalTitles != null) myTitlesSection(onOpenLocalTitle, onOpenLocalTitles)
