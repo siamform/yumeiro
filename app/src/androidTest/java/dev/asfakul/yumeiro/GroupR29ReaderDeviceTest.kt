@@ -531,7 +531,7 @@ exports.default = new Yu();
             compose.onNodeWithTag("novel_tl_engine_google", true).performClick(); compose.waitForIdle()
             val picked = tl.settings(ctx).engine
             FirstRun.shot("r29r_l_engine")
-            log("R_L picked=$picked")
+            log("R_G picked=$picked")
             assertEquals(dev.asfakul.yumeiro.sources.manga.MangaTlEngineKind.GOOGLE, picked)
             compose.onNodeWithTag("novel_text_size", true).performClick(); compose.waitForIdle()
             compose.onNodeWithTag("novel_translate", true).performClick()
@@ -542,9 +542,9 @@ exports.default = new Yu();
             runCatching { compose.waitUntil(30_000) { texts().any { it.startsWith("G:C1P1 ") } } }
             val shownNow = texts().any { it.startsWith("G:C1P1 ") }
             SystemClock.sleep(500); FirstRun.shot("r29r_l_google")
-            log("R_L requests=${asked.get()} translated=$shownNow")
+            log("R_G requests=${asked.get()} translated=$shownNow")
             assertTrue("the chapter was not translated by Google (${asked.get()} requests)", shownNow && asked.get() >= 1)
-            log("RESULT_L PASS")
+            log("RESULT_G PASS")
         } finally {
             online.googleBase = dev.asfakul.yumeiro.sources.manga.MangaTlOnline.GOOGLE_BASE
             tl.save(ctx, keepSettings)
