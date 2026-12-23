@@ -302,7 +302,7 @@ fun MTPlayerApp(
     val navGuard = remember(navController) { dev.asfakul.yumeiro.ui.navigation.NavGuard() }
     val navGuardOn = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.NAV_GUARD) }
     val navigateSub: (String) -> Unit = remember(navController) {
-        { route ->
+        fun go(route: String) {
             // OWN-1: a second tap on the same route within the guard window is dropped.
             if (!navGuardOn || navGuard.allowPush(route, android.os.SystemClock.uptimeMillis(), navController.currentBackStackEntry?.id)) runCatching {
                 if (!(dev.asfakul.yumeiro.ui.navigation.SubNav.reusable(route) && navController.popBackStack(route, inclusive = false))) {
@@ -311,6 +311,10 @@ fun MTPlayerApp(
                 navGuard.pushed(navController.currentBackStackEntry?.id)
             }.onFailure { android.util.Log.w("YuNav", "navigate $route failed on ${Thread.currentThread().name}", it) }
         }
+        // r65: a lookup that finishes off the main thread (title page after a catalog search) navigated from a worker
+        // thread, which left a half-made back stack entry and crashed when the screen closed. Always the main thread.
+        val main = android.os.Handler(android.os.Looper.getMainLooper());
+        { route -> if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) go(route) else main.post { go(route) } }
     }
     val popSub: () -> Unit = remember(navController) {
         {
