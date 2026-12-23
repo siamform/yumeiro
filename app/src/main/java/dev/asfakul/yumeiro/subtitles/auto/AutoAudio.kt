@@ -67,7 +67,17 @@ object AutoAudio {
         val handler = Handler(thread.looper)
         try {
             suspendCancellableCoroutine { cont ->
-                handler.post { start(app, Job(uri, out, sink, progress), cont) }
+                handler.post {
+                    // Any setup failure (unsupported item, decoder, factory) ends this read with an error the dialog
+                    // shows. Thrown on this looper it would be uncaught and close the whole app (run 51298483948).
+                    @Suppress("TooGenericExceptionCaught")
+                    try {
+                        start(app, Job(uri, out, sink, progress), cont)
+                    } catch (e: Exception) {
+                        running = null
+                        if (cont.isActive) cont.resumeWithException(e)
+                    }
+                }
                 cont.invokeOnCancellation { handler.post { running?.cancel(); running = null } }
             }
         } finally {
@@ -90,7 +100,7 @@ object AutoAudio {
         val looper = checkNotNull(android.os.Looper.myLooper())
         val handler = Handler(looper)
         val mixer = ChannelMixingAudioProcessor().apply {
-            for (n in 1..MAX_CHANNELS) putChannelMixingMatrix(ChannelMixingMatrix.createForConstantGain(n, 1))
+            for (n in 1..MAX_CHANNELS) putChannelMixingMatrix(toMono(n))
         }
         val sonic = SonicAudioProcessor().apply { setOutputSampleRateHz(RATE) }
         val edited = EditedMediaItem.Builder(itemFor(uri)).setRemoveVideo(true)
@@ -124,7 +134,25 @@ object AutoAudio {
         })
     }
 
-    private const val MAX_CHANNELS = 8
+    internal const val MAX_CHANNELS = 8
+
+    /**
+     * The n-to-mono mix. Media3's own constant-gain matrices exist only for 1 and 2 inputs (3 and up throw
+     * UnsupportedOperationException), so they are built here. Weights add up to 1 (no clipping). In the 5.1 / 7.1
+     * layouts (L R C LFE …) speech lives in the centre: it counts double and the LFE (index 3) is left out; other
+     * layouts get an even mix.
+     */
+    internal fun toMono(n: Int): ChannelMixingMatrix {
+        require(n in 1..MAX_CHANNELS)
+        if (n <= 2) return ChannelMixingMatrix.createForConstantGain(n, 1)
+        val w = FloatArray(n) { 1f }
+        if (n == 6 || n == 8) {
+            w[2] = 2f
+            w[3] = 0f
+        }
+        val sum = w.sum()
+        return ChannelMixingMatrix(n, 1, FloatArray(n) { w[it] / sum })
+    }
     private const val PROGRESS_EVERY_MS = 500L
 
     /** The last step: 16 kHz mono 16-bit blocks copied out to the sink and passed on unchanged. */
