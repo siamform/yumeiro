@@ -253,19 +253,45 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleSetVideoOutput(videoOutput: Any): ListenableFuture<*> {
         holder?.removeCallback(holderCallback); holder = null
+        dropTexture()
         when (videoOutput) {
             is SurfaceView -> useHolder(videoOutput.holder)
             is SurfaceHolder -> useHolder(videoOutput)
             is Surface -> attach(videoOutput)
-            is TextureView -> videoOutput.surfaceTexture?.let { attach(Surface(it)) }
+            is TextureView -> useTexture(videoOutput)
         }
         return Futures.immediateVoidFuture()
     }
 
     override fun handleClearVideoOutput(videoOutput: Any?): ListenableFuture<*> {
         holder?.removeCallback(holderCallback); holder = null
+        dropTexture()
         detach()
         return Futures.immediateVoidFuture()
+    }
+
+    /**
+     * r65 (runs 51264845173, 51271896076): a TextureView handed over before it is laid out has no texture yet. mpv
+     * used to look once and never again, so a video started on mpv (WMV, the mpv setting) played with no picture.
+     * Now the texture is taken when it arrives, resized and let go with the view, like Media3 does.
+     */
+    private fun useTexture(v: TextureView) {
+        texture = v
+        v.surfaceTextureListener = textureListener
+        v.surfaceTexture?.let { st -> attach(Surface(st)); sized(v.width, v.height) }
+    }
+
+    private fun dropTexture() {
+        texture?.let { if (it.surfaceTextureListener === textureListener) it.surfaceTextureListener = null }
+        texture = null
+    }
+
+    private var texture: TextureView? = null
+    private val textureListener = object : TextureView.SurfaceTextureListener {
+        override fun onSurfaceTextureAvailable(st: android.graphics.SurfaceTexture, w: Int, h: Int) { attach(Surface(st)); sized(w, h) }
+        override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) = sized(w, h)
+        override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { detach(); return true }
+        override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) = Unit
     }
 
     private fun useHolder(h: SurfaceHolder) {

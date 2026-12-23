@@ -55,7 +55,7 @@ class R65MpvEngineDeviceTest {
         val started = android.os.SystemClock.elapsedRealtime()
         var frameAt = 0L
         val before = PlaybackSession.engineSwitches
-        val item = VideoItem(id = "r65-$asset", title = asset, durationMs = 6_000L, uri = Uri.fromFile(f).toString(), playbackPositionMs = 0L)
+        val item = VideoItem(id = "r65-$saveAs", title = saveAs, durationMs = 6_000L, uri = Uri.fromFile(f).toString(), playbackPositionMs = 0L)
         rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].playVideo(item) }
         fun done(): Boolean {
             val st = PlaybackDiagnostics.state.value
