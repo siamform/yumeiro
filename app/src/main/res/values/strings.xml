@@ -5983,4 +5983,7 @@
     <string name="r71_type_podcast">Podcasts</string>
     <string name="r71_type_radio">Radio dramas</string>
     <string name="r71_type_story">Narrated stories</string>
+    <string name="r71_under_ai_dub">Under the AI dub</string>
+    <string name="r71_ai_dub_ready">Ready: tap to hear the subtitle that\'s on, spoken</string>
+    <string name="r71_ai_dub_new">New dub</string>
 </resources>

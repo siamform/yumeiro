@@ -3102,6 +3102,9 @@ private fun VideoPlayerModalContent(
                     chrome.autoSubsDub = true
                     chrome.showAutoSubsDialog = true
                 },
+                // 22-Dec #22: a made / loaded subtitle is on → the AI dub track plays at once.
+                dubReady = exoPlayer is androidx.media3.exoplayer.ExoPlayer &&
+                    dev.asfakul.yumeiro.subtitles.dub.DubFollow.sourceOf(exoPlayer.currentTracks, externalSubs) != null,
             )
         }
 
