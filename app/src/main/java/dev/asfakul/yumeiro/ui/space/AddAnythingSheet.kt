@@ -82,7 +82,7 @@ private const val DETECT_DEBOUNCE_MS = 650L
 /** The ecosystems "Add anything" understands, shown under the field so the person knows what they can paste. */
 internal val ADD_ANYTHING_FORMATS = listOf(
     "CloudStream", "Stremio", "Nuvio", "Aniyomi", "Mihon", "Mangayomi", "Sora", "Vega", "SkyStream", "Zangetsu",
-    "Hikari", "MiruTime", "Legado", "LNReader", "Jellyfin", "Emby", "Plex",
+    "Hikari", "MiruTime", "Seanime", "Legado", "LNReader", "Jellyfin", "Emby", "Plex",
 )
 
 internal fun addIcon(kind: UniversalAdd.Kind): ImageVector = when (kind) {

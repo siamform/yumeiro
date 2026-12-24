@@ -49,6 +49,8 @@ object ExtensionShelf {
         SORA("Sora", 0xFF3FA7D6, Opens.HubTab(5), null),
         // #109 item 6: MiruTime Lua plugins.
         MIRUTIME("MiruTime", 0xFFD0697A, Opens.HubTab(5), "https://raw.githubusercontent.com/HnDK0/MiruTime/main/app/src/main/res/mipmap-xxhdpi/ic_launcher.png"),
+        // r72 item 44: Seanime content extensions (streaming, manga, torrents, custom sources).
+        SEANIME("Seanime", 0xFF6C5CE7, Opens.HubTab(5), "https://raw.githubusercontent.com/5rahim/seanime/main/seanime-web/public/icons/android-chrome-192x192.png"),
         VEGA("Vega", 0xFFD65B7B, Opens.HubTab(5), "https://raw.githubusercontent.com/Zenda-Cross/vega-app/main/assets/vega-icon.png"),
         NUVIO("Nuvio", 0xFF4CAF7A, Opens.HubTab(5), "https://raw.githubusercontent.com/tapframe/NuvioStreaming/cmp-rewrite/composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher.webp"),
         SKYSTREAM("SkyStream", 0xFF5AA0E6, Opens.HubTab(5), "https://raw.githubusercontent.com/akashdh11/skystream/master/Website/apple-touch-icon.png"),
@@ -81,6 +83,7 @@ object ExtensionShelf {
     fun providerOf(e: SourceHub.Ecosystem): Provider? = when (e) {
         SourceHub.Ecosystem.SORA -> Provider.SORA
         SourceHub.Ecosystem.MIRUTIME -> Provider.MIRUTIME
+        SourceHub.Ecosystem.SEANIME -> Provider.SEANIME
         SourceHub.Ecosystem.VEGA -> Provider.VEGA
         SourceHub.Ecosystem.NUVIO -> Provider.NUVIO
         SourceHub.Ecosystem.SKYSTREAM -> Provider.SKYSTREAM
@@ -132,6 +135,7 @@ object ExtensionShelf {
                 val media = when (p.ecosystem) {
                     SourceHub.Ecosystem.SORA -> soraMedia(SoraAdapter.kind(p))
                     SourceHub.Ecosystem.MIRUTIME -> soraMedia(dev.asfakul.yumeiro.sources.ecosystem.MiruTimeAdapter.kind(p))
+                    SourceHub.Ecosystem.SEANIME -> if (dev.asfakul.yumeiro.sources.ecosystem.SeanimeAdapter.kind(p) == dev.asfakul.yumeiro.sources.ecosystem.SeanimeAdapter.Kind.MANGA) Media.MANGA else Media.ANIME
                     else -> Media.ANIME
                 }
                 out += Row("eco:" + p.key, p.name, p.version, prov, media, null, p.lang)
@@ -183,7 +187,7 @@ object ExtensionShelf {
         }
         runCatching { JsSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.MANGAYOMI, null) } }
         runCatching {
-            EcosystemRegistry.state.value.repos.forEach { r -> providerOf(r.ecosystem)?.let { out += Repo(r.url, r.name.ifBlank { host(r.url) }, it, if (it == Provider.SORA || it == Provider.MIRUTIME) null else Media.ANIME) } }
+            EcosystemRegistry.state.value.repos.forEach { r -> providerOf(r.ecosystem)?.let { out += Repo(r.url, r.name.ifBlank { host(r.url) }, it, if (it == Provider.SORA || it == Provider.MIRUTIME || it == Provider.SEANIME) null else Media.ANIME) } }
         }
         runCatching { NovelSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.LNREADER, Media.NOVEL) } }
         return out.distinctBy { it.provider to it.url }.sortedWith(compareBy({ it.provider.ordinal }, { it.name.lowercase() }))

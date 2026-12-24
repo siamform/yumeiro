@@ -6093,4 +6093,12 @@
     <string name="r72_trailer_dubbed">Dubbed · %1$s</string>
     <string name="r72_trailer_original">Original</string>
     <string name="r72_trailer_fullscreen">Watch the trailer full screen</string>
+    <string name="seanime_help">Seanime extensions come from a marketplace list (a raw JSON link) or one extension\'s manifest link. Streaming extensions join Home, search and Show Videos From, manga extensions open in the Manga reader, torrent extensions add torrents to a title\'s sources (played through TorrServer) and custom sources add their own catalogue. They run in a sandboxed JavaScript engine: no access to your files, your apps or your home network, and each call is time-limited. Seanime plugins change Seanime\'s own desktop screens, so Yumeiro lists them but does not install them.</string>
+    <string name="prov_seanime_about">Seanime extensions</string>
+    <string name="seanime_plugin_unsupported">Not supported: Seanime plugins change Seanime\'s own desktop screens</string>
+    <string name="seanime_kind_video">Streaming</string>
+    <string name="seanime_kind_torrent">Torrents</string>
+    <string name="seanime_kind_custom">Custom source</string>
+    <string name="seanime_kind_plugin">Plugin</string>
+    <string name="ua_kind_seanime">Seanime extensions</string>
 </resources>

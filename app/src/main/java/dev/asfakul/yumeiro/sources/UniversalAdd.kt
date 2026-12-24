@@ -78,6 +78,8 @@ object UniversalAdd {
         SORA_MODULE(tr(R.string.ua_kind_sora, "Sora module")),
         /** #109 item 6: a MiruTime index.yaml (or one plugin .lua): novel, manga and video Lua plugins. */
         MIRUTIME_REPO(tr(R.string.ua_kind_mirutime, "MiruTime plugins")),
+        /** r72 item 44: a Seanime marketplace (raw JSON list) or one Seanime extension manifest. */
+        SEANIME(tr(R.string.ua_kind_seanime, "Seanime extensions")),
         /** R28 item 39: Legado (阅读) book sources, read in Novels. */
         LEGADO_SOURCES(tr(R.string.ua_kind_legado, "Legado book sources")),
         /** R28 item 39: an LNReader plugin list, read in Novels. */
@@ -186,6 +188,10 @@ object UniversalAdd {
         if (text.startsWith("<")) {
             return if (text.contains("<MediaContainer") && text.contains("machineIdentifier")) Kind.PLEX else null
         }
+        // r72 item 44: Seanime marketplaces and manifests (id, name, a Seanime type and a manifest, payload or code).
+        if ((text.startsWith("{") || text.startsWith("[")) &&
+            runCatching { dev.asfakul.yumeiro.sources.ecosystem.SeanimeParser.accepts(kotlinx.serialization.json.Json.parseToJsonElement(text)) }.getOrDefault(false)
+        ) return Kind.SEANIME
         if (text.startsWith("{")) {
             val o = runCatching { JSONObject(text) }.getOrNull() ?: return null
             return when {
@@ -418,7 +424,7 @@ object UniversalAdd {
             .let { Outcome(kind, tr(R.string.ua_nuvio_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources; their streams join a title's sources", it.name, it.plugins.size.toString())) }
         Kind.SKYSTREAM_REPO -> if (kind.notYet) error(notYetMessage(kind)) else dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
-        Kind.ZANGETSU_REPO, Kind.SORA_MODULE, Kind.MIRUTIME_REPO -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
+        Kind.ZANGETSU_REPO, Kind.SORA_MODULE, Kind.MIRUTIME_REPO, Kind.SEANIME -> dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_script_repo_added, "%1\$s added (%2\$s). Install them in Sources → Script sources", it.name, it.plugins.size.toString())) }
         Kind.LEGADO_SOURCES, Kind.LNREADER_REPO -> dev.asfakul.yumeiro.sources.novel.NovelSources.addRepo(context, url).getOrThrow()
             .let { Outcome(kind, tr(R.string.ua_novel_repo_added, "%1\$s added (%2\$s). Install them in Novels → Novel sources", kind.label, it.toString())) }
