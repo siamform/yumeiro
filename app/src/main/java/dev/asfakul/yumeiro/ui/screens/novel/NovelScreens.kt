@@ -536,7 +536,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
             // GROUP C: + opens the add sheet, ? explains the page (no link box or paragraph in the page).
             dev.asfakul.yumeiro.ui.components.AddIconButton(tr(R.string.add_a_novel_repository, "Add a novel repository"), "novel_repo_plus", { addOpen = true })
             dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_novel_sources, "About novel sources"),
-                tr(R.string.novel_sources_help_formats, "Novel sources come from an LNReader plugin list (plugins.min.json) or Legado book sources (JSON). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them."),
+                tr(R.string.novel_sources_help_formats, "Novel sources come from an LNReader plugin list (plugins.min.json), Legado book sources (JSON) or a Tsundoku novel extension repository (NovelSourcery). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them."),
                 "novel_sources_help")
         }
         LazyColumn(Modifier.fillMaxSize().testTag("novel_sources_list"), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -567,7 +567,10 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
                     val newer = available?.firstOrNull { it.id == p.id && it.version != p.version }
                     PluginRow(p, installed = true, busy = busy == p.id, update = newer != null, onInstall = {
                         busy = p.id; dev.asfakul.yumeiro.online.ExtensionJobs.launch { NovelSources.install(context, newer ?: p).onFailure { if (!dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) message = it.message }; busy = null }
-                    }, onRemove = { scope.launch(Dispatchers.IO) { NovelSources.uninstall(context, p.id) } })
+                    }, onRemove = { scope.launch(Dispatchers.IO) { NovelSources.uninstall(context, p.id) } },
+                        onTrust = if (p.owner == dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.BRIDGE && dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.needsTrust(p.id)) {
+                            { busy = p.id; scope.launch(Dispatchers.IO) { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.trust(context, p.id); busy = null } }
+                        } else null)
                 }
             }
             val all = available
@@ -594,7 +597,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
         }
     }
     if (addOpen) dev.asfakul.yumeiro.ui.components.AddLinkSheet(
-        tr(R.string.add_a_novel_repository, "Add a novel repository"), "https://…/plugins.min.json", tr(R.string.novel_repo_kinds, "An LNReader plugin list (plugins.min.json) or Legado book sources (JSON)."), "novel_repo",
+        tr(R.string.add_a_novel_repository, "Add a novel repository"), "https://…/plugins.min.json", tr(R.string.novel_repo_kinds, "An LNReader plugin list (plugins.min.json), Legado book sources (JSON) or a Tsundoku repository (NovelSourcery)."), "novel_repo",
         onDismiss = { addOpen = false }, onAdd = { addRepoNow(it) },
     ) {
         if (NovelSources.LNREADER_INDEX !in state.repos) OutlinedButton(onClick = { addRepo(NovelSources.LNREADER_INDEX); addOpen = false }, enabled = busy == null,
@@ -612,7 +615,7 @@ fun NovelSourcesScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun PluginRow(p: NovelPlugin, installed: Boolean, busy: Boolean, update: Boolean, onInstall: () -> Unit, onRemove: () -> Unit) {
+private fun PluginRow(p: NovelPlugin, installed: Boolean, busy: Boolean, update: Boolean, onInstall: () -> Unit, onRemove: () -> Unit, onTrust: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().clip(yuRound(12)).background(GlassFill).padding(horizontal = 12.dp, vertical = 8.dp).testTag("novel_plugin_${p.id}"), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(36.dp).clip(yuRound(8))) { dev.asfakul.yumeiro.ui.screens.online.PosterImage(p.iconUrl, emptyMap(), Modifier.fillMaxSize(), fallbackIcon = Icons.AutoMirrored.Filled.MenuBook) }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
@@ -623,8 +626,10 @@ private fun PluginRow(p: NovelPlugin, installed: Boolean, busy: Boolean, update:
         when {
             busy -> CircularProgressIndicator(color = SpotifyGreen, modifier = Modifier.size(22.dp))
             // Installed in Sources (Script sources / Mangayomi sources): removed there, not here.
-            installed && p.owner != null -> Text(stringResource(R.string.novel_managed_in_sources), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("novel_plugin_owner"))
+            // r73 item 48: Tsundoku extensions are installed here, so they update, trust and remove here too.
+            installed && p.owner != null && p.owner != dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.BRIDGE -> Text(stringResource(R.string.novel_managed_in_sources), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("novel_plugin_owner"))
             installed -> Row {
+                if (onTrust != null) TextButton(onClick = onTrust, modifier = Modifier.testTag("novel_plugin_trust")) { Text(stringResource(R.string.trust), color = SpotifyGreen) }
                 if (update) TextButton(onClick = onInstall) { Text(stringResource(R.string.update), color = SpotifyGreen) }
                 TextButton(onClick = onRemove, modifier = Modifier.testTag("novel_plugin_remove")) { Text(stringResource(R.string.remove_2), color = TextTertiary) }
             }

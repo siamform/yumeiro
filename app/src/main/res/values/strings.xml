@@ -4548,11 +4548,11 @@
     <string name="episodes_are_marked_as_watched_after">Episodes are marked as watched after about 85% of an episode.</string>
     <string name="popular_series">Popular series</string>
     <string name="novel_sources_counts">Installed: %1$d · Repositories: %2$d</string>
-    <string name="novel_sources_help_formats">Novel sources come from an LNReader plugin list (plugins.min.json) or Legado book sources (JSON). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them.</string>
+    <string name="novel_sources_help_formats">Novel sources come from an LNReader plugin list (plugins.min.json), Legado book sources (JSON) or a Tsundoku novel extension repository (NovelSourcery). Add a list with +, then install the sources you want. Sora and Mangayomi novel sources installed in Sources show here too. Sources are made by others; Yumeiro only runs them.</string>
     <string name="novel_sources_added_n">Sources added: %1$d</string>
     <string name="novel_source_installed_name">%1$s installed</string>
     <string name="novel_language_is">Language: %1$s</string>
-    <string name="novel_repo_kinds">An LNReader plugin list (plugins.min.json) or Legado book sources (JSON).</string>
+    <string name="novel_repo_kinds">An LNReader plugin list (plugins.min.json), Legado book sources (JSON) or a Tsundoku repository (NovelSourcery).</string>
     <string name="novel_managed_in_sources">Managed in Sources</string>
     <string name="novel_empty_formats">Add an LNReader plugin list or Legado book sources, then install a source. Sora and Mangayomi novel sources from Sources show here too. Yumeiro doesn\'t include any novel source.</string>
     <string name="kind_anime_video">Anime / video</string>

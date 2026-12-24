@@ -410,7 +410,14 @@ object UniversalAdd {
                 Kind.MIHON_REPO -> TachiyomiExtensions.Kind.MANGA
                 else -> tachiKind(context, url)
             }
-            val n = TachiyomiExtensions.addRepo(context, url, k).getOrThrow()
+            // r73 item 48: a Tsundoku (NovelSourcery) repository goes to Novels → Novel sources.
+            // A repository sniffed as Mihon (its index.min.json) can still hold only novel extensions: same route.
+            val tried = if (k == TachiyomiExtensions.Kind.NOVEL) null else TachiyomiExtensions.addRepo(context, url, k)
+            if (tried == null || tried.exceptionOrNull()?.message == TachiyomiExtensions.NOVEL_REPO_HERE) {
+                return dev.asfakul.yumeiro.sources.novel.NovelSources.addRepo(context, url).getOrThrow()
+                    .let { Outcome(Kind.LNREADER_REPO, tr(R.string.ua_novel_repo_added, "%1\$s added (%2\$s). Install them in Novels → Novel sources", TachiyomiExtensions.Kind.NOVEL.label, it.toString())) }
+            }
+            val n = tried.getOrThrow()
             Outcome(if (k == TachiyomiExtensions.Kind.ANIME) Kind.ANIYOMI_REPO else Kind.MIHON_REPO, tr(R.string.ua_tachi_repo_added, "%1\$s repository added (%2\$s extensions)", k.label, n.toString()))
         }
         Kind.TACHI_APK -> Outcome(kind, installApk(context, body ?: download(context, url)))
@@ -443,7 +450,11 @@ object UniversalAdd {
     private suspend fun tachiKind(context: Context, url: String): TachiyomiExtensions.Kind {
         val base = TachiyomiExtensions.normalizeRepo(url)
         val idx = TachiyomiExtensions.fetchRepoIndex(context, TachiyomiExtensions.Repo(base, TachiyomiExtensions.Kind.MANGA))
-        return if (idx.entries.any { it.pkg.contains(".animeextension.") }) TachiyomiExtensions.Kind.ANIME else TachiyomiExtensions.Kind.MANGA
+        return when {
+            idx.entries.any { it.pkg.contains(".animeextension.") } -> TachiyomiExtensions.Kind.ANIME
+            idx.entries.isNotEmpty() && idx.entries.all { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.isNovelPackage(it.pkg) } -> TachiyomiExtensions.Kind.NOVEL
+            else -> TachiyomiExtensions.Kind.MANGA
+        }
     }
 
     private suspend fun installApk(context: Context, bytes: ByteArray): String {
@@ -452,6 +463,8 @@ object UniversalAdd {
             tmp.writeBytes(bytes)
             val k = TachiyomiExtensions.apkKind(context, tmp) ?: error(tr(R.string.ua_apk_not_extension, "This APK isn't an Aniyomi or Mihon extension"))
             TachiyomiExtensions.installFile(context, tmp, k)
+            // r73 item 48: a novel extension is read in Novels (trusted there when no repository vouches for it).
+            if (k == TachiyomiExtensions.Kind.NOVEL) return "${k.label} novel extension installed. It is in Novels → Novel sources"
             return "${k.label} extension installed"
         } finally { tmp.delete() }
     }

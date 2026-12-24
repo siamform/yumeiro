@@ -121,7 +121,8 @@ object ExtensionShelf {
         runCatching {
             TachiyomiExtensions.state.value.installed.forEach { e ->
                 val anime = e.kind == TachiyomiExtensions.Kind.ANIME
-                out += Row("ty:" + e.pkg, e.name, e.versionName, if (anime) Provider.ANIYOMI else Provider.MIHON, if (anime) Media.ANIME else Media.MANGA, e.iconUrl)
+                val media = when (e.kind) { TachiyomiExtensions.Kind.ANIME -> Media.ANIME; TachiyomiExtensions.Kind.NOVEL -> Media.NOVEL; else -> Media.MANGA }
+                out += Row("ty:" + e.pkg, e.name, e.versionName, if (anime) Provider.ANIYOMI else Provider.MIHON, media, e.iconUrl)
             }
         }
         runCatching {
@@ -182,7 +183,8 @@ object ExtensionShelf {
         runCatching {
             TachiyomiExtensions.state.value.repos.forEach {
                 val anime = it.kind == TachiyomiExtensions.Kind.ANIME
-                out += Repo(it.url, it.name.ifBlank { host(it.url) }, if (anime) Provider.ANIYOMI else Provider.MIHON, if (anime) Media.ANIME else Media.MANGA)
+                val media = when (it.kind) { TachiyomiExtensions.Kind.ANIME -> Media.ANIME; TachiyomiExtensions.Kind.NOVEL -> Media.NOVEL; else -> Media.MANGA }
+                out += Repo(it.url, it.name.ifBlank { host(it.url) }, if (anime) Provider.ANIYOMI else Provider.MIHON, media)
             }
         }
         runCatching { JsSources.state.value.repos.forEach { out += Repo(it, host(it), Provider.MANGAYOMI, null) } }

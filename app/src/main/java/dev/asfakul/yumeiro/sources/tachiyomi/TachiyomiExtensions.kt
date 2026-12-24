@@ -58,7 +58,8 @@ private val RX_TACHIYOMIEXTENSIONS_3 = Regex("""^https?://github\.com/([^/]+)/([
 object TachiyomiExtensions {
     private const val TAG = "TachiyomiExt"
 
-    enum class Kind(val label: String) { ANIME("Aniyomi"), MANGA("Mihon") }
+    /** r73 item 48: [NOVEL] is Mihon-format novel extensions (Tsundoku / NovelSourcery); see [TsundokuNovels]. */
+    enum class Kind(val label: String) { ANIME("Aniyomi"), MANGA("Mihon"), NOVEL("Tsundoku") }
 
     @Serializable
     /** [fingerprint]: the signing-certificate SHA-256 the store says its extensions use (v2 / repo.json). */
@@ -121,6 +122,8 @@ object TachiyomiExtensions {
     internal val SUPPORTED_ANIME_LIB = listOf(12.0, 13.0, 14.0, 15.0, 16.0, 17.0)
     internal const val MIN_MANGA_LIB = 1.2
     internal const val MAX_MANGA_LIB = 1.6
+    /** r73 item 48: said when a novel repository is added on the Aniyomi or Mihon page. */
+    const val NOVEL_REPO_HERE = "This is a novel extension repository: add it in Novels → Novel sources"
 
     private fun root(context: Context) = File(context.filesDir, "tachiyomi").apply { mkdirs() }
     private fun extDir(context: Context, kind: Kind) = File(root(context), kind.name.lowercase()).apply { mkdirs() }
@@ -217,6 +220,10 @@ object TachiyomiExtensions {
             val index = fetchRepoIndex(context, Repo(base, kind, host))
             val count = index.entries.size
             require(count > 0) { "That link has no extensions" }
+            // r73 item 48: a novel repository (NovelSourcery) belongs to Novels, not to the Mihon page.
+            val novel = index.entries.count { TsundokuNovels.isNovelPackage(it.pkg) }
+            if (kind == Kind.NOVEL) require(novel > 0) { "That repository has no novel extensions" }
+            else if (novel == count) error(NOVEL_REPO_HERE)
             val repo = Repo(base, kind, index.meta.name.ifBlank { host }, index.meta.fingerprint)
             mutex.withLock {
                 // N5-1: build on the saved file, not on memory that start-up may not have filled yet.
@@ -344,7 +351,7 @@ object TachiyomiExtensions {
     ) = mutex.withLock {
         val pm = context.packageManager
         val info = pm.getPackageArchiveInfo(apk.absolutePath, FLAGS) ?: error("Not a valid APK")
-        val detected = kindOf(info) ?: error("This APK isn't an Aniyomi or Mihon extension")
+        val detected = kindOf(info) ?: error("This APK isn't an Aniyomi, Mihon or Tsundoku extension")
         require(detected == kind) { "This is a ${detected.label} extension, not ${kind.label}" }
         val target = File(extDir(context, kind), info.packageName + ".ext")
         val old = if (target.isFile) pm.getPackageArchiveInfo(target.absolutePath, FLAGS) else null
@@ -440,6 +447,7 @@ object TachiyomiExtensions {
         val repos = myRepos(context, readRepos(context))
         val anime = mutableListOf<AnimeCatalogueSource>()
         val manga = mutableListOf<CatalogueSource>()
+        val novels = mutableListOf<Pair<Installed, List<CatalogueSource>>>()
         val installed = mutableListOf<Installed>()
         // F-19-EXT-2: only this profile's extensions load (both kinds split at once, so the first-use
         // seed sees all of them); a removed profile's files are deleted.
@@ -452,7 +460,9 @@ object TachiyomiExtensions {
                     Log.w(TAG, "load ${file.name}", e)
                     LoadResult(Installed(file.nameWithoutExtension, file.nameWithoutExtension, kind, "?", 0, null, false, null, false, 0, e.message ?: e.javaClass.simpleName))
                 }
-                installed += result.info.copy(iconUrl = prefs(context).getString("icon:" + result.info.pkg, null))
+                val info = result.info.copy(iconUrl = prefs(context).getString("icon:" + result.info.pkg, null))
+                installed += info
+                if (kind == Kind.NOVEL) { novels += info to result.manga.filterIsInstance<CatalogueSource>(); continue }
                 result.anime.filterIsInstance<AnimeCatalogueSource>().let(anime::addAll)
                 result.manga.filterIsInstance<CatalogueSource>().let(manga::addAll)
             }
@@ -463,6 +473,7 @@ object TachiyomiExtensions {
         }
         SourceHub.publishVideo("aniyomi", SourceHub.Ecosystem.ANIYOMI, animeApis)
         SourceHub.publishManga("mihon", manga.map { MihonMangaProvider(it, MemoStore(File(context.filesDir, "tachiyomi/memo/${it.id}.json"))) })
+        runCatching { TsundokuNovels.publish(context, novels) }.onFailure { Log.w(TAG, "novels", it) }
         _state.update { State(repos, installed.sortedBy { it.name.lowercase() }, ready = true) }
     }
 
@@ -477,7 +488,7 @@ object TachiyomiExtensions {
         app.publicSourceDir = file.absolutePath
         val meta = app.metaData ?: error("Missing extension metadata")
         val versionName = pkg.versionName.orEmpty()
-        val prefix = if (kind == Kind.ANIME) "tachiyomi.animeextension" else "tachiyomi.extension"
+        val prefix = when (kind) { Kind.ANIME -> "tachiyomi.animeextension"; Kind.MANGA -> "tachiyomi.extension"; Kind.NOVEL -> "tachiyomi.novelextension" }
         val x = if (kind == Kind.ANIME) "aniyomix" else "tachiyomix"
         val name = (meta.getString("$x.name") ?: meta.getString("aniyomix.name"))
             ?: pm.getApplicationLabel(app).toString().substringAfter("Aniyomi: ").substringAfter("Tachiyomi: ")
@@ -486,7 +497,7 @@ object TachiyomiExtensions {
         // tachiyomix.contentWarning: 0 safe, 1 mixed, 2 NSFW. Only NSFW waits for the adult switch, like
         // the store listing; without it, fall back to the old nsfw flag.
         val warning = (meta.get("$x.contentWarning") as? Number)?.toInt()
-        val nsfw = if (warning != null && kind == Kind.MANGA) warning >= 2
+        val nsfw = if (warning != null && kind != Kind.ANIME) warning >= 2
         else meta.getInt("$prefix.nsfw") == 1 || (warning ?: 0) > 0
         val sig = signatures(pkg).lastOrNull()
         val trusted = sig != null && "${pkg.packageName}:$sig" in trustedSet(context)
@@ -494,7 +505,7 @@ object TachiyomiExtensions {
 
         val libOk = when (kind) {
             Kind.ANIME -> lib != null && lib in SUPPORTED_ANIME_LIB
-            Kind.MANGA -> lib != null && lib in MIN_MANGA_LIB..MAX_MANGA_LIB
+            Kind.MANGA, Kind.NOVEL -> lib != null && lib in MIN_MANGA_LIB..MAX_MANGA_LIB
         }
         if (!libOk) return LoadResult(base.copy(error = tr(R.string.extension_library_isnt_supported_yet, "Extension library %1\$s isn't supported yet", lib)))
         if (sig == null) return LoadResult(base.copy(error = tr(R.string.this_extension_isnt_signed, "This extension isn't signed")))
@@ -540,8 +551,11 @@ object TachiyomiExtensions {
         val features = info.reqFeatures.orEmpty().mapNotNull { it.name }
         return when {
             "tachiyomi.animeextension" in features -> Kind.ANIME
+            // r73 item 48: Tsundoku / NovelSourcery novel extensions (before the manga checks: both are tachiyomix).
+            "tachiyomi.novelextension" in features -> Kind.NOVEL
             "tachiyomi.extension" in features -> Kind.MANGA
             info.applicationInfo?.metaData?.containsKey("tachiyomi.animeextension.class") == true -> Kind.ANIME
+            info.applicationInfo?.metaData?.containsKey("tachiyomi.novelextension.class") == true -> Kind.NOVEL
             info.applicationInfo?.metaData?.containsKey("tachiyomi.extension.class") == true -> Kind.MANGA
             else -> null
         }
