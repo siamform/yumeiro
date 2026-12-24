@@ -7,5 +7,5 @@ package dev.asfakul.yumeiro
 
 import androidx.activity.ComponentActivity
 
-/** r72 item 43 B: an empty Compose host that handles rotation itself, as MainActivity does (test APK only). */
+/** r72 item 43 B: an empty Compose host that handles rotation itself, as MainActivity does (debug builds only, so it runs in the app process). */
 class R72ComposeHostActivity : ComponentActivity()
