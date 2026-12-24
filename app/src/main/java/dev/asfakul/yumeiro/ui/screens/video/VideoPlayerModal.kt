@@ -383,6 +383,8 @@ private fun VideoPlayerModalContent(
     val tvPlayer = dev.asfakul.yumeiro.ui.tv.LocalTvMode.current
     // Issue #91 (comment): "Start videos in full screen" opens phones straight in full screen (upright videos then
     // switch to vertical mode as before).
+    // r73 item 51: the size of the player controls (100 / 115 / 130 %).
+    val controlScale by dev.asfakul.yumeiro.player.VideoPrefs.controlScale.collectAsState()
     var isFullscreen by rememberSaveable {
         mutableStateOf(PlayerOrientationRule.startFullscreen(tvPlayer, minimized, PlayerSettings.startFullscreen.value))
     }
@@ -2730,6 +2732,9 @@ private fun VideoPlayerModalContent(
                     // r48 items 6/13: in full screen the picture reaches into the notch; the controls stay clear of it.
                     .then(if (isFullscreen) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.displayCutout) else Modifier)
             ) {
+                // r73 item 51 (StreamLah #36): Settings › Player controls › Size of the controls (100/115/130 %). Every
+                // button, label and gap of the overlay grows together; the picture and the gestures are not scaled.
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides dev.asfakul.yumeiro.player.ControlScale.density(androidx.compose.ui.platform.LocalDensity.current, controlScale)) {
                 // r37 item 21: the same actions feed the top bar (docked) and the row under the seek bar (full screen).
                 val speedLongAction: () -> Unit = {
                         val next = dev.asfakul.yumeiro.player.HoldSpeed.toggle(currentSpeed)
@@ -2904,6 +2909,7 @@ private fun VideoPlayerModalContent(
                         )
                     }),
                 )
+                }
             }
         }
 

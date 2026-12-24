@@ -277,7 +277,7 @@ object PlaybackSession {
         p.clearMediaItems()
         p.playWhenReady = false
         p.playbackParameters = PlaybackParameters.DEFAULT
-        p.volume = 1f
+        p.volume = PlayerMute.volumeFor(1f)
         p.repeatMode = Player.REPEAT_MODE_OFF
         p.shuffleModeEnabled = false
         p.skipSilenceEnabled = false

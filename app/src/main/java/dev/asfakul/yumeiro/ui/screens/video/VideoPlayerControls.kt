@@ -43,6 +43,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
@@ -454,6 +456,23 @@ fun VideoPlayerTopBar(
                             )
                         }
                     }
+                    dev.asfakul.yumeiro.player.VideoPrefs.Control.MUTE -> {
+                        // r73 item 51: Mute / Unmute (hidden until added in Settings › Player controls).
+                        val muted by dev.asfakul.yumeiro.player.PlayerMute.on.collectAsState()
+                        IconButton(
+                            onClick = { dev.asfakul.yumeiro.player.PlayerMute.toggle(dev.asfakul.yumeiro.player.VideoSleepTimer.currentPlayer()) },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("video_mute_btn")
+                        ) {
+                            Icon(
+                                imageVector = if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = if (muted) tr(R.string.unmute, "Unmute") else tr(R.string.mute, "Mute"),
+                                tint = if (muted) SpotifyGreen else Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.LOCK -> {
                         // Lock screen
                         IconButton(
@@ -618,6 +637,12 @@ private fun VideoPlayerMoreMenu(
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.ROTATE ->
                         item(tr(R.string.rotate_video, "Rotate video"), "video_rotate_btn_menu", Icons.Rounded.Rotate90DegreesCw,
                             if (rotationDegrees == 0) null else "${rotationDegrees}°", onRotateClick)
+                    dev.asfakul.yumeiro.player.VideoPrefs.Control.MUTE -> {
+                        val muted = dev.asfakul.yumeiro.player.PlayerMute.on.value
+                        item(if (muted) tr(R.string.unmute, "Unmute") else tr(R.string.mute, "Mute"), "video_mute_btn_menu",
+                            if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                            onClick = { dev.asfakul.yumeiro.player.PlayerMute.toggle(dev.asfakul.yumeiro.player.VideoSleepTimer.currentPlayer()) })
+                    }
                 }
             }
             // ROT-1d: a turned picture can be set upright from the menu in every player size (the reset pill

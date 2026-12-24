@@ -78,7 +78,12 @@ object VideoPrefs {
         ASPECT("Aspect ratio"), PIP("Picture-in-picture"), LOCK("Lock"), INFO("Video info"),
         // ROT-1: new entries go last, so a saved order keeps its bar and this one starts in More.
         ROTATE(tr(R.string.rotate_video, "Rotate video")),
+        // r73 item 51 (StreamLah #36): hidden until the person adds it (Settings › Player controls).
+        MUTE(tr(R.string.mute, "Mute")),
     }
+
+    /** r73 item 51: buttons that start hidden, on a fresh install and once for anyone upgrading. */
+    val DEFAULT_HIDDEN: Set<Control> = setOf(Control.MUTE)
 
     /**
      * PC-1 (owner list 11): the player's other buttons, each can be switched off in Settings > Video player.
@@ -130,10 +135,15 @@ object VideoPrefs {
     /** r72 item 46: the player Live TV channels open in (see [LivePlayer]). */
     private val _livePlayer = MutableStateFlow(LivePlayer.SAME); val livePlayer: StateFlow<String> = _livePlayer.asStateFlow()
     private val _controls = MutableStateFlow(Control.entries.toList()); val controls: StateFlow<List<Control>> = _controls.asStateFlow()
-    private val _hidden = MutableStateFlow<Set<Control>>(emptySet()); val hidden: StateFlow<Set<Control>> = _hidden.asStateFlow()
+    private val _hidden = MutableStateFlow<Set<Control>>(DEFAULT_HIDDEN); val hidden: StateFlow<Set<Control>> = _hidden.asStateFlow()
     /** r44 N15: off on a fresh install (and for anyone who never changed these switches). */
     val DEFAULT_EXTRAS_OFF: Set<Extra> = setOf(Extra.SEEK)
     private val _extrasOff = MutableStateFlow<Set<Extra>>(DEFAULT_EXTRAS_OFF); val extrasOff: StateFlow<Set<Extra>> = _extrasOff.asStateFlow()
+    /** r73 item 51: the size of the player's controls in percent ([ControlScale.CHOICES]); this device only. */
+    private val _controlScale = MutableStateFlow(ControlScale.DEFAULT); val controlScale: StateFlow<Int> = _controlScale.asStateFlow()
+    fun setControlScale(c: Context, percent: Int) {
+        val v = ControlScale.sanitize(percent); _controlScale.value = v; edit(c) { putInt("control_scale", v) }
+    }
     private val _barCount = MutableStateFlow(BAR_DEFAULT); val barCount: StateFlow<Int> = _barCount.asStateFlow()
     private val _resume = MutableStateFlow(true); val resume: StateFlow<Boolean> = _resume.asStateFlow()
     private val _infoOverlay = MutableStateFlow(false); val infoOverlay: StateFlow<Boolean> = _infoOverlay.asStateFlow()
@@ -170,15 +180,25 @@ object VideoPrefs {
         _externalApp.value = p.getString("external_app", "").orEmpty()
         _livePlayer.value = LivePlayer.sanitize(p.getString("live_player", null))
         _controls.value = orderFrom(p.getString("controls", null))
-        _hidden.value = p.getString("hidden_controls", null).orEmpty().split(',').mapNotNull { n -> Control.entries.firstOrNull { it.name == n } }.toSet()
+        _hidden.value = hiddenFrom(p.getString("hidden_controls", null), p.getBoolean("mute_seen", false))
         // r44 N15 (owner): the round 10 s buttons are off until the person turns them on (double tap still seeks).
         _extrasOff.value = p.getString("extras_off", null)?.split(',')?.mapNotNull { n -> Extra.entries.firstOrNull { it.name == n } }?.toSet() ?: DEFAULT_EXTRAS_OFF
         _barCount.value = p.getInt("bar_count", BAR_DEFAULT).coerceIn(BAR_MIN, BAR_MAX)
         _resume.value = p.getBoolean("resume", true)
         _infoOverlay.value = p.getBoolean("info_overlay", false)
         _seekStepSec.value = p.getInt("seek_step_sec", SEEK_STEP_DEFAULT).coerceIn(SEEK_STEP_MIN, SEEK_STEP_MAX)
+        _controlScale.value = ControlScale.sanitize(p.getInt("control_scale", ControlScale.DEFAULT))
         _infoFields.value = p.getString("info_fields", null)?.let { s -> s.split(',').mapNotNull { n -> InfoField.entries.firstOrNull { it.name == n } }.toSet() } ?: DEFAULT_INFO_FIELDS
         loaded = true
+    }
+
+    /**
+     * r73 item 51: the saved hidden buttons. Mute is new and starts hidden: a set saved before it existed ([muteSeen]
+     * false) gets it added once; after the person's next save it is theirs to show or hide. Pure.
+     */
+    internal fun hiddenFrom(saved: String?, muteSeen: Boolean): Set<Control> {
+        val set = saved.orEmpty().split(',').mapNotNull { n -> Control.entries.firstOrNull { it.name == n } }.toSet()
+        return if (saved == null || !muteSeen) set + DEFAULT_HIDDEN else set
     }
 
     /** Saved order, with any button added in a later version appended at the end. */
@@ -222,7 +242,7 @@ object VideoPrefs {
     fun setDefaultPlayer(c: Context, v: DefaultPlayer) { _defaultPlayer.value = v; edit(c) { putString("default_player", v.name) } }
     fun setControls(c: Context, order: List<Control>, hidden: Set<Control>) {
         _controls.value = order; _hidden.value = hidden
-        edit(c) { putString("controls", order.joinToString(",") { it.name }); putString("hidden_controls", hidden.joinToString(",") { it.name }) }
+        edit(c) { putString("controls", order.joinToString(",") { it.name }); putString("hidden_controls", hidden.joinToString(",") { it.name }); putBoolean("mute_seen", true) }
     }
     fun setExtra(c: Context, e: Extra, on: Boolean) {
         val next = if (on) _extrasOff.value - e else _extrasOff.value + e

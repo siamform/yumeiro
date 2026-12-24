@@ -18,6 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Audiotrack
 import androidx.compose.material.icons.rounded.AutoFixHigh
@@ -69,7 +71,7 @@ import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
  * r41 item 53: icons only (no labels under them), smaller, so the row is one slim line under the seek bar.
  */
 object PlayerActionRowPlan {
-    enum class Item { QUALITY, AUDIO, CAPTIONS, SUBTITLES, SPEED, ASPECT, PIP, INFO, ROTATE, LOCK, ROTATE_RESET, SLEEP, ANIME4K, OPEN_IN }
+    enum class Item { QUALITY, AUDIO, CAPTIONS, SUBTITLES, SPEED, ASPECT, PIP, INFO, ROTATE, LOCK, ROTATE_RESET, SLEEP, ANIME4K, OPEN_IN, MUTE }
 
     /** What the row shows, in order. Pure. */
     fun items(
@@ -95,6 +97,7 @@ object PlayerActionRowPlan {
                 VideoPrefs.Control.INFO -> add(Item.INFO)
                 VideoPrefs.Control.ROTATE -> add(Item.ROTATE)
                 VideoPrefs.Control.LOCK -> add(Item.LOCK)
+                VideoPrefs.Control.MUTE -> add(Item.MUTE)
             }
         }
         if (rotated) add(Item.ROTATE_RESET)
@@ -119,6 +122,7 @@ object PlayerActionRowPlan {
         Item.SLEEP -> "video_sleep_timer_btn"
         Item.ANIME4K -> "video_anime4k_btn"
         Item.OPEN_IN -> "video_open_in_btn"
+        Item.MUTE -> "video_mute_btn"
     }
 
     /**
@@ -130,7 +134,7 @@ object PlayerActionRowPlan {
     fun place(i: Item): Place = when (i) {
         // r50 item 7 (owner: "bring 3/4 icons to the bottom, under the seek bar"): subtitles join the row.
         Item.PIP, Item.LOCK -> Place.TOP
-        Item.SUBTITLES, Item.CAPTIONS, Item.QUALITY, Item.AUDIO, Item.SPEED, Item.ASPECT -> Place.ROW
+        Item.SUBTITLES, Item.CAPTIONS, Item.QUALITY, Item.AUDIO, Item.SPEED, Item.ASPECT, Item.MUTE -> Place.ROW
         Item.INFO, Item.ROTATE, Item.ROTATE_RESET, Item.SLEEP, Item.ANIME4K, Item.OPEN_IN -> Place.MORE
     }
     fun at(items: List<Item>, where: Place): List<Item> = items.filter { place(it) == where }
@@ -181,6 +185,7 @@ fun VideoPlayerActionRow(
 ) {
     val order by VideoPrefs.controls.collectAsState()
     val hidden by VideoPrefs.hidden.collectAsState()
+    val muted by dev.asfakul.yumeiro.player.PlayerMute.on.collectAsState()
     val items = remember(order, hidden, qualityLabel != null, isPipSupported, rotationDegrees != 0, enhanceLabel != null, onOpenInClick != null) {
         PlayerActionRowPlan.items(order, hidden, qualityLabel != null, isPipSupported, rotationDegrees != 0, enhanceLabel != null, onOpenInClick != null)
     }
@@ -230,6 +235,10 @@ fun VideoPlayerActionRow(
                         PlayerActionRowPlan.Item.ANIME4K -> ActionButton(i, Icons.Rounded.AutoFixHigh, tr(R.string.anime4k, "Anime4K"), tr(R.string.anime4k, "Anime4K") + (enhanceLabel?.let { ", $it" } ?: ""),
                             active = enhanceLabel != null && enhanceLabel != tr(R.string.off, "Off"), onClick = onEnhanceClick)
                         PlayerActionRowPlan.Item.OPEN_IN -> ActionButton(i, Icons.AutoMirrored.Rounded.OpenInNew, tr(R.string.oi_open_in, "Open in…"), tr(R.string.oi_open_in, "Open in…"), onClick = { onOpenInClick?.invoke() })
+                        // r73 item 51 (StreamLah #36): lit while muted; the mute stays on through the next episode or channel.
+                        PlayerActionRowPlan.Item.MUTE -> ActionButton(i, if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                            if (muted) tr(R.string.unmute, "Unmute") else tr(R.string.mute, "Mute"), if (muted) tr(R.string.unmute, "Unmute") else tr(R.string.mute, "Mute"),
+                            active = muted, onClick = { dev.asfakul.yumeiro.player.PlayerMute.toggle(dev.asfakul.yumeiro.player.VideoSleepTimer.currentPlayer()) })
                     }
                 }
             }

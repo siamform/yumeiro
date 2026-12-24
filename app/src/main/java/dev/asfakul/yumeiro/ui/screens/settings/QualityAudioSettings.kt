@@ -347,10 +347,26 @@ fun PlayerControlsCard() {
         Text(tr(R.string.seek_step_hint, "How far double tap, the rewind and forward buttons and the left and right keys of a TV remote jump"), color = TextTertiary, fontSize = 12.5.sp)
         SecondsChoice(seekStep, VideoPrefs.SEEK_STEP_CHOICES, VideoPrefs.SEEK_STEP_MIN, VideoPrefs.SEEK_STEP_MAX, "qa_seek_step",
             label = { tr(R.string.seconds_n, "%1\$d s", it) }) { VideoPrefs.setSeekStep(context, it) }
+        // r73 item 51 (StreamLah #36): the size of every player button, label and gap together; this device only.
+        val scale by VideoPrefs.controlScale.collectAsState()
+        Text(tr(R.string.control_size, "Size of the controls"), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+        Text(tr(R.string.control_size_hint, "Bigger buttons for a tablet or a TV seen from the sofa. Saved on this device only"), color = TextTertiary, fontSize = 12.5.sp)
+        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("qa_control_scale")) {
+            dev.asfakul.yumeiro.player.ControlScale.CHOICES.forEach { pct ->
+                FilterChip(
+                    selected = scale == pct,
+                    onClick = { VideoPrefs.setControlScale(context, pct) },
+                    label = { Text("$pct %", fontSize = 12.sp) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = SpotifyGreen.copy(alpha = 0.22f)),
+                    modifier = Modifier.testTag("qa_control_scale_$pct"),
+                )
+            }
+        }
         SettingsToggleRow(tr(R.string.fullscreen_button, "Fullscreen button"), VideoPrefs.Extra.FULLSCREEN.hint, VideoPrefs.Extra.FULLSCREEN !in off, { VideoPrefs.setExtra(context, VideoPrefs.Extra.FULLSCREEN, it) }, "qa_extra_fullscreen")
         TextButton(onClick = {
-            VideoPrefs.setControls(context, VideoPrefs.Control.entries.toList(), emptySet())
+            VideoPrefs.setControls(context, VideoPrefs.Control.entries.toList(), VideoPrefs.DEFAULT_HIDDEN)
             VideoPrefs.setBarCount(context, VideoPrefs.BAR_DEFAULT)
+            VideoPrefs.setControlScale(context, dev.asfakul.yumeiro.player.ControlScale.DEFAULT)
             VideoPrefs.Extra.entries.forEach { VideoPrefs.setExtra(context, it, true) }
         }, modifier = Modifier.testTag("qa_controls_reset")) { Text(stringResource(R.string.reset_to_default), color = SpotifyGreen) }
     }

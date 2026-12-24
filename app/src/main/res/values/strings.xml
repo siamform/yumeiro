@@ -6117,4 +6117,8 @@
     <string name="r72_live_yumeiro">Yumeiro player</string>
     <string name="r72_live_yumeiro_desc">Channels play inside Yumeiro</string>
     <string name="r72_live_app_desc">Channels open in this app</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="control_size">Size of the controls</string>
+    <string name="control_size_hint">Bigger buttons for a tablet or a TV seen from the sofa. Saved on this device only</string>
 </resources>
