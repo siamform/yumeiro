@@ -174,7 +174,8 @@ class R72JellyfinDeviceTest {
         rule.runOnUiThread { OnlineSession.play(ctx, detail, version = "", episodeIndex = 0, resumeMs = 0L) }
         val played = waitFirstFrame()
         log("R72JF_B firstFrame=$played phase=${OnlineSession.state.value?.phase} msg=${OnlineSession.state.value?.message}")
-        assertTrue("the playlist's first video reaches its first frame", played)
+        // TV api34 (run 51585560081) stayed RESOLVING with two links and no player: say what the session and the screen held.
+        assertTrue("the playlist's first video reaches its first frame · state=${OnlineSession.state.value?.let { st -> "phase=${st.phase} links=${st.links.size} linksDone=${st.linksDone} fallback=${st.fallback} msg=${st.message}" }} · playback=${dev.asfakul.yumeiro.player.PlaybackDiagnostics.state.value} · ${FirstRun.onScreen(rule)}", played)
         FirstRun.shot("r72_jf_b_playlist_playing")
         log("R72JF_RESULT_B PASS")
     }

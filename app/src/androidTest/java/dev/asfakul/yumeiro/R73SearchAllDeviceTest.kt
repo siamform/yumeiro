@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -97,6 +98,11 @@ class R73SearchAllDeviceTest {
         if (Edition.isTv) n.performSemanticsAction(SemanticsActions.OnClick) else n.performClick()
         runCatching { rule.waitForIdle() }
     }
+    private fun group(name: String) {
+        runCatching { rule.onAllNodesWithTag("online_search_groups", true)[0].performScrollToKey("g_$name") }
+        runCatching { rule.waitForIdle() }
+    }
+
     private fun fieldText(tag: String) = runCatching {
         rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()[0].config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
     }.getOrDefault("")
@@ -122,8 +128,9 @@ class R73SearchAllDeviceTest {
         // Once answers come the box steps aside (R31c item 9; run 51573162034 read it after that): checked only while shown.
         if (has("online_search_input") && fieldText("online_search_input").isNotEmpty())
             assertEquals("the search box shows the edited text", "R73 Wide Edited", fieldText("online_search_input"))
-        wait("Beta's result listed", 20_000) { hasText("R73 Wide Edited on YuR73 Beta") }
-        wait("Alpha's result listed", 10_000) { hasText("R73 Wide Edited on YuR73 Alpha") }
+        // With more sources installed (TV run 51585560081 had 15) a group can be below the lazy list's composed rows.
+        wait("Alpha's result listed", 20_000) { group("YuR73 Alpha"); hasText("R73 Wide Edited on YuR73 Alpha") }
+        wait("Beta's result listed", 20_000) { group("YuR73 Beta"); hasText("R73 Wide Edited on YuR73 Beta") }
         FirstRun.shot("r73sa_b_results")
         log("R73SA_RESULT b PASS asked=$asked")
 

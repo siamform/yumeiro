@@ -164,11 +164,27 @@ class R72AnimeDownloadAudioDeviceTest {
             val cover = if (vEnd > 0) aEnd.toDouble() / vEnd else 1.0
             val rms = decodeRms(file, audio, vEnd / 2)
             val loud = rms == null || rms > SILENCE_RMS
-            Report(cover >= 0.9 && loud, "tracks=$mimes audioEndMs=${aEnd / 1000} videoEndMs=${vEnd / 1000} cover=${"%.2f".format(cover)} rms=$rms")
+            val diag = if (loud) "" else " diag=" + mimes.indices.filter { mimes[it]?.startsWith("audio/") == true }.joinToString(" ; ") { trackDiag(file, it) }
+            Report(cover >= 0.9 && loud, "tracks=$mimes audioEndMs=${aEnd / 1000} videoEndMs=${vEnd / 1000} cover=${"%.2f".format(cover)} rms=$rms$diag")
         } catch (t: Throwable) {
             Report(false, "unreadable: ${t.message}")
         } finally { ex.release() }
     }
+
+    /** For a silent result (TV api34, run 51585560081): the track's format and its first samples (size, first bytes, time). */
+    private fun trackDiag(file: File, track: Int): String = runCatching {
+        val ex = MediaExtractor().apply { setDataSource(file.absolutePath); selectTrack(track) }
+        try {
+            val f = ex.getTrackFormat(track)
+            val buf = ByteBuffer.allocate(1 shl 20)
+            val first = (0 until 3).mapNotNull {
+                val n = ex.readSampleData(buf, 0); if (n < 0) return@mapNotNull null
+                val head = (0 until minOf(4, n)).joinToString("") { i -> "%02x".format(buf.get(i)) }
+                val t = ex.sampleTime; ex.advance(); "$n@${t / 1000}ms:$head"
+            }
+            "#$track ${f.getString(MediaFormat.KEY_MIME)} sr=${runCatching { f.getInteger(MediaFormat.KEY_SAMPLE_RATE) }.getOrNull()} ch=${runCatching { f.getInteger(MediaFormat.KEY_CHANNEL_COUNT) }.getOrNull()} csd0=${f.getByteBuffer("csd-0")?.let { c -> (0 until c.remaining()).joinToString("") { i -> "%02x".format(c.get(c.position() + i)) } }} lang=${runCatching { f.getString(MediaFormat.KEY_LANGUAGE) }.getOrNull()} first=$first"
+        } finally { ex.release() }
+    }.getOrElse { "#$track diag ${it.javaClass.simpleName}: ${it.message}" }
 
     private fun lastSample(ex: MediaExtractor, track: Int): Long {
         for (i in 0 until ex.trackCount) ex.unselectTrack(i)
@@ -238,8 +254,9 @@ class R72AnimeDownloadAudioDeviceTest {
             }
             if (error != null || (selected && pos > 2_000)) break
         }
+        if (!selected) inst.runOnMainSync { player?.let { p -> error = error ?: "state=${p.playbackState} loading=${p.isLoading} dur=${p.duration} groups=${p.currentTracks.groups.size}" } }
         inst.runOnMainSync { player?.release() }
-        return Triple(selected && error == null && pos > 1_000, mime ?: error, pos)
+        return Triple(selected && error == null && pos > 1_000, if (error != null && mime != null) "$mime $error" else mime ?: error, pos)
     }
 
     companion object {

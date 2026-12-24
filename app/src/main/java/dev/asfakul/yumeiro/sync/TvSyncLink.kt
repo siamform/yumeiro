@@ -79,14 +79,31 @@ object TvSyncLink {
         )
     }
 
-    /** The TV's address on the home network (Wi-Fi or Ethernet), or null when it has none. */
-    fun localAddress(): String? = runCatching {
-        NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
-            .flatMap { it.inetAddresses.toList() }
-            .filterIsInstance<Inet4Address>()
-            .firstOrNull { it.isSiteLocalAddress }?.hostAddress
-    }.getOrNull()
+    /**
+     * The TV's address on the home network (Wi-Fi or Ethernet), or null when it has none. The active network's own
+     * addresses first (ConnectivityManager; the Android TV emulator, run 51585560081, listed none through
+     * NetworkInterface), then every interface. A private (site-local) IPv4 wins; any other non-loopback IPv4 next.
+     */
+    fun localAddress(context: Context? = null): String? {
+        val fromNetwork = context?.let { c ->
+            runCatching {
+                val cm = c.getSystemService(android.net.ConnectivityManager::class.java)
+                cm?.getLinkProperties(cm.activeNetwork)?.linkAddresses.orEmpty().map { it.address }
+            }.getOrNull()
+        }.orEmpty()
+        val fromInterfaces = runCatching {
+            NetworkInterface.getNetworkInterfaces().toList()
+                .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+                .flatMap { it.inetAddresses.toList() }
+        }.getOrNull().orEmpty()
+        return pickAddress(fromNetwork + fromInterfaces)
+    }
+
+    /** Pure: the address a phone on the same network can reach. */
+    internal fun pickAddress(all: List<java.net.InetAddress>): String? {
+        val v4 = all.filterIsInstance<Inet4Address>().filter { !it.isLoopbackAddress && !it.isLinkLocalAddress && !it.isAnyLocalAddress }
+        return (v4.firstOrNull { it.isSiteLocalAddress } ?: v4.firstOrNull())?.hostAddress
+    }
 
     // region TV
 
@@ -119,8 +136,8 @@ object TvSyncLink {
         fun code(c: Context): String? {
             val k = key(c)
             val port = listen(c)
-            val host = localAddress() ?: return null
-            if (port <= 0) return null
+            val host = localAddress(c)
+            if (host == null || port <= 0) { android.util.Log.w("TvSyncLink", "no code: address=$host port=$port"); return null }
             return TvSync.format(TvSync.Code(host, port, k, android.os.Build.MODEL?.take(40) ?: "TV"))
         }
 

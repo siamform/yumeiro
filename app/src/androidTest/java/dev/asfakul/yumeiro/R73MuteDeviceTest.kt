@@ -109,6 +109,8 @@ class R73MuteDeviceTest {
 
     private fun openClip() {
         PlaybackDiagnostics.reset("")
+        // On TV one Back from a Settings page lands on Settings home, which has no tab bar (run 51585560081).
+        repeat(4) { if (!FirstRun.hasNav(rule, "nav_tab_yumix")) { FirstRun.shell("input keyevent 4"); Thread.sleep(700); runCatching { rule.waitForIdle() } } }
         FirstRun.tapVisible(rule, "nav_tab_yumix")
         wait("video source switch", 20_000) { has("space_tile_device_videos") || has("yumix_logo") }
         if (!has("space_tile_device_videos")) FirstRun.tapVisible(rule, "yumix_logo")

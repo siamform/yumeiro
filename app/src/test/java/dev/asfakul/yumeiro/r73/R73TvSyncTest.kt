@@ -87,4 +87,14 @@ class R73TvSyncTest {
         assertEquals(text, read)
         assertNotNull(TvSync.parse(read))
     }
+
+    /** TV api34 emulator (run 51585560081): the address pick must not need a site-local one, and never the loopback. */
+    @Test fun theTvAddressIsAReachableIpv4() {
+        fun a(vararg b: Int) = java.net.InetAddress.getByAddress(b.map { it.toByte() }.toByteArray())
+        val pick = dev.asfakul.yumeiro.sync.TvSyncLink::pickAddress
+        assertEquals("192.168.1.20", pick(listOf(a(127, 0, 0, 1), a(169, 254, 3, 4), a(100, 70, 1, 2), a(192, 168, 1, 20))))
+        assertEquals("100.70.1.2", pick(listOf(a(127, 0, 0, 1), a(100, 70, 1, 2))))
+        assertEquals("10.0.2.15", pick(listOf(a(10, 0, 2, 15))))
+        assertEquals(null, pick(listOf(a(127, 0, 0, 1), a(169, 254, 3, 4))))
+    }
 }
