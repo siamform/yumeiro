@@ -55,6 +55,8 @@ object StreamAddons {
         dev.asfakul.yumeiro.sources.ecosystem.NuvioStreams,
         // F-05-STREMIO: stream-only Stremio add-ons.
         dev.asfakul.yumeiro.sources.stremio.StremioStreams,
+        // r72 item 44: Seanime torrent extensions (torrents for the opened title, played through TorrServer).
+        dev.asfakul.yumeiro.sources.ecosystem.SeanimeTorrents,
     )
         @androidx.annotation.VisibleForTesting internal set
 

@@ -69,7 +69,7 @@ object RepoFormats {
     internal val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Order matters only where shapes overlap: SkyStream before CloudStream (both use `pluginLists`). */
-    val parsers: List<ManifestParser> = listOf(SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser, HikariRepoParser, SoraModuleParser, MiruIndexParser)
+    val parsers: List<ManifestParser> = listOf(SeanimeParser, SkyStreamRepoParser, CloudStreamRepoParser, NuvioManifestParser, VegaManifestParser, ZangetsuManifestParser, HikariRepoParser, SoraModuleParser, MiruIndexParser)
 
     /** The parser for [text], or null when no format matches (not JSON, or another kind of file). */
     fun parse(text: String, sourceUrl: String): ParsedRepo? {

@@ -47,6 +47,11 @@ interface RuntimeAdapter {
     val flag: FeatureFlags.Flag
     /** Files of [PluginEntry.files] that must download for an install to count. */
     fun required(p: PluginEntry): Set<String>
+    /**
+     * r72 item 44: the entry as it should be installed, read further when the repository lists less than the install
+     * needs (a Seanime marketplace entry that has only its manifest link). [read] fetches text with the manifest cap.
+     */
+    fun resolve(entry: PluginEntry, read: (String) -> String): PluginEntry = entry
     /** Runs once after download (for example to read home rows); the result is saved with the plugin. */
     suspend fun prepare(context: Context, plugin: EcosystemRegistry.Installed, dir: File): JsonObject = JsonObject(emptyMap())
     /** The catalog source, or null for a stream-only ecosystem (Nuvio, ADR-057) that publishes none. */
@@ -76,10 +81,10 @@ object EcosystemRegistry {
     const val MAX_TOTAL_BYTES = 50L * 1024 * 1024
 
     /** Ecosystems that can run in this version (Vega ADR-047, Nuvio ADR-057, SkyStream ADR-058 behind scripts_skystream). */
-    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter, SoraAdapter, MiruTimeAdapter).associateBy { it.ecosystem }
+    val adapters: Map<SourceHub.Ecosystem, RuntimeAdapter> = listOf<RuntimeAdapter>(VegaAdapter, NuvioAdapter, SkyStreamAdapter, ZangetsuAdapter, HikariAdapter, SoraAdapter, MiruTimeAdapter, SeanimeAdapter).associateBy { it.ecosystem }
 
     /** Script ecosystems the registry knows the format of. */
-    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI, SourceHub.Ecosystem.SORA, SourceHub.Ecosystem.MIRUTIME)
+    val known = setOf(SourceHub.Ecosystem.VEGA, SourceHub.Ecosystem.NUVIO, SourceHub.Ecosystem.SKYSTREAM, SourceHub.Ecosystem.ZANGETSU, SourceHub.Ecosystem.HIKARI, SourceHub.Ecosystem.SORA, SourceHub.Ecosystem.MIRUTIME, SourceHub.Ecosystem.SEANIME)
 
     data class Repo(val url: String, val ecosystem: SourceHub.Ecosystem, val name: String, val addedAt: Long) {
         val key: String get() = sha256(url).take(12)
@@ -297,17 +302,19 @@ object EcosystemRegistry {
      */
     suspend fun install(context: Context, repo: Repo, entry: PluginEntry): Result<Installed> = withContext(Dispatchers.IO) {
         runCatching {
-            val done = finishInstall(context, entry, stageInstall(context, repo, entry))
+            val st = stageInstall(context, repo, entry)
+            val done = finishInstall(context, st.entry, st)
             publish(context)
             done
         }
     }
 
-    private class Staged(val adapter: RuntimeAdapter, val base: Installed, val dir: File, val hashes: Map<String, String>)
+    private class Staged(val adapter: RuntimeAdapter, val base: Installed, val dir: File, val hashes: Map<String, String>, val entry: PluginEntry)
 
     /** Downloads the plugin's files into a staging folder (caps, hashes) and swaps it in for the installed folder. */
-    private fun stageInstall(context: Context, repo: Repo, entry: PluginEntry): Staged {
+    private fun stageInstall(context: Context, repo: Repo, listed: PluginEntry): Staged {
         val adapter = adapters[repo.ecosystem] ?: error("Yumeiro can't run ${repo.ecosystem.label} plugins in this version")
+        val entry = adapter.resolve(listed) { fetchText(context, it, MAX_MANIFEST_BYTES) }
         val base = Installed(repo.url, repo.ecosystem, RepoFormats.safeId(entry.id), entry.name, entry.version, entry.lang, emptyMap())
         val dir = dirOf(context, base)
         val staging = File(dir.parentFile, dir.name + ".new").apply { deleteRecursively(); mkdirs() }
@@ -319,7 +326,7 @@ object EcosystemRegistry {
             }
             dir.deleteRecursively()
             require(staging.renameTo(dir)) { "Couldn't save the plugin" }
-            return Staged(adapter, base, dir, hashes)
+            return Staged(adapter, base, dir, hashes, entry)
         } finally { staging.deleteRecursively() }
     }
 
@@ -384,7 +391,14 @@ object EcosystemRegistry {
     /** R28 item 43: installed plugins whose repository lists a newer version. */
     suspend fun updates(context: Context): List<Pair<Installed, Pair<Repo, PluginEntry>>> = withContext(Dispatchers.IO) {
         ensureLoaded(context)
-        updatesFrom(_state.value.installed, available(context))
+        val mine = _state.value.installed
+        // r72 item 44: an entry listed without a version (Seanime marketplaces that give only the manifest link) is
+        // read through its adapter, for installed plugins only.
+        val offered = available(context).map { (r, e) ->
+            if (e.version.isNotBlank() || mine.none { it.repoUrl == r.url && it.id == RepoFormats.safeId(e.id) }) r to e
+            else r to (runCatching { adapters[r.ecosystem]?.resolve(e) { fetchText(context, it, MAX_MANIFEST_BYTES) } }.getOrNull() ?: e)
+        }
+        updatesFrom(mine, offered)
     }
 
     /** Pure: installed plugin → the newer offer from its own repository. Unit-tested. */

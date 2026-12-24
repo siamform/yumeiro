@@ -521,6 +521,11 @@
     function ok(v) { if (done) return; done = true; __result(JSON.stringify(v === undefined ? null : v)); }
     function fail(e) { if (done) return; done = true; __error(G.__errText(e)); }
     Promise.resolve().then(function () {
+      // Install step: TypeScript types removed by seanime_ts.js (Sucrase, MIT); no extension code is run.
+      if (fnName === "__strip") {
+        if (typeof G.__seaStripTypes !== "function") throw new Error("The TypeScript reader isn't loaded");
+        return G.__seaStripTypes(str(JSON.parse(argsJson || "[]")[0]));
+      }
       // eslint-disable-next-line no-undef
       var P = typeof Provider === "function" ? Provider : G.Provider;
       if (typeof P !== "function") throw new Error("This extension has no Provider class");
