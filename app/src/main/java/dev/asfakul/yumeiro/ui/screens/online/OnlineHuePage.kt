@@ -365,6 +365,11 @@ internal fun HuePage(
                     dev.asfakul.yumeiro.online.EmptyHome.Kind.NOTHING_PARSED ->
                         otherCopy?.let { c -> dev.asfakul.yumeiro.online.OtherCopy.label(c) to { onTryCopy(c) } } ?: (tr(R.string.search, "Search") to onSearch)
                     else -> null
+                } ?: api?.let { a -> dev.asfakul.yumeiro.online.web.OpenSite.urlOf(runCatching { a.mainUrl }.getOrNull()) }?.let { site ->
+                    // r73 item 50 (StreamLah #34): every source with a site offers it, not only a diagnosed browser check.
+                    tr(R.string.open_site_in_app, "Open site in the app") to {
+                        dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(site) { ok -> if (ok) { dev.asfakul.yumeiro.online.OnlineRepository.clearCaches(); onRetry() } }
+                    }
                 }
                 HueNotice("$name didn't load: $error", tr(R.string.retry, "Retry"), onRetry, second?.first, second?.second)
             }

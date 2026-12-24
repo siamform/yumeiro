@@ -43,6 +43,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Download
@@ -630,6 +631,16 @@ private fun PluginRow(p: NovelPlugin, installed: Boolean, busy: Boolean, update:
             installed && p.owner != null && p.owner != dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.BRIDGE -> Text(stringResource(R.string.novel_managed_in_sources), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.testTag("novel_plugin_owner"))
             installed -> Row {
                 if (onTrust != null) TextButton(onClick = onTrust, modifier = Modifier.testTag("novel_plugin_trust")) { Text(stringResource(R.string.trust), color = SpotifyGreen) }
+                // r73 item 50 (StreamLah #34): open the source's site in Yumeiro's browser (Cloudflare, a site's own check).
+                val site = remember(p.site) { dev.asfakul.yumeiro.online.web.OpenSite.urlOf(p.site) }
+                if (onTrust == null && site != null) {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    IconButton(onClick = {
+                        dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(site) { ok ->
+                            if (ok) dev.asfakul.yumeiro.ui.components.AppMessages.success(ctx, tr(R.string.site_opened_reload, "%1\$s will reload with this visit", p.name))
+                        }
+                    }, modifier = Modifier.testTag("novel_plugin_open_site")) { Icon(Icons.Default.Language, tr(R.string.open_site_in_app, "Open site in the app"), tint = TextSecondary) }
+                }
                 if (update) TextButton(onClick = onInstall) { Text(stringResource(R.string.update), color = SpotifyGreen) }
                 TextButton(onClick = onRemove, modifier = Modifier.testTag("novel_plugin_remove")) { Text(stringResource(R.string.remove_2), color = TextTertiary) }
             }

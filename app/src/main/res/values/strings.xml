@@ -4252,6 +4252,8 @@
     <string name="cant_play_this_title">Can\'t play this title</string>
     <string name="open_market">Open market</string>
     <string name="open_site">Open site</string>
+    <string name="open_site_in_app">Open site in the app</string>
+    <string name="site_opened_reload">%1$s will reload with this visit</string>
     <string name="use_new_address">Use new address</string>
     <string name="this_list_is_empty_right_now">This list is empty right now.</string>
     <string name="titles_you_watch_online_show_up">Titles you watch online show up here so you can pick up where you left off.</string>

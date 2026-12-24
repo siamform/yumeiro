@@ -501,6 +501,11 @@ private fun InstalledCard(
             if (ok) { signedIn = true; OnlineRepository.clearCaches(); AppMessages.success(context, "${api.name} will use your sign-in") }
         }
     }
+    fun openSiteInApp(api: com.lagradost.cloudstream3.MainAPI, site: String) {
+        dev.asfakul.yumeiro.online.web.BrowserCheck.openSite(site) { ok ->
+            if (ok) { OnlineRepository.clearCaches(); AppMessages.success(context, tr(R.string.site_opened_reload, "%1\$s will reload with this visit", api.name)) }
+        }
+    }
     fun signOut() {
         apis.forEach { a -> siteHost(a.mainUrl)?.let { dev.asfakul.yumeiro.online.web.SiteLogins.remove(context, it) } }
         signedIn = false; OnlineRepository.clearCaches(); AppMessages.show(context, tr(R.string.signed_out_of_s_site, "Signed out of %1\$s's site", ext.name))
@@ -599,6 +604,14 @@ private fun InstalledCard(
                         }
                         if (update != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.update_to_v, update.version)) }, leadingIcon = { Icon(Icons.Default.SystemUpdate, null) }, onClick = { menu = false; onUpdate() })
                         dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.check_for_update)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onCheckUpdate() })
+                        // r73 item 50: open the source's site in Yumeiro's browser (pass Cloudflare or whatever the site wants).
+                        if (ext.enabled) apis.forEach { api ->
+                            val site = dev.asfakul.yumeiro.online.web.OpenSite.urlOf(api.mainUrl)
+                            if (site != null) dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                                text = { Text(if (apis.size > 1) tr(R.string.open_site_in_app, "Open site in the app") + " · ${api.name}" else tr(R.string.open_site_in_app, "Open site in the app")) },
+                                leadingIcon = { Icon(Icons.Default.Language, null) },
+                                onClick = { menu = false; openSiteInApp(api, site) }, modifier = Modifier.testTag("extension_open_site_${api.name}"))
+                        }
                         if (ext.enabled) apis.forEach { api ->
                             dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(if (apis.size > 1) "Sign in to site · ${api.name}" else tr(R.string.sign_in_to_site, "Sign in to site")) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Login, null) }, onClick = { menu = false; signIn(api) })
                         }

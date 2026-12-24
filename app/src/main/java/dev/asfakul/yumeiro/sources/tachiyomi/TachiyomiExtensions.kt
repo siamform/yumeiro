@@ -104,6 +104,8 @@ object TachiyomiExtensions {
         val iconUrl: String? = null,
         /** R28 item 44: ids of the sources this extension made (their settings are `source_<id>`, for Clear data). */
         val sourceIds: List<Long> = emptyList(),
+        /** r73 item 50: the distinct web addresses of its sources ("Open site in the app"). */
+        val sites: List<String> = emptyList(),
     )
 
     data class State(
@@ -531,7 +533,10 @@ object TachiyomiExtensions {
         }
         val anime = objs.filterIsInstance<AnimeSource>()
         val manga = objs.filterIsInstance<MangaSource>()
-        return LoadResult(base.copy(sources = anime.size + manga.size, sourceIds = anime.map { it.id } + manga.map { it.id }), anime, manga)
+        val sites = (anime.map { a -> runCatching { (a as? eu.kanade.tachiyomi.animesource.online.AnimeHttpSource)?.baseUrl }.getOrNull() } +
+            manga.map { m -> runCatching { (m as? eu.kanade.tachiyomi.source.online.HttpSource)?.baseUrl }.getOrNull() })
+            .mapNotNull { dev.asfakul.yumeiro.online.web.OpenSite.urlOf(it) }.distinct()
+        return LoadResult(base.copy(sources = anime.size + manga.size, sourceIds = anime.map { it.id } + manga.map { it.id }, sites = sites), anime, manga)
     }
 
     /** Reads an extension-lib meta-data value: int 16 (aniyomix), float/string 1.6 (tachiyomix). */
