@@ -399,9 +399,7 @@ fun VideoPlayerSettingsCard() {
         SettingsDivider()
         // Issue #91 (comments): start videos in full screen, and hide the device's own videos.
         if (!dev.asfakul.yumeiro.Edition.isTv) {
-            val fs by PlayerSettings.startFullscreen.collectAsState()
-            SettingsToggleRow(tr(R.string.start_videos_full_screen, "Start videos in full screen"), tr(R.string.start_videos_full_screen_desc, "Every video, online or on the phone, opens in full screen landscape. Upright videos stay upright"), fs,
-                { PlayerSettings.setStartFullscreen(context, it) }, "toggle_start_fullscreen")
+            StartOrientationChoice()
             SettingsDivider()
         }
         val deviceOn by PlayerSettings.showDeviceVideos.collectAsState()
@@ -427,6 +425,36 @@ fun VideoPlayerSettingsCard() {
         dev.asfakul.yumeiro.ui.screens.video.DrcCustomSliders()
         SettingsDivider()
         BackActionChoice()
+    }
+}
+
+/** r72 item 49: how the player opens on a phone (the old "Start videos in full screen" switch is Landscape). */
+@Composable
+private fun StartOrientationChoice() {
+    val context = LocalContext.current
+    val now by PlayerSettings.startOrientation.collectAsState()
+    Text(tr(R.string.r72_player_opens_in, "Player opens in"), color = TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+    Text(tr(R.string.r72_player_opens_in_desc, "Every video, online or on the phone. Turning the phone still switches when auto-rotate is on"), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+    PlayerSettings.StartOrientation.entries.forEach { o ->
+        val (label, detail) = when (o) {
+            PlayerSettings.StartOrientation.PORTRAIT -> tr(R.string.r72_orient_portrait, "Portrait") to tr(R.string.r72_orient_portrait_desc, "The normal layout, with the details below the video")
+            PlayerSettings.StartOrientation.LANDSCAPE -> tr(R.string.r72_orient_landscape, "Landscape, full screen") to tr(R.string.start_videos_full_screen_desc, "Every video, online or on the phone, opens in full screen landscape. Upright videos stay upright")
+            PlayerSettings.StartOrientation.VIDEO -> tr(R.string.r72_orient_video, "Match the video") to tr(R.string.r72_orient_video_desc, "Wide videos open in full screen landscape, upright ones in portrait")
+        }
+        Row(
+            Modifier.fillMaxWidth().clip(yuRound(10))
+                .clickable { PlayerSettings.setStartOrientation(context, o) }
+                .padding(vertical = 2.dp)
+                .testTag("start_orientation_${o.name.lowercase()}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = now == o, onClick = { PlayerSettings.setStartOrientation(context, o) },
+                colors = RadioButtonDefaults.colors(selectedColor = SpotifyGreen))
+            Column(Modifier.weight(1f)) {
+                Text(label, color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(detail, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 

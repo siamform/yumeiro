@@ -42,6 +42,12 @@ object PlayerSettings {
     /** Issue #91 (comment): open every video straight in full screen (phones; the TV player always is). */
     private val _startFullscreen = MutableStateFlow(false)
     val startFullscreen: StateFlow<Boolean> = _startFullscreen.asStateFlow()
+    /** r72 item 49: how the player opens on a phone. Landscape = the old "Start videos in full screen". */
+    enum class StartOrientation { PORTRAIT, LANDSCAPE, VIDEO }
+    private val _startOrientation = MutableStateFlow(StartOrientation.PORTRAIT)
+    val startOrientation: StateFlow<StartOrientation> = _startOrientation.asStateFlow()
+    internal fun startOrientationFrom(stored: String?, oldFullscreen: Boolean): StartOrientation =
+        StartOrientation.entries.firstOrNull { it.name == stored } ?: if (oldFullscreen) StartOrientation.LANDSCAPE else StartOrientation.PORTRAIT
     /** Issue #91 (comment): off hides the device's own videos; the local library's titles stay. */
     private val _showDeviceVideos = MutableStateFlow(true)
     val showDeviceVideos: StateFlow<Boolean> = _showDeviceVideos.asStateFlow()
@@ -70,7 +76,8 @@ object PlayerSettings {
         _backAction.value = backActionFrom(p.getString(KEY_BACK_ACTION, null), p.getString("back_action", null))
         _subtitleLanguage.value = p.getString("subtitle_language", "eng") ?: "eng"
         _resizeMode.value = resizeModeFrom(p.getInt(KEY_RESIZE, androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT))
-        _startFullscreen.value = p.getBoolean("start_fullscreen", false)
+        _startOrientation.value = startOrientationFrom(p.getString("start_orientation", null), p.getBoolean("start_fullscreen", false))
+        _startFullscreen.value = _startOrientation.value == StartOrientation.LANDSCAPE
         _showDeviceVideos.value = p.getBoolean("show_device_videos", true)
         _hideTitledVideos.value = p.getBoolean("hide_titled_videos", true)
         _showClock.value = p.getBoolean("show_clock", false)
@@ -108,7 +115,13 @@ object PlayerSettings {
         androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH -> v
         else -> androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
     }
-    fun setStartFullscreen(c: Context, v: Boolean) { _startFullscreen.value = v; put(c, "start_fullscreen", v) }
+    fun setStartFullscreen(c: Context, v: Boolean) = setStartOrientation(c, if (v) StartOrientation.LANDSCAPE else StartOrientation.PORTRAIT)
+    fun setStartOrientation(c: Context, v: StartOrientation) {
+        _startOrientation.value = v
+        _startFullscreen.value = v == StartOrientation.LANDSCAPE
+        put(c, "start_fullscreen", v == StartOrientation.LANDSCAPE)
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("start_orientation", v.name).apply()
+    }
     fun setShowDeviceVideos(c: Context, v: Boolean) { _showDeviceVideos.value = v; put(c, "show_device_videos", v) }
     fun setHideTitledVideos(c: Context, v: Boolean) { _hideTitledVideos.value = v; put(c, "hide_titled_videos", v) }
     fun setShowClock(c: Context, v: Boolean) { _showClock.value = v; put(c, "show_clock", v) }

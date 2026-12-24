@@ -23,7 +23,8 @@ class SettingsSearchCoverageTest {
         fun put(c: Category, vararg names: String) = names.forEach { put(it, setOf(c)) }
         put(Category.LANGUAGE, "Device language")
         put(Category.YOUTUBE, "Autoplay next", "Keep playing in the background") // r34 items 26/27
-        put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners", "Poster colours")
+        put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners", "Poster colours",
+            "Show raw title names as given") // r72 item 43 A
         // FINAL-47: one subject per page (Profiles, Video player, Video quality, Subtitles, Music, Downloads).
         put(Category.PROFILES, "Add profile", "Show 18+ content", "Keep 18+ activity private")
         // r37 item 8: the Who's watching? page.
@@ -32,7 +33,7 @@ class SettingsSearchCoverageTest {
             // PC-1: player controls moved here from Video quality.
             "Previous and next video", "Rewind and forward buttons", "Seek step", "Fullscreen button",
             // r48 #91: open in full screen, hide the phone's own videos.
-            "Start videos in full screen", "Show device videos",
+            "Start videos in full screen", "Player opens in", "Show device videos",
             // r53 item 28: device videos already in My titles stay out of All videos.
             "Hide videos that are in My titles",
             // r52 Q14/Q15: clock and battery in the player, stream read-ahead.

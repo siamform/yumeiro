@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class SubtitleStyle(
     /** Use Android's caption settings (the previous behaviour). */
     val followSystem: Boolean = true,
-    /** Text size multiplier: 0.75 – 2.0. */
+    /** Text size multiplier: 0.4 – 2.0. */
     val size: Float = 1f,
     val color: TextColor = TextColor.WHITE,
     val edge: Edge = Edge.OUTLINE,
@@ -53,7 +53,9 @@ data class SubtitleStyle(
     enum class Edge(val label: String) { OUTLINE("Outline"), SHADOW("Shadow"), BOX("Box"), NONE("None") }
 
     companion object {
-        val SIZES = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+        // r72 item 49: down to 40 % (StreamLah #32 asked below 60 %).
+        val SIZES = listOf(0.4f, 0.5f, 0.6f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+        const val MIN_SIZE = 0.4f
         const val MAX_LIFT = 0.30f
     }
 }
@@ -100,7 +102,7 @@ object SubtitleStyleSettings {
 
     /** Clamps values read from disk or the UI (corrupt prefs never break playback). */
     fun sanitize(s: SubtitleStyle): SubtitleStyle = s.copy(
-        size = if (s.size.isFinite()) s.size.coerceIn(0.75f, 2f) else 1f,
+        size = if (s.size.isFinite()) s.size.coerceIn(SubtitleStyle.MIN_SIZE, 2f) else 1f,
         lift = if (s.lift.isFinite()) s.lift.coerceIn(0f, SubtitleStyle.MAX_LIFT) else 0f,
     )
 

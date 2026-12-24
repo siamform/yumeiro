@@ -387,6 +387,8 @@ private fun VideoPlayerModalContent(
         mutableStateOf(PlayerOrientationRule.startFullscreen(tvPlayer, minimized, PlayerSettings.startFullscreen.value))
     }
     var isInPipMode by remember { mutableStateOf(false) }
+    // r72 item 49: "Match the video" — the first known picture size decides, once per video.
+    var orientationMatched by rememberSaveable(video.id) { mutableStateOf(false) }
     // Floating (minimised) or system PiP: only the picture is shown, no controls or watch page.
     val hideChrome = isInPipMode || minimized
     var swipeDownPx by remember { mutableFloatStateOf(0f) }
@@ -1370,6 +1372,13 @@ private fun VideoPlayerModalContent(
                 }
             }
         }
+    }
+
+    LaunchedEffect(activeVideoFormat, video.id) {
+        val f = activeVideoFormat ?: return@LaunchedEffect
+        if (orientationMatched || f.width <= 0 || f.height <= 0) return@LaunchedEffect
+        orientationMatched = true
+        if (PlayerOrientationRule.matchVideo(PlayerSettings.startOrientation.value, tvPlayer, minimized, f.width, f.height)) isFullscreen = true
     }
 
     // Fullscreen: landscape (or immersive portrait for vertical videos) with hidden system bars.

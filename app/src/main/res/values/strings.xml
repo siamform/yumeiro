@@ -6101,4 +6101,11 @@
     <string name="seanime_kind_custom">Custom source</string>
     <string name="seanime_kind_plugin">Plugin</string>
     <string name="ua_kind_seanime">Seanime extensions</string>
+    <string name="r72_player_opens_in">Player opens in</string>
+    <string name="r72_player_opens_in_desc">Every video, online or on the phone. Turning the phone still switches when auto-rotate is on</string>
+    <string name="r72_orient_portrait">Portrait</string>
+    <string name="r72_orient_portrait_desc">The normal layout, with the details below the video</string>
+    <string name="r72_orient_landscape">Landscape, full screen</string>
+    <string name="r72_orient_video">Match the video</string>
+    <string name="r72_orient_video_desc">Wide videos open in full screen landscape, upright ones in portrait</string>
 </resources>
