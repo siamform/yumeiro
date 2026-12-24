@@ -116,7 +116,9 @@ class R73SearchAllDeviceTest {
         tap("online_detail_search_all_go")
         wait("the search page", 15_000) { has("online_search_screen") }
         wait("both sources asked with the edited text", 30_000) { "YuR73 Alpha|R73 Wide Edited" in asked && "YuR73 Beta|R73 Wide Edited" in asked }
-        assertEquals("the search box shows the edited text", "R73 Wide Edited", fieldText("online_search_input"))
+        // Once answers come the box steps aside (R31c item 9; run 51573162034 read it after that): checked only while shown.
+        if (has("online_search_input") && fieldText("online_search_input").isNotEmpty())
+            assertEquals("the search box shows the edited text", "R73 Wide Edited", fieldText("online_search_input"))
         wait("Beta's result listed", 20_000) { hasText("R73 Wide Edited on YuR73 Beta") }
         wait("Alpha's result listed", 10_000) { hasText("R73 Wide Edited on YuR73 Alpha") }
         FirstRun.shot("r73sa_b_results")

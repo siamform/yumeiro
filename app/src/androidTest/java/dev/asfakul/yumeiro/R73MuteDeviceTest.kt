@@ -137,7 +137,7 @@ class R73MuteDeviceTest {
         wait("the Mute button in the player", 5_000) { has("video_mute_btn") }
     }
 
-    private fun muteWidth(): Float = rule.runOnUiThread { rule.onAllNodesWithTag("video_mute_btn", true).fetchSemanticsNodes()[0].boundsInRoot.width }
+    private fun muteWidth(): Float = rule.onAllNodesWithTag("video_mute_btn", true).fetchSemanticsNodes()[0].boundsInRoot.width
 
     private fun shutPlayer() {
         rule.runOnUiThread { PlaybackSession.releaseNow() }

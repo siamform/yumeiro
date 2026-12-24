@@ -93,7 +93,23 @@ class R73DownloadFoldersDeviceTest {
         if (Edition.isTv) n.performSemanticsAction(SemanticsActions.OnClick) else n.performClick()
         rule.waitForIdle()
     }
-    private fun ls(path: String) = FirstRun.shell("ls -1 \"$path\"").trim()
+    // The test shell (UiAutomation) passes quotes as they are, so a path with spaces can't be named in a command:
+    // list the nearest folder without spaces recursively and read the wanted folder out of that.
+    private fun entries(path: String): Map<String, Long> {
+        val parts = path.split('/')
+        val top = parts.takeWhile { ' ' !in it }.joinToString("/")
+        val out = mutableMapOf<String, Long>()
+        var dir = ""
+        FirstRun.shell("ls -lR $top").lines().forEach { line ->
+            if (line.endsWith(":") && line.startsWith("/")) { dir = line.dropLast(1); return@forEach }
+            if (dir != path || line.isBlank() || line.startsWith("total")) return@forEach
+            val f = line.trim().split(Regex("\\s+"), limit = 8)
+            if (f.size == 8) out[f[7]] = f[4].toLongOrNull() ?: -1L
+        }
+        return out
+    }
+    private fun ls(path: String) = entries(path).keys.sorted().joinToString("\n")
+    private fun sizeOf(path: String) = entries(path.substringBeforeLast('/'))[path.substringAfterLast('/')] ?: -1L
 
     @Before fun setUp() {
         FirstRun.grant()
@@ -109,7 +125,7 @@ class R73DownloadFoldersDeviceTest {
         runCatching { runBlocking { NovelOffline.deleteBook(ctx, plugin, novel.path) } }
         runCatching { OnlineDownloads.delete(ctx, "yu_r73_df_ep") }
         FirstRun.shell("rm -rf $base")
-        FirstRun.shell("rm -rf \"/sdcard/Movies/Yumeiro/Anime/$title\"")
+        FirstRun.shell("find /sdcard/Movies/Yumeiro/Anime -maxdepth 1 -name ${title.replace(' ', '?')} -exec rm -rf {} +")
     }
 
     /** Picks [base] in the system folder picker (DocumentsUI) that "Choose a folder" opened. */
@@ -191,7 +207,7 @@ class R73DownloadFoldersDeviceTest {
         val listed = ls(epDir)
         log("episode folder: $listed")
         assertTrue("the episode in Anime/<Title>: $listed", listed.contains("S01E05 Romance Dawn.mp4"))
-        assertEquals("the whole file", (64 * 1024).toString(), FirstRun.shell("stat -c %s \"$epDir/S01E05 Romance Dawn.mp4\"").trim())
+        assertEquals("the whole file", (64 * 1024).toLong(), sizeOf("$epDir/S01E05 Romance Dawn.mp4"))
         assertTrue("the app copy is removed", !app.exists())
         assertTrue("deleting removes the file", deleteDoc(uri!!))
         assertTrue("file gone: ${ls(epDir)}", !ls(epDir).contains("Romance Dawn"))
@@ -206,7 +222,7 @@ class R73DownloadFoldersDeviceTest {
             android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(root()!!, android.provider.DocumentsContract.getTreeDocumentId(root()!!)),
             null, null, null, null)?.use { it.count } ?: 0
         assertTrue("category folders listed through the picked tree ($cbz)", cbz >= 2)
-        val bytes = FirstRun.shell("stat -c %s \"$mDir/0001 - Into the Woods.cbz\"").trim().toLongOrNull() ?: 0L
+        val bytes = sizeOf("$mDir/0001 - Into the Woods.cbz")
         assertTrue("the CBZ has data ($bytes)", bytes > 300)
         // Read it back through the app's own access to the tree and count the pages.
         val doc = treeChild(listOf("Manga", manga.title, "0001 - Into the Woods.cbz"))
@@ -215,7 +231,7 @@ class R73DownloadFoldersDeviceTest {
         runBlocking { NovelOffline.save(ctx, novel, novelCh) { "<p>Yu R73 saved novel text</p>" } }
         val nList = ls("$base/Novels/${novel.name}")
         assertTrue("the novel chapter: $nList", nList.contains("0001 - The First Night.html"))
-        assertTrue("its text", FirstRun.shell("cat \"$base/Novels/${novel.name}/0001 - The First Night.html\"").contains("Yu R73 saved novel text"))
+        assertTrue("its text", ctx.contentResolver.openInputStream(treeChild(listOf("Novels", novel.name, "0001 - The First Night.html")))!!.use { String(it.readBytes()) }.contains("Yu R73 saved novel text"))
         log("R73DF_RESULT c PASS")
 
         // d. back to the default

@@ -58,6 +58,12 @@ class R73OpeningToggleDeviceTest {
         }
     }
 
+    /**
+     * The test's frame clock drives every composition (run 51573162034: polled with a plain sleep, nothing advanced it,
+     * so the opening's motion never started on the old code nor the new). One frame step per poll.
+     */
+    private fun tick() { runCatching { rule.mainClock.advanceTimeBy(40) }; Thread.sleep(15) }
+
     /** A cold start; returns (opening seen, ms until Home's bar). */
     private fun start(): Pair<Boolean, Long> {
         runCatching { scenario?.close() }
@@ -70,11 +76,11 @@ class R73OpeningToggleDeviceTest {
         while (SystemClock.uptimeMillis() < end) {
             if (has("splash_screen_root")) seen = true
             if (!has("splash_screen_root") && home()) { homeAt = SystemClock.uptimeMillis() - t0; break }
-            Thread.sleep(40)
+            tick()
         }
         // A short watch after Home, so a late opening is caught too.
         val until = SystemClock.uptimeMillis() + 2_500
-        while (SystemClock.uptimeMillis() < until) { if (has("splash_screen_root")) seen = true; Thread.sleep(40) }
+        while (SystemClock.uptimeMillis() < until) { if (has("splash_screen_root")) seen = true; tick() }
         log("start seen=$seen homeAt=$homeAt probe=${SplashProbe.dump()}")
         assertTrue("Home after the start · ${FirstRun.onScreen(rule)}", homeAt >= 0)
         return seen to homeAt

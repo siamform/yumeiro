@@ -100,6 +100,8 @@ class R73SwipeEpisodesDeviceTest {
 
     private fun openFirstClip() {
         PlaybackDiagnostics.reset("")
+        // Back out of the Settings page the switch is on (a sub-page hides the tab bar; run 51573162034).
+        repeat(3) { if (has("subpage_back") && !FirstRun.hasNav(rule, "nav_tab_yumix")) { runCatching { FirstRun.tapVisible(rule, "subpage_back") }; rule.waitForIdle() } }
         FirstRun.toTabs(rule)
         wait("Videos tab") { FirstRun.hasNav(rule, "nav_tab_yumix") }
         FirstRun.tapVisible(rule, "nav_tab_yumix")

@@ -206,7 +206,10 @@ class R73MomentBookmarkDeviceTest {
         wait("title page", 30_000) { has("online_detail_list") }
         runCatching { rule.onAllNodesWithTag("online_detail_list", true)[0].performScrollToNode(hasTestTag("moment_line_0")) }
         settle(600)
-        wait("the bookmark on the title page", 15_000) { has("moment_line_0") }
+        // The list loads after the page (pixel_3a api33, run 51573162034): scroll again until it is there.
+        wait("the bookmark on the title page", 20_000) {
+            has("moment_line_0") || run { runCatching { rule.onAllNodesWithTag("online_detail_list", true)[0].performScrollToNode(hasTestTag("moment_line_0")) }; has("moment_line_0") }
+        }
         val line = textOf("moment_line_0")
         log("line: $line")
         assertTrue("S01E05 - 0:2x - <date>: '$line'", Regex("""^S01E05 - 0:(19|2\d) - \d{1,2} \S+ \d{4}$""").matches(line))
