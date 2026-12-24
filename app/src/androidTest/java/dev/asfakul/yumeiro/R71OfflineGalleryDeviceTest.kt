@@ -5,12 +5,16 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -55,7 +59,11 @@ class R71OfflineGalleryDeviceTest {
         runCatching { rule.waitUntil(ms) { ok() } }.onFailure { throw AssertionError("timed out: $what", it) }
     }
     // Scroll only when the node sits in a scrolling list (a grid cell or a sheet row may not).
-    private fun click(t: String) { runCatching { rule.onNodeWithTag(t, true).performScrollTo() }; rule.onNodeWithTag(t, true).performClick(); rule.waitForIdle() }
+    private fun click(t: String) {
+        // A row below the fold of the lazy page is not composed yet (TV landscape): scroll the list to it first.
+        if (tagged(t).isEmpty()) runCatching { rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasTestTag(t)) }
+        runCatching { rule.onNodeWithTag(t, true).performScrollTo() }; rule.onNodeWithTag(t, true).performClick(); rule.waitForIdle()
+    }
 
     private val done = System.currentTimeMillis() - 60_000
     private val song = OnlineDownloads.Item(
