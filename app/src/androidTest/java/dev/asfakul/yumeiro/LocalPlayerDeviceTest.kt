@@ -200,14 +200,16 @@ class LocalPlayerDeviceTest {
 
     @Test fun b_reopeningTheClipResumes() {
         openClipFromDevice()
-        // Seek to 7 s, let it play a moment, then close.
-        rule.runOnUiThread { PlaybackSession.playerForTest?.seekTo(7_000) }
-        wait("past 7 s", 10_000) { (onPlayer { it.currentPosition } ?: 0) >= 7_000 }
+        // The app must play at normal speed: a real speed bug fails here, not as a lost resume point.
+        assertEquals("plays at 1x", 1f, onPlayer { it.playbackParameters.speed } ?: 1f, 0.001f)
+        // r73 (weekly 51632555911 and main 51646959608, api36 + api33): the CI emulator's audio sink runs fast
+        // ("AudioTrack: device stall time corrected"), so 7 s -> 12 s passed in 1.3-1.6 s of wall time and the
+        // clip ended before the close, which clears the resume point by design (past 95 % = finished,
+        // MediaRepository.updateVideoProgress). Pause first, then seek: the resume point is the same, and it no
+        // longer depends on how fast the emulator plays audio.
+        rule.runOnUiThread { PlaybackSession.playerForTest?.let { it.playWhenReady = false; it.seekTo(7_000) } }
+        wait("at 7 s", 10_000) { (onPlayer { it.currentPosition } ?: 0) >= 6_500 }
         pause(1_500)
-        // Pause before closing: the clip is 12 s and a close past 95 % counts as finished (the
-        // resume point is cleared, MediaRepository.updateVideoProgress), which api36 reached in
-        // 43709093938 while walking to the floating window's Close button.
-        rule.runOnUiThread { PlaybackSession.playerForTest?.playWhenReady = false }
         val left = onPlayer { it.currentPosition } ?: 0
         log("left at ${left}ms")
         // Back is stepped by design (VideoPlayerModal BackHandler): a key Back first hides the
