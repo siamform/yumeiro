@@ -39,7 +39,7 @@ import org.junit.runner.RunWith
  * any other way keeps the Default player.
  *  a. Live = Ask each time, Default = Yumeiro: the channel asks, the plain link does not;
  *  b. Live = Yumeiro player, Default = Ask: the channel plays without asking, the plain link asks;
- *  c. Live = an installed player (a test stub turned on for this test only): the channel is handed to that app;
+ *  c. Live = an installed player (a test stub that only matches this test's server): the channel is handed to that app;
  *  d. Settings → Video quality & playback lists Same as videos, Yumeiro player, Ask every time (installed players
  *     follow; the stub lives in the test package, which the list hides like Yumeiro itself).
  * Log tag R72LIVE: R72LIVE_RESULT <part> PASS, RESULT PASS.
@@ -55,6 +55,11 @@ class R72LivePlayerDeviceTest {
     private var wasDefault = VideoPrefs.DefaultPlayer.YUMEIRO
     private var wasLive = LivePlayer.SAME
     private var wasExt = ""
+    /** What the stub player was handed (it reports by broadcast from its own process). */
+    @Volatile private var handed: String? = null
+    private val got = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context?, i: android.content.Intent?) { handed = i?.getStringExtra("uri") ?: "" }
+    }
 
     private fun log(s: String) = Log.i("R72LIVE", s)
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
@@ -88,6 +93,7 @@ class R72LivePlayerDeviceTest {
                 MockResponse.Builder().code(200).setHeader("Content-Type", "video/mp4").body(Buffer().write(bytes)).build()
         }
         server.start()
+        androidx.core.content.ContextCompat.registerReceiver(ctx, got, android.content.IntentFilter(StubLiveActivity.ACTION_GOT), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
         FirstRun.toTabs(rule)
         FirstRun.dismissPrompts(rule)
     }
@@ -96,6 +102,7 @@ class R72LivePlayerDeviceTest {
         runCatching { rule.runOnUiThread { PlaybackSession.releaseNow() } }
         VideoPrefs.setDefaultPlayer(ctx, wasDefault); VideoPrefs.setLivePlayer(ctx, wasLive); VideoPrefs.setExternalApp(ctx, wasExt)
         runCatching { server.close() }
+        runCatching { ctx.unregisterReceiver(got) }
     }
 
     private var n = 0
@@ -106,7 +113,7 @@ class R72LivePlayerDeviceTest {
         val req = StreamRequest(url = server.url("/r72live/$n.mp4").toString(), title = if (live) "R72 Channel $n" else "R72 Link $n", format = StreamFormat.PROGRESSIVE)
         rule.runOnUiThread { IncomingMedia.open(ctx, req, recent = if (live) IncomingMedia.Recent.LIVE else IncomingMedia.Recent.NONE) }
         wait("player for ${if (live) "channel" else "link"} $n", 30_000) {
-            has("ask_player_yumeiro") || PlaybackDiagnostics.state.value.firstFrame || StubLiveActivity.lastUri != null
+            has("ask_player_yumeiro") || PlaybackDiagnostics.state.value.firstFrame || handed != null
         }
         Thread.sleep(1_500); rule.waitForIdle()
         return has("ask_player_yumeiro")
@@ -159,16 +166,16 @@ class R72LivePlayerDeviceTest {
         log("R72LIVE_CASE c players=${ExternalPlayers.players(ctx).map { it.pkg }}")
         VideoPrefs.setDefaultPlayer(ctx, VideoPrefs.DefaultPlayer.YUMEIRO)
         VideoPrefs.setLivePlayer(ctx, LivePlayer.app(inst.context.packageName))
-        StubLiveActivity.lastUri = null
+        handed = null
         open(live = true)
-        wait("the channel is handed to the chosen app", 15_000) { StubLiveActivity.lastUri != null }
-        log("R72LIVE_CASE c handed=${StubLiveActivity.lastUri}")
-        assertTrue("the channel's own link reached the app", StubLiveActivity.lastUri!!.contains("/r72live/"))
+        wait("the channel is handed to the chosen app", 15_000) { handed != null }
+        log("R72LIVE_CASE c handed=${handed}")
+        assertTrue("the channel's own link reached the app", handed!!.contains("/r72live/"))
         close()
-        StubLiveActivity.lastUri = null
+        handed = null
         open(live = false)
         Thread.sleep(2_000)
-        assertTrue("a plain link is not handed over (Default = Yumeiro)", StubLiveActivity.lastUri == null)
+        assertTrue("a plain link is not handed over (Default = Yumeiro)", handed == null)
         close()
         log("R72LIVE_RESULT c PASS")
 
