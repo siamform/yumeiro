@@ -46,7 +46,7 @@ class R73NovelSourceryDeviceTest {
     }
 
     @Test
-    fun novelSourceryRepositoryWorksFromNovels() = runBlocking {
+    fun novelSourceryRepositoryWorksFromNovels(): Unit = runBlocking {
         NovelSources.ensureLoaded(ctx)
         runCatching { TachiyomiExtensions.reload(ctx) }
 
