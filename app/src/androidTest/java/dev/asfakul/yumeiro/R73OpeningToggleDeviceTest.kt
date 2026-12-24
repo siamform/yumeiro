@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.semantics.getOrNull
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log

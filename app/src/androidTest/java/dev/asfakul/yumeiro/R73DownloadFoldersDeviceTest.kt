@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.semantics.getOrNull
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color

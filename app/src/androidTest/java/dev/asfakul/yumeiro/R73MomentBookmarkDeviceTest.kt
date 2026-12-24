@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro
 
+import androidx.compose.ui.semantics.getOrNull
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
