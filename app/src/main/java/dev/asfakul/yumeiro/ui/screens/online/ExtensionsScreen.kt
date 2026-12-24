@@ -580,7 +580,7 @@ private fun InstalledCard(
                 if (!selecting && plugin?.openSettings != null && ext.enabled) IconButton(onClick = { openSettings() }, modifier = Modifier.testTag("extension_settings_${ext.internalName}")) {
                     Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = TextSecondary)
                 }
-                if (!selecting) IconButton(onClick = { menu = true }) {
+                if (!selecting) IconButton(onClick = { menu = true }, modifier = Modifier.testTag("extension_more_${ext.internalName}")) {
                     Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = TextSecondary)
                     dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (plugin?.openSettings != null && ext.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.settings)) }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { menu = false; openSettings() })
