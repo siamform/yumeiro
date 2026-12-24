@@ -37,7 +37,6 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.Inet4Address
-import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
@@ -143,7 +142,9 @@ object TvSyncLink {
             return s.localPort
         }
 
-        private fun serve(c: Context, sock: Socket) = sock.use {
+        private fun serve(c: Context, sock: Socket) { sock.use { serveIn(c, sock) } }
+
+        private fun serveIn(c: Context, sock: Socket) {
             sock.soTimeout = 15_000
             val input = sock.getInputStream()
             val head = ByteArrayOutputStream()
@@ -170,7 +171,7 @@ object TvSyncLink {
                 p.edit().putLong("seq", state.seq).apply()
             }
             reply(sock, 202, """{"ok":true}""")
-            scope.launch { apply(c, state) }
+            scope.launch { applyState(c, state) }
         }
 
         private fun reply(sock: Socket, code: Int, json: String) {
@@ -187,7 +188,7 @@ object TvSyncLink {
         }.getOrDefault(emptyMap())
 
         /** Applies the phone's extensions here. */
-        suspend fun apply(c: Context, state: TvSync.State) = applying.withLock {
+        suspend fun applyState(c: Context, state: TvSync.State): Unit = applying.withLock {
             _status.value = _status.value.copy(working = true)
             try {
                 ExtensionManager.ensureLoaded(c)
@@ -233,6 +234,7 @@ object TvSyncLink {
                 prefs(c).edit().putStringSet("from_phone", given).putString("aliases", JSONObject(alias as Map<*, *>).toString())
                     .putString("last_from", state.from).putLong("last_at", System.currentTimeMillis()).apply()
                 _status.value = _status.value.copy(lastFrom = state.from, lastAt = System.currentTimeMillis(), lastInstalled = installed, lastRemoved = removed, lastFailed = failed, working = false)
+                Unit
             } finally {
                 _status.value = _status.value.copy(working = false)
             }
