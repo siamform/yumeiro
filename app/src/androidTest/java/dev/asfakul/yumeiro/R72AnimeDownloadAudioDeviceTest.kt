@@ -110,7 +110,13 @@ class R72AnimeDownloadAudioDeviceTest {
                 }
                 log("R72DLA_DL ${api.name} status=${now?.status} file=${now?.fileName} bytes=${now?.bytes} hls=${now?.isHls} dash=${now?.isDash} " +
                     "audioUrl=${now?.audioUrl != null} moreAudio=${now?.moreAudio?.size} url=${now?.url?.take(90)} error='${now?.error}'")
-                if (now?.status != Status.DONE) { OnlineDownloads.delete(ctx, item.id); started -= item.id; continue }
+                if (now?.status != Status.DONE) {
+                    OnlineDownloads.delete(ctx, item.id); started -= item.id
+                    // Still RUNNING with data after DOWNLOAD_MS: the link works but this network is too slow for a whole
+                    // episode (TV api24 run 51620099595: 157 MB of HLS in 7 min). Trying more titles only runs the job out.
+                    if (now?.status == Status.RUNNING && now.bytes > 0L) return "SKIP" to "download still running after ${DOWNLOAD_MS / 60_000} min (bytes=${now.bytes}): too slow on this network"
+                    continue
+                }
                 val file = OnlineDownloads.fileOf(ctx, now).takeIf { it.isFile } ?: return "FAIL" to "DONE but no file"
                 val report = inspect(file)
                 val play = playAudio(file)
