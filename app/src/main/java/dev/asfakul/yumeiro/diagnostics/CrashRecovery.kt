@@ -114,6 +114,8 @@ class CrashRecoveryActivity : Activity() {
 
         val tryAgain = button(R.string.try_again, Color.BLACK, pill(ACCENT, 0), "crash_recovery_try_again") { tryAgain() }
         tryAgain.contentDescription = tryAgain.text
+        // Remote / keyboard: the first key lands on Try again (touch mode keeps buttons unfocused, as everywhere).
+        if (android.os.Build.VERSION.SDK_INT >= 26) tryAgain.isFocusedByDefault = true
         val close = button(R.string.close, Color.WHITE, pill(Color.TRANSPARENT, Color.parseColor("#4DFFFFFF")), "crash_recovery_close") {
             finishAndRemoveTask(); Runtime.getRuntime().exit(0)
         }

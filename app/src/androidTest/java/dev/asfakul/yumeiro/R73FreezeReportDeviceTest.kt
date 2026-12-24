@@ -43,6 +43,7 @@ class R73FreezeReportDeviceTest {
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             SystemClock.sleep(2_500) // the watchdog pings once a second; let it settle on the idle app
             val reportsBefore = CrashLog.list(ctx).map { r -> r.file.name }.toSet()
+            val wallStart = System.currentTimeMillis() // only entries of this freeze count (start-up can stall on an emulator)
             val started = CountDownLatch(1)
             val frozen = AtomicBoolean(true)
             Handler(Looper.getMainLooper()).post {
@@ -54,7 +55,7 @@ class R73FreezeReportDeviceTest {
             val t0 = SystemClock.uptimeMillis()
             SystemClock.sleep(5_000)
             val stillFrozen = frozen.get()
-            val entry = DiagLog.events().lastOrNull { e -> e.cat == DiagLog.Cat.FREEZE && e.msg.contains("still not responding") }
+            val entry = DiagLog.events().lastOrNull { e -> e.cat == DiagLog.Cat.FREEZE && e.at >= wallStart && e.msg.contains("still not responding") }
             val report = CrashLog.list(ctx).firstOrNull { r -> r.kind == "Freeze" && r.file.name !in reportsBefore }
             val reportText = report?.file?.readText().orEmpty()
             log("after ${SystemClock.uptimeMillis() - t0} ms: stillFrozen=$stillFrozen entry=${entry?.msg} report=${report?.file?.name}")

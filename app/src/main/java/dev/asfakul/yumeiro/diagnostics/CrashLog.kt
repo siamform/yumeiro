@@ -81,18 +81,41 @@ object CrashLog {
         runCatching { write(d, "Handled", where, error) }
     }
 
-    /** Item 70 C: the main thread is frozen right now; kept as a "Freeze" report with its stack (written before an ANR kill). */
+    /**
+     * Item 70 C: the main thread is frozen right now; kept as a "Freeze" report with its stack (written before an ANR
+     * kill). One report per frozen place a minute, and at most [FREEZE_CAP] in [FREEZE_WINDOW_MS]: a stuck app must not
+     * fill the 25 slots, and one freeze (a slow first draw) must not hide a different one right after it.
+     */
     fun freeze(where: String, mainStack: Array<StackTraceElement>) {
         val d = dir ?: return
-        val now = android.os.SystemClock.uptimeMillis()
-        if (lastFreeze != 0L && now - lastFreeze < FREEZE_GAP_MS) return // one freeze report a minute: a stuck app must not fill the 25 slots
-        lastFreeze = now
+        if (!freezeGate.allow(freezeGate.keyOf(mainStack), android.os.SystemClock.uptimeMillis())) return
         val trace = MainThreadFrozen(where).apply { stackTrace = mainStack }
         runCatching { write(d, "Freeze", where, trace) }
     }
 
-    private const val FREEZE_GAP_MS = 60_000L
-    @Volatile private var lastFreeze = 0L
+    /** Pure rate limit for [freeze] (unit-tested). */
+    internal class FreezeGate(private val samePlaceMs: Long = 60_000L, private val cap: Int = FREEZE_CAP, private val windowMs: Long = FREEZE_WINDOW_MS) {
+        private val lastByKey = HashMap<String, Long>()
+        private val recent = ArrayDeque<Long>()
+
+        /** The frozen place: the first app frame, else the top frame. */
+        fun keyOf(stack: Array<StackTraceElement>): String =
+            (stack.firstOrNull { it.className.startsWith("dev.asfakul.") } ?: stack.firstOrNull())?.let { "${it.className}.${it.methodName}" } ?: "?"
+
+        @Synchronized fun allow(key: String, now: Long): Boolean {
+            while (recent.isNotEmpty() && now - recent.first() >= windowMs) recent.removeFirst()
+            val last = lastByKey[key]
+            if (last != null && now - last < samePlaceMs) return false
+            if (recent.size >= cap) return false
+            lastByKey[key] = now
+            recent.addLast(now)
+            return true
+        }
+    }
+
+    private const val FREEZE_CAP = 3
+    private const val FREEZE_WINDOW_MS = 10 * 60_000L
+    private val freezeGate = FreezeGate()
 
     /** Carries the frozen main thread's stack in a report; never thrown. */
     class MainThreadFrozen(message: String) : Throwable(message)

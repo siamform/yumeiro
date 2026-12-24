@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
  * replaced, because this test lives in the app's process.
  *  a. the report is written with its type (Unknown, fatal) and the crash message;
  *  b. the recovery screen opens in the separate :restart process with the message, Try again and Close;
- *  c. Try again has focus first (TV remote);
+ *  c. Try again has focus first with a remote or keyboard (the first D-pad key lands on it);
  *  d. Try again opens Yumeiro again and the recovery screen is gone.
  * Log tag R73CR: R73CR_RESULT <part> PASS, RESULT PASS.
  */
@@ -74,6 +74,12 @@ class R73CrashRecoveryDeviceTest {
             assertTrue("b: the screen is not in the :restart process", restartProcessRunning())
             log("R73CR_RESULT b PASS")
 
+            // A phone starts in touch mode, where Android focuses no button; the first D-pad key (TV remote,
+            // keyboard) leaves touch mode and must land on Try again.
+            if (!device.findObject(By.text(ctx.getString(R.string.try_again))).isFocused) {
+                device.pressDPadDown()
+                SystemClock.sleep(500)
+            }
             val tryAgain = device.findObject(By.text(ctx.getString(R.string.try_again)))
             assertTrue("c: Try again is not focused first", tryAgain.isFocused)
             log("R73CR_RESULT c PASS")
