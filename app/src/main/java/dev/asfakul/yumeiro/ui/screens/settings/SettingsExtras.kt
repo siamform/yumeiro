@@ -407,6 +407,14 @@ fun VideoPlayerSettingsCard() {
         SettingsToggleRow(tr(R.string.picture_in_picture_2, "Picture-in-picture"), tr(R.string.show_the_pip_button_and_shrink, "Show the PiP button and shrink the video into a floating window when you leave the app. Off: PiP is disabled"), pip,
             { PlayerSettings.setAutoPip(context, it) }, "toggle_auto_pip")
         SettingsDivider()
+        // r73 item 55 (StreamLah #47): swipe up / down between episodes (vertical mode), or brightness / volume only.
+        if (!dev.asfakul.yumeiro.Edition.isTv) {
+            val swipeEps by PlayerSettings.swipeEpisodes.collectAsState()
+            SettingsToggleRow(tr(R.string.swipe_between_episodes, "Swipe between episodes"),
+                tr(R.string.swipe_between_episodes_desc, "In the full-screen vertical player, swipe up in the middle for the next episode and down for the previous one. Off: up and down swipes only change brightness and volume"),
+                swipeEps, { PlayerSettings.setSwipeEpisodes(context, it) }, "toggle_swipe_episodes")
+            SettingsDivider()
+        }
         // Issue #91 (comments): start videos in full screen, and hide the device's own videos.
         if (!dev.asfakul.yumeiro.Edition.isTv) {
             StartOrientationChoice()

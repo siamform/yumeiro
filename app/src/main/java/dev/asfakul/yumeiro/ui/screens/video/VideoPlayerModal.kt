@@ -1465,6 +1465,7 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.VERTICAL_MODE)
     }
     var verticalMode by remember { mutableStateOf(false) }
+    val swipeEpisodes by dev.asfakul.yumeiro.player.PlayerSettings.swipeEpisodes.collectAsState()
     var verticalLeft by remember { mutableStateOf(false) }
     val portraitVideo = activeVideoFormat?.let { VerticalMode.isPortrait(it.width, it.height, it.rotationDegrees, it.pixelWidthHeightRatio) } == true
     LaunchedEffect(portraitVideo, minimized, isInPipMode, verticalModeOn) {
@@ -2436,7 +2437,7 @@ private fun VideoPlayerModalContent(
                 // Swipe down from the centre: leave fullscreen, or shrink to the floating player.
                 onSwipeDown = when {
                     isScreenLocked -> null
-                    verticalMode -> when (VerticalMode.swipeDown(hasPreviousVideo, isScreenLocked)) {
+                    verticalMode -> when (VerticalMode.swipeDown(hasPreviousVideo, isScreenLocked, swipeEpisodes)) {
                         VerticalMode.Swipe.PREVIOUS -> ({ onPreviousVideo() })
                         VerticalMode.Swipe.LEAVE -> ({ isFullscreen = false })
                         else -> null
@@ -2446,7 +2447,7 @@ private fun VideoPlayerModalContent(
                     else -> null
                 },
                 onSwipeDownProgress = { if (!verticalMode) swipeDownPx = it },
-                onSwipeUp = if (verticalMode && VerticalMode.swipeUp(nextVideo != null, isScreenLocked) == VerticalMode.Swipe.NEXT) ({ onNextVideo() }) else null,
+                onSwipeUp = if (verticalMode && VerticalMode.swipeUp(nextVideo != null, isScreenLocked, swipeEpisodes) == VerticalMode.Swipe.NEXT) ({ onNextVideo() }) else null,
                 // YouTube style: touch and hold the video, then slide down → picture-in-picture
                 // (the in-app floating player where system PiP isn't available).
                 onHoldSwipeDown = when {

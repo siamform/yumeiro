@@ -21,6 +21,9 @@ object PlayerSettings {
     val backgroundPlay: StateFlow<Boolean> = _backgroundPlay.asStateFlow()
     private val _autoPip = MutableStateFlow(true)
     val autoPip: StateFlow<Boolean> = _autoPip.asStateFlow()
+    /** r73 item 55 (StreamLah #47): a swipe up / down in the centre changes the episode (vertical mode). Off: only brightness / volume. */
+    private val _swipeEpisodes = MutableStateFlow(true)
+    val swipeEpisodes: StateFlow<Boolean> = _swipeEpisodes.asStateFlow()
     /** What Back does while a video plays: shrink to the floating player, system PiP, or close. */
     enum class BackAction(val label: String, val detail: String) {
         MINIMIZE(tr(R.string.floating_player, "Floating player"), tr(R.string.shrink_into_a_small_player_over, "Shrink into a small player over the app so you can keep browsing (like YouTube). Leaving the app turns it into picture-in-picture")),
@@ -71,6 +74,7 @@ object PlayerSettings {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         _backgroundPlay.value = p.getBoolean("background_play", false)
         _autoPip.value = p.getBoolean("auto_pip", true)
+        _swipeEpisodes.value = p.getBoolean("swipe_episodes", true)
         _captionsDefault.value = p.getBoolean("captions_default", true)
         _volumeBoost.value = p.getBoolean("volume_boost", true)
         _backAction.value = backActionFrom(p.getString(KEY_BACK_ACTION, null), p.getString("back_action", null))
@@ -94,6 +98,7 @@ object PlayerSettings {
 
     fun setBackgroundPlay(c: Context, v: Boolean) { _backgroundPlay.value = v; put(c, "background_play", v) }
     fun setAutoPip(c: Context, v: Boolean) { _autoPip.value = v; put(c, "auto_pip", v) }
+    fun setSwipeEpisodes(c: Context, v: Boolean) { _swipeEpisodes.value = v; put(c, "swipe_episodes", v) }
     fun setBackAction(c: Context, v: BackAction) { _backAction.value = v; put(c, KEY_BACK_ACTION, v.name) }
 
     // v2: the default moved from system PiP (which shrank the whole app) to the in-app floating
