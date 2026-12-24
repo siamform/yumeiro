@@ -176,7 +176,7 @@ class R72SeanimeDeviceTest {
                     }
                     "/s/eps" -> ok("""[{"id":"e2","number":2,"url":"u2"},{"id":"e1","number":1,"url":"u1","title":"Romance Dawn"}]""")
                     "/s/src" -> ok("""{"hls":"$base/v/${request.url.queryParameter("ep")}/master.m3u8","sub":"$base/v/en.vtt"}""")
-                    "/m/search" -> ok("""[{"id":"yu-comic","title":"Yu Comic ${q}","image":"$base/m/c.jpg"}]""")
+                    "/m/search" -> ok("""[{"id":"yu-comic","title":"Yu Comic $q","image":"$base/m/c.jpg"}]""")
                     "/m/ch" -> ok("""[{"id":"c1","url":"","title":"Start","chapter":"1","index":0},{"id":"c2","url":"","title":"Next","chapter":"2","index":1}]""")
                     "/m/read/c1" -> ok("<div><img src='$base/m/p1.png'><img src='$base/m/p2.png'></div>", "text/html")
                     "/t/search" -> ok(

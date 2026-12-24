@@ -1013,7 +1013,6 @@ private fun NextEpisodeBell(d: OnlineDetail) {
     }
 }
 
-
 /** r73 item 54: the title's bookmarked moments (nothing is drawn while there are none). */
 @Composable
 private fun MomentBookmarksSection(d: OnlineDetail, version: String) {
@@ -1044,7 +1043,6 @@ private fun MomentBookmarksSection(d: OnlineDetail, version: String) {
         }
     }
 }
-
 
 /** r73 item 56: the text to search for (spaces tidied), or null when there is none. */
 internal fun searchAllQuery(text: String): String? = text.trim().replace(Regex("\\s+"), " ").takeIf { it.isNotEmpty() }

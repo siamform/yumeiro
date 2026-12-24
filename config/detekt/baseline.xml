@@ -75,6 +75,8 @@
     <ID>ComplexCondition:LinkChain.kt$LinkChain$px &lt; 0 || py &lt; 0 || px &gt; web.width || py &gt; web.height</ID>
     <ID>ComplexCondition:LinkChain.kt$LinkChain$vw &lt;= 0 || vh &lt;= 0 || web.width &lt;= 0 || web.height &lt;= 0</ID>
     <ID>ComplexCondition:LiveChannelFeed.kt$LiveChannelFeed$e.category.equals(LiveCountry.name(code, java.util.Locale.ENGLISH), ignoreCase = true) || e.category.equals(LiveCountry.name(code, locale), ignoreCase = true) || e.category.equals(code, ignoreCase = true) || code.equals(iso.getOrPut(e.category) { LiveFind.isoForName(e.category) }, ignoreCase = true)</ID>
+    <ID>ComplexCondition:LiveGuide.kt$LiveGuide$t.length &lt; 19 || t[4] != '-' || t[7] != '-' || t[10] != 'T' || t[13] != ':' || t[16] != ':'</ID>
+    <ID>ComplexCondition:LiveGuide.kt$LiveGuide$tail.length &gt;= 6 &amp;&amp; (tail[0] == '+' || tail[0] == '-') &amp;&amp; tail[3] == ':'</ID>
     <ID>ComplexCondition:M3uParser.kt$M3uParser$baseUrl != null &amp;&amp; (title.isNotEmpty() || logo != null || group != null) &amp;&amp; line0.isNotEmpty() &amp;&amp; !line0.startsWith("#") &amp;&amp; !URL_LINE.matches(line0.substringBefore('|'))</ID>
     <ID>ComplexCondition:MTPlayerApp.kt$!showSplash &amp;&amp; !setupOpen &amp;&amp; activePlayingVideo == null &amp;&amp; !(isNowPlayingExpanded &amp;&amp; playbackState.currentTrack != null)</ID>
     <ID>ComplexCondition:MTPlayerApp.kt$(yumixFloats &amp;&amp; yumixHeaderHidden) || (chromeFollows &amp;&amp; chromeHidden)</ID>
@@ -109,6 +111,7 @@
     <ID>ComplexCondition:PlaylistStore.kt$PlaylistStore$saved == null || migrated || newDefaults.isNotEmpty() || offeredChanged || saved.optInt("version", 1) &lt; STORE_VERSION</ID>
     <ID>ComplexCondition:RecoveryRouter.kt$RecoveryRouter$(refused || f.isNetwork) &amp;&amp; i.canRefresh &amp;&amp; i.refreshAttempts &lt; MAX_REFRESHES</ID>
     <ID>ComplexCondition:RepoFormats.kt$RepoFormats$c.isLetterOrDigit() || c == '-' || c == '_' || c == '.'</ID>
+    <ID>ComplexCondition:ScriptRuntime.kt$ScriptRuntime$invoker == "__invokeSky" || invoker == "__invokeZan" || invoker == "__invokeSora" || invoker == "__invokeSea"</ID>
     <ID>ComplexCondition:SearchFilters.kt$SearchFilters$!check(e != null, e != null &amp;&amp; (episodesMin == null || e &gt;= episodesMin) &amp;&amp; (episodesMax == null || e &lt;= episodesMax))</ID>
     <ID>ComplexCondition:SearchFilters.kt$SearchFilters$(yearFrom != null || yearTo != null) &amp;&amp; !check(year != null, year != null &amp;&amp; (yearFrom == null || year &gt;= yearFrom) &amp;&amp; (yearTo == null || year &lt;= yearTo))</ID>
     <ID>ComplexCondition:ShortsPlayer.kt$ShortsWindow$fitLandscape &amp;&amp; width &gt; 0 &amp;&amp; height &gt; 0 &amp;&amp; width &gt; height</ID>
@@ -120,6 +123,7 @@
     <ID>ComplexCondition:SportsScores.kt$SportsScores$label.isEmpty() || v.isEmpty() || v.length &gt; 16 || !v.any { it.isDigit() }</ID>
     <ID>ComplexCondition:SportsScores.kt$SportsScores$teams != null &amp;&amp; homeId != null &amp;&amp; awayId != null &amp;&amp; state != State.UPCOMING</ID>
     <ID>ComplexCondition:StateViews.kt$AppMessages$!quiet &amp;&amp; cur != null &amp;&amp; cur.quiet &amp;&amp; cur.actionLabel != null &amp;&amp; waiting == null &amp;&amp; cur.text != text.take(240)</ID>
+    <ID>ComplexCondition:StreamAddons.kt$StreamAddons$detail.tmdbId == null &amp;&amp; detail.imdbId.isNullOrBlank() &amp;&amp; !(titleOnly &amp;&amp; detail.name.isNotBlank())</ID>
     <ID>ComplexCondition:StreamLookup.kt$StreamLookup$t.any { it == "tv" || it == "series" || it == "show" || it == "anime" }</ID>
     <ID>ComplexCondition:StreamMediaFactory.kt$SizeProbeDataSource$snap.sizeBytes &lt;= 0 &amp;&amp; snap.uri.isNotBlank() &amp;&amp; (u == snap.uri || u == resolvedUrl)</ID>
     <ID>ComplexCondition:StreamRecovery.kt$PlaybackRecovery$f.isNetwork &amp;&amp; f.errorCode != PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND &amp;&amp; f.errorCode != PlaybackException.ERROR_CODE_IO_NO_PERMISSION &amp;&amp; f.errorCode != PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED &amp;&amp; f.errorCode != PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE</ID>
@@ -266,6 +270,7 @@
     <ID>CyclomaticComplexMethod:Discovery.kt$Discovery$internal fun encodeRec(r: Rec): JSONObject</ID>
     <ID>CyclomaticComplexMethod:DownloadPrompt.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun DownloadPromptHost()</ID>
     <ID>CyclomaticComplexMethod:DownloadPrompt.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun DownloadConfirmBody(req: DownloadPrompt.Request, keep: Boolean, onKeep: (Boolean) -&gt; Unit, dontAsk: Boolean, onDontAsk: (Boolean) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:DownloadSettingsCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun DownloadSettingsCard()</ID>
     <ID>CyclomaticComplexMethod:DownloadSheet.kt$@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class) @Composable internal fun DownloadSheetContent( req: DownloadPrompt.Request, offer: DownloadTracks.Offer?, height: Int, onHeight: (Int) -&gt; Unit, audio: String?, onAudio: (String?) -&gt; Unit, subs: String, onSubs: (String) -&gt; Unit, keep: Boolean, onKeep: (Boolean) -&gt; Unit, dontAsk: Boolean, onDontAsk: (Boolean) -&gt; Unit, onStart: () -&gt; Unit, codec: String? = null, onCodec: (String?) -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:DownloadSheets.kt$@Composable internal fun TitleDownloadButton(d: OnlineDetail, version: String, ordered: List&lt;OnlineEpisode&gt;, season: List&lt;IndexedValue&lt;OnlineEpisode&gt;&gt;, seasonTitle: String?, modifier: Modifier = Modifier, current: Int? = null, onVersion: ((String) -&gt; Unit)? = null, compact: Boolean = false)</ID>
     <ID>CyclomaticComplexMethod:DownloadSheets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun YouTubeDownloadSheet(item: YtItem, onDismiss: () -&gt; Unit)</ID>
@@ -274,9 +279,9 @@
     <ID>CyclomaticComplexMethod:DownloadWorker.kt$DownloadWorker$private suspend fun forced(client: OkHttpClient, item: OnlineDownloads.Item, part: File, progress: (Long, Long) -&gt; Unit, onContainer: (String) -&gt; Unit): Long</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt$DownloadWorker$private suspend fun resolveEpisode(item: OnlineDownloads.Item): OnlineDownloads.Item</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt$DownloadWorker$private suspend fun run(id: String): Result</ID>
-    <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Boolean, onToggle: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (VideoItem) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$fun LazyGridScope.downloadSections( split: DownloadGroups.Split, filter: DownloadFilter, days: Int, open: SnapshotStateList&lt;String&gt;, onPlayVideo: (VideoItem) -&gt; Unit, limitFolders: Int = Int.MAX_VALUE, )</ID>
     <ID>CyclomaticComplexMethod:DramaHealth.kt$DramaHealth$private suspend fun probe(c: DramaCatalog, platform: DramaPlatform, shows: List&lt;DramaShow&gt;): State</ID>
     <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
@@ -307,6 +312,8 @@
     <ID>CyclomaticComplexMethod:ExtensionScanner.kt$ExtensionScanner$internal fun classFacts(d: ByteArray, types: List&lt;String&gt;, strings: List&lt;String&gt;, methodRefs: Array&lt;String?&gt;): Pair&lt;Set&lt;String&gt;, Set&lt;String&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:ExtensionScanner.kt$ExtensionScanner$internal fun parseDex(d: ByteArray): Dex</ID>
     <ID>CyclomaticComplexMethod:ExtensionScanner.kt$ExtensionScanner.Dex$internal fun keys(): Set&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:ExtensionShelf.kt$ExtensionShelf$fun providerOf(e: SourceHub.Ecosystem): Provider?</ID>
+    <ID>CyclomaticComplexMethod:ExtensionShelf.kt$ExtensionShelf$fun rows(): List&lt;Row&gt;</ID>
     <ID>CyclomaticComplexMethod:ExtensionsScreen.kt$@Composable fun ExtensionsScreen( onBack: () -&gt; Unit, onOpenMarket: () -&gt; Unit, onOpenSources: () -&gt; Unit = {}, onOpenScriptRepos: () -&gt; Unit = onOpenSources, onOpenHubTab: (Int) -&gt; Unit = { onOpenSources() }, onOpenNovels: () -&gt; Unit = onOpenSources, )</ID>
     <ID>CyclomaticComplexMethod:ExtensionsScreen.kt$@Composable private fun InstalledCard( ext: InstalledExtension, info: ExtensionManager.LoadInfo, busy: Boolean, update: RemoteExtension?, onToggle: (Boolean) -&gt; Unit, onAuto: (Boolean) -&gt; Unit, onUpdate: () -&gt; Unit, onDelete: () -&gt; Unit, onCheckUpdate: () -&gt; Unit = {}, selecting: Boolean = false, isSelected: Boolean = false, onSelect: () -&gt; Unit = {}, onLongPress: () -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:ExternalDownloader.kt$ExternalDownloader$fun send(context: Context, choice: String, url: String, headers: Map&lt;String, String&gt;, fileName: String?): String?</ID>
@@ -336,6 +343,8 @@
     <ID>CyclomaticComplexMethod:HomeSections.kt$@Composable internal fun HeroCarousel(slides: List&lt;HeroSlide&gt;, tag: String, onOpen: (Int) -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:HubDiscover.kt$HubDiscover$fun parsePage(body: String?): Page?</ID>
     <ID>CyclomaticComplexMethod:IncomingMedia.kt$IncomingMedia$fun handle(context: Context, intent: Intent?): Boolean</ID>
+    <ID>CyclomaticComplexMethod:JellyfinProvider.kt$JellyfinProvider$override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse</ID>
+    <ID>CyclomaticComplexMethod:JellyfinProvider.kt$JellyfinProvider$override suspend fun load(url: String): LoadResponse</ID>
     <ID>CyclomaticComplexMethod:JsBridge.kt$JsBridge$private fun dispatch(ch: String, a: JsonArray): Any?</ID>
     <ID>CyclomaticComplexMethod:JsBridge.kt$JsBridge$private fun http(method: String, a: JsonArray): String</ID>
     <ID>CyclomaticComplexMethod:LanguagePicker.kt$@Composable fun LanguagePickerDialog( title: String, selected: String?, onDismiss: () -&gt; Unit, allowed: Set&lt;String&gt;? = null, allLabel: String? = null, onPick: (String) -&gt; Unit, )</ID>
@@ -352,6 +361,7 @@
     <ID>CyclomaticComplexMethod:LinkChain.kt$LinkChain$fun parse(result: String?): Scan?</ID>
     <ID>CyclomaticComplexMethod:LinkChain.kt$LinkChainPolicy$fun next(st: State, scan: LinkChain.Scan?, url: String, host: String, now: Long, adPage: Boolean = false): Pair&lt;State, Action&gt;</ID>
     <ID>CyclomaticComplexMethod:LiveChannelFeed.kt$LiveChannelFeed$fun build(order: List&lt;String&gt;, lists: Map&lt;String, List&lt;StreamRequest&gt;&gt;): Feed</ID>
+    <ID>CyclomaticComplexMethod:LiveGuide.kt$LiveGuide$fun isoTime(s: String?): Long?</ID>
     <ID>CyclomaticComplexMethod:LiveSources.kt$LiveSources$override fun black(t: Anticipator.Target): Flow&lt;OtherSources.Hit&gt;</ID>
     <ID>CyclomaticComplexMethod:LocalLibrary.kt$LocalLibrary$fun episodeNumber(fileName: String): Float?</ID>
     <ID>CyclomaticComplexMethod:LocalLibrary.kt$LocalLibrary$internal fun encode(list: List&lt;Title&gt;): String</ID>
@@ -424,7 +434,9 @@
     <ID>CyclomaticComplexMethod:OnShortCatalog.kt$OnShortParser$private fun streamsOf(o: JsonObject, referer: String?): DramaStreams?</ID>
     <ID>CyclomaticComplexMethod:OnlineComponents.kt$@Composable @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) internal fun PosterCard(item: OnlineItem, onClick: () -&gt; Unit, width: Dp = 116.dp, horizontal: Boolean = false, showSource: Boolean = false, modifier: Modifier? = null, progress: Float? = null, actions: Boolean = true)</ID>
     <ID>CyclomaticComplexMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onPlay: (version: String, index: Int) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onPlay: (version: String, index: Int) -&gt; Unit, onOpenSearch: (() -&gt; Unit)? = null)</ID>
     <ID>CyclomaticComplexMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun OnlineDetailScreen(api: String, url: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)? = null)</ID>
+    <ID>CyclomaticComplexMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun OnlineDetailScreen(api: String, url: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)? = null, onOpenSearch: (() -&gt; Unit)? = null)</ID>
     <ID>CyclomaticComplexMethod:OnlineFeed.kt$fun buildMixFeed(channels: List&lt;Pair&lt;String, List&lt;OnlineRow&gt;&gt;&gt;, maxCards: Int, cardsPerShelf: Int = 4, skip: Set&lt;String&gt; = emptySet()): List&lt;FeedEntry&gt;</ID>
     <ID>CyclomaticComplexMethod:OnlineGetStarted.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun GetStarted(onOpenMarket: () -&gt; Unit, onAddManually: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:OnlineHomePicks.kt$@Composable fun OnlineHomePicks( onOpenTitle: (OnlineItem) -&gt; Unit, onSeeAll: () -&gt; Unit, header: @Composable (title: String, onSeeAll: () -&gt; Unit) -&gt; Unit, modifier: Modifier = Modifier, /** Opens one extension row on its own page; null → [onSeeAll]. */ onOpenRow: ((OnlineRow) -&gt; Unit)? = null, /** Titles already shown elsewhere on Home (not repeated here). */ skipKeys: Set&lt;String&gt; = emptySet(), showResume: Boolean = true, )</ID>
@@ -482,6 +494,7 @@
     <ID>CyclomaticComplexMethod:ProxySettingsCard.kt$@Composable fun ProxySettingsCard()</ID>
     <ID>CyclomaticComplexMethod:PushAlertsCard.kt$@Composable fun PushAlertsCard()</ID>
     <ID>CyclomaticComplexMethod:QualityAudioSettings.kt$@Composable fun PlayerControlsCard()</ID>
+    <ID>CyclomaticComplexMethod:QualityAudioSettings.kt$@Composable fun QualityAndAudioCard()</ID>
     <ID>CyclomaticComplexMethod:RecoveryRouter.kt$RecoveryRouter$fun &lt;A&gt; route(i: Input, nextHeaderVariant: () -&gt; A?): Step&lt;A&gt;</ID>
     <ID>CyclomaticComplexMethod:RedditBrowserFeed.kt$RedditBrowserFeed$@SuppressLint("SetJavaScriptEnabled") suspend fun load(context: Context, url: String, timeoutMs: Long = 20_000): List&lt;RedditFeed.Post&gt;?</ID>
     <ID>CyclomaticComplexMethod:RedditFeed.kt$RedditFeed$fun load(client: OkHttpClient, url: String): List&lt;Post&gt;</ID>
@@ -503,6 +516,8 @@
     <ID>CyclomaticComplexMethod:ScriptRuntime.kt$ScriptRuntime$@OptIn(ExperimentalCoroutinesApi::class) suspend fun call( context: Context, storeName: String, modules: List&lt;Module&gt;, entry: String, fn: String, argsJson: String, /** F-05-N (ADR-057): `__invoke` passes one args object (Vega); `__invokePositional` spreads a JSON array (Nuvio). */ invoker: String = "__invoke", /** F-05-N: globals set before the modules load, name to JSON value (e.g. `SCRAPER_ID`). */ globals: Map&lt;String, String&gt; = emptyMap(), /** F-05-S (ADR-058): extra runtime files from assets/js, run after provider_runtime.js (`sky_runtime.js`). */ preludes: List&lt;String&gt; = emptyList(), ): JsonElement</ID>
     <ID>CyclomaticComplexMethod:ScrobbleRules.kt$ScrobbleTracker$fun feed(trackKey: String?, artist: String, title: String, album: String, isPlaying: Boolean, positionMs: Long, durationMs: Long, nowMs: Long): List&lt;Event&gt;</ID>
     <ID>CyclomaticComplexMethod:ScrollMemory.kt$ScrollMemory$@Composable private fun Track( key: String, saved: Spot?, count: () -&gt; Int, position: () -&gt; Pair&lt;Int, Int&gt;, scrolling: () -&gt; Boolean, scrollTo: suspend (Int, Int) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:SeanimeAdapter.kt$SeanimeAdapter$override suspend fun prepare(context: Context, plugin: EcosystemRegistry.Installed, dir: File): JsonObject</ID>
+    <ID>CyclomaticComplexMethod:SeanimeAdapter.kt$SeanimeTorrents$override fun streams(context: Context, request: StreamRequest): Flow&lt;LinkEvent&gt;</ID>
     <ID>CyclomaticComplexMethod:SearchFilters.kt$SearchFilters$fun encode(): String</ID>
     <ID>CyclomaticComplexMethod:SearchFilters.kt$SearchFilters$internal fun verdict(i: OnlineItem, m: SearchMeta.Meta?): Verdict</ID>
     <ID>CyclomaticComplexMethod:SearchFiltersUi.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun SearchFiltersSheet(current: SearchFilters, extensions: List&lt;String&gt;, onDismiss: () -&gt; Unit, onApply: (SearchFilters) -&gt; Unit, mangaOnly: Boolean = false, view: Boolean = false)</ID>
@@ -570,6 +585,7 @@
     <ID>CyclomaticComplexMethod:SubtitleSaver.kt$SubtitleSaver$suspend fun save(client: OkHttpClient, item: OnlineDownloads.Item, video: File): List&lt;File&gt;</ID>
     <ID>CyclomaticComplexMethod:SubtitleTranslate.kt$SubtitleTranslate$private suspend fun run(app: Context, state: Subject, key: String, positionMs: Long, s: Settings, picked: Engine)</ID>
     <ID>CyclomaticComplexMethod:TachiyomiExtensions.kt$TachiyomiExtensions$@SuppressLint("PackageManagerGetSignatures") private fun load(context: Context, file: File, kind: Kind): LoadResult</ID>
+    <ID>CyclomaticComplexMethod:TachiyomiExtensions.kt$TachiyomiExtensions$internal fun androidName(api: Int): String</ID>
     <ID>CyclomaticComplexMethod:TachiyomiExtensions.kt$TachiyomiExtensions$suspend fun fetchRepoIndex(context: Context, repo: Repo): TachiyomiIndex.Parsed</ID>
     <ID>CyclomaticComplexMethod:TasteImport.kt$TasteImport$internal fun collect(c: Context, now: Long): List&lt;TasteSignals.Entry&gt;</ID>
     <ID>CyclomaticComplexMethod:TasteModel.kt$TasteProfile.Companion$fun build(entries: List&lt;TasteSignals.Entry&gt;, category: MediaCategory, now: Long): TasteProfile</ID>
@@ -616,6 +632,9 @@
     <ID>CyclomaticComplexMethod:TrackerLists.kt$TrackerLists$internal fun parseSimkl(o: JSONObject): List&lt;Entry&gt;</ID>
     <ID>CyclomaticComplexMethod:TrustedSources.kt$TrustedSources$fun isOfficialReleaseAssetUrl(url: String?, owner: String = OWNER, repo: String = REPO): Boolean</ID>
     <ID>CyclomaticComplexMethod:TsukiDialog.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun TsukiDialog( onDismissRequest: () -&gt; Unit, confirmButton: @Composable () -&gt; Unit, modifier: Modifier = Modifier, dismissButton: @Composable (() -&gt; Unit)? = null, icon: @Composable (() -&gt; Unit)? = null, title: @Composable (() -&gt; Unit)? = null, text: @Composable (() -&gt; Unit)? = null, shape: Shape = yuRound(28), containerColor: Color = Color.Unspecified, iconContentColor: Color = Color.Unspecified, titleContentColor: Color = Color.Unspecified, textContentColor: Color = Color.Unspecified, @Suppress("UNUSED_PARAMETER") tonalElevation: Dp = 0.dp, properties: DialogProperties = DialogProperties(), tone: DialogTone = DialogTone.NEUTRAL, )</ID>
+    <ID>CyclomaticComplexMethod:TvSyncLink.kt$TvSyncLink.Tv$private fun serveIn(c: Context, sock: Socket)</ID>
+    <ID>CyclomaticComplexMethod:TvSyncLink.kt$TvSyncLink.Tv$suspend fun applyState(c: Context, state: TvSync.State): Unit</ID>
+    <ID>CyclomaticComplexMethod:TvSyncSettings.kt$@Composable private fun PhoneSide()</ID>
     <ID>CyclomaticComplexMethod:TvmazeSchedule.kt$TvmazeSchedule$private fun toEntry(o: JsonObject, zone: ZoneId): Upcoming.Entry?</ID>
     <ID>CyclomaticComplexMethod:UniversalAdd.kt$UniversalAdd$fun hint(raw: String): Hint</ID>
     <ID>CyclomaticComplexMethod:UniversalAdd.kt$UniversalAdd$fun sniff(url: String, bytes: ByteArray): Kind?</ID>
@@ -793,6 +812,7 @@
     <ID>EmptyElseBlock:TorrentStreams.kt$TorrentStreams$if (n &lt; 0) break</ID>
     <ID>EmptyElseBlock:TrackReading.kt$TrackReading$if (getCode == 404) return 404</ID>
     <ID>EmptyElseBlock:Trakt.kt$Trakt$if (!r.isSuccessful) { TrackerHttp.check("Trakt", r.code); return null }</ID>
+    <ID>EmptyElseBlock:TvSyncLink.kt$TvSyncLink.Tv$if (n &lt; 0) return</ID>
     <ID>EmptyElseBlock:UpcomingScreen.kt$if (byCountry) country = null</ID>
     <ID>EmptyElseBlock:UpcomingSources.kt$UpcomingSources$if (d.startsWith("Dub", true)) out += "DUB"</ID>
     <ID>EmptyElseBlock:UpdatePreferences.kt$UpdatePreferences$if (prefs.contains(KEY_SEAMLESS)) prefs.edit { remove(KEY_SEAMLESS) }</ID>
@@ -908,8 +928,8 @@
     <ID>LongMethod:DownloadSheets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun YouTubeDownloadSheet(item: YtItem, onDismiss: () -&gt; Unit)</ID>
     <ID>LongMethod:DownloadSheets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun EpisodeDownloadSheet( d: OnlineDetail, version: String, ordered: List&lt;OnlineEpisode&gt;, season: List&lt;IndexedValue&lt;OnlineEpisode&gt;&gt;, seasonTitle: String?, folder: String, current: Int?, onVersion: ((String) -&gt; Unit)?, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:DownloadWorker.kt$DownloadWorker$private suspend fun run(id: String): Result</ID>
-    <ID>LongMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>LongMethod:DownloadsScreen.kt$@Composable internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (VideoItem) -&gt; Unit)</ID>
+    <ID>LongMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>LongMethod:EqualizerManager.kt$EqualizerManager$private fun attachNow(audioSessionId: Int)</ID>
     <ID>LongMethod:EqualizerScreen.kt$@Composable fun EffectSliderCard( title: String, subtitle: String, value: Int, maxValue: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, isEnabled: Boolean, onValueChange: (Int) -&gt; Unit, testTag: String )</ID>
     <ID>LongMethod:EqualizerScreen.kt$@Composable fun EqualizerFrequencyCurve( bands: List&lt;EqualizerBand&gt;, isEnabled: Boolean, modifier: Modifier = Modifier )</ID>
@@ -972,7 +992,9 @@
     <ID>LongMethod:OfflineTitleScreen.kt$@Composable fun OfflineTitleScreen( api: String, titleUrl: String, title: String, onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onOpenOnline: (OnlineItem) -&gt; Unit, )</ID>
     <ID>LongMethod:OnShortCatalog.kt$OnShortCatalog$private suspend fun fetchStreams(series: DramaSeries, episode: Int): DramaStreams</ID>
     <ID>LongMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onPlay: (version: String, index: Int) -&gt; Unit)</ID>
+    <ID>LongMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onPlay: (version: String, index: Int) -&gt; Unit, onOpenSearch: (() -&gt; Unit)? = null)</ID>
     <ID>LongMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun OnlineDetailScreen(api: String, url: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)? = null)</ID>
+    <ID>LongMethod:OnlineDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun OnlineDetailScreen(api: String, url: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)? = null, onOpenSearch: (() -&gt; Unit)? = null)</ID>
     <ID>LongMethod:OnlineGetStarted.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun GetStarted(onOpenMarket: () -&gt; Unit, onAddManually: () -&gt; Unit)</ID>
     <ID>LongMethod:OnlineHomeScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun OnlineHomeScreen( onOpenSearch: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onOpenMarket: () -&gt; Unit, modifier: Modifier = Modifier, onOpenRow: (OnlineRow) -&gt; Unit = {}, onOpenHistory: () -&gt; Unit = {}, onOpenInfo: (OnlineItem) -&gt; Unit = onOpenTitle, onOpenLibrary: () -&gt; Unit = onOpenHistory, onOpenUpcoming: (() -&gt; Unit)? = null, /** B20: opens a For You pick; null = no For You shelves here. */ onOpenRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -&gt; Unit)? = null, /** r31 §3: height of the floating Yumix header the page runs under (0 = the header sits above the page). */ topInset: androidx.compose.ui.unit.Dp = 0.dp, /** r31c item 2: height of the glass dock the feed runs under (0 = the dock sits below the page). */ bottomInset: androidx.compose.ui.unit.Dp = 0.dp, /** r31 §3: plays a YouTube video or song from the feed's YouTube sections; null = no YouTube sections. */ onPlayYouTube: ((dev.asfakul.yumeiro.youtube.YtItem, List&lt;dev.asfakul.yumeiro.youtube.YtItem&gt;) -&gt; Unit)? = null, onOpenYouTube: (() -&gt; Unit)? = null, onOpenYtMusic: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:OnlineHuePage.kt$@Composable internal fun HuePage( name: String, api: MainAPI?, rows: List&lt;OnlineRow&gt;?, loading: Boolean, error: String?, listState: LazyListState, strip: @Composable () -&gt; Unit, onSearch: () -&gt; Unit, onRetry: () -&gt; Unit, openItem: (OnlineItem) -&gt; Unit, openInfo: (OnlineItem) -&gt; Unit, errorFix: dev.asfakul.yumeiro.online.EmptyHome.Diagnosis? = null, needsSetup: Boolean = false, /** B-32 (R19): another repository's copy of this extension, offered when its home parses nothing. */ otherCopy: dev.asfakul.yumeiro.online.RemoteExtension? = null, onTryCopy: (dev.asfakul.yumeiro.online.RemoteExtension) -&gt; Unit = {}, /** EXT-SEC-1 (owner list R21, item 15): "See all" of one of this extension's sections (rows with paging). */ onOpenRow: ((OnlineRow) -&gt; Unit)? = null, /** GROUP G: change / clear the "Show videos from" pick from the page's own header. */ onChangeFilter: (() -&gt; Unit)? = null, onClearFilter: (() -&gt; Unit)? = null, /** R35 item 5: the floating header's height; the list starts under it and runs behind it when it hides. */ topPad: androidx.compose.ui.unit.Dp = 0.dp, )</ID>
@@ -1041,6 +1063,7 @@
     <ID>LongMethod:TgSpotlight.kt$@Composable internal fun TgSpotlight( videos: List&lt;TgVideo&gt;, /** A video's picture file (Telegram's thumbnail) by its file id. */ thumb: suspend (Int) -&gt; String?, chatTitle: (Long) -&gt; String, onPlay: (TgVideo) -&gt; Unit, modifier: Modifier = Modifier, /** r42: the banner's Details button and a long press on the front card. */ onDetails: ((TgVideo) -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:TrackedListsScreen.kt$@Composable fun TrackedListsScreen(onBack: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenTitle: (TrackerLists.Entry) -&gt; Unit)</ID>
     <ID>LongMethod:TsukiDialog.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun TsukiDialog( onDismissRequest: () -&gt; Unit, confirmButton: @Composable () -&gt; Unit, modifier: Modifier = Modifier, dismissButton: @Composable (() -&gt; Unit)? = null, icon: @Composable (() -&gt; Unit)? = null, title: @Composable (() -&gt; Unit)? = null, text: @Composable (() -&gt; Unit)? = null, shape: Shape = yuRound(28), containerColor: Color = Color.Unspecified, iconContentColor: Color = Color.Unspecified, titleContentColor: Color = Color.Unspecified, textContentColor: Color = Color.Unspecified, @Suppress("UNUSED_PARAMETER") tonalElevation: Dp = 0.dp, properties: DialogProperties = DialogProperties(), tone: DialogTone = DialogTone.NEUTRAL, )</ID>
+    <ID>LongMethod:TvSyncSettings.kt$@Composable private fun PhoneSide()</ID>
     <ID>LongMethod:UpcomingScreen.kt$@Composable fun UpcomingScreen(onBack: () -&gt; Unit, onSearch: (String) -&gt; Unit)</ID>
     <ID>LongMethod:UpdateChannelSection.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun UpdateChannelSection(manager: UpdateManager)</ID>
     <ID>LongMethod:UpdateManager.kt$UpdateManager$internal suspend fun runStreamDownload( isStopped: () -&gt; Boolean, foreground: suspend (tag: String, done: Long, total: Long, waiting: Boolean) -&gt; Boolean, )</ID>
@@ -1049,6 +1072,7 @@
     <ID>LongMethod:VaultUi.kt$@Composable fun VaultScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongMethod:VideoLibraryScreen.kt$@Composable fun VideoLibraryContent( deviceContinue: List&lt;VideoItem&gt;, onOpenTitle: (OnlineItem) -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowseOnline: () -&gt; Unit, onOpenHistory: () -&gt; Unit, modifier: Modifier = Modifier, onOpenDownloads: (() -&gt; Unit)? = null, header: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:VideoPlayerControls.kt$@Composable fun VideoPlayerBottomBar( currentPositionMs: Long, durationMs: Long, sliderProgress: Float, isUserSeeking: Boolean, onSeekProgressChange: (Float) -&gt; Unit, onSeekProgressFinish: () -&gt; Unit, isFullscreen: Boolean = false, onToggleFullscreen: () -&gt; Unit = {}, modifier: Modifier = Modifier, /** Docked watch-page player: one slim row (time · seek bar · fullscreen). */ compact: Boolean = false, /** Live stream: a LIVE badge instead of a length. */ isLive: Boolean = false, /** Still opening / buffering (the length shows 00:00 until it is known). */ isLoading: Boolean = false, /** BUG-5 TV-5: TV layout is always full screen, so it has no full-screen toggle. */ showFullscreenButton: Boolean = true, /** * r37 item 21: the full-screen action row, drawn under the seek bar. r55 item 21: it is handed the Full screen * button so it can end its right-hand cluster with it. */ actionRow: (@Composable (fullscreen: @Composable () -&gt; Unit) -&gt; Unit)? = null, /** Window y of the seek track's top: captions rise just above it while the controls show (the time labels sit * at the sides, so centred captions don't need to clear them). */ onSeekTrackTop: (Int) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:VideoPlayerControls.kt$@Composable private fun VideoPlayerMoreMenu( overflow: List&lt;dev.asfakul.yumeiro.player.VideoPrefs.Control&gt;, qualityLabel: String?, currentSpeed: Float, captionsOn: Boolean, sleepLabel: String?, onQualityClick: () -&gt; Unit, onAudioTrackClick: () -&gt; Unit, onCaptionsToggle: () -&gt; Unit, onSubtitleClick: () -&gt; Unit, onSpeedClick: () -&gt; Unit, onAspectRatioClick: () -&gt; Unit, onPipClick: () -&gt; Unit, onInfoClick: () -&gt; Unit, onLockClick: () -&gt; Unit, onSleepTimerClick: () -&gt; Unit, onOpenInClick: (() -&gt; Unit)? = null, enhanceLabel: String? = null, onEnhanceClick: () -&gt; Unit = {}, rotationDegrees: Int = 0, onRotateClick: () -&gt; Unit = {}, onRotateReset: () -&gt; Unit = {}, onTogetherClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:VideoPlayerControls.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable fun VideoPlayerTopBar( video: VideoItem, currentSpeed: Float, isPipSupported: Boolean, onBackClick: () -&gt; Unit, onAudioTrackClick: () -&gt; Unit, onSubtitleClick: () -&gt; Unit, onSpeedClick: () -&gt; Unit, onSpeedLongClick: () -&gt; Unit = {}, captionsOn: Boolean = true, onCaptionsToggle: () -&gt; Unit = {}, onAspectRatioClick: () -&gt; Unit, onPipClick: () -&gt; Unit, onInfoClick: () -&gt; Unit, onLockClick: () -&gt; Unit, modifier: Modifier = Modifier, /** Current quality ("Auto · 720p", "1080p"); the quality button shows only when set. */ qualityLabel: String? = null, onQualityClick: () -&gt; Unit = {}, /** Docked watch-page player (small 16:9 box): slimmer bar, no subtitle line. */ compact: Boolean = false, /** R17: time left on the video sleep timer ("12:30", "End of this video"), or null when off. */ sleepLabel: String? = null, onSleepTimerClick: () -&gt; Unit = {}, /** r34 item 2: "Open in" (VLC, mpv, MX, a browser, another app, copy link); null hides it. */ onOpenInClick: (() -&gt; Unit)? = null, /** A4K-2: the active Anime4K profile ("Off", "Balanced · Sharpen", ...) and the sheet that switches it. */ enhanceLabel: String? = null, onEnhanceClick: () -&gt; Unit = {}, /** ROT-1: clockwise turn of the picture (0, 90, 180, 270) and the button that adds 90°. */ rotationDegrees: Int = 0, onRotateClick: () -&gt; Unit = {}, onRotateReset: () -&gt; Unit = {}, /** r37 item 21: the actions sit in [VideoPlayerActionRow] under the seek bar; the top bar keeps Back and the title. */ actionsBelow: Boolean = false, /** r48 item 41: "Watch together" in the More menu (null = not offered). */ onTogetherClick: (() -&gt; Unit)? = null, /** r55 item 21: the playing stream's media badges (1080p, HEVC, 10-bit, HDR, AAC 5.1); see MediaBadges. */ badges: List&lt;String&gt; = emptyList(), )</ID>
     <ID>LongMethod:VideoPlayerControls.kt$@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable internal fun MarkedSeekSlider( value: Float, onValueChange: (Float) -&gt; Unit, onValueChangeFinished: () -&gt; Unit, enabled: Boolean, durationMs: Long, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:VideoPlayerDialogs.kt$@Composable fun AspectRatioDialog( currentResizeMode: Int, onResizeModeSelect: (Int, String) -&gt; Unit, onDismiss: () -&gt; Unit, // GROUP K: picture size from the dialog (− / + / Reset), so a TV remote can zoom too. Null = no row. zoomScale: Float = 1f, onZoom: ((Int) -&gt; Unit)? = null, )</ID>
@@ -1059,6 +1083,7 @@
     <ID>LongMethod:VideoPlayerDialogs.kt$@Composable fun VideoInfoDialog( video: VideoItem, videoFormat: Format?, audioFormat: Format?, onDismiss: () -&gt; Unit, /** Live stream / network health, shown for network streams. */ health: (() -&gt; dev.asfakul.yumeiro.player.PlaybackHealth)? = null, dnsSource: ((String) -&gt; String?)? = null, )</ID>
     <ID>LongMethod:VideoPlayerGestures.kt$@Composable fun VideoGestureOverlay( isScreenLocked: Boolean, onSingleTap: () -&gt; Unit, onDoubleTapLeft: () -&gt; Unit, onDoubleTapRight: () -&gt; Unit, onDoubleTapCenter: () -&gt; Unit, onScrubStart: () -&gt; Unit, onScrubDelta: (Float) -&gt; Unit, onScrubCommit: () -&gt; Unit, onBrightnessDelta: (Float) -&gt; Unit, onVolumeDelta: (Float) -&gt; Unit, onGestureEnd: () -&gt; Unit, onLockedTap: () -&gt; Unit, modifier: Modifier = Modifier, /** Called when the user drags down from the centre of the video far enough. Null disables it. */ onSwipeDown: (() -&gt; Unit)? = null, /** Live drag distance in px while swiping down (0 when not swiping), for a follow-the-finger effect. */ onSwipeDownProgress: (Float) -&gt; Unit = {}, /** F-12 vertical mode: called when the user drags up from the centre far enough. Null disables it. */ onSwipeUp: (() -&gt; Unit)? = null, /** * YouTube-style: touch and hold anywhere on the video, then slide down → picture-in-picture. * Null disables it (the hold then behaves like a normal touch). */ onHoldSwipeDown: (() -&gt; Unit)? = null, /** The hold was recognised (for a small haptic / hint, and P-2X: play at 2x while held). */ onHoldStart: () -&gt; Unit = {}, /** P-2X: a recognised hold ended (finger lifted, slid, pinched or the gesture was cancelled). */ onHoldEnd: () -&gt; Unit = {}, /** P-2X: recognise a hold even when hold-and-slide-down (picture-in-picture) is not available. */ holdEnabled: Boolean = false, /** * Two-finger pinch / spread: zoom factor since the last event and the two-finger pan in px. * Null disables pinch-to-zoom (docked player, locked screen). */ onPinch: ((zoom: Float, pan: Offset) -&gt; Unit)? = null, /** All fingers lifted after a pinch. */ onPinchEnd: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:VideoPlayerModal.kt$@Composable private fun VideoPlayerModalContent( videoIn: VideoItem, onClose: () -&gt; Unit, onProgressUpdate: (String, Long, Long) -&gt; Unit, modifier: Modifier = Modifier, nextVideo: VideoItem? = null, hasPreviousVideo: Boolean = false, onNextVideo: () -&gt; Unit = {}, onPreviousVideo: () -&gt; Unit = {}, /** Extra UI drawn over the video (online Episodes / Sources controls). */ overlay: (@Composable BoxScope.(controlsVisible: Boolean, player: PlayerHandle) -&gt; Unit)? = null, /** Called before an error card is shown; return true when another source takes over. */ onFatalError: ((positionMs: Long) -&gt; Boolean)? = null, watchPage: (@Composable ColumnScope.(player: PlayerHandle) -&gt; Unit)? = null, minimized: Boolean = false, onMinimize: (() -&gt; Unit)? = null, onExpand: () -&gt; Unit = {}, onGiveUp: (() -&gt; Boolean)? = null, )</ID>
+    <ID>LongMethod:VideoPlayerModal.kt$@OptIn(UnstableApi::class) /** * The video player always renders on black, so its overlays use the dark Midnight palette (keeping * the user's accent) regardless of the app theme — light-theme text would be unreadable on video. */ @Composable fun VideoPlayerModal( video: VideoItem, onClose: () -&gt; Unit, onProgressUpdate: (String, Long, Long) -&gt; Unit, modifier: Modifier = Modifier, nextVideo: VideoItem? = null, hasPreviousVideo: Boolean = false, onNextVideo: () -&gt; Unit = {}, onPreviousVideo: () -&gt; Unit = {}, /** Extra UI drawn over the video (online Episodes / Sources controls). */ overlay: (@Composable BoxScope.(controlsVisible: Boolean, player: PlayerHandle) -&gt; Unit)? = null, /** Called before an error card is shown; return true when another source takes over. */ onFatalError: ((positionMs: Long) -&gt; Boolean)? = null, /** * Watch-page content (HiAnime / YouTube style). When set, the portrait player is docked as a * 16:9 box at the top and this content (details, episodes, related) fills the rest. Fullscreen, * landscape and PiP still use the whole screen. Device videos pass null → classic full player. */ watchPage: (@Composable ColumnScope.(player: PlayerHandle) -&gt; Unit)? = null, /** In-app floating player (YouTube style): the video shrinks to a draggable window. */ minimized: Boolean = false, onMinimize: (() -&gt; Unit)? = null, onExpand: () -&gt; Unit = {}, /** Space kept free under the floating player (bottom dock + mini player). */ minimizedBottomInset: androidx.compose.ui.unit.Dp = 96.dp, /** Streams: called instead of showing the final error card; true when another channel takes over. */ onGiveUp: (() -&gt; Boolean)? = null, )</ID>
     <ID>LongMethod:VideoPlayerModal.kt$fun recoverFrom(error: PlaybackException)</ID>
     <ID>LongMethod:VideoScreen.kt$@Composable fun VideoScreen( videos: List&lt;VideoItem&gt;, folders: List&lt;VideoFolder&gt;, continueWatching: List&lt;VideoItem&gt;, recentlyWatched: List&lt;VideoItem&gt;, favorites: List&lt;VideoItem&gt;, hiddenFolderPaths: Set&lt;String&gt;, activeTab: Int, currentSort: VideoSort, isGridView: Boolean, selectedFolder: VideoFolder?, searchQuery: String, onTabChange: (Int) -&gt; Unit, onSortChange: (VideoSort) -&gt; Unit, onToggleLayout: () -&gt; Unit, onSearchQueryChange: (String) -&gt; Unit, onVideoClick: (VideoItem, List&lt;VideoItem&gt;) -&gt; Unit, onToggleFavorite: (String) -&gt; Unit, onOptionsClick: (VideoItem) -&gt; Unit, onFolderClick: (VideoFolder) -&gt; Unit, onBackFromFolder: () -&gt; Unit, onHideFolder: (String) -&gt; Unit, onManageHiddenFoldersClick: () -&gt; Unit, onRescanClick: () -&gt; Unit, modifier: Modifier = Modifier, /** Issue #91: every device video (for "My titles"), opening a title, and "Make this folder a title". */ allVideos: List&lt;VideoItem&gt; = videos, onOpenLocalTitle: (String) -&gt; Unit = {}, onFolderToTitle: ((VideoFolder) -&gt; Unit)? = null, /** Issue #91 (comment): Settings → Video → "Show device videos" off leaves only My titles here. */ showDeviceVideos: Boolean = dev.asfakul.yumeiro.ui.screens.library.rememberShowDeviceVideos(), )</ID>
     <ID>LongMethod:VisualLook.kt$VisualLook$internal fun body(look: Look): String</ID>
@@ -1121,6 +1146,8 @@
     <ID>LongParameterList:DeviceCodeDialog.kt$( service: String, userCode: String, url: String, expiresSec: Int, tag: String, note: String? = null, onOpen: () -&gt; Unit, onCancel: () -&gt; Unit, )</ID>
     <ID>LongParameterList:Discovery.kt$Discovery$(cat: MediaCategory, taste: TasteProfile, found: List&lt;Candidates.Found&gt;, entries: List&lt;TasteSignals.Entry&gt;, now: Long, size: Int = SIZE)</ID>
     <ID>LongParameterList:DnsMessage.kt$DnsWireClient$( private val serverIp: String, private val transport: DnsTransport, private val tlsHost: String?, private val timeoutMs: Int = 3_000, /** Test hooks: ports and the TCP socket maker. */ private val udpPort: Int = 53, private val streamPort: Int? = null, private val newSocket: () -&gt; Socket = { Socket() }, )</ID>
+    <ID>LongParameterList:DownloadFolders.kt$DownloadFolders$(context: Context, category: Category, title: String, name: String, mime: String, file: File)</ID>
+    <ID>LongParameterList:DownloadFolders.kt$DownloadFolders$(context: Context, category: Category, title: String, name: String, mime: String, source: () -&gt; InputStream)</ID>
     <ID>LongParameterList:DownloadPrompt.kt$( offer: dev.asfakul.yumeiro.online.download.DownloadTracks.Offer, audio: String?, onAudio: (String?) -&gt; Unit, subs: String, onSubs: (String) -&gt; Unit, codec: String? = null, onCodec: (String?) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:DownloadPrompt.kt$(selected: Boolean, icon: ImageVector, title: String, body: String, tag: String, onClick: () -&gt; Unit)</ID>
     <ID>LongParameterList:DownloadSheet.kt$( req: DownloadPrompt.Request, offer: DownloadTracks.Offer?, height: Int, onHeight: (Int) -&gt; Unit, audio: String?, onAudio: (String?) -&gt; Unit, subs: String, onSubs: (String) -&gt; Unit, keep: Boolean, onKeep: (Boolean) -&gt; Unit, dontAsk: Boolean, onDontAsk: (Boolean) -&gt; Unit, onStart: () -&gt; Unit, codec: String? = null, onCodec: (String?) -&gt; Unit = {}, )</ID>
@@ -1154,6 +1181,7 @@
     <ID>LongParameterList:ExternalPlayers.kt$ExternalPlayers$(app: App?, title: String, positionMs: Long, headers: Map&lt;String, String&gt;, subs: List&lt;Sub&gt;, selectedSub: Int?)</ID>
     <ID>LongParameterList:FcmPush.kt$FcmPlan$( fid: String, topics: Set&lt;String&gt;, want: Set&lt;String&gt;, version: Int, channel: String, follows: List&lt;Int&gt; = emptyList(), airing: List&lt;Pair&lt;Int, Long&gt;&gt; = emptyList(), )</ID>
     <ID>LongParameterList:FeedWarm.kt$FeedWarm$( items: List&lt;T&gt;, name: (T) -&gt; String, pins: List&lt;String&gt;, stat: (String) -&gt; ExtensionSpeed.Stat?, ageMs: (T) -&gt; Long?, now: Long, max: Int, )</ID>
+    <ID>LongParameterList:FloatingSnap.kt$FloatingSnap$(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float)</ID>
     <ID>LongParameterList:FluidMotion.kt$FluidMotion$(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?)</ID>
     <ID>LongParameterList:ForYou.kt$(r: Discovery.Rec, onClick: () -&gt; Unit, onMore: () -&gt; Unit, width: Dp = 112.dp, similar: Boolean = false, category: MediaCategory? = null)</ID>
     <ID>LongParameterList:ForceGrab.kt$Segmented$(url: String, headers: Map&lt;String, String&gt;, p: Piece, out: File, pace: Boolean, after: Double, gate: PaceGate, trip: StringBuilder? = null, read: (Long) -&gt; Unit)</ID>
@@ -1229,6 +1257,7 @@
     <ID>LongParameterList:NovelScreens.kt$( st: NovelReaderPrefs.Settings, tlDst: String, tlEngine: MangaTlEngineKind, onSize: (Int) -&gt; Unit, onLayout: (NovelReaderPrefs.Settings) -&gt; Unit, onChange: (NovelReaderPrefs.Settings) -&gt; Unit, onTarget: (String) -&gt; Unit, onEngine: (MangaTlEngineKind) -&gt; Unit, onDone: () -&gt; Unit, )</ID>
     <ID>LongParameterList:NovelScreens.kt$(latest: Boolean, onOpen: (NovelItem) -&gt; Unit, reading: NovelLibrary.Entry?, continuing: List&lt;NovelLibrary.Entry&gt; = emptyList(), onResume: ((NovelLibrary.Entry) -&gt; Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -&gt; Unit)? = null)</ID>
     <ID>LongParameterList:NovelScreens.kt$(p: NovelPlugin, installed: Boolean, busy: Boolean, update: Boolean, onInstall: () -&gt; Unit, onRemove: () -&gt; Unit)</ID>
+    <ID>LongParameterList:NovelScreens.kt$(p: NovelPlugin, installed: Boolean, busy: Boolean, update: Boolean, onInstall: () -&gt; Unit, onRemove: () -&gt; Unit, onTrust: (() -&gt; Unit)? = null)</ID>
     <ID>LongParameterList:NovelScreens.kt$(plugin: NovelPlugin, latest: Boolean, onOpen: (NovelItem) -&gt; Unit, reading: NovelLibrary.Entry? = null, onUnusable: (() -&gt; Unit)? = null, continuing: List&lt;NovelLibrary.Entry&gt; = emptyList(), onResume: ((NovelLibrary.Entry) -&gt; Unit)? = null, onRec: ((dev.asfakul.yumeiro.intel.Discovery.Rec) -&gt; Unit)? = null)</ID>
     <ID>LongParameterList:NovelScreens.kt$(pluginId: String, path: String, name: String, cover: String?, onBack: () -&gt; Unit, onRead: (NovelItem, NovelChapter) -&gt; Unit)</ID>
     <ID>LongParameterList:NovelScreens.kt$(pluginId: String, title: String, error: String, testTag: String, onRetry: () -&gt; Unit, secondary: Pair&lt;String, () -&gt; Unit&gt;? = null)</ID>
@@ -1242,9 +1271,12 @@
     <ID>LongParameterList:OnlineDetailScreen.kt$( context: android.content.Context, scope: kotlinx.coroutines.CoroutineScope, d: OnlineDetail, version: String, index: Int, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)?, )</ID>
     <ID>LongParameterList:OnlineDetailScreen.kt$( name: String, api: String, poster: String?, background: String?, headers: Map&lt;String, String&gt;, logo: String?, onBack: () -&gt; Unit, pills: @Composable () -&gt; Unit, topEnd: @Composable () -&gt; Unit = {}, extra: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:OnlineDetailScreen.kt$(api: String, url: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)? = null)</ID>
+    <ID>LongParameterList:OnlineDetailScreen.kt$(api: String, url: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onOpenExtensions: () -&gt; Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -&gt; Unit)? = null, onOpenSearch: (() -&gt; Unit)? = null)</ID>
+    <ID>LongParameterList:OnlineDetailScreen.kt$(d: OnlineDetail, shownName: String, onBack: () -&gt; Unit, onOpenTitle: (OnlineItem) -&gt; Unit, onPlay: (version: String, index: Int) -&gt; Unit, onOpenSearch: (() -&gt; Unit)? = null)</ID>
     <ID>LongParameterList:OnlineDetailScreen.kt$(e: OnlineEpisode, d: OnlineDetail, stills: Map&lt;String, String&gt;?, progress: Float = 0f, watched: Boolean = false, status: dev.asfakul.yumeiro.online.EpisodeStatus? = null, trailing: @Composable () -&gt; Unit = {}, onLongClick: (() -&gt; Unit)? = null, onClick: () -&gt; Unit)</ID>
     <ID>LongParameterList:OnlineDetailScreen.kt$(e: OnlineEpisode, tag: String? = null, current: Boolean, progress: Float, watched: Boolean, modifier: Modifier, downloaded: Boolean = false, fresh: Boolean = false, onLongClick: (() -&gt; Unit)? = null, onClick: () -&gt; Unit)</ID>
     <ID>LongParameterList:OnlineDownloads.kt$OnlineDownloads$( context: Context, title: String, api: String, titleUrl: String, episodeLabel: String?, posterUrl: String?, posterHeaders: Map&lt;String, String&gt;, link: OnlineLink, folder: String = "", version: String? = null, keep: Boolean? = null, pick: DownloadTracks.Pick? = null, subs: List&lt;Pair&lt;String, String&gt;&gt; = emptyList(), skipQuery: String? = null, )</ID>
+    <ID>LongParameterList:OnlineDownloads.kt$OnlineDownloads$( context: Context, title: String, api: String, titleUrl: String, episodeLabel: String?, posterUrl: String?, posterHeaders: Map&lt;String, String&gt;, link: OnlineLink, folder: String = "", version: String? = null, keep: Boolean? = null, pick: DownloadTracks.Pick? = null, subs: List&lt;Pair&lt;String, String&gt;&gt; = emptyList(), skipQuery: String? = null, category: String? = null, )</ID>
     <ID>LongParameterList:OnlineDownloads.kt$OnlineDownloads$(context: Context, detail: OnlineDetail, version: String, episodes: List&lt;Pair&lt;Int, OnlineEpisode&gt;&gt;, keep: Boolean? = null, maxHeight: Int = -1, subsPref: String = DownloadTracks.SUBS_ALL)</ID>
     <ID>LongParameterList:OnlineDownloads.kt$OnlineDownloads$(context: Context, ytId: String, title: String, channel: String?, thumbnail: String?, music: Boolean, choice: YtDownloadOptions.Choice, keep: Boolean = true)</ID>
     <ID>LongParameterList:OnlineDownloads.kt$OnlineDownloads$(ytId: String, title: String, channel: String?, thumbnail: String?, music: Boolean, choice: YtDownloadOptions.Choice, keep: Boolean)</ID>
@@ -1292,6 +1324,8 @@
     <ID>LongParameterList:ScriptRuntime.kt$ScriptRuntime$( context: Context, storeName: String, modules: List&lt;Module&gt;, entry: String, fn: String, argsJson: String, /** F-05-N (ADR-057): `__invoke` passes one args object (Vega); `__invokePositional` spreads a JSON array (Nuvio). */ invoker: String = "__invoke", /** F-05-N: globals set before the modules load, name to JSON value (e.g. `SCRAPER_ID`). */ globals: Map&lt;String, String&gt; = emptyMap(), /** F-05-S (ADR-058): extra runtime files from assets/js, run after provider_runtime.js (`sky_runtime.js`). */ preludes: List&lt;String&gt; = emptyList(), )</ID>
     <ID>LongParameterList:ScrobbleRules.kt$ScrobbleTracker$(trackKey: String?, artist: String, title: String, album: String, isPlaying: Boolean, positionMs: Long, durationMs: Long, nowMs: Long)</ID>
     <ID>LongParameterList:ScrollMemory.kt$ScrollMemory$( key: String, saved: Spot?, count: () -&gt; Int, position: () -&gt; Pair&lt;Int, Int&gt;, scrolling: () -&gt; Boolean, scrollTo: suspend (Int, Int) -&gt; Unit, )</ID>
+    <ID>LongParameterList:SeanimeAdapter.kt$SeanimeAdapter$(title: String, alt: List&lt;String&gt; = emptyList(), year: Int? = null, aniId: Int? = null, malId: Int? = null, episodes: Int? = null, adult: Boolean = false)</ID>
+    <ID>LongParameterList:SeanimeAdapter.kt$SeanimeStreams$( module: SeanimeModule, sourceName: String, episode: JsonObject, servers: List&lt;String&gt;, subtitleCallback: (SubtitleFile) -&gt; Unit, callback: (ExtractorLink) -&gt; Unit, )</ID>
     <ID>LongParameterList:SearchFiltersUi.kt$( key: String, title: String, hint: String?, summary: String?, startOpen: Boolean = summary != null, content: @Composable FlowRowScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:SearchFiltersUi.kt$(current: SearchFilters, extensions: List&lt;String&gt;, onDismiss: () -&gt; Unit, onApply: (SearchFilters) -&gt; Unit, mangaOnly: Boolean = false, view: Boolean = false)</ID>
     <ID>LongParameterList:SearchSuggest.kt$( query: String, suggestions: List&lt;Suggestion&gt;, onPick: (Suggestion) -&gt; Unit, onFill: (Suggestion) -&gt; Unit, modifier: Modifier = Modifier, tag: String = "search_suggestions", )</ID>
@@ -1801,6 +1835,8 @@
     <ID>ReturnCount:DiscoveryWorker.kt$BackgroundWork$fun wake(c: Context)</ID>
     <ID>ReturnCount:DiskFullGuard.kt$DiskFullGuard$fun isWorkManagerDiskFull(error: Throwable, mainThread: Boolean): Boolean</ID>
     <ID>ReturnCount:DlnaTree.kt$DlnaTree.Companion$fun controlFrom(xml: String, location: String): String?</ID>
+    <ID>ReturnCount:DownloadFolders.kt$DownloadFolders$fun videoName(displayName: String, version: String?): String</ID>
+    <ID>ReturnCount:DownloadFolders.kt$DownloadFolders$fun write(context: Context, category: Category, title: String, name: String, mime: String, source: () -&gt; InputStream): Uri?</ID>
     <ID>ReturnCount:DownloadNaming.kt$DownloadNaming$fun pickLink(links: List&lt;OnlineLink&gt;, maxHeight: Int, allowDash: Boolean = false): OnlineLink?</ID>
     <ID>ReturnCount:DownloadSize.kt$DownloadSize$fun dash(mpd: String, maxHeight: Int): Size?</ID>
     <ID>ReturnCount:DownloadSize.kt$DownloadSize$fun pick(variants: List&lt;Variant&gt;, maxHeight: Int): Variant?</ID>
@@ -1871,6 +1907,7 @@
     <ID>ReturnCount:FcmPush.kt$FcmPush$internal fun handle(c: Context, data: Map&lt;String, String&gt;, fallbackTitle: String?, fallbackBody: String?, sentMs: Long)</ID>
     <ID>ReturnCount:FcmPush.kt$FcmPush$private fun registerWithCloud(c: Context, fid: String, topics: Set&lt;String&gt;, wanted: Set&lt;String&gt;): Boolean</ID>
     <ID>ReturnCount:FeatureFlags.kt$FeatureFlags$fun isOn(flag: Flag): Boolean</ID>
+    <ID>ReturnCount:FloatingSnap.kt$FloatingSnap$fun settle(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float): Settle</ID>
     <ID>ReturnCount:FluidMotion.kt$FluidMotion$fun decide(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision</ID>
     <ID>ReturnCount:ForceGrab.kt$RequestPace$fun slowed(n: Long, nowNs: Long, waitedNs: Long = -1L): Boolean</ID>
     <ID>ReturnCount:ForceGrab.kt$Segmented$private fun fetchPiece(url: String, headers: Map&lt;String, String&gt;, p: Piece, out: File, pace: Boolean, after: Double, gate: PaceGate, trip: StringBuilder? = null, read: (Long) -&gt; Unit): Pair&lt;Double, StringBuilder?&gt;</ID>
@@ -1934,6 +1971,7 @@
     <ID>ReturnCount:LiveCountry.kt$LiveCountry$fun of(tvgCountry: String?, tvgId: String?): String?</ID>
     <ID>ReturnCount:LiveFind.kt$LiveFind$fun countries(feed: LiveChannelFeed.Feed, locale: Locale = Locale.getDefault()): List&lt;Country&gt;</ID>
     <ID>ReturnCount:LiveFind.kt$LiveFind$fun flag(code: String?): String?</ID>
+    <ID>ReturnCount:LiveGuide.kt$LiveGuide$fun isoTime(s: String?): Long?</ID>
     <ID>ReturnCount:LiveSources.kt$LiveSources$private suspend fun episodeFrom(api: MainAPI, url: String, t: Anticipator.Target, send: suspend (OtherSources.Hit) -&gt; Unit): Boolean</ID>
     <ID>ReturnCount:LocalLibrary.kt$LocalLibrary$fun episodeNumber(fileName: String): Float?</ID>
     <ID>ReturnCount:LocalLibrary.kt$LocalLibrary$internal fun decode(s: String?): List&lt;Title&gt;</ID>
@@ -2002,6 +2040,7 @@
     <ID>ReturnCount:OnlineBookmarks.kt$OnlineBookmarks$internal fun from(o: JSONObject): Bookmark?</ID>
     <ID>ReturnCount:OnlineDownloads.kt$OnlineDownloads$fun downloadCurrent(context: Context, keep: Boolean? = null): String?</ID>
     <ID>ReturnCount:OnlineDownloads.kt$OnlineDownloads$fun enqueue( context: Context, title: String, api: String, titleUrl: String, episodeLabel: String?, posterUrl: String?, posterHeaders: Map&lt;String, String&gt;, link: OnlineLink, folder: String = "", version: String? = null, keep: Boolean? = null, pick: DownloadTracks.Pick? = null, subs: List&lt;Pair&lt;String, String&gt;&gt; = emptyList(), skipQuery: String? = null, ): String?</ID>
+    <ID>ReturnCount:OnlineDownloads.kt$OnlineDownloads$fun enqueue( context: Context, title: String, api: String, titleUrl: String, episodeLabel: String?, posterUrl: String?, posterHeaders: Map&lt;String, String&gt;, link: OnlineLink, folder: String = "", version: String? = null, keep: Boolean? = null, pick: DownloadTracks.Pick? = null, subs: List&lt;Pair&lt;String, String&gt;&gt; = emptyList(), skipQuery: String? = null, category: String? = null, ): String?</ID>
     <ID>ReturnCount:OnlineDownloads.kt$OnlineDownloads$fun enqueueYouTube(context: Context, ytId: String, title: String, channel: String?, thumbnail: String?, music: Boolean, choice: YtDownloadOptions.Choice, keep: Boolean = true): String?</ID>
     <ID>ReturnCount:OnlineDownloads.kt$OnlineDownloads$fun savedSongUri(context: Context, ytId: String): android.net.Uri?</ID>
     <ID>ReturnCount:OnlineDownloads.kt$OnlineDownloads$fun sendCurrentToExternal(context: Context): String?</ID>
@@ -2034,6 +2073,7 @@
     <ID>ReturnCount:OnlineSession.kt$OnlineSession$suspend fun startIfReady(force: Boolean)</ID>
     <ID>ReturnCount:OnlineSettings.kt$OnlineSettings$private fun readSecret(name: String): String?</ID>
     <ID>ReturnCount:OpenIn.kt$OpenIn$fun shareable(context: Context, uri: Uri): Uri</ID>
+    <ID>ReturnCount:OpenSite.kt$OpenSite$fun urlOf(mainUrl: String?): String?</ID>
     <ID>ReturnCount:OtherSources.kt$OtherSources$fun audioUnknownFor(want: String, versions: List&lt;String&gt;): Boolean</ID>
     <ID>ReturnCount:OtherSources.kt$OtherSources$fun dataFor(other: OnlineDetail, version: String, episode: OnlineEpisode?): String?</ID>
     <ID>ReturnCount:OtherSources.kt$OtherSources$fun versionFor(want: String, versions: List&lt;String&gt;): String?</ID>
@@ -2085,6 +2125,7 @@
     <ID>ReturnCount:PushWake.kt$PushPlan$fun publishUrl(endpoint: String?): String?</ID>
     <ID>ReturnCount:PushWake.kt$PushWake$internal fun refill(c: Context): Boolean</ID>
     <ID>ReturnCount:QualityEngine.kt$QualityEngine$private fun online(currentHeight: Int): List&lt;Alt&gt;</ID>
+    <ID>ReturnCount:ReadingCopies.kt$ReadingCopies$fun manga(context: Context, saved: MangaOffline.Saved): Uri?</ID>
     <ID>ReturnCount:RecoveryRouter.kt$RecoveryRouter$fun &lt;A&gt; route(i: Input, nextHeaderVariant: () -&gt; A?): Step&lt;A&gt;</ID>
     <ID>ReturnCount:RedditBrowserFeed.kt$RedditBrowserFeed$@SuppressLint("SetJavaScriptEnabled") suspend fun load(context: Context, url: String, timeoutMs: Long = 20_000): List&lt;RedditFeed.Post&gt;?</ID>
     <ID>ReturnCount:RedditWeb.kt$RedditWeb$fun searchUrl(query: String, sort: Sort): String?</ID>
@@ -2106,6 +2147,10 @@
     <ID>ReturnCount:ScrobbleRules.kt$TrackNames$internal fun stripArtistPrefix(title: String, artist: String): String</ID>
     <ID>ReturnCount:ScrollMemory.kt$ScrollMemory$@Synchronized private fun &lt;T : Any&gt; take(key: String, type: Class&lt;T&gt;, now: Long = System.currentTimeMillis()): T?</ID>
     <ID>ReturnCount:ScrollMemory.kt$ScrollMemory$fun anchorShift(left: List&lt;Pair&lt;String, Int&gt;&gt;, now: List&lt;Pair&lt;String, Int&gt;&gt;): Int?</ID>
+    <ID>ReturnCount:SeanimeAdapter.kt$SeanimeAdapter$fun mediaRow(m: JsonObject): Media?</ID>
+    <ID>ReturnCount:SeanimeAdapter.kt$SeanimeAdapter$override fun resolve(entry: PluginEntry, read: (String) -&gt; String): PluginEntry</ID>
+    <ID>ReturnCount:SeanimeAdapter.kt$SeanimeCustomVideo$override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -&gt; Unit, callback: (ExtractorLink) -&gt; Unit): Boolean</ID>
+    <ID>ReturnCount:SeanimeAdapter.kt$SeanimeVideoProvider$override suspend fun load(url: String): LoadResponse</ID>
     <ID>ReturnCount:SearchFilters.kt$SearchFilters$internal fun verdict(i: OnlineItem, m: SearchMeta.Meta?): Verdict</ID>
     <ID>ReturnCount:SearchLink.kt$SearchLink$fun parse(query: String): String?</ID>
     <ID>ReturnCount:SearchRanker.kt$SearchRanker$fun score(query: String, title: String): Int</ID>
@@ -2150,6 +2195,7 @@
     <ID>ReturnCount:StagedList.kt$StagedLate$fun admit(key: Any, index: Int, tick: Int, opening: Boolean): Boolean</ID>
     <ID>ReturnCount:StagedList.kt$StagedList$private fun allowed(key: Any): Boolean</ID>
     <ID>ReturnCount:StreamAddons.kt$StreamAddons$fun requestFor(detail: OnlineDetail, episode: OnlineEpisode?): StreamRequest?</ID>
+    <ID>ReturnCount:StreamAddons.kt$StreamAddons$fun requestFor(detail: OnlineDetail, episode: OnlineEpisode?, titleOnly: Boolean = false): StreamRequest?</ID>
     <ID>ReturnCount:StreamAddons.kt$StreamAddons$fun withAddons(context: Context, detail: OnlineDetail, episode: OnlineEpisode?, main: Flow&lt;LinkEvent&gt;): Flow&lt;LinkEvent&gt;</ID>
     <ID>ReturnCount:StreamDownloadAsk.kt$StreamDownloadAsk$fun ask(context: Context, req: StreamRequest, sourceUrl: String = req.url, onRefused: (String) -&gt; Unit = { AppMessages.show(context, it) })</ID>
     <ID>ReturnCount:StreamLookup.kt$StreamLookup$fun cineRefOf(s: String): CineRef?</ID>
@@ -2257,7 +2303,13 @@
     <ID>ReturnCount:Trakt.kt$Trakt$fun watched( context: Context, client: OkHttpClient, title: String, year: Int?, season: Int?, episode: Int?, tmdb: Int? = null, imdb: String? = null, ): Sent</ID>
     <ID>ReturnCount:TrustedSources.kt$TrustedSources$fun isGitHubDownloadHost(url: String?): Boolean</ID>
     <ID>ReturnCount:TrustedSources.kt$TrustedSources$fun isOfficialReleaseAssetUrl(url: String?, owner: String = OWNER, repo: String = REPO): Boolean</ID>
+    <ID>ReturnCount:TsundokuNovels.kt$TsundokuNovels$fun needsTrust(id: String): Boolean</ID>
+    <ID>ReturnCount:TsundokuNovels.kt$TsundokuNovels$suspend fun trust(context: Context, id: String)</ID>
     <ID>ReturnCount:TvMode.kt$TvMode$fun decide(uiModeTelevision: Boolean, leanback: Boolean, vendorTv: Boolean, touchscreen: Boolean, pc: Boolean, smallestWidthDp: Int): Boolean</ID>
+    <ID>ReturnCount:TvSync.kt$TvSync$fun parse(text: String?): Code?</ID>
+    <ID>ReturnCount:TvSyncLink.kt$TvSyncLink.Tv$@Synchronized fun listen(c: Context): Int</ID>
+    <ID>ReturnCount:TvSyncLink.kt$TvSyncLink.Tv$private fun serveIn(c: Context, sock: Socket)</ID>
+    <ID>ReturnCount:TvSyncSettings.kt$internal fun readQr(bmp: Bitmap): String?</ID>
     <ID>ReturnCount:TvmazeSchedule.kt$TvmazeSchedule$private fun toEntry(o: JsonObject, zone: ZoneId): Upcoming.Entry?</ID>
     <ID>ReturnCount:UniversalAdd.kt$UniversalAdd$fun candidates(url: String): List&lt;String&gt;</ID>
     <ID>ReturnCount:UniversalAdd.kt$UniversalAdd$fun sniff(url: String, bytes: ByteArray): Kind?</ID>
@@ -2381,6 +2433,7 @@
     <ID>SwallowedException:NovelOffline.kt$NovelOffline$e: Exception</ID>
     <ID>SwallowedException:NuvioAdapter.kt$NuvioStreams$e: kotlinx.coroutines.TimeoutCancellationException</ID>
     <ID>SwallowedException:OnlineRepository.kt$OnlineRepository$e: NotImplementedError</ID>
+    <ID>SwallowedException:SeanimeAdapter.kt$SeanimeTorrents$e: kotlinx.coroutines.TimeoutCancellationException</ID>
     <ID>SwallowedException:SmartDns.kt$SmartDns$systemError: UnknownHostException</ID>
     <ID>SwallowedException:StreamProbe.kt$StreamProbe$e: IllegalArgumentException</ID>
     <ID>SwallowedException:SubDL.kt$SubDL$e: java.io.IOException</ID>
@@ -2456,6 +2509,7 @@
     <ID>TooGenericExceptionCaught:BrowserCheck.kt$BrowserCheck$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:CloudAlerts.kt$CloudAlerts$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DnsMessage.kt$DnsWireClient$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DownloadFolders.kt$DownloadFolders$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:DownloadWorker.kt$DownloadWorker$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:DramaHealth.kt$DramaHealth$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:EqualizerManager.kt$EqualizerManager$e: Exception</ID>
@@ -2498,10 +2552,13 @@
     <ID>TooGenericExceptionCaught:PlaylistStore.kt$PlaylistStore$e: Exception</ID>
     <ID>TooGenericExceptionCaught:PlaylistStore.kt$PlaylistStore$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:ProfileUi.kt$ProfileSession$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ReadingCopies.kt$ReadingCopies$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:RepairRetry.kt$RepairRetry$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:Ringtones.kt$Ringtones$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ScriptHost.kt$ScriptHost$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:Scrobbler.kt$Scrobbler$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SeanimeAdapter.kt$SeanimeAdapter$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:SeanimeAdapter.kt$SeanimeTorrents$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:SeekIndex.kt$SeekIndex$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:SeekRepair.kt$SeekRepair$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:SourceFinder2.kt$SourceFinder2$e: Throwable</ID>
@@ -2557,6 +2614,7 @@
     <ID>TooManyFunctions:DiscoverBlock.kt$dev.asfakul.yumeiro.ui.screens.online.DiscoverBlock.kt</ID>
     <ID>TooManyFunctions:DiscoverPages.kt$dev.asfakul.yumeiro.ui.screens.online.DiscoverPages.kt</ID>
     <ID>TooManyFunctions:Discovery.kt$Discovery</ID>
+    <ID>TooManyFunctions:DownloadFolders.kt$DownloadFolders</ID>
     <ID>TooManyFunctions:DownloadSettings.kt$DownloadSettings</ID>
     <ID>TooManyFunctions:DownloadSize.kt$DownloadSize</ID>
     <ID>TooManyFunctions:DownloadTracks.kt$DownloadTracks</ID>
@@ -2586,6 +2644,7 @@
     <ID>TooManyFunctions:HomeScreen.kt$dev.asfakul.yumeiro.ui.screens.home.HomeScreen.kt</ID>
     <ID>TooManyFunctions:HubDiscover.kt$HubDiscover</ID>
     <ID>TooManyFunctions:Inbox.kt$Inbox</ID>
+    <ID>TooManyFunctions:JellyfinProvider.kt$JellyfinProvider : MainAPILiveGuideSource</ID>
     <ID>TooManyFunctions:JsBridge.kt$JsBridge</ID>
     <ID>TooManyFunctions:JsSources.kt$JsSources</ID>
     <ID>TooManyFunctions:Kitsu.kt$Kitsu</ID>
@@ -2612,10 +2671,12 @@
     <ID>TooManyFunctions:MediaComponents.kt$dev.asfakul.yumeiro.ui.components.MediaComponents.kt</ID>
     <ID>TooManyFunctions:MediaDetailService.kt$MediaDetailService</ID>
     <ID>TooManyFunctions:MediaDetails.kt$MediaDetails$Companion</ID>
+    <ID>TooManyFunctions:MediaMux.kt$MediaMux</ID>
     <ID>TooManyFunctions:MediaRepository.kt$MediaRepository</ID>
     <ID>TooManyFunctions:MediaRepository.kt$OfflineMediaRepository : MediaRepository</ID>
     <ID>TooManyFunctions:MetaCache.kt$MetaCache</ID>
     <ID>TooManyFunctions:MihonMangaProvider.kt$MihonMangaProvider : MangaProvider</ID>
+    <ID>TooManyFunctions:MomentBookmarks.kt$MomentBookmarks</ID>
     <ID>TooManyFunctions:MusicPlayerManager.kt$MusicPlayerManager</ID>
     <ID>TooManyFunctions:MusicServer.kt$MusicServer</ID>
     <ID>TooManyFunctions:NavPrefs.kt$NavPrefs</ID>
@@ -2666,6 +2727,8 @@
     <ID>TooManyFunctions:ScriptHost.kt$ScriptHost</ID>
     <ID>TooManyFunctions:Scrobbler.kt$Scrobbler</ID>
     <ID>TooManyFunctions:ScrollMemory.kt$ScrollMemory</ID>
+    <ID>TooManyFunctions:SeanimeAdapter.kt$SeanimeAdapter : ReaderAdapter</ID>
+    <ID>TooManyFunctions:SeanimeAdapter.kt$SeanimeManga : MangaProvider</ID>
     <ID>TooManyFunctions:SearchFiltersUi.kt$dev.asfakul.yumeiro.ui.screens.online.SearchFiltersUi.kt</ID>
     <ID>TooManyFunctions:SettingsDesign.kt$dev.asfakul.yumeiro.ui.screens.settings.SettingsDesign.kt</ID>
     <ID>TooManyFunctions:SettingsExtras.kt$dev.asfakul.yumeiro.ui.screens.settings.SettingsExtras.kt</ID>
@@ -2718,6 +2781,8 @@
     <ID>TooManyFunctions:TrackV2.kt$TrackV2</ID>
     <ID>TooManyFunctions:TrackerLists.kt$TrackerLists</ID>
     <ID>TooManyFunctions:Trakt.kt$Trakt</ID>
+    <ID>TooManyFunctions:TsundokuNovels.kt$TsundokuNovels</ID>
+    <ID>TooManyFunctions:TvSyncLink.kt$TvSyncLink$Tv</ID>
     <ID>TooManyFunctions:TvmazeSchedule.kt$TvmazeSchedule</ID>
     <ID>TooManyFunctions:UniversalAdd.kt$UniversalAdd</ID>
     <ID>TooManyFunctions:Upcoming.kt$Upcoming</ID>

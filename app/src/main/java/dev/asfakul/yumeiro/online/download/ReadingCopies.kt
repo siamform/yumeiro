@@ -34,7 +34,7 @@ object ReadingCopies {
         val tmp = File(context.cacheDir, "copy_" + System.nanoTime() + ".cbz")
         return try {
             ZipOutputStream(tmp.outputStream().buffered()).use { zip ->
-                zip.setLevel(Deflater.NO_COMPRESSION)   // pages are already compressed pictures
+                zip.setLevel(Deflater.NO_COMPRESSION) // pages are already compressed pictures
                 pages.forEachIndexed { i, f ->
                     zip.putNextEntry(ZipEntry(String.format(Locale.ROOT, "%04d.%s", i + 1, CloudArchive.imageExt(f))))
                     f.inputStream().use { it.copyTo(zip) }

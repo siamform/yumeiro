@@ -122,7 +122,7 @@ class R73OpeningToggleDeviceTest {
         assertTrue("b: off, the opening still showed", !offSeen)
         assertEquals("b: the opening never started", 0L, SplashProbe.shownAtNs)
         log("b: Home after ${offHome}ms (with the opening ${onHome}ms)")
-        assertTrue("b: straight on Home is quicker than the opening's hand-over (${offHome} vs ${onHome} ms)", offHome < onHome)
+        assertTrue("b: straight on Home is quicker than the opening's hand-over ($offHome vs $onHome ms)", offHome < onHome)
         log("R73OP_RESULT b PASS homeAt=$offHome")
 
         setSwitch(true)

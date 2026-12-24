@@ -169,7 +169,7 @@ class R72LivePlayerDeviceTest {
         handed = null
         open(live = true)
         wait("the channel is handed to the chosen app", 15_000) { handed != null }
-        log("R72LIVE_CASE c handed=${handed}")
+        log("R72LIVE_CASE c handed=$handed")
         assertTrue("the channel's own link reached the app", handed!!.contains("/r72live/"))
         close()
         handed = null

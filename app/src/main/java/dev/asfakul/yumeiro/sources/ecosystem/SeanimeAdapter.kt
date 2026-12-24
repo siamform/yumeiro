@@ -100,7 +100,7 @@ object SeanimeAdapter : ReaderAdapter {
 
     enum class Kind { VIDEO, TORRENT, MANGA, CUSTOM, PLUGIN }
 
-    val PLUGIN_REFUSED = "This is a Seanime plugin: it changes Seanime's own desktop screens. Yumeiro runs Seanime content extensions (streaming, manga, torrents, custom sources), not plugins."
+    const val PLUGIN_REFUSED = "This is a Seanime plugin: it changes Seanime's own desktop screens. Yumeiro runs Seanime content extensions (streaming, manga, torrents, custom sources), not plugins."
 
     fun kindOf(type: String?): Kind = when (type) {
         SeanimeParser.ONLINESTREAM -> Kind.VIDEO

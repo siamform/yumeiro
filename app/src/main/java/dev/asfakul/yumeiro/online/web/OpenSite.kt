@@ -17,7 +17,7 @@ object OpenSite {
             else -> "https://$raw"
         }
         val host = runCatching { java.net.URI(withScheme).host }.getOrNull()
-        if (host.isNullOrBlank() || !host.contains('.') && host != "localhost") return null
+        if (host.isNullOrBlank() || (!host.contains('.') && host != "localhost")) return null
         return withScheme.trimEnd('/') + "/"
     }
 }
