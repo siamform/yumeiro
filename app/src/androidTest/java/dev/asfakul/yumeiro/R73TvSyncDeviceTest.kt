@@ -52,14 +52,14 @@ class R73TvSyncDeviceTest {
     private fun obj(name: String): Any = Class.forName(name).getField("INSTANCE").get(null)
     private val sync get() = obj("dev.asfakul.yumeiro.sync.TvSync")
     private val tv get() = obj("dev.asfakul.yumeiro.sync.TvSyncLink\$Tv")
-    private fun call(o: Any, name: String, vararg a: Any?): Any? = o.javaClass.methods.first { it.name == name && it.parameterCount == a.size }.invoke(o, *a)
+    private fun call(o: Any, name: String, vararg a: Any?): Any? = o.javaClass.methods.first { it.name == name && it.parameterTypes.size == a.size }.invoke(o, *a)
 
     private fun installed(): Boolean = ExtensionManager.state.value.installed.any { it.key == ExtensionManager.DEFAULT_KEY }
 
     /** The phone's message, sealed as the phone does it. */
     private fun message(key: ByteArray, seq: Long, withExt: Boolean): ByteArray {
-        val extC = Class.forName("dev.asfakul.yumeiro.sync.TvSync\$Ext").constructors.first { it.parameterCount == 7 }
-        val stateC = Class.forName("dev.asfakul.yumeiro.sync.TvSync\$State").constructors.first { it.parameterCount == 5 }
+        val extC = Class.forName("dev.asfakul.yumeiro.sync.TvSync\$Ext").constructors.first { it.parameterTypes.size == 7 }
+        val stateC = Class.forName("dev.asfakul.yumeiro.sync.TvSync\$State").constructors.first { it.parameterTypes.size == 5 }
         val exts = if (withExt) listOf(extC.newInstance(ExtensionManager.DEFAULT_KEY, ExtensionManager.DEFAULT_REPO, ExtensionManager.DEFAULT_INTERNAL_NAME, "Internet Archive", "", true, false)) else emptyList()
         val state = stateC.newInstance(seq, "Test phone", listOf(ExtensionManager.DEFAULT_REPO), exts, mapOf(settingKey to "\"from phone $seq\""))
         val json = call(sync, "toJson", state) as String

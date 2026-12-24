@@ -203,7 +203,7 @@ object AddonManager {
         Triple("Aniyomi extensions-lib", "12–17", "Runs Aniyomi extensions"),
         Triple("Mihon extensions-lib", "1.2–1.6", "Runs Mihon extensions"),
         Triple("NewPipe Extractor", "v0.26.5", "YouTube"),
-        Triple("QuickJS (quickjs-kt)", "1.0.18", "Runs script sources and Mangayomi / LNReader plugins"),
+        Triple("QuickJS (quickjs-kt)", "1.1.4", "Runs script sources and Mangayomi / LNReader plugins"),
         Triple("libtorrent4j (Java part)", "2.1.0-39", "Torrent streaming"),
         Triple("OkHttp", "5.5.1", "Network"),
         Triple("NiceHttp", "0.4.18", "CloudStream extension network helper"),

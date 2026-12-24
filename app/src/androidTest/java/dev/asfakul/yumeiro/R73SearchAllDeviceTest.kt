@@ -103,9 +103,14 @@ class R73SearchAllDeviceTest {
         runCatching { rule.waitForIdle() }
     }
 
-    private fun fieldText(tag: String) = runCatching {
-        rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()[0].config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
-    }.getOrDefault("")
+    // The tagged node or one inside it holds the text (merged and unmerged trees; TV api24 run 51608593636 read "").
+    private fun fieldText(tag: String): String = listOf(false, true).firstNotNullOfOrNull { unmerged ->
+        runCatching {
+            rule.onAllNodesWithTag(tag, unmerged).fetchSemanticsNodes().firstNotNullOfOrNull { n ->
+                (listOf(n) + n.children).firstNotNullOfOrNull { c -> c.config.getOrNull(SemanticsProperties.EditableText)?.text?.takeIf { it.isNotEmpty() } }
+            }
+        }.getOrNull()
+    }.orEmpty()
 
     @Test fun searchTheTitleOnEverySource() {
         // a. the title page on Alpha
@@ -115,7 +120,8 @@ class R73SearchAllDeviceTest {
         wait("Search all sources on the title page", 10_000) { has("online_detail_search_all") }
         tap("online_detail_search_all")
         wait("the search text box", 8_000) { has("online_detail_search_all_field") }
-        assertEquals("the box starts with the title", "R73 Wide Title", fieldText("online_detail_search_all_field"))
+        runCatching { rule.waitUntil(5_000) { fieldText("online_detail_search_all_field").isNotEmpty() } }
+        assertEquals("the box starts with the title · ${FirstRun.onScreen(rule)}", "R73 Wide Title", fieldText("online_detail_search_all_field"))
         FirstRun.shot("r73sa_a_dialog")
         log("R73SA_RESULT a PASS")
 

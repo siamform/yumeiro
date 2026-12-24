@@ -78,7 +78,15 @@ class R73NovelSourceryDeviceTest {
         for (p in candidates.take(3)) {
             val r = NovelSources.install(ctx, p)
             log("install ${p.name} (${p.id}): ${if (r.isSuccess) "ok" else r.exceptionOrNull()?.message}")
-            assertTrue("Installing ${p.name} failed: ${r.exceptionOrNull()?.message}", r.isSuccess)
+            // NovelSourcery's extensions need Android 8 (minSdk 26): on an older device the install must say so, and
+            // nothing else can be checked there (TV api24 run 51608593636 said only "Not a valid APK").
+            val why = r.exceptionOrNull()?.message.orEmpty()
+            if (r.isFailure && android.os.Build.VERSION.SDK_INT < 26) {
+                assertTrue("an older Android is named as the reason: $why", why.startsWith("This extension needs Android"))
+                log("R73NS_RESULT SKIP $why")
+                org.junit.Assume.assumeTrue("${p.name} needs a newer Android than this device: $why", false)
+            }
+            assertTrue("Installing ${p.name} failed: $why", r.isSuccess)
             installed += p.id
             assertTrue("${p.name} isn't in Novels' installed sources", NovelSources.state.value.installed.any { it.id == p.id })
         }

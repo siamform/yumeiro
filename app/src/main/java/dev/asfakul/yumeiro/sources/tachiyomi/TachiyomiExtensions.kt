@@ -352,7 +352,7 @@ object TachiyomiExtensions {
         context: Context, apk: File, kind: Kind, iconUrl: String? = null, repoFingerprint: String? = null,
     ) = mutex.withLock {
         val pm = context.packageManager
-        val info = pm.getPackageArchiveInfo(apk.absolutePath, FLAGS) ?: error("Not a valid APK")
+        val info = pm.getPackageArchiveInfo(apk.absolutePath, FLAGS) ?: error(notReadable(apk))
         val detected = kindOf(info) ?: error("This APK isn't an Aniyomi, Mihon or Tsundoku extension")
         require(detected == kind) { "This is a ${detected.label} extension, not ${kind.label}" }
         val target = File(extDir(context, kind), info.packageName + ".ext")
@@ -568,6 +568,42 @@ object TachiyomiExtensions {
 
     /** SHA-256 fingerprints of the APK's signing certificates. */
     private fun signatures(info: PackageInfo): List<String> = dev.asfakul.yumeiro.OsCompat.signerDigests(info)
+
+    /**
+     * r73: why the system could not read [apk]. Android refuses an APK whose minSdk is above the device's (Android TV 7,
+     * run 51608593636: NovelSourcery extensions need Android 8), and the person saw only "Not a valid APK".
+     */
+    private fun notReadable(apk: File): String = unsupportedMessage(apkMinSdk(apk), android.os.Build.VERSION.SDK_INT) ?: "Not a valid APK"
+
+    /** Pure: the message when an APK needs a newer Android than [device]; null when that is not the reason. */
+    internal fun unsupportedMessage(minSdk: Int?, device: Int): String? =
+        if (minSdk == null || minSdk <= device) null
+        else "This extension needs Android ${androidName(minSdk)} or newer; this device has Android ${androidName(device)}"
+
+    /** Pure: the Android version people know for an API level. */
+    internal fun androidName(api: Int): String = when (api) {
+        21 -> "5.0"; 22 -> "5.1"; 23 -> "6"; 24 -> "7.0"; 25 -> "7.1"; 26 -> "8.0"; 27 -> "8.1"; 28 -> "9"; 29 -> "10"
+        30 -> "11"; 31 -> "12"; 32 -> "12L"; 33 -> "13"; 34 -> "14"; 35 -> "15"; 36 -> "16"
+        else -> "(API $api)"
+    }
+
+    /** The minSdkVersion in [apk]'s manifest, read without the package parser (which refuses it); null if unreadable. */
+    @Suppress("DiscouragedPrivateApi")
+    private fun apkMinSdk(apk: File): Int? = runCatching {
+        val am = android.content.res.AssetManager::class.java.getDeclaredConstructor().newInstance()
+        try {
+            val cookie = android.content.res.AssetManager::class.java.getMethod("addAssetPath", String::class.java).invoke(am, apk.absolutePath) as Int
+            if (cookie == 0) return@runCatching null
+            am.openXmlResourceParser(cookie, "AndroidManifest.xml").use { p ->
+                var found: Int? = null
+                while (found == null && p.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                    if (p.eventType == org.xmlpull.v1.XmlPullParser.START_TAG && p.name == "uses-sdk")
+                        found = p.getAttributeIntValue("http://schemas.android.com/apk/res/android", "minSdkVersion", 1)
+                }
+                found
+            }
+        } finally { runCatching { am.close() } }
+    }.getOrNull()
 
     @Suppress("DEPRECATION")
     private val FLAGS = PackageManager.GET_CONFIGURATIONS or PackageManager.GET_META_DATA or
