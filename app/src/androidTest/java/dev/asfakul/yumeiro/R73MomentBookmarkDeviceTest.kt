@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -196,6 +197,7 @@ class R73MomentBookmarkDeviceTest {
         tap("video_more_btn")
         wait("Bookmark this moment in More", 8_000) { has("video_bookmark_menu") }
         tap("video_bookmark_menu")
+        wait("the moment saved", 5_000) { dev.asfakul.yumeiro.online.MomentBookmarks.items.value.isNotEmpty() }
         log("R73BM_RESULT a PASS at ${position()}")
 
         // b. the title page lists it with its episode
@@ -208,7 +210,8 @@ class R73MomentBookmarkDeviceTest {
         settle(600)
         // The list loads after the page (pixel_3a api33, run 51573162034): scroll again until it is there.
         wait("the bookmark on the title page", 20_000) {
-            has("moment_line_0") || run { runCatching { rule.onAllNodesWithTag("online_detail_list", true)[0].performScrollToNode(hasTestTag("moment_line_0")) }; has("moment_line_0") }
+            // A lazy list only finds composed rows; on the small screen the section is below them, so go by its key.
+            has("moment_line_0") || run { runCatching { rule.onAllNodesWithTag("online_detail_list", true)[0].performScrollToKey("moments") }; settle(300); has("moment_line_0") }
         }
         val line = textOf("moment_line_0")
         log("line: $line")

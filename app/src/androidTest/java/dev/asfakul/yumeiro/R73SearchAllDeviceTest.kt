@@ -51,6 +51,7 @@ class R73SearchAllDeviceTest {
     private val ctx get() = inst.targetContext
     private fun log(s: String) = Log.i("R73SA", s)
     private val asked = CopyOnWriteArrayList<String>()
+    private val loaded = CopyOnWriteArrayList<String>()
 
     private inner class Site(override var name: String, private val tag: String) : MainAPI() {
         override var mainUrl = "https://r73-$tag.yumeiro.invalid"
@@ -59,8 +60,10 @@ class R73SearchAllDeviceTest {
             asked += "$name|$query"
             return newSearchResponseList(listOf(newMovieSearchResponse("$query on $name", "$mainUrl/t/1", TvType.Movie)), false)
         }
-        override suspend fun load(url: String): LoadResponse =
-            newMovieLoadResponse(if (tag == "alpha") "R73 Wide Title" else "R73 Beta Page", url, TvType.Movie, url)
+        override suspend fun load(url: String): LoadResponse {
+            loaded += tag
+            return newMovieLoadResponse(if (tag == "alpha") "R73 Wide Title" else "R73 Beta Page", url, TvType.Movie, url)
+        }
     }
 
     @Before fun setUp() {
@@ -127,7 +130,10 @@ class R73SearchAllDeviceTest {
         // c. pick Beta
         val beta = rule.onAllNodesWithText("R73 Wide Edited on YuR73 Beta", substring = true, useUnmergedTree = true)[0]
         if (Edition.isTv) runCatching { beta.performSemanticsAction(SemanticsActions.OnClick) }.onFailure { beta.performClick() } else beta.performClick()
-        wait("Beta's title page", 30_000) { has("online_detail_list") && hasText("R73 Beta Page") }
+        // A movie result plays straight away from search (run 51576892411 opened the watch screen): Beta is the source asked.
+        wait("Beta opened (title page or player)", 30_000) {
+            "beta" in loaded && ((has("online_detail_list") && hasText("R73 Beta Page")) || has("online_watch_panel"))
+        }
         log("R73SA_RESULT c PASS")
         log("RESULT PASS")
     }
