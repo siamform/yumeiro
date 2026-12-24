@@ -1497,6 +1497,7 @@ fun MTPlayerApp(
                             onOpenTitle = openOnline,
                             onOpenExtensions = { navigateSub(Screen.Extensions.route) },
                             onPlayVideo = viewModel::playVideo,
+                            onOpenSearch = { navigateSub(Screen.OnlineSearch.route) },
                         )
                         }
                         }

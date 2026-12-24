@@ -6135,4 +6135,5 @@
     <string name="remove_bookmark_moment">Remove bookmark</string>
     <string name="swipe_between_episodes">Swipe between episodes</string>
     <string name="swipe_between_episodes_desc">In the full-screen vertical player, swipe up in the middle for the next episode and down for the previous one. Off: up and down swipes only change brightness and volume</string>
+    <string name="search_all_sources_hint">Every installed source is searched. Change the text if a source names the title differently</string>
 </resources>

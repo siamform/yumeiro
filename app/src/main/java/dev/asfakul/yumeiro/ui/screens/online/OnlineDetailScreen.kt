@@ -12,6 +12,9 @@ import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -129,7 +132,7 @@ private sealed interface DetailState {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onOpenExtensions: () -> Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -> Unit)? = null) {
+fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onOpenExtensions: () -> Unit, onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -> Unit)? = null, onOpenSearch: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine by ExtensionManager.state.collectAsState()
@@ -214,6 +217,7 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
                     d = s.detail, shownName = dev.asfakul.yumeiro.online.meta.RawTitles.shown(titlePrefs.rawTitles, rawName, s.detail.name),
                     onBack = onBack, onOpenTitle = onOpenTitle,
                     onPlay = { version, index -> playOrSaved(context, scope, s.detail, version, index, onPlayVideo) },
+                    onOpenSearch = onOpenSearch,
                 )
             }
         }
@@ -241,7 +245,7 @@ internal fun playOrSaved(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onPlay: (version: String, index: Int) -> Unit) {
+private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onPlay: (version: String, index: Int) -> Unit, onOpenSearch: (() -> Unit)? = null) {
     val versions = d.versions
     // F-01: a Dub / Sub chip tapped on the poster picks that version first.
     var version by rememberSaveable(d.url) {
@@ -500,6 +504,8 @@ private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit
                     } else Spacer(Modifier.weight(1f))
                     if (canDownload) TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.height(50.dp), current = target, onVersion = { version = it }, compact = true)
                     FavoriteButton(d.copy(name = shownName))
+                    // r73 item 56 (StreamLah #31): this title on every installed source, with the search text editable.
+                    if (onOpenSearch != null) SearchAllSourcesButton(shownName, onOpenSearch)
                 }
                 // r48 item 40: the last activity on this title, from this source or any other one (another extension
                 // or an old address), with a way to carry on from there on this page's source.
@@ -1036,5 +1042,54 @@ private fun MomentBookmarksSection(d: OnlineDetail, version: String) {
                 }
             }
         }
+    }
+}
+
+
+/** r73 item 56: the text to search for (spaces tidied), or null when there is none. */
+internal fun searchAllQuery(text: String): String? = text.trim().replace(Regex("\\s+"), " ").takeIf { it.isNotEmpty() }
+
+/** r73 item 56: asks for the search text (the title, editable), then searches every installed source for it. */
+@Composable
+private fun SearchAllSourcesButton(title: String, onOpenSearch: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
+        onClick = { open = true },
+        shape = yuRound(24), contentPadding = PaddingValues(horizontal = 14.dp),
+        modifier = Modifier.height(50.dp).testTag("online_detail_search_all").semantics { contentDescription = tr(R.string.search_all_sources, "Search all sources") },
+    ) {
+        Icon(Icons.Default.Search, null, tint = TextPrimary)
+    }
+    if (open) {
+        var text by remember(title) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(title, androidx.compose.ui.text.TextRange(title.length))) }
+        val go = {
+            val q = searchAllQuery(text.text)
+            if (q != null) { open = false; OnlineSearchPending.query = q; onOpenSearch() }
+        }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(tr(R.string.search_all_sources, "Search all sources")) },
+            text = {
+                Column {
+                    Text(tr(R.string.search_all_sources_hint, "Every installed source is searched. Change the text if a source names the title differently"),
+                        color = TextSecondary, fontSize = 13.sp)
+                    Spacer(Modifier.height(10.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = text, onValueChange = { text = it }, singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { go() }),
+                        modifier = Modifier.fillMaxWidth().testTag("online_detail_search_all_field"),
+                    )
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { go() }, enabled = text.text.isNotBlank(), modifier = Modifier.testTag("online_detail_search_all_go")) {
+                    Text(tr(R.string.search, "Search"))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { open = false }) { Text(tr(R.string.cancel, "Cancel")) }
+            },
+        )
     }
 }
