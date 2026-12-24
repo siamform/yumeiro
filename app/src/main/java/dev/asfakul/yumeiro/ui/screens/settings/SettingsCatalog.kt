@@ -150,6 +150,9 @@ object SettingsCatalog {
             settings = listOf(tr(R.string.yt_set_autonext, "Autoplay next"), tr(R.string.yt_set_background, "Keep playing in the background"), tr(R.string.yt_set_codec, "Video codec"), tr(R.string.yt_set_audio_rate, "Audio sample rate"), tr(R.string.yt_set_audio_format, "Audio format"), tr(R.string.youtube_account, "YouTube account"))),
         TOGETHER(Group.ACCOUNT, tr(R.string.watch_together, "Watch together"), tr(R.string.sync_playback_with_people_on_the, "Sync playback with people on the same Wi-Fi"),
             listOf("party", "sync", "friends", "share"), route = "together"),
+        SYNC(Group.ACCOUNT, tr(R.string.sync_title, "Sync"), tr(R.string.sync_summary, "Keep a TV's extensions and their settings the same as this phone's, by QR code on the same Wi-Fi"),
+            listOf("sync", "tv", "pair", "qr", "phone", "extensions", "plugins", "copy", "same"),
+            settings = listOf(tr(R.string.sync_scan_photo, "Take a photo of the TV's code"), tr(R.string.sync_scan_pick, "Choose a picture of the code"), tr(R.string.sync_paired_tvs, "Paired TVs"), tr(R.string.sync_tv_reset, "New pairing code"))),
 
         NOTIFICATIONS(Group.ACCOUNT, tr(R.string.notifications, "Notifications"), tr(R.string.inbox_alert_types_on_time_push, "Inbox, alert types, on-time push alerts, chime and reminders"),
             listOf("alerts", "inbox", "sound", "chime", "episodes", "news", "push", "test", "unifiedpush", "ntfy", "reliable", "late"),

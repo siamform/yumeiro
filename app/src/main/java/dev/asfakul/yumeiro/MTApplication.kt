@@ -68,6 +68,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         runCatching { dev.asfakul.yumeiro.online.AccessLadder.attach(this) }
         // YouTube / YouTube Music (no login): NewPipe init + fresh-link refresher for 403/expiry.
         runCatching { dev.asfakul.yumeiro.youtube.YouTubePlayback.install(this) }
+        // r73 item 57: a paired TV listens for its phone; a paired phone sends its extensions when they change.
+        runCatching { dev.asfakul.yumeiro.sync.TvSyncLink.start(this) }
         // F-02 / F-03 (ADR-042): fresh-link refreshers for Telegram posts and TeraBox / DiskWala pages (no I/O here).
         runCatching { dev.asfakul.yumeiro.online.telegram.TelegramPlayback.install(this) }
         runCatching { dev.asfakul.yumeiro.stream.CloudRecapture.install(this) }
