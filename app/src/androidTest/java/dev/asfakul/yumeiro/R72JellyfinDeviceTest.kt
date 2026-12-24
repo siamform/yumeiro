@@ -61,6 +61,11 @@ class R72JellyfinDeviceTest {
     private val http = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
 
     @Before fun setUp() {
+        // r73: grant before the app asks. Android's first-launch notification prompt rose over the watch page in
+        // case c (run 51537494790: GrantPermissionsActivity on top, the guide had loaded and played under it).
+        listOf("android.permission.POST_NOTIFICATIONS").forEach {
+            runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(ctx.packageName, it) }
+        }
         val up = runCatching { http.newCall(Request.Builder().url("$base/System/Info/Public").build()).execute().use { it.isSuccessful } }.getOrDefault(false)
         log("R72JF server reachable=$up")
         assumeTrue("no Jellyfin fixture on this runner (scripts/ci/jellyfin-fixture.sh)", up)

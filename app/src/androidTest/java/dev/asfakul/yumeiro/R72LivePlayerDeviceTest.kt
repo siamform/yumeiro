@@ -66,9 +66,20 @@ class R72LivePlayerDeviceTest {
     }
     // The app's uid may not switch the test package's components (SecurityException, run 51534252560); the shell may.
     private fun stubOn(on: Boolean) {
-        FirstRun.shell("pm ${if (on) "enable" else "disable"} ${stub.flattenToString()}")
+        val out = FirstRun.shell("pm ${if (on) "enable" else "disable"} --user 0 ${stub.flattenToString()}").trim()
         val want = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         runCatching { rule.waitUntil(5_000) { inst.context.packageManager.getComponentEnabledSetting(stub) == want } }
+        log("R72LIVE stub on=$on pm='$out' state=${inst.context.packageManager.getComponentEnabledSetting(stub)}")
+        // r73: run 51537494790 handed the channel to the stub before the app could resolve it (START result -91,
+        // then the app's correct fallback to Android's chooser). Wait until the APP's package manager resolves it.
+        if (on) wait("the app can resolve the stub player", 15_000) { stubResolvable() }
+    }
+
+    private fun stubResolvable(): Boolean {
+        val probe = android.content.Intent(android.content.Intent.ACTION_VIEW)
+            .setDataAndType(android.net.Uri.parse(server.url("/r72live/probe.mp4").toString()), "video/*")
+            .setPackage(inst.context.packageName)
+        return ctx.packageManager.queryIntentActivities(probe, 0).isNotEmpty()
     }
 
     @Before fun setUp() {
