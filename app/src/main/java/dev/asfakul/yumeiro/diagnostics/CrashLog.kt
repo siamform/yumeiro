@@ -33,6 +33,7 @@ import java.util.TimeZone
 object CrashLog {
     private const val DIR = "crash"
     private const val KEEP = 25
+    private const val TAG = "YuCrashLog"
     private const val PREFS = "yumeiro_crashlog"
     @Volatile private var dir: File? = null
     @Volatile private var appContext: Context? = null
@@ -87,10 +88,13 @@ object CrashLog {
      * fill the 25 slots, and one freeze (a slow first draw) must not hide a different one right after it.
      */
     fun freeze(where: String, mainStack: Array<StackTraceElement>) {
-        val d = dir ?: return
-        if (!freezeGate.allow(freezeGate.keyOf(mainStack), android.os.SystemClock.uptimeMillis())) return
+        val d = dir ?: run { android.util.Log.w(TAG, "freeze report skipped: not installed"); return }
+        val key = freezeGate.keyOf(mainStack)
+        if (!freezeGate.allow(key, android.os.SystemClock.uptimeMillis())) { android.util.Log.i(TAG, "freeze report skipped (rate limit): $key"); return }
         val trace = MainThreadFrozen(where).apply { stackTrace = mainStack }
         runCatching { write(d, "Freeze", where, trace) }
+            .onSuccess { android.util.Log.i(TAG, "freeze report written: ${it.name} (${it.length()} bytes)") }
+            .onFailure { android.util.Log.w(TAG, "freeze report not written", it) }
     }
 
     /** Pure rate limit for [freeze] (unit-tested). */
@@ -156,7 +160,9 @@ object CrashLog {
         }
         val f = File(d, "${kind.lowercase()}-$at.txt")
         f.writeText(text.take(256_000))
-        (d.listFiles { x -> x.name.endsWith(".txt") } ?: emptyArray()).sortedByDescending { it.lastModified() }.drop(KEEP).forEach { it.delete() }
+        // The report just written is never pruned, even when the wall clock went back (an emulator or a phone after a
+        // time sync can stamp older files later than this one).
+        (d.listFiles { x -> x.name.endsWith(".txt") && x != f } ?: emptyArray()).sortedByDescending { it.lastModified() }.drop(KEEP - 1).forEach { it.delete() }
         return f
     }
 

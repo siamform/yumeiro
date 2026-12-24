@@ -62,6 +62,7 @@ class R73FreezeReportDeviceTest {
             assertTrue("the check must run while the main thread is still frozen", stillFrozen)
             assertTrue("a: no 'still not responding' Freeze entry while frozen", entry != null)
             log("R73FR_RESULT a PASS")
+            if (report == null) log("b: reports now: " + CrashLog.list(ctx).joinToString { r -> "${r.file.name}=${r.kind}@${r.time}" } + " · before: $reportsBefore")
             assertTrue("b: no new Freeze report while frozen", report != null)
             assertTrue("b: the report does not name the frozen call:\n$reportText", reportText.contains("freezeMainThreadForTest"))
             log("R73FR_RESULT b PASS")
