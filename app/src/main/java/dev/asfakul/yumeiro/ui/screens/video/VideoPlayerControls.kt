@@ -653,6 +653,10 @@ private fun VideoPlayerMoreMenu(
             if (enhanceLabel != null) item(tr(R.string.anime4k, "Anime4K"), "video_anime4k_menu", androidx.compose.material.icons.Icons.Rounded.AutoFixHigh, enhanceLabel, onEnhanceClick)
             if (onOpenInClick != null) item(tr(R.string.oi_open_in, "Open in…"), "video_open_in_menu", Icons.AutoMirrored.Rounded.OpenInNew, onClick = onOpenInClick)
             if (onTogetherClick != null) item(tr(R.string.watch_together, "Watch together"), "video_together_menu", Icons.Rounded.Groups, onClick = onTogetherClick)
+            // r73 item 54: bookmarks of moments (online episodes and films).
+            dev.asfakul.yumeiro.ui.screens.video.PlayerMomentHook.bookmark.value?.let { b ->
+                item(tr(R.string.bookmark_this_moment, "Bookmark this moment"), "video_bookmark_menu", androidx.compose.material.icons.Icons.Rounded.BookmarkAdd, onClick = b)
+            }
         }
     }
 }

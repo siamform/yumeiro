@@ -6129,4 +6129,8 @@
     <string name="download_folder_failed">Couldn\'t use that folder</string>
     <string name="opening_animation">Opening animation</string>
     <string name="opening_animation_desc">Play Yumeiro\'s logo animation when the app starts. Off opens straight on Home</string>
+    <string name="bookmark_this_moment">Bookmark this moment</string>
+    <string name="bookmarked_moment">Bookmarked %1$s</string>
+    <string name="bookmarks_moments">Bookmarks</string>
+    <string name="remove_bookmark_moment">Remove bookmark</string>
 </resources>

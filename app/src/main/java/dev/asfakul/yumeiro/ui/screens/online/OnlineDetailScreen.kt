@@ -526,6 +526,9 @@ private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit
             }
         }
 
+        // r73 item 54 (StreamLah #44): moments bookmarked in the player, "S01E05 - 12:34 - 24 Dec 2026"; a tap plays there.
+        item("moments") { MomentBookmarksSection(d, version) }
+
         if (tabs.isNotEmpty()) item("tabs") { DetailTabRow(tabs, tab, facts.trailers.size) { pickedTab = it.id } }
         tabItems(tabSwitch) { when (tab) {
             DetailTab.EPISODES -> {
@@ -1001,5 +1004,37 @@ private fun NextEpisodeBell(d: OnlineDetail) {
             if (on) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, label,
             tint = if (on) SpotifyGreen else TextSecondary, modifier = Modifier.size(20.dp),
         )
+    }
+}
+
+
+/** r73 item 54: the title's bookmarked moments (nothing is drawn while there are none). */
+@Composable
+private fun MomentBookmarksSection(d: OnlineDetail, version: String) {
+    val ctx = LocalContext.current
+    remember(ctx) { dev.asfakul.yumeiro.online.MomentBookmarks.ensureLoaded(ctx); true }
+    val all by dev.asfakul.yumeiro.online.MomentBookmarks.items.collectAsState()
+    val mine = remember(all, d.api, d.url) { all.filter { it.api == d.api && it.titleUrl == d.url } }
+    if (mine.isEmpty()) return
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("online_detail_moments")) {
+        Text(tr(R.string.bookmarks_moments, "Bookmarks"), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        mine.forEachIndexed { i, m ->
+            Row(
+                Modifier.fillMaxWidth().clip(yuRound(10)).clickable {
+                    val v = m.version.takeIf { it in d.versions } ?: version
+                    val idx = dev.asfakul.yumeiro.online.MomentBookmarks.indexIn(m, OnlineSession.episodesOf(d, v))
+                    OnlineSession.play(ctx, d, v, idx, resumeMs = m.positionMs)
+                }.padding(vertical = 6.dp).testTag("moment_row_$i"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(androidx.compose.material.icons.Icons.Default.Bookmark, null, tint = SpotifyGreen, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(dev.asfakul.yumeiro.online.MomentBookmarks.line(m), color = TextPrimary, fontSize = 14.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("moment_line_$i"))
+                IconButton(onClick = { dev.asfakul.yumeiro.online.MomentBookmarks.remove(ctx, m.id) }, modifier = Modifier.testTag("moment_delete_$i")) {
+                    Icon(androidx.compose.material.icons.Icons.Default.Close, tr(R.string.remove_bookmark_moment, "Remove bookmark"), tint = TextTertiary)
+                }
+            }
+        }
     }
 }

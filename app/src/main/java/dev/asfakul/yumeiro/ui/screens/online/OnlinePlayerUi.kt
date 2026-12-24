@@ -217,6 +217,19 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
     // drop to 0 the moment the controls started hiding, so the title and its buttons jumped sideways while fading. It
     // is kept until the player closes.
     // r50 item 8: the shared Subtitles dialog's "Search online" opens this player's own subtitle search.
+    // r73 item 54 (StreamLah #44): "Bookmark this moment" in the More menu; the title page lists the moments.
+    val live = state.detail.kind == dev.asfakul.yumeiro.online.OnlineKind.LIVE
+    androidx.compose.runtime.DisposableEffect(live) {
+        dev.asfakul.yumeiro.ui.screens.video.PlayerMomentHook.bookmark.value = if (live) null else ({
+            OnlineSession.state.value?.let { s ->
+                val m = dev.asfakul.yumeiro.online.MomentBookmarks.add(context, s, player.positionMs())
+                dev.asfakul.yumeiro.ui.components.AppMessages.success(context,
+                    tr(R.string.bookmarked_moment, "Bookmarked %1\$s", dev.asfakul.yumeiro.online.MomentBookmarks.line(m)))
+            }
+            Unit
+        })
+        onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerMomentHook.bookmark.value = null }
+    }
     androidx.compose.runtime.DisposableEffect(Unit) {
         dev.asfakul.yumeiro.ui.screens.video.PlayerSubtitleHooks.searchOnline.value = { panel = Panel.SUBTITLES }
         onDispose { dev.asfakul.yumeiro.ui.screens.video.PlayerSubtitleHooks.searchOnline.value = null }

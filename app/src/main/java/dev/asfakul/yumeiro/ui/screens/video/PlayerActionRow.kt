@@ -266,6 +266,12 @@ class PlayerExtra(val icon: ImageVector, val label: String, val tag: String, val
 /** r44 N14: what the online player puts at the start of the row; cleared when it leaves. */
 object PlayerBottomExtras { val items = androidx.compose.runtime.mutableStateOf<List<PlayerExtra>>(emptyList()) }
 
+/**
+ * r73 item 54 (StreamLah #44): "Bookmark this moment" in the player's More menu (full-screen row and docked menu).
+ * The online player sets it while an episode or film plays (not live TV); null = not offered.
+ */
+object PlayerMomentHook { val bookmark = androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null) }
+
 /** r44 N14: the settings button at the end of the row and its menu (each entry keeps its old test tag). */
 @Composable
 private fun ActionMore(
@@ -297,6 +303,12 @@ private fun ActionMore(
                 text = { Text(tr(R.string.watch_together, "Watch together"), maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Groups, null) },
                 onClick = { open = false; onTogetherClick() }, modifier = Modifier.testTag("video_together_menu"),
             )
+            val bookmark by PlayerMomentHook.bookmark
+            bookmark?.let { b -> dev.asfakul.yumeiro.ui.components.YuMenuItem(
+                text = { Text(tr(R.string.bookmark_this_moment, "Bookmark this moment"), maxLines = 1) },
+                leadingIcon = { Icon(androidx.compose.material.icons.Icons.Rounded.BookmarkAdd, null) },
+                onClick = { open = false; b() }, modifier = Modifier.testTag("video_bookmark_menu"),
+            ) }
         }
     }
 }
