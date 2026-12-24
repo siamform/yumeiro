@@ -49,6 +49,8 @@ object IncomingMedia {
             Recent.KEEP -> StreamRepository.touch(context, request)
         }
         val item = request.toVideoItem()
+        // r72 item 46: a channel from a Live TV list opens in the "Play Live TV in" player.
+        if (recent == Recent.LIVE) dev.asfakul.yumeiro.player.LivePlayer.markLive(id ?: item.id)
         _pending.value = item.copy(
             id = id ?: item.id,
             playbackPositionMs = positionMs.coerceAtLeast(0L),

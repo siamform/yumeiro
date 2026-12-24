@@ -6108,4 +6108,10 @@
     <string name="r72_orient_landscape">Landscape, full screen</string>
     <string name="r72_orient_video">Match the video</string>
     <string name="r72_orient_video_desc">Wide videos open in full screen landscape, upright ones in portrait</string>
+    <string name="r72_play_live_tv_in">Play Live TV in</string>
+    <string name="r72_live_same">Same as videos</string>
+    <string name="r72_live_same_desc">Follows Default player</string>
+    <string name="r72_live_yumeiro">Yumeiro player</string>
+    <string name="r72_live_yumeiro_desc">Channels play inside Yumeiro</string>
+    <string name="r72_live_app_desc">Channels open in this app</string>
 </resources>

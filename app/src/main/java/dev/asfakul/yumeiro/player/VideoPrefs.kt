@@ -127,6 +127,8 @@ object VideoPrefs {
     private val _defaultPlayer = MutableStateFlow(DefaultPlayer.YUMEIRO); val defaultPlayer: StateFlow<DefaultPlayer> = _defaultPlayer.asStateFlow()
     /** F-07: the other app to hand videos to ("" = Android's chooser each time). Package name of an [ExternalPlayers.App]. */
     private val _externalApp = MutableStateFlow(""); val externalApp: StateFlow<String> = _externalApp.asStateFlow()
+    /** r72 item 46: the player Live TV channels open in (see [LivePlayer]). */
+    private val _livePlayer = MutableStateFlow(LivePlayer.SAME); val livePlayer: StateFlow<String> = _livePlayer.asStateFlow()
     private val _controls = MutableStateFlow(Control.entries.toList()); val controls: StateFlow<List<Control>> = _controls.asStateFlow()
     private val _hidden = MutableStateFlow<Set<Control>>(emptySet()); val hidden: StateFlow<Set<Control>> = _hidden.asStateFlow()
     /** r44 N15: off on a fresh install (and for anyone who never changed these switches). */
@@ -166,6 +168,7 @@ object VideoPrefs {
         _gpuTier.value = enumOf(p.getString("gpu_tier", null), GpuTier.MID)
         _defaultPlayer.value = enumOf(p.getString("default_player", null), DefaultPlayer.YUMEIRO)
         _externalApp.value = p.getString("external_app", "").orEmpty()
+        _livePlayer.value = LivePlayer.sanitize(p.getString("live_player", null))
         _controls.value = orderFrom(p.getString("controls", null))
         _hidden.value = p.getString("hidden_controls", null).orEmpty().split(',').mapNotNull { n -> Control.entries.firstOrNull { it.name == n } }.toSet()
         // r44 N15 (owner): the round 10 s buttons are off until the person turns them on (double tap still seeks).
@@ -215,6 +218,7 @@ object VideoPrefs {
     fun setAnime4k(c: Context, v: Boolean) { _anime4k.value = v; edit(c) { putBoolean("anime4k", v) } }
     fun setGpuTier(c: Context, v: GpuTier) { _gpuTier.value = v; edit(c) { putString("gpu_tier", v.name) } }
     fun setExternalApp(c: Context, pkg: String) { _externalApp.value = pkg; edit(c) { putString("external_app", pkg) } }
+    fun setLivePlayer(c: Context, v: String) { val s = LivePlayer.sanitize(v); _livePlayer.value = s; edit(c) { putString("live_player", s) } }
     fun setDefaultPlayer(c: Context, v: DefaultPlayer) { _defaultPlayer.value = v; edit(c) { putString("default_player", v.name) } }
     fun setControls(c: Context, order: List<Control>, hidden: Set<Control>) {
         _controls.value = order; _hidden.value = hidden

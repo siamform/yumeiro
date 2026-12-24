@@ -1503,7 +1503,7 @@ private fun VideoPlayerModalContent(
     var askPlayer by remember(video.id) { mutableStateOf(false) }
     val closeNow by rememberUpdatedState(onClose)
     val currentOnProgressUpdateForHandOff by rememberUpdatedState(onProgressUpdate)
-    fun handOffExternal(pick: dev.asfakul.yumeiro.player.OpenIn.Pick? = null) {
+    fun handOffExternal(pick: dev.asfakul.yumeiro.player.OpenIn.Pick? = null, appPkg: String? = null) {
         val cfg = exoPlayer.currentMediaItem?.localConfiguration ?: return
         val mime = cfg.mimeType?.takeIf { it.startsWith("video/") || it.startsWith("application/") } ?: "video/*"
         val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
@@ -1516,7 +1516,7 @@ private fun VideoPlayerModalContent(
             .distinctBy { it.url }.filter { it.url.startsWith("http") || it.url.startsWith("content:") }
         val selectedLang = exoPlayer.currentTracks.groups.firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_TEXT && it.isSelected }?.mediaTrackGroup?.getFormat(0)?.label
         val selected = subs.indexOfFirst { it.name == selectedLang }.takeIf { it >= 0 }
-        val pkg = dev.asfakul.yumeiro.player.VideoPrefs.externalApp.value
+        val pkg = appPkg ?: dev.asfakul.yumeiro.player.VideoPrefs.externalApp.value
         // r36 N3: the default external player may be any installed video app, not only the table ones.
         val savedPlayer = if (pick == null) dev.asfakul.yumeiro.player.ExternalPlayers.saved(context, pkg) else null
         val app = when (pick) {
@@ -1524,7 +1524,9 @@ private fun VideoPlayerModalContent(
             dev.asfakul.yumeiro.player.OpenIn.Pick.Chooser -> null
             null -> savedPlayer?.app
         }
-        val otherPkg = savedPlayer?.takeIf { it.app == null }?.pkg
+        // r72 item 46: a player picked for Live TV is asked for by its package even when the list missed it; if it is
+        // gone, the launch fails and Android's chooser opens instead (below).
+        val otherPkg = savedPlayer?.takeIf { it.app == null }?.pkg ?: appPkg?.takeIf { savedPlayer == null && pick == null && it.isNotBlank() }
         val extras = dev.asfakul.yumeiro.player.ExternalPlayers.extras(app, video.title, pos, headers, subs, selected)
         // r34 item 2: a downloaded file goes out as a content:// link (file:// is refused by other apps since Android 7).
         val i = dev.asfakul.yumeiro.player.ExternalPlayers.toIntent(app, dev.asfakul.yumeiro.player.OpenIn.shareable(context, cfg.uri), mime, extras, otherPkg)
@@ -1727,10 +1729,12 @@ private fun VideoPlayerModalContent(
                 }
                 if (playbackState == Player.STATE_READY && !externalChecked) {
                     externalChecked = true
-                    when (dev.asfakul.yumeiro.player.VideoPrefs.defaultPlayer.value) {
-                        dev.asfakul.yumeiro.player.VideoPrefs.DefaultPlayer.EXTERNAL -> handOffExternal()
-                        dev.asfakul.yumeiro.player.VideoPrefs.DefaultPlayer.ASK -> { exoPlayer.pause(); askPlayer = true }
-                        dev.asfakul.yumeiro.player.VideoPrefs.DefaultPlayer.YUMEIRO -> Unit
+                    // r72 item 46: Live TV channels follow "Play Live TV in"; everything else the Default player.
+                    val lp = dev.asfakul.yumeiro.player.LivePlayer
+                    when (val c = lp.decide(lp.isLive(video.id), dev.asfakul.yumeiro.player.VideoPrefs.livePlayer.value, dev.asfakul.yumeiro.player.VideoPrefs.defaultPlayer.value)) {
+                        is dev.asfakul.yumeiro.player.LivePlayer.Choice.Other -> handOffExternal(appPkg = c.pkg)
+                        dev.asfakul.yumeiro.player.LivePlayer.Choice.Ask -> { exoPlayer.pause(); askPlayer = true }
+                        dev.asfakul.yumeiro.player.LivePlayer.Choice.Yumeiro -> Unit
                     }
                 }
                 if (playbackState == Player.STATE_READY) {

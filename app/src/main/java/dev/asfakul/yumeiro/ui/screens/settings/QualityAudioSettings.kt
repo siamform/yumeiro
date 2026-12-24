@@ -252,6 +252,25 @@ fun QualityAndAudioCard() {
                 VideoPrefs.setExternalApp(context, it?.pkg.orEmpty())
             }
             SettingsDivider()
+            // r72 item 46: Live TV channels can open in another player than the videos.
+            val live by VideoPrefs.livePlayer.collectAsState()
+            val lp = dev.asfakul.yumeiro.player.LivePlayer
+            val liveOptions = listOf(lp.SAME, lp.YUMEIRO, lp.ASK) + apps.filterNotNull().map { lp.app(it.pkg) }
+            val livePicked = liveOptions.firstOrNull { it == live } ?: lp.SAME
+            ChoiceRow(tr(R.string.r72_play_live_tv_in, "Play Live TV in"), "qa_live_player", liveOptions, livePicked,
+                { o -> when (o) {
+                    lp.SAME -> tr(R.string.r72_live_same, "Same as videos")
+                    lp.YUMEIRO -> tr(R.string.r72_live_yumeiro, "Yumeiro player")
+                    lp.ASK -> tr(R.string.ask_every_time, "Ask every time")
+                    else -> apps.firstOrNull { it?.pkg == lp.pkgOf(o) }?.label ?: lp.pkgOf(o).orEmpty()
+                } },
+                { o -> when (o) {
+                    lp.SAME -> tr(R.string.r72_live_same_desc, "Follows Default player")
+                    lp.YUMEIRO -> tr(R.string.r72_live_yumeiro_desc, "Channels play inside Yumeiro")
+                    lp.ASK -> tr(R.string.choose_yumeiro_or_another_app_for, "Choose Yumeiro or another app for each video")
+                    else -> tr(R.string.r72_live_app_desc, "Channels open in this app")
+                } }) { VideoPrefs.setLivePlayer(context, it) }
+            SettingsDivider()
         }
     }
 }

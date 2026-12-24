@@ -39,7 +39,7 @@ class SettingsSearchCoverageTest {
             // r52 Q14/Q15: clock and battery in the player, stream read-ahead.
             "Show the time in the player", "Show the battery in the player", "Stream read-ahead")
         put(Category.VIDEO_QUALITY, "Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer",
-            "Anime4K enhancement", "Anime4K preset", "Default player", "Torrent streaming",
+            "Anime4K enhancement", "Anime4K preset", "Default player", "Play Live TV in", "Torrent streaming",
             // B23: the Anticipation Engine.
             "Prepare upcoming episodes", "Ask before playing from another source")
         put(Category.SUBTITLES, "Captions on by default", "Subtitle style", "Subtitle search language", "Skip intros & outros", "Skip automatically")
