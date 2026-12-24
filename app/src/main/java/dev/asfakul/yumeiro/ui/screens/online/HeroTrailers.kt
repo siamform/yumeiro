@@ -3,6 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.asfakul.yumeiro.ui.screens.online
 
 import android.content.Context
@@ -241,12 +243,12 @@ private fun worthTrying(mode: VideoPrefs.HeroTrailer, trailers: List<TitleFacts.
 /** item 43 C: the dub that was asked for and not found is said, never passed off (the original plays). */
 private fun tellMissingDub(context: Context, c: HeroTrailers.Choice) {
     val m = c.missing ?: return
-    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r72_trailer_no_dub, "No %1${'$'}s trailer found — the original plays",
+    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r72_trailer_no_dub, "No %1\$s trailer found — the original plays",
         dev.asfakul.yumeiro.online.meta.TrailerLanguage.englishName(m)))
 }
 
 private fun trailerAudioLabel(dub: Boolean, lang: String): String =
-    if (dub) tr(R.string.r72_trailer_dubbed, "Dubbed · %1${'$'}s", dev.asfakul.yumeiro.online.meta.TrailerLanguage.englishName(lang))
+    if (dub) tr(R.string.r72_trailer_dubbed, "Dubbed · %1\$s", dev.asfakul.yumeiro.online.meta.TrailerLanguage.englishName(lang))
     else tr(R.string.r72_trailer_original, "Original")
 
 /** Pauses [player] while the app is off screen, plays it again on return. */

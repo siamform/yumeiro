@@ -31,7 +31,7 @@ object TrailerLanguage {
     /** The language whose full name [text] mentions (first of [among] found), or null. */
     fun mentioned(text: String, among: List<String>): String? {
         val t = fold(text)
-        return among.firstOrNull { code -> names(code).any { n -> Regex("(?<![\\p{L}\\p{N}])${Regex.escape(n)}(?![\\p{L}\\p{N}])").containsMatchIn(t) } }
+        return among.firstOrNull { code -> names(code).any { n -> dev.asfakul.yumeiro.text.RegexCache.get("(?<![\\p{L}\\p{N}])${Regex.escape(n)}(?![\\p{L}\\p{N}])").containsMatchIn(t) } }
     }
 
     /** Ordered preference, first match wins: the first trailer that names a target language ("Trailer" names first). */
@@ -61,15 +61,16 @@ object TrailerLanguage {
     /** A search result is used only when it names the title and the wanted language, and is not a reaction / review. */
     fun accept(resultTitle: String, title: String, lang: String): Boolean {
         val r = fold(resultTitle)
-        val words = fold(title).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 1 }.take(MAX_TITLE_WORDS)
+        val words = fold(title).split(NOT_WORD).filter { it.length > 1 }.take(MAX_TITLE_WORDS)
         val namesTitle = words.isNotEmpty() && words.all { it in r }
-        val notTrailer = NOT_A_TRAILER.any { Regex("(?<![\\p{L}])$it(?![\\p{L}])").containsMatchIn(r) }
+        val notTrailer = NOT_A_TRAILER.any { dev.asfakul.yumeiro.text.RegexCache.get("(?<![\\p{L}])$it(?![\\p{L}])").containsMatchIn(r) }
         return namesTitle && !notTrailer && mentioned(resultTitle, listOf(lang)) == lang
     }
 
     fun englishName(code: String): String = Locale(code).getDisplayLanguage(Locale.ENGLISH).ifBlank { code }
 
     private const val MAX_TITLE_WORDS = 4
+    private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
     private val NOT_A_TRAILER = listOf("reaction", "reacts", "review", "explained", "breakdown", "fan made", "fanmade", "parody", "spoof")
 
     /** A language's full names: English and native (lower-case, accents folded). */
@@ -89,7 +90,7 @@ object TrailerLanguage {
 
     /**
      * Accents on Latin letters only ("Español" = "espanol"); Indic vowel signs are part of the word and stay.
-     * Same result as replace(Regex("(?<=[a-z])\\p{Mn}+"), "") (a run of marks right after a-z goes), without a regex:
+     * Same result as the regex "(?<=[a-z])\\p{Mn}+" replaced by "" (a run of marks right after a-z goes), without a regex:
      * this object is first used while the title page is drawn (weekly run 51632555911: compiled on the main thread).
      */
     internal fun dropLatinMarks(s: String): String = buildString(s.length) {

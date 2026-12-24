@@ -25,6 +25,7 @@ class GroupR31SheetRuleTest {
         "dev/asfakul/yumeiro/ui/screens/stream/PageStreamFinderDialog.kt", // the in-app browser page
         "dev/asfakul/yumeiro/ui/screens/youtube/ShortsPlayer.kt",
         "dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt",
+        "dev/asfakul/yumeiro/ui/screens/online/HeroTrailers.kt", // r72 item 43 B: the trailer in full screen
     )
     private val sheetHome = "dev/asfakul/yumeiro/ui/components/YuSheet.kt"
 

@@ -143,6 +143,7 @@ object SeanimeAdapter : ReaderAdapter {
 
     /** Seanime extensions are often written as modules; the sandbox runs them as one plain script. */
     fun scriptOf(code: String): String = SoraAdapter.scriptOf(code).replace(importLine, "$1")
+    private val CHAPTER_NUMBER = Regex("""\d+(\.\d+)?""")
     private val importLine = Regex("""(^|\n)\s*import\s+[^;\n]*?from\s*['"][^'"\n]+['"]\s*;?""")
 
     /** `{{name}}` in the code replaced by the user's value for that setting (else its default), as Seanime does. */
@@ -339,7 +340,7 @@ object SeanimeAdapter : ReaderAdapter {
     /** Seanime manga chapters (`chapter` is text such as "12.5"), newest first as the reader expects. */
     fun chaptersOf(e: JsonElement?): List<MangaChapter> = (e as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.mapIndexedNotNull { i, o ->
         val id = o.s("id") ?: return@mapIndexedNotNull null
-        val n = o.s("chapter")?.replace(',', '.')?.let { Regex("""\d+(\.\d+)?""").find(it)?.value }?.toFloatOrNull() ?: -1f
+        val n = o.s("chapter")?.replace(',', '.')?.let { CHAPTER_NUMBER.find(it)?.value }?.toFloatOrNull() ?: -1f
         MangaChapter(id, o.s("title") ?: (if (n >= 0) "Chapter ${o.s("chapter")}" else id), n, 0, o.s("scanlator"))
     }.distinctBy { it.url }.sortedByDescending { it.number }
 

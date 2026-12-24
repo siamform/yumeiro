@@ -41,6 +41,8 @@ object ProfileData {
         "last_queue.json", "episode_alerts.json",
         // r63 item 7: the tracker send queue and MAL title links.
         "tracking_v2.json", "mal_links.json",
+        // r70 moments (MomentBookmarks): the saved scene bookmarks, one list per profile.
+        "moments.json",
     ).distinct()
 
     /** Pure: [rel] (a path under `filesDir`) is one of the main profile's own files, or inside one of its folders. */

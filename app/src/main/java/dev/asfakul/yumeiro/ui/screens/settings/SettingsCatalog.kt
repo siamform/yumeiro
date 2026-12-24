@@ -64,7 +64,9 @@ object SettingsCatalog {
             settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"),
                 // r41 items 62 / 64 / 61: glass, poster colours, smoothness.
                 tr(R.string.r41_poster_colours, "Poster colours"), tr(R.string.r41_glass, "Glass"), tr(R.string.r41_smoothness, "Smoothness"), tr(R.string.r41_jank_detector, "Jank detector"),
-                tr(R.string.r72_raw_titles, "Show raw title names as given"))),
+                tr(R.string.r72_raw_titles, "Show raw title names as given"),
+                // r73 item 53: the opening animation on/off.
+                tr(R.string.opening_animation, "Opening animation"))),
         // r34 item 15: Language is its own page (it was a row inside Look & feel, so people couldn't find it).
         LANGUAGE(Group.PROFILE, tr(R.string.l10n_language, "Language"), tr(R.string.lang_page_summary, "The language Yumeiro speaks, with regional variants, or follow the device"),
             listOf("language", "lang", "locale", "translation", "bangla", "bengali", "english", "hindi", "urdu", "arabic", "spanish", "french", "japanese", "chinese", "ভাষা", "भाषा", "لغة", "idioma", "langue", "言語", "语言"),
@@ -78,7 +80,9 @@ object SettingsCatalog {
             settings = listOf(tr(R.string.background_play, "Background play"), tr(R.string.picture_in_picture_2, "Picture-in-picture"), tr(R.string.volume_boost_up_to_200, "Volume boost up to 200 %"), tr(R.string.dynamic_range_compressor, "Dynamic range compressor"), tr(R.string.back_button_while_a_video_plays, "Back button while a video plays"), tr(R.string.player_info_overlay, "Player info overlay"),
                 tr(R.string.player_controls, "Player controls"), tr(R.string.buttons_on_the_bar, "Buttons on the bar"), tr(R.string.previous_and_next_video, "Previous and next video"), tr(R.string.rewind_and_forward_buttons, "Rewind and forward buttons"), tr(R.string.seek_step, "Seek step"), tr(R.string.fullscreen_button, "Fullscreen button"),
                 tr(R.string.start_videos_full_screen, "Start videos in full screen"), tr(R.string.r72_player_opens_in, "Player opens in"), tr(R.string.r72_orient_video, "Match the video"), tr(R.string.show_device_videos, "Show device videos"), tr(R.string.hide_titled_videos, "Hide videos that are in My titles"),
-                tr(R.string.show_clock_in_player, "Show the time in the player"), tr(R.string.show_battery_in_player, "Show the battery in the player"), tr(R.string.stream_read_ahead, "Stream read-ahead"))),
+                tr(R.string.show_clock_in_player, "Show the time in the player"), tr(R.string.show_battery_in_player, "Show the battery in the player"), tr(R.string.stream_read_ahead, "Stream read-ahead"),
+                // r73 item 55: swipe up / down between episodes in the vertical player.
+                tr(R.string.swipe_between_episodes, "Swipe between episodes"))),
         VIDEO_QUALITY(Group.MEDIA, tr(R.string.video_quality_playback, "Video quality & playback"), tr(R.string.default_quality_sub_or_dub_speed, "Default quality, Sub or Dub, speed, decoder, Anime4K, default player, torrents"),
             listOf("video", "resolution", "1080p", "720p", "dub", "sub", "streaming", "stream", "autoplay", "auto play", "next episode", "fallback", "recap", "badge", "renderer", "external player", "vlc", "mx player", "upscale", "torrent", "magnet", "denoise", "de-blur", "sharpen"),
             settings = listOf(tr(R.string.default_quality, "Default quality"), tr(R.string.default_audio, "Default audio"), tr(R.string.default_speed, "Default speed"), tr(R.string.resume_playback, "Resume playback"), tr(R.string.video_decoder, "Video decoder"), tr(R.string.video_renderer, "Video renderer"), tr(R.string.anime4k_enhancement, "Anime4K enhancement"), tr(R.string.anime4k_preset, "Anime4K preset"),

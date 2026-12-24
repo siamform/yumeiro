@@ -1048,7 +1048,7 @@ private fun MomentBookmarksSection(d: OnlineDetail, version: String) {
 }
 
 /** r73 item 56: the text to search for (spaces tidied), or null when there is none. */
-internal fun searchAllQuery(text: String): String? = text.trim().replace(Regex("\\s+"), " ").takeIf { it.isNotEmpty() }
+internal fun searchAllQuery(text: String): String? = dev.asfakul.yumeiro.online.meta.RawTitles.tidy(text)
 
 /**
  * r73 item 56: true when a change should be ignored because it only wipes the starting title before the user
@@ -1080,7 +1080,8 @@ private fun SearchAllSourcesButton(title: String, onOpenSearch: () -> Unit) {
             val q = searchAllQuery(text.text)
             if (q != null) { open = false; OnlineSearchPending.query = q; onOpenSearch() }
         }
-        androidx.compose.material3.AlertDialog(
+        // The app's own dialog (R31 sheet rule), like every other popup.
+        dev.asfakul.yumeiro.ui.components.TsukiDialog(
             onDismissRequest = { open = false },
             title = { Text(tr(R.string.search_all_sources, "Search all sources")) },
             text = {

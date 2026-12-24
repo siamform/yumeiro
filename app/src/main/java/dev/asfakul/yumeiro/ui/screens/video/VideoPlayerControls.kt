@@ -639,7 +639,7 @@ private fun VideoPlayerMoreMenu(
                         item(tr(R.string.rotate_video, "Rotate video"), "video_rotate_btn_menu", Icons.Rounded.Rotate90DegreesCw,
                             if (rotationDegrees == 0) null else "${rotationDegrees}°", onRotateClick)
                     dev.asfakul.yumeiro.player.VideoPrefs.Control.MUTE -> {
-                        val muted = dev.asfakul.yumeiro.player.PlayerMute.on.value
+                        val muted = dev.asfakul.yumeiro.player.PlayerMute.on.collectAsState().value
                         item(if (muted) tr(R.string.unmute, "Unmute") else tr(R.string.mute, "Mute"), "video_mute_btn_menu",
                             if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                             onClick = { dev.asfakul.yumeiro.player.PlayerMute.toggle(dev.asfakul.yumeiro.player.VideoSleepTimer.currentPlayer()) })

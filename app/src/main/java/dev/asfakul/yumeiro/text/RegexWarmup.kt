@@ -192,6 +192,10 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.online.web.AdFilter",
         "dev.asfakul.yumeiro.stream.TeraBoxApi", // B-29 jsToken pattern
         "dev.asfakul.yumeiro.stream.DiskWalaApi", // B-30 share id pattern
+        "dev.asfakul.yumeiro.online.meta.TrailerLanguage", // r70 item 43 trailer title words
+        "dev.asfakul.yumeiro.sources.ecosystem.SeanimeParser", // Seanime plugin manifests
+        "dev.asfakul.yumeiro.sources.ecosystem.SeanimeAdapter", // Seanime imports, chapter numbers
+        "dev.asfakul.yumeiro.sync.TvSync", // TV sync codes
         "dev.asfakul.yumeiro.online.ExtensionPopups", // ADR-014 classifier words (first touch is a window check on main)
         "dev.asfakul.yumeiro.online.ExtensionCheckWindows", // ADR-059 check-window words (first touch is a window check on main)
         "dev.asfakul.yumeiro.scrobble.ScrobbleRulesKt",

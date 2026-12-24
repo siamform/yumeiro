@@ -24,7 +24,8 @@ class SettingsSearchCoverageTest {
         put(Category.LANGUAGE, "Device language")
         put(Category.YOUTUBE, "Autoplay next", "Keep playing in the background") // r34 items 26/27
         put(Category.APPEARANCE, "Pure black (AMOLED)", "Ambient colour from artwork", "Japanese accents", "Compact text and corners", "Poster colours",
-            "Show raw title names as given") // r72 item 43 A
+            "Show raw title names as given", // r72 item 43 A
+            "Opening animation") // r73 item 53
         // FINAL-47: one subject per page (Profiles, Video player, Video quality, Subtitles, Music, Downloads).
         put(Category.PROFILES, "Add profile", "Show 18+ content", "Keep 18+ activity private")
         // r37 item 8: the Who's watching? page.
@@ -37,7 +38,9 @@ class SettingsSearchCoverageTest {
             // r53 item 28: device videos already in My titles stay out of All videos.
             "Hide videos that are in My titles",
             // r52 Q14/Q15: clock and battery in the player, stream read-ahead.
-            "Show the time in the player", "Show the battery in the player", "Stream read-ahead")
+            "Show the time in the player", "Show the battery in the player", "Stream read-ahead",
+            // r73 item 55.
+            "Swipe between episodes")
         put(Category.VIDEO_QUALITY, "Default quality", "Default audio", "Default speed", "Resume playback", "Video decoder", "Video renderer",
             "Anime4K enhancement", "Anime4K preset", "Default player", "Play Live TV in", "Torrent streaming",
             // B23: the Anticipation Engine.

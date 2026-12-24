@@ -56,7 +56,8 @@ import kotlinx.coroutines.launch
 internal fun TelegramBotSearch(s: TgSession, library: TgLibrary, onBack: () -> Unit) {
     val context = LocalContext.current
     val engine = remember(s) { TgBotSearch(s.client) }
-    remember(s) { TgBotSearch.Bots.load(context) }
+    // Loaded after the first frame (a prefs read), not during composition.
+    androidx.compose.runtime.LaunchedEffect(s) { TgBotSearch.Bots.load(context) }
     val bots by TgBotSearch.Bots.list.collectAsState()
     val actions = remember(s) {
         BotActions(

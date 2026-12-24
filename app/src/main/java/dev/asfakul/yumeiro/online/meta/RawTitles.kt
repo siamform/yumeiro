@@ -39,7 +39,7 @@ object RawTitles {
     /** A name as shown on one line: line breaks become spaces, runs of spaces collapse; null when blank. */
     internal fun tidy(raw: String?): String? {
         if (raw == null) return null
-        // Same result as replace(Regex("\\s+"), " ") without compiling a regex (it runs while a title page is drawn;
+        // Same result as a "\\s+" regex replace without compiling a regex (it runs while a title page is drawn;
         // weekly run 51632555911 caught that on the main thread). \s is these six characters in Java's regex.
         val one = buildString(raw.length) {
             var inRun = false
