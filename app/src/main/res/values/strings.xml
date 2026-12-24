@@ -6121,4 +6121,10 @@
     <string name="unmute">Unmute</string>
     <string name="control_size">Size of the controls</string>
     <string name="control_size_hint">Bigger buttons for a tablet or a TV seen from the sofa. Saved on this device only</string>
+    <string name="download_folder">Download folder</string>
+    <string name="download_folder_default">Movies/Yumeiro on this phone (default)</string>
+    <string name="download_folder_hint">Permanent downloads, saved manga chapters (CBZ) and novel chapters are sorted into Anime, Shows, Movies, Manga and Novels, one folder per title. Files already saved stay where they are.</string>
+    <string name="download_folder_choose">Choose a folder</string>
+    <string name="download_folder_reset">Use the default</string>
+    <string name="download_folder_failed">Couldn\'t use that folder</string>
 </resources>

@@ -52,6 +52,11 @@ object DownloadSettings {
     /** Who saves "Download this video": "" = Yumeiro, a package name (1DM, ADM…), or "chooser". */
     val downloader: StateFlow<String> = _downloader.asStateFlow()
 
+    /** r73 item 52: the folder picked for saved files (a document tree Uri), "" = the phone's Movies/Yumeiro. */
+    private val _folderUri = MutableStateFlow("")
+    val folderUri: StateFlow<String> = _folderUri.asStateFlow()
+    fun setFolderUri(context: Context, uri: String) { init(context); _folderUri.value = uri; prefs?.edit()?.putString("folder_uri", uri)?.apply() }
+
     /**
      * NF-2b kill switches (local prefs, no UI): `dl_ts_remux` off keeps TS HLS as .ts; `dl_hls_parallel`
      * off fetches HLS segments one at a time.
@@ -73,6 +78,7 @@ object DownloadSettings {
         _askFirst.value = p.getBoolean("ask_first", true)
         _showTips.value = p.getBoolean("show_tips", true)
         _downloader.value = p.getString("downloader", null).orEmpty()
+        _folderUri.value = p.getString("folder_uri", null).orEmpty()
         tsRemux = p.getBoolean("dl_ts_remux", true)
         hlsParallel = p.getBoolean("dl_hls_parallel", true)
         _connections.value = p.getInt("connections", 0).takeIf { it in CONNECTION_CHOICES } ?: 0
