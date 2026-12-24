@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -148,6 +149,8 @@ class R73MomentBookmarkDeviceTest {
     }
     private fun tap(tag: String) {
         val n = rule.onAllNodesWithTag(tag, true)[0]
+        // The More menu scrolls; on pixel_3a (run 51580712199) its last row sat below the menu's view and a tap missed it.
+        runCatching { n.performScrollTo() }
         if (Edition.isTv) n.performSemanticsAction(SemanticsActions.OnClick) else n.performClick()
         settle(500)
     }
