@@ -78,6 +78,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -218,9 +219,18 @@ fun VideoPlayerModal(
             val density = androidx.compose.ui.platform.LocalDensity.current
             val miniWidth = (maxWidth * 0.56f).coerceIn(180.dp, 300.dp)
             val miniHeight = miniWidth * 9f / 16f
-            var drag by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
             val maxDx = with(density) { (maxWidth - miniWidth - 24.dp).toPx() }.coerceAtLeast(0f)
             val maxDy = with(density) { (maxHeight - miniHeight - minimizedBottomInset - 64.dp).toPx() }.coerceAtLeast(0f)
+            val miniWidthPx = with(density) { miniWidth.toPx() }
+            // r72 item 45: the window settles in a corner (the one chosen last), and a throw off a side closes it.
+            val drag = remember { androidx.compose.animation.core.Animatable(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.VectorConverter) }
+            val snapScope = androidx.compose.runtime.rememberCoroutineScope()
+            LaunchedEffect(floating, maxDx, maxDy) {
+                if (floating) {
+                    val (cx, cy) = dev.asfakul.yumeiro.player.FloatingSnap.offsetOf(dev.asfakul.yumeiro.player.FloatingSnap.last, maxDx, maxDy)
+                    drag.snapTo(androidx.compose.ui.geometry.Offset(cx, cy))
+                }
+            }
             // ST-21: no floating window → nothing for the message host to avoid.
             androidx.compose.runtime.DisposableEffect(floating) {
                 if (!floating) dev.asfakul.yumeiro.ui.components.FloatingPlayerArea.report(null)
@@ -231,17 +241,39 @@ fun VideoPlayerModal(
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 12.dp, bottom = minimizedBottomInset)
-                    .offset { androidx.compose.ui.unit.IntOffset(drag.x.toInt(), drag.y.toInt()) }
+                    .offset { androidx.compose.ui.unit.IntOffset(drag.value.x.toInt(), drag.value.y.toInt()) }
                     .size(miniWidth, miniHeight)
                     .shadow(18.dp, yuRound(14))
                     .clip(yuRound(14))
-                    .pointerInput(maxDx, maxDy) {
-                        detectDragGestures { change, d ->
+                    .pointerInput(maxDx, maxDy, miniWidthPx) {
+                        val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                        var moved = androidx.compose.ui.geometry.Offset.Zero
+                        fun release() {
+                            val v = tracker.calculateVelocity()
+                            val r = dev.asfakul.yumeiro.player.FloatingSnap.settle(drag.value.x, drag.value.y, v.x, v.y, maxDx, maxDy, miniWidthPx)
+                            snapScope.launch {
+                                if (r.dismiss) {
+                                    drag.animateTo(androidx.compose.ui.geometry.Offset(r.x, r.y), androidx.compose.animation.core.tween(160))
+                                    onClose()
+                                } else {
+                                    r.corner?.let { dev.asfakul.yumeiro.player.FloatingSnap.last = it }
+                                    drag.animateTo(androidx.compose.ui.geometry.Offset(r.x, r.y), androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f))
+                                }
+                            }
+                        }
+                        detectDragGestures(
+                            onDragStart = { tracker.resetTracking(); moved = androidx.compose.ui.geometry.Offset.Zero },
+                            onDragEnd = { release() },
+                            onDragCancel = { tracker.resetTracking(); release() },
+                        ) { change, d ->
                             change.consume()
-                            drag = androidx.compose.ui.geometry.Offset(
-                                (drag.x + d.x).coerceIn(-maxDx, 0f),
-                                (drag.y + d.y).coerceIn(-maxDy, 0f),
+                            moved += d
+                            tracker.addPosition(change.uptimeMillis, moved)
+                            val next = androidx.compose.ui.geometry.Offset(
+                                dev.asfakul.yumeiro.player.FloatingSnap.clampX(drag.value.x + d.x, maxDx, miniWidthPx),
+                                dev.asfakul.yumeiro.player.FloatingSnap.clampY(drag.value.y + d.y, maxDy),
                             )
+                            snapScope.launch { drag.snapTo(next) }
                         }
                     }
                     .onGloballyPositioned { c ->
