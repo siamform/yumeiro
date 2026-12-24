@@ -189,6 +189,11 @@ jobs:
           # MAL tracking device test searches the real API.
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
         run: ./gradlew --no-daemon assemble${{ matrix.device.flavor }}Debug assemble${{ matrix.device.flavor }}DebugAndroidTest
+      - name: Real Jellyfin server (r72 item 47)
+        # Only for R72JellyfinDeviceTest: the official Jellyfin 12.4 image (pinned by digest) with a small library,
+        # a collection, a playlist, an M3U tuner and an XMLTV guide; the emulator reaches it at 10.0.2.2:8096.
+        if: ${{ contains(inputs.test || '', 'R72Jellyfin') }}
+        run: bash scripts/ci/jellyfin-fixture.sh
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:

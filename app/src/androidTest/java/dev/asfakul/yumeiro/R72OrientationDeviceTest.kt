@@ -47,7 +47,7 @@ class R72OrientationDeviceTest {
     private val title get() = NAME.substringBeforeLast('.')
 
     private fun log(s: String) = Log.i("R72ORI", s)
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun hasText(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
         val ok = runCatching { rule.waitUntil(ms) { cond() }; true }.getOrDefault(false)
@@ -91,12 +91,17 @@ class R72OrientationDeviceTest {
         rule.waitForIdle()
     }
 
-    private fun closePlayer() {
+    /** Closes the player as the app does and waits for it to go (blind Back presses raced the close animation and,
+     *  once the player was gone, the next Back left the app: run 51527632087). */
+    private fun shutPlayer() {
         rule.runOnUiThread { PlaybackSession.releaseNow() }
-        var n = 0
-        while (n < 4 && (has("video_player_root") || has("video_floating_player"))) { FirstRun.shell("input keyevent 4"); n++; Thread.sleep(1_200); rule.waitForIdle() }
+        runCatching { rule.runOnUiThread { androidx.lifecycle.ViewModelProvider(rule.activity)[dev.asfakul.yumeiro.ui.viewmodel.MainViewModel::class.java].closeVideoPlayer() } }
+        val gone = runCatching { rule.waitUntil(10_000) { !has("video_player_root") && !has("video_floating_player") }; true }.getOrDefault(false)
+        if (!gone) { FirstRun.shell("input keyevent 4"); runCatching { rule.waitUntil(5_000) { !has("video_player_root") && !has("video_floating_player") } } }
+        rule.waitForIdle()
         FirstRun.toTabs(rule)
     }
+    private fun closePlayer() = shutPlayer()
 
     @Test fun playerOpensInTheChosenOrientation() {
         wait("tabs") { FirstRun.hasNav(rule, "nav_tab_yumix") }

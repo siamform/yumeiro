@@ -58,7 +58,7 @@ class R72LivePlayerDeviceTest {
     private var wasExt = ""
 
     private fun log(s: String) = Log.i("R72LIVE", s)
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+    private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
         val ok = runCatching { rule.waitUntil(ms) { cond() }; true }.getOrDefault(false)
         if (!ok) FirstRun.shot("r72live_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
@@ -104,9 +104,17 @@ class R72LivePlayerDeviceTest {
 
     private fun close() {
         if (has("ask_player_yumeiro")) runCatching { rule.onAllNodesWithTag("ask_player_yumeiro", true)[0].performClick() }
+        shutPlayer()
+    }
+
+    /** Closes the player as the app does and waits for it to go (blind Back presses raced the close animation and,
+     *  once the player was gone, the next Back left the app: run 51527632087). */
+    private fun shutPlayer() {
         rule.runOnUiThread { PlaybackSession.releaseNow() }
-        var k = 0
-        while (k < 4 && (has("video_player_root") || has("video_floating_player"))) { FirstRun.shell("input keyevent 4"); k++; Thread.sleep(1_000); rule.waitForIdle() }
+        runCatching { rule.runOnUiThread { androidx.lifecycle.ViewModelProvider(rule.activity)[dev.asfakul.yumeiro.ui.viewmodel.MainViewModel::class.java].closeVideoPlayer() } }
+        val gone = runCatching { rule.waitUntil(10_000) { !has("video_player_root") && !has("video_floating_player") }; true }.getOrDefault(false)
+        if (!gone) { FirstRun.shell("input keyevent 4"); runCatching { rule.waitUntil(5_000) { !has("video_player_root") && !has("video_floating_player") } } }
+        rule.waitForIdle()
         FirstRun.toTabs(rule)
     }
 
