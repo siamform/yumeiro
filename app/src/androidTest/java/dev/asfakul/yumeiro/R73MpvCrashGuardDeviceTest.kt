@@ -7,7 +7,8 @@ package dev.asfakul.yumeiro
 
 import android.net.Uri
 import android.util.Log
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -36,6 +37,9 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class R73MpvCrashGuardDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
+    // v2 rule: composition runs on a StandardTestDispatcher, so an effect resuming from withContext(IO) is queued back
+    // to the main thread. The v1 rule's unconfined dispatcher applied a frame on the IO worker in fail-before run
+    // 51684339043 (TreeMap NPE in DepthSortedSet; https://issuetracker.google.com/issues/254115946). Test-only.
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = inst.targetContext
@@ -53,7 +57,8 @@ class R73MpvCrashGuardDeviceTest {
         val item = VideoItem(id = "r73mg-${f.name}", title = f.name, durationMs = 6_000L, uri = Uri.fromFile(f).toString(), playbackPositionMs = 0L)
         rule.runOnUiThread { ViewModelProvider(rule.activity)[MainViewModel::class.java].playVideo(item) }
         fun done(): Boolean { val st = PlaybackDiagnostics.state.value; return st.uri.contains(f.name) && st.firstFrame && enginePlayer().second >= 2_000 }
-        runCatching { rule.waitUntil(60_000) { done() } }
+        // Only a timeout is an expected outcome; any other error (a composition error caught by the rule) fails the test.
+        try { rule.waitUntil(60_000) { done() } } catch (e: ComposeTimeoutException) { log("wait timed out: ${e.message}") }
         val st = PlaybackDiagnostics.state.value
         val (mpv, pos) = enginePlayer()
         return (if (done()) mpv else null) to "frame=${st.firstFrame} pos=$pos onMpv=$mpv err=${st.error}"
