@@ -55,6 +55,7 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.ui.components.FilterPill
 import dev.asfakul.yumeiro.ui.components.Icon
 import dev.asfakul.yumeiro.ui.components.SegmentedTabs
+import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.ui.components.SkeletonList
 import dev.asfakul.yumeiro.ui.components.StateMessage
 import dev.asfakul.yumeiro.ui.components.SubPageHeader
@@ -92,10 +93,12 @@ fun AudioStoriesScreen(onBack: () -> Unit, onPlay: (AudioTrack, List<AudioTrack>
             selected = section, onSelect = { section = it }, tagFor = { if (it == 0) "story_tab_general" else "story_tab_adult" },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
-        if (audience == Audience.ADULT && !prefs.adultOpen) {
-            AdultGate(adultOn = prefs.adultOn, onUnlock = { askAge = true })
-        } else {
-            StoryBrowser(prefs, audience, onPlay, onManage = { showProviders = true })
+        Box(Modifier.weight(1f).fillMaxWidth().tabSwipe(section, 2, { section = it })) {
+            if (audience == Audience.ADULT && !prefs.adultOpen) {
+                AdultGate(adultOn = prefs.adultOn, onUnlock = { askAge = true })
+            } else {
+                StoryBrowser(prefs, audience, onPlay, onManage = { showProviders = true })
+            }
         }
     }
     if (askAge) AgeDialog(onConfirm = { AudioStoryPrefs.confirmAge(context); askAge = false }, onDismiss = { askAge = false })
