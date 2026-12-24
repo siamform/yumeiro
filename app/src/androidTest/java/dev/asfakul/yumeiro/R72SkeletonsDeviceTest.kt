@@ -5,7 +5,11 @@
  */
 package dev.asfakul.yumeiro
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Build
 import android.util.Log
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -21,6 +27,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.components.CoverGridSkeleton
 import dev.asfakul.yumeiro.ui.components.ReaderPageSkeleton
 import dev.asfakul.yumeiro.ui.components.Skeletons
@@ -40,11 +47,27 @@ import org.junit.runner.RunWith
 class R72SkeletonsDeviceTest {
     @get:Rule val rule = createComposeRule()
 
+    private var view: View? = null
+
+    /** The host's pixels. captureToImage needs PixelCopy for windows (API 26); Android 7 TVs draw the view instead. */
+    private fun pixels(): (Int, Int) -> Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val px = rule.onNodeWithTag("host").captureToImage().toPixelMap()
+            return { x, y -> if (x < px.width && y < px.height) px[x, y].toArgb() else 0 }
+        }
+        rule.waitForIdle()
+        val size = rule.onNodeWithTag("host").fetchSemanticsNode().size
+        val bmp = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { view!!.draw(Canvas(bmp)) }
+        return { x, y -> bmp.getPixel(x, y) }
+    }
+
     private fun painted(tag: String): Boolean {
-        val px = rule.onNodeWithTag("host").captureToImage().toPixelMap()
-        val bg = px[0, 0]
+        val size = rule.onNodeWithTag("host").fetchSemanticsNode().size
+        val px = pixels()
+        val bg = px(0, 0)
         var diff = 0
-        for (y in 0 until px.height step 8) for (x in 0 until px.width step 8) if (px[x, y] != bg) diff++
+        for (y in 0 until size.height step 8) for (x in 0 until size.width step 8) if (px(x, y) != bg) diff++
         Log.i("R72_SKEL", "$tag painted=$diff")
         return diff > 20
     }
@@ -52,6 +75,7 @@ class R72SkeletonsDeviceTest {
     private fun check(tag: String, content: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
+            view = LocalView.current
             MTPlayerTheme { Box(Modifier.fillMaxWidth().height(560.dp).background(Color.Black).testTag("host")) { content() } }
         }
         rule.mainClock.advanceTimeByFrame()
