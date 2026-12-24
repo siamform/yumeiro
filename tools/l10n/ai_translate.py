@@ -180,7 +180,7 @@ class Quota(Exception):
     pass
 
 
-state = {"auth": 0, "model": 0, "key": 0, "save": lambda new: None}
+state = {"auth": 0, "model": 0, "key": 0, "dead": set(), "save": lambda new: None}
 
 
 def keys():
@@ -191,11 +191,26 @@ def keys():
 
 
 def next_key(why):
-    """Moves to the next key (fresh auth form). False when this was the last one."""
-    if state["key"] + 1 >= len(keys()):
+    """Moves to the next key that was not refused (fresh auth form). False when none is left for this model."""
+    for i in range(state["key"] + 1, len(keys())):
+        if i not in state["dead"]:
+            log(f"  key {state['key'] + 1} {why}, trying key {i + 1} of {len(keys())}")
+            state["key"] = i; state["auth"] = 0
+            return True
+    return False
+
+
+def next_model(why, body):
+    """Daily quota is per model and key: the next model starts again from the first key that was not refused."""
+    live = [i for i in range(len(keys())) if i not in state["dead"]]
+    if state["model"] + 1 >= len(MODELS) or not live:
         return False
-    state["key"] += 1; state["auth"] = 0
-    log(f"  key {state['key']} {why}, trying key {state['key'] + 1} of {len(keys())}")
+    state["model"] += 1; state["key"] = live[0]; state["auth"] = 0
+    log(f"  {why}, switching to {MODELS[state['model']]} from key {live[0] + 1}")
+    if THINKING and MODELS[state["model"]].startswith("gemini-3"):
+        body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": THINKING}
+    else:
+        body["generationConfig"].pop("thinkingConfig", None)
     return True
 
 
@@ -209,7 +224,11 @@ def ask(prompt, want_json=True, tries=10):
     if THINKING and MODELS[state["model"]].startswith("gemini-3"):
         body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": THINKING}
     delay = 8
-    for attempt in range(tries):
+    attempt, switches = -1, 0
+    # Moving to another key, auth form or model is not a retry: with 9 keys and 3 models the retry budget would run
+    # out on switches alone and the free Flash quota would never be reached. Switches are bounded on their own.
+    while attempt + 1 < tries and switches <= len(keys()) * len(MODELS) * len(AUTH):
+        attempt += 1
         wait = state.get("last", 0) + MIN_GAP - time.time()
         if wait > 0:
             time.sleep(wait)
@@ -238,15 +257,15 @@ def ask(prompt, want_json=True, tries=10):
             if e.code in (400, 401, 403) and state["auth"] + 1 < len(AUTH) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower()):
                 state["auth"] += 1
                 log(f"  credential not accepted as {how}, trying {AUTH[state['auth']]}")
-                continue
-            if e.code in (400, 401, 403) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower()) and next_key("not accepted"):
-                continue
-            if e.code == 429 and ("PerDay" in msg or "per day" in msg.lower()) and next_key(f"used up its daily {model} quota"):
-                continue
-            if e.code == 429 and ("PerDay" in msg or "per day" in msg.lower()) and state["model"] + 1 < len(MODELS):
-                state["model"] += 1
-                log(f"  daily quota of {model} used up, switching to {MODELS[state['model']]}")
-                continue
+                attempt -= 1; switches += 1; continue
+            refused = e.code in (400, 401, 403) and ("API key" in msg or "UNAUTHENTICATED" in msg or "credential" in msg.lower())
+            if refused:
+                state["dead"].add(state["key"])  # a blocked key stays blocked: never ask it again this run
+                if next_key("not accepted") or next_model(f"no key left for {model}", body):
+                    attempt -= 1; switches += 1; continue
+            daily = e.code == 429 and ("PerDay" in msg or "per day" in msg.lower())
+            if daily and (next_key(f"used up its daily {model} quota") or next_model(f"daily quota of {model} used up on every key", body)):
+                attempt -= 1; switches += 1; continue
             if e.code in (429, 500, 502, 503, 504) and len(MODELS) > 1 and attempt % 2 == 1:
                 # Busy or per-minute limit twice in a row: move to the next model (round robin) instead of giving up.
                 state["model"] = (state["model"] + 1) % len(MODELS)
