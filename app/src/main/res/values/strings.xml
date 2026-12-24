@@ -1405,6 +1405,7 @@
     <string name="saved_offline_tap_to_open_downloads">Saved · Offline · tap to open Downloads</string>
     <string name="storage_full_free_up_space_then">Storage full — free up space, then tap retry</string>
     <string name="no_downloadable_source">No downloadable source</string>
+    <string name="download_got_web_page">The server sent a web page, not the video — pick another server, then tap retry</string>
     <string name="download_failed_tap_to_retry_in">Download failed: %1$s · tap to retry in Downloads</string>
     <string name="episode_data_missing">Episode data missing</string>
     <string name="no_sources_found_for_this_episode">No sources found for this episode</string>

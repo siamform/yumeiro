@@ -187,6 +187,8 @@ object MediaMux {
         try {
             for ((input, prefix) in inputs) {
                 val f = input.file
+                // r72 item 42: a TS track whose program changes partway is read as one program.
+                TsRuns.unifyInPlace(f)
                 val ex: Reader = if (media3) Media3Reader(f.absolutePath) else PlatformReader(f.absolutePath)
                 val track = (0 until ex.trackCount).firstOrNull { ex.format(it).getString(MediaFormat.KEY_MIME)?.startsWith(prefix) == true }
                     ?: run { ex.release(); throw IOException("No ${prefix.trimEnd('/')} track in ${f.name}") }
@@ -379,12 +381,17 @@ object MediaMux {
     /**
      * NF-2b-4: after a TS HLS download, turns [part] into MP4 when [enabled] (kill switch `dl_ts_remux`)
      * and the free space ([freeBytes], below 0 = unknown) holds a second copy. Writes `part.remux`, then
-     * replaces [part]. Returns the container of [part] afterwards: "mp4", or "ts" when it was kept as it
-     * was (switch off, no space, or the remux failed). A pause or delete during it is rethrown.
+     * replaces [part]. Returns the container of [part] afterwards: "mp4", or "ts" when it was kept as TS
+     * (switch off, no space, or the remux failed). r72: a file whose program changes partway is made one program
+     * first ([TsRuns.unifyInPlace]), whether or not it then becomes MP4. A pause or delete during it is rethrown.
      */
     fun tsToMp4(part: File, enabled: Boolean, freeBytes: Long, keepGoing: () -> Boolean = { true }): String {
-        if (!enabled || !part.isFile) return "ts"
+        if (!part.isFile) return "ts"
         if (freeBytes in 0 until part.length() + DiskFull.MARGIN) return "ts"
+        // r72 item 42: one program for the whole file first (an intro without audio made it silent), also when the
+        // MP4 step is off or refuses the audio codec and the TS file is kept.
+        TsRuns.unifyInPlace(part, keepGoing)
+        if (!enabled) return "ts"
         val tmp = File(part.parentFile, part.name + ".remux")
         return try {
             remux(part, tmp, keepGoing)

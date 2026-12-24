@@ -141,6 +141,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                         // they start over. Deleting it here sent every expired-link retry back to 0 %.
                         forced(client, item, part, onProgress, onExt)
                     }
+                    // r72 item 42: a web page saved in place of the video (a plugin gave the site's address).
+                    refuseWebPage(part)
                     indexForSeeking(id, part, n, onExt)
                 }
             }
@@ -220,6 +222,14 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         OnlineDownloads.failed(id, msg)
         done(id, notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
         return Result.failure()
+    }
+
+    /** r72 item 42: a saved web page is deleted and the download fails (no retries: the same link gives the same page). */
+    private fun refuseWebPage(part: File) {
+        if (!WebPageCheck.isWebPage(part)) return
+        part.delete()
+        OnlineDownloads.removeSideFiles(part)
+        throw NoLink(tr(R.string.download_got_web_page, "The server sent a web page, not the video — pick another server, then tap retry"))
     }
 
     /** r54: what a YTG Cloud stop says (it was "Network error — …" and retried 3 times); null for any other error. */
