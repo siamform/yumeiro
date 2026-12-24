@@ -773,6 +773,21 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
     val stills = stillsMap[dev.asfakul.yumeiro.online.EpisodeStills.keyOf(d)]
     val hasThumbs = remember(state.episodes, stills) { state.episodes.count { dev.asfakul.yumeiro.online.EpisodeStills.imageFor(d, it, stills) != null } > state.episodes.size / 2 }
     val listState = rememberLazyListState()
+    // r72 item 47: a live channel whose source has its own guide (Jellyfin / Emby Live TV).
+    val liveSource = remember(d.api, d.kind) {
+        if (d.kind == dev.asfakul.yumeiro.online.OnlineKind.LIVE) dev.asfakul.yumeiro.online.ExtensionManager.provider(d.api) as? dev.asfakul.yumeiro.online.LiveGuideSource else null
+    }
+    val liveProgrammes by androidx.compose.runtime.produceState(emptyList<dev.asfakul.yumeiro.stream.EpgGuide.Programme>(), liveSource, d.url) {
+        val src = liveSource ?: return@produceState
+        while (true) {
+            value = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { src.liveGuide(d.url) } }.getOrDefault(value)
+            kotlinx.coroutines.delay(5 * 60_000L)
+        }
+    }
+    val liveMinute by androidx.compose.runtime.produceState(System.currentTimeMillis() / 60_000L, liveSource) {
+        if (liveSource == null) return@produceState
+        while (true) { kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L); value = System.currentTimeMillis() / 60_000L }
+    }
 
     val autoSkipOn by dev.asfakul.yumeiro.online.OnlineSettings.autoSkip.collectAsState()
     val skipTimes by dev.asfakul.yumeiro.online.OnlineSettings.skipIntro.collectAsState()
@@ -865,6 +880,17 @@ fun OnlineWatchPanel(player: dev.asfakul.yumeiro.ui.screens.video.PlayerHandle?,
                 overline = listOfNotNull(d.api, ep?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString(" ").ifBlank { null } }).joinToString(" · "),
                 meta = ep?.name?.takeIf { it.isNotBlank() && !it.equals("Episode ${ep.episode}", true) },
             )
+            // r72 item 47: what is on now and next on a server's Live TV channel (Jellyfin / Emby guide), in the same
+            // words and style as the M3U playlist guide line (stream_watch_guide).
+            val (on, next) = remember(liveProgrammes, liveMinute) { dev.asfakul.yumeiro.online.LiveGuide.nowNext(liveProgrammes, liveMinute * 60_000L) }
+            if (on != null || next != null) {
+                val fmt = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
+                Text(
+                    listOfNotNull(on?.let { tr(R.string.now_until, "Now: %1\$s (until %2\$s)", it.title, fmt.format(java.util.Date(it.stop))) }, next?.let { tr(R.string.next_3, "Next %1\$s: %2\$s", fmt.format(java.util.Date(it.start)), it.title) }).joinToString("  ·  "),
+                    color = dev.asfakul.yumeiro.ui.theme.TextTertiary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("online_watch_guide"),
+                )
+            }
         }
         item(key = "meta") {
             val chips = listOfNotNull(
