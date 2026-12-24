@@ -14,6 +14,7 @@ import dev.asfakul.yumeiro.sources.ecosystem.SeanimeParser
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.coroutines.flow.toList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -236,5 +237,34 @@ class R72SeanimeExtensionsTest {
         val stremio = """{"id":"org.x","name":"X","version":"1.0.0","resources":["stream"],"types":["movie"],"catalogs":[]}"""
         assertEquals(dev.asfakul.yumeiro.sources.UniversalAdd.Kind.STREMIO, sniff(stremio))
         assertTrue("Seanime" in dev.asfakul.yumeiro.ui.space.ADD_ANYTHING_FORMATS)
+    }
+
+    @Test fun k_titleOnlyAddOnsRunForTitlesWithoutIds() = kotlinx.coroutines.runBlocking {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val detail = dev.asfakul.yumeiro.online.OnlineDetail(
+            "api", "u", "One Piece", dev.asfakul.yumeiro.online.OnlineKind.ANIME, "Anime", null, null, emptyMap(), null, 1999, emptyList(), null, null, null,
+            "data", emptyMap(), emptyMap(), emptyList(), imdbId = null, tmdbId = null,
+        )
+        val ep = dev.asfakul.yumeiro.online.OnlineEpisode("d", null, null, 7, null, null, null)
+        assertNull(dev.asfakul.yumeiro.online.StreamAddons.requestFor(detail, ep))
+        val t = dev.asfakul.yumeiro.online.StreamAddons.requestFor(detail, ep, titleOnly = true)!!
+        assertEquals("One Piece", t.title); assertEquals(7, t.episode); assertNull(t.tmdbId)
+        assertFalse(dev.asfakul.yumeiro.sources.ecosystem.SeanimeTorrents.needsIds)
+        val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+        fun addon(id: String, ids: Boolean) = object : dev.asfakul.yumeiro.online.StreamAddon {
+            override val id = id
+            override val label = id
+            override val needsIds = ids
+            override fun enabled(context: android.content.Context) = true
+            override fun streams(context: android.content.Context, request: dev.asfakul.yumeiro.online.StreamRequest) =
+                kotlinx.coroutines.flow.flow<dev.asfakul.yumeiro.online.LinkEvent> { asked += id; emit(dev.asfakul.yumeiro.online.LinkEvent.Skipped("Torrent · x", "magnet:?xt=urn:btih:A", dev.asfakul.yumeiro.online.SkipKind.TORRENT)) }
+        }
+        val before = dev.asfakul.yumeiro.online.StreamAddons.registered
+        try {
+            dev.asfakul.yumeiro.online.StreamAddons.registered = listOf(addon("byId", true), addon("byTitle", false))
+            val events = dev.asfakul.yumeiro.online.StreamAddons.withAddons(ctx, detail, ep, kotlinx.coroutines.flow.flowOf(dev.asfakul.yumeiro.online.LinkEvent.Done(false))).toList()
+            assertEquals(listOf("byTitle"), asked.toList())
+            assertTrue(events.any { it is dev.asfakul.yumeiro.online.LinkEvent.Skipped && it.url == "magnet:?xt=urn:btih:A" })
+        } finally { dev.asfakul.yumeiro.online.StreamAddons.registered = before }
     }
 }

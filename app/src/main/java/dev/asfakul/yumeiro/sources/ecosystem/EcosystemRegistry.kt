@@ -378,6 +378,8 @@ object EcosystemRegistry {
         if (!kept) {
             dirOf(context, p).deleteRecursively()
             context.getSharedPreferences("script_kv_${p.storeName}", Context.MODE_PRIVATE).edit().clear().apply()
+            // r72 item 44: a Seanime extension's own settings go with it.
+            if (p.ecosystem == SourceHub.Ecosystem.SEANIME) context.getSharedPreferences(SeanimeAdapter.prefsName(p), Context.MODE_PRIVATE).edit().clear().apply()
         }
         change(context) { s ->
             if (kept) otherState = otherState.copy(installed = otherState.installed.filterNot { it.key == key } + p)

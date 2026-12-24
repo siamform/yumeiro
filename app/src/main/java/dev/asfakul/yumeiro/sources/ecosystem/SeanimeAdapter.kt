@@ -806,6 +806,7 @@ object SeanimeTorrents : StreamAddon {
     private const val TAG = "SeanimeTorrents"
     override val id = "seanime-torrents"
     override val label = "Seanime torrents"
+    override val needsIds = false
 
     override fun enabled(context: Context): Boolean = SeanimeAdapter.ready(context, SeanimeAdapter.Kind.TORRENT).isNotEmpty()
 
