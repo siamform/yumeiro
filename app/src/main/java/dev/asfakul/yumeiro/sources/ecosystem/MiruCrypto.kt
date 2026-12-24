@@ -18,10 +18,8 @@ import java.util.zip.CRC32
 import java.util.zip.Inflater
 import javax.crypto.Cipher
 import javax.crypto.Mac
-import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.IvParameterSpec
-import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 private const val MAX_INFLATE = 8 * 1024 * 1024
@@ -91,8 +89,11 @@ object MiruCrypto {
             LuaValue.valueOf(hex(mac.doFinal(MiruLua.bytes(a.arg1()))))
         }
         t.fn("pbkdf2") { a ->
-            val spec = PBEKeySpec(a.checkjstring(1).toCharArray(), MiruLua.bytes(a.arg(2)), a.optint(3, 1000).coerceIn(1, 1_000_000), a.optint(4, 32).coerceIn(1, 128) * 8)
-            LuaValue.valueOf(hex(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded))
+            // Portable PBKDF2 (Android 7 has no PBKDF2WithHmacSHA256).
+            val key = dev.asfakul.yumeiro.backup.BackupCrypt.pbkdf2(
+                a.checkjstring(1).toCharArray(), MiruLua.bytes(a.arg(2)), a.optint(3, 1000).coerceIn(1, 1_000_000), a.optint(4, 32).coerceIn(1, 128),
+            )
+            LuaValue.valueOf(hex(key))
         }
     }
 
