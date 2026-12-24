@@ -17,4 +17,13 @@ class R73SearchAllTest {
         assertNull(searchAllQuery("   "))
         assertNull(searchAllQuery(""))
     }
+
+    @org.junit.Test
+    fun theKeyboardCannotWipeTheTitleAsItOpens() {
+        assertEquals(true, keepSeedOnWipe("R73 Wide Title", "R73 Wide Title", "", touched = false, sinceOpenMs = 400))
+        assertEquals("after typing, clearing is the person's choice", false, keepSeedOnWipe("R73 Wide Title", "R73 Wide Title", "", touched = true, sinceOpenMs = 400))
+        assertEquals("one letter deleted is kept", false, keepSeedOnWipe("R73 Wide Title", "R73 Wide Title", "R73 Wide Titl", touched = false, sinceOpenMs = 400))
+        assertEquals("later, select-all + delete works", false, keepSeedOnWipe("R73 Wide Title", "R73 Wide Title", "", touched = false, sinceOpenMs = 5_000))
+        assertEquals("no title, nothing to keep", false, keepSeedOnWipe("", "", "", touched = false, sinceOpenMs = 400))
+    }
 }

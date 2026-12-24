@@ -1049,6 +1049,17 @@ private fun MomentBookmarksSection(d: OnlineDetail, version: String) {
 /** r73 item 56: the text to search for (spaces tidied), or null when there is none. */
 internal fun searchAllQuery(text: String): String? = text.trim().replace(Regex("\\s+"), " ").takeIf { it.isNotEmpty() }
 
+/**
+ * r73 item 56: true when a change should be ignored because it only wipes the starting title before the user
+ * typed anything. The Android TV 7 keyboard (API 24 emulator, run 51617640163) empties the box when it opens;
+ * only right after opening, before any key, so a person's own clearing later still works.
+ */
+internal fun keepSeedOnWipe(seed: String, current: String, next: String, touched: Boolean, sinceOpenMs: Long): Boolean =
+    !touched && sinceOpenMs in 0..SEED_GUARD_MS && seed.isNotEmpty() && current == seed && next.isEmpty()
+
+/** How long after the box opens a keyboard wipe is undone; later a "select all, delete" is the person's own choice. */
+internal const val SEED_GUARD_MS = 3_000L
+
 /** r73 item 56: asks for the search text (the title, editable), then searches every installed source for it. */
 @Composable
 private fun SearchAllSourcesButton(title: String, onOpenSearch: () -> Unit) {
@@ -1062,6 +1073,8 @@ private fun SearchAllSourcesButton(title: String, onOpenSearch: () -> Unit) {
     }
     if (open) {
         var text by remember(title) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(title, androidx.compose.ui.text.TextRange(title.length))) }
+        var touched by remember(title) { mutableStateOf(false) }
+        val openedAt = remember(title) { android.os.SystemClock.uptimeMillis() }
         val go = {
             val q = searchAllQuery(text.text)
             if (q != null) { open = false; OnlineSearchPending.query = q; onOpenSearch() }
@@ -1075,7 +1088,15 @@ private fun SearchAllSourcesButton(title: String, onOpenSearch: () -> Unit) {
                         color = TextSecondary, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
                     androidx.compose.material3.OutlinedTextField(
-                        value = text, onValueChange = { text = it }, singleLine = true,
+                        value = text, singleLine = true,
+                        onValueChange = { v ->
+                            if (keepSeedOnWipe(title, text.text, v.text, touched, android.os.SystemClock.uptimeMillis() - openedAt)) {
+                                android.util.Log.i("YuSearchAll", "the keyboard emptied the box as it opened; the title is kept")
+                            } else {
+                                if (v.text != text.text) touched = true
+                                text = v
+                            }
+                        },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { go() }),
                         modifier = Modifier.fillMaxWidth().testTag("online_detail_search_all_field"),
