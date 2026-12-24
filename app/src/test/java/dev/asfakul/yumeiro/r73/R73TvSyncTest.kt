@@ -97,4 +97,17 @@ class R73TvSyncTest {
         assertEquals("10.0.2.15", pick(listOf(a(10, 0, 2, 15))))
         assertEquals(null, pick(listOf(a(127, 0, 0, 1), a(169, 254, 3, 4))))
     }
+
+    /** The TV page drew its code with the Telegram-only QR helper and showed no QR (TV api34, run 51592845637). */
+    @Test fun theTvCodeIsDrawnAsAQr() {
+        val text = TvSync.format(TvSync.Code("10.0.2.15", 47391, key, "Android TV"))
+        val m = dev.asfakul.yumeiro.online.telegram.td.TgQr.syncMatrix(text, 600)
+        assertNotNull("a pairing code becomes a QR", m)
+        val w = m!!.width; val h = m.height
+        val px = IntArray(w * h) { i -> if (m[i % w, i / w]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
+        val read = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(w, h, px)))).text
+        assertEquals("and reads back as the same code", text, read)
+        assertNull("anything else is not drawn", dev.asfakul.yumeiro.online.telegram.td.TgQr.syncMatrix("https://example.com", 600))
+        assertNull("the Telegram helper still draws Telegram links only", dev.asfakul.yumeiro.online.telegram.td.TgQr.matrix(text, 600))
+    }
 }

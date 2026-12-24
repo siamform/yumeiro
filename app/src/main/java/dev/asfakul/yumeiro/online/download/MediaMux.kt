@@ -182,7 +182,11 @@ object MediaMux {
         require(audios.isNotEmpty()) { "No audio to join" }
         out.delete()
         val media3 = useMedia3(webm = webm)
-        val inputs = listOf(Audio(video) to "video/") + audios.take(MAX_AUDIO).map { it to "audio/" }
+        // r73: an audio file that holds a track but no samples (TV api34 run 51585560081: the first of four Ravok
+        // renditions decoded to nothing and the player never started) is left out; the next one becomes the default.
+        val sounding = audios.filter { a -> runCatching { TsRuns.unifyInPlace(a.file); hasSamples(a.file, "audio/", media3) }.getOrDefault(true) }
+        if (sounding.isEmpty()) throw JoinFailed("No audio track has any sound")
+        val inputs = listOf(Audio(video) to "video/") + sounding.take(MAX_AUDIO).map { it to "audio/" }
         val sources = ArrayList<Pair<Reader, MediaFormat>>(inputs.size)
         try {
             for ((input, prefix) in inputs) {
@@ -247,6 +251,17 @@ object MediaMux {
             muxer?.let { m -> runCatching { m.release() } }
             sources.forEach { runCatching { it.first.release() } }
         }
+    }
+
+    /** True when [f]'s first [prefix] track gives at least one sample (a reader of its own; released). */
+    private fun hasSamples(f: File, prefix: String, media3: Boolean): Boolean {
+        val ex: Reader = if (media3) Media3Reader(f.absolutePath) else PlatformReader(f.absolutePath)
+        try {
+            val track = (0 until ex.trackCount).firstOrNull { ex.format(it).getString(MediaFormat.KEY_MIME)?.startsWith(prefix) == true } ?: return false
+            ex.select(track)
+            val buffer = ByteBuffer.allocateDirect(4 * 1024 * 1024)
+            return ex.read(buffer) > 0
+        } finally { runCatching { ex.release() } }
     }
 
     /** The three-letter code an MP4 track keeps (\"en\" / \"en-US\" / \"eng\" → \"eng\"); null when unknown. Pure. */

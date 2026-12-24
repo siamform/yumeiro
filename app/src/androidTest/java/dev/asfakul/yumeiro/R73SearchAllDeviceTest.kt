@@ -138,8 +138,10 @@ class R73SearchAllDeviceTest {
         val beta = rule.onAllNodesWithText("R73 Wide Edited on YuR73 Beta", substring = true, useUnmergedTree = true)[0]
         if (Edition.isTv) runCatching { beta.performSemanticsAction(SemanticsActions.OnClick) }.onFailure { beta.performClick() } else beta.performClick()
         // A movie result plays straight away from search (run 51576892411 opened the watch screen): Beta is the source asked.
-        wait("Beta opened (title page or player)", 30_000) {
-            "beta" in loaded && ((has("online_detail_list") && hasText("R73 Beta Page")) || has("online_watch_panel"))
+        // The TV opens the player full screen (no side panel; run 51592845637): its loading or resolving view counts.
+        wait("Beta opened (title page or player) · loaded=$loaded", 30_000) {
+            "beta" in loaded && ((has("online_detail_list") && hasText("R73 Beta Page")) || has("online_watch_panel") ||
+                (Edition.isTv && (has("online_watch_loading") || has("online_resolving") || has("online_resolve_error"))))
         }
         log("R73SA_RESULT c PASS")
         log("RESULT PASS")

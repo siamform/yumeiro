@@ -75,10 +75,11 @@ internal fun readQr(bmp: Bitmap): String? {
 private fun TvSide() {
     val context = LocalContext.current
     var code by remember { mutableStateOf<String?>(null) }
+    var looked by remember { mutableStateOf(false) }
     var round by remember { mutableStateOf(0) }
-    LaunchedEffect(round) { code = withContext(Dispatchers.IO) { TvSyncLink.Tv.code(context) } }
+    LaunchedEffect(round) { code = withContext(Dispatchers.IO) { TvSyncLink.Tv.code(context) }; looked = true }
     val status by TvSyncLink.Tv.status.collectAsState()
-    val qr = remember(code) { code?.let { TgQr.bitmap(it, 600) } }
+    val qr = remember(code) { code?.let { TgQr.syncBitmap(it, 600) } }
     SettingsCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tr(R.string.sync_tv_help, "On your phone open Yumeiro › Settings › Sync and take a photo of this code. The phone's extensions and their settings then come to this TV, and stay the same when you add or remove them on the phone. Both need the same Wi-Fi."),
@@ -87,7 +88,7 @@ private fun TvSide() {
                 Image(qr.asImageBitmap(), contentDescription = tr(R.string.sync_tv_qr, "Pairing code"),
                     modifier = Modifier.size(260.dp).background(Color.White).padding(8.dp).testTag("sync_tv_qr"))
                 Text(code.orEmpty(), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag("sync_tv_code"))
-            } else {
+            } else if (looked) {
                 Text(tr(R.string.sync_tv_no_network, "Connect this TV to Wi-Fi or Ethernet to show the code"), modifier = Modifier.testTag("sync_tv_code_missing"))
             }
             val last = status.lastFrom
