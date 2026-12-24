@@ -168,7 +168,6 @@ object CrashLog {
         else -> "background / cached"
     }
 
-    private fun stamp(t: Long) = SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.US).apply { timeZone = TimeZone.getDefault() }.format(Date(t))
 
     /** r61: exits whose report gets the last memory / thread samples (a native crash too: 2.7.1's came at PSS 1012 MB). */
     private val TRAIL_REASONS = setOf(
@@ -212,3 +211,5 @@ object CrashLog {
         if (newest > seen) prefs.edit().putLong("last_exit", newest).apply()
     }
 }
+
+private fun stamp(t: Long) = SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.US).apply { timeZone = TimeZone.getDefault() }.format(Date(t))

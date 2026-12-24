@@ -64,10 +64,10 @@ object CrashRecovery {
         app.registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(a: Activity, b: Bundle?) { alive++; lastCreated = android.os.SystemClock.uptimeMillis() }
             override fun onActivityStarted(a: Activity) { started++ }
-            override fun onActivityResumed(a: Activity) {}
-            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityResumed(a: Activity) = Unit
+            override fun onActivityPaused(a: Activity) = Unit
             override fun onActivityStopped(a: Activity) { started = (started - 1).coerceAtLeast(0) }
-            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
+            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) = Unit
             override fun onActivityDestroyed(a: Activity) { alive = (alive - 1).coerceAtLeast(0) }
         })
     }
@@ -91,6 +91,11 @@ object CrashRecovery {
 }
 
 class CrashRecoveryActivity : Activity() {
+    private companion object {
+        val INK = Color.parseColor("#0E0E11")
+        val ACCENT = Color.parseColor("#1DB954")
+    }
+
     // The language picked in Yumeiro (not only the phone's); a broken settings file falls back to the phone's language.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(runCatching { dev.asfakul.yumeiro.l10n.AppLanguage.wrap(newBase) }.getOrDefault(newBase))
@@ -104,72 +109,58 @@ class CrashRecoveryActivity : Activity() {
         val pid = intent.getIntExtra(CrashRecovery.EXTRA_PID, -1)
         if (pid > 0 && pid != Process.myPid()) runCatching { Process.killProcess(pid) }
 
-        val ink = Color.parseColor("#0E0E11")
-        val accent = Color.parseColor("#1DB954")
-        window.decorView.setBackgroundColor(ink)
-        runCatching { window.statusBarColor = ink; window.navigationBarColor = ink }
+        window.decorView.setBackgroundColor(INK)
+        runCatching { window.statusBarColor = INK; window.navigationBarColor = INK }
 
-        val title = TextView(this).apply {
-            text = getString(R.string.crash_recovery_title)
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            tag = "crash_recovery_title"
-        }
-        val body = TextView(this).apply {
-            text = getString(R.string.crash_recovery_body)
-            setTextColor(Color.parseColor("#B3FFFFFF"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setLineSpacing(0f, 1.2f)
-            setPadding(0, dp(12), 0, dp(28))
-        }
-        fun pill(fill: Int, stroke: Int) = GradientDrawable().apply {
-            cornerRadius = dp(28).toFloat(); setColor(fill); if (stroke != 0) setStroke(dp(1), stroke)
-        }
-        val tryAgain = Button(this).apply {
-            text = getString(R.string.try_again)
-            isAllCaps = false
-            setTextColor(Color.BLACK)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            background = pill(accent, 0)
-            minHeight = dp(52)
-            contentDescription = text
-            tag = "crash_recovery_try_again"
-            setOnClickListener { tryAgain() }
-        }
-        val close = Button(this).apply {
-            text = getString(R.string.close)
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            background = pill(Color.TRANSPARENT, Color.parseColor("#4DFFFFFF"))
-            minHeight = dp(52)
-            tag = "crash_recovery_close"
-            setOnClickListener { finishAndRemoveTask(); Runtime.getRuntime().exit(0) }
-        }
-        // A focused button must look focused with a remote (TV): a white ring around it.
-        listOf(tryAgain, close).forEach { b ->
-            b.setOnFocusChangeListener { v, has -> v.scaleX = if (has) 1.04f else 1f; v.scaleY = v.scaleX; (v as Button).alpha = if (has) 1f else 0.92f }
+        val tryAgain = button(R.string.try_again, Color.BLACK, pill(ACCENT, 0), "crash_recovery_try_again") { tryAgain() }
+        tryAgain.contentDescription = tryAgain.text
+        val close = button(R.string.close, Color.WHITE, pill(Color.TRANSPARENT, Color.parseColor("#4DFFFFFF")), "crash_recovery_close") {
+            finishAndRemoveTask(); Runtime.getRuntime().exit(0)
         }
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(28), dp(48), dp(28), dp(48))
-            addView(title)
-            addView(body)
+            addView(text(R.string.crash_recovery_title, Color.WHITE, 24f, bold = true).apply { tag = "crash_recovery_title" })
+            addView(text(R.string.crash_recovery_body, Color.parseColor("#B3FFFFFF"), 16f, bold = false).apply {
+                setLineSpacing(0f, 1.2f); setPadding(0, dp(12), 0, dp(28))
+            })
             addView(tryAgain, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(View(this@CrashRecoveryActivity), LinearLayout.LayoutParams(1, dp(12)))
             addView(close, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
-        val maxWidth = dp(520)
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             addView(LinearLayout(this@CrashRecoveryActivity).apply {
                 gravity = Gravity.CENTER
-                addView(column, LinearLayout.LayoutParams(minOf(maxWidth, resources.displayMetrics.widthPixels), LinearLayout.LayoutParams.WRAP_CONTENT))
+                addView(column, LinearLayout.LayoutParams(minOf(dp(520), resources.displayMetrics.widthPixels), LinearLayout.LayoutParams.WRAP_CONTENT))
             })
         })
         tryAgain.requestFocus()
+    }
+
+    private fun text(res: Int, color: Int, sp: Float, bold: Boolean) = TextView(this).apply {
+        text = getString(res)
+        setTextColor(color)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+        if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
+    }
+
+    private fun pill(fill: Int, stroke: Int) = GradientDrawable().apply {
+        cornerRadius = dp(28).toFloat(); setColor(fill); if (stroke != 0) setStroke(dp(1), stroke)
+    }
+
+    // A focused button must look focused with a remote (TV): it grows a little and is fully opaque.
+    private fun button(res: Int, textColor: Int, bg: GradientDrawable, testTag: String, onClick: () -> Unit) = Button(this).apply {
+        text = getString(res)
+        isAllCaps = false
+        setTextColor(textColor)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        background = bg
+        minHeight = dp(52)
+        tag = testTag
+        setOnClickListener { onClick() }
+        setOnFocusChangeListener { v, has -> v.scaleX = if (has) 1.04f else 1f; v.scaleY = v.scaleX; v.alpha = if (has) 1f else 0.92f }
     }
 
     private fun tryAgain() {

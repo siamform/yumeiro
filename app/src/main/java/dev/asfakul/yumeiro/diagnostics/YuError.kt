@@ -50,21 +50,34 @@ object YuError {
     fun kind(error: Throwable, isExtension: (Throwable) -> Boolean = { false }): Kind {
         if (isExtension(error)) return Kind.EXTENSION
         val chain = generateSequence(error) { t -> t.cause?.takeIf { it !== t } }.take(MAX_DEPTH).toList()
-        for (t in chain) {
-            val names = generateSequence<Class<*>>(t.javaClass) { it.superclass }.map { it.name }.toList()
-            val msg = t.message.orEmpty()
-            when {
-                names.any { it == "androidx.media3.common.PlaybackException" } -> return Kind.PLAYER
-                names.any { it.startsWith("javax.net.ssl.") } -> return Kind.NETWORK
-                AUTH_MESSAGES.containsMatchIn(msg) -> return Kind.AUTH
-                names.any { it in STORAGE_CLASSES } || (names.any { it == "java.io.IOException" } && STORAGE_MESSAGES.any { msg.contains(it) }) -> return Kind.STORAGE
-                names.any { it in NETWORK_CLASSES } -> return Kind.NETWORK
-                names.any { it in PARSE_CLASSES } || names.any { it.endsWith("JsonProcessingException") || it.endsWith("JsonParseException") || it.endsWith("JsonDataException") } -> return Kind.PARSE
-            }
-        }
         // A plain IOException that names nothing on disk is almost always the network (OkHttp, sockets).
-        return if (chain.any { t -> generateSequence<Class<*>>(t.javaClass) { it.superclass }.any { it.name == "java.io.IOException" } }) Kind.NETWORK else Kind.UNKNOWN
+        val fallback = if (chain.any { "java.io.IOException" in classNames(it) }) Kind.NETWORK else Kind.UNKNOWN
+        return chain.firstNotNullOfOrNull { linkKind(it) } ?: fallback
     }
+
+    private fun classNames(t: Throwable): List<String> =
+        generateSequence<Class<*>>(t.javaClass) { it.superclass }.map { it.name }.toList()
+
+    /** The kind one link of the chain decides on its own, or null to look at its cause. */
+    private fun linkKind(t: Throwable): Kind? {
+        val names = classNames(t)
+        val msg = t.message.orEmpty()
+        val storage = names.any { it in STORAGE_CLASSES } ||
+            ("java.io.IOException" in names && STORAGE_MESSAGES.any { msg.contains(it) })
+        val parse = names.any { it in PARSE_CLASSES || isJsonError(it) }
+        return when {
+            "androidx.media3.common.PlaybackException" in names -> Kind.PLAYER
+            names.any { it.startsWith("javax.net.ssl.") } -> Kind.NETWORK
+            AUTH_MESSAGES.containsMatchIn(msg) -> Kind.AUTH
+            storage -> Kind.STORAGE
+            names.any { it in NETWORK_CLASSES } -> Kind.NETWORK
+            parse -> Kind.PARSE
+            else -> null
+        }
+    }
+
+    private fun isJsonError(name: String) =
+        name.endsWith("JsonProcessingException") || name.endsWith("JsonParseException") || name.endsWith("JsonDataException")
 
     /**
      * How bad it is. [uncaught] = it reached a thread's uncaught handler (the app would die). Running out of memory is
