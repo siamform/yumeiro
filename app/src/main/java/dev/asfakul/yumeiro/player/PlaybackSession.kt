@@ -164,7 +164,13 @@ object PlaybackSession {
     @MainThread
     fun acquire(context: Context, key: String, uri: String): Lease {
         val request = StreamRepository.requestFor(uri)
-        val wantMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, request) { dev.asfakul.yumeiro.player.mpv.MpvEngine.media3CannotRead(context, uri, request) }
+        val engineWantsMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, request) { dev.asfakul.yumeiro.player.mpv.MpvEngine.media3CannotRead(context, uri, request) }
+        // Item 70: mpv crashed the app on this video last time: Media3 plays it this run, and the user is told once.
+        val mpvCrashed = engineWantsMpv && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.blocked(context, key, uri, request?.url)
+        if (mpvCrashed && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.takeNotice() != null) {
+            runCatching { android.widget.Toast.makeText(context.applicationContext, dev.asfakul.yumeiro.R.string.mpv_crashed_fallback, android.widget.Toast.LENGTH_LONG).show() }
+        }
+        val wantMpv = engineWantsMpv && !mpvCrashed
         main.removeCallbacks(releaseLater)
         val cur = current
         val net = StreamMediaFactory.isNetworkUri(uri)

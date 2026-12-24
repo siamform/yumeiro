@@ -956,7 +956,8 @@ private fun VideoPlayerModalContent(
                 hintCodes = dev.asfakul.yumeiro.online.AccessLadder.HINT_CODES,
                 autoDecoderCanSwitch = dev.asfakul.yumeiro.player.VideoPrefs.decoder.value == dev.asfakul.yumeiro.player.VideoPrefs.Decoder.AUTO &&
                     !dev.asfakul.yumeiro.stream.DecoderAuto.softwareFirst,
-                engineCanSwitch = dev.asfakul.yumeiro.player.mpv.MpvEngine.canSwitch(dev.asfakul.yumeiro.player.VideoPrefs.engine.value, lease.onMpv, current),
+                engineCanSwitch = dev.asfakul.yumeiro.player.mpv.MpvEngine.canSwitch(dev.asfakul.yumeiro.player.VideoPrefs.engine.value, lease.onMpv, current) &&
+                    !dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.blocked(context, video.uri, current.url, originalRequest.url),
                 formatCanReprobe = !formatReprobed && isNetworkStream && dev.asfakul.yumeiro.player.RecoveryRouter.formatGuessed(current, originalRequest),
             ),
         ) {

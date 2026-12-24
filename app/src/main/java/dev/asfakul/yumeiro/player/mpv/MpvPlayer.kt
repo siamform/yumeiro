@@ -242,7 +242,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleStop(): ListenableFuture<*> {
         prepared = false; fileLoaded = false
-        onNative { it.command("stop") }
+        onNative { it.command("stop"); MpvCrashGuard.stopped(app) }
         return Futures.immediateVoidFuture()
     }
 
@@ -256,6 +256,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             runCatching { m?.removeObserver(observer) }
             runCatching { m?.setPropertyString("vo", "null"); m?.detachSurface() }
             runCatching { m?.close() }
+            MpvCrashGuard.stopped(app)
         }
         nativeThread.shutdown()
         return Futures.immediateVoidFuture()
@@ -380,6 +381,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             // on, so the decoder opens once, with its output in place.
             videoOff = s == null
             m.setPropertyString("vid", MpvVideoTrack.onLoad(s != null))
+            MpvCrashGuard.playing(app, uri) // item 70: on disk before libmpv touches the file
             m.command("loadfile", file.url, "replace")
         }
     }
