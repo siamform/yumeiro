@@ -76,8 +76,8 @@ class R70HeroTrailerDeviceTest {
         val start = SystemClock.elapsedRealtime()
         rule.setContent {
             MTPlayerTheme {
-                if (page == 1) Box(Modifier.fillMaxWidth().height(260.dp)) { HeroTrailer(listOf(trailer), Modifier.fillMaxWidth().height(260.dp)) }
-                if (page == 2) Box(Modifier.fillMaxWidth().height(260.dp)) { HeroTrailer(listOf(trailer), Modifier.fillMaxWidth().height(260.dp)) }
+                if (page == 1) Box(Modifier.fillMaxWidth().height(260.dp)) { HeroTrailer(listOf(trailer), HeroTrailers.Ask("Test", null, null), Modifier.fillMaxWidth().height(260.dp)) }
+                if (page == 2) Box(Modifier.fillMaxWidth().height(260.dp)) { HeroTrailer(listOf(trailer), HeroTrailers.Ask("Test", null, null), Modifier.fillMaxWidth().height(260.dp)) }
                 if (page == 3) AgeBadge("PG-13")
             }
         }

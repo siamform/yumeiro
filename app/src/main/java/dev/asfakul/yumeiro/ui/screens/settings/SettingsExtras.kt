@@ -49,6 +49,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -190,6 +191,18 @@ fun AppearanceSettingsCard() {
             checked = posterOn,
             onCheckedChange = { dev.asfakul.yumeiro.ui.theme.PosterTheme.set(context, it) },
             testTag = "toggle_poster_colours",
+        )
+        SettingsDivider()
+        // r72 item 43 A: title pages keep a source's full name as the site writes it (RawTitles).
+        val profileId by dev.asfakul.yumeiro.profiles.Profiles.currentFlow.collectAsState()
+        LaunchedEffect(profileId) { dev.asfakul.yumeiro.online.meta.TitlePagePrefs.init(context) }
+        val titlePrefs by dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState()
+        SettingsToggleRow(
+            title = tr(R.string.r72_raw_titles, "Show raw title names as given"),
+            subtitle = tr(R.string.r72_raw_titles_desc, "Title pages keep the source's full name, with its season, part and audio notes, instead of the short TMDB name. Posters always show the source's name"),
+            checked = titlePrefs.rawTitles,
+            onCheckedChange = { v -> dev.asfakul.yumeiro.online.meta.TitlePagePrefs.update(context) { it.copy(rawTitles = v) } },
+            testTag = "toggle_raw_titles",
         )
         SettingsDivider()
         SettingsToggleRow(

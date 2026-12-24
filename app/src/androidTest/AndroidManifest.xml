@@ -7,5 +7,10 @@
             android:name="dev.asfakul.yumeiro.StubPlayerActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- r72 item 43 B: a Compose host that, like Yumeiro's own activity, keeps its state when the trailer turns to landscape. -->
+        <activity
+            android:name="dev.asfakul.yumeiro.R72ComposeHostActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode" />
     </application>
 </manifest>

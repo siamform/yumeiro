@@ -11,6 +11,9 @@ import android.widget.FrameLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,6 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,7 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -80,6 +88,54 @@ object HeroTrailers {
         val yt = trailers.filter { TitleFacts.youTubeId(it.url) != null }
         return yt.firstOrNull { it.name.contains("trailer", ignoreCase = true) } ?: yt.firstOrNull()
     }
+
+    /** r72 item 43 C: what the page knows to look a dubbed trailer up by. [original] = the title's language code. */
+    data class Ask(val title: String, val year: Int?, val original: String?)
+
+    /** The trailer to play, the dub language it is in (null = original), and the dub wanted but not found. */
+    data class Choice(val trailer: TitleFacts.Trailer, val lang: String?, val missing: String? = null)
+
+    /** Dubbed when the switch says so; with no switch yet, dubbed when a dub language is listed before the title's. */
+    fun wantsDub(choice: Boolean?, targets: List<String>): Boolean = targets.isNotEmpty() && (choice ?: true)
+
+    private const val MAX_SEARCH_LANGS = 2
+    private const val MAX_QUERIES = 2
+    private const val MAX_CLIP_SEC = 600L
+    private val chosen = android.util.LruCache<String, Choice>(64)
+
+    /**
+     * r72 items 43 C / D: the title's own trailers first (the name in the wanted language, ordered preference, first
+     * match wins); none: YouTube is searched for that language's official trailer, then a dubbed clip, and a result
+     * is used only when it names the title and the language. Still none: the original plays and [Choice.missing]
+     * says which dub was not found, so a trailer is never passed off as another language.
+     */
+    internal suspend fun choose(context: Context, trailers: List<TitleFacts.Trailer>, ask: Ask, targets: List<String>, dub: Boolean): Choice? {
+        val own = if (dub) dev.asfakul.yumeiro.online.meta.TrailerLanguage.pickDub(trailers, targets)?.let { Choice(it.first, it.second) } else null
+        val found = own ?: if (dub) searched(context, ask, targets) else null
+        return found ?: dev.asfakul.yumeiro.online.meta.TrailerLanguage.pickOriginal(trailers, targets)
+            ?.let { Choice(it, null, missing = targets.firstOrNull().takeIf { dub }) }
+    }
+
+    /** item 43 D: YouTube, the official trailer in each wanted language, then a dubbed clip (remembered per title). */
+    private suspend fun searched(context: Context, ask: Ask, targets: List<String>): Choice? {
+        val key = "${ask.title}|${ask.year}|${targets.joinToString(",")}"
+        chosen.get(key)?.let { return it }
+        val hit = targets.take(MAX_SEARCH_LANGS).asSequence().flatMap { lang ->
+            dev.asfakul.yumeiro.online.meta.TrailerLanguage.queries(ask.title, ask.year, lang).take(MAX_QUERIES).asSequence().map { lang to it }
+        }.firstNotNullOfOrNull { (lang, q) ->
+            search(context, q).firstOrNull { dev.asfakul.yumeiro.online.meta.TrailerLanguage.accept(it.name, ask.title, lang) }?.let { Choice(it, lang) }
+        }
+        return hit?.also { chosen.put(key, it) }
+    }
+
+    /** Tests: YouTube search results for a query (name, watch url). */
+    @androidx.annotation.VisibleForTesting @Volatile var searchForTest: (suspend (String) -> List<TitleFacts.Trailer>)? = null
+
+    private suspend fun search(context: Context, q: String): List<TitleFacts.Trailer> = searchForTest?.invoke(q) ?: runCatching {
+        dev.asfakul.yumeiro.youtube.YouTube.search(context, q, dev.asfakul.yumeiro.youtube.YouTube.Filter.VIDEOS).items
+            .filter { !it.live && !it.vertical && (it.durationSec <= 0 || it.durationSec <= MAX_CLIP_SEC) }
+            .map { TitleFacts.Trailer(it.title, "https://www.youtube.com/watch?v=${it.id}") }
+    }.getOrDefault(emptyList())
 
     /** Tests: the stream for a trailer without YouTube; and the network kind. */
     @androidx.annotation.VisibleForTesting @Volatile var resolveForTest: (suspend (TitleFacts.Trailer) -> StreamRequest?)? = null
@@ -134,33 +190,64 @@ private val muteAttributes = androidx.media3.common.AudioAttributes.Builder()
 
 /** The trailer layer of the backdrop (tag "hero_trailer", state "playing" once its first frame is drawn). */
 @Composable
-internal fun HeroTrailer(trailers: List<TitleFacts.Trailer>, modifier: Modifier = Modifier) {
+internal fun HeroTrailer(trailers: List<TitleFacts.Trailer>, ask: HeroTrailers.Ask, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     remember(context) { VideoPrefs.init(context); VideoPrefs }
     val mode by VideoPrefs.heroTrailer.collectAsState()
-    val trailer = remember(trailers) { HeroTrailers.pick(trailers) } ?: return
-    if (mode == VideoPrefs.HeroTrailer.OFF) return
+    val langs by VideoPrefs.audioLangs.collectAsState()
+    val dubChoice by VideoPrefs.trailerDub.collectAsState()
+    val targets = remember(langs, ask.original) { dev.asfakul.yumeiro.online.meta.TrailerLanguage.dubTargets(langs, ask.original) }
+    if (!worthTrying(mode, trailers, targets)) return
+    val dub = HeroTrailers.wantsDub(dubChoice, targets)
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
+    var choice by remember { mutableStateOf<HeroTrailers.Choice?>(null) }
     var framed by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(true) }
+    var full by remember { mutableStateOf(false) }
     val shownAt = remember { android.os.SystemClock.elapsedRealtime() }
-    LaunchedEffect(trailer.url, mode) {
+    LaunchedEffect(trailers, ask, dub, targets, mode) {
         // The real poster / backdrop first; a wall-clock second (not the frame clock, which a test may fast-forward).
         withContext(Dispatchers.Default) { delay(HeroTrailers.DELAY_MS) }
-        if (HeroTrailers.allowed(mode, HeroTrailers.unmetered(context))) {
-            HeroTrailers.lastStartAfterMs = android.os.SystemClock.elapsedRealtime() - shownAt
-            val req = withContext(Dispatchers.IO) { HeroTrailers.resolve(context, trailer) }
-            // ExoPlayer lives on the main thread; never build it on whatever thread the effect resumed on.
-            if (req != null) withContext(Dispatchers.Main.immediate) { player = HeroTrailers.player(context, req, trailer.name) { framed = it } }
+        if (!HeroTrailers.allowed(mode, HeroTrailers.unmetered(context))) return@LaunchedEffect
+        HeroTrailers.lastStartAfterMs = android.os.SystemClock.elapsedRealtime() - shownAt
+        val c = withContext(Dispatchers.IO) { HeroTrailers.choose(context, trailers, ask, targets, dub) } ?: return@LaunchedEffect
+        if (c.trailer.url == choice?.trailer?.url && player != null) { choice = c; return@LaunchedEffect }
+        val req = withContext(Dispatchers.IO) { HeroTrailers.resolve(context, c.trailer) } ?: return@LaunchedEffect
+        // ExoPlayer lives on the main thread; never build it on whatever thread the effect resumed on.
+        withContext(Dispatchers.Main.immediate) {
+            player?.release(); framed = false; muted = true; choice = c
+            player = HeroTrailers.player(context, req, c.trailer.name) { framed = it }
+            tellMissingDub(context, c)
         }
     }
     DisposableEffect(Unit) { onDispose { player?.release(); player = null } }
     PauseWhenStopped(player)
     player?.let { p ->
-        TrailerSurface(p, framed, modifier)
-        if (framed) HeroTrailerSound(muted) { muted = !muted; HeroTrailers.setMuted(p, muted) }
+        TrailerSurface(p, framed, full, modifier)
+        if (framed) HeroTrailerButtons(
+            muted = muted, dubLabel = targets.takeIf { it.isNotEmpty() }?.let { trailerAudioLabel(dub, choice?.lang ?: targets.first()) },
+            onSound = { muted = !muted; HeroTrailers.setMuted(p, muted) },
+            onDub = { VideoPrefs.setTrailerDub(context, !dub) },
+            onFull = { full = true; muted = false; HeroTrailers.setMuted(p, false) },
+        )
+        if (full) TrailerFullscreen(p, choice?.trailer?.name.orEmpty()) { full = false; muted = true; HeroTrailers.setMuted(p, true) }
     }
 }
+
+/** Off, or nothing to play and no dub to look for: no trailer layer at all. */
+private fun worthTrying(mode: VideoPrefs.HeroTrailer, trailers: List<TitleFacts.Trailer>, targets: List<String>): Boolean =
+    mode != VideoPrefs.HeroTrailer.OFF && (targets.isNotEmpty() || trailers.any { TitleFacts.youTubeId(it.url) != null })
+
+/** item 43 C: the dub that was asked for and not found is said, never passed off (the original plays). */
+private fun tellMissingDub(context: Context, c: HeroTrailers.Choice) {
+    val m = c.missing ?: return
+    dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r72_trailer_no_dub, "No %1${'$'}s trailer found — the original plays",
+        dev.asfakul.yumeiro.online.meta.TrailerLanguage.englishName(m)))
+}
+
+private fun trailerAudioLabel(dub: Boolean, lang: String): String =
+    if (dub) tr(R.string.r72_trailer_dubbed, "Dubbed · %1${'$'}s", dev.asfakul.yumeiro.online.meta.TrailerLanguage.englishName(lang))
+    else tr(R.string.r72_trailer_original, "Original")
 
 /** Pauses [player] while the app is off screen, plays it again on return. */
 @Composable
@@ -177,7 +264,7 @@ private fun PauseWhenStopped(player: ExoPlayer?) {
 
 /** The video (TextureView, so it follows the hero's scale and clip), faded in on its first frame. */
 @Composable
-private fun TrailerSurface(p: ExoPlayer, framed: Boolean, modifier: Modifier) {
+private fun TrailerSurface(p: ExoPlayer, framed: Boolean, full: Boolean, modifier: Modifier) {
     val alpha by animateFloatAsState(if (framed) 1f else 0f, HeroTrailers.fade, label = "hero_trailer")
     Box(modifier.semantics { stateDescription = if (framed) "playing" else "loading" }.testTag("hero_trailer")) {
         AndroidView(
@@ -190,28 +277,81 @@ private fun TrailerSurface(p: ExoPlayer, framed: Boolean, modifier: Modifier) {
                     layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 }
             },
-            update = { v -> if (v.player !== p) v.player = p },
+            // r72 item 43 B: one player has one picture: the full-screen view takes it, the hero takes it back after.
+            update = { v -> if (full) v.player = null else if (v.player !== p) v.player = p },
             onRelease = { v -> v.player = null },
             modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
         )
     }
 }
 
-/** The trailer's sound toggle (tag "hero_trailer_sound"); placed by the hero. */
+/**
+ * The trailer's buttons, placed by the hero under the top-right ones (My List, tracking), clear of the logo and the
+ * title: r72 item 43 C the Dubbed / Original switch (tag "hero_trailer_dub", only when a dub language is listed),
+ * item 43 B full screen (tag "hero_trailer_fullscreen") and the sound toggle (tag "hero_trailer_sound", where it was).
+ */
 @Composable
-private fun HeroTrailerSound(muted: Boolean, onToggle: () -> Unit) {
+private fun HeroTrailerButtons(muted: Boolean, dubLabel: String?, onSound: () -> Unit, onDub: () -> Unit, onFull: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
-        IconButton(
-            onClick = onToggle,
-            // Under the top-right buttons (My List, tracking), clear of the logo and the title below.
-            modifier = Modifier.align(androidx.compose.ui.Alignment.TopEnd).statusBarsPadding().padding(top = 60.dp, end = 8.dp).size(36.dp).clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.45f)).testTag("hero_trailer_sound"),
+        Row(
+            Modifier.align(androidx.compose.ui.Alignment.TopEnd).statusBarsPadding().padding(top = 60.dp, end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
-            Icon(
-                if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                if (muted) tr(R.string.r70_trailer_sound_on, "Turn the trailer sound on") else tr(R.string.r70_trailer_sound_off, "Mute the trailer"),
-                tint = Color.White,
+            if (dubLabel != null) Text(
+                dubLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onDub)
+                    .padding(horizontal = 12.dp, vertical = 9.dp).testTag("hero_trailer_dub"),
             )
+            IconButton(onClick = onFull, modifier = Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).testTag("hero_trailer_fullscreen")) {
+                Icon(Icons.Filled.Fullscreen, tr(R.string.r72_trailer_fullscreen, "Watch the trailer full screen"), tint = Color.White)
+            }
+            IconButton(onClick = onSound, modifier = Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).testTag("hero_trailer_sound")) {
+                Icon(
+                    if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    if (muted) tr(R.string.r70_trailer_sound_on, "Turn the trailer sound on") else tr(R.string.r70_trailer_sound_off, "Mute the trailer"),
+                    tint = Color.White,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * r72 item 43 B: the trailer full screen, with sound and the player's own seek bar (tag "hero_trailer_full"). On a
+ * phone it turns to landscape and back; Back or the close button returns to the title page with the trailer muted.
+ */
+@Composable
+private fun TrailerFullscreen(p: ExoPlayer, name: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    DisposableEffect(Unit) {
+        val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+        val before = activity?.requestedOrientation
+        if (!dev.asfakul.yumeiro.Edition.isTv) activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        onDispose { if (before != null) activity.requestedOrientation = before }
+    }
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(Modifier.fillMaxSize().background(Color.Black).testTag("hero_trailer_full")) {
+            AndroidView(
+                factory = { ctx ->
+                    (android.view.LayoutInflater.from(ctx).inflate(R.layout.yumeiro_player_view, null) as PlayerView).apply {
+                        useController = true
+                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                        contentDescription = name
+                    }
+                },
+                update = { v -> if (v.player !== p) v.player = p },
+                onRelease = { v -> v.player = null },
+                modifier = Modifier.fillMaxSize(),
+            )
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier.align(androidx.compose.ui.Alignment.TopStart).statusBarsPadding().padding(8.dp).size(40.dp).clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f)).testTag("hero_trailer_full_close"),
+            ) { Icon(Icons.Filled.Close, tr(R.string.close, "Close"), tint = Color.White) }
         }
     }
 }

@@ -36,6 +36,8 @@ object TitlePagePrefs {
         val related: Boolean = true,
         val similar: Boolean = true,
         val progress: Boolean = true,
+        // r72 item 43 A: title pages keep the source's own full name (RawTitles).
+        val rawTitles: Boolean = false,
     )
 
     private const val FILE = "title_page"
@@ -53,6 +55,7 @@ object TitlePagePrefs {
             posterSize = PosterSize.entries.firstOrNull { it.name == p.getString("poster_size", null) } ?: PosterSize.MEDIUM,
             ageRating = p.getBoolean("age", true), people = p.getBoolean("people", true), related = p.getBoolean("related", true),
             similar = p.getBoolean("similar", true), progress = p.getBoolean("progress", true),
+            rawTitles = p.getBoolean("raw_titles", false),
         )
         loadedFor = name
     }
@@ -65,7 +68,7 @@ object TitlePagePrefs {
             .putString("order", s.order.joinToString(",") { it.name }).putString("off", s.off.joinToString(",") { it.name })
             .putBoolean("poster_scores", s.posterScores).putBoolean("poster", s.poster).putString("poster_size", s.posterSize.name)
             .putBoolean("age", s.ageRating).putBoolean("people", s.people).putBoolean("related", s.related)
-            .putBoolean("similar", s.similar).putBoolean("progress", s.progress).apply()
+            .putBoolean("similar", s.similar).putBoolean("progress", s.progress).putBoolean("raw_titles", s.rawTitles).apply()
     }
 
     fun setShown(context: Context, svc: Service, shown: Boolean) = update(context) { it.copy(off = if (shown) it.off - svc else it.off + svc) }

@@ -6087,4 +6087,10 @@
     <string name="r72_yumeiro_wwe">Yumeiro WWE</string>
     <string name="r72_wwe_mega_archive">WWE Mega Archive</string>
     <string name="r72_wwe_plot">Published free by %1$s on its official YouTube channel.</string>
+    <string name="r72_raw_titles">Show raw title names as given</string>
+    <string name="r72_raw_titles_desc">Title pages keep the source\'s full name, with its season, part and audio notes, instead of the short TMDB name. Posters always show the source\'s name</string>
+    <string name="r72_trailer_no_dub">No %1$s trailer found — the original plays</string>
+    <string name="r72_trailer_dubbed">Dubbed · %1$s</string>
+    <string name="r72_trailer_original">Original</string>
+    <string name="r72_trailer_fullscreen">Watch the trailer full screen</string>
 </resources>

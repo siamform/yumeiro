@@ -204,8 +204,15 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
             }
             is DetailState.Ready -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true; attempt++ }) {
                 dev.asfakul.yumeiro.ui.theme.PosterTheme.Report(s.detail.posterUrl)
+                // r72 item 43 A: with "Show raw title names as given" on, the page keeps the card's own name.
+                val titlePrefs by dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState()
+                val rawName = remember(api, url) {
+                    preview?.name?.also { dev.asfakul.yumeiro.online.meta.RawTitles.remember(context, "$api|$url", it) }
+                        ?: dev.asfakul.yumeiro.online.meta.RawTitles.get(context, "$api|$url")
+                }
                 DetailContent(
-                    d = s.detail, onBack = onBack, onOpenTitle = onOpenTitle,
+                    d = s.detail, shownName = dev.asfakul.yumeiro.online.meta.RawTitles.shown(titlePrefs.rawTitles, rawName, s.detail.name),
+                    onBack = onBack, onOpenTitle = onOpenTitle,
                     onPlay = { version, index -> playOrSaved(context, scope, s.detail, version, index, onPlayVideo) },
                 )
             }
@@ -234,7 +241,7 @@ internal fun playOrSaved(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onPlay: (version: String, index: Int) -> Unit) {
+private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, onPlay: (version: String, index: Int) -> Unit) {
     val versions = d.versions
     // F-01: a Dub / Sub chip tapped on the poster picks that version first.
     var version by rememberSaveable(d.url) {
@@ -404,14 +411,15 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
             var artSheet by remember { mutableStateOf(false) }
             dev.asfakul.yumeiro.ui.components.TitleArtSheet(artKey, artSheet) { artSheet = false }
             DetailHero(
-                name = d.name, api = d.api, poster = myPoster, background = myBanner, headers = d.posterHeaders,
+                name = shownName, api = d.api, poster = myPoster, fullName = shownName != d.name, background = myBanner,
+                trailerAsk = HeroTrailers.Ask(d.name, d.year, facts.languages.firstOrNull()?.let { n -> dev.asfakul.yumeiro.player.AudioPriority.OFFERED.firstOrNull { dev.asfakul.yumeiro.online.meta.TrailerLanguage.englishName(it).equals(n, true) } }), headers = d.posterHeaders,
                 logo = d.logoUrl, onBack = onBack, trailers = facts.trailers, posterWidth = page.posterSize.dp.dp.takeIf { page.poster },
                 topEnd = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         // r44 (message 17): every tracker for this title (it was MyAnimeList only).
                         dev.asfakul.yumeiro.ui.screens.tracking.TrackButton(dev.asfakul.yumeiro.tracking.mal.MalTrack.videoKey(d.api, d.url), d.name, manga = false, year = d.year, overImage = true)
                         dev.asfakul.yumeiro.ui.components.TitleArtButton { artSheet = true }
-                        MyListCorner(d)
+                        MyListCorner(d.copy(name = shownName))
                     }
                 },
                 pills = {
@@ -491,7 +499,7 @@ private fun DetailContent(d: OnlineDetail, onBack: () -> Unit, onOpenTitle: (Onl
                         }
                     } else Spacer(Modifier.weight(1f))
                     if (canDownload) TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.height(50.dp), current = target, onVersion = { version = it }, compact = true)
-                    FavoriteButton(d)
+                    FavoriteButton(d.copy(name = shownName))
                 }
                 // r48 item 40: the last activity on this title, from this source or any other one (another extension
                 // or an old address), with a way to carry on from there on this page's source.
@@ -647,6 +655,7 @@ internal fun DetailSkeleton(preview: OnlineItem?, onBack: () -> Unit) {
         DetailHero(
             name = preview?.name.orEmpty(), api = preview?.api.orEmpty(), poster = preview?.posterUrl, background = preview?.posterUrl,
             headers = preview?.posterHeaders.orEmpty(), logo = null, onBack = onBack,
+            fullName = dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState().value.rawTitles,
             pills = {
                 preview?.type?.let { Pill(dev.asfakul.yumeiro.online.OnlineRepository.typeLabel(it)) }
                 preview?.year?.let { Pill("$it", TextSecondary) }
@@ -679,6 +688,8 @@ internal fun AgeBadge(rating: String) {
     )
 }
 
+private const val RAW_NAME_LINES = 6
+
 /** The top of a title page — backdrop, poster, name and pills — shared by the loading and the loaded page. */
 @OptIn(ExperimentalLayoutApi::class)
 @Suppress("LongParameterList") // Compose slots (pills, topEnd, extra) and the hero's art.
@@ -688,7 +699,12 @@ private fun DetailHero(
     pills: @Composable () -> Unit, topEnd: @Composable () -> Unit = {},
     trailers: List<dev.asfakul.yumeiro.online.meta.TitleFacts.Trailer> = emptyList(),
     // 22-Dec item 31: the poster's width from Settings → Title pages & ratings; null = no poster.
-    posterWidth: androidx.compose.ui.unit.Dp? = 110.dp, extra: @Composable () -> Unit,
+    posterWidth: androidx.compose.ui.unit.Dp? = 110.dp,
+    // r72 item 43 A: a source's raw name is long ("… Season 1 (P.1 & P.2) NetFlix : Dual-Audio (Hindi-Korean)");
+    // it gets the lines it needs instead of an ellipsis.
+    fullName: Boolean = false,
+    // r72 item 43 C: what a dubbed trailer is looked up by (the source's clean name, year, the title's language).
+    trailerAsk: HeroTrailers.Ask = HeroTrailers.Ask(name, null, null), extra: @Composable () -> Unit,
 ) {
     // r33 item 31: opened from a Yumix card, the hero lands in three beats (backdrop settles, poster rises,
     // title follows); opened any other way it is simply there.
@@ -702,7 +718,7 @@ private fun DetailHero(
         }) {
             if (background != null) PosterImage(background, headers, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().shimmer(yuRound(0)))
             // 22-Dec item 11: the trailer, muted, a second after the backdrop (HeroTrailers).
-            HeroTrailer(trailers, Modifier.fillMaxSize())
+            HeroTrailer(trailers, trailerAsk, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, DarkBackground))))
         }
         Row(Modifier.statusBarsPadding().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -737,7 +753,7 @@ private fun DetailHero(
             Column(Modifier.weight(1f).graphicsLayer {
                 val b = DetailLaunch.beat(intro(), 2); translationY = rise * 0.6f * (1f - b); alpha = b
             }.padding(top = 6.dp, bottom = 4.dp)) {
-                if (name.isNotEmpty()) Text(name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
+                if (name.isNotEmpty()) Text(name, color = TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = if (fullName) RAW_NAME_LINES else 3, overflow = TextOverflow.Ellipsis, lineHeight = 25.sp, modifier = Modifier.testTag("online_detail_title"))
                 else SkeletonBlock(180.dp, 22.dp)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { pills() }
