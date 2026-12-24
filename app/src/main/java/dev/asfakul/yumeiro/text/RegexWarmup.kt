@@ -196,6 +196,7 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.sources.ecosystem.SeanimeParser", // Seanime plugin manifests
         "dev.asfakul.yumeiro.sources.ecosystem.SeanimeAdapter", // Seanime imports, chapter numbers
         "dev.asfakul.yumeiro.sync.TvSync", // TV sync codes
+        "dev.asfakul.yumeiro.diagnostics.YuError", // item 70: typed errors (auth messages), used by the crash handler
         "dev.asfakul.yumeiro.online.ExtensionPopups", // ADR-014 classifier words (first touch is a window check on main)
         "dev.asfakul.yumeiro.online.ExtensionCheckWindows", // ADR-059 check-window words (first touch is a window check on main)
         "dev.asfakul.yumeiro.scrobble.ScrobbleRulesKt",

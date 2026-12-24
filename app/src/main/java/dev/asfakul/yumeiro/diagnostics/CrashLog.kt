@@ -73,6 +73,22 @@ object CrashLog {
         runCatching { write(d, "Handled", where, error) }
     }
 
+    /** Item 70 C: the main thread is frozen right now; kept as a "Freeze" report with its stack (written before an ANR kill). */
+    fun freeze(where: String, mainStack: Array<StackTraceElement>) {
+        val d = dir ?: return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (lastFreeze != 0L && now - lastFreeze < FREEZE_GAP_MS) return // one freeze report a minute: a stuck app must not fill the 25 slots
+        lastFreeze = now
+        val trace = MainThreadFrozen(where).apply { stackTrace = mainStack }
+        runCatching { write(d, "Freeze", where, trace) }
+    }
+
+    private const val FREEZE_GAP_MS = 60_000L
+    @Volatile private var lastFreeze = 0L
+
+    /** Carries the frozen main thread's stack in a report; never thrown. */
+    class MainThreadFrozen(message: String) : Throwable(message)
+
     fun list(context: Context): List<Report> =
         (File(context.filesDir, DIR).listFiles { f -> f.name.endsWith(".txt") } ?: emptyArray())
             .sortedByDescending { it.lastModified() }
@@ -92,6 +108,11 @@ object CrashLog {
             append(tr(R.string.yumeiro_crash_report, "Yumeiro crash report\n"))
             append("Kind: ").append(kind).append('\n')
             append("Error: ").append(scrub(error?.let { it.javaClass.name + (it.message?.let { m -> ": $m" } ?: "") } ?: body?.lineSequence()?.firstOrNull().orEmpty()).take(300)).append('\n')
+            // Item 70 B: the typed kind and severity (Network, Parse, Auth, Player, Extension, Storage, Unknown).
+            error?.let { e ->
+                runCatching { YuError.of(e, uncaught = kind == "Crash" || kind == "Out of memory", isExtension = dev.asfakul.yumeiro.online.ExtensionGuard::isFromExtension) }
+                    .getOrNull()?.let { append("Type: ").append(it.toString()).append('\n') }
+            }
             append("When: ").append(stamp(at)).append('\n')
             append("Where: ").append(where).append('\n')
             append("App: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(") ").append(BuildConfig.FLAVOR).append(' ').append(BuildConfig.BUILD_TYPE).append('\n')
