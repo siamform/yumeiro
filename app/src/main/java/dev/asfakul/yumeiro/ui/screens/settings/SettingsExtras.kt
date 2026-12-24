@@ -167,6 +167,16 @@ fun AppearanceSettingsCard() {
         SettingsDivider()
         BackdropSettingsSection()
         SettingsDivider()
+        // r73 item 53 (StreamLah #41): the opening animation, or straight to Home.
+        val opening by dev.asfakul.yumeiro.ui.screens.splash.StartupAnimation.on.collectAsState()
+        SettingsToggleRow(
+            title = tr(R.string.opening_animation, "Opening animation"),
+            subtitle = tr(R.string.opening_animation_desc, "Play Yumeiro's logo animation when the app starts. Off opens straight on Home"),
+            checked = opening,
+            onCheckedChange = { dev.asfakul.yumeiro.ui.screens.splash.StartupAnimation.set(context, it) },
+            testTag = "toggle_opening_animation",
+        )
+        SettingsDivider()
         SettingsToggleRow(
             title = tr(R.string.pure_black_amoled, "Pure black (AMOLED)"),
             subtitle = tr(R.string.use_true_black_backgrounds_in_dark, "Use true black backgrounds in dark themes"),

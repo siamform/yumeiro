@@ -6127,4 +6127,6 @@
     <string name="download_folder_choose">Choose a folder</string>
     <string name="download_folder_reset">Use the default</string>
     <string name="download_folder_failed">Couldn\'t use that folder</string>
+    <string name="opening_animation">Opening animation</string>
+    <string name="opening_animation_desc">Play Yumeiro\'s logo animation when the app starts. Off opens straight on Home</string>
 </resources>

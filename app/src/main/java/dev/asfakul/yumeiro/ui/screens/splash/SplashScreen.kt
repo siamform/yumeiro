@@ -235,7 +235,8 @@ fun GateSplash(show: Boolean, onFinished: () -> Unit) {
 
 object SplashGate {
     @Volatile private var played = false
-    fun shouldShow(wanted: Boolean): Boolean = wanted && !played
+    /** r73 item 53: and only while Settings › Look & feel › Opening animation is on ([StartupAnimation]). */
+    fun shouldShow(wanted: Boolean): Boolean = wanted && !played && StartupAnimation.on.value
     fun markPlayed() { played = true }
     fun resetForTest() { played = false }
 }
