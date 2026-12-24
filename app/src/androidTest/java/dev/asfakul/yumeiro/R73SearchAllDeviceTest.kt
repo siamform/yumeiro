@@ -121,6 +121,11 @@ class R73SearchAllDeviceTest {
         tap("online_detail_search_all")
         wait("the search text box", 8_000) { has("online_detail_search_all_field") }
         runCatching { rule.waitUntil(5_000) { fieldText("online_detail_search_all_field").isNotEmpty() } }
+        FirstRun.shot("r73sa_a_box")
+        log("R73SA box editable=" + runCatching {
+            rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction(), true).fetchSemanticsNodes()
+                .map { "${it.config.getOrNull(SemanticsProperties.TestTag)}='${it.config.getOrNull(SemanticsProperties.EditableText)?.text}'" }
+        }.getOrElse { it.toString() })
         assertEquals("the box starts with the title · ${FirstRun.onScreen(rule)}", "R73 Wide Title", fieldText("online_detail_search_all_field"))
         FirstRun.shot("r73sa_a_dialog")
         log("R73SA_RESULT a PASS")
