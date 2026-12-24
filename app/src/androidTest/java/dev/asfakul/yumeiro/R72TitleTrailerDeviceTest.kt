@@ -153,7 +153,8 @@ class R72TitleTrailerDeviceTest {
         waitFor("back to the title page") { tagged("hero_trailer_full").isEmpty() }
         waitFor("the orientation is given back") { rule.activity.requestedOrientation == before }
         waitFor("the hero trailer plays on") { playing() && tagged("hero_trailer_sound").isNotEmpty() }
-        val sound = tagged("hero_trailer_sound").first().config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
+        // The label is on the icon inside the button: read it from the merged node.
+        val sound = rule.onAllNodesWithTag("hero_trailer_sound", false).fetchSemanticsNodes().first().config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
         log("R72TT_CASE fullscreen orientation $before→$turned→${rule.activity.requestedOrientation} sound='$sound'")
         assertEquals("muted again after full screen", "Turn the trailer sound on", sound)
         log("R72TT_RESULT fullscreen PASS")
