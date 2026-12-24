@@ -210,8 +210,11 @@ fun OnlineDetailScreen(api: String, url: String, onBack: () -> Unit, onOpenTitle
                 // r72 item 43 A: with "Show raw title names as given" on, the page keeps the card's own name.
                 val titlePrefs by dev.asfakul.yumeiro.online.meta.TitlePagePrefs.state.collectAsState()
                 val rawName = remember(api, url) {
-                    preview?.name?.also { dev.asfakul.yumeiro.online.meta.RawTitles.remember(context, "$api|$url", it) }
-                        ?: dev.asfakul.yumeiro.online.meta.RawTitles.get(context, "$api|$url")
+                    preview?.name ?: dev.asfakul.yumeiro.online.meta.RawTitles.get(context, "$api|$url")
+                }
+                // Saved off the main thread (it reads and trims the kept names).
+                LaunchedEffect(api, url) {
+                    preview?.name?.let { n -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.online.meta.RawTitles.remember(context, "$api|$url", n) } }
                 }
                 DetailContent(
                     d = s.detail, shownName = dev.asfakul.yumeiro.online.meta.RawTitles.shown(titlePrefs.rawTitles, rawName, s.detail.name),

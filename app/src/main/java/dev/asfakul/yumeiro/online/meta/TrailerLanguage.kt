@@ -85,9 +85,24 @@ object TrailerLanguage {
         "pt" to setOf("dublado"), "zh" to setOf("mandarin", "cantonese", "中文"), "ta" to setOf("தமிழ்"), "te" to setOf("తెలుగు"),
     )
 
-    private fun fold(s: String): String =
-        Normalizer.normalize(s.lowercase(Locale.ROOT), Normalizer.Form.NFD).replace(LATIN_MARKS, "")
+    internal fun fold(s: String): String = dropLatinMarks(Normalizer.normalize(s.lowercase(Locale.ROOT), Normalizer.Form.NFD))
 
-    // Accents on Latin letters only ("Español" = "espanol"); Indic vowel signs are part of the word and stay.
-    private val LATIN_MARKS = Regex("(?<=[a-z])\\p{Mn}+")
+    /**
+     * Accents on Latin letters only ("Español" = "espanol"); Indic vowel signs are part of the word and stay.
+     * Same result as replace(Regex("(?<=[a-z])\\p{Mn}+"), "") (a run of marks right after a-z goes), without a regex:
+     * this object is first used while the title page is drawn (weekly run 51632555911: compiled on the main thread).
+     */
+    internal fun dropLatinMarks(s: String): String = buildString(s.length) {
+        var i = 0
+        var prev = -1
+        var dropping = false
+        while (i < s.length) {
+            val cp = s.codePointAt(i)
+            val mark = Character.getType(cp) == Character.NON_SPACING_MARK.toInt()
+            dropping = mark && (dropping || prev in 'a'.code..'z'.code)
+            if (!dropping) appendCodePoint(cp)
+            prev = cp
+            i += Character.charCount(cp)
+        }
+    }
 }
