@@ -7,7 +7,6 @@ package dev.asfakul.yumeiro
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.pm.PackageManager
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -64,15 +63,12 @@ class R72LivePlayerDeviceTest {
         if (!ok) FirstRun.shot("r72live_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
         assertTrue("$what (after ${ms}ms) · playback=${PlaybackDiagnostics.state.value} · ${FirstRun.onScreen(rule)}", ok)
     }
-    // The app's uid may not switch the test package's components (SecurityException, run 51534252560); the shell may.
-    private fun stubOn(on: Boolean) {
-        val out = FirstRun.shell("pm ${if (on) "enable" else "disable"} --user 0 ${stub.flattenToString()}").trim()
-        val want = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        runCatching { rule.waitUntil(5_000) { inst.context.packageManager.getComponentEnabledSetting(stub) == want } }
-        log("R72LIVE stub on=$on pm='$out' state=${inst.context.packageManager.getComponentEnabledSetting(stub)}")
-        // r73: run 51537494790 handed the channel to the stub before the app could resolve it (START result -91,
-        // then the app's correct fallback to Android's chooser). Wait until the APP's package manager resolves it.
-        if (on) wait("the app can resolve the stub player", 15_000) { stubResolvable() }
+    // r73: switching the stub on with `pm enable` did nothing on api36 (run 51542694378: empty output, state stayed
+    // default-disabled), so the app could never resolve it. The stub is now always on but only matches
+    // http://localhost/r72live/… (this test's own server), so no other test or real link can see it.
+    private fun stubReady() {
+        log("R72LIVE stub state=${inst.context.packageManager.getComponentEnabledSetting(stub)}")
+        wait("the app can resolve the stub player", 15_000) { stubResolvable() }
     }
 
     private fun stubResolvable(): Boolean {
@@ -83,7 +79,7 @@ class R72LivePlayerDeviceTest {
     }
 
     @Before fun setUp() {
-        listOf("android.permission.POST_NOTIFICATIONS").forEach { runCatching { inst.uiAutomation.grantRuntimePermission(ctx.packageName, it) } }
+        FirstRun.grant()
         wasDefault = VideoPrefs.defaultPlayer.value; wasLive = VideoPrefs.livePlayer.value; wasExt = VideoPrefs.externalApp.value
         val bytes = inst.context.assets.open("yumeiro_test_clip.mp4").use { it.readBytes() }
         server = MockWebServer()
@@ -99,7 +95,6 @@ class R72LivePlayerDeviceTest {
     @After fun tearDown() {
         runCatching { rule.runOnUiThread { PlaybackSession.releaseNow() } }
         VideoPrefs.setDefaultPlayer(ctx, wasDefault); VideoPrefs.setLivePlayer(ctx, wasLive); VideoPrefs.setExternalApp(ctx, wasExt)
-        runCatching { stubOn(false) }
         runCatching { server.close() }
     }
 
@@ -160,7 +155,7 @@ class R72LivePlayerDeviceTest {
         log("R72LIVE_RESULT b PASS")
 
         // c. Live: an installed player.
-        stubOn(true)
+        stubReady()
         log("R72LIVE_CASE c players=${ExternalPlayers.players(ctx).map { it.pkg }}")
         VideoPrefs.setDefaultPlayer(ctx, VideoPrefs.DefaultPlayer.YUMEIRO)
         VideoPrefs.setLivePlayer(ctx, LivePlayer.app(inst.context.packageName))

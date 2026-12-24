@@ -61,11 +61,19 @@ else
     -v "$M:/media:ro" "$JF_IMAGE" > /dev/null
 fi
 
-for _ in $(seq 1 120); do
-  curl -sf "$BASE/System/Info/Public" > /dev/null 2>&1 && break
+# Jellyfin can answer once while it is still starting and then stop for a moment (run 51542694378, api33): wait
+# for three answers in a row, two seconds apart, before setting it up.
+ok=0
+for _ in $(seq 1 150); do
+  if curl -sf "$BASE/System/Info/Public" > /dev/null 2>&1; then ok=$((ok + 1)); [ "$ok" -ge 3 ] && break; else ok=0; fi
   sleep 2
 done
-curl -sf "$BASE/System/Info/Public" > /dev/null || { echo "JF_FIXTURE server did not start"; exit 1; }
+if [ "$ok" -lt 3 ]; then
+  echo "JF_FIXTURE server did not start"
+  docker logs --tail 80 yumeiro-jellyfin 2>&1 | sed 's/^/JF_FIXTURE log: /' || true
+  tail -n 80 "$ROOT/log/server.out" 2>/dev/null | sed 's/^/JF_FIXTURE log: /' || true
+  exit 1
+fi
 echo "JF_FIXTURE server $(curl -s "$BASE/System/Info/Public" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("Version","?"))' 2>/dev/null || true)"
 
 AUTH='MediaBrowser Client="yumeiro-ci", Device="runner", DeviceId="yumeiro-ci-fixture", Version="1"'

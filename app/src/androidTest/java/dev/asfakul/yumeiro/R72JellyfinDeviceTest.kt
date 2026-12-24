@@ -63,9 +63,9 @@ class R72JellyfinDeviceTest {
     @Before fun setUp() {
         // r73: grant before the app asks. Android's first-launch notification prompt rose over the watch page in
         // case c (run 51537494790: GrantPermissionsActivity on top, the guide had loaded and played under it).
-        listOf("android.permission.POST_NOTIFICATIONS").forEach {
-            runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(ctx.packageName, it) }
-        }
+        // Run 51542694378: the startup ask also holds the media permissions, so POST_NOTIFICATIONS alone left the
+        // dialog up; grant everything the app asks for at startup (FirstRun.grant, as the other device tests do).
+        FirstRun.grant()
         val up = runCatching { http.newCall(Request.Builder().url("$base/System/Info/Public").build()).execute().use { it.isSuccessful } }.getOrDefault(false)
         log("R72JF server reachable=$up")
         assumeTrue("no Jellyfin fixture on this runner (scripts/ci/jellyfin-fixture.sh)", up)
