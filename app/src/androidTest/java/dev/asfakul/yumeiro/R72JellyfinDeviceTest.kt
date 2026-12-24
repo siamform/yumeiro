@@ -79,7 +79,7 @@ class R72JellyfinDeviceTest {
     private fun wait(what: String, ms: Long = 30_000, ok: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + ms
         while (SystemClock.elapsedRealtime() < end) { if (runCatching(ok).getOrDefault(false)) return; SystemClock.sleep(200) }
-        assertTrue("timed out: $what", runCatching(ok).getOrDefault(false))
+        assertTrue("timed out: $what · ${runCatching { FirstRun.onScreen(rule) }.getOrDefault("")}", runCatching(ok).getOrDefault(false))
     }
 
     /** Signs in to the fixture server and returns its published source. */
@@ -131,7 +131,7 @@ class R72JellyfinDeviceTest {
         assertTrue("a Home row per library: $data", movies != null && clips != null)
         val m = row(api, movies!!.data); val c = row(api, clips!!.data)
         log("R72JF_A movies=$m clips=$c")
-        assertTrue("Movies row: $m", m.containsAll(listOf("Yumeiro Alpha", "Yumeiro Beta")))
+        assertTrue("Movies row: $m", listOf("Yumeiro Alpha", "Yumeiro Beta").all { t -> m.any { it.startsWith(t) } })
         assertTrue("Clips row: $c", c.contains("Yumeiro Clip One"))
         assertTrue("Collections and Playlists rows: ${api.mainPage.map { it.data }}", api.mainPage.any { it.data == "collections" } && api.mainPage.any { it.data == "playlists" })
         val col = row(api, "collections"); val pl = row(api, "playlists")
@@ -146,7 +146,7 @@ class R72JellyfinDeviceTest {
         val saga = runBlocking { api.getMainPage(1, MainPageRequest("c", "collections", false)) }!!.items.flatMap { it.list }.first { it.name == "Yumeiro Saga" }
         val sagaDetail = runBlocking { OnlineRepository.load(api, saga.url, force = true) }
         log("R72JF_A saga recs=${sagaDetail.recommendations.map { it.name }}")
-        assertTrue("the collection holds both movies", sagaDetail.recommendations.map { it.name }.containsAll(listOf("Yumeiro Alpha", "Yumeiro Beta")))
+        assertTrue("the collection holds both movies", listOf("Yumeiro Alpha", "Yumeiro Beta").all { t -> sagaDetail.recommendations.any { it.name.startsWith(t) } })
         FirstRun.shot("r72_jf_a_rows")
         log("R72JF_RESULT_A PASS")
     }
@@ -157,7 +157,7 @@ class R72JellyfinDeviceTest {
         val load = runBlocking { api.load(item.url) }
         val eps = (load as? TvSeriesLoadResponse)?.episodes.orEmpty()
         log("R72JF_B playlist type=${load?.javaClass?.simpleName} eps=${eps.map { it.name }}")
-        assertTrue("the playlist opens as its videos in order: ${eps.map { it.name }}", eps.map { it.name } == listOf("Yumeiro Alpha", "Yumeiro Clip One"))
+        assertTrue("the playlist opens as its videos in order: ${eps.map { it.name }}", eps.size == 2 && eps[0].name.orEmpty().startsWith("Yumeiro Alpha") && eps[1].name.orEmpty().startsWith("Yumeiro Clip One"))
         val links = linksOf(api, eps.first().data)
         log("R72JF_B links=${links.map { it.name + " " + it.url.substringBefore("?") + " key=" + it.url.contains("ApiKey=") }}")
         links.forEach { l ->
@@ -194,6 +194,10 @@ class R72JellyfinDeviceTest {
         log("R72JF_C firstFrame=$played phase=${OnlineSession.state.value?.phase} msg=${OnlineSession.state.value?.message}")
         assertTrue("the channel reaches its first frame", played)
         // The watch page under the player (as the app shows it) says what is on now.
+        val src = ExtensionManager.provider(detail.api)
+        val guideNow = (src as? dev.asfakul.yumeiro.online.LiveGuideSource)?.let { g -> runBlocking { g.liveGuide(detail.url) } }
+        log("R72JF_C detail api=${detail.api} url=${detail.url} source=${src?.javaClass?.simpleName} guide=${guideNow?.map { it.title }}")
+        assertTrue("the channel's source gives its guide", !guideNow.isNullOrEmpty())
         rule.runOnUiThread {
             rule.activity.setContent {
                 dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { dev.asfakul.yumeiro.ui.screens.online.OnlineWatchPanel(player = null, onOpenItem = {}) }

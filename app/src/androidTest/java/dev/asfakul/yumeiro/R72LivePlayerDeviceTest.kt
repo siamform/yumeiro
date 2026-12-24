@@ -64,8 +64,12 @@ class R72LivePlayerDeviceTest {
         if (!ok) FirstRun.shot("r72live_fail_" + what.filter { it.isLetterOrDigit() }.take(30))
         assertTrue("$what (after ${ms}ms) · playback=${PlaybackDiagnostics.state.value} · ${FirstRun.onScreen(rule)}", ok)
     }
-    private fun stubOn(on: Boolean) = inst.context.packageManager.setComponentEnabledSetting(stub,
-        if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+    // The app's uid may not switch the test package's components (SecurityException, run 51534252560); the shell may.
+    private fun stubOn(on: Boolean) {
+        FirstRun.shell("pm ${if (on) "enable" else "disable"} ${stub.flattenToString()}")
+        val want = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        runCatching { rule.waitUntil(5_000) { inst.context.packageManager.getComponentEnabledSetting(stub) == want } }
+    }
 
     @Before fun setUp() {
         listOf("android.permission.POST_NOTIFICATIONS").forEach { runCatching { inst.uiAutomation.grantRuntimePermission(ctx.packageName, it) } }
