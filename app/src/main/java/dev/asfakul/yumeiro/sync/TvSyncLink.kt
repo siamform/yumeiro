@@ -336,7 +336,7 @@ object TvSyncLink {
             prefs.registerOnSharedPreferenceChangeListener(listener)
             keep = listener
             watcher = scope.launch {
-                val exts = ExtensionManager.state.map { s -> s.installed.map { it.key to it.enabled }.sorted() to s.repos.map { it.url }.sorted() }
+                val exts = ExtensionManager.state.map { s -> s.installed.map { it.key + "=" + it.enabled }.sorted() to s.repos.map { it.url }.sorted() }
                     .distinctUntilChanged().drop(1).map { 1 }
                 merge(exts, changes.drop(1).map { 2 }).debounce(3_000).collect {
                     if (_tvs.value.isNotEmpty()) runCatching { sendAll(c, onlyChanged = true) }
