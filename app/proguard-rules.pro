@@ -197,3 +197,6 @@
 -keep class * implements com.sun.jna.** { *; }
 -keep class org.vosk.** { *; }
 -dontwarn java.awt.**
+
+# Item 70: the app-wide coroutine handler is found by ServiceLoader (META-INF/services), never by a direct reference.
+-keep class dev.asfakul.yumeiro.diagnostics.CoroutineCrashRecorder { <init>(); }

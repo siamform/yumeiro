@@ -195,8 +195,11 @@ object ExtensionShelf {
         return out.distinctBy { it.provider to it.url }.sortedWith(compareBy({ it.provider.ordinal }, { it.name.lowercase() }))
     }
 
-    /** Remove one repository with its provider's own manager. */
-    suspend fun removeRepo(c: Context, r: Repo) {
+    /**
+     * Remove one repository with its provider's own manager. Item 70: off the main thread (the Remove button calls it
+     * from the screen's scope, and the novel and Tsundoku managers write files and wait for them).
+     */
+    suspend fun removeRepo(c: Context, r: Repo) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         when (r.provider) {
             Provider.CLOUDSTREAM -> ExtensionManager.removeRepository(c, r.url)
             Provider.ANIYOMI, Provider.MIHON -> TachiyomiExtensions.removeRepo(c, r.url)

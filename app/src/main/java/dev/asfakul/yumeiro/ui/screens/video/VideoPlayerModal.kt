@@ -1277,7 +1277,9 @@ private fun VideoPlayerModalContent(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+                // Normal for providers that grant only this session: the file still opens now.
+            }
 
             val filename = queryDisplayName(context, uri) ?: uri.lastPathSegment ?: "subtitle"
             addExternalSubtitle(uri, mimeFor(filename.substringAfterLast('.', "srt")), "und", filename)

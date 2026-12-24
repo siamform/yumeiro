@@ -17,7 +17,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -141,7 +140,7 @@ object NovelSources {
     }
 
     fun removeRepo(context: Context, url: String) {
-        if (dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.isRepo(url)) runBlocking { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.removeRepo(context, url) }
+        if (dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.isRepo(url)) dev.asfakul.yumeiro.diagnostics.OffMain.block("novel: remove repo") { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.removeRepo(context, url) }
         val kept = ProfileScope.release(context, ProfileScope.NOVEL_REPOS, url)
         change(context) { if (kept) otherRepos = otherRepos - url + url; it.copy(repos = it.repos - url) }
     }
@@ -241,7 +240,7 @@ object NovelSources {
 
     fun uninstall(context: Context, id: String) {
         // r73 item 48: a Tsundoku extension is removed with all its sources (the file is kept by TachiyomiExtensions).
-        if (plugin(id)?.owner == dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.BRIDGE) { runBlocking { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.uninstall(context, id) }; return }
+        if (plugin(id)?.owner == dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.BRIDGE) { dev.asfakul.yumeiro.diagnostics.OffMain.block("novel: uninstall") { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.uninstall(context, id) }; return }
         if (plugin(id)?.owner != null) return // removed where it was installed (Script sources / Mangayomi sources)
         synchronized(legado) { legado.remove(id) }
         val kept = ProfileScope.release(context, ProfileScope.NOVEL_PLUGINS, id)
