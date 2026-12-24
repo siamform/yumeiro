@@ -10,13 +10,21 @@ import dev.asfakul.yumeiro.diagnostics.YuError.Kind
 import dev.asfakul.yumeiro.diagnostics.YuError.Severity
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLHandshakeException
 
-/** Item 70 B: real exception types (and wrapped ones) get the right kind and severity. */
+/**
+ * Item 70 B: real exception types (and wrapped ones) get the right kind and severity.
+ * Robolectric: PlaybackException's constructor reads android.os.SystemClock (CI 51683982833 failed on the plain JVM).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class YuErrorTest {
     private fun k(t: Throwable) = YuError.kind(t)
 
