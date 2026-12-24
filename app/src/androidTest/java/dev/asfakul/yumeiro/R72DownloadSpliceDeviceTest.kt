@@ -39,6 +39,7 @@ import java.io.File
  *     The joined file used to have no audio at all.
  *  o) HLS: the episode, #EXT-X-DISCONTINUITY, a part from another encoder (other PIDs). Its sound used to be lost.
  *  p) A link that serves a web page (a plugin gave the site's address): it must fail, not be saved as a video.
+ *  q) A link that serves the site's style sheet (seen on an Android 7 TV: ".../player/vjs10/m4.css"): it must fail too.
  * Assets: assets/r72 (ffmpeg testsrc + sine). Markers: R72SPL_RESULT <case> PASS|FAIL.
  */
 @RunWith(AndroidJUnit4::class)
@@ -59,7 +60,7 @@ class R72DownloadSpliceDeviceTest {
         s.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val name = request.url.encodedPath.trimStart('/')
-                extra[name]?.let { return MockResponse.Builder().addHeader("Content-Type", "text/html").body(it).build() }
+                extra[name]?.let { return MockResponse.Builder().addHeader("Content-Type", if (name.endsWith(".css")) "text/css" else "text/html").body(it).build() }
                 val bytes = runCatching { assets.open("r72/$name").use { it.readBytes() } }.getOrNull()
                 return bytes?.let { MockResponse.Builder().addHeader("Content-Type", "video/mp2t").body(Buffer().write(it)).build() }
                     ?: MockResponse.Builder().code(404).build()
@@ -170,5 +171,14 @@ class R72DownloadSpliceDeviceTest {
         val ok = item?.status == Status.FAILED && file == null && item.error.orEmpty().contains("web page")
         log("R72SPL_RESULT p-page ${if (ok) "PASS" else "FAIL"} status=${item?.status} error='${item?.error}' file=${file?.name}")
         assertTrue("item 42 p: status=${item?.status} error='${item?.error}' file=$file", ok)
+    }
+
+    @Test fun q_styleSheetIsNotAVideo() {
+        val css = ".vjs-big-play-button{display:none!important}\n.video-js .vjs-control-bar{background:#000;height:3em}\n"
+        val s = serve(mapOf("m4.css" to css.repeat(40)))
+        val (item, file) = download("q-css", OnlineLink("Test", "test", s.url("/m4.css").toString(), null, 1080, false, false, emptyMap()))
+        val ok = item?.status == Status.FAILED && file == null && item.error.orEmpty().contains("web page")
+        log("R72SPL_RESULT q-css ${if (ok) "PASS" else "FAIL"} status=${item?.status} error='${item?.error}' file=${file?.name}")
+        assertTrue("item 42 q: status=${item?.status} error='${item?.error}' file=$file", ok)
     }
 }

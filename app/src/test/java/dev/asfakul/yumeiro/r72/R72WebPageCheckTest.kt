@@ -23,6 +23,16 @@ class R72WebPageCheckTest {
         ).forEach { assertTrue(it, WebPageCheck.isWebPage(file(it.toByteArray()))) }
     }
 
+    /** Seen on an Android 7 TV: Mp4Upload's extractor gave ".../player/vjs10/m4.css" and the style sheet was saved. */
+    @Test fun textFilesAreRefused() {
+        listOf(
+            ".vjs-big-play-button{display:none!important}\n.video-js .vjs-control-bar{background:#000}",
+            "/*! video.js 8 */\n(function(){var a=1;})();",
+            "{\"error\":\"File was deleted\",\"code\":404}",
+            "File not found or has been removed by the owner.\r\n",
+        ).forEach { assertTrue(it, WebPageCheck.isWebPage(file(it.toByteArray()))) }
+    }
+
     @Test fun mediaIsKept() {
         val res = File("src/test/resources/r72dl")
         res.listFiles()!!.filter { it.isFile }.forEach { assertFalse(it.name, WebPageCheck.isWebPage(it)) }
