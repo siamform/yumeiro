@@ -253,10 +253,18 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         holder?.removeCallback(holderCallback); holder = null
         val m = mpv; mpv = null
         nativeThread.execute {
+            val t0 = android.os.SystemClock.uptimeMillis()
             runCatching { m?.removeObserver(observer) }
+            // Item 70: unload the file before turning the video output off. vo=null with the file still loaded made
+            // libmpv rebuild the video chain (a new MediaCodec decoder with no surface) during close; the close
+            // had not finished 1.4 s later in device run 51686065201 (api36). Same order as the surface-gone path.
+            runCatching { m?.command("stop") }
+            val tStop = android.os.SystemClock.uptimeMillis()
             runCatching { m?.setPropertyString("vo", "null"); m?.detachSurface() }
             runCatching { m?.close() }
             MpvCrashGuard.stopped(app)
+            val t1 = android.os.SystemClock.uptimeMillis()
+            android.util.Log.i("YuMpv", "released: stop ${tStop - t0} ms, close ${t1 - tStop} ms")
         }
         nativeThread.shutdown()
         return Futures.immediateVoidFuture()

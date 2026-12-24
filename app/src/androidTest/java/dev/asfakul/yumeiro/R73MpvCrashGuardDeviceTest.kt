@@ -97,7 +97,11 @@ class R73MpvCrashGuardDeviceTest {
             fails += "b: no marker with this process and address while mpv plays ($during)"
         }
         close()
-        if (marker.exists()) fails += "b: marker still there after release (${marker.readText()})"
+        // Release closes libmpv on its own thread: give it up to 10 s, and log how long it took.
+        val t0 = android.os.SystemClock.uptimeMillis()
+        while (marker.exists() && android.os.SystemClock.uptimeMillis() - t0 < 10_000) Thread.sleep(100)
+        log("b: marker gone ${!marker.exists()} after ${android.os.SystemClock.uptimeMillis() - t0} ms past close()")
+        if (marker.exists()) fails += "b: marker still there 10 s after release (${marker.readText()})"
 
         crashed.delete(); normal.delete()
         log("R73MG ${if (fails.isEmpty()) "PASS" else "FAIL $fails"}")

@@ -169,7 +169,8 @@ class CrashRecoveryActivity : Activity() {
         dev.asfakul.yumeiro.backup.Restart.launchIntent(this)?.let { l ->
             runCatching { startActivity(l.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) }
         }
-        finish()
+        // CLEAR_TASK already finished this screen when the launch went into the same task.
+        if (!isFinishing) finish()
         // This helper process is not needed once the app is open again.
         window.decorView.postDelayed({ Runtime.getRuntime().exit(0) }, 300)
     }

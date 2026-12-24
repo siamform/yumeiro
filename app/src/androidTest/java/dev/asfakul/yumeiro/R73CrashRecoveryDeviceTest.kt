@@ -48,6 +48,11 @@ class R73CrashRecoveryDeviceTest {
             .any { it.processName == ctx.packageName + ":restart" }
 
     @Test fun crashOnScreenShowsRecoveryAndTryAgainReopens() {
+        // The reopened app asks for notifications on Android 13+ (run 51686065201: the system dialog covered Yumeiro
+        // in d). That prompt is normal start-up behaviour, not part of the recovery screen.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            runCatching { inst.uiAutomation.grantRuntimePermission(ctx.packageName, "android.permission.POST_NOTIFICATIONS") }
+        }
         ActivityScenario.launch(MainActivity::class.java).use {
             inst.waitForIdleSync()
             SystemClock.sleep(1_500)
