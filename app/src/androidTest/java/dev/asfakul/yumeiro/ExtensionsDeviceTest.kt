@@ -58,8 +58,16 @@ class ExtensionsDeviceTest {
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun waitTag(tag: String, ms: Long = 30_000) {
         // Bar shortcuts are on the side rail on TV (tv_nav_shortcut_*); FirstRun.hasNav maps them.
-        val ok = runCatching { rule.waitUntil(ms) { if (tag.startsWith("nav_")) FirstRun.hasNav(rule, tag) else has(tag) }; true }.getOrDefault(false)
-        assertTrue("no '$tag' after ${ms}ms · ${FirstRun.onScreen(rule)}", ok)
+        // r73 (weekly 51632555911, api36): this gave up 16 s into a 60 s wait while the tag was on screen; the swallowed
+        // exception is now part of the message, and a check that throws (window change mid-read) is retried.
+        var last: Throwable? = null
+        val ok = runCatching {
+            rule.waitUntil(ms) {
+                runCatching { if (tag.startsWith("nav_")) FirstRun.hasNav(rule, tag) else has(tag) }
+                    .onFailure { last = it; log("waitTag('$tag') check threw: $it") }.getOrDefault(false)
+            }; true
+        }.onFailure { if (it !is androidx.compose.ui.test.ComposeTimeoutException) last = it }.getOrDefault(false)
+        assertTrue("no '$tag' after ${ms}ms · last error=$last · ${FirstRun.onScreen(rule)}", ok)
     }
     private fun waitGone(tag: String, ms: Long = 10_000) {
         val ok = runCatching { rule.waitUntil(ms) { !has(tag) }; true }.getOrDefault(false)
