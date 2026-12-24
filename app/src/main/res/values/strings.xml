@@ -6165,4 +6165,6 @@
     <string name="sync_err_new_code">The TV has a new pairing code: pair again</string>
     <string name="sync_err_answer">The TV answered %1$d</string>
     <string name="sync_err_no_answer">The TV did not answer (is Yumeiro open on it, on the same Wi-Fi?)</string>
+    <string name="crash_recovery_title">Yumeiro had a problem</string>
+    <string name="crash_recovery_body">Something went wrong, so Yumeiro closed. Your library, downloads and settings are safe. A report was saved in Settings › Crash reports.</string>
 </resources>

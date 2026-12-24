@@ -41,7 +41,7 @@ object CrashLog {
 
     data class Report(val file: File, val time: Long, val kind: String, val headline: String)
 
-    /** Call first in Application.onCreate; chains to the previous handler (the system's crash dialog). */
+    /** Call first in Application.onCreate. A crash the user saw ends on [CrashRecovery]; any other goes on to the previous handler. */
     fun install(context: Context) {
         val d = File(context.filesDir, DIR).apply { mkdirs() }
         dir = d
@@ -58,8 +58,16 @@ object CrashLog {
                 // R15 (Phase 5): the report is copied to Downloads right away; the user doesn't have to open Settings.
                 appContext?.let { CrashExport.export(it, f) }
             }
-            previous?.uncaughtException(thread, error)
+            // Item 70 A/B: a crash the user saw ends on Yumeiro's own recovery screen (Try again), not Android's dialog.
+            val recovered = runCatching {
+                val c = appContext
+                if (c != null && CrashRecovery.shouldShow(CrashRecovery.onScreenNow(), dev.asfakul.yumeiro.backup.Restart.isRestartProcess(c))) {
+                    CrashRecovery.showAndEnd(c, if (oom) "Out of memory" else "Crash"); true
+                } else false
+            }.getOrDefault(false)
+            if (!recovered) previous?.uncaughtException(thread, error)
         }
+        (context.applicationContext as? android.app.Application)?.let { app -> runCatching { CrashRecovery.watch(app) } }
         Thread({
             runCatching { importExitReasons(context) }
             runCatching { CrashExport.exportPending(context) }
