@@ -171,7 +171,7 @@ object OnlineErrors {
         if (Regex("""\b[A-Za-z]+(Exception|Error)\b""").containsMatchIn(m)) return true
         if (Regex("""\b(java|javax|kotlin|kotlinx|android|androidx|okhttp3|com\.lagradost|dev\.asfakul)\.[a-z]""").containsMatchIn(m)) return true
         return "\tat " in m || "\n\tat" in m || "lateinit property" in m || "must not be null" in m || "Expected BEGIN_" in m ||
-            "Unexpected JSON token" in m || "Index " in m && " out of bounds" in m
+            "Unexpected JSON token" in m || ("Index " in m && " out of bounds" in m)
     }
 
     /** r52 Q11: a JSON parser that was given nothing to read (an empty HTTP body), whichever library the extension used. */
