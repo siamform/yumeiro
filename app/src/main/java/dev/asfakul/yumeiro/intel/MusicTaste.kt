@@ -37,7 +37,6 @@ object MusicTaste {
 
     @Volatile private var cached: Pair<String, Profile>? = null
 
-
     fun profile(c: Context): Profile {
         val name = dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, TASTE_PREFS)
         cached?.takeIf { it.first == name }?.let { return it.second }
