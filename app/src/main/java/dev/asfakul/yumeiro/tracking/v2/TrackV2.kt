@@ -181,14 +181,19 @@ object TrackV2 {
             if (due.isEmpty()) return@withLock
             val client = NetworkClient.get(app)
             var q = _queue.value
+            // 22-Dec item 71 A/B: one breaker per tracker. A tracker that keeps failing is skipped fast for its cooldown
+            // (its items stay queued, no try is used up) while the other trackers go on; "Sync now" always asks.
+            val breaker = dev.asfakul.yumeiro.diagnostics.Breakers.of(dev.asfakul.yumeiro.diagnostics.CircuitBreaker.Kind.TRACKER)
             for (item in due) {
-                val done = HashSet<String>(); var error: String? = null
+                val done = HashSet<String>(); var error: String? = null; var asked = 0
                 for (t in item.pending) {
+                    if (!force && !breaker.allow(t)) continue
+                    asked++
                     val r = runCatching { send(app, client, item, t) }
-                    r.onSuccess { note -> done += t; line(item, t, true, note) }
-                    r.onFailure { e -> error = "$t: ${e.message?.take(120) ?: e.javaClass.simpleName}"; line(item, t, false, error!!) }
+                    r.onSuccess { note -> done += t; breaker.success(t); line(item, t, true, note) }
+                    r.onFailure { e -> error = "$t: ${e.message?.take(120) ?: e.javaClass.simpleName}"; breaker.failure(t); line(item, t, false, error!!) }
                 }
-                q = TrackQueue.afterRound(q, item.key, done, error, System.currentTimeMillis())
+                if (asked > 0) q = TrackQueue.afterRound(q, item.key, done, error, System.currentTimeMillis())
             }
             save(app, q)
         }
