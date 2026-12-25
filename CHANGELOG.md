@@ -30,6 +30,12 @@ are now in [`licenses/`](licenses/).
 - Repository name next to the provider name, and language groups in extension lists.
 
 ### Fixed
+- The app closing by itself ("closed unexpectedly", v2.7.2 reports on Android 17): extensions that never answered each
+  held a shared thread until none were left. They now run in their own lane (24 at a time, 12 on low-end phones) with a
+  90 s limit per request. The script engine (QuickJS 1.1.4) no longer crashes while it closes, and speech-to-subtitles no
+  longer closes the app on its first run.
+- A crash you see ends on Yumeiro's recovery screen (Try again / Close); a crash in the video engine plays the next
+  video on the other engine; three crashed starts in a row open Safe Mode.
 - Installed extensions missing from "Show videos from".
 - Secondary profiles saw every extension installed on the phone.
 - The "Other extensions" switch in Video quality & playback was ignored.
