@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.online
 
+import com.lagradost.nicehttp.ignoreAllSSLErrors
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import android.content.Context
@@ -34,6 +35,14 @@ object OnlineRuntime {
             .addInterceptor(BrowserCheck.Interceptor)
             .addNetworkInterceptor(BrowserCheck.HopInterceptor) // VERIFY-2: the pass and its agent on redirect hops too
             .build().also { extClient = it }
+    }
+
+    @Volatile private var extClientNoSsl: okhttp3.OkHttpClient? = null
+
+    /** Only for an extension that asks for it through CloudStream's `initClient(context, ignoreSSL = true)`. */
+    fun extensionClientIgnoringSsl(context: Context): okhttp3.OkHttpClient = extClientNoSsl ?: synchronized(this) {
+        extClientNoSsl ?: extensionClient(context).newBuilder().ignoreAllSSLErrors().build()
+            .also { extClientNoSsl = it }
     }
 
     fun init(context: Context) {
