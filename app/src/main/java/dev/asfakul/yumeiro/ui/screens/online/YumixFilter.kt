@@ -661,7 +661,10 @@ private fun FilterRow(
             .testTag(if (name == null) "${tagPrefix}_all" else "${tagPrefix}_$name"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChannelAvatar(if (name == null) "All" else title, selected = sel, size = 40.dp, mix = name == null)
+        // 22-Dec item 68 B: an extension row in "Show videos from" shows its real logo (glyph until it loads, off with
+        // Show provider logos); "All" and Live TV playlists keep their avatar.
+        if (name != null && tagPrefix == "online_filter") ExtensionLogo(name, 40.dp, Modifier.clip(yuRound(12)))
+        else ChannelAvatar(if (name == null) "All" else title, selected = sel, size = 40.dp, mix = name == null)
         Spacer(Modifier.width(12.dp))
         if (details != null) ExtensionLabelText(
             details.copy(title = title), titleColor = p.textPrimary, lineColor = if (failed) WarnColor else p.textSecondary,
