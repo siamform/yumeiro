@@ -1692,7 +1692,6 @@
     <string name="tell_me_what_youre_in_the">/recom-এর পরে লিখুন এখন কী দেখতে ইচ্ছে করছে, যেমন: /recom yandere female lead manhwa</string>
     <string name="ask_in_your_own_words_what">নিজের ভাষায় জিজ্ঞাসা করুন: এরপর কী দেখবেন, পড়বেন বা শুনবেন, কোনো টাইটেল কেন মানাবে, অথবা কিছু বুঝিয়ে বা অনুবাদ করে দিতে।\n\nকমান্ড:\n</string>
     <string name="you_havent_written_any_instructions_yet">আপনি এখনও কোনো নির্দেশ লেখেননি। Settings → Yumeiro AI → Personalization-এ যোগ করুন (যেমন: \"Banglish-এ উত্তর দাও\")।</string>
-    <string name="reddit_sort_rising">রাইজিং</string>
     <string name="reddit_no_subs">এখনও কোনও সাবরেডিট সেভ করা হয়নি।</string>
     <string name="l_no_model_matches">\"%1$s\"-এর সাথে কোনও মডেল মেলেনি।</string>
     <string name="l_no_channel_called">\"%1$s\" নামে কোনও চ্যানেল নেই</string>
@@ -1944,7 +1943,6 @@
     <string name="play_music_from">যেখান থেকে গান চালাবেন</string>
     <string name="tl_sign_in_message">এখানে আপনার তালিকা দেখতে AniList, MyAnimeList, Simkl, Trakt, Kitsu বা Refract-এ সাইন ইন করুন।</string>
     <string name="tl_subtitle">আপনার ট্র্যাকারগুলির তালিকা</string>
-    <string name="rd_open_site">Reddit-এ খুলুন</string>
     <string name="deck_streaming_service">স্ট্রিমিং পরিষেবা</string>
     <string name="deck_random_for_you">আপনার জন্য থেকে র‍্যান্ডম</string>
     <string name="rh_removed">ইতিহাস থেকে %1$s সরানো হয়েছে</string>
