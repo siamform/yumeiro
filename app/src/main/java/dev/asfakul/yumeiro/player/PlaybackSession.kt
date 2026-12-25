@@ -161,16 +161,6 @@ object PlaybackSession {
     /** Players alive right now (0 or 1). */
     val alive: Int get() = if (current != null) 1 else 0
 
-    /** Item 70: mpv crashed the app on this video last time: Media3 plays it this run, and the user is told once. */
-    private fun mpvCrashedHere(context: Context, key: String, uri: String, url: String?): Boolean {
-        val crashed = dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.blocked(context, key, uri, url)
-        if (crashed && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.takeNotice() != null) {
-            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.mpv_crashed_fallback,
-                "This video closed Yumeiro last time it played with mpv, so it plays with the built-in player now."))
-        }
-        return crashed
-    }
-
     @MainThread
     fun acquire(context: Context, key: String, uri: String): Lease {
         val request = StreamRepository.requestFor(uri)
@@ -299,3 +289,13 @@ object PlaybackSession {
 /** Media3's player can take the next video unless it ran effects or a different read-ahead, or mpv is wanted. */
 private fun reusableExo(p: Player, wantMpv: Boolean): ExoPlayer? =
     (p as? ExoPlayer)?.takeIf { !wantMpv && !StreamMediaFactory.usedEffects(it) && StreamMediaFactory.keepsReadAhead(it) }
+
+/** Item 70: mpv crashed the app on this video last time: Media3 plays it this run, and the user is told once. */
+private fun mpvCrashedHere(context: Context, key: String, uri: String, url: String?): Boolean {
+    val crashed = dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.blocked(context, key, uri, url)
+    if (crashed && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.takeNotice() != null) {
+        dev.asfakul.yumeiro.ui.components.AppMessages.info(context, dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.mpv_crashed_fallback,
+            "This video closed Yumeiro last time it played with mpv, so it plays with the built-in player now."))
+    }
+    return crashed
+}
