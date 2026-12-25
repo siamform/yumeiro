@@ -162,6 +162,19 @@ object DiagLog {
     /** Pure: counts per category, for the Settings summary. */
     fun counts(list: List<Event>): Map<Cat, Int> = list.groupingBy { it.cat }.eachCount()
 
+    /** 22-Dec item 75: the log by time window — last hour, day, week, or everything kept. */
+    enum class Window(val ms: Long?) { HOUR(3_600_000L), DAY(86_400_000L), WEEK(604_800_000L), ALL(null) }
+
+    /** 22-Dec item 75: category, time window and free-text search together (case-insensitive, place or message). */
+    fun filter(list: List<Event>, cat: Cat?, window: Window, query: String, now: Long = System.currentTimeMillis()): List<Event> {
+        val since = window.ms?.let { now - it }
+        val q = query.trim()
+        return list.filter { e ->
+            (cat == null || e.cat == cat) && (since == null || e.at >= since) &&
+                (q.isEmpty() || e.where.contains(q, ignoreCase = true) || e.msg.contains(q, ignoreCase = true))
+        }
+    }
+
     /** Pure: scrubbed (CrashLog rules), on one line, at most [max] characters. */
     internal fun clean(s: String, max: Int): String = CrashLog.scrub(s.replace('\n', ' ').replace('\r', ' ').trim()).take(max)
 

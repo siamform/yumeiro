@@ -6194,4 +6194,9 @@
     <string name="wrong_password">Wrong password</string>
     <string name="that_picture_couldnt_be_opened_try_jpeg">That picture couldn\'t be opened. Try a JPEG or PNG.</string>
     <string name="something_went_wrong_try_again_plain">Something went wrong. Try again.</string>
+    <string name="diag_last_hour">Last hour</string>
+    <string name="diag_last_day">Last 24 hours</string>
+    <string name="diag_last_week">Last 7 days</string>
+    <string name="diag_all_time">Everything kept</string>
+    <string name="diag_search">Search the log</string>
 </resources>
