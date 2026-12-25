@@ -260,4 +260,43 @@ class R75BundleParityDeviceTest {
         }
         Log.i("MTDeviceTest", "R75_MIRU_RESULT PASS")
     }
+
+    /**
+     * Hikari parity: the real "Anime" bundle (codegeasse1/hikari-extensions) loads its CloudStream plugins through a
+     * bridge that reads com.hikari.app.HikariApp.mainActivity. Before r75 that class was missing in Yumeiro, so every
+     * bridged provider failed with NoClassDefFoundError. Now each one must get past the bridge, and at least one live
+     * provider must return a Home row.
+     */
+    @Test fun hikariCs3BridgeBundleLoads() = runBlocking<Unit> {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val repoUrl = "https://raw.githubusercontent.com/codegeasse1/hikari-extensions/builds/repo.json"
+        val reg = dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry
+        val hub = dev.asfakul.yumeiro.sources.SourceHub
+        val repo = reg.addRepo(ctx, repoUrl)
+        try {
+            org.junit.Assert.assertTrue("repo: ${repo.exceptionOrNull()?.message}", repo.isSuccess)
+            val (r, entry) = reg.available(ctx).first { it.first.url == repoUrl && it.second.id.equals("anime", true) }
+            val p = reg.install(ctx, r, entry).getOrThrow()
+            val apis = hub.providers().filter { it.name.startsWith(p.name) && hub.ecosystemOf(it).name == "HIKARI" }
+            org.junit.Assert.assertTrue("bundle providers: ${reg.problems.value}", apis.isNotEmpty())
+            val report = apis.map { api ->
+                val res = runCatching {
+                    kotlinx.coroutines.withTimeout(90_000) {
+                        val row = api.mainPage.first()
+                        api.getMainPage(1, com.lagradost.cloudstream3.MainPageRequest(row.name, row.data, false))
+                    }
+                }
+                val rows = res.getOrNull()?.items?.count { it.list.isNotEmpty() } ?: 0
+                api.name to (res.exceptionOrNull()?.let { "${it.javaClass.simpleName} ${it.message}" } ?: "rows=$rows")
+            }
+            Log.i("MTDeviceTest", "R75_HIKARI $report")
+            val text = report.joinToString(" || ")
+            org.junit.Assert.assertFalse("bridge still breaks: $text", "HikariApp" in text || "NoClassDefFound" in text)
+            org.junit.Assert.assertTrue("a bridged provider returned Home rows: $text", report.any { it.second.startsWith("rows=") && it.second != "rows=0" })
+        } finally {
+            runCatching { reg.state.value.installed.filter { it.repoUrl == repoUrl }.forEach { reg.uninstall(ctx, it.key) } }
+            runCatching { reg.removeRepo(ctx, repoUrl) }
+        }
+        Log.i("MTDeviceTest", "R75_HIKARI_RESULT PASS")
+    }
 }
