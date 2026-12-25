@@ -6245,4 +6245,12 @@
     <string name="fb_row_taste">Show more or less of %1$s</string>
     <string name="fb_show_more_of">Show more %1$s</string>
     <string name="fb_show_less_of">Show less %1$s</string>
+    <string name="fb_move_to_end">Move to end</string>
+    <string name="fb_moved_next">Plays next</string>
+    <string name="fb_moved_end">Moved to the end</string>
+    <string name="fb_queue_group">Queue</string>
+    <string name="fb_swipe_left">Swipe left on a queued song</string>
+    <string name="fb_swipe_right">Swipe right on a queued song</string>
+    <string name="fb_artist_more">Recommend more from %1$s</string>
+    <string name="fb_artist_less">Don\'t recommend %1$s</string>
 </resources>

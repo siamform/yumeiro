@@ -103,8 +103,8 @@ object SettingsCatalog {
 
         MUSIC(Group.MEDIA, tr(R.string.music_sound, "Music & sound"), tr(R.string.hi_res_lossless_or_data_saver, "Hi-Res, lossless or data saver for Wi-Fi and mobile, equalizer, lyrics, Last.fm"),
             listOf("audio", "sound", "eq", "bass", "3d", "virtualizer", "quality", "flac", "lossless", "hi-res", "hires", "dolby", "atmos",
-                "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless", "cache", "offline songs"),
-            settings = listOf(tr(R.string.audio_quality, "Audio quality"), tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), tr(R.string.find_lyrics_online, "Find lyrics online"), tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"), tr(R.string.ym_cache_toggle, "Cache played songs for offline"))),
+                "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless", "cache", "offline songs", "queue", "swipe", "play next"),
+            settings = listOf(tr(R.string.audio_quality, "Audio quality"), tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), tr(R.string.find_lyrics_online, "Find lyrics online"), tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"), tr(R.string.ym_cache_toggle, "Cache played songs for offline"), tr(R.string.fb_swipe_left, "Swipe left on a queued song"), tr(R.string.fb_swipe_right, "Swipe right on a queued song"))),
 
         DOWNLOADS(Group.DOWNLOADS, tr(R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
             listOf("offline", "storage", "quality", "delete", "save", "1dm", "adm", "download manager", "external", "private", "vault", "hidden downloads", "speed", "connections", "segments", "fast"),

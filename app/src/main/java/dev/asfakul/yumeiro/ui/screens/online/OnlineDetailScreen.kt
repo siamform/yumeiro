@@ -911,6 +911,7 @@ private fun FavoriteButton(d: OnlineDetail) {
  * opens the same Interested / Not interested / More / Less like this rows as a poster's long press, with this
  * title's genres so similar titles move too.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InterestButton(d: OnlineDetail) {
     val context = LocalContext.current

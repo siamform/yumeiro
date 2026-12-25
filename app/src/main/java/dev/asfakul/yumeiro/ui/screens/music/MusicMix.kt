@@ -99,7 +99,14 @@ fun MusicMixScreen(
     dev.asfakul.yumeiro.ui.components.RemoveFromHistorySheet(removeDevice?.title ?: removeOnline?.title, {
         removeDevice?.let { t -> onRemoveRecent?.invoke(setOf(t.id))?.let { before -> undo(tr(R.string.rh_removed, "Removed %1\$s from history", t.title)) { onRestoreRecent(before) } } }
         removeOnline?.let { y -> val before = YtHistory.removeWhere(context) { it.id == y.id && it.music }; undo(tr(R.string.rh_removed, "Removed %1\$s from history", y.title)) { YtHistory.restore(context, before) } }
-    }, { removeDevice = null; removeOnline = null })
+    }, { removeDevice = null; removeOnline = null }, onDontPlayAgain = {
+        val i = dev.asfakul.yumeiro.intel.Interest
+        val undoL = tr(R.string.hx_undo, "Undo")
+        val before = removeDevice?.let { t -> i.setSong(context, t.id, t.title, t.artist, 0L) }
+            ?: removeOnline?.let { y -> i.setSong(context, y.id, y.title, y.channel, 0L) }
+        val name = removeDevice?.title ?: removeOnline?.title.orEmpty()
+        if (before != null) dev.asfakul.yumeiro.ui.components.AppMessages.undo(context, tr(R.string.fb_wont_play, "%1\$s won't play again", name), undoL) { i.restore(context, before) }
+    })
     dev.asfakul.yumeiro.ui.components.YuMenu(expanded = clearAsk != null, onDismissRequest = { clearAsk = null }, title = tr(R.string.music_history_clear_ask, "Clear this list? Your songs and playlists stay.")) {
         dev.asfakul.yumeiro.ui.components.YuMenuItem(
             text = { Text(tr(R.string.rh_clear, "Clear history"), color = LocalMtPalette.current.danger) },

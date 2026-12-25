@@ -456,7 +456,18 @@ class MusicPlayerManager(
         dev.asfakul.yumeiro.intel.Interest.playable(dev.asfakul.yumeiro.intel.Interest.snapshot(context), queue, picked, { it.id }, { it.artist }, System.currentTimeMillis())
     }.getOrDefault(queue)
 
-    fun removeFromQueue(index: Int) = safely("remove from queue") {
+/** 22-Dec item 60-A: Play next / Move to end of a queued song (the playing one keeps playing). */
+    fun moveInQueue(from: Int, target: Int) = safely("move in queue") {
+        val to = if (target < 0) currentQueue.lastIndex else target // -1 = Move to end
+        if (from in currentQueue.indices && to in currentQueue.indices && from != to && from < player.mediaItemCount && to < player.mediaItemCount) {
+            currentQueue = dev.asfakul.yumeiro.music.QueueSwipe.moved(currentQueue, from, to)
+            player.moveMediaItem(from, to)
+            _playbackState.update { it.copy(queue = currentQueue, currentQueueIndex = player.currentMediaItemIndex) }
+            persistQueue()
+        }
+    }
+
+        fun removeFromQueue(index: Int) = safely("remove from queue") {
         if (index in currentQueue.indices && index < player.mediaItemCount) {
             currentQueue = currentQueue.toMutableList().apply { removeAt(index) }
             player.removeMediaItem(index)

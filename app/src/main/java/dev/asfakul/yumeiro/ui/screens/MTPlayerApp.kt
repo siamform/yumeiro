@@ -1981,6 +1981,7 @@ fun MTPlayerApp(
                 onToggleFavorite = viewModel::onToggleFavorite,
                 onPlayQueueIndex = viewModel::playQueueIndex,
                 onRemoveQueueIndex = viewModel::removeFromQueue,
+                onMoveQueue = viewModel::moveInQueue,
                 onDismissError = viewModel::clearPlaybackError,
                 onOpenEqualizer = {
                     viewModel.closeNowPlaying()

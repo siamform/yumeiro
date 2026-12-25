@@ -555,6 +555,7 @@ private fun CategoryPage(
                         }
                     }
                     item("ym_cache") { GroupLabel(tr(R.string.ym_cache_group, "Offline cache")); SongCacheCard() }
+                    item("queue_swipe") { GroupLabel(tr(R.string.fb_queue_group, "Queue")); QueueSwipeCard() }
                     item("lyrics") {
                         GroupLabel(tr(R.string.lyrics_and_scrobbling, "Lyrics and scrobbling"))
                         SettingsCard {

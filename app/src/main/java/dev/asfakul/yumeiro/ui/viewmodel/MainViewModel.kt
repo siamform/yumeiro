@@ -508,6 +508,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         playerManager.playQueueIndex(index)
     }
 
+    /** 22-Dec item 60-A. */
+    fun moveInQueue(from: Int, to: Int) {
+        playerManager.moveInQueue(from, to)
+    }
+
     fun openNowPlaying() {
         _isNowPlayingExpanded.value = true
     }
