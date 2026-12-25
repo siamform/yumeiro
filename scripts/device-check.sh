@@ -424,7 +424,9 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
     echo "R77 cold_ms:$COLD"; echo "R77 warm_ms:$WARM (retries: $WARM_RETRY)"; echo "R77 $R77"; tail -3 r77-monkey.txt | sed 's/^/R77 monkey: /'
     adb shell am force-stop $P
     timeout 300 adb shell am instrument -w -r -e class "$C#b_profiles" $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C-b.txt" 2>&1
-    timeout 120 adb shell am instrument -w -r -e class "$C#c_verdict" -e r77 "$R77" $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C-c.txt" 2>&1; RC=$?
+    # The result has spaces: quoted again for the device shell (adb joins the words; unquoted, am read "anr=0" as
+    # its next option and printed its help, run 51747822773).
+    timeout 120 adb shell am instrument -w -r -e class "$C#c_verdict" -e r77 "'$R77'" $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C-c.txt" 2>&1; RC=$?
     if grep -q '^OK (' "inst-$C-a.txt" && grep -q '^OK (' "inst-$C-b.txt"; then cp "inst-$C-c.txt" "inst-$C.txt"; else cat "inst-$C-a.txt" "inst-$C-b.txt" "inst-$C-c.txt" > "inst-$C.txt"; sed -i 's/^OK (/PHASE_OK (/' "inst-$C.txt"; fi
   elif [ "$C" = "dev.asfakul.yumeiro.PermissionFlowDeviceTest" ]; then
     # G10: phase a gets past first run; the script then takes the notification permission away
