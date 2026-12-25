@@ -163,6 +163,11 @@ class GroupR28AddonsDeviceTest {
                 val upd = until(30_000) { has("${row}_update") }
                 check("check_finds_update", upd, FirstRun.onScreen(rule).take(300))
                 if (upd) {
+                    runCatching {
+                        val n = rule.onAllNodesWithTag("${row}_update", true).fetchSemanticsNodes()
+                        val r = rule.onAllNodes(androidx.compose.ui.test.isRoot(), true).fetchSemanticsNodes()
+                        rule.runOnUiThread { log("update nodes=${n.size} bounds=${n.map { it.boundsInRoot }} roots=${r.map { it.size }}") }
+                    }
                     tap("${row}_update")
                     check("update_button", until(30_000) { installedVersion() == "1.0.2" }, "version=${installedVersion()}")
                 }

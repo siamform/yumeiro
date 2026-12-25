@@ -84,11 +84,13 @@ internal fun AddonManagerPage() {
     val waiting = remember { java.util.Collections.synchronizedSet(HashSet<String>()) }
 
     fun run(id: String, block: suspend () -> String?) {
-        if (busy == id || !waiting.add(id)) return
+        if (busy == id || !waiting.add(id)) { android.util.Log.i("YuAddons", "job $id ignored (busy=$busy)"); return }
+        android.util.Log.i("YuAddons", "job $id queued (busy=$busy)")
         // r44: add-on downloads and updates outlive the page (leaving it showed "rememberCoroutineScope left the composition").
         dev.asfakul.yumeiro.online.ExtensionJobs.launch {
             val r = lane.withLock {
                 waiting.remove(id); busy = id
+                android.util.Log.i("YuAddons", "job $id started")
                 runCatching { block() }.also { busy = null; tick++ }
             }
             val msg = r.getOrElse { if (dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) null else dev.asfakul.yumeiro.online.OnlineErrors.friendly(it) } // 22-Dec item 76 A: never a class name
