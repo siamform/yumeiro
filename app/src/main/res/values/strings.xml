@@ -6204,4 +6204,15 @@
     <string name="extension_unavailable_reason">Extension unavailable: %1$s</string>
     <string name="extension_reloaded">%1$s is working again</string>
     <string name="extension_still_unavailable">%1$s is still unavailable. Try updating it</string>
+    <!-- 22-Dec items 58-64: interest and taste feedback -->
+    <string name="fb_interested">Interested</string>
+    <string name="fb_not_interested">Not interested</string>
+    <string name="fb_remove_preference">Remove preference</string>
+    <string name="fb_more_like_this">More like this</string>
+    <string name="fb_less_like_this">Less like this</string>
+    <string name="fb_marked_interested">Marked Interested</string>
+    <string name="fb_hidden">Hidden from your feeds</string>
+    <string name="fb_preference_removed">Preference removed</string>
+    <string name="fb_more_noted">You\'ll see more like this</string>
+    <string name="fb_less_noted">You\'ll see less like this</string>
 </resources>

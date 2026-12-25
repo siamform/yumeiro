@@ -420,7 +420,13 @@ fun OnlineHomeScreen(
     LaunchedEffect(Unit) { OnlineHistory.ensureLoaded(context) }
     val historyAll by OnlineHistory.entries.collectAsState()
     val history = remember(historyAll, adultOn, adultPrivate) { OnlineHistory.forFeed(historyAll, adultOn, adultPrivate) }
-    val continueItems = remember(history, providers) { history.filter { h -> providers.any { it.name == h.api } }.distinctBy { it.key } }
+    val interest by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
+    remember { dev.asfakul.yumeiro.intel.Interest.snapshot(context) }
+    // Item 58-D: Continue watching leaves out titles marked Not interested (History itself keeps them).
+    val continueItems = remember(history, providers, interest) {
+        history.filter { h -> providers.any { it.name == h.api } }.distinctBy { it.key }
+            .filterNot { h -> interest.notInterested(h.toItem().interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(h.api, h.url)) }
+    }
     LaunchedEffect(Unit) { dev.asfakul.yumeiro.online.OnlineBookmarks.ensureLoaded(context) }
     val bookmarks by dev.asfakul.yumeiro.online.OnlineBookmarks.items.collectAsState()
     val channelNames = remember(providers) { providers.map { it.name } }
@@ -671,8 +677,13 @@ fun OnlineHomeScreen(
                     // PERF-A1: de-duplication (4 regex passes per new card) and its evidence log ran in composition, on the
                     // main thread, again every time one more extension answered. Now on a background thread; the last answer
                     // is reused at once when the same feed comes back (tab return), so there is no empty frame.
-                    val feedReady by androidx.compose.runtime.produceState(dev.asfakul.yumeiro.online.TitleDedupe.Cache.peek(ready) ?: ready, ready) {
+                    val feedDeduped by androidx.compose.runtime.produceState(dev.asfakul.yumeiro.online.TitleDedupe.Cache.peek(ready) ?: ready, ready) {
                         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { dev.asfakul.yumeiro.online.TitleDedupe.Cache.get(ready) }
+                    }
+                    // Items 58/59: titles marked Not interested leave every discovery row; Interested / More like this move up.
+                    val feedReady = remember(feedDeduped, interest) {
+                        if (interest.marks.isEmpty() && interest.likes.isEmpty()) feedDeduped
+                        else feedDeduped.map { (n, rows) -> n to rows.map { r -> r.copy(items = interestFilter(interest, r.items)) } }
                     }
                     val discoverOnNow = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME } && dev.asfakul.yumeiro.sources.hub.YumeiroHub.catalogOn() && dev.asfakul.yumeiro.sources.hub.HubDiscover.available()
                     val hero = remember(feedReady) { heroPicks(feedReady.mapNotNull { (_, rows) -> rows.firstOrNull { it.items.isNotEmpty() }?.items }) }
@@ -773,7 +784,7 @@ fun OnlineHomeScreen(
                     // returns the record's persistent list). Iterating the live list inside the lazy
                     // content crashed with ConcurrentModificationException when prefetch ran the
                     // content in another snapshot while a page was being appended (run 43664241241).
-                    val exploreSnap = exploreItems.toList()
+                    val exploreSnap = exploreItems.toList().filterNot { (x, _) -> interest.notInterested(x.interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(x.api, x.url)) }
                     // Group O: Discover needs the catalog part (its cards open as catalog titles).
                     val hubPublished = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME }
                     val discoverOn = discoverOnNow
@@ -1199,3 +1210,7 @@ private fun YumixFeedFrame(
         }
     }
 }
+
+/** Items 58/59: one discovery row without Not interested titles, Interested / More like this first (pure). */
+internal fun interestFilter(s: dev.asfakul.yumeiro.intel.Interest.Snapshot, items: List<OnlineItem>): List<OnlineItem> =
+    dev.asfakul.yumeiro.intel.Interest.discovery(s, { it.interestKind() }, { dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(it.api, it.url) }, items)

@@ -12,6 +12,9 @@ import dev.asfakul.yumeiro.ui.components.tabSwipe
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.ThumbUpOffAlt
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
@@ -522,6 +525,7 @@ private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit
                     } else Spacer(Modifier.weight(1f))
                     if (canDownload) TitleDownloadButton(d, version, ordered, episodes, season?.title?.takeIf { seasons.size > 1 }, Modifier.height(50.dp), current = target, onVersion = { version = it }, compact = true)
                     FavoriteButton(d.copy(name = shownName))
+                    InterestButton(d.copy(name = shownName))
                     // r73 item 56 (StreamLah #31): this title on every installed source, with the search text editable.
                     if (onOpenSearch != null) SearchAllSourcesButton(shownName, onOpenSearch)
                 }
@@ -899,6 +903,44 @@ private fun FavoriteButton(d: OnlineDetail) {
         modifier = Modifier.height(50.dp).testTag("online_detail_favorite").semantics { contentDescription = if (fav) "Remove from Favorites" else "Add to Favorites" },
     ) {
         Icon(if (fav) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null, tint = if (fav) dev.asfakul.yumeiro.ui.theme.FavoriteTone else TextPrimary)
+    }
+}
+
+/**
+ * Items 58-B / 59-A on the title page: a thumbs icon (filled when Interested, crossed eye when Not interested) that
+ * opens the same Interested / Not interested / More / Less like this rows as a poster's long press, with this
+ * title's genres so similar titles move too.
+ */
+@Composable
+private fun InterestButton(d: OnlineDetail) {
+    val context = LocalContext.current
+    val snap by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
+    remember(d.url) { dev.asfakul.yumeiro.intel.Interest.snapshot(context) }
+    val item = remember(d.url, d.api) { OnlineItem(d.name, d.url, d.api, d.posterUrl, d.posterHeaders, d.type) }
+    val kind = item.interestKind()
+    val key = dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(d.api, d.url)
+    val state = snap.mark(kind, key)?.state
+    var open by remember { mutableStateOf(false) }
+    val label = when (state) {
+        dev.asfakul.yumeiro.intel.Interest.State.INTERESTED -> tr(R.string.fb_interested, "Interested")
+        dev.asfakul.yumeiro.intel.Interest.State.NOT_INTERESTED -> tr(R.string.fb_not_interested, "Not interested")
+        null -> tr(R.string.fb_interested, "Interested") + " / " + tr(R.string.fb_not_interested, "Not interested")
+    }
+    dev.asfakul.yumeiro.ui.components.GlassOutlinedButton(
+        onClick = { open = true }, shape = yuRound(24), contentPadding = PaddingValues(horizontal = 14.dp),
+        modifier = Modifier.height(50.dp).testTag("online_detail_interest").semantics { contentDescription = label },
+    ) {
+        Icon(
+            when (state) { dev.asfakul.yumeiro.intel.Interest.State.NOT_INTERESTED -> Icons.Default.VisibilityOff; dev.asfakul.yumeiro.intel.Interest.State.INTERESTED -> Icons.Default.ThumbUp; null -> Icons.Default.ThumbUpOffAlt },
+            null, tint = if (state == dev.asfakul.yumeiro.intel.Interest.State.INTERESTED) SpotifyGreen else TextPrimary,
+        )
+    }
+    if (open) dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = { open = false }) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_interest_sheet")) {
+            Text(d.name.replace('\n', ' '), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(8.dp))
+            InterestRows(kind, key, d.name, d.tags, { open = false }, dev.asfakul.yumeiro.intel.TasteRefs.online(d))
+        }
     }
 }
 

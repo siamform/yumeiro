@@ -229,6 +229,8 @@ object Discovery {
     /** "Not interested": the pick leaves the shelf for good and its tags count a little against similar ones. */
     fun dismiss(c: Context, r: Rec): TasteSignals.Entry? {
         val before = TasteSignals.dismiss(c, refOf(r))
+        // Items 58/63: the same Not interested as the long-press sheet (Manage my feedback lists it, Remove preference undoes it).
+        Interest.setMark(c, Interest.Kind.of(r.category), r.key, r.title, Interest.State.NOT_INTERESTED)
         TasteSignals.applyMeta(c, Profiles.currentId(c), r.key, r.ids, r.tags, r.year)
         synchronized(lock) {
             ensure(c)
@@ -242,6 +244,7 @@ object Discovery {
     /** Undo of [dismiss]: the card goes back where it was. */
     fun undoDismiss(c: Context, r: Rec, before: TasteSignals.Entry?, index: Int) {
         TasteSignals.undoDismiss(c, r.key, before)
+        Interest.setMark(c, Interest.Kind.of(r.category), r.key, r.title, null)
         synchronized(lock) {
             ensure(c)
             shelves[r.category]?.let { s -> if (s.recs.none { it.key == r.key }) shelves[r.category] = s.copy(recs = s.recs.toMutableList().apply { add(index.coerceIn(0, size), r) }) }

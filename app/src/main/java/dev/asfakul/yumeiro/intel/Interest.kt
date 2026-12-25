@@ -40,7 +40,18 @@ object Interest {
     enum class Kind(val code: String) {
         ANIME("anime"), VIDEO("video"), MANGA("manga"), NOVEL("novel"), MUSIC("music"),
         LIVE_TV("live"), SPORTS("sports"), TELEGRAM("telegram"), REDDIT("reddit");
-        companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } }
+        companion object {
+            fun of(c: String?) = entries.firstOrNull { it.code == c }
+
+            /** The list a taste-engine category belongs to (movies, series and YouTube share the video list). */
+            fun of(cat: MediaCategory): Kind = when (cat) {
+                MediaCategory.ANIME -> ANIME
+                MediaCategory.MANGA -> MANGA
+                MediaCategory.NOVEL -> NOVEL
+                MediaCategory.MUSIC -> MUSIC
+                else -> VIDEO
+            }
+        }
     }
 
     enum class State(val code: String) { INTERESTED("in"), NOT_INTERESTED("out"); companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } } }

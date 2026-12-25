@@ -31,6 +31,8 @@ class R58InterestTest {
         dev.asfakul.yumeiro.security.Privacy.setIncognito(ctx, false)
     }
 
+    @org.junit.After fun leave() { dev.asfakul.yumeiro.security.Privacy.setIncognito(ctx, false) }
+
     @Test fun notInterestedHidesFromDiscoveryOnlyForItsKind() {
         Interest.setMark(ctx, Kind.ANIME, "o|a|1", "Frieren", State.NOT_INTERESTED)
         val s = Interest.snapshot(ctx)
