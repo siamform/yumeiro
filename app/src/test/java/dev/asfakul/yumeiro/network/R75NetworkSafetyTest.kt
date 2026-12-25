@@ -5,12 +5,12 @@
  */
 package dev.asfakul.yumeiro.network
 
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Request
 import okhttp3.Response
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -44,11 +44,11 @@ class R75NetworkSafetyTest {
 
     @After fun tearDown() {
         Thread.setDefaultUncaughtExceptionHandler(previous)
-        server.shutdown()
+        server.close()
     }
 
     private fun enqueueWith(error: Throwable): Throwable? {
-        server.enqueue(MockResponse().setBody("ok"))
+        server.enqueue(MockResponse.Builder().body("ok").build())
         val client = NetworkClient.get(null).newBuilder().addInterceptor { throw error }.build()
         val done = CountDownLatch(1)
         var failure: Throwable? = null
@@ -80,7 +80,7 @@ class R75NetworkSafetyTest {
     }
 
     @Test fun cancellationOnTheCallersThreadStaysACancellation() {
-        server.enqueue(MockResponse().setBody("ok"))
+        server.enqueue(MockResponse.Builder().body("ok").build())
         val c = java.util.concurrent.CancellationException("caller cancelled")
         val client = NetworkClient.get(null).newBuilder().addInterceptor { throw c }.build()
         val thrown = runCatching { client.newCall(Request.Builder().url(server.url("/x")).build()).execute().close() }.exceptionOrNull()
