@@ -78,7 +78,7 @@ internal fun StatusHero(t: SourceStatusLog.Totals) {
         dev.asfakul.yumeiro.ui.components.SpaceLook(
             "健", tr(R.string.source_status, "Source status"),
             tr(R.string.ss_summary, "How every installed source has answered lately: your searches and the checks here."),
-            Color(dev.asfakul.yumeiro.ui.components.ToolLook.WAKATAKE),
+            Color(dev.asfakul.yumeiro.ui.components.ToolLooks.WAKATAKE),
         ),
         stats = listOf(
             SpaceStat("${t.healthy}", healthLabel(SourceStatusLog.Health.HEALTHY), healthColor(SourceStatusLog.Health.HEALTHY), "ss_stat_healthy"),
