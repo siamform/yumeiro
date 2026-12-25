@@ -1359,7 +1359,7 @@ fun MTPlayerApp(
                         remember { nextFramePages.restoring(); true } // once per Home entry composition (lint: remember must not return Unit)
                         // One opaque layer: page background, the tab pager and the tab chrome
                         // (top bar, dock), so the whole tab moves as one piece in page transitions.
-                        Box(Modifier.fillMaxSize().pageBackground()) {
+                        Box(Modifier.fillMaxSize().pageBackground().then(dev.asfakul.yumeiro.ui.seasonal.seasonalTouches())) {
                             HorizontalPager(
                                 state = tabPager,
                                 userScrollEnabled = tabSwipeEnabled,

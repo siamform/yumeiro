@@ -63,10 +63,17 @@ object SeasonRules {
      * a low-end phone; halved again for every time the frame guard saw slow frames, none after [MAX_SLOW_STEPS].
      */
     fun flakes(env: SnowEnv, slowSteps: Int): Int {
-        if (!env.snowOn || env.tv || env.powerSave || env.reducedMotion || slowSteps >= MAX_SLOW_STEPS) return 0
+        if (!env.snowOn || !animates(env, slowSteps)) return 0
         val n = (if (env.lowEnd) FLAKES_LOW_END else FLAKES_PHONE) shr slowSteps.coerceAtLeast(0)
         return if (n < FLAKES_MIN) 0 else n
     }
+
+    /**
+     * Whether the winter scene moves (aurora drift, twinkling lights, snow) or is drawn once as a still picture: still on
+     * a TV, with Battery saver, with animations off, or once the frame guard stepped down [MAX_SLOW_STEPS] times.
+     */
+    fun animates(env: SnowEnv, slowSteps: Int): Boolean =
+        !env.tv && !env.powerSave && !env.reducedMotion && slowSteps < MAX_SLOW_STEPS
 
     /** The greeting shows at most once a day, only while the theme is active and the message is on. */
     fun showGreeting(messageOn: Boolean, active: Boolean, lastShownDay: Long, today: Long): Boolean =

@@ -6,7 +6,6 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
@@ -14,9 +13,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -41,7 +43,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class R58FeedbackDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val rule = createComposeRule()
+    private val appCtx get() = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     private fun log(s: String) = Log.i("YuR58", s)
     private fun count(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().size }.getOrDefault(0)
 
@@ -54,36 +57,31 @@ class R58FeedbackDeviceTest {
         AudioTrack(id = "r58_s1", title = "R58 Song One", artist = "R58 Other", album = "", durationMs = 1000, uri = ""),
     )
 
-    @After fun clear() { runCatching { Interest.clearAll(rule.activity.applicationContext, null) } }
+    @After fun clear() { runCatching { Interest.clearAll(appCtx, null) } }
 
     @Test fun notInterestedHidesManageRestoresDontPlayAgain() {
-        val ctx = rule.activity.applicationContext
+        val ctx = appCtx
         Interest.clearAll(ctx, null)
         val removed = mutableListOf<Int>()
         val ops = dev.asfakul.yumeiro.ui.screens.player.QueueOps({ removed += it }, { _, _ -> })
         rule.waitForIdle()
-        var shown = false
-        for (attempt in 1..3) {
-            rule.runOnUiThread {
-                rule.activity.setContent {
-                    dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
-                        val snap by Interest.state.collectAsState()
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            Row {
-                                dev.asfakul.yumeiro.ui.screens.online.interestFilter(snap, items).forEach {
-                                    dev.asfakul.yumeiro.ui.screens.online.PosterCard(it, onClick = {})
-                                }
-                            }
-                            dev.asfakul.yumeiro.ui.screens.player.QueueSongMenu(songs[1], 1, 0, ops)
-                            dev.asfakul.yumeiro.ui.screens.settings.ManageFeedbackCard()
+        rule.setContent {
+            dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
+                val snap by Interest.state.collectAsState()
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Row {
+                        dev.asfakul.yumeiro.ui.screens.online.interestFilter(snap, items).forEach {
+                            dev.asfakul.yumeiro.ui.screens.online.PosterCard(it, onClick = {})
                         }
                     }
+                    dev.asfakul.yumeiro.ui.screens.player.QueueSongMenu(songs[1], 1, 0, ops)
+                    dev.asfakul.yumeiro.ui.screens.settings.ManageFeedbackCard()
                 }
             }
-            shown = runCatching { rule.waitUntil(10_000) { count("online_poster") == 2 }; true }.getOrDefault(false)
-            log("shown=$shown attempt=$attempt")
-            if (shown) break
         }
+        val shown = runCatching { rule.waitUntil(15_000) { count("online_poster") == 2 }; true }.getOrDefault(false)
+        log("shown=$shown posters=${count("online_poster")} alphaText=${runCatching { rule.onAllNodesWithText("R58 Alpha", useUnmergedTree = true).fetchSemanticsNodes().size }.getOrDefault(-1)} marks=${Interest.state.value.marks.size}")
+        if (!shown) { FirstRun.shot("r58_missing"); runCatching { rule.onRoot(useUnmergedTree = true).printToLog("YuR58") } }
         assertTrue("two posters shown", shown)
         FirstRun.shot("r58_before")
 

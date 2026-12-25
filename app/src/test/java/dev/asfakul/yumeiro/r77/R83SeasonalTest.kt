@@ -13,6 +13,9 @@ import dev.asfakul.yumeiro.ui.seasonal.SeasonMode
 import dev.asfakul.yumeiro.ui.seasonal.SeasonRules
 import dev.asfakul.yumeiro.ui.seasonal.SeasonalSettings
 import dev.asfakul.yumeiro.ui.seasonal.SnowEnv
+import androidx.compose.ui.geometry.Offset
+import dev.asfakul.yumeiro.ui.seasonal.FlakeLayer
+import dev.asfakul.yumeiro.ui.seasonal.GarlandLine
 import dev.asfakul.yumeiro.ui.seasonal.SnowField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,6 +89,58 @@ class R83SeasonalTest {
             assertTrue(p.y >= -0.05f && p.y <= 1.05f)
             assertTrue(p.x >= -0.05f && p.x <= 1.05f)
         }
+    }
+
+    @Test fun sceneStillOnTvBatteryMotionAndAfterGuard() {
+        assertTrue(SeasonRules.animates(phone, 0))
+        assertTrue(SeasonRules.animates(phone.copy(lowEnd = true), 2))
+        assertFalse(SeasonRules.animates(phone.copy(tv = true), 0))
+        assertFalse(SeasonRules.animates(phone.copy(powerSave = true), 0))
+        assertFalse(SeasonRules.animates(phone.copy(reducedMotion = true), 0))
+        assertFalse(SeasonRules.animates(phone, 3))
+    }
+
+    @Test fun threeDepthsWithAFewCrystals() {
+        val f = SnowField.make(36)
+        val near = f.count { it.layer == FlakeLayer.NEAR }
+        val far = f.count { it.layer == FlakeLayer.FAR }
+        assertEquals(4, near)
+        assertTrue(far in 14..18)
+        assertTrue(f.filter { it.layer == FlakeLayer.NEAR }.all { it.radius >= 5.5f })
+        assertTrue(f.filter { it.layer == FlakeLayer.FAR }.all { it.radius < 2f && it.alpha < 0.5f })
+        assertEquals(2, SnowField.make(18).count { it.layer == FlakeLayer.NEAR })
+    }
+
+    @Test fun touchGustPushesAwayThenFades() {
+        val touch = Offset(100f, 100f)
+        val right = SnowField.gust(Offset(140f, 100f), touch, 0f, 120f, 46f)
+        assertTrue("pushed to the right", right.x > 0f && right.y == 0f)
+        val up = SnowField.gust(Offset(100f, 60f), touch, 0f, 120f, 46f)
+        assertTrue("pushed up", up.y < 0f)
+        assertTrue("weaker later", SnowField.gust(Offset(140f, 100f), touch, 0.8f, 120f, 46f).x < right.x)
+        assertEquals(Offset.Zero, SnowField.gust(Offset(140f, 100f), touch, SnowField.GUST_SECONDS, 120f, 46f))
+        assertEquals(Offset.Zero, SnowField.gust(Offset(300f, 100f), touch, 0f, 120f, 46f))
+        assertEquals(Offset.Zero, SnowField.gust(touch, touch, 0f, 120f, 46f))
+        assertTrue("never more than the push", right.x <= 46f)
+    }
+
+    @Test fun sparksFlyOutAndFade() {
+        val (d0, a0) = SnowField.spark(0, 0f)
+        val (d1, a1) = SnowField.spark(0, 0.4f)
+        assertEquals(0f, d0, 0.001f)
+        assertEquals(1f, a0, 0.001f)
+        assertTrue(d1 > d0 && a1 < a0)
+        assertEquals(0f to 0f, SnowField.spark(0, SnowField.SPARK_SECONDS))
+    }
+
+    @Test fun garlandHangsInScallopsAndTwinkles() {
+        val g = GarlandLine(width = 1000f, top = 10f, sag = 20f, swags = 3)
+        val pts = (0 until 14).map { SnowField.bulb(it, 14, g) }
+        assertTrue(pts.all { it.x in 0f..1000f && it.y in 10f..30.001f })
+        assertTrue(pts.zipWithNext().all { (a, b) -> b.x > a.x })
+        assertEquals(10f, SnowField.swag(0f, g).y, 0.001f)
+        assertEquals(30f, SnowField.swag(1f / 6, g).y, 0.01f)
+        for (i in 0 until 6) for (t in listOf(0f, 0.7f, 5f, 90f)) assertTrue(SnowField.twinkle(i, t) in 0.349f..1.001f)
     }
 
     @Test fun switchesPersistPerProfile() {
