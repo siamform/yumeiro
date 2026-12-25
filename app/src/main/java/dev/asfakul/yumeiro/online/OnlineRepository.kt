@@ -528,6 +528,7 @@ object OnlineRepository {
                     }.fold(
                         { if (speed) ExtensionSpeed.record(searchKey(api.name), System.currentTimeMillis() - started, ok = true)
                           dev.asfakul.yumeiro.diagnostics.Breakers.sources.success(api.name)
+                          SourceStatusLog.record(api.name, ok = true, ms = System.currentTimeMillis() - started) // 22-Dec item 67
                           searchFails.remove(failKey)
                           SearchUpdate(api.name, it) },
                         { if (it is kotlinx.coroutines.CancellationException && it !is kotlinx.coroutines.TimeoutCancellationException) throw it
@@ -535,6 +536,7 @@ object OnlineRepository {
                           dev.asfakul.yumeiro.diagnostics.Breakers.sources.failure(api.name)
                           // 22-Dec item 24: a site whose server stayed down after the retry says so.
                           val msg = ServerRetry.downMessage(runCatching { api.mainUrl }.getOrNull()) ?: OnlineErrors.friendly(it)
+                          SourceStatusLog.record(api.name, ok = false, ms = System.currentTimeMillis() - started, error = msg) // 22-Dec item 67
                           if (failMemory) { if (searchFails.size > 256) searchFails.clear(); searchFails[failKey] = Timed(System.currentTimeMillis(), msg) }
                           SearchUpdate(api.name, emptyList(), msg) },
                     )

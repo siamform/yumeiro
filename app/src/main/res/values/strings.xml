@@ -6280,4 +6280,25 @@
     <string name="greet_new_year">Happy New Year from Yumeiro</string>
     <string name="greet_holidays">Happy Holidays from Yumeiro</string>
     <string name="seasonal_close">Close</string>
+    <string name="ss_other_repo">Other sources</string>
+    <string name="ss_group_down">%1$d down, %2$d with problems</string>
+    <string name="ss_group_problems">%1$d with problems</string>
+    <string name="ss_group_ok">No problems seen</string>
+    <string name="ss_headline">%1$d sources: %2$d healthy, %3$d degraded, %4$d down</string>
+    <string name="ss_healthy">Healthy</string>
+    <string name="ss_degraded">Degraded</string>
+    <string name="ss_down">Down</string>
+    <string name="ss_unknown">Not checked yet</string>
+    <string name="ss_summary">How every installed source has answered lately: your searches and the checks here.</string>
+    <string name="ss_no_recent">No attempts in the last 24 h</string>
+    <string name="ss_rate">%1$d of %2$d fetches succeeded in 24 h</string>
+    <string name="ss_last_attempts">Last attempts</string>
+    <string name="ss_no_attempts">Nothing yet. Retry now checks it.</string>
+    <string name="ss_retry">Retry now</string>
+    <string name="ss_reset">Reset status</string>
+    <string name="ss_disable">Turn off</string>
+    <string name="ss_notify">Notify me when it is down</string>
+    <string name="ss_notify_hint">One notice a day while it stays down for over 24 hours</string>
+    <string name="ss_down_title">%1$s is down</string>
+    <string name="ss_down_body">It has not answered for over a day. Yumeiro uses your other sources meanwhile.</string>
 </resources>
