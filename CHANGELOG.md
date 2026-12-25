@@ -34,6 +34,10 @@ are now in [`licenses/`](licenses/).
   held a shared thread until none were left. They now run in their own lane (24 at a time, 12 on low-end phones) with a
   90 s limit per request. The script engine (QuickJS 1.1.4) no longer crashes while it closes, and speech-to-subtitles no
   longer closes the app on its first run.
+- Two more causes of sudden closes found by the stress tests: the video player's progress bar read the player from a
+  background thread, and Yumix home built its category list on the main thread (up to 0.7 s frozen on low-memory
+  phones). Both now run where they belong. A "never show again" choice for extension pop-ups is no longer lost when
+  you make it right after the app starts.
 - A crash you see ends on Yumeiro's recovery screen (Try again / Close); a crash in the video engine plays the next
   video on the other engine; three crashed starts in a row open Safe Mode.
 - Installed extensions missing from "Show videos from".
