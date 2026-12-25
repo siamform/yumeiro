@@ -31,8 +31,9 @@ object UpcomingHub {
 
     /** Pure: the country key the Upcoming list asks for (null = worldwide Simkl). */
     fun sourceFor(byCountry: Boolean, web: Boolean, placeOn: Boolean, origin: String?, country: String?): String? = when {
+        // Web series always ask TVmaze, so they always get its key: worldwide when the country feature is off.
+        web -> TvmazeSchedule.webKey(if (byCountry) country else null)
         !byCountry -> null
-        web -> TvmazeSchedule.webKey(country)
         placeOn -> origin ?: country
         else -> null
     }
