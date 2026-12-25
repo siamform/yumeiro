@@ -394,7 +394,7 @@ class MusicPlayerManager(
         connectSession()
         // r44 music ("Edit song"): the names the user gave a song are the ones the player and notification show.
         val track = dev.asfakul.yumeiro.music.SongEdits.apply(picked)
-        currentQueue = if (queue.isNotEmpty()) queue.map { dev.asfakul.yumeiro.music.SongEdits.apply(it) } else listOf(track)
+        currentQueue = if (queue.isNotEmpty()) playable(queue, track.id).map { dev.asfakul.yumeiro.music.SongEdits.apply(it) } else listOf(track)
         val startIndex = currentQueue.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
 
         val mediaItems = currentQueue.map { createMediaItem(it) }
@@ -439,7 +439,7 @@ class MusicPlayerManager(
     fun addToQueue(track: AudioTrack) = addMultipleToQueue(listOf(track))
 
     fun addMultipleToQueue(picked: List<AudioTrack>) = safely("add to queue") {
-        val tracks = picked.map { dev.asfakul.yumeiro.music.SongEdits.apply(it) }
+        val tracks = (if (picked.size > 1) playable(picked, null) else picked).map { dev.asfakul.yumeiro.music.SongEdits.apply(it) }
         if (tracks.isEmpty()) return@safely
         if (currentQueue.isEmpty() || player.mediaItemCount == 0) {
             playTrack(tracks.first(), tracks)
@@ -450,6 +450,11 @@ class MusicPlayerManager(
         _playbackState.update { it.copy(queue = currentQueue) }
         persistQueue()
     }
+
+    /** 22-Dec items 60-B/C: songs marked Don't play again or snoozed leave a queue (not the one picked by hand). */
+    private fun playable(queue: List<AudioTrack>, picked: String?): List<AudioTrack> = runCatching {
+        dev.asfakul.yumeiro.intel.Interest.playable(dev.asfakul.yumeiro.intel.Interest.snapshot(context), queue, picked, { it.id }, { it.artist }, System.currentTimeMillis())
+    }.getOrDefault(queue)
 
     fun removeFromQueue(index: Int) = safely("remove from queue") {
         if (index in currentQueue.indices && index < player.mediaItemCount) {

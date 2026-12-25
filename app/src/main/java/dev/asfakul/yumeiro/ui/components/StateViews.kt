@@ -141,9 +141,14 @@ object AppMessages {
         actionLabel: String? = null, action: (() -> Unit)? = null,
     ) = post(context, text, kind, actionLabel, action, quiet = false)
 
+    /** 22-Dec item 58-E: a feedback change with Undo for 3 s (longer when the system asks for it, accessibility). */
+    const val UNDO_MS = 3_000L
+    fun undo(context: android.content.Context?, text: String, undoLabel: String, action: () -> Unit) =
+        post(context, text, Kind.INFO, undoLabel, action, quiet = false, durationMs = UNDO_MS)
+
     private fun post(
         context: android.content.Context?, text: String, kind: Kind,
-        actionLabel: String?, action: (() -> Unit)?, quiet: Boolean,
+        actionLabel: String?, action: (() -> Unit)?, quiet: Boolean, durationMs: Long? = null,
     ) {
         if (text.isBlank()) return
         // r48 item 30: every error message the user sees goes to the diagnostics log (once per text per 30 s).
@@ -156,10 +161,10 @@ object AppMessages {
         // when the screen was destroyed). The check-then-set of [waiting] and [_current] below also raced
         // between threads. All message state now changes on the main thread only.
         if (Looper.myLooper() !== Looper.getMainLooper()) {
-            main.post { post(context, text, kind, actionLabel, action, quiet) }
+            main.post { post(context, text, kind, actionLabel, action, quiet, durationMs) }
             return
         }
-        val duration = if (actionLabel != null || kind == Kind.ERROR) 4_500L else 2_600L
+        val duration = durationMs ?: if (actionLabel != null || kind == Kind.ERROR) 4_500L else 2_600L
         if (hosts > 0 && quiet && _current.value != null) {
             waiting = Message(seq.incrementAndGet(), text.take(240), kind, actionLabel, action, duration, quiet = true)
         } else if (hosts > 0) {

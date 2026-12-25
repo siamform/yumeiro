@@ -157,6 +157,8 @@ fun NowPlayingScreen(
     onPlayQueueIndex: (Int) -> Unit,
     onDismissError: () -> Unit,
     onOpenEqualizer: () -> Unit = {},
+    /** 22-Dec item 60: remove a song from the queue (its menu: Remove, Don't play again, Snooze). */
+    onRemoveQueueIndex: (Int) -> Unit = {},
     positionMs: () -> Long = { playbackState.currentPositionMs },
     onMoreOptions: (() -> Unit)? = null,
     sleepTimer: dev.asfakul.yumeiro.player.SleepTimer? = null,
@@ -296,7 +298,7 @@ fun NowPlayingScreen(
                             onSeek = onSeek,
                             onReload = { lyricsReload++ },
                         )
-                        PANEL_QUEUE -> QueuePanel(playbackState, onPlayQueueIndex)
+                        PANEL_QUEUE -> QueuePanel(playbackState, onPlayQueueIndex, onRemoveQueueIndex)
                         PANEL_INFO -> if (track != null) SongInfoPanel(track, playbackState.audioCodec, playbackState.durationMs) else EmptyPanel(tr(R.string.nothing_is_playing, "Nothing is playing"))
                         else -> ArtworkPanel(
                             track = track,
@@ -630,7 +632,7 @@ private fun SyncedLyricsList(lyrics: Lyrics, positionMs: () -> Long, onSeek: (Lo
 }
 
 @Composable
-private fun QueuePanel(playbackState: PlaybackState, onPlayQueueIndex: (Int) -> Unit) {
+private fun QueuePanel(playbackState: PlaybackState, onPlayQueueIndex: (Int) -> Unit, onRemove: (Int) -> Unit = {}) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = playbackState.currentQueueIndex.coerceAtLeast(0))
     Column(Modifier.fillMaxSize()) {
         Text(
@@ -672,6 +674,7 @@ private fun QueuePanel(playbackState: PlaybackState, onPlayQueueIndex: (Int) -> 
                     }
                     if (isCurrent) EqualizerBars(SpotifyGreen, playing = playbackState.isPlaying)
                     else Text(formatDuration(item.durationMs), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                    if (!isCurrent) QueueSongMenu(item, index, onRemove)
                 }
             }
         }
@@ -935,5 +938,51 @@ private fun SeekBar(durationMs: Long, positionMs: () -> Long, onSeek: (Long) -> 
             Text(if (elapsedSec <= 0L) "00:00" else formatDuration(elapsedSec * 1000L), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
             Text(if (known != null) formatDuration(known) else "00:00", style = MaterialTheme.typography.labelMedium, color = TextTertiary, textAlign = TextAlign.End)
         }
+    }
+}
+
+/**
+ * 22-Dec item 60 A-C: a queued song's menu: Remove from queue, Don't play again (this song, kept out of every queue,
+ * shuffle and mix until removed in Settings > Privacy > Manage my feedback), Snooze this song or its artist for 30
+ * days. Each shows Undo. Picking a song by hand still plays it.
+ */
+@Composable
+private fun QueueSongMenu(item: AudioTrack, index: Int, onRemove: (Int) -> Unit) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val more = tr(R.string.more_options, "More options")
+    androidx.compose.material3.IconButton(onClick = { open = true }, modifier = Modifier.testTag("queue_menu_$index").semantics { contentDescription = more }) {
+        Icon(androidx.compose.material.icons.Icons.Default.MoreVert, null, tint = TextSecondary)
+    }
+    val undo = tr(R.string.hx_undo, "Undo")
+    val act: (String, () -> dev.asfakul.yumeiro.intel.Interest.Snapshot?) -> Unit = { msg, f ->
+        open = false
+        val before = f()
+        onRemove(index)
+        if (before == null) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, msg)
+        else dev.asfakul.yumeiro.ui.components.AppMessages.undo(context, msg, undo) { dev.asfakul.yumeiro.intel.Interest.restore(context, before) }
+    }
+    val snooze = System.currentTimeMillis() + dev.asfakul.yumeiro.intel.Interest.SNOOZE_MS
+    val i = dev.asfakul.yumeiro.intel.Interest
+    dev.asfakul.yumeiro.ui.components.YuMenu(open, onDismissRequest = { open = false }) {
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(
+            text = { Text(tr(R.string.fb_remove_from_queue, "Remove from queue")) },
+            onClick = { act(tr(R.string.fb_removed_from_queue, "Removed from the queue")) { null } }, modifier = Modifier.testTag("queue_remove"),
+        )
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(
+            text = { Text(tr(R.string.fb_dont_play_again, "Don't play again")) },
+            onClick = { act(tr(R.string.fb_wont_play, "%1\$s won't play again", item.title)) { i.setSong(context, item.id, item.title, item.artist, 0L) } },
+            modifier = Modifier.testTag("queue_dont_play"),
+        )
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(
+            text = { Text(tr(R.string.fb_snooze_song, "Snooze this song for 30 days")) },
+            onClick = { act(tr(R.string.fb_snoozed, "Snoozed for 30 days")) { i.setSong(context, item.id, item.title, item.artist, snooze) } },
+            modifier = Modifier.testTag("queue_snooze_song"),
+        )
+        if (item.artist.isNotBlank()) dev.asfakul.yumeiro.ui.components.YuMenuItem(
+            text = { Text(tr(R.string.fb_snooze_artist, "Snooze %1\$s for 30 days", item.artist)) },
+            onClick = { act(tr(R.string.fb_snoozed, "Snoozed for 30 days")) { i.setSong(context, item.id, item.title, item.artist, snooze, artistWide = true) } },
+            modifier = Modifier.testTag("queue_snooze_artist"),
+        )
     }
 }

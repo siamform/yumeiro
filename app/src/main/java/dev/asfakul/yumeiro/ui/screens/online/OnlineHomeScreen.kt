@@ -683,8 +683,8 @@ fun OnlineHomeScreen(
                     }
                     // Items 58/59: titles marked Not interested leave every discovery row; Interested / More like this move up.
                     val feedReady = remember(feedDeduped, interest) {
-                        if (interest.marks.isEmpty() && interest.likes.isEmpty()) feedDeduped
-                        else feedDeduped.map { (n, rows) -> n to rows.map { r -> r.copy(items = interestFilter(interest, r.items)) } }
+                        if (interest.marks.isEmpty() && interest.likes.isEmpty() && interest.weights.isEmpty()) feedDeduped
+                        else feedDeduped.map { (n, rows) -> n to interestRows(interest, rows) }
                     }
                     val discoverOnNow = providers.any { it.name == dev.asfakul.yumeiro.sources.hub.YumeiroHub.NAME } && dev.asfakul.yumeiro.sources.hub.YumeiroHub.catalogOn() && dev.asfakul.yumeiro.sources.hub.HubDiscover.available()
                     val hero = remember(feedReady) { heroPicks(feedReady.mapNotNull { (_, rows) -> rows.firstOrNull { it.items.isNotEmpty() }?.items }) }
@@ -1216,3 +1216,12 @@ private fun YumixFeedFrame(
 /** Items 58/59: one discovery row without Not interested titles, Interested / More like this first (pure). */
 internal fun interestFilter(s: dev.asfakul.yumeiro.intel.Interest.Snapshot, items: List<OnlineItem>): List<OnlineItem> =
     dev.asfakul.yumeiro.intel.Interest.discovery(s, { it.interestKind() }, { dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(it.api, it.url) }, items)
+
+/** Item 59-B: an extension's rows, each filtered ([interestFilter]); rows marked Show more first, Show less last. */
+internal fun interestRows(s: dev.asfakul.yumeiro.intel.Interest.Snapshot, rows: List<dev.asfakul.yumeiro.online.OnlineRow>): List<dev.asfakul.yumeiro.online.OnlineRow> {
+    val kept = rows.map { r -> r.copy(items = interestFilter(s, r.items)) }
+    if (s.weights.isEmpty()) return kept
+    return kept.withIndex().sortedWith(compareByDescending<IndexedValue<dev.asfakul.yumeiro.online.OnlineRow>> { (_, r) ->
+        r.items.firstOrNull()?.let { s.lean(it.interestKind(), r.title) } ?: 0
+    }.thenBy { it.index }).map { it.value }
+}

@@ -486,8 +486,9 @@ private fun QuickHideX(item: OnlineItem, modifier: Modifier) {
         modifier.padding(4.dp).size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.6f))
             .clickable(onClickLabel = label) {
                 val before = dev.asfakul.yumeiro.intel.Interest.setMark(context, item.interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(item.api, item.url), item.name, dev.asfakul.yumeiro.intel.Interest.State.NOT_INTERESTED)
-                dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.fb_hidden, "Hidden from your feeds"), actionLabel = tr(R.string.hx_undo, "Undo"),
-                    action = { dev.asfakul.yumeiro.intel.Interest.restore(context, before) })
+                dev.asfakul.yumeiro.ui.components.AppMessages.undo(context, tr(R.string.fb_hidden, "Hidden from your feeds"), tr(R.string.hx_undo, "Undo")) {
+                    dev.asfakul.yumeiro.intel.Interest.restore(context, before)
+                }
             }
             .testTag("poster_quick_hide").semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

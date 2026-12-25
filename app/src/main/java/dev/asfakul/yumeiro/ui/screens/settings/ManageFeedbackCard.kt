@@ -67,10 +67,17 @@ internal fun ManageFeedbackCard() {
                 tr(R.string.fb_nothing_yet, "Nothing yet. Long-press a poster for Interested, Not interested, More or Less like this"),
                 color = TextTertiary, fontSize = 13.sp, modifier = Modifier.padding(vertical = 10.dp).testTag("feedback_empty"),
             )
-            kinds.forEach { k -> KindGroup(k, byKind[k].orEmpty(), onClear = {
-                val before = Interest.clearAll(context, k)
-                AppMessages.show(context, tr(R.string.fb_cleared, "Cleared %1\$s feedback", kindLabel(k)), actionLabel = undo, action = { Interest.restore(context, before) })
-            }) }
+            kinds.forEach { k ->
+                val label = kindLabel(k)
+                KindGroup(k, byKind[k].orEmpty(), onClear = {
+                    val before = Interest.clearAll(context, k)
+                    AppMessages.undo(context, tr(R.string.fb_cleared, "Cleared %1\$s feedback", label), undo) { Interest.restore(context, before) }
+                })
+            }
+            if (kinds.size > 1) TextButton(onClick = {
+                val before = Interest.clearAll(context, null)
+                AppMessages.undo(context, tr(R.string.fb_cleared_all, "All feedback cleared"), undo) { Interest.restore(context, before) }
+            }, modifier = Modifier.padding(top = 8.dp).testTag("feedback_clear_everything")) { Text(tr(R.string.fb_clear_everything, "Clear all feedback"), color = SpotifyGreen, fontSize = 13.sp) }
         }
     }
 }
@@ -95,7 +102,7 @@ private fun KindGroup(k: Interest.Kind, rows: List<FeedbackRow>, onClear: () -> 
             androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
             TextButton(onClick = {
                 val before = r.remove(context)
-                AppMessages.show(context, tr(R.string.fb_preference_removed, "Preference removed"), actionLabel = tr(R.string.hx_undo, "Undo"), action = { Interest.restore(context, before) })
+                AppMessages.undo(context, tr(R.string.fb_preference_removed, "Preference removed"), tr(R.string.hx_undo, "Undo")) { Interest.restore(context, before) }
             }, modifier = Modifier.testTag("feedback_remove")) { Text(tr(R.string.remove, "Remove"), color = SpotifyGreen, fontSize = 13.sp) }
         }
     }

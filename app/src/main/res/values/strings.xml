@@ -6235,4 +6235,14 @@
     <string name="fb_dont_play_again">Don\'t play again</string>
     <string name="fb_snoozed">Snoozed for 30 days</string>
     <string name="fb_manage">Manage my feedback</string>
+    <string name="fb_remove_from_queue">Remove from queue</string>
+    <string name="fb_removed_from_queue">Removed from the queue</string>
+    <string name="fb_wont_play">%1$s won\'t play again</string>
+    <string name="fb_snooze_song">Snooze this song for 30 days</string>
+    <string name="fb_snooze_artist">Snooze %1$s for 30 days</string>
+    <string name="fb_cleared_all">All feedback cleared</string>
+    <string name="fb_clear_everything">Clear all feedback</string>
+    <string name="fb_row_taste">Show more or less of %1$s</string>
+    <string name="fb_show_more_of">Show more %1$s</string>
+    <string name="fb_show_less_of">Show less %1$s</string>
 </resources>
