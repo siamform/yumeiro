@@ -109,11 +109,9 @@ object CrashLog {
         @Synchronized fun allow(key: String, now: Long): Boolean {
             while (recent.isNotEmpty() && now - recent.first() >= windowMs) recent.removeFirst()
             val last = lastByKey[key]
-            if (last != null && now - last < samePlaceMs) return false
-            if (recent.size >= cap) return false
-            lastByKey[key] = now
-            recent.addLast(now)
-            return true
+            val ok = (last == null || now - last >= samePlaceMs) && recent.size < cap
+            if (ok) { lastByKey[key] = now; recent.addLast(now) }
+            return ok
         }
     }
 

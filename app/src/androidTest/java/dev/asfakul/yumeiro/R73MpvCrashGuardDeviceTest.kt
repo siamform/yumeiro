@@ -83,9 +83,21 @@ class R73MpvCrashGuardDeviceTest {
 
         // a. What a process that died inside mpv leaves behind: its process id (not ours) and the address.
         marker.writeText("999999\n${Uri.fromFile(crashed)}")
+        // The user is told once, through the app's own message (watched while the video opens).
+        val notice = ctx.getString(dev.asfakul.yumeiro.R.string.mpv_crashed_fallback)
+        val seen = java.util.concurrent.atomic.AtomicBoolean(false)
+        val watching = java.util.concurrent.atomic.AtomicBoolean(true)
+        val watcher = Thread {
+            while (watching.get()) {
+                if (dev.asfakul.yumeiro.ui.components.AppMessages.current.value?.text == notice) seen.set(true)
+                Thread.sleep(50)
+            }
+        }.apply { start() }
         val (aMpv, aLine) = play(crashed)
-        log("a: $aLine")
+        watching.set(false); watcher.join(1_000)
+        log("a: $aLine notice=${seen.get()}")
         if (aMpv != false) fails += "a: the video that crashed mpv did not play on Media3 ($aLine)"
+        if (!seen.get()) fails += "a: no message told the user why the video plays on the built-in player"
         close()
 
         // b. A normal mpv run: the marker names this process while the video is loaded, and is gone after release.

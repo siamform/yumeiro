@@ -672,8 +672,10 @@ class UpdateManager private constructor(context: Context) {
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             try {
                 app.startActivity(confirm); return
-            } catch (e: Exception) {
+            } catch (e: android.content.ActivityNotFoundException) {
                 // No screen may start from here: the quiet notification below asks instead.
+                dev.asfakul.yumeiro.diagnostics.DiagLog.error("update: confirm screen", e)
+            } catch (e: SecurityException) {
                 dev.asfakul.yumeiro.diagnostics.DiagLog.error("update: confirm screen", e)
             }
         }

@@ -66,9 +66,10 @@ object MpvCrashGuard {
     /** Android 11+: how process [pid] ended (null = no record). */
     private fun exitWasCrash(context: Context, pid: Int): Boolean? {
         if (android.os.Build.VERSION.SDK_INT < 30) return null
-        val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return null
-        val info = runCatching { am.getHistoricalProcessExitReasons(context.packageName, pid, 1).firstOrNull() }.getOrNull() ?: return null
-        return info.reason in CRASH_REASONS
+        val info = runCatching {
+            context.getSystemService(android.app.ActivityManager::class.java)?.getHistoricalProcessExitReasons(context.packageName, pid, 1)?.firstOrNull()
+        }.getOrNull()
+        return info?.let { it.reason in CRASH_REASONS }
     }
 
     private val CRASH_REASONS = setOf(

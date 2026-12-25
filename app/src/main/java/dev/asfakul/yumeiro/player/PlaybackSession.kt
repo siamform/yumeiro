@@ -161,16 +161,21 @@ object PlaybackSession {
     /** Players alive right now (0 or 1). */
     val alive: Int get() = if (current != null) 1 else 0
 
+    /** Item 70: mpv crashed the app on this video last time: Media3 plays it this run, and the user is told once. */
+    private fun mpvCrashedHere(context: Context, key: String, uri: String, url: String?): Boolean {
+        val crashed = dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.blocked(context, key, uri, url)
+        if (crashed && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.takeNotice() != null) {
+            dev.asfakul.yumeiro.ui.components.AppMessages.info(context, dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.mpv_crashed_fallback,
+                "This video closed Yumeiro last time it played with mpv, so it plays with the built-in player now."))
+        }
+        return crashed
+    }
+
     @MainThread
     fun acquire(context: Context, key: String, uri: String): Lease {
         val request = StreamRepository.requestFor(uri)
         val engineWantsMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, request) { dev.asfakul.yumeiro.player.mpv.MpvEngine.media3CannotRead(context, uri, request) }
-        // Item 70: mpv crashed the app on this video last time: Media3 plays it this run, and the user is told once.
-        val mpvCrashed = engineWantsMpv && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.blocked(context, key, uri, request?.url)
-        if (mpvCrashed && dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.takeNotice() != null) {
-            runCatching { android.widget.Toast.makeText(context.applicationContext, dev.asfakul.yumeiro.R.string.mpv_crashed_fallback, android.widget.Toast.LENGTH_LONG).show() }
-        }
-        val wantMpv = engineWantsMpv && !mpvCrashed
+        val wantMpv = engineWantsMpv && !mpvCrashedHere(context, key, uri, request?.url)
         main.removeCallbacks(releaseLater)
         val cur = current
         val net = StreamMediaFactory.isNetworkUri(uri)
