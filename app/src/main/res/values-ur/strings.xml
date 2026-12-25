@@ -426,6 +426,8 @@
     <string name="join_the_yumeiro_community">Yumeiro کمیونٹی میں شامل ہوں</string>
     <string name="get_yumeiro_news_first_on_telegram">Telegram پر سب سے پہلے Yumeiro کی خبریں حاصل کریں، مدد مانگیں اور خیالات شیئر کریں۔</string>
     <string name="closes_in_s">%1$ss میں بند ہوتا ہے</string>
+    <string name="follow_strict_body">Yumeiro مفت ہے اور اسے ایک ڈویلپر نے بنایا ہے۔ اسے مزید بہتر بنانے کے لیے کمیونٹی کا حصہ بنیں: جاری رکھنے کے لیے ایک کا انتخاب کریں۔</string>
+    <string name="follow_strict_hint">جاری رکھنے کے لیے ایک کھولیں</string>
     <string name="yume_guide">يومي · گائیڈ</string>
     <string name="clear_all_notifications">تمام نوٹیفکیشنز صاف کریں؟</string>
     <string name="they_are_removed_from_this_page">وہ اس صفحے سے ہٹا دیے گئے ہیں۔ آپ کی ترتیبات وہی رہتی ہیں۔</string>
@@ -565,6 +567,7 @@
     <string name="m3u_file">M3U فائل</string>
     <string name="open_as_channel_list">بطور چینل لسٹ کھولیں</string>
     <string name="playlists">پلے لسٹس</string>
+    <string name="r72_jf_collections">کلیکشنز</string>
     <string name="play_a_link">لنک چلائیں</string>
     <string name="recent_streams">حالیہ اسٹریمز</string>
     <string name="you_can_also_share_links_to">آپ کسی بھی ایپ سے Yumeiro پر بھی لنکس شیئر کر سکتے ہیں۔</string>
@@ -1146,6 +1149,7 @@
     <string name="st_everyday">روزمرہ کی بول چال، جیسے لوگ بات کرتے ہیں</string>
     <string name="st_everyday_needs_ai">اس اسٹائل کے لیے Yumeiro AI درکار ہے۔ اس فون پر لفظ بہ لفظ ترجمہ ہوتا ہے۔</string>
     <string name="st_ai">اس قسط کے انگریزی سب ٹائٹلز استعمال کرتا ہے۔ آپ کے Yumeiro AI فراہم کنندہ کے ذریعے ترجمہ کیا گیا؛ لائنیں اس کو بھیجی جاتی ہیں۔</string>
+    <string name="st_google">اس قسط کے انگریزی سب ٹائٹلز استعمال کرتا ہے۔ Google Translate سے ترجمہ شدہ؛ جملے Google کو بھیجے جاتے ہیں۔</string>
     <string name="st_tv_needs_key">TV پر، سب ٹائٹلز کا ترجمہ Yumeiro AI کے ذریعے کیا جاتا ہے۔ ترتیبات (Settings) → Yumeiro AI میں مفت کی شامل کریں۔</string>
     <string name="st_progress">%1$d میں سے %2$d لائنیں · %3$s۔ دیکھنا جاری رکھیں؛ مکمل ہونے پر ٹریک آن ہو جائے گا۔</string>
     <string name="st_downloading_pack">%1$s زبان کا پیک ڈاؤن لوڈ ہو رہا ہے (ایک بار، تقریباً 30 MB)</string>
@@ -1403,6 +1407,7 @@
     <string name="saved_offline_tap_to_open_downloads">محفوظ ہو گیا · آف لائن · ڈاؤن لوڈز کھولنے کے لیے ٹیپ کریں</string>
     <string name="storage_full_free_up_space_then">اسٹیوریج بھر گئی ہے — جگہ خالی کریں، پھر دوبارہ کوشش کریں پر ٹیپ کریں</string>
     <string name="no_downloadable_source">کوئی ڈاؤن لوڈ کے قابل سورس نہیں</string>
+    <string name="download_got_web_page">سرور نے ویڈیو کے بجائے ویب پیج بھیجا ہے — کوئی دوسرا سرور منتخب کریں، پھر دوبارہ کوشش کریں پر ٹیپ کریں</string>
     <string name="download_failed_tap_to_retry_in">ڈاؤن لوڈ ناکام ہو گیا: %1$s · ڈاؤن لوڈز میں دوبارہ کوشش کرنے کے لیے ٹیپ کریں</string>
     <string name="episode_data_missing">قسط کا ڈیٹا غائب ہے</string>
     <string name="no_sources_found_for_this_episode">اس قسط کے لیے کوئی سورس نہیں ملا</string>
@@ -1755,6 +1760,9 @@
     <string name="tap_again_to_install">انسٹال کرنے کے لیے دوبارہ ٹیپ کریں</string>
     <string name="install_anyway">بہر حال انسٹال کریں</string>
     <string name="browse">براؤز کریں</string>
+    <string name="ua_kind_mirutime">MiruTime پلگ انز</string>
+    <string name="prov_mirutime_about">MiruTime Lua پلگ انز</string>
+    <string name="mirutime_help">MiruTime پلگ انز دراصل Lua فائلز ہیں جو index.yaml میں درج ہوتی ہیں (یا ایک .lua لنک کے طور پر شیئر کی جاتی ہیں)۔ یہ ایک محفوظ Lua انجن میں چلتے ہیں: آپ کی فائلز، ایپس یا ہوم نیٹ ورک تک ان کی کوئی رسائی نہیں ہوتی، اور ہر کال کا وقت محدود ہوتا ہے۔ ناول پلگ انز ناول میں، مانگا پلگ انز مانگا ریڈر میں اور ویڈیو پلگ انز ہوم، تلاش اور پلیئر میں کھلتے ہیں۔ پلگ ان فلٹرز اور پلگ ان کی ترتیبات فی الحال دستیاب نہیں ہیں۔</string>
     <string name="every_window_an_extension_opens_is">ایکسٹینشن کی طرف سے کھولی جانے والی ہر ونڈو دکھائی جاتی ہے۔</string>
     <string name="logins_and_choices_are_shown_donation">لاگ انز اور انتخاب دکھائے جاتے ہیں۔ عطیہ اور پرومو سگنلز ایک پرسکون نوٹ میں انتظار کرتے ہیں، فی ایکسٹینشن ہفتے میں زیادہ سے زیادہ ایک بار، ویڈیو کے دوران کبھی نہیں۔</string>
     <string name="logins_and_choices_are_shown_donation_2">لاگ انز اور انتخاب دکھائے جاتے ہیں۔ عطیہ اور پرومو سگنلز نہیں دکھائے جاتے۔</string>
@@ -1884,6 +1892,11 @@
     <string name="new_profile">نیا پروفائل</string>
     <string name="change_picture">تصویر تبدیل کریں</string>
     <string name="choose_a_picture">تصویر منتخب کریں</string>
+    <string name="r70_hero_trailer">ٹائٹل کے پیجز پر ٹریلرز</string>
+    <string name="r70_trailer_sound_on">ٹریلر کی آواز آن کریں</string>
+    <string name="r70_trailer_sound_off">ٹریلر خاموش کریں</string>
+    <string name="r70_age_rating">عمر کی درجہ بندی %1$s</string>
+    <string name="r70_pick_face">یہ چہرہ استعمال کریں</string>
     <string name="picture_removed">تصویر ہٹا دی گئی</string>
     <string name="change_pin">PIN تبدیل کریں</string>
     <string name="set_a_pin">PIN سیٹ کریں</string>
@@ -2018,6 +2031,8 @@
     <string name="couldnt_refresh_the_stream">اسٹریم ریفریش نہیں ہو سکی</string>
     <string name="the_videos_link_expired_and_a">ویڈیو کا لنک ختم ہو گیا ہے اور نیا لنک حاصل نہیں کیا جا سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="this_source_failed_trying_the_next">یہ سورس ناکام ہو گیا — اگلا سورس آزمایا جا رہا ہے</string>
+    <string name="playing_this_video_with_mpv">یہ ویڈیو mpv کے ساتھ چل رہی ہے</string>
+    <string name="player_engine">پلیئر انجن</string>
     <string name="rejoining_the_live_stream">لائیو اسٹریم میں دوبارہ شمولیت</string>
     <string name="no_captions_in_this_video_load">اس ویڈیو میں کوئی کیپشن نہیں ہے — کوئی فائل لوڈ کریں یا آن لائن تلاش کریں</string>
     <string name="that_audio_track_didnt_load_switched">وہ آڈیو ٹریک لوڈ نہیں ہوا — واپس سوئچ کر دیا گیا</string>
@@ -2757,6 +2772,9 @@
     <string name="resume_playback">پلے بیک دوبارہ شروع کریں</string>
     <string name="continue_where_you_left_off_off">وہیں سے جاری رکھیں جہاں چھوڑا تھا۔ بند: ہر ویڈیو شروع سے شروع ہوتی ہے</string>
     <string name="other_extensions">دیگر ایکسٹینشنز</string>
+    <string name="only_the_titles_own_extension_is_used">صرف ٹائٹل کی اپنی ایکسٹینشن استعمال ہوتی ہے</string>
+    <string name="adds_no_videos_of_its_own">اپنی کوئی ویڈیو شامل نہیں کرتا</string>
+    <string name="ext_adds_no_videos_here">%1$s اپنی کوئی ویڈیو شامل نہیں کرتا۔ اسے ترتیبات &gt; ایکسٹینشنز میں کھولیں۔</string>
     <string name="video_decoder">ویڈیو ڈिकोڈر</string>
     <string name="video_renderer">ویڈیو رینڈرر</string>
     <string name="anime4k_enhancement">Anime4K بہتری</string>
@@ -4238,6 +4256,8 @@
     <string name="cant_play_this_title">یہ ٹائٹل نہیں چلایا جا سکتا</string>
     <string name="open_market">مارکیٹ کھولیں</string>
     <string name="open_site">سائٹ کھولیں</string>
+    <string name="open_site_in_app">ایپ میں سائٹ کھولیں</string>
+    <string name="site_opened_reload">%1$s اس وزٹ کے ساتھ دوبارہ لوڈ ہو جائے گا</string>
     <string name="use_new_address">نیا ایڈریس استعمال کریں</string>
     <string name="this_list_is_empty_right_now">یہ لسٹ ابھی خالی ہے۔</string>
     <string name="titles_you_watch_online_show_up">جو ٹائٹلز آپ آن لائن دیکھتے ہیں وہ یہاں نظر آتے ہیں تاکہ آپ وہیں سے دوبارہ شروع کر سکیں جہاں سے چھوڑا تھا۔</string>
@@ -4788,6 +4808,8 @@
     <string name="novel_tts_failed">بلند خواندگی رک گئی: %1$s</string>
     <string name="novel_translation_failed">ترجمہ ناکام ہوا: %1$s</string>
     <string name="novel_show_original">اصل دکھائیں</string>
+    <string name="novel_translate_again">دوبارہ ترجمہ کریں</string>
+    <string name="novel_delete_translation">محفوظ کردہ ترجمہ حذف کریں</string>
     <string name="novel_read_aloud">بلند آواز میں پڑھیں</string>
     <string name="novel_auto_scroll">آٹو اسکرول</string>
     <string name="novel_tts_prev_para">پچھلا پیراگراف</string>
@@ -4934,6 +4956,8 @@
     <string name="tl_repeating">دوبارہ</string>
     <string name="tl_sign_in_message">اپنی فہرستیں یہاں دیکھنے کے لیے AniList، MyAnimeList، Simkl، Trakt یا Kitsu میں سائن اِن کریں۔</string>
     <string name="tl_empty">اس فہرست میں ابھی کچھ نہیں</string>
+    <string name="lib_tracking_none">کوئی ٹریکر منسلک نہیں۔ اپنی لسٹیں یہاں دیکھنے کے لیے ایک منسلک کریں۔</string>
+    <string name="lib_tracking_connect">منسلک کریں</string>
     <string name="tl_error">یہ فہرست لوڈ نہیں ہو سکی</string>
     <string name="tl_subtitle">آپ کے ٹریکرز کی فہرستیں</string>
     <string name="tl_open_settings">ٹریکنگ کی ترتیبات</string>
@@ -5119,6 +5143,15 @@
     <string name="ws_adblock_link">اشتہار بلاکنگ</string>
     <string name="ws_adblock_link_line">بلاک فہرستیں، دستی بلاک لسٹ اور وائٹ لسٹ</string>
     <string name="ws_add_list_hint">فہرست کا پتہ (https://…)</string>
+    <string name="video_agent">ویڈیو یوزر ایجنٹ</string>
+    <string name="video_agent_auto_line">ایکسٹینشن کا اپنا ایجنٹ، ورنہ ڈیسک ٹاپ براؤزر</string>
+    <string name="video_agent_browser">موبائل براؤزر</string>
+    <string name="video_agent_browser_line">Android پر Chrome</string>
+    <string name="video_agent_player">میڈیا پلیئر</string>
+    <string name="video_agent_player_line">جو Android ویڈیو پلیئرز بھیجتے ہیں</string>
+    <string name="video_agent_vlc">VLC</string>
+    <string name="video_agent_vlc_line">کئی IPTV اور فائل ہوسٹس اس کی توقع کرتے ہیں</string>
+    <string name="video_agent_custom_line">وہ ایجنٹ جو آپ نیچے ٹائپ کریں گے</string>
     <string name="ws_agent_android">Android ڈیفالٹ</string>
     <string name="ws_agent_android_line">WebView کا اپنا یوزر ایجنٹ</string>
     <string name="ws_agent_auto">خودکار (تجویز کردہ)</string>
@@ -5431,6 +5464,21 @@
     <string name="quick_skip_seconds">+%1$d سیکنڈ</string>
     <string name="quick_skip_label">%1$d سیکنڈ آگے جائیں</string>
     <string name="ym_cached">کیش میں</string>
+    <string name="ym_cached_hint">پہلے چلایا گیا ہے، بغیر انٹرنیٹ کے چلے گا</string>
+    <string name="ym_cache_group">آف لائن کیشے</string>
+    <string name="ym_cache_toggle">چلائے گئے گانوں کو آف لائن کے لیے کیشے کریں</string>
+    <string name="ym_cache_toggle_sub">آپ کے چلائے گئے گانے محفوظ رہتے ہیں اور بغیر انٹرنیٹ کے چلتے ہیں۔ بند ہونے پر: گانے اسٹریم ہوں گے، صرف ڈاؤن لوڈز برقرار رہیں گے۔</string>
+    <string name="ym_cache_keep">آخری بار چلانے کے بعد گانے محفوظ رکھیں</string>
+    <string name="ym_cache_keep_forever">جب تک میں خود نہ ہٹاؤں</string>
+    <string name="ym_cache_keep_days">%1$d دن</string>
+    <string name="ym_cache_limit">سائز کی حد</string>
+    <string name="ym_cache_limit_none">کوئی حد نہیں</string>
+    <string name="ym_cache_manage">کیشے شدہ گانے</string>
+    <string name="ym_cache_empty">ابھی تک کوئی گانا کیشے نہیں ہوا۔</string>
+    <string name="ym_cache_remove_one">آف لائن کیشے سے ہٹائیں</string>
+    <string name="ym_cache_clear">کیشے شدہ گانے صاف کریں</string>
+    <string name="ym_cache_size">%1$d گانے · %2$s</string>
+    <string name="ym_cache_remove">آف لائن کیشے سے ہٹائیں (%1$s)</string>
     <string name="show_videos_layout">\"ویڈیوز یہاں سے دکھائیں\" کا لے آؤٹ</string>
     <string name="show_videos_modern">جدید: فراہم کنندہ کے لحاظ سے گروپ</string>
     <string name="show_videos_classic">کلاسک: فراہم کنندہ چپس والی ایک فہرست</string>
@@ -5809,4 +5857,16 @@
     <string name="auto_download_keep_free">اتنی جگہ خالی رکھیں</string>
     <string name="auto_download_titles">ٹائٹلز</string>
     <string name="auto_download_no_titles">یہاں چننے کے لیے کوئی سیریز میری لسٹ میں شامل کریں</string>
+    <string name="pause_youre_watching">آپ دیکھ رہے ہیں</string>
+    <string name="sub_font">FONT</string>
+    <string name="sub_font_add">+ فونٹ شامل کریں</string>
+    <string name="sub_font_added">فونٹ شامل کر دیا گیا: %1$s</string>
+    <string name="sub_font_bad">یہ فونٹ استعمال نہیں کیا جا سکتا</string>
+    <string name="sub_font_no_picker">اس ڈیوائس پر فائل پکر موجود نہیں ہے</string>
+    <string name="sub_font_remove">%1$s کو ہٹائیں</string>
+    <string name="sub_font_err_open">فائل کھولی نہیں جا سکتی</string>
+    <string name="sub_font_err_big">فونٹ کا سائز بہت بڑا ہے</string>
+    <string name="sub_font_err_type">یہ .ttf یا .otf فونٹ نہیں ہے</string>
+    <string name="sub_font_err_read">Android یہ فونٹ نہیں پڑھ سکتا</string>
+    <string name="sub_font_err_save">فونٹ محفوظ نہیں کیا جا سکا</string>
 </resources>
