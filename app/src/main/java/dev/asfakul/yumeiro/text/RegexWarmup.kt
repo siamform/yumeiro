@@ -43,6 +43,7 @@ object RegexWarmup {
 
     /** JVM names of the classes whose static initialiser compiles patterns. */
     val CLASSES: List<String> = listOf(
+        "dev.asfakul.yumeiro.online.OnlineErrors", // 22-Dec item 76 A looksTechnical
         "dev.asfakul.yumeiro.audiostory.AudiobookBanglaParse", // 22-Dec item 19 story cards
         "dev.asfakul.yumeiro.audiostory.FeedParse", // 22-Dec item 19 feeds
         "dev.asfakul.yumeiro.audiostory.Html", // 22-Dec item 19 text clean-up

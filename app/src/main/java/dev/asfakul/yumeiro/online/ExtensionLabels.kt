@@ -54,7 +54,7 @@ object ExtensionLabels {
         return if (meaningful) n.take(MAX_REPO) else dev.asfakul.yumeiro.ui.screens.online.repoOrigin(u.ifEmpty { n })?.take(MAX_REPO)
     }
 
-    private const val MAX_REPO = 48
+    private const val MAX_REPO = 64
 
     /** Item 79: the repository [api] was installed from, for any ecosystem (CloudStream, Vega, SkyStream…); null = none. */
     fun repoOf(api: MainAPI): String? = runCatching {

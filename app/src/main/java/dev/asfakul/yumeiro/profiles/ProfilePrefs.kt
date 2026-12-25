@@ -84,7 +84,7 @@ object ProfilePrefs {
     private val DEFAULT_PREFS = Regex("dev\\.asfakul\\.yumeiro[a-z.]*_preferences")
 
     /** Files opened under the profile's name ([Profiles.prefsName]) that are not in [Profiles.SCOPED_PREFS]. */
-    val PER_PROFILE_TOO: Set<String> = setOf("yumix_defaults", "auto_download")
+    val PER_PROFILE_TOO: Set<String> = setOf("yumix_defaults", "auto_download", "ext_languages")
 
     /** r62: [routed] once per name (it runs on every preference lookup, the main thread included). */
     private val routeCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()

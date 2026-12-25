@@ -165,11 +165,14 @@ object OnlineErrors {
         }
     }
 
-    /** 22-Dec item 76 A: text written for developers (an exception or class name, a stack line, a Kotlin/Java message). */
+    /** 22-Dec item 76 A: text written for developers (an exception type, a stack line, a Kotlin/Java message). */
+    private val EXCEPTION_NAME = Regex("""\b[A-Za-z]+(Exception|Error)\b""")
+    private val CODE_PATH = Regex("""\b(java|javax|kotlin|kotlinx|android|androidx|okhttp3|com\.lagradost|dev\.asfakul)\.[a-z]""")
+
     internal fun looksTechnical(m: String): Boolean {
         if (m.isBlank()) return false
-        if (Regex("""\b[A-Za-z]+(Exception|Error)\b""").containsMatchIn(m)) return true
-        if (Regex("""\b(java|javax|kotlin|kotlinx|android|androidx|okhttp3|com\.lagradost|dev\.asfakul)\.[a-z]""").containsMatchIn(m)) return true
+        if (EXCEPTION_NAME.containsMatchIn(m)) return true
+        if (CODE_PATH.containsMatchIn(m)) return true
         return "\tat " in m || "\n\tat" in m || "lateinit property" in m || "must not be null" in m || "Expected BEGIN_" in m ||
             "Unexpected JSON token" in m || ("Index " in m && " out of bounds" in m)
     }
