@@ -1419,6 +1419,14 @@ fun MTPlayerApp(
                                     dev.asfakul.yumeiro.ui.components.NextFramePage(waitFrame) { tabPage(page) }
                                 }
                             }
+                            // 22-Dec item 83: winter snow + greeting on the Home tabs only (never the player, a reader or a
+                            // sub-page). Paused while a player or a full video covers Home.
+                            run {
+                                val seasonPaused = showSplash || (activePlayingVideo != null && !videoMinimized) || isNowPlayingExpanded ||
+                                    pageItems.getOrNull(tabPager.currentPage)?.route == Screen.Settings.route
+                                dev.asfakul.yumeiro.ui.seasonal.SeasonalSnow(seasonPaused)
+                                dev.asfakul.yumeiro.ui.seasonal.SeasonalGreetingHost(if (tvLayout) 24.dp else tabBottomH, seasonPaused)
+                            }
                             val railPad = if (tvLayout) dev.asfakul.yumeiro.ui.tv.TvRailWidth else 0.dp
                             val headerScrim = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.background
                             val headerGlass = dev.asfakul.yumeiro.ui.theme.LiquidGlass.fill(dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current,

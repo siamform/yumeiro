@@ -1,0 +1,103 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro.ui.seasonal
+
+import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
+
+/** 22-Dec item 83 A/E: Settings > Look & feel > Seasonal theme. Auto follows the date; On any day; Off all season. */
+enum class SeasonMode(val code: String) {
+    AUTO("auto"), ON("on"), OFF("off");
+
+    companion object {
+        fun of(code: String?): SeasonMode = entries.firstOrNull { it.code == code } ?: AUTO
+    }
+}
+
+enum class SeasonGreeting { CHRISTMAS, NEW_YEAR, HOLIDAYS }
+
+/** What decides how much snow falls (item 83 D). */
+data class SnowEnv(
+    val tv: Boolean,
+    val lowEnd: Boolean,
+    val powerSave: Boolean,
+    val reducedMotion: Boolean,
+    val snowOn: Boolean,
+)
+
+/**
+ * Item 83: the pure rules. The winter season runs 1 December – 6 January (Epiphany, when decorations come down), so
+ * in Auto the theme goes away by itself on 7 January. Studied (behaviour only): StreamLah shows a few faint flakes in
+ * December, never on a TV, never over a video or a reader; YouTube Music / Spotify / Netflix keep seasonal touches to
+ * light overlays, a greeting and a row, never a different layout.
+ */
+object SeasonRules {
+    const val FLAKES_PHONE = 36
+    const val FLAKES_LOW_END = 18
+    private const val FLAKES_MIN = 6
+    private const val MAX_SLOW_STEPS = 3
+    private const val SEASON_LAST_JAN_DAY = 6
+
+    fun inSeason(d: LocalDate): Boolean = d.monthValue == 12 || (d.monthValue == 1 && d.dayOfMonth <= SEASON_LAST_JAN_DAY)
+
+    fun active(mode: SeasonMode, d: LocalDate): Boolean = when (mode) {
+        SeasonMode.ON -> true
+        SeasonMode.OFF -> false
+        SeasonMode.AUTO -> inSeason(d)
+    }
+
+    fun greeting(d: LocalDate): SeasonGreeting = when {
+        d.monthValue == 12 && d.dayOfMonth in 24..26 -> SeasonGreeting.CHRISTMAS
+        (d.monthValue == 12 && d.dayOfMonth == 31) || (d.monthValue == 1 && d.dayOfMonth <= 2) -> SeasonGreeting.NEW_YEAR
+        else -> SeasonGreeting.HOLIDAYS
+    }
+
+    /**
+     * How many flakes: none on a TV, with Battery saver, with animations off or when the user turned snow off; half on
+     * a low-end phone; halved again for every time the frame guard saw slow frames, none after [MAX_SLOW_STEPS].
+     */
+    fun flakes(env: SnowEnv, slowSteps: Int): Int {
+        if (!env.snowOn || env.tv || env.powerSave || env.reducedMotion || slowSteps >= MAX_SLOW_STEPS) return 0
+        val n = (if (env.lowEnd) FLAKES_LOW_END else FLAKES_PHONE) shr slowSteps.coerceAtLeast(0)
+        return if (n < FLAKES_MIN) 0 else n
+    }
+
+    /** The greeting shows at most once a day, only while the theme is active and the message is on. */
+    fun showGreeting(messageOn: Boolean, active: Boolean, lastShownDay: Long, today: Long): Boolean =
+        messageOn && active && lastShownDay != today
+}
+
+/** Item 83 E: the three switches, kept per profile (`seasonal` is in Profiles.SCOPED_PREFS, so in backups too). */
+object SeasonalSettings {
+    private const val PREFS = "seasonal"
+    private val _mode = MutableStateFlow(SeasonMode.AUTO)
+    val mode: StateFlow<SeasonMode> = _mode.asStateFlow()
+    private val _snow = MutableStateFlow(true)
+    val snow: StateFlow<Boolean> = _snow.asStateFlow()
+    private val _message = MutableStateFlow(true)
+    val message: StateFlow<Boolean> = _message.asStateFlow()
+
+    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(
+        dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, PREFS), Context.MODE_PRIVATE,
+    )
+
+    fun load(c: Context) {
+        val p = runCatching { prefs(c) }.getOrNull() ?: return
+        _mode.value = SeasonMode.of(p.getString("mode", null))
+        _snow.value = p.getBoolean("snow", true)
+        _message.value = p.getBoolean("message", true)
+    }
+
+    fun setMode(c: Context, m: SeasonMode) { _mode.value = m; prefs(c).edit().putString("mode", m.code).apply() }
+    fun setSnow(c: Context, on: Boolean) { _snow.value = on; prefs(c).edit().putBoolean("snow", on).apply() }
+    fun setMessage(c: Context, on: Boolean) { _message.value = on; prefs(c).edit().putBoolean("message", on).apply() }
+
+    fun lastGreetingDay(c: Context): Long = runCatching { prefs(c).getLong("greeted", -1L) }.getOrDefault(-1L)
+    fun markGreeted(c: Context, day: Long) { prefs(c).edit().putLong("greeted", day).apply() }
+}

@@ -6267,4 +6267,17 @@
     <string name="logo_remove">Remove</string>
     <string name="logo_provider">Provider</string>
     <string name="logo_address">Picture address (https://…)</string>
+    <string name="seasonal_group">Seasonal</string>
+    <string name="seasonal_theme">Seasonal theme</string>
+    <string name="seasonal_auto">Auto (1 December – 6 January)</string>
+    <string name="seasonal_on">On</string>
+    <string name="seasonal_off">Off</string>
+    <string name="seasonal_snow">Snowfall</string>
+    <string name="seasonal_snow_sub">Light snow on Home and the opening screen. Never on the player or while reading; stops with Battery saver.</string>
+    <string name="seasonal_message">Seasonal message</string>
+    <string name="seasonal_message_sub">A small greeting on Home, at most once a day</string>
+    <string name="greet_christmas">Merry Christmas from Yumeiro</string>
+    <string name="greet_new_year">Happy New Year from Yumeiro</string>
+    <string name="greet_holidays">Happy Holidays from Yumeiro</string>
+    <string name="seasonal_close">Close</string>
 </resources>

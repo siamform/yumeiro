@@ -519,6 +519,8 @@ private fun CategoryPage(
                     item("c") { AppearanceSettingsCard() }
                     // 22-Dec item 68 D: provider logos on/off, clear their cache, a manual logo per provider.
                     item("logos") { GroupLabel(tr(R.string.logo_group, "Provider logos")); ProviderLogosCard() }
+                    // 22-Dec item 83 E: the winter theme, snow and greeting.
+                    item("seasonal") { GroupLabel(tr(R.string.seasonal_group, "Seasonal")); SeasonalCard() }
                 }
                 Category.LANGUAGE -> item("c") { SettingsCard { LanguageRow() } }
                 Category.PLAYER -> {

@@ -468,6 +468,9 @@ fun SplashScreen(
                 .padding(bottom = 24.dp)
                 .graphicsLayer { alpha = words().byline },
         )
+        // 22-Dec item 83 B: in the winter season, a soft frost and light snow over the opening sky (none with
+        // animations off, Battery saver, on a TV or with Snowfall off). The mark, words and timing are unchanged.
+        if (!reduced) dev.asfakul.yumeiro.ui.seasonal.SeasonalSnow(paused = false)
     }
 }
 
