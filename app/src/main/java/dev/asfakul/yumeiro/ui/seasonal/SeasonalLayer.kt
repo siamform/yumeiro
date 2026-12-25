@@ -60,7 +60,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -130,14 +130,17 @@ private fun WinterScene(count: Int, animate: Boolean, lights: Boolean, onSlow: (
     }
 }
 
-/** The scene clock: one tick per frame, touches turned into gusts, and the frame guard. */
+/**
+ * The scene clock: one tick per frame, touches turned into gusts, and the frame guard. An infinite-animation frame, so
+ * UI tests (which pause endless animations) still reach idle on Home in December; on a phone it is every frame.
+ */
 private suspend fun frameLoop(get: () -> Long, set: (Long) -> Unit, gusts: Array<Gust?>, onSlow: () -> Unit) {
     var start = -1L
     var last = -1L
     var sum = 0L
     var n = 0
     while (true) {
-        withFrameNanos { now ->
+        withInfiniteAnimationFrameNanos { now ->
             if (start < 0) start = now - get()
             if (last > 0) { sum += now - last; n++ }
             last = now
