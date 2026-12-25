@@ -145,4 +145,11 @@ class R75BundleParityDeviceTest {
         val c = Class.forName("me.zhanghai.android.libarchive.Archive")
         assertEquals(true, c.getMethod("readNew").invoke(null) is Long)
     }
+
+    /** Fail-before form of cloudStreamCronetFetches (compiles without Cronet): the plugin's entry class must exist. */
+    @Test fun cloudStreamCronetFetches() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val b = Class.forName("org.chromium.net.CronetEngine\$Builder").getConstructor(android.content.Context::class.java).newInstance(ctx)
+        assertEquals(true, b.javaClass.getMethod("build").invoke(b) != null)
+    }
 }
