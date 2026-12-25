@@ -136,7 +136,10 @@ internal fun SourceRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatusDot(if (live != null && s?.health == null) (if (live.ok) dev.asfakul.yumeiro.ui.theme.SuccessTone else dev.asfakul.yumeiro.ui.theme.DangerTone) else healthColor(s?.health))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
+            // 22-Dec item 68 B: the provider's real logo (glyph until it loads; off with Show provider logos).
+            dev.asfakul.yumeiro.ui.screens.online.ExtensionLogo(a.name, 30.dp)
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(a.name, color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
