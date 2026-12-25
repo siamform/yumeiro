@@ -53,6 +53,8 @@ object CrashLog {
             reserve = null
             runCatching { DiagLog.log(DiagLog.Cat.CRASH, "thread ${thread.name}", error.javaClass.simpleName + (error.message?.let { ": $it" } ?: "")); DiagLog.flushNow() }
             val oom = generateSequence(error) { it.cause }.any { it is OutOfMemoryError }
+            // 22-Dec item 72 C: a crash before the main screen was stable counts toward Safe Mode.
+            appContext?.let { c -> runCatching { StartupGuard.crashed(c) } }
             runCatching {
                 val f = write(d, if (oom) "Out of memory" else "Crash", "Thread: ${thread.name}", error,
                     body = tr(R.string.last_memory_thread_samples, "\n\n--- Last memory / thread samples ---\n") + runCatching { MemoryWatch.currentTrail() }.getOrDefault(""))

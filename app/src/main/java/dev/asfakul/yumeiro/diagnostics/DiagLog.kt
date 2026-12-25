@@ -106,8 +106,11 @@ object DiagLog {
         io.execute { runCatching { f.appendText(encode(e) + "\n") }; if (pendingWrites.decrementAndGet() == 0 && f.length() > 512 * 1024) compact(f) }
     }
 
-    fun error(where: String, error: Throwable, cat: Cat = Cat.ERROR) =
+    fun error(where: String, error: Throwable, cat: Cat = Cat.ERROR) {
         log(cat, where, error.javaClass.simpleName + (error.message?.let { ": $it" } ?: ""), key = where + "|" + error.javaClass.name)
+        // 22-Dec item 72 B: the error counts against its own feature's health only.
+        FeatureContainment.noteError(where, error)
+    }
 
     /** Newest last. */
     fun events(): List<Event> = synchronized(ring) { ring.toList() }

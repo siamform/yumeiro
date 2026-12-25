@@ -604,7 +604,10 @@ private fun CategoryPage(
                 }
                 Category.UPDATES -> item("c") { UpdateSettingsCard() }
                 Category.ADDONS -> item("c") { AddonManagerPage() }
-                Category.CRASHES -> item("c") { CrashReportsCard() }
+                Category.CRASHES -> {
+                    item("c") { CrashReportsCard() }
+                    item("health") { FeatureHealthCard() } // 22-Dec item 72
+                }
                 Category.ABOUT -> {
                     item("dev") { DeveloperCard() }
                     item("social") { GroupLabel(tr(R.string.community, "Community")); SocialMediaCard() }

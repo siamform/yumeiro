@@ -6176,4 +6176,19 @@
     <string name="breaker_paused">Paused after failures, next try in %1$d s</string>
     <string name="breaker_probing">Trying again</string>
     <string name="breaker_failed_share">%1$d%% failed recently</string>
+    <string name="safe_mode">Safe Mode</string>
+    <string name="safe_mode_on">Safe Mode is on</string>
+    <string name="safe_mode_on_sub">Yumeiro stopped while starting %1$d times, so optional features are off. Tap to turn them back on.</string>
+    <string name="safe_mode_left">Safe Mode is off. Every feature is back</string>
+    <string name="feature_health">Feature health</string>
+    <string name="health_healthy">Healthy</string>
+    <string name="health_degraded">Degraded</string>
+    <string name="health_failing">Failing</string>
+    <string name="health_no_errors">No errors in the last 10 minutes</string>
+    <string name="health_errors_reset">%1$d errors in the last 10 minutes. Tap to reset</string>
+    <string name="disable_feature">Disable feature</string>
+    <string name="off_in_safe_mode">Off while Safe Mode is on</string>
+    <string name="feature_off_sub">Off. The rest of Yumeiro works as usual</string>
+    <string name="feature_on_sub">On</string>
+    <string name="disable_feature_note">Turning a feature off hides it everywhere until you turn it on again. Your data stays.</string>
 </resources>

@@ -310,8 +310,13 @@ object FeatureFlags {
 
     private fun load(context: Context): Map<String, Boolean> = runCatching {
         val p = context.applicationContext.getSharedPreferences("feature_flags", Context.MODE_PRIVATE)
-        Flag.entries.associate { it.key to p.getBoolean(it.key, it.default) }
+        // 22-Dec item 72: a feature switched off in Settings > Diagnostics (or every switchable one in Safe Mode) reads off.
+        val blocked = dev.asfakul.yumeiro.diagnostics.FeatureContainment.blockedFlagKeys(context)
+        Flag.entries.associate { it.key to (it.key !in blocked && p.getBoolean(it.key, it.default)) }
     }.getOrDefault(emptyMap())
+
+    /** 22-Dec item 72: reads the flags again (a feature was switched off or on, Safe Mode ended). */
+    fun reload() { cache = null; app?.let { warm(it) } }
 
     /** For tests and support: set a flag and drop the cache. */
     fun set(context: Context, flag: Flag, on: Boolean) {
