@@ -77,6 +77,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // r75: the glass tier (an Activity context: the window manager is read for the phone's own blur support).
+        runCatching { dev.asfakul.yumeiro.ui.theme.LiquidGlass.init(this) }
         // 22-Dec item 72 C: counts this start of the main screen (not background wake-ups); 3 in a row that never
         // reach a stable screen turn Safe Mode on.
         if (savedInstanceState == null) dev.asfakul.yumeiro.diagnostics.StartupGuard.begin(this)

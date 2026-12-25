@@ -742,11 +742,22 @@ fun MTPlayerApp(
     var tabBottomH by remember { mutableStateOf(0.dp) }
     // r31c item 2: backdrop blur for the glass chrome (Android 12+, not on low-RAM devices).
     val blurAllowedHere = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.blurAllowed(navContext) }
-    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = blurAllowedHere)
+    // r75: a LITE phone starts on the solid glass and turns the blur on once the first screens are drawn.
+    val liteGlass = remember { dev.asfakul.yumeiro.ui.theme.LiquidGlass.deviceTier == dev.asfakul.yumeiro.ui.theme.LiquidGlass.Tier.LITE }
+    var firstBlurWait by rememberSaveable { mutableStateOf(liteGlass) }
+    val glassHaze = dev.chrisbanes.haze.rememberHazeState(blurEnabled = blurAllowedHere && !firstBlurWait)
     val blurTestOff by dev.asfakul.yumeiro.ui.theme.LiquidGlass.testBlurOff
     // r41 item 62: Settings > Appearance > Glass "Solid" turns the chrome's blur off too.
     val glassStrength by dev.asfakul.yumeiro.ui.theme.GlassStyle.strength
-    LaunchedEffect(blurTestOff, glassStrength) { glassHaze.blurEnabled = blurAllowedHere && !blurTestOff && dev.asfakul.yumeiro.ui.theme.GlassStyle.blurs(glassStrength) }
+    LaunchedEffect(blurTestOff, glassStrength, firstBlurWait) {
+        if (firstBlurWait) {
+            glassHaze.blurEnabled = false
+            kotlinx.coroutines.delay(dev.asfakul.yumeiro.ui.theme.LiquidGlass.LITE_FIRST_BLUR_MS)
+            firstBlurWait = false
+            return@LaunchedEffect
+        }
+        glassHaze.blurEnabled = blurAllowedHere && !blurTestOff && dev.asfakul.yumeiro.ui.theme.GlassStyle.blurs(glassStrength)
+    }
     // r31 corrections item 4: a bar page that is a sub-page (Reading) wears the same top nav as the tabs, titled
     // [barTitle] (no back arrow, no tab-only actions), so changing pages from the bar does not swap the header style.
     // r36 B11: quick profile switch (the avatar in the top bar of the main pages).
