@@ -125,7 +125,6 @@ object FeatureContainment {
         DiagLog.log(DiagLog.Cat.FEATURE, "Diagnostics", "${f.label} ${if (disabled) "disabled" else "enabled"} by the user")
     }
 
-
     internal fun resetForTest() { synchronized(errors) { errors.clear() }; _off.value = emptySet() }
 }
 
