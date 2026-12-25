@@ -181,6 +181,9 @@ android {
     val malClient = (providers.gradleProperty("malClientId").orNull ?: System.getenv("MAL_CLIENT_ID") ?: "").let(::buildConfigSafe)
     buildConfigField("String", "ANILIST_CLIENT_ID", "\"$anilistClient\"")
     buildConfigField("String", "MAL_CLIENT_ID", "\"$malClient\"")
+    // r75 Q1: MangaBaka public OAuth client (PKCE, no secret). Empty = only a personal access token works.
+    val mangabakaClient = (providers.gradleProperty("mangabakaClientId").orNull ?: System.getenv("MANGABAKA_CLIENT_ID") ?: "").let(::buildConfigSafe)
+    buildConfigField("String", "MANGABAKA_CLIENT_ID", "\"$mangabakaClient\"")
     // Trakt (movies / shows tracking): free API app from trakt.tv/oauth/applications. Optional.
     val traktClient = (providers.gradleProperty("traktClientId").orNull ?: System.getenv("TRAKT_CLIENT_ID") ?: "").let(::buildConfigSafe)
     // ADR-013: no Trakt client secret in the APK. Trakt: "The Client Secret is deprecated for user

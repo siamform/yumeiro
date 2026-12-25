@@ -79,6 +79,7 @@ object BrandMarks {
     fun logo(key: String): Int? = when (key.lowercase()) {
         "subdl" -> R.drawable.brand_subdl
         "refract" -> R.drawable.brand_refract
+        "mangabaka" -> R.drawable.brand_mangabaka
         else -> null
     }
 }

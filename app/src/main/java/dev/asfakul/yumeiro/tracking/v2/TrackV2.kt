@@ -104,6 +104,7 @@ object TrackV2 {
         if ((anime || reading) && AniList.signedIn) add("anilist")
         if ((anime || reading) && MyAnimeList.signedIn) add("mal")
         if (anime && Kitsu.signedIn) add("kitsu")
+        if (reading && dev.asfakul.yumeiro.tracking.MangaBaka.signedIn) add("mangabaka") // r75 Q1: manga and novels only
         if (!reading) addAll(videoTrackers())
     }
 
@@ -247,6 +248,14 @@ object TrackV2 {
             "refract" -> {
                 val ep = if (item.kind == TrackKind.MOVIE) null else item.unit
                 dev.asfakul.yumeiro.tracking.Refract.record(client, dev.asfakul.yumeiro.tracking.Refract.Play(item.title, item.year, item.season, ep, item.tmdbId, item.imdbId))
+            }
+            "mangabaka" -> {
+                // r75 Q1: the series linked in the tracking sheet first, then MangaBaka's AniList bridge.
+                val mk = malKey(item)
+                dev.asfakul.yumeiro.tracking.TitleTrack.ensureLoaded(app)
+                val id = mk?.let { dev.asfakul.yumeiro.tracking.TitleTrack.links.value[it]?.get(dev.asfakul.yumeiro.tracking.TrackerLists.Service.MANGABAKA)?.id }
+                    ?: al?.let { dev.asfakul.yumeiro.tracking.MangaBakaApi.fromAniList(client, it) } ?: return noMatch()
+                dev.asfakul.yumeiro.tracking.MangaBakaApi.progress(app, client, id, item.unit)
             }
             "simkl" -> {
                 val ep = if (item.kind == TrackKind.MOVIE) null else item.unit

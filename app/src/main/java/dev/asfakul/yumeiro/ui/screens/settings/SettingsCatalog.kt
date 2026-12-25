@@ -148,7 +148,7 @@ object SettingsCatalog {
         WEBSITES(Group.PROVIDERS, tr(R.string.websites, "Websites"), tr(R.string.saved_video_sites_the_ad_and, "Saved video sites, the ad and pop-up filter, and opening the real link behind short links"),
             listOf("websites", "sites", "browser", "web", "link", "ad block", "ads", "pop-up", "popup", "short link", "shortener"), route = "websites"),
         TRACKING(Group.ACCOUNT, tr(R.string.tracking, "Tracking"), tr(R.string.anilist_myanimelist_kitsu_trakt_simkl_and, "AniList, MyAnimeList, Kitsu, Trakt, Simkl and Last.fm sign-in"),
-            listOf("anilist", "mal", "myanimelist", "kitsu", "trakt", "simkl", "refract", "sync", "list", "progress", "account", "scrobble"), route = "tracking",
+            listOf("anilist", "mal", "myanimelist", "kitsu", "trakt", "simkl", "refract", "mangabaka", "manga tracker", "novel tracker", "sync", "list", "progress", "account", "scrobble"), route = "tracking",
             settings = listOf(tr(R.string.scrobble_what_i_play, "Scrobble what I play"), "Last.fm", tr(R.string.tracking_v2, "Tracking V2"))),
         AI(Group.ACCOUNT, tr(R.string.yumeiro_ai, "Yumeiro AI"), "Optional: your own free Gemini, OpenRouter, Groq or Cloudflare key for the Assistant and subtitle translation",
             listOf("ai", "assistant", "gemini", "openrouter", "groq", "cloudflare", "ollama", "llm", "chatgpt", "api key", "translate", "recommend"), route = "ai",

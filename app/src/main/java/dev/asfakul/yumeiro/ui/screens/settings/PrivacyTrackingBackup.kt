@@ -175,6 +175,7 @@ private val KitsuOrange = androidx.compose.ui.graphics.Color(0xFFFD755C)
 private val TraktRed = androidx.compose.ui.graphics.Color(0xFFED1C24)
 private val SimklBlue = androidx.compose.ui.graphics.Color(0xFF3D9BE9)
 private val RefractViolet = androidx.compose.ui.graphics.Color(0xFF8B6CF6)
+private val MangaBakaAmber = androidx.compose.ui.graphics.Color(0xFFE9A23B)
 private val LastFmRed = androidx.compose.ui.graphics.Color(0xFFD51007)
 private val SubDlGreen = androidx.compose.ui.graphics.Color(0xFF2FB673)
 
@@ -285,6 +286,7 @@ fun TrackingScreen(onBack: () -> Unit) {
     var editId by remember { mutableStateOf<String?>(null) }
     var subdlForm by remember { mutableStateOf(false) }
     var refractForm by remember { mutableStateOf(false) }
+    var mangabakaForm by remember { mutableStateOf(false) }
     // A key saved before B19 (Settings → Subtitles) has no account name yet: ask SubDL once.
     LaunchedEffect(Unit) {
         // R35b item 3: these read stored tokens (Keystore), so the check runs off the main thread.
@@ -343,6 +345,30 @@ fun TrackingScreen(onBack: () -> Unit) {
                 )
                 // r44 N11 (issue #83): Anime-Planet, export only (it has no API).
                 AnimePlanetCard()
+
+                // r75 Q1: MangaBaka, for manga and novels only (OAuth in the browser, or a personal access token).
+                GroupLabel(tr(R.string.mb_group, "Manga & novels"))
+                TrackerCard(
+                    name = "MangaBaka", guide = SetupGuides.mangabaka, tint = MangaBakaAmber, configured = true, tag = "mangabaka",
+                    user = dev.asfakul.yumeiro.tracking.MangaBaka.user() ?: if (dev.asfakul.yumeiro.tracking.MangaBaka.signedIn) "MangaBaka" else null,
+                    avatar = dev.asfakul.yumeiro.tracking.MangaBaka.avatar(),
+                    onSetUp = null, onSignIn = { mangabakaForm = true },
+                    onSignOut = {
+                        val app = context.applicationContext
+                        scope.launch {
+                            withContext(Dispatchers.IO) { dev.asfakul.yumeiro.tracking.MangaBaka.signOut(app, NetworkClient.get(app)) }
+                            dev.asfakul.yumeiro.tracking.TrackerLists.forget(); refresh++
+                        }
+                    },
+                    extra = {
+                        if (dev.asfakul.yumeiro.tracking.MangaBaka.signedIn) Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = {
+                                dev.asfakul.yumeiro.tracking.TrackerLists.forget(); dev.asfakul.yumeiro.tracking.v2.TrackV2.syncNow(context)
+                                AppMessages.success(context, tr(R.string.mb_syncing, "Sending waiting chapters to MangaBaka"))
+                            }, modifier = Modifier.testTag("tracker_mangabaka_sync")) { Text(tr(R.string.sync_now, "Sync now"), color = SpotifyGreen) }
+                        }
+                    },
+                )
 
                 GroupLabel(tr(R.string.movies_shows, "Movies & shows"))
                 TrackerCard(
@@ -491,6 +517,11 @@ fun TrackingScreen(onBack: () -> Unit) {
             },
             dismissButton = { TextButton(enabled = !busy, onClick = { kitsuForm = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+    if (mangabakaForm) MangaBakaSignInDialog(onDismiss = { mangabakaForm = false }, onBrowser = { url -> mangabakaForm = false; open(url) }) { name ->
+        mangabakaForm = false; refresh++
+        dev.asfakul.yumeiro.tracking.v2.TrackV2.syncNow(context)
+        AppMessages.success(context, tr(R.string.mb_linked, "MangaBaka linked as %1\$s. Chapters you read now go to MangaBaka", name))
     }
     if (refractForm) RefractKeyDialog(onDismiss = { refractForm = false }) { name ->
         refractForm = false; refresh++

@@ -193,6 +193,7 @@ jobs:
           # r39 item 32: the built-in MyAnimeList app id (public client id, sent as X-MAL-CLIENT-ID; never echoed) so the
           # MAL tracking device test searches the real API.
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          MANGABAKA_CLIENT_ID: ${{ secrets.MANGABAKA_CLIENT_ID }}
         run: ./gradlew --no-daemon assemble${{ matrix.device.flavor }}Debug assemble${{ matrix.device.flavor }}DebugAndroidTest
       - name: Real Jellyfin server (r72 item 47)
         # Only for R72JellyfinDeviceTest: the official Jellyfin 12.4 image (pinned by digest) with a small library,
@@ -212,6 +213,7 @@ jobs:
           # r39 item 32: the built-in MyAnimeList app id (public client id, sent as X-MAL-CLIENT-ID; never echoed) so the
           # MAL tracking device test searches the real API.
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          MANGABAKA_CLIENT_ID: ${{ secrets.MANGABAKA_CLIENT_ID }}
           # r54 (YTG Cloud account tests, scripts/r54-tg-session.sh): only for R54Cloud* classes. The real test number
           # (sealed sign-in probe only), the sealed session it left, the key that opens it, and the token that writes it.
           # None of them is ever echoed; files pass to the app through run-as only.

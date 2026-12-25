@@ -267,7 +267,7 @@ private fun rememberStatuses(): Map<Category, Status> {
     return remember(tick, dns, yt, lock, incognito) {
         val notif = PermissionCenter.notificationsAllowed(context)
         val battery = PermissionCenter.batteryUnrestricted(context)
-        val linked = listOf(AniList.signedIn, MyAnimeList.signedIn, Kitsu.signedIn, Trakt.signedIn, dev.asfakul.yumeiro.tracking.Refract.signedIn).count { it }
+        val linked = listOf(AniList.signedIn, MyAnimeList.signedIn, Kitsu.signedIn, Trakt.signedIn, dev.asfakul.yumeiro.tracking.Refract.signedIn, dev.asfakul.yumeiro.tracking.MangaBaka.signedIn).count { it }
         buildMap {
             put(Category.NOTIFICATIONS, if (notif) Status("On", true) else Status(tr(R.string.off, "Off"), false))
             put(Category.BACKGROUND, if (battery) Status("Unrestricted", true) else Status(tr(R.string.optimised, "Optimised"), false))

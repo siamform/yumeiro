@@ -6384,4 +6384,27 @@
     <string name="hub_manage_addons">Manage add-ons</string>
     <string name="fans_also_play">Fans of %1$s also play</string>
     <string name="similar_artists_lastfm">Similar artists from Last.fm</string>
+    <!-- r75 Q1: MangaBaka -->
+    <string name="mb_browser">Sign in with the browser</string>
+    <string name="mb_finish">Finished</string>
+    <string name="mb_group">Manga &amp; novels</string>
+    <string name="mb_guide_intro">MangaBaka is a free tracker for manga and light novels. Once linked, chapters you finish here move your MangaBaka entries forward.</string>
+    <string name="mb_guide_title">Link MangaBaka</string>
+    <string name="mb_how">How to create a token</string>
+    <string name="mb_label">Token (mb-…)</string>
+    <string name="mb_linked">MangaBaka linked as %1$s. Chapters you read now go to MangaBaka</string>
+    <string name="mb_no_score">No score</string>
+    <string name="mb_or_token">Or paste a personal access token:</string>
+    <string name="mb_rejected">MangaBaka didn\'t accept this token. Create a new one and paste it again.</string>
+    <string name="mb_score">Score</string>
+    <string name="mb_start">Started</string>
+    <string name="mb_step1">Create a free MangaBaka account, or sign in to yours.</string>
+    <string name="mb_step2">Tap Sign in on the MangaBaka card. Use Sign in with the browser, or open Developer settings on MangaBaka, press New token under Personal access tokens and paste the token (it starts with mb-).</string>
+    <string name="mb_step3">On a manga or novel page tap Track, then Find on the MangaBaka row to link the series. Type id:123 to link a series by its MangaBaka number.</string>
+    <string name="mb_syncing">Sending waiting chapters to MangaBaka</string>
+    <string name="mb_tip1">Reading never adds a series to your library and never marks one completed, paused or dropped. Score, volumes and dates change only when you edit them in the tracking sheet.</string>
+    <string name="mb_tip2">The sign-in is stored encrypted on this device, per profile. Signing out also ends the browser sign-in at MangaBaka.</string>
+    <string name="mb_title">Sign in to MangaBaka</string>
+    <string name="mb_token_only">Paste a personal access token from MangaBaka (Developer settings → Personal access tokens → New token).</string>
+    <string name="mb_volumes">Volumes</string>
 </resources>

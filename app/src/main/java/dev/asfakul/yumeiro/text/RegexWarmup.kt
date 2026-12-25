@@ -81,6 +81,8 @@ object RegexWarmup {
         "dev.asfakul.yumeiro.cloud.CloudRestore", // r56 item 27 part names in captions read back
         "dev.asfakul.yumeiro.online.download.CloudSave", // r53 item 27 season / episode for cloud names
         "dev.asfakul.yumeiro.tracking.RefractApi", // r53 item 10 IMDb ids
+        "dev.asfakul.yumeiro.tracking.MangaBakaRules", // r75 Q1 id: queries and mangabaka.org links
+        "dev.asfakul.yumeiro.network.TmdbKey", // r75 personal TMDB key shape
         "dev.asfakul.yumeiro.library.LocalLibrary\$NaturalOrder",
         "dev.asfakul.yumeiro.library.LocalDetails", // r48 #91 AniList episode names, plain text
         "dev.asfakul.yumeiro.ui.screens.library.LocalTitlesUiKt", // r48 #91 poster file names

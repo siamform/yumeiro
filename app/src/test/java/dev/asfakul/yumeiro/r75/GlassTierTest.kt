@@ -38,7 +38,11 @@ class GlassTierTest {
     @Test fun sheetBlursItsCopyOnceNotEveryFrame() {
         val src = File("src/main/java/dev/asfakul/yumeiro/ui/components/YuSheet.kt").readText()
         val body = src.substring(src.indexOf("private fun Modifier.frostBackdrop("))
-        val draw = body.substring(body.indexOf("onDrawBehind {"), body.indexOf("drawRect(fill)"))
+        // The last onDrawBehind is the per-frame draw (the first one is the plain fallback before a snapshot exists).
+        val end = body.indexOf("drawRect(fill)")
+        val draw = body.substring(body.lastIndexOf("onDrawBehind {", end), end)
+        assertTrue("the per-frame draw paints the recorded layer", draw.contains("drawLayer(layer)"))
+        assertTrue("the layer is recorded once, in the cache block", body.substring(0, body.lastIndexOf("onDrawBehind {", end)).contains("layer.record("))
         assertFalse("the blurred layer must not be recorded inside onDrawBehind (re-blur per frame)", draw.contains(".record"))
     }
 }

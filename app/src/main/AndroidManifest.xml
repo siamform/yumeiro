@@ -140,6 +140,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="yumeiro" android:host="anilist-login" />
                 <data android:scheme="yumeiro" android:host="mal-login" />
+                <data android:scheme="yumeiro" android:host="mangabaka-login" />
             </intent-filter>
 
             <!-- "Open with Yumeiro": local videos -->

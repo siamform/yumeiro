@@ -8,6 +8,10 @@ are now in [`licenses/`](licenses/).
 ## Unreleased: winter theme, your feedback shapes the feed, a calmer settings layout, and an app that stays up
 
 ### Added
+- MangaBaka tracking for manga and light novels (Settings > Tracking > Manga & novels): sign in in the browser or
+  with a personal access token, link a series from the Track button (or type id:123), and chapters you finish move
+  the entry forward. Reading never adds a series or marks it completed; score, volumes and dates change only when you
+  edit them.
 - Winter theme (1 Dec to 6 Jan, or On / Off in Settings > Look & feel > Seasonal): aurora, fairy lights, falling snow you
   can stir with a touch, and a once-a-day greeting on Home and the opening screen. It never runs in the player or the
   reader, and stops on TV, with Battery saver, with animations off and on low-end phones.

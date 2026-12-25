@@ -24,9 +24,10 @@ class BrandMarksTest {
         TrackerLists.Service.entries.forEach { s ->
             val key = s.name.lowercase()
             val id = BrandMarks.of(key)
-            if (s == TrackerLists.Service.REFRACT) {
-                assertNull("Refract has no vector mark", id)
-                assertNotNull("Refract's logo loads", ContextCompat.getDrawable(ctx, BrandMarks.logo(key)!!))
+            // Refract and (r75 Q1) MangaBaka publish no vector mark: their own full-colour logos.
+            if (s == TrackerLists.Service.REFRACT || s == TrackerLists.Service.MANGABAKA) {
+                assertNull("$key has no vector mark", id)
+                assertNotNull("$key logo loads", ContextCompat.getDrawable(ctx, BrandMarks.logo(key)!!))
             } else {
                 assertNotNull("$key has no mark", id)
                 assertNotNull("$key drawable does not load", ContextCompat.getDrawable(ctx, id!!))
