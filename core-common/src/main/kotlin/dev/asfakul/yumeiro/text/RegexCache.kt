@@ -31,5 +31,5 @@ object RegexCache {
     /** For tests and memory pressure. */
     fun clear() = synchronized(map) { map.clear() }
 
-    internal fun size(): Int = synchronized(map) { map.size }
+    fun size(): Int = synchronized(map) { map.size }
 }

@@ -402,8 +402,10 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("NativeLibs") }
 
 dependencies {
   // 22-Dec item 74: pure core modules (no Android, no feature code).
+  implementation(project(":core-common"))
   implementation(project(":core-error"))
   implementation(project(":core-circuit-breaker"))
+  implementation(project(":core-diagnostics"))
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
   constraints {

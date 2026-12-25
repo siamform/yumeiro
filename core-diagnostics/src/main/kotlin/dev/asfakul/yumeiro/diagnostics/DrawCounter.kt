@@ -1,3 +1,8 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
 package dev.asfakul.yumeiro.diagnostics
 
 import java.util.concurrent.ConcurrentHashMap
@@ -20,5 +25,5 @@ object DrawCounter {
         return if (parts.isEmpty()) "" else "draws " + parts.joinToString(" ")
     }
 
-    internal fun resetForTests() = counts.clear()
+    fun resetForTests() = counts.clear()
 }
