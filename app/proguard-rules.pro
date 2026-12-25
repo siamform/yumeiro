@@ -16,6 +16,8 @@
 -keep class com.lagradost.** { *; }
 # R28 item 19: the interface Hikari .hiki extensions link against, by name.
 -keep class com.hikari.ext.** { *; }
+# r75: Hikari app class names some extensions read (com/hikari/app/HikariApp.kt).
+-keep class com.hikari.app.** { *; }
 -keep class kotlin.** { *; }
 -keep class kotlinx.coroutines.** { *; }
 -keep class kotlinx.serialization.** { *; }
