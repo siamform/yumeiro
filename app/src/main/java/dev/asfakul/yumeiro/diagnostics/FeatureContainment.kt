@@ -68,10 +68,12 @@ object FeatureContainment {
     }
 
     /** Pure: the health for error times [at] (ms) at [now]. */
-    fun healthOf(at: List<Long>, now: Long): Health {
-        val n = at.count { now - it in 0 until WINDOW_MS }
-        return when { n == 0 -> Health.HEALTHY; n < FAILING_AT -> Health.DEGRADED; else -> Health.FAILING }
-    }
+    fun healthOf(at: List<Long>, now: Long): Health =
+        when (dev.asfakul.yumeiro.metrics.HealthWindow.level(at, now, WINDOW_MS, FAILING_AT)) {
+            dev.asfakul.yumeiro.metrics.HealthWindow.Level.HEALTHY -> Health.HEALTHY
+            dev.asfakul.yumeiro.metrics.HealthWindow.Level.DEGRADED -> Health.DEGRADED
+            dev.asfakul.yumeiro.metrics.HealthWindow.Level.FAILING -> Health.FAILING
+        }
 
     private val errors = HashMap<Feature, ArrayDeque<Long>>()
     private val _tick = MutableStateFlow(0)
@@ -89,7 +91,7 @@ object FeatureContainment {
     }
 
     fun health(f: Feature, now: Long = System.currentTimeMillis()): Health = synchronized(errors) { healthOf(errors[f]?.toList().orEmpty(), now) }
-    fun recentErrors(f: Feature, now: Long = System.currentTimeMillis()): Int = synchronized(errors) { errors[f]?.count { now - it in 0 until WINDOW_MS } ?: 0 }
+    fun recentErrors(f: Feature, now: Long = System.currentTimeMillis()): Int = synchronized(errors) { dev.asfakul.yumeiro.metrics.HealthWindow.count(errors[f]?.toList().orEmpty(), now, WINDOW_MS) }
 
     /** Manual reset (Settings > Diagnostics): forgets the feature's errors; null = every feature. */
     fun reset(f: Feature? = null) {
@@ -145,7 +147,7 @@ object StartupGuard {
     val safe: StateFlow<Boolean> = _safe.asStateFlow()
 
     /** Pure: the next count after a crash while starting, and whether Safe Mode turns on. */
-    fun next(crashedStarts: Int): Pair<Int, Boolean> = (crashedStarts + 1).let { it to (it >= SAFE_AFTER) }
+    fun next(crashedStarts: Int): Pair<Int, Boolean> = dev.asfakul.yumeiro.metrics.CrashStreak.next(crashedStarts, SAFE_AFTER)
 
     /** The main screen was created (not a background wake-up). */
     fun begin(context: Context) {

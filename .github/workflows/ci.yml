@@ -261,6 +261,8 @@ jobs:
         run: scripts/ci/check_pinned_actions.sh
       - name: Module tree rules (22-Dec item 74 D)
         run: scripts/ci/module_rules.sh
+      - name: Layer rules inside the app (22-Dec item 74 C)
+        run: scripts/ci/layer_rules.sh
       - name: detekt (fails on findings not in the baseline)
         run: scripts/lint/detekt.sh
       - name: ktlint (check-only; fails on findings in changed lines)
