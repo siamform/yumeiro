@@ -32,7 +32,7 @@ class R75WebCryptoTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
 
     /** The JS host binding, as ScriptRuntime gives it to QuickJS. */
-    class Binding(private val host: ScriptHost) { fun send(ch: String, args: String): String = host.handle(ch, args)?.toString().orEmpty() }
+    internal class Binding(private val host: ScriptHost) { fun send(ch: String, args: String): String = host.handle(ch, args)?.toString().orEmpty() }
 
     private fun run(script: String, vararg preludes: String): String {
         val host = ScriptHost(JsBridge(context, OkHttpClient(), JsPreferences(context, "r75-wc")), ScriptHost.KvStore(context, "r75-wc"), "r75-wc")
