@@ -515,7 +515,11 @@ private fun CategoryPage(
         ) {
             item("hero") { CategoryHero(look.icon, look.tint.legibleOnTheme(), c.title, c.summary, c.kana()) }
             when (c) {
-                Category.APPEARANCE -> item("c") { AppearanceSettingsCard() }
+                Category.APPEARANCE -> {
+                    item("c") { AppearanceSettingsCard() }
+                    // 22-Dec item 68 D: provider logos on/off, clear their cache, a manual logo per provider.
+                    item("logos") { GroupLabel(tr(R.string.logo_group, "Provider logos")); ProviderLogosCard() }
+                }
                 Category.LANGUAGE -> item("c") { SettingsCard { LanguageRow() } }
                 Category.PLAYER -> {
                     item("c") { VideoPlayerSettingsCard() }

@@ -53,9 +53,17 @@ object ExtensionLogos {
         return "${origin.scheme}://${origin.host}${if (origin.port > 0) ":${origin.port}" else ""}/favicon.ico"
     }
 
+    /** Item 68: the logo addresses fetched so far (for Clear logo cache). */
+    fun knownUrls(): Set<String> = cache.values.filter { it.isNotEmpty() }.toSet()
+
+    /** Item 68: forget the looked-up addresses, so the next screen asks again. */
+    fun forget() = cache.clear()
+
     /** Blocking (call off the main thread). */
     fun urlFor(api: String, generation: Int): String? {
         if (api.isBlank()) return null
+        // Item 68 A/D: the user's own logo for this provider comes first.
+        dev.asfakul.yumeiro.ui.components.ProviderLogoSettings.overrideFor(api)?.let { return it }
         val k = Key(api, generation)
         cache[k]?.let { return it.ifEmpty { null } }
         val provider = runCatching { ExtensionManager.provider(api) }.getOrNull()
@@ -73,8 +81,11 @@ object ExtensionLogos {
 internal fun ExtensionLogo(api: String, size: Dp = 26.dp, modifier: Modifier = Modifier) {
     val p = LocalMtPalette.current
     val generation = ExtensionManager.state.collectAsState().value.generation
-    val url by produceState<String?>(null, api, generation) {
-        value = withContext(Dispatchers.Default) { ExtensionLogos.urlFor(api, generation) }
+    // Item 68 D: "Show provider logos" off keeps the glyph; an override change looks the address up again.
+    val showLogos by dev.asfakul.yumeiro.ui.components.ProviderLogoSettings.show.collectAsState()
+    val overrides by dev.asfakul.yumeiro.ui.components.ProviderLogoSettings.overrides.collectAsState()
+    val url by produceState<String?>(null, api, generation, showLogos, overrides[api]) {
+        value = if (!showLogos) null else withContext(Dispatchers.Default) { ExtensionLogos.urlFor(api, generation) }
     }
     var loaded by remember(url) { mutableStateOf(false) }
     Box(

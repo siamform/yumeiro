@@ -60,13 +60,15 @@ object SettingsCatalog {
         STATS(Group.PROFILE, tr(R.string.your_statistics, "Your statistics"), tr(R.string.watch_and_listen_totals_streaks_and, "Watch and listen totals, streaks and the activity map"),
             listOf("stats", "streak", "activity", "totals", "milestones", "insights", "wrapped", "top artists"), route = "stats"),
         APPEARANCE(Group.PROFILE, tr(R.string.look_feel, "Look & feel"), tr(R.string.theme_accent_colour_time_of_day, "Theme, accent colour, time-of-day colours, pure black, backdrop"),
-            listOf("theme", "dark", "light", "amoled", "colour", "color", "accent", "ambient", "appearance"),
+            listOf("theme", "dark", "light", "amoled", "colour", "color", "accent", "ambient", "appearance", "logo", "provider logo", "icon"),
             settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"),
                 // r41 items 62 / 64 / 61: glass, poster colours, smoothness.
                 tr(R.string.r41_poster_colours, "Poster colours"), tr(R.string.r41_glass, "Glass"), tr(R.string.r41_smoothness, "Smoothness"), tr(R.string.r41_jank_detector, "Jank detector"),
                 tr(R.string.r72_raw_titles, "Show raw title names as given"),
                 // r73 item 53: the opening animation on/off.
-                tr(R.string.opening_animation, "Opening animation"))),
+                tr(R.string.opening_animation, "Opening animation"),
+                // 22-Dec item 68 D.
+                tr(R.string.logo_show, "Show provider logos"), tr(R.string.logo_clear_cache, "Clear logo cache"), tr(R.string.logo_custom, "Custom provider logo"))),
         // r34 item 15: Language is its own page (it was a row inside Look & feel, so people couldn't find it).
         LANGUAGE(Group.PROFILE, tr(R.string.l10n_language, "Language"), tr(R.string.lang_page_summary, "The language Yumeiro speaks, with regional variants, or follow the device"),
             listOf("language", "lang", "locale", "translation", "bangla", "bengali", "english", "hindi", "urdu", "arabic", "spanish", "french", "japanese", "chinese", "ভাষা", "भाषा", "لغة", "idioma", "langue", "言語", "语言"),

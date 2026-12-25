@@ -427,7 +427,10 @@ internal fun OnlineChip(label: String, selected: Boolean, onClick: () -> Unit, m
 
 /** Extension icon (from its repository) or a puzzle-piece fallback. */
 @Composable
-internal fun ExtensionIcon(url: String?, size: Dp = 44.dp) {
+internal fun ExtensionIcon(icon: String?, size: Dp = 44.dp) {
+    // Item 68 D: "Show provider logos" off shows the glyph.
+    val showLogos by dev.asfakul.yumeiro.ui.components.ProviderLogoSettings.show.collectAsState()
+    val url = icon.takeIf { showLogos }
     Box(Modifier.size(size).clip(yuRound(12)).background(GlassFill), contentAlignment = Alignment.Center) {
         if (url.isNullOrBlank()) Icon(Icons.Default.Extension, null, tint = SpotifyGreen, modifier = Modifier.size(size * 0.5f))
         else PosterImage(dev.asfakul.yumeiro.ui.components.LogoUrls.sized(url, 128), emptyMap(), Modifier.size(size * 0.7f).clip(yuRound(8)), Icons.Default.Extension)

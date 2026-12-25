@@ -6256,4 +6256,15 @@
     <string name="fb_swipe_right">Swipe right on a queued song</string>
     <string name="fb_artist_more">Recommend more from %1$s</string>
     <string name="fb_artist_less">Don\'t recommend %1$s</string>
+    <string name="logo_group">Provider logos</string>
+    <string name="logo_show">Show provider logos</string>
+    <string name="logo_show_sub">Real logos next to providers, extensions and sources. Off shows a plain icon.</string>
+    <string name="logo_clear_cache">Clear logo cache</string>
+    <string name="logo_clear_cache_sub">Logos download again the next time they\'re shown</string>
+    <string name="logo_cache_cleared">Logo cache cleared</string>
+    <string name="logo_custom">Custom provider logo</string>
+    <string name="logo_custom_sub">Use your own picture address for a provider</string>
+    <string name="logo_remove">Remove</string>
+    <string name="logo_provider">Provider</string>
+    <string name="logo_address">Picture address (https://…)</string>
 </resources>

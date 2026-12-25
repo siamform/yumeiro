@@ -446,6 +446,8 @@ object Profiles {
     val SCOPED_PREFS = listOf(
         // 22-Dec item 80: the extension languages each profile picked.
         "ext_languages",
+        // 22-Dec item 68 C: provider logo on/off and the user's own logos.
+        "provider_logos",
         // r36 R3 (#52 / #47): Telegram's starred chats, Continue watching, cache tracking and sealed key, and the
         // Yumix default sources were kept per profile but stayed on the phone after the profile was deleted.
         "title_page", "telegram_shelf", "telegram_cache", "telegram_account", "telegram_accounts", "yumix_defaults",
