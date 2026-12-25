@@ -668,11 +668,32 @@ private fun InstalledCard(
                     Text(stringResource(R.string.sign_in_to_site), color = SpotifyGreen, fontSize = 12.sp)
                 }
             }
-            info.error?.takeIf { ext.enabled }?.let {
-                Row(Modifier.padding(top = 8.dp, end = 8.dp), verticalAlignment = Alignment.Top) {
+            info.error?.takeIf { ext.enabled }?.let { err ->
+                // 22-Dec item 76 A/B: a plain "Extension unavailable" (the reason only when it is written for people)
+                // and one-tap Reload, instead of the raw error text.
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                var reloading by remember(ext.key) { mutableStateOf(false) }
+                val reason = err.takeUnless { dev.asfakul.yumeiro.online.OnlineErrors.looksTechnical(it) }?.take(160)
+                Row(Modifier.padding(top = 8.dp, end = 8.dp).testTag("extension_unavailable_${ext.internalName}"), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Warning, null, tint = ErrorColor, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.couldnt_start, it), color = TextSecondary, fontSize = 12.sp)
+                    Text(
+                        if (reason != null) tr(R.string.extension_unavailable_reason, "Extension unavailable: %1\$s", reason) else tr(R.string.extension_unavailable, "Extension unavailable"),
+                        color = TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        enabled = !reloading && !busy,
+                        onClick = {
+                            reloading = true
+                            scope.launch {
+                                val ok = runCatching { ExtensionManager.reload(context, ext.key) }.getOrDefault(false)
+                                reloading = false
+                                if (ok) AppMessages.success(context, tr(R.string.extension_reloaded, "%1\$s is working again", ext.name))
+                                else AppMessages.error(context, tr(R.string.extension_still_unavailable, "%1\$s is still unavailable. Try updating it", ext.name))
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 8.dp), modifier = Modifier.height(32.dp).testTag("extension_reload_${ext.internalName}"),
+                    ) { Text(tr(R.string.reload, "Reload"), color = SpotifyGreen, fontSize = 12.sp) }
                 }
             }
             if (info.loaded && info.providers.isNotEmpty()) Text(info.providers.joinToString(", "), color = TextTertiary, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, end = 8.dp))

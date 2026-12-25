@@ -691,6 +691,21 @@ object ExtensionManager {
         }
     }
 
+    /**
+     * 22-Dec item 76 B: "Extension unavailable" -> Reload. Unloads what is left of [key] and loads it again from its
+     * file, as a fresh start does; nothing else is touched. Returns true when it loaded without an error.
+     */
+    suspend fun reload(context: Context, key: String): Boolean = withContext(Dispatchers.IO) {
+        ensureLoaded(context)
+        mutex.withLock {
+            val ext = _state.value.installed.firstOrNull { it.key == key && it.enabled } ?: return@withLock false
+            runCatching { unloadInternal(key) }
+            val info = loadInternal(context, ext)
+            _state.update { s -> s.copy(runtime = s.runtime + (key to info), generation = s.generation + 1) }
+            info.error == null
+        }
+    }
+
     suspend fun setAutoUpdate(context: Context, key: String, auto: Boolean) = withContext(Dispatchers.IO) {
         ensureLoaded(context)
         mutex.withLock {
