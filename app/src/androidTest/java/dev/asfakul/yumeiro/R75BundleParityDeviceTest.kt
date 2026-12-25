@@ -168,7 +168,7 @@ class R75BundleParityDeviceTest {
             while (true) {
                 val e = me.zhanghai.android.libarchive.Archive.readNextHeader(a)
                 if (e == 0L) break
-                names += me.zhanghai.android.libarchive.ArchiveEntry.pathnameUtf8(e) ?: String(me.zhanghai.android.libarchive.ArchiveEntry.pathname(e))
+                names += me.zhanghai.android.libarchive.ArchiveEntry.pathnameUtf8(e) ?: me.zhanghai.android.libarchive.ArchiveEntry.pathname(e)?.let { String(it) }.orEmpty()
             }
         } finally {
             me.zhanghai.android.libarchive.Archive.readFree(a)
