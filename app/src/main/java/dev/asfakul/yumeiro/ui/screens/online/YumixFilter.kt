@@ -493,6 +493,7 @@ internal fun LanguageSection(counts: List<Pair<String, Int>>, off: Set<String>, 
     }
 }
 
+@Suppress("LongParameterList") // One chip for sources (radio) and languages (checkbox): text, count, state, tag, role, action.
 @Composable
 private fun SourceChip(label: String, count: Int, sel: Boolean, tag: String, role: Role = Role.RadioButton, onClick: () -> Unit) {
     val p = LocalMtPalette.current

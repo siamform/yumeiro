@@ -159,22 +159,7 @@ private fun DiagLogDialog(onClose: () -> Unit) {
         title = { Text(tr(R.string.diag_log, "Diagnostics log")) },
         text = {
             Column(Modifier.fillMaxWidth()) {
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 6.dp).testTag("diag_windows")) {
-                    dev.asfakul.yumeiro.diagnostics.DiagLog.Window.entries.forEach { w ->
-                        val label = when (w) {
-                            dev.asfakul.yumeiro.diagnostics.DiagLog.Window.HOUR -> tr(R.string.diag_last_hour, "Last hour")
-                            dev.asfakul.yumeiro.diagnostics.DiagLog.Window.DAY -> tr(R.string.diag_last_day, "Last 24 hours")
-                            dev.asfakul.yumeiro.diagnostics.DiagLog.Window.WEEK -> tr(R.string.diag_last_week, "Last 7 days")
-                            dev.asfakul.yumeiro.diagnostics.DiagLog.Window.ALL -> tr(R.string.diag_all_time, "Everything kept")
-                        }
-                        dev.asfakul.yumeiro.ui.screens.online.OnlineChip(label, window == w, { window = w }, Modifier.padding(end = 6.dp).testTag("diag_window_${w.name}"))
-                    }
-                }
-                androidx.compose.material3.OutlinedTextField(
-                    value = query, onValueChange = { query = it.take(80) }, singleLine = true,
-                    placeholder = { Text(tr(R.string.diag_search, "Search the log")) },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).testTag("diag_search"),
-                )
+                DiagWindowAndSearch(window, { window = it }, query, { query = it.take(80) })
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp).testTag("diag_filters")) {
                     dev.asfakul.yumeiro.ui.screens.online.OnlineChip(tr(R.string.diag_all, "All (%1\$d)", scoped.size), cat == null, { cat = null }, Modifier.padding(end = 6.dp).testTag("diag_cat_all"))
                     dev.asfakul.yumeiro.diagnostics.DiagLog.Cat.entries.filter { (counts[it] ?: 0) > 0 }.forEach { c ->
@@ -207,6 +192,27 @@ private fun DiagLogDialog(onClose: () -> Unit) {
             }, modifier = Modifier.testTag("diag_share")) { Text(stringResource(R.string.share)) }
         },
         dismissButton = { TextButton(onClick = onClose, modifier = Modifier.testTag("diag_close")) { Text(stringResource(R.string.close)) } },
+    )
+}
+
+/** 22-Dec item 75: the log's time window chips and its search box. */
+@Composable
+private fun DiagWindowAndSearch(window: dev.asfakul.yumeiro.diagnostics.DiagLog.Window, onWindow: (dev.asfakul.yumeiro.diagnostics.DiagLog.Window) -> Unit, query: String, onQuery: (String) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 6.dp).testTag("diag_windows")) {
+        dev.asfakul.yumeiro.diagnostics.DiagLog.Window.entries.forEach { w ->
+            val label = when (w) {
+                dev.asfakul.yumeiro.diagnostics.DiagLog.Window.HOUR -> tr(R.string.diag_last_hour, "Last hour")
+                dev.asfakul.yumeiro.diagnostics.DiagLog.Window.DAY -> tr(R.string.diag_last_day, "Last 24 hours")
+                dev.asfakul.yumeiro.diagnostics.DiagLog.Window.WEEK -> tr(R.string.diag_last_week, "Last 7 days")
+                dev.asfakul.yumeiro.diagnostics.DiagLog.Window.ALL -> tr(R.string.diag_all_time, "Everything kept")
+            }
+            dev.asfakul.yumeiro.ui.screens.online.OnlineChip(label, window == w, { onWindow(w) }, Modifier.padding(end = 6.dp).testTag("diag_window_${w.name}"))
+        }
+    }
+    androidx.compose.material3.OutlinedTextField(
+        value = query, onValueChange = onQuery, singleLine = true,
+        placeholder = { Text(tr(R.string.diag_search, "Search the log")) },
+        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).testTag("diag_search"),
     )
 }
 

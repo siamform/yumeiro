@@ -171,9 +171,7 @@ object OnlineErrors {
 
     internal fun looksTechnical(m: String): Boolean {
         if (m.isBlank()) return false
-        if (EXCEPTION_NAME.containsMatchIn(m)) return true
-        if (CODE_PATH.containsMatchIn(m)) return true
-        return "\tat " in m || "\n\tat" in m || "lateinit property" in m || "must not be null" in m || "Expected BEGIN_" in m ||
+        return EXCEPTION_NAME.containsMatchIn(m) || CODE_PATH.containsMatchIn(m) || "\tat " in m || "\n\tat" in m || "lateinit property" in m || "must not be null" in m || "Expected BEGIN_" in m ||
             "Unexpected JSON token" in m || ("Index " in m && " out of bounds" in m)
     }
 

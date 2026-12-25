@@ -63,9 +63,8 @@ object FeatureContainment {
             generateSequence(error) { it.cause }.take(4).forEach { t -> t.stackTrace.take(40).forEach { add(it.className + "." + it.methodName) } }
         }
         val order = Feature.entries.sortedBy { if (it == Feature.EXTENSIONS) 1 else 0 }
-        for (f in frames) for (feature in order) if (feature.packages.any { p -> f.contains(p) }) return feature
-        if (where.contains("extension", true) || where.contains("plugin", true)) return Feature.EXTENSIONS
-        return null
+        val hit = frames.firstNotNullOfOrNull { f -> order.firstOrNull { feature -> feature.packages.any { p -> f.contains(p) } } }
+        return hit ?: Feature.EXTENSIONS.takeIf { where.contains("extension", true) || where.contains("plugin", true) }
     }
 
     /** Pure: the health for error times [at] (ms) at [now]. */
@@ -112,7 +111,7 @@ object FeatureContainment {
     /** Read by FeatureFlags when it loads its file (same moment, same thread). */
     fun blockedFlagKeys(context: Context): Set<String> = runCatching {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val off = decode(p.getString(KEY_OFF, null))
+        val off = decodeFeatures(p.getString(KEY_OFF, null))
         _off.value = off
         blockedFlagKeys(off, StartupGuard.safeMode(context))
     }.getOrDefault(emptySet())
@@ -126,7 +125,6 @@ object FeatureContainment {
         DiagLog.log(DiagLog.Cat.FEATURE, "Diagnostics", "${f.label} ${if (disabled) "disabled" else "enabled"} by the user")
     }
 
-    internal fun decode(s: String?): Set<Feature> = s.orEmpty().split(',').mapNotNull { n -> Feature.entries.firstOrNull { it.name == n.trim() } }.toSet()
 
     internal fun resetForTest() { synchronized(errors) { errors.clear() }; _off.value = emptySet() }
 }
@@ -187,3 +185,7 @@ object StartupGuard {
 
     internal fun resetForTest() { started = false; confirmed = false; _safe.value = false }
 }
+
+/** The switched-off features as saved ("PLAYER,TELEGRAM"); unknown names are skipped. */
+internal fun decodeFeatures(s: String?): Set<FeatureContainment.Feature> =
+    s.orEmpty().split(',').mapNotNull { n -> FeatureContainment.Feature.entries.firstOrNull { it.name == n.trim() } }.toSet()

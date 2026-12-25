@@ -438,13 +438,21 @@ object OnlineSession {
      * once with the session's own player path and failover. An alternative from another source is offered first
      * unless the person chose "Never show again". False: nothing usable was prepared, the normal resolve runs.
      */
+    /**
+     * The links prepared for [s]'s episode that may be used now; null = none with video.
+     * Item 82: prepared from another extension while that was allowed, then Other extensions was turned Off:
+     * it is not played, offered or announced; the title's own extension is asked as usual.
+     */
+    private fun usablePrepared(app: Context, s: State): dev.asfakul.yumeiro.online.anticipation.Anticipator.Prepared? {
+        val e = s.episode ?: return null
+        val p = runCatching { dev.asfakul.yumeiro.online.anticipation.Anticipator.take(s.api, s.detail.url, s.version, e.data) }.getOrNull()
+        val allowed = p != null && p.links.any { !it.audioOnly } && OtherSources.preparedAllowed(OtherSources.modeNow(app), p.via)
+        if (p != null && !allowed && p.via != null) Log.i(TAG, "prepared alternative from ${p.via} dropped: Other extensions is Off")
+        return p.takeIf { allowed }
+    }
+
     private fun startPrepared(app: Context, s: State, resumeMs: Long?): Boolean {
-        val e = s.episode ?: return false
-        val p = runCatching { dev.asfakul.yumeiro.online.anticipation.Anticipator.take(s.api, s.detail.url, s.version, e.data) }.getOrNull() ?: return false
-        if (p.links.none { !it.audioOnly }) return false
-        // Item 82: prepared from another extension while that was allowed, then Other extensions was turned Off:
-        // it is not played, offered or announced; the title's own extension is asked as usual.
-        if (!OtherSources.preparedAllowed(OtherSources.modeNow(app), p.via)) { Log.i(TAG, "prepared alternative from ${p.via} dropped: Other extensions is Off"); return false }
+        val p = usablePrepared(app, s) ?: return false
         job?.cancel() // the previous episode's gathering, if still running
         dev.asfakul.yumeiro.player.StartTimeline.mark("prepared", "${p.links.size} links")
         // r48 item 39: the chosen audio first among the prepared links too.

@@ -146,9 +146,12 @@ object Backoff {
     /** Retry-After in ms: delta-seconds or an HTTP date (RFC 9110); null when missing or unreadable. */
     fun retryAfterMs(value: String?, now: Long = System.currentTimeMillis()): Long? {
         val v = value?.trim().orEmpty()
-        if (v.isEmpty()) return null
-        v.toLongOrNull()?.let { return (it * 1000).coerceAtLeast(0) }
-        val at = runCatching { java.time.ZonedDateTime.parse(v, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }.getOrNull()
+        val seconds = v.toLongOrNull()
+        val at = when {
+            v.isEmpty() -> null
+            seconds != null -> now + seconds * 1000
+            else -> runCatching { java.time.ZonedDateTime.parse(v, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }.getOrNull()
+        }
         return at?.let { (it - now).coerceAtLeast(0) }
     }
 }

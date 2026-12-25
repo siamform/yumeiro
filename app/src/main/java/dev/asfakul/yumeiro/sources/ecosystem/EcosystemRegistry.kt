@@ -467,17 +467,7 @@ object EcosystemRegistry {
         val built = HashMap<String, Int>()
         for (eco in known) {
             val adapter = adapters[eco]
-            val apis = if (adapter == null || !FeatureFlags.on(c, adapter.flag)) emptyList() else {
-                val taken = HashSet<String>()
-                _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) }.flatMap { p ->
-                    runCatching {
-                        check(intact(c, p)) { "code changed on disk" }
-                        if (eco == SourceHub.Ecosystem.NUVIO) NuvioAdapter.problemOf(p)?.let { problems[p.key] = it }
-                        adapter.buildAll(c, p, dirOf(c, p)) { wanted -> SourceHub.uniqueName(wanted, p.lang, taken).also(taken::add) }
-                            .also { built[p.key] = it.size }
-                    }.onFailure { problems[p.key] = it.message ?: it.javaClass.simpleName; Log.w(TAG, "${p.key}: ${it.message}") }.getOrDefault(emptyList())
-                }
-            }
+            val apis = if (adapter == null || !FeatureFlags.on(c, adapter.flag)) emptyList() else buildVideo(c, eco, adapter, problems, built)
             runCatching { SourceHub.publishVideo(bridgeKey(eco), eco, apis) }.onFailure { problems[eco.name] = it.message.orEmpty() }
             // R28 item 39: ecosystems whose plugins can also be manga or novel sources (Sora) publish those to the reader and Novels.
             (adapter as? ReaderAdapter)?.let { r ->
@@ -487,6 +477,21 @@ object EcosystemRegistry {
         }
         _problems.value = problems
         _built.value = built
+    }
+
+    /** [publish]: every installed plugin of [eco] built into its sources; failures and counts go to [problems] / [built]. */
+    private fun buildVideo(
+        c: Context, eco: SourceHub.Ecosystem, adapter: RuntimeAdapter, problems: MutableMap<String, String>, built: MutableMap<String, Int>,
+    ): List<MainAPI> {
+        val taken = HashSet<String>()
+        return _state.value.installed.filter { it.ecosystem == eco && (adultOn() || !isAdult(it)) }.flatMap { p ->
+            runCatching {
+                check(intact(c, p)) { "code changed on disk" }
+                if (eco == SourceHub.Ecosystem.NUVIO) NuvioAdapter.problemOf(p)?.let { problems[p.key] = it }
+                adapter.buildAll(c, p, dirOf(c, p)) { wanted -> SourceHub.uniqueName(wanted, p.lang, taken).also(taken::add) }
+                    .also { built[p.key] = it.size }
+            }.onFailure { problems[p.key] = it.message ?: it.javaClass.simpleName; Log.w(TAG, "${p.key}: ${it.message}") }.getOrDefault(emptyList())
+        }
     }
 
     /** The profile's 18+ switch (18+ sources are neither offered nor published while it is off). */
