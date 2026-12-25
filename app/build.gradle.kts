@@ -141,6 +141,11 @@ android {
   namespace = "dev.asfakul.yumeiro"
   compileSdk { version = release(37) }
 
+  // r75 (owner, 25 Dec): a language may ship partly translated; Android shows the English (values/) string for
+  // anything it lacks, as apps translated on Weblate do. GroupSLocalizationTest guards what does ship (coverage
+  // floor, placeholders, plural forms, no unknown keys) instead of MissingTranslation.
+  lint { disable += "MissingTranslation" }
+
   defaultConfig {
     applicationId = "dev.asfakul.yumeiro"
     // Round 13: phones need Android 9 (API 28); Yumeiro TV keeps Android 7.0 (API 24) for TV boxes

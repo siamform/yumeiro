@@ -88,7 +88,7 @@ class MiruHost(
         val ask = HiddenPage.Ask(url, WEBVIEW_MS, userAgent, click) { html ->
             html.length > MIN_PAGE && !HikariHost.looksBlocked(html) && (expect.isNullOrBlank() || html.contains(expect))
         }
-        return kotlinx.coroutines.runBlocking { HiddenPage.render(ctx, ask) }
+        return dev.asfakul.yumeiro.diagnostics.OffMain.block("miru.webviewFetch") { HiddenPage.render(ctx, ask) }
     }
 
     private fun requireLib(g: Globals, id: String, loaded: MutableMap<String, LuaValue>): Varargs = loaded.getOrPut(id) {
