@@ -6191,4 +6191,7 @@
     <string name="feature_off_sub">Off. The rest of Yumeiro works as usual</string>
     <string name="feature_on_sub">On</string>
     <string name="disable_feature_note">Turning a feature off hides it everywhere until you turn it on again. Your data stays.</string>
+    <string name="wrong_password">Wrong password</string>
+    <string name="that_picture_couldnt_be_opened_try_jpeg">That picture couldn\'t be opened. Try a JPEG or PNG.</string>
+    <string name="something_went_wrong_try_again_plain">Something went wrong. Try again.</string>
 </resources>

@@ -83,7 +83,7 @@ internal fun AddonManagerPage() {
         dev.asfakul.yumeiro.online.ExtensionJobs.launch {
             val r = runCatching { block() }
             busy = null; tick++
-            val msg = r.getOrElse { if (dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) null else it.message ?: it.javaClass.simpleName }
+            val msg = r.getOrElse { if (dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) null else dev.asfakul.yumeiro.online.OnlineErrors.friendly(it) } // 22-Dec item 76 A: never a class name
             if (msg != null) AppMessages.show(context, msg)
         }
     }

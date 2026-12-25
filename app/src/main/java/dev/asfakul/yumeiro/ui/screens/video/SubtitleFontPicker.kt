@@ -75,7 +75,7 @@ internal fun SubtitleFontPicker(s: SubtitleStyle) {
                 tick++
                 SubtitleStyleSettings.customise(context) { it.copy(font = f.id) }
                 AppMessages.success(context, tr(R.string.sub_font_added, "Font added: %1\$s", f.label))
-            }.onFailure { e -> AppMessages.error(context, e.message ?: tr(R.string.sub_font_bad, "This font can't be used")) }
+            }.onFailure { e -> AppMessages.error(context, e.message?.takeUnless { dev.asfakul.yumeiro.online.OnlineErrors.looksTechnical(it) } ?: tr(R.string.sub_font_bad, "This font can't be used")) }
         }
     }
     Column {

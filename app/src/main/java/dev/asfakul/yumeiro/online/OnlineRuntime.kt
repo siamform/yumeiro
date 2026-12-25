@@ -158,9 +158,20 @@ object OnlineErrors {
             // 9 Dec 2026 owner bug: a class of the app that failed to load showed only its minified name ("s72").
             // A Java class name or an initializer failure is never a message for people.
             isInternalLoadFailure(chain) -> fallback
+            // 22-Dec item 76 A: no exception names, class paths or stack lines, ever; the plain fallback instead.
+            looksTechnical(m) -> fallback
             m.isNotBlank() -> m.take(160)
             else -> fallback
         }
+    }
+
+    /** 22-Dec item 76 A: text written for developers (an exception or class name, a stack line, a Kotlin/Java message). */
+    internal fun looksTechnical(m: String): Boolean {
+        if (m.isBlank()) return false
+        if (Regex("""\b[A-Za-z]+(Exception|Error)\b""").containsMatchIn(m)) return true
+        if (Regex("""\b(java|javax|kotlin|kotlinx|android|androidx|okhttp3|com\.lagradost|dev\.asfakul)\.[a-z]""").containsMatchIn(m)) return true
+        return "\tat " in m || "\n\tat" in m || "lateinit property" in m || "must not be null" in m || "Expected BEGIN_" in m ||
+            "Unexpected JSON token" in m || "Index " in m && " out of bounds" in m
     }
 
     /** r52 Q11: a JSON parser that was given nothing to read (an empty HTTP body), whichever library the extension used. */
