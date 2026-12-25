@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -38,6 +37,7 @@ import dev.asfakul.yumeiro.tracking.MangaBaka
 import dev.asfakul.yumeiro.tracking.MangaBakaApi
 import dev.asfakul.yumeiro.tracking.MangaBakaRules
 import dev.asfakul.yumeiro.tracking.TrackerLists
+import dev.asfakul.yumeiro.ui.components.Icon
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen
 import dev.asfakul.yumeiro.ui.theme.TextPrimary
 import dev.asfakul.yumeiro.ui.theme.TextSecondary
@@ -57,8 +57,9 @@ internal fun MangaBakaExtras(seriesId: String, entry: TrackerLists.Entry?, onCha
     val context = LocalContext.current
     var base by remember(seriesId, entry) { mutableStateOf<MangaBakaRules.Entry?>(null) }
     LaunchedEffect(seriesId, entry) {
-        base = try { withContext(Dispatchers.IO) { MangaBakaApi.entry(context, NetworkClient.get(context), seriesId) } }
-        catch (c: CancellationException) { throw c } catch (_: Exception) { null }
+        base = try {
+            withContext(Dispatchers.IO) { MangaBakaApi.entry(context, NetworkClient.get(context), seriesId) }
+        } catch (c: CancellationException) { throw c } catch (_: Exception) { null }
     }
     val b = base
     val steps = MangaBaka.steps()
@@ -110,7 +111,7 @@ private fun DateField(label: String, value: String, tag: String, modifier: Modif
     val bad = MangaBakaRules.dateOrBlank(value) == null
     OutlinedTextField(
         value = value, onValueChange = { onValue(it.filter { c -> c.isDigit() || c == '-' }.take(10)) }, singleLine = true, isError = bad,
-        label = { Text(label) }, placeholder = { Text("YYYY-MM-DD", color = TextTertiary) },
+        label = { Text(label) }, placeholder = { Text(tr(R.string.mb_date_hint, "YYYY-MM-DD"), color = TextTertiary) },
         modifier = modifier.testTag(tag),
     )
 }

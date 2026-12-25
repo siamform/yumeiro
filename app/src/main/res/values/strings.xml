@@ -6386,6 +6386,7 @@
     <string name="similar_artists_lastfm">Similar artists from Last.fm</string>
     <!-- r75 Q1: MangaBaka -->
     <string name="mb_browser">Sign in with the browser</string>
+    <string name="mb_date_hint">YYYY-MM-DD</string>
     <string name="mb_finish">Finished</string>
     <string name="mb_group">Manga &amp; novels</string>
     <string name="mb_guide_intro">MangaBaka is a free tracker for manga and light novels. Once linked, chapters you finish here move your MangaBaka entries forward.</string>
