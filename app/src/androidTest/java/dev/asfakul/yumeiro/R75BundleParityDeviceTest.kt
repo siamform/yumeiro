@@ -1,0 +1,69 @@
+/*
+ * Yumeiro — Copyright (C) 2026 siamform
+ * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
+ * Do not remove or alter this notice.
+ */
+package dev.asfakul.yumeiro
+
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.asfakul.yumeiro.sources.ecosystem.ScriptRuntime
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * r75 bundle parity (owner MEGA RULE 3) on the real QuickJS engine: the WebCrypto `crypto` global that Nuvio's
+ * host and the browser-based hosts give plugins (42 real Nuvio providers call crypto.subtle unguarded). Same
+ * standard vectors as R75WebCryptoTest; the SkyStream prelude must still add its crypto.decryptAES.
+ */
+@RunWith(AndroidJUnit4::class)
+class R75BundleParityDeviceTest {
+    private val js = """
+        function te(s) { return new TextEncoder().encode(s); }
+        function hex(b) { return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join(""); }
+        function unhex(h) { return new Uint8Array(h.match(/../g).map(x => parseInt(x, 16))); }
+        exports.run = async function () {
+          const s = crypto.subtle, out = {};
+          out.sha256 = hex(await s.digest("SHA-256", te("abc")));
+          const hk = await s.importKey("raw", te("key"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+          out.hmac = hex(await s.sign("HMAC", hk, te("The quick brown fox jumps over the lazy dog")));
+          const gk = await s.importKey("raw", new Uint8Array(16), "AES-GCM", false, ["encrypt", "decrypt"]);
+          const ct = await s.encrypt({ name: "AES-GCM", iv: new Uint8Array(12) }, gk, new Uint8Array(16));
+          out.gcm = hex(ct);
+          out.gcmBack = hex(await s.decrypt({ name: "AES-GCM", iv: new Uint8Array(12) }, gk, ct));
+          const ck = await s.importKey("raw", unhex("2b7e151628aed2a6abf7158809cf4f3c"), "AES-CTR", false, ["encrypt"]);
+          out.ctr = hex(await s.encrypt({ name: "AES-CTR", counter: unhex("f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"), length: 64 }, ck, unhex("6bc1bee22e409f96e93d7e117393172a")));
+          const pk = await s.importKey("raw", te("password"), "PBKDF2", false, ["deriveBits"]);
+          out.pbkdf2 = hex(await s.deriveBits({ name: "PBKDF2", salt: te("salt"), iterations: 4096, hash: "SHA-1" }, pk, 160));
+          const u = crypto.getRandomValues(new Uint8Array(16));
+          out.random = u.length === 16 && u.some(x => x !== 0);
+          out.uuid = /^[0-9a-f-]{36}$/.test(crypto.randomUUID());
+          try { await s.sign("ECDSA", hk, te("x")); out.ecdsa = "signed"; } catch (e) { out.ecdsa = e.name; }
+          out.skyDecrypt = typeof crypto.decryptAES;
+          return out;
+        };
+    """.trimIndent()
+
+    @Test fun webCryptoMatchesTheStandardOnQuickJs() = runBlocking<Unit> {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val out = ScriptRuntime.call(
+            ctx, "r75_webcrypto", listOf(ScriptRuntime.Module("plugin", java.io.File(ctx.cacheDir, "r75wc.js"), code = js)),
+            "plugin", "run", "{}", preludes = listOf("sky_runtime.js"),
+        )
+        Log.i("MTDeviceTest", "R75_WEBCRYPTO $out")
+        assertEquals(Json.parseToJsonElement("""
+            {"sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+             "hmac":"f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8",
+             "gcm":"0388dace60b6a392f328c2b971b2fe78ab6e47d42cec13bdf53a67b21257bddf",
+             "gcmBack":"00000000000000000000000000000000",
+             "ctr":"874d6191b620e3261bef6864990db6ce",
+             "pbkdf2":"4b007901b765489abead49d926f721d065a429c1",
+             "random":true,"uuid":true,"ecdsa":"NotSupportedError","skyDecrypt":"function"}
+        """), out)
+        Log.i("MTDeviceTest", "R75_WEBCRYPTO_RESULT PASS")
+    }
+}
