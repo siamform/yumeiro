@@ -61,11 +61,11 @@ class R75TorrentUtilsTest {
     }
 
     @Test fun engineMetaUsesOneBasedIdsAndSkipsPads() {
-        val meta = TorrentMeta("h", "N", 16384, 1, listOf(TorrentFile0("a", 0), TorrentFile0(".pad/1", 1, pad = true), TorrentFile0("b", 2)))
+        val meta = TorrentMeta("h", "N", 16384, 1, listOf(engineFile("a", 0), engineFile(".pad/1", 1, pad = true), engineFile("b", 2)))
         assertEquals(listOf(1, 3), TorrentInfoReader.fromMeta(meta, emptyList()).files.map { it.id })
     }
 
-    private fun TorrentFile0(path: String, index: Int, pad: Boolean = false) = dev.asfakul.yumeiro.stream.torrent.TorrentFile(index, path, 10, 0, pad)
+    private fun engineFile(path: String, index: Int, pad: Boolean = false) = dev.asfakul.yumeiro.stream.torrent.TorrentFile(index, path, 10, 0, pad)
 
     @Test fun magnetTrackersAreDecoded() {
         assertEquals(listOf("udp://a:1/announce", "http://b/x?y=1"),

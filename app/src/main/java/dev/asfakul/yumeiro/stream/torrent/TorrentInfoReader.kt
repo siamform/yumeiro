@@ -29,9 +29,9 @@ object TorrentInfoReader {
     /** Reads a .torrent file. Throws [IllegalArgumentException] when it isn't one. */
     fun fromTorrentFile(bytes: ByteArray): Info {
         val p = Parser(bytes)
-        val root = p.value(0) as? Map<*, *> ?: throw IllegalArgumentException("Not a torrent file")
-        val info = root["info"] as? Map<*, *> ?: throw IllegalArgumentException("No info dictionary")
-        val span = p.infoSpan ?: throw IllegalArgumentException("No info dictionary")
+        val root = requireNotNull(p.value(0) as? Map<*, *>) { "Not a torrent file" }
+        val info = requireNotNull(root["info"] as? Map<*, *>) { "No info dictionary" }
+        val span = requireNotNull(p.infoSpan) { "No info dictionary" }
         val hash = MessageDigest.getInstance("SHA-1").digest(bytes.copyOfRange(span.first, span.last + 1)).joinToString("") { "%02x".format(it) }
         val name = text(info["name.utf-8"] ?: info["name"]).ifBlank { hash }
         val list = info["files"] as? List<*>

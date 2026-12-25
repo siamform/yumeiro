@@ -108,17 +108,22 @@ object TorrentStreams {
                     ?: c.addMagnet(TorrentPlan.withTrackers(magnet), root)
             }
             link.trim().startsWith("http", true) -> {
-                val bytes = http.newCall(Request.Builder().url(link.trim()).build()).execute().use { r ->
-                    if (!r.isSuccessful) throw TorrentFailure("The .torrent file didn't download (HTTP ${r.code}).")
-                    val body = r.body
-                    if (body.contentLength() > MAX_TORRENT_FILE) throw TorrentFailure(tr(R.string.that_torrent_file_is_too_large, "That .torrent file is too large."))
-                    body.byteStream().readNBytesCompat(MAX_TORRENT_FILE + 1).also { if (it.size > MAX_TORRENT_FILE) throw TorrentFailure(tr(R.string.that_torrent_file_is_too_large, "That .torrent file is too large.")) }
-                }
+                val bytes = downloadTorrentFile(link.trim(), http)
                 runCatching { c.addTorrentFile(bytes, root) }.getOrElse { throw TorrentFailure(tr(R.string.that_isnt_a_valid_torrent_file, "That isn't a valid .torrent file.")) }
             }
             else -> throw TorrentFailure(tr(R.string.that_isnt_a_torrent_link, "That isn't a torrent link."))
         }
     }
+
+    /** Downloads a .torrent file of at most [MAX_TORRENT_FILE] bytes; a failure throws [TorrentFailure]. */
+    private fun downloadTorrentFile(url: String, http: OkHttpClient): ByteArray =
+        http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            if (!r.isSuccessful) throw TorrentFailure("The .torrent file didn't download (HTTP ${r.code}).")
+            // A declared length over the limit is refused before reading; an undeclared one is read up to limit + 1.
+            val bytes = if (r.body.contentLength() > MAX_TORRENT_FILE) null
+            else r.body.byteStream().readNBytesCompat(MAX_TORRENT_FILE + 1).takeIf { it.size <= MAX_TORRENT_FILE }
+            bytes ?: throw TorrentFailure(tr(R.string.that_torrent_file_is_too_large, "That .torrent file is too large."))
+        }
 
     /**
      * r75 bundle parity: the file list of [link] without playing it, for Aniyomi's TorrentUtils.getTorrentInfo
