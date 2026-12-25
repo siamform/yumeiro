@@ -1883,7 +1883,7 @@
     <ID>ReturnCount:ExtensionLogo.kt$ExtensionLogos$fun pick(iconUrl: String?, mainUrl: String?): String?</ID>
     <ID>ReturnCount:ExtensionLogo.kt$ExtensionLogos$fun urlFor(api: String, generation: Int): String?</ID>
     <ID>ReturnCount:ExtensionManager.kt$ExtensionManager$private fun heldBackFirstTime(context: Context, id: String): Boolean</ID>
-    <ID>ReturnCount:ExtensionManager.kt$ExtensionManager$private fun loadInternal(context: Context, ext: InstalledExtension, opened: ClassLoader? = null): LoadInfo</ID>
+    <ID>ReturnCount:ExtensionManager.kt$ExtensionManager$private fun loadAtCurrentPriority(context: Context, ext: InstalledExtension, opened: ClassLoader?): LoadInfo</ID>
     <ID>ReturnCount:ExtensionManager.kt$ExtensionManager$private suspend fun gate( mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray, context: Context? = null, previous: InstalledExtension? = null, key: String? = null, )</ID>
     <ID>ReturnCount:ExtensionModels.kt$ExtensionFormats$private fun plugin(o: JSONObject, listUrl: String, repo: ExtensionRepo): RemoteExtension?</ID>
     <ID>ReturnCount:ExtensionModels.kt$InstalledExtension.Companion$fun fromJson(o: JSONObject): InstalledExtension?</ID>

@@ -37,8 +37,17 @@ internal object ExtensionCall {
     /** Most extension calls that run (and may block a thread) at the same time. */
     val LIMIT: Int get() = if (dev.asfakul.yumeiro.DeviceClass.lowEnd) 12 else 24
 
+    /**
+     * r75 item 73 (GroupV api33-lowram run 51767566946): the lane was a view of IO, so up to 24 extensions parsed
+     * pages at normal priority next to the UI thread; on a 2-core phone Home frames waited for CPU (0.7-1.5 s
+     * stalls in Compose layout, a different frame each sample). The lane now has its own threads at
+     * THREAD_PRIORITY_BACKGROUND (same cap), like [ExtensionGuard.dispatcher].
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal val lane: CoroutineDispatcher by lazy { Dispatchers.IO.limitedParallelism(LIMIT) }
+    internal val lane: CoroutineDispatcher by lazy {
+        if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.EXTENSION_BG_PRIORITY)) ExtensionThreads.pool("yu-call-", LIMIT)
+        else Dispatchers.IO.limitedParallelism(LIMIT)
+    }
 
     private val detached by lazy { CoroutineScope(SupervisorJob() + lane) }
 

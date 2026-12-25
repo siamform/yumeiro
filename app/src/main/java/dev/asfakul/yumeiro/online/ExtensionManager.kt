@@ -295,7 +295,7 @@ object ExtensionManager {
                 open = { ext ->
                     val file = File(pluginDir(context), ext.fileName)
                     if (!file.isFile || synchronized(plugins) { plugins.containsKey(ext.key) }) null
-                    else { runCatching { file.setReadOnly() }; loaderFactory(file, context.classLoader) }
+                    else { runCatching { file.setReadOnly() }; ExtensionThreads.atBackground { loaderFactory(file, context.classLoader) } }
                 },
                 load = { ext, loader -> loadInternal(context, ext, loader) },
                 publish = { ext, info ->
@@ -855,7 +855,14 @@ object ExtensionManager {
     @androidx.annotation.VisibleForTesting
     internal var loaderFactory: (File, ClassLoader) -> ClassLoader = { f, parent -> PathClassLoader(f.absolutePath, parent) }
 
-    private fun loadInternal(context: Context, ext: InstalledExtension, opened: ClassLoader? = null): LoadInfo {
+    /**
+     * r75 item 73: opening and starting a plugin (class verification, its own load()) is CPU work on the caller's IO
+     * thread; at background priority it no longer takes CPU from the UI thread while extensions load.
+     */
+    private fun loadInternal(context: Context, ext: InstalledExtension, opened: ClassLoader? = null): LoadInfo =
+        ExtensionThreads.atBackground { loadAtCurrentPriority(context, ext, opened) }
+
+    private fun loadAtCurrentPriority(context: Context, ext: InstalledExtension, opened: ClassLoader?): LoadInfo {
         val file = File(pluginDir(context), ext.fileName)
         if (!file.exists()) return LoadInfo(error = tr(R.string.file_missing_reinstall_it, "File missing — reinstall it"))
         synchronized(plugins) { plugins[ext.key] }?.let { p ->
