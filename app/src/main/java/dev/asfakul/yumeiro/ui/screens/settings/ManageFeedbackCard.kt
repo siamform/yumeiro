@@ -137,7 +137,7 @@ private fun rowsOf(s: Interest.Snapshot, k: Interest.Kind): List<FeedbackRow> {
     return remember(s, k) {
         buildList {
             s.marks.values.filter { it.kind == k }.forEach { m ->
-                add(m.at to FeedbackRow("m" + m.key, m.title, if (m.state == Interest.State.INTERESTED) inW else if (m.auto) lowW else outW) { c -> Interest.setMark(c, k, m.key, m.title, null) })
+                add(m.at to FeedbackRow("m" + m.key, m.title, if (m.state == Interest.State.INTERESTED) inW else if (m.auto) lowW else outW) { c -> undoTasteDismiss(c, m.key); Interest.setMark(c, k, m.key, m.title, null) })
             }
             s.likes.values.filter { it.kind == k }.forEach { l ->
                 add(l.at to FeedbackRow("l" + l.key, l.title, if (l.lean == Interest.Lean.MORE) moreW else lessW) { c -> Interest.setLike(c, k, l.key, l.title, null, emptyList()) })
@@ -153,4 +153,10 @@ private fun rowsOf(s: Interest.Snapshot, k: Interest.Kind): List<FeedbackRow> {
             }
         }.sortedByDescending { it.first }.map { it.second }
     }
+}
+
+/** Removing Not interested here also lets For You show the title again (its taste-engine dismissal is cleared). */
+private fun undoTasteDismiss(c: android.content.Context, key: String) {
+    val ts = dev.asfakul.yumeiro.intel.TasteSignals
+    ts.get(c, key)?.takeIf { it.dismissedAt > 0 }?.let { ts.undoDismiss(c, key, it.copy(dismissedAt = 0)) }
 }

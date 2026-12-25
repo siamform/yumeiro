@@ -106,11 +106,11 @@ class R74DiagnosticsDeviceTest {
         rule.onAllNodesWithTag("diag_window_HOUR", true)[0].performClick()
         rule.onAllNodesWithTag("diag_search", true)[0].performTextInput(marker)
         rule.waitUntil(5_000) { text("diag_text").contains(marker) }
-        val shown = text("diag_text")
-        log("shown=${shown.take(300)}")
+        val logText = text("diag_text")
+        log("shown=${logText.take(300)}")
         FirstRun.shot("r74diag_search")
-        assertTrue("search shows the marker line", marker in shown)
-        assertFalse("search hides other lines: ${shown.take(200)}", "started ·" in shown)
+        assertTrue("search shows the marker line", marker in logText)
+        assertFalse("search hides other lines: ${logText.take(200)}", "started ·" in logText)
         log("R74DIAG_RESULT PASS")
     }
 }

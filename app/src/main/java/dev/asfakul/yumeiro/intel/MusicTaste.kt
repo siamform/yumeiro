@@ -22,11 +22,9 @@ import org.json.JSONObject
  */
 object MusicTaste {
     const val SKIP_MS = 5_000L
-    private const val PREFS = "music_taste"
     private const val MAX_ARTISTS = 300
     private const val MAX_SONGS = 1_000
     private const val MAX_SEARCHES = 20
-    private const val CAP = 100
 
     enum class Outcome { STARTED, FINISHED, REPEATED, SKIPPED_EARLY }
 
@@ -39,20 +37,18 @@ object MusicTaste {
 
     @Volatile private var cached: Pair<String, Profile>? = null
 
-    private fun fold(s: String) = s.trim().lowercase()
-    private fun file(c: Context) = c.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, PREFS), Context.MODE_PRIVATE)
 
     fun profile(c: Context): Profile {
-        val name = dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, PREFS)
+        val name = dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, TASTE_PREFS)
         cached?.takeIf { it.first == name }?.let { return it.second }
-        val p = runCatching { decode(JSONObject(file(c).getString("p", "{}") ?: "{}")) }.getOrDefault(Profile())
+        val p = runCatching { decode(JSONObject(tasteFile(c).getString("p", "{}") ?: "{}")) }.getOrDefault(Profile())
         cached = name to p
         return p
     }
 
     private fun save(c: Context, p: Profile) {
-        cached = dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, PREFS) to p
-        file(c).edit().putString("p", encode(p).toString()).apply()
+        cached = dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, TASTE_PREFS) to p
+        tasteFile(c).edit().putString("p", encode(p).toString()).apply()
     }
 
     /** Pure: the profile after one song outcome. */
@@ -68,11 +64,6 @@ object MusicTaste {
         val artists = if (a == null) p.artists else bump(p.artists, a, art, MAX_ARTISTS)
         val names = if (a == null) p.names else (p.names + (a to artist.trim())).filterKeys { it in artists }
         return p.copy(songs = songs, artists = artists, names = names)
-    }
-
-    private fun bump(m: Map<String, Int>, k: String, d: Int, max: Int): Map<String, Int> {
-        val next = m + (k to ((m[k] ?: 0) + d).coerceIn(-CAP, CAP))
-        return if (next.size <= max) next else next.entries.sortedByDescending { kotlin.math.abs(it.value) }.take(max).associate { it.key to it.value }
     }
 
     fun record(c: Context, songKey: String, artist: String, o: Outcome) {
@@ -128,4 +119,14 @@ object MusicTaste {
             searches = (0 until (q?.length() ?: 0)).map { q?.optString(it).orEmpty() },
         )
     }
+}
+
+private const val TASTE_CAP = 100
+private const val TASTE_PREFS = "music_taste"
+private fun tasteFile(c: Context) = c.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, TASTE_PREFS), Context.MODE_PRIVATE)
+private fun fold(s: String) = s.trim().lowercase()
+
+private fun bump(m: Map<String, Int>, k: String, d: Int, max: Int): Map<String, Int> {
+    val next = m + (k to ((m[k] ?: 0) + d).coerceIn(-TASTE_CAP, TASTE_CAP))
+    return if (next.size <= max) next else next.entries.sortedByDescending { kotlin.math.abs(it.value) }.take(max).associate { it.key to it.value }
 }
