@@ -203,4 +203,30 @@ class R75BundleParityDeviceTest {
         assertEquals(kotlinx.serialization.json.JsonPrimitive("story/r75/"), path)
         Log.i("MTDeviceTest", "R75_LNREADER_RESULT PASS")
     }
+
+    /**
+     * r75 Fix 6 (Mangayomi): Mangayomi's host gives every JS source the Kotlin-style String helpers
+     * (substringAfter/AfterLast/Before/BeforeLast/Between); Yumeiro's runtime had none, so a source calling them
+     * failed with "not a function". Runs through the real Mangayomi engine (JsEngine + mangayomi_runtime.js).
+     */
+    @Test fun mangayomiStringHelpers() = runBlocking<Unit> {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val code = """
+            class DefaultExtension extends MProvider {
+              async getPopular(page) {
+                var u = "https://example.org/watch/abc?ep=7&x=1";
+                return [u.substringAfter("?"), u.substringAfterLast("/"), u.substringBefore("?"),
+                  u.substringBeforeLast("/"), u.substringBetween("ep=", "&"), u.substringBetween("[", "]"),
+                  "none".substringAfter("#"), "none".substringBefore("#")];
+              }
+            }
+        """.trimIndent()
+        val engine = dev.asfakul.yumeiro.sources.js.JsEngine(ctx, "r75mgy", "{\"name\":\"R75\",\"baseUrl\":\"https://example.org\"}", code)
+        val out = try { engine.call("getPopular(1)") } finally { engine.close() }
+        Log.i("MTDeviceTest", "R75_MANGAYOMI_STRINGS $out")
+        assertEquals(Json.parseToJsonElement("""
+            ["ep=7&x=1","abc?ep=7&x=1","https://example.org/watch/abc","https://example.org/watch","7","","none","none"]
+        """), out)
+        Log.i("MTDeviceTest", "R75_MANGAYOMI_RESULT PASS")
+    }
 }
