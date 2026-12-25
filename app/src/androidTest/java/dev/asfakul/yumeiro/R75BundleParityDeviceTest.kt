@@ -152,4 +152,55 @@ class R75BundleParityDeviceTest {
         val b = Class.forName("org.chromium.net.CronetEngine\$Builder").getConstructor(android.content.Context::class.java).newInstance(ctx)
         assertEquals(true, b.javaClass.getMethod("build").invoke(b) != null)
     }
+
+    /**
+     * r75 Fix 6 (LNReader): the modules LNReader 3 hands plugins. 37 of the 389 v3 plugins require
+     * '@libs/pluginError' with a bundled fallback (`require(..) || copy`), which works in LNReader because an
+     * unknown module is undefined there; Yumeiro threw "unknown module" at load. Also FilterTypes values,
+     * 'urlencode' and '@libs/utils'. Then one real v3 plugin, unmodified, from LNReader's own repository.
+     */
+    @Test fun lnReaderV3ModulesLoadLikeLnReader() = runBlocking<Unit> {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val http = okhttp3.OkHttpClient()
+        val code = """
+            var pe = require("@libs/pluginError");
+            var ft = require("@libs/filterInputs").FilterTypes;
+            var ue = require("urlencode");
+            var ut = require("@libs/utils");
+            var gone = require("@libs/notInYumeiro") || { fallback: true };
+            exports.default = { id: "r75ln", name: "R75", site: "https://example.org/",
+              filters: { sort: { type: ft.Picker, value: "a", options: [] } },
+              probe: function () {
+                var e = pe.createPluginError(pe.PluginError.NotFound, { status: 404, url: "https://example.org/x" });
+                var h = pe.httpError(429);
+                return { notFound: e.code === pe.PluginError.NotFound && pe.isPluginError(e) && e.status === 404,
+                  rate: h.code, challenge: pe.isChallengeHtml("<title>Just a moment...</title>"),
+                  moved: pe.isChallengeHtml("", "https://a.example.org/", "https://other.net/"),
+                  picker: ft.Picker, x: ft.ExcludableCheckboxGroup, enc: ue.encode("a b/ç"),
+                  utf8: ut.bytesToUtf8(ut.utf8ToBytes("ŝ€𝄞")), fallback: gone.fallback === true };
+              } };
+        """.trimIndent()
+        val engine = dev.asfakul.yumeiro.sources.novel.NovelEngine(
+            ctx, dev.asfakul.yumeiro.sources.novel.NovelPlugin("r75ln", "R75", "https://example.org/", "en", "1", "", ""), code, http,
+        )
+        val out = try { engine.call("probe", emptyList()) } finally { engine.close() }
+        Log.i("MTDeviceTest", "R75_LNREADER_MODULES $out")
+        assertEquals(Json.parseToJsonElement("""
+            {"notFound":true,"rate":"Too many requests (429). Please try again later.","challenge":true,"moved":true,
+             "picker":"Picker","x":"XCheckbox","enc":"a%20b%2F%C3%A7","utf8":"ŝ€𝄞","fallback":true}
+        """), out)
+        // A real v3 plugin that requires '@libs/pluginError' (its toPath() needs no network).
+        val url = "https://raw.githubusercontent.com/lnreader/lnreader-plugins/plugins/v3.0.0/.js/src/plugins/english/asianovel.js"
+        val src = http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { it.body.string() }
+        org.junit.Assert.assertTrue("the plugin requires @libs/pluginError", "@libs/pluginError" in src)
+        val real = dev.asfakul.yumeiro.sources.novel.NovelEngine(
+            ctx, dev.asfakul.yumeiro.sources.novel.NovelPlugin("asianovel", "Asianovel", "https://www.asianovel.net/", "en", "1", url, ""), src, http,
+        )
+        val path = try {
+            real.call("toPath", listOf(kotlinx.serialization.json.JsonPrimitive("https://www.asianovel.net/story/r75/")))
+        } finally { real.close() }
+        Log.i("MTDeviceTest", "R75_LNREADER_REAL $path")
+        assertEquals(kotlinx.serialization.json.JsonPrimitive("story/r75/"), path)
+        Log.i("MTDeviceTest", "R75_LNREADER_RESULT PASS")
+    }
 }
