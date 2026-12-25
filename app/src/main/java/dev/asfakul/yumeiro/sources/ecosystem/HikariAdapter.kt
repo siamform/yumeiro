@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.sources.ecosystem
 
 import android.content.Context
+import android.util.Log
 import com.hikari.ext.HikariCatalog
 import com.hikari.ext.HikariEpisode
 import com.hikari.ext.HikariMedia
@@ -37,6 +38,7 @@ import dev.asfakul.yumeiro.online.ExtensionReview
 import dev.asfakul.yumeiro.online.ExtensionScanner
 import dev.asfakul.yumeiro.sources.SourceHub
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -52,8 +54,10 @@ import java.util.zip.ZipFile
  * the same scanner as CloudStream extensions before it is loaded, saved read-only, opened with a
  * [PathClassLoader] like CloudStream plugins, and mapped onto [MainAPI] so it shows up as a normal
  * source: catalogs become Home rows, then search, details, episodes and streams. Not supported
- * (reported, not faked): torrents, YouTube ids and external-player links; the bundle files that
- * pack CloudStream plugins (Yumeiro runs those from their own CloudStream repositories).
+ * (reported, not faked): torrents, YouTube ids and external-player links. The big bundle files (CNC Verse,
+ * Phisher, over the 2 MB file cap) are not offered: Yumeiro runs their plugins from their CloudStream repositories.
+ * r75: a bundle that is offered ("Anime": several provider classes, the CloudStream plugins it carries run by its
+ * own bridge) installs after the review sheet, and each class becomes its own source ([buildAll]).
  */
 object HikariAdapter : RuntimeAdapter {
     override val ecosystem = SourceHub.Ecosystem.HIKARI
@@ -65,26 +69,6 @@ object HikariAdapter : RuntimeAdapter {
     private const val ACCEPTED = "accepted"
 
     override fun required(p: PluginEntry): Set<String> = setOf(HikariRepoParser.FILE)
-
-    private val ExtensionScanner.Report.dangers get() = findings.filter { it.level == ExtensionScanner.Level.DANGER }.map { it.title }
-
-    /**
-     * mainClass from manifest.json; refuses bundles, and files the extension scanner calls dangerous unless the user
-     * already accepted them on the review sheet ([reviewed], see [prepare]).
-     */
-    fun inspect(file: File, reviewed: Boolean = false): String {
-        if (!reviewed) {
-            val report = ExtensionScanner.scan(file.readBytes())
-            require(report.level != ExtensionScanner.Level.DANGER) { "Blocked by the extension check: " + report.dangers.joinToString().ifBlank { "dangerous code" } }
-        }
-        ZipFile(file).use { z ->
-            require(z.entries().asSequence().none { it.name.endsWith(".cs3", true) }) { "This file bundles CloudStream plugins: add their CloudStream repository instead" }
-            val m = z.getEntry("manifest.json") ?: error("This extension has no manifest.json")
-            require(m.size in 1..64 * 1024) { "manifest.json is too big" }
-            val o = RepoFormats.json.parseToJsonElement(z.getInputStream(m).use { it.readBytes().decodeToString() }) as? JsonObject ?: error("manifest.json is not valid")
-            return (o["mainClass"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } ?: error("manifest.json has no mainClass")
-        }
-    }
 
     /**
      * r75: the same rule as a CloudStream install ([ExtensionReview]). Before, a dangerous finding refused the file
@@ -102,20 +86,37 @@ object HikariAdapter : RuntimeAdapter {
         val ok = ExtensionReview.quietGate(ExtensionReview.Mode.IF_RISKY, false, report, null) || (report.readable && accepted.containsAll(danger)) ||
             ExtensionReview.decide(ExtensionReview.Mode.IF_RISKY, plugin.name, null, plugin.repoUrl, accepted.isNotEmpty(), report, plugin.key)
         if (!ok) throw ExtensionReview.Declined(plugin.name)
-        return buildJsonObject { put("mainClass", inspect(file, reviewed = true)); put(ACCEPTED, JsonArray(danger.map(::JsonPrimitive))) }
+        return buildJsonObject { put("mainClass", JsonArray(HikariManifest.classes(file, reviewed = true).map(::JsonPrimitive))); put(ACCEPTED, JsonArray(danger.map(::JsonPrimitive))) }
     }
 
-    override fun build(context: Context, plugin: EcosystemRegistry.Installed, dir: File, displayName: String): MainAPI {
+    override fun build(context: Context, plugin: EcosystemRegistry.Installed, dir: File, displayName: String): MainAPI? =
+        buildAll(context, plugin, dir) { displayName }.firstOrNull()
+
+    /**
+     * One source per provider class. A bundle's classes share one loader; a class that fails to load is left out
+     * (logged), and only when none loads does the plugin fail, with the first error.
+     */
+    override fun buildAll(context: Context, plugin: EcosystemRegistry.Installed, dir: File, nameOf: (String) -> String): List<MainAPI> {
         HikariHost.app = context.applicationContext
         val file = File(dir, HikariRepoParser.FILE)
-        val main = (plugin.extra["mainClass"] as? JsonPrimitive)?.contentOrNull ?: inspect(file)
+        val mains = HikariManifest.classesOf(plugin.extra["mainClass"]).ifEmpty { HikariManifest.classes(file) }
         // Android 14+ refuses to load writable code files.
         runCatching { file.setReadOnly() }
         val loader = PathClassLoader(file.absolutePath, context.classLoader)
-        val cls = loader.loadClass(main)
-        val instance = runCatching { cls.getField("INSTANCE").get(null) }.getOrNull() ?: cls.getDeclaredConstructor().newInstance()
-        val p = instance as? HikariProvider ?: error("$main is not a Hikari provider")
-        return HikariProviderApi(p, plugin, displayName, EcosystemRegistry.isAdult(plugin))
+        val made = mains.map { main ->
+            runCatching {
+                val cls = loader.loadClass(main)
+                val instance = runCatching { cls.getField("INSTANCE").get(null) }.getOrNull() ?: cls.getDeclaredConstructor().newInstance()
+                instance as? HikariProvider ?: error("$main is not a Hikari provider")
+            }.onFailure { Log.w("HikariAdapter", "${plugin.key} $main: ${it.javaClass.simpleName} ${it.message}") }
+        }
+        val ok = made.mapNotNull { it.getOrNull() }
+        if (ok.isEmpty()) throw made.firstNotNullOfOrNull { it.exceptionOrNull() } ?: IllegalStateException("manifest.json has no mainClass")
+        val adult = EcosystemRegistry.isAdult(plugin)
+        return ok.map { p ->
+            val wanted = if (mains.size == 1) plugin.name else plugin.name + " · " + (runCatching { p.name }.getOrNull()?.takeIf { it.isNotBlank() } ?: plugin.name)
+            HikariProviderApi(p, plugin, nameOf(wanted), adult)
+        }
     }
 
     // region mapping (pure, unit-tested)
@@ -176,6 +177,39 @@ object HikariAdapter : RuntimeAdapter {
     }
 
     // endregion
+}
+
+/** The titles of the scanner's dangerous findings. */
+private val ExtensionScanner.Report.dangers get() = findings.filter { it.level == ExtensionScanner.Level.DANGER }.map { it.title }
+
+/** Reads a `.hiki` file's manifest.json for [HikariAdapter]. */
+internal object HikariManifest {
+    /**
+     * The provider classes manifest.json names: `mainClass` is one class, or (r75) a list for a bundle that runs
+     * several CloudStream plugins through Hikari's bridge (the "Anime" file). Unless the user already accepted the
+     * file on the review sheet ([reviewed], see [HikariAdapter.prepare]), files the extension scanner calls dangerous and files
+     * that pack `.cs3` plugins are refused, as before.
+     */
+    fun classes(file: File, reviewed: Boolean = false): List<String> {
+        if (!reviewed) {
+            val report = ExtensionScanner.scan(file.readBytes())
+            require(report.level != ExtensionScanner.Level.DANGER) { "Blocked by the extension check: " + report.dangers.joinToString().ifBlank { "dangerous code" } }
+        }
+        ZipFile(file).use { z ->
+            require(reviewed || z.entries().asSequence().none { it.name.endsWith(".cs3", true) }) { "This file bundles CloudStream plugins: add their CloudStream repository instead" }
+            val m = z.getEntry("manifest.json") ?: error("This extension has no manifest.json")
+            require(m.size in 1..64 * 1024) { "manifest.json is too big" }
+            val o = RepoFormats.json.parseToJsonElement(z.getInputStream(m).use { it.readBytes().decodeToString() }) as? JsonObject ?: error("manifest.json is not valid")
+            return classesOf(o["mainClass"]).ifEmpty { error("manifest.json has no mainClass") }
+        }
+    }
+
+    /** `mainClass`: one class name or a list of them; blanks and repeats dropped. */
+    fun classesOf(e: JsonElement?): List<String> = when (e) {
+        is JsonArray -> e.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+        is JsonPrimitive -> listOfNotNull(e.contentOrNull)
+        else -> emptyList()
+    }.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 }
 
 internal class HikariProviderApi(
