@@ -671,6 +671,7 @@ internal object SearchHistory {
     // SEARCH-ML-1: kept as a JSON array, so a search with line breaks stays one search (see SearchHistoryCodec).
     fun load(c: Context): List<String> = dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.decode(prefs(c).getString(KEY, ""))
     fun add(c: Context, q: String) {
+        if (dev.asfakul.yumeiro.security.Privacy.incognito.value) return // 22-Dec item 62-D
         val t = dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.clean(q).ifEmpty { return }
         val list = dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.push(load(c), t, 12)
         prefs(c).edit().putString(KEY, dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.encode(list)).apply()

@@ -161,6 +161,7 @@ class MusicPlayerManager(
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val currentIndex = player.currentMediaItemIndex
+            noteTasteOutcome(reason)
             if (currentIndex in currentQueue.indices) {
                 val track = currentQueue[currentIndex]
                 _playbackState.update {
@@ -423,7 +424,26 @@ class MusicPlayerManager(
         }
     }
 
-    fun playNext(picked: AudioTrack) = safely("play next") {
+// 22-Dec items 60-E / 61: the song that was playing and since when, to tell a full play from an early skip.
+    private var tasteTrack: AudioTrack? = null
+    private var tasteSince = 0L
+
+    private fun noteTasteOutcome(reason: Int) {
+        val prev = tasteTrack
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (prev != null && reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) {
+            val o = dev.asfakul.yumeiro.intel.MusicTaste.outcome(
+                now - tasteSince,
+                ended = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO,
+                repeated = reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT,
+            )
+            dev.asfakul.yumeiro.intel.MusicTaste.record(context, prev.id, prev.artist, o)
+        }
+        tasteTrack = currentQueue.getOrNull(player.currentMediaItemIndex)
+        tasteSince = now
+    }
+
+        fun playNext(picked: AudioTrack) = safely("play next") {
         val track = dev.asfakul.yumeiro.music.SongEdits.apply(picked)
         if (currentQueue.isEmpty() || player.mediaItemCount == 0) {
             playTrack(track, listOf(track))
@@ -453,13 +473,14 @@ class MusicPlayerManager(
 
     /** 22-Dec items 60-B/C: songs marked Don't play again or snoozed leave a queue (not the one picked by hand). */
     private fun playable(queue: List<AudioTrack>, picked: String?): List<AudioTrack> = runCatching {
-        dev.asfakul.yumeiro.intel.Interest.playable(dev.asfakul.yumeiro.intel.Interest.snapshot(context), queue, picked, { it.id }, { it.artist }, System.currentTimeMillis())
+        dev.asfakul.yumeiro.intel.Interest.playable(dev.asfakul.yumeiro.intel.Interest.snapshot(context), queue, picked, System.currentTimeMillis()) { it.id to it.artist }
     }.getOrDefault(queue)
 
 /** 22-Dec item 60-A: Play next / Move to end of a queued song (the playing one keeps playing). */
     fun moveInQueue(from: Int, target: Int) = safely("move in queue") {
         val to = if (target < 0) currentQueue.lastIndex else target // -1 = Move to end
-        if (from in currentQueue.indices && to in currentQueue.indices && from != to && from < player.mediaItemCount && to < player.mediaItemCount) {
+        val inRange = from in currentQueue.indices && to in currentQueue.indices && maxOf(from, to) < player.mediaItemCount
+        if (inRange && from != to) {
             currentQueue = dev.asfakul.yumeiro.music.QueueSwipe.moved(currentQueue, from, to)
             player.moveMediaItem(from, to)
             _playbackState.update { it.copy(queue = currentQueue, currentQueueIndex = player.currentMediaItemIndex) }

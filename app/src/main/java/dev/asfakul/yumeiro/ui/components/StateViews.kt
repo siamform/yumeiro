@@ -143,12 +143,16 @@ object AppMessages {
 
     /** 22-Dec item 58-E: a feedback change with Undo for 3 s (longer when the system asks for it, accessibility). */
     const val UNDO_MS = 3_000L
-    fun undo(context: android.content.Context?, text: String, undoLabel: String, action: () -> Unit) =
-        post(context, text, Kind.INFO, undoLabel, action, quiet = false, durationMs = UNDO_MS)
+    fun undo(context: android.content.Context?, text: String, undoLabel: String, action: () -> Unit) {
+        if (Looper.myLooper() !== Looper.getMainLooper()) { main.post { undo(context, text, undoLabel, action) }; return }
+        post(context, text, Kind.INFO, undoLabel, action, quiet = false)
+        val cur = _current.value
+        if (cur != null && cur.text == text.take(240) && cur.action === action) _current.value = cur.copy(id = seq.incrementAndGet(), durationMs = UNDO_MS)
+    }
 
     private fun post(
         context: android.content.Context?, text: String, kind: Kind,
-        actionLabel: String?, action: (() -> Unit)?, quiet: Boolean, durationMs: Long? = null,
+        actionLabel: String?, action: (() -> Unit)?, quiet: Boolean,
     ) {
         if (text.isBlank()) return
         // r48 item 30: every error message the user sees goes to the diagnostics log (once per text per 30 s).
@@ -161,10 +165,10 @@ object AppMessages {
         // when the screen was destroyed). The check-then-set of [waiting] and [_current] below also raced
         // between threads. All message state now changes on the main thread only.
         if (Looper.myLooper() !== Looper.getMainLooper()) {
-            main.post { post(context, text, kind, actionLabel, action, quiet, durationMs) }
+            main.post { post(context, text, kind, actionLabel, action, quiet) }
             return
         }
-        val duration = durationMs ?: if (actionLabel != null || kind == Kind.ERROR) 4_500L else 2_600L
+        val duration = if (actionLabel != null || kind == Kind.ERROR) 4_500L else 2_600L
         if (hosts > 0 && quiet && _current.value != null) {
             waiting = Message(seq.incrementAndGet(), text.take(240), kind, actionLabel, action, duration, quiet = true)
         } else if (hosts > 0) {

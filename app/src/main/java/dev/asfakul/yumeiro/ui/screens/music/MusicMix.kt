@@ -127,10 +127,21 @@ fun MusicMixScreen(
     val p = LocalMtPalette.current
 
     // Artists this phone plays most: the seeds for "Because you play…".
-    val seeds = remember(mostPlayed, tracks) {
-        (mostPlayed + tracks).map { it.artist }.filter { it.isNotBlank() && !it.equals("<unknown>", true) && !it.equals("Unknown artist", true) }
-            .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.take(2)
+    // 22-Dec item 61: the on-device taste profile (full plays, repeats, early skips) and Recommend more / Don't
+    // recommend choose the seeds first; the old most-played order fills the rest.
+    val feedback by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
+    val seeds = remember(mostPlayed, tracks, feedback) {
+        val fallback = (mostPlayed + tracks).map { it.artist }.filter { it.isNotBlank() && !it.equals("<unknown>", true) && !it.equals("Unknown artist", true) }
+            .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
+        val creators = feedback.weights.values.filter { it.creator && it.kind == dev.asfakul.yumeiro.intel.Interest.Kind.MUSIC }
+        dev.asfakul.yumeiro.intel.MusicTaste.seeds(
+            dev.asfakul.yumeiro.intel.MusicTaste.profile(context), fallback,
+            more = creators.filter { it.lean == dev.asfakul.yumeiro.intel.Interest.Lean.MORE }.map { it.name }.toSet(),
+            less = creators.filter { it.lean == dev.asfakul.yumeiro.intel.Interest.Lean.LESS }.map { it.name }.toSet(), max = 2,
+        )
     }
+    fun keep(id: String, artist: String) = !feedback.blockedSong(id, artist, System.currentTimeMillis()) &&
+        feedback.lean(dev.asfakul.yumeiro.intel.Interest.Kind.MUSIC, artist, creator = true) >= 0
     var quick by remember { mutableStateOf<List<YtItem>>(emptyList()) }
     var because by remember { mutableStateOf<List<Pair<String, List<YtItem>>>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -139,20 +150,20 @@ fun MusicMixScreen(
         loading = true
         val home = runCatching { dev.asfakul.yumeiro.youtube.music.YtMusicApi.home(context) }.getOrNull()
         quick = home?.shelves.orEmpty().flatMap { it.items }.filterIsInstance<dev.asfakul.yumeiro.youtube.music.YmItem.Song>()
-            .filter { !it.video }.distinctBy { it.videoId }.take(40).map { it.toYt() }
+            .filter { !it.video }.distinctBy { it.videoId }.take(40).map { it.toYt() }.filter { keep(it.id, it.channel) }
         because = seeds.mapNotNull { artist ->
             val page = runCatching { dev.asfakul.yumeiro.youtube.music.YtMusicApi.search(context, artist, dev.asfakul.yumeiro.youtube.music.YtMusicApi.Filter.SONGS) }.getOrNull()
-            val songs = page?.shelves.orEmpty().flatMap { it.items }.filterIsInstance<dev.asfakul.yumeiro.youtube.music.YmItem.Song>().take(15).map { it.toYt() }
+            val songs = page?.shelves.orEmpty().flatMap { it.items }.filterIsInstance<dev.asfakul.yumeiro.youtube.music.YmItem.Song>().take(15).map { it.toYt() }.filter { keep(it.id, it.channel) }
             if (songs.isEmpty()) null else artist to songs
         }
         loading = false
     }
-    val onlinePool = remember(quick, because, onlineSongs) {
-        (quick + because.flatMap { it.second } + onlineSongs.take(20)).distinctBy { it.id }
+    val onlinePool = remember(quick, because, onlineSongs, feedback) {
+        (quick + because.flatMap { it.second } + onlineSongs.take(20)).distinctBy { it.id }.filter { keep(it.id, it.channel) }
     }
     // One device song, one online song, repeated: a real mix rather than two lists glued together.
-    val woven: List<MixEntry> = remember(tracks, onlinePool) {
-        val dev = tracks.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay())).take(40)
+    val woven: List<MixEntry> = remember(tracks, onlinePool, feedback) {
+        val dev = tracks.filter { keep(it.id, it.artist) }.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay())).take(40)
         val net = onlinePool.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay() + 7)).take(40)
         buildList {
             val n = maxOf(dev.size, net.size)

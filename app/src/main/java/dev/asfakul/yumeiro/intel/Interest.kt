@@ -128,8 +128,8 @@ object Interest {
      * Pure, 60-B/C: a queue without songs the user said not to play again or snoozed (song or whole artist). The one
      * the user picked ([picked] id) always stays: choosing a song by hand plays it.
      */
-    fun <T> playable(s: Snapshot, queue: List<T>, picked: String?, keyOf: (T) -> String, artistOf: (T) -> String, now: Long): List<T> =
-        if (s.songs.isEmpty()) queue else queue.filter { keyOf(it) == picked || !s.blockedSong(keyOf(it), artistOf(it), now) }
+    fun <T> playable(s: Snapshot, queue: List<T>, picked: String?, now: Long, keyAndArtist: (T) -> Pair<String, String>): List<T> =
+        if (s.songs.isEmpty()) queue else queue.filter { val (k, a) = keyAndArtist(it); k == picked || !s.blockedSong(k, a, now) }
 
     internal fun id(kind: Kind, key: String) = kind.code + "#" + key
     internal fun wid(kind: Kind, name: String, creator: Boolean) = (if (creator) "c" else "t") + "#" + kind.code + "#" + fold(name)

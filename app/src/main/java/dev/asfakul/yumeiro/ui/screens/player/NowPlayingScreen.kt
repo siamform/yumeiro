@@ -157,10 +157,6 @@ fun NowPlayingScreen(
     onPlayQueueIndex: (Int) -> Unit,
     onDismissError: () -> Unit,
     onOpenEqualizer: () -> Unit = {},
-    /** 22-Dec item 60: remove a song from the queue (its menu: Remove, Don't play again, Snooze). */
-    onRemoveQueueIndex: (Int) -> Unit = {},
-    /** 22-Dec item 60-A: Play next / Move to end (from, to). */
-    onMoveQueue: (Int, Int) -> Unit = { _, _ -> },
     positionMs: () -> Long = { playbackState.currentPositionMs },
     onMoreOptions: (() -> Unit)? = null,
     sleepTimer: dev.asfakul.yumeiro.player.SleepTimer? = null,
@@ -300,7 +296,7 @@ fun NowPlayingScreen(
                             onSeek = onSeek,
                             onReload = { lyricsReload++ },
                         )
-                        PANEL_QUEUE -> QueuePanel(playbackState, onPlayQueueIndex, QueueOps(onRemoveQueueIndex, onMoveQueue))
+                        PANEL_QUEUE -> QueuePanel(playbackState, onPlayQueueIndex, LocalQueueOps.current)
                         PANEL_INFO -> if (track != null) SongInfoPanel(track, playbackState.audioCodec, playbackState.durationMs) else EmptyPanel(tr(R.string.nothing_is_playing, "Nothing is playing"))
                         else -> ArtworkPanel(
                             track = track,

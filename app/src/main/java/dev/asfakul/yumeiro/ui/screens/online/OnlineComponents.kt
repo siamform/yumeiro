@@ -239,16 +239,17 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
         .onPreviewKeyEvent { e ->
             if (e.key == Key.Menu && e.type == KeyEventType.KeyUp) { sheet = true; true } else e.key == Key.Menu
         }
-        .combinedClickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = { sheet = true }, onLongClickLabel = tr(R.string.watch_later_or_favorite, "Watch later or Favorite"))
+        .combinedClickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = { tappedImpression(ctx, item); onClick() }, onLongClick = { sheet = true }, onLongClickLabel = tr(R.string.watch_later_or_favorite, "Watch later or Favorite"))
     else Modifier.clickable(interactionSource = pressSource, indication = androidx.compose.material3.ripple(), onClick = onClick)
     if (sheet) PosterActionsSheet(item) { sheet = false }
+    if (actions && progress == null && LocalHomeImpressions.current) HomeImpression(item)
     Column((modifier ?: Modifier.width(w)).yuEntrance("poster_" + item.key).yuPressScale(pressSource).clip(yuRound(14)).then(press).testTag("online_poster").feedCard("poster", item.key).padding(bottom = 10.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(if (horizontal) 16f / 9f else 2f / 3f).clip(yuRound(14))) {
             PosterImage(item.posterUrl, item.posterHeaders, Modifier.fillMaxSize())
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f)))))
             PosterTags(item, compact = true, onVersion = { want -> dev.asfakul.yumeiro.online.VersionHint.set(item.url, want); onClick() })
             dev.asfakul.yumeiro.ui.components.ScoreBadge(item.score, Modifier.align(Alignment.TopEnd))
-            PosterMark(mark, Modifier.align(Alignment.BottomEnd).padding(bottom = if (progress != null && progress > 0f) 3.dp else 0.dp))
+            PosterMark(mark, Modifier.align(Alignment.BottomEnd).padding(bottom = if (progress != null && progress > 0f) 3.dp else 0.dp), interested = actions && item.isInterested())
             if (actions && LocalQuickHide.current && !dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) QuickHideX(item, Modifier.align(Alignment.BottomStart))
             if (progress != null && progress > 0f) {
                 Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {
@@ -477,6 +478,13 @@ private const val SpacerLine = " "
 /** Item 58-F: on (Settings > Privacy > Quick hide on cards, off by default) where Home provides it. */
 internal val LocalQuickHide = androidx.compose.runtime.staticCompositionLocalOf { false }
 
+/**
+ * Item 64: true only on Home's discovery rows. With Settings > Privacy > Auto-detect on (off by default), a card shown
+ * there 5 times without a tap is marked "Non-interacted, low signal". Library, Downloads, History and Continue
+ * watching never count (no provider there; a card with progress is skipped).
+ */
+internal val LocalHomeImpressions = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** Item 58-F: the small x on a Home card: Not interested in one tap, with Undo. */
 @Composable
 private fun QuickHideX(item: OnlineItem, modifier: Modifier) {
@@ -493,4 +501,25 @@ private fun QuickHideX(item: OnlineItem, modifier: Modifier) {
             .testTag("poster_quick_hide").semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { Icon(androidx.compose.material.icons.Icons.Default.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+}
+
+/** Item 64: counts one Home impression of this card (off unless Auto-detect is on; never under Incognito). */
+@Composable
+private fun HomeImpression(item: OnlineItem) {
+    val ctx = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(item.api, item.url) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            if (dev.asfakul.yumeiro.intel.Interest.snapshot(ctx).autoDetect) {
+                val t = item.interestTarget()
+                dev.asfakul.yumeiro.intel.Interest.impression(ctx, t.kind, t.key, t.title)
+            }
+        }
+    }
+}
+
+/** Item 64: a tap clears the card's impression count (only kept while Auto-detect is on). */
+private fun tappedImpression(ctx: android.content.Context, item: OnlineItem) {
+    if (!dev.asfakul.yumeiro.intel.Interest.state.value.autoDetect) return
+    val t = item.interestTarget()
+    runCatching { dev.asfakul.yumeiro.intel.Interest.impression(ctx, t.kind, t.key, t.title, tapped = true) }
 }

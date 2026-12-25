@@ -1968,6 +1968,9 @@ fun MTPlayerApp(
             enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(280, easing = FastOutSlowInEasing)),
             exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(280, easing = FastOutSlowInEasing)) // OWN-14: as long as the way in
         ) {
+            // 22-Dec item 60: Remove / Play next / Move to end for queued songs.
+            val queueOps = remember(viewModel) { dev.asfakul.yumeiro.ui.screens.player.QueueOps(viewModel::removeFromQueue, viewModel::moveInQueue) }
+            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.screens.player.LocalQueueOps provides queueOps) {
             NowPlayingScreen(
                 playbackState = playbackState,
                 positionMs = positionProvider,
@@ -1980,8 +1983,6 @@ fun MTPlayerApp(
                 onCycleRepeat = viewModel::cycleRepeatMode,
                 onToggleFavorite = viewModel::onToggleFavorite,
                 onPlayQueueIndex = viewModel::playQueueIndex,
-                onRemoveQueueIndex = viewModel::removeFromQueue,
-                onMoveQueue = viewModel::moveInQueue,
                 onDismissError = viewModel::clearPlaybackError,
                 onOpenEqualizer = {
                     viewModel.closeNowPlaying()
@@ -1990,6 +1991,7 @@ fun MTPlayerApp(
                 onMoreOptions = { playbackState.currentTrack?.let(viewModel::openTrackOptions) },
                 sleepTimer = viewModel.sleepTimer,
             )
+            }
         }
 
         // r44 music: a long-press on a YouTube Music song opens this same sheet.

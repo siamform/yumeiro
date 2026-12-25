@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.player
 
+import androidx.compose.material.icons.filled.MoreVert
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -43,7 +44,10 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /** What a queue row can do to the queue (22-Dec item 60-A). move(from, -1) = Move to end. */
-internal class QueueOps(val remove: (Int) -> Unit, val move: (Int, Int) -> Unit)
+class QueueOps(val remove: (Int) -> Unit, val move: (Int, Int) -> Unit)
+
+/** The app provides the real queue actions around Now Playing (kept out of NowPlayingScreen's parameters). */
+val LocalQueueOps = androidx.compose.runtime.staticCompositionLocalOf { QueueOps({}, { _, _ -> }) }
 
 /** Runs a swipe or menu action on the queued song at [index] while [current] plays. */
 internal fun runSwipe(c: Context, a: QueueSwipe.Action, index: Int, current: Int, ops: QueueOps) {

@@ -422,7 +422,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearWatchHistory() { viewModelScope.launch { repository.clearWatchHistory() } }
-    fun clearListeningHistory() { viewModelScope.launch { repository.clearListeningHistory() } }
+    fun clearListeningHistory() { dev.asfakul.yumeiro.intel.MusicTaste.clear(getApplication()); viewModelScope.launch { repository.clearListeningHistory() } }
     /** r36 B5: drops [ids] from "Played recently" (null = all of it) and returns the list before, for Undo. */
     fun removeRecentlyPlayed(ids: Set<String>?): List<String> {
         val before = repository.recentlyPlayedIds()

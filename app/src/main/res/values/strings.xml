@@ -6246,6 +6246,9 @@
     <string name="fb_show_more_of">Show more %1$s</string>
     <string name="fb_show_less_of">Show less %1$s</string>
     <string name="fb_move_to_end">Move to end</string>
+    <string name="fb_hidden_in_playlist">Hidden in this playlist</string>
+    <string name="fb_hide_in_playlist">Hide in this playlist</string>
+    <string name="fb_show_in_playlist">Show in this playlist</string>
     <string name="fb_moved_next">Plays next</string>
     <string name="fb_moved_end">Moved to the end</string>
     <string name="fb_queue_group">Queue</string>

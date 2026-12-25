@@ -110,3 +110,12 @@ private fun InterestLeanRows(t: InterestTarget, done: InterestDone) {
         done(dev.asfakul.yumeiro.intel.Interest.setLike(context, t.kind, t.key, t.title, next, t.tags), if (next == null) removed else lessNoted, null)
     }
 }
+
+/** Item 58-A: true when the user marked this poster's title Interested (drives the small thumb on the card). */
+@Composable
+internal fun OnlineItem.isInterested(): Boolean {
+    val snap by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
+    val k = interestKind()
+    val key = remember(api, url) { dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(api, url) }
+    return snap.mark(k, key)?.state == dev.asfakul.yumeiro.intel.Interest.State.INTERESTED
+}

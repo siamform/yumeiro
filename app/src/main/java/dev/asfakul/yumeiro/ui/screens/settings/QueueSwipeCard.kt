@@ -47,7 +47,10 @@ internal fun QueueSwipeCard() {
         QueueSwipe.Action.entries.forEach { a ->
             YuMenuItem(
                 text = { Text(queueSwipeLabel(a)) },
-                onClick = { if (side != null) QueueSwipe.set(context, side, a); picking = null },
+                onClick = {
+                    side?.let { QueueSwipe.set(context, it, a) }
+                    picking = null
+                },
                 modifier = Modifier.testTag("queue_swipe_pick_${a.code}"),
             )
         }
