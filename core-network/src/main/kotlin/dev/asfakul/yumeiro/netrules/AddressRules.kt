@@ -14,16 +14,24 @@ import java.net.InetAddress
  */
 object AddressRules {
     /** Loopback, unspecified, private (10/8, 172.16/12, 192.168/16), CGNAT 100.64/10, link-local, unique-local IPv6. */
-    fun isBogon(a: InetAddress): Boolean {
-        val b = a.address
-        if (b.size == 16) return a.isAnyLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress || a.isSiteLocalAddress || (b[0].toInt() and 0xFE) == 0xFC
-        if (b.size != 4) return false
+    fun isBogon(a: InetAddress): Boolean = when (a.address.size) {
+        16 -> isOwnV6(a)
+        4 -> isOwnV4(a.address)
+        else -> false
+    }
+
+    private fun isOwnV6(a: InetAddress): Boolean =
+        a.isAnyLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress || a.isSiteLocalAddress || (a.address[0].toInt() and 0xFE) == 0xFC
+
+    private fun isOwnV4(b: ByteArray): Boolean {
         val o0 = b[0].toInt() and 0xFF
         val o1 = b[1].toInt() and 0xFF
-        return o0 == 0 || o0 == 127 || o0 == 10 ||
-            (o0 == 192 && o1 == 168) || (o0 == 172 && o1 in 16..31) ||
-            (o0 == 100 && o1 in 64..127) || (o0 == 169 && o1 == 254)
+        return o0 == 0 || o0 == 127 || o0 == 10 || (o0 == 192 && o1 == 168) || inRange(o0, o1)
     }
+
+    /** 172.16/12, CGNAT 100.64/10, link-local 169.254/16. */
+    private fun inRange(o0: Int, o1: Int): Boolean =
+        (o0 == 172 && o1 in 16..31) || (o0 == 100 && o1 in 64..127) || (o0 == 169 && o1 == 254)
 
     /** A bogon or multicast: script requests must never reach it (SRC-2). */
     fun isPrivate(a: InetAddress): Boolean = a.isMulticastAddress || isBogon(a)
