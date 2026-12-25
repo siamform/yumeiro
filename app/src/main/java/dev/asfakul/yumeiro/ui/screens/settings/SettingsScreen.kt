@@ -600,6 +600,7 @@ private fun CategoryPage(
                 Category.PRIVACY -> {
                     item("lock") { PrivacyLockSections() }
                     item("perm") { GroupLabel(tr(R.string.permissions, "Permissions")); PermissionsCard(onMediaGranted = onRescanClick) }
+                    item("feedback") { GroupLabel(tr(R.string.fb_manage, "Manage my feedback")); ManageFeedbackCard() } // 22-Dec item 63
                     item("data") { GroupLabel(tr(R.string.clear_data, "Clear data")); PrivacyDataCard(onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory) }
                 }
                 Category.UPDATES -> item("c") { UpdateSettingsCard() }

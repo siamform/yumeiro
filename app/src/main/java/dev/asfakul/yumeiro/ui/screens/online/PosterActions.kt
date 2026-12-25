@@ -128,7 +128,7 @@ internal fun PosterActionsSheet(item: OnlineItem, onDismiss: () -> Unit) {
                 if (mark?.favorite == true) tr(R.string.remove_from_favorites, "Remove from Favorites") else tr(R.string.favorite, "Favorite"),
                 FavoritePink, "poster_actions_favorite", null,
             ) { act(true) }
-            InterestRows(item.interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(item.api, item.url), item.name, emptyList(), onDismiss, dev.asfakul.yumeiro.intel.TasteRefs.online(item.api, item.url, item.name, item.posterUrl, item.type))
+            InterestRows(item.interestTarget(), onDismiss)
         }
     }
     if (LocalTvMode.current) {
@@ -170,64 +170,85 @@ internal fun OnlineItem.interestKind(): dev.asfakul.yumeiro.intel.Interest.Kind 
     else -> dev.asfakul.yumeiro.intel.Interest.Kind.VIDEO
 }
 
+/** Items 58/59: the title the interest rows act on ([taste]: its taste-engine entry, so For You learns too). */
+internal data class InterestTarget(
+    val kind: dev.asfakul.yumeiro.intel.Interest.Kind, val key: String, val title: String,
+    val tags: List<String> = emptyList(), val taste: dev.asfakul.yumeiro.intel.TasteSignals.Ref? = null,
+)
+
+internal fun OnlineItem.interestTarget() = InterestTarget(
+    interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(api, url), name,
+    taste = dev.asfakul.yumeiro.intel.TasteRefs.online(api, url, name, posterUrl, type),
+)
+
 /**
  * Items 58-B / 59-A: Interested, Not interested (or Remove preference on the one that is set), More like this and
- * Less like this, the same rows on every long-press sheet. Each acts, closes and shows a message with Undo.
+ * Less like this, the same rows on every long-press sheet and on the title page. Each acts, closes and shows a
+ * message with Undo.
  */
 @Composable
-internal fun InterestRows(
-    kind: dev.asfakul.yumeiro.intel.Interest.Kind, key: String, title: String, tags: List<String>, onDismiss: () -> Unit,
-    /** The taste engine's entry of this title: Not interested also counts against similar picks in For You. */
-    taste: dev.asfakul.yumeiro.intel.TasteSignals.Ref? = null,
-) {
+internal fun InterestRows(t: InterestTarget, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val snap by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
-    remember(key) { dev.asfakul.yumeiro.intel.Interest.snapshot(context) }
-    val state = snap.mark(kind, key)?.state
-    val lean = snap.likes[dev.asfakul.yumeiro.intel.Interest.id(kind, key)]?.lean
     val undo = tr(R.string.hx_undo, "Undo")
-    fun done(before: dev.asfakul.yumeiro.intel.Interest.Snapshot, msg: String, tasteUndo: (() -> Unit)? = null) {
+    val done: (dev.asfakul.yumeiro.intel.Interest.Snapshot, String, (() -> Unit)?) -> Unit = { before, msg, tasteUndo ->
         AppMessages.show(context, msg, actionLabel = undo, action = { dev.asfakul.yumeiro.intel.Interest.restore(context, before); tasteUndo?.invoke() })
         onDismiss()
     }
+    remember(t.key) { dev.asfakul.yumeiro.intel.Interest.snapshot(context) }
+    InterestStateRows(t, done)
+    InterestLeanRows(t, done)
+}
+
+private typealias InterestDone = (dev.asfakul.yumeiro.intel.Interest.Snapshot, String, (() -> Unit)?) -> Unit
+
+@Composable
+private fun InterestStateRows(t: InterestTarget, done: InterestDone) {
+    val context = LocalContext.current
+    val snap by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
+    val state = snap.mark(t.kind, t.key)?.state
     val inS = dev.asfakul.yumeiro.intel.Interest.State.INTERESTED
     val outS = dev.asfakul.yumeiro.intel.Interest.State.NOT_INTERESTED
     val removed = tr(R.string.fb_preference_removed, "Preference removed")
-    ActionRow(
-        Icons.Default.ThumbUp, if (state == inS) tr(R.string.fb_remove_preference, "Remove preference") else tr(R.string.fb_interested, "Interested"),
-        SpotifyGreen, if (state == inS) "fb_remove_preference" else "fb_interested", null,
-    ) {
+    val remove = tr(R.string.fb_remove_preference, "Remove preference")
+    val marked = tr(R.string.fb_marked_interested, "Marked Interested")
+    val hidden = tr(R.string.fb_hidden, "Hidden from your feeds")
+    ActionRow(Icons.Default.ThumbUp, if (state == inS) remove else tr(R.string.fb_interested, "Interested"), SpotifyGreen, if (state == inS) "fb_remove_preference" else "fb_interested", null) {
         val next = if (state == inS) null else inS
-        done(dev.asfakul.yumeiro.intel.Interest.setMark(context, kind, key, title, next), if (next == null) removed else tr(R.string.fb_marked_interested, "Marked Interested"))
+        done(dev.asfakul.yumeiro.intel.Interest.setMark(context, t.kind, t.key, t.title, next), if (next == null) removed else marked, null)
     }
-    ActionRow(
-        Icons.Default.VisibilityOff, if (state == outS) tr(R.string.fb_remove_preference, "Remove preference") else tr(R.string.fb_not_interested, "Not interested"),
-        TextSecondary, if (state == outS) "fb_remove_preference" else "fb_not_interested", null,
-    ) {
+    ActionRow(Icons.Default.VisibilityOff, if (state == outS) remove else tr(R.string.fb_not_interested, "Not interested"), TextSecondary, if (state == outS) "fb_remove_preference" else "fb_not_interested", null) {
         val next = if (state == outS) null else outS
-        val ts = dev.asfakul.yumeiro.intel.TasteSignals
-        val was = taste?.let { ts.get(context, it.key) }
-        if (taste != null) { if (next != null) ts.dismiss(context, taste) else if (was != null && was.dismissedAt > 0) ts.undoDismiss(context, taste.key, was.copy(dismissedAt = 0)) }
-        done(
-            dev.asfakul.yumeiro.intel.Interest.setMark(context, kind, key, title, next), if (next == null) removed else tr(R.string.fb_hidden, "Hidden from your feeds"),
-            taste?.let { t -> { ts.undoDismiss(context, t.key, was) } },
-        )
+        val tasteUndo = t.taste?.let { tasteNotInterested(context, it, next != null) }
+        done(dev.asfakul.yumeiro.intel.Interest.setMark(context, t.kind, t.key, t.title, next), if (next == null) removed else hidden, tasteUndo)
     }
+}
+
+/** Not interested also counts in the taste engine (For You); returns its undo. */
+private fun tasteNotInterested(context: android.content.Context, ref: dev.asfakul.yumeiro.intel.TasteSignals.Ref, on: Boolean): () -> Unit {
+    val ts = dev.asfakul.yumeiro.intel.TasteSignals
+    val was = ts.get(context, ref.key)
+    if (on) ts.dismiss(context, ref) else if (was != null && was.dismissedAt > 0) ts.undoDismiss(context, ref.key, was.copy(dismissedAt = 0))
+    return { ts.undoDismiss(context, ref.key, was) }
+}
+
+@Composable
+private fun InterestLeanRows(t: InterestTarget, done: InterestDone) {
+    val context = LocalContext.current
+    val snap by dev.asfakul.yumeiro.intel.Interest.state.collectAsState()
+    val lean = snap.likes[dev.asfakul.yumeiro.intel.Interest.id(t.kind, t.key)]?.lean
     val more = dev.asfakul.yumeiro.intel.Interest.Lean.MORE
     val less = dev.asfakul.yumeiro.intel.Interest.Lean.LESS
-    ActionRow(
-        Icons.Default.AddCircleOutline, if (lean == more) tr(R.string.fb_remove_preference, "Remove preference") else tr(R.string.fb_more_like_this, "More like this"),
-        TextSecondary, "fb_more_like_this", null,
-    ) {
+    val removed = tr(R.string.fb_preference_removed, "Preference removed")
+    val remove = tr(R.string.fb_remove_preference, "Remove preference")
+    val moreNoted = tr(R.string.fb_more_noted, "You'll see more like this")
+    val lessNoted = tr(R.string.fb_less_noted, "You'll see less like this")
+    ActionRow(Icons.Default.AddCircleOutline, if (lean == more) remove else tr(R.string.fb_more_like_this, "More like this"), TextSecondary, "fb_more_like_this", null) {
         val next = if (lean == more) null else more
-        done(dev.asfakul.yumeiro.intel.Interest.setLike(context, kind, key, title, next, tags), if (next == null) removed else tr(R.string.fb_more_noted, "You'll see more like this"))
+        done(dev.asfakul.yumeiro.intel.Interest.setLike(context, t.kind, t.key, t.title, next, t.tags), if (next == null) removed else moreNoted, null)
     }
-    ActionRow(
-        Icons.Default.RemoveCircleOutline, if (lean == less) tr(R.string.fb_remove_preference, "Remove preference") else tr(R.string.fb_less_like_this, "Less like this"),
-        TextSecondary, "fb_less_like_this", null,
-    ) {
+    ActionRow(Icons.Default.RemoveCircleOutline, if (lean == less) remove else tr(R.string.fb_less_like_this, "Less like this"), TextSecondary, "fb_less_like_this", null) {
         val next = if (lean == less) null else less
-        done(dev.asfakul.yumeiro.intel.Interest.setLike(context, kind, key, title, next, tags), if (next == null) removed else tr(R.string.fb_less_noted, "You'll see less like this"))
+        done(dev.asfakul.yumeiro.intel.Interest.setLike(context, t.kind, t.key, t.title, next, t.tags), if (next == null) removed else lessNoted, null)
     }
 }
 

@@ -939,7 +939,7 @@ private fun InterestButton(d: OnlineDetail) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).testTag("online_interest_sheet")) {
             Text(d.name.replace('\n', ' '), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
-            InterestRows(kind, key, d.name, d.tags, { open = false }, dev.asfakul.yumeiro.intel.TasteRefs.online(d))
+            InterestRows(InterestTarget(kind, key, d.name, d.tags, dev.asfakul.yumeiro.intel.TasteRefs.online(d))) { open = false }
         }
     }
 }

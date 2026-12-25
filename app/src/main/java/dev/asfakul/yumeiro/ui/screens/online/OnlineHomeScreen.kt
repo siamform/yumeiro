@@ -667,6 +667,7 @@ fun OnlineHomeScreen(
                 // B18: Back undoes this visit's change only. Yumix that opened on the saved extension leaves on Back
                 // (it used to drop the pick, so the default never stayed).
                 androidx.activity.compose.BackHandler(enabled = selected != openedOn && (openedOn == null || openedOn in providerNames)) { selected = openedOn }
+                androidx.compose.runtime.CompositionLocalProvider(LocalQuickHide provides interest.quickHide) {
                 dev.asfakul.yumeiro.ui.components.TabSwap(selected, { n -> if (n == null) -1 else channelNames.indexOf(n) }, Modifier.fillMaxSize(), label = "yumix_channel") { sel ->
                 val listState = dev.asfakul.yumeiro.ui.components.ScrollMemory.list("online_home:" + (sel ?: ""))
                 // R35 item 5: an extension's own page hides the header on scroll too, like "All".
@@ -1006,6 +1007,7 @@ fun OnlineHomeScreen(
                         },
                     )
                     }
+                }
                 }
                 }
             }

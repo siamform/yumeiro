@@ -6,7 +6,9 @@
 package dev.asfakul.yumeiro.ui.screens.online
 
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.Close
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
 import dev.asfakul.yumeiro.R
@@ -247,6 +249,7 @@ internal fun PosterCard(item: OnlineItem, onClick: () -> Unit, width: Dp = 116.d
             PosterTags(item, compact = true, onVersion = { want -> dev.asfakul.yumeiro.online.VersionHint.set(item.url, want); onClick() })
             dev.asfakul.yumeiro.ui.components.ScoreBadge(item.score, Modifier.align(Alignment.TopEnd))
             PosterMark(mark, Modifier.align(Alignment.BottomEnd).padding(bottom = if (progress != null && progress > 0f) 3.dp else 0.dp))
+            if (actions && LocalQuickHide.current && !dev.asfakul.yumeiro.ui.tv.LocalTvMode.current) QuickHideX(item, Modifier.align(Alignment.BottomStart))
             if (progress != null && progress > 0f) {
                 Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {
                     Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(3.dp).background(SpotifyGreen))
@@ -470,3 +473,23 @@ internal fun EpisodeThumb(d: dev.asfakul.yumeiro.online.OnlineDetail, e: dev.asf
 
 /** A blank line that keeps a placeholder's text height (not shown, nothing to translate). */
 private const val SpacerLine = " "
+
+/** Item 58-F: on (Settings > Privacy > Quick hide on cards, off by default) where Home provides it. */
+internal val LocalQuickHide = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Item 58-F: the small x on a Home card: Not interested in one tap, with Undo. */
+@Composable
+private fun QuickHideX(item: OnlineItem, modifier: Modifier) {
+    val context = LocalContext.current
+    val label = tr(R.string.fb_not_interested, "Not interested")
+    Box(
+        modifier.padding(4.dp).size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.6f))
+            .clickable(onClickLabel = label) {
+                val before = dev.asfakul.yumeiro.intel.Interest.setMark(context, item.interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(item.api, item.url), item.name, dev.asfakul.yumeiro.intel.Interest.State.NOT_INTERESTED)
+                dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.fb_hidden, "Hidden from your feeds"), actionLabel = tr(R.string.hx_undo, "Undo"),
+                    action = { dev.asfakul.yumeiro.intel.Interest.restore(context, before) })
+            }
+            .testTag("poster_quick_hide").semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(androidx.compose.material.icons.Icons.Default.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+}

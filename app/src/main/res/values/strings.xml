@@ -6215,4 +6215,24 @@
     <string name="fb_preference_removed">Preference removed</string>
     <string name="fb_more_noted">You\'ll see more like this</string>
     <string name="fb_less_noted">You\'ll see less like this</string>
+    <string name="fb_auto_detect">Auto-detect what I skip</string>
+    <string name="fb_auto_detect_sub">A title shown %1$d times without a tap is marked \"low signal\" and shown less. Never your Library, Downloads or History</string>
+    <string name="fb_quick_hide">Quick hide on cards</string>
+    <string name="fb_quick_hide_sub">A small x on Home cards marks a title Not interested in one tap</string>
+    <string name="fb_nothing_yet">Nothing yet. Long-press a poster for Interested, Not interested, More or Less like this</string>
+    <string name="fb_cleared">Cleared %1$s feedback</string>
+    <string name="fb_clear_all">Clear all</string>
+    <string name="fb_show_all">Show all %1$d</string>
+    <string name="fb_kind_manga">Manga</string>
+    <string name="fb_kind_novels">Novels</string>
+    <string name="fb_kind_live_tv">Live TV</string>
+    <string name="fb_kind_sports">Sports</string>
+    <string name="fb_low_signal">Not interested · low signal (auto)</string>
+    <string name="fb_show_more_tag">Show more</string>
+    <string name="fb_show_less_tag">Show less</string>
+    <string name="fb_recommend_more">Recommend more</string>
+    <string name="fb_dont_recommend">Don\'t recommend</string>
+    <string name="fb_dont_play_again">Don\'t play again</string>
+    <string name="fb_snoozed">Snoozed for 30 days</string>
+    <string name="fb_manage">Manage my feedback</string>
 </resources>

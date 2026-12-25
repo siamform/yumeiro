@@ -31,6 +31,7 @@ import java.util.concurrent.Executors
  * (Backup takes `intel/` JSON with the Library section). Nothing leaves the phone. Incognito / Private Session
  * records no implicit signal (impressions); explicit choices are always kept, because the user asked for them.
  */
+@Suppress("TooManyFunctions") // one store, one file: the setters are the 58-64 actions, each one line
 object Interest {
     const val FILE = "intel/interest.json"
     const val SNOOZE_MS = 30L * 86_400_000L
@@ -112,14 +113,14 @@ object Interest {
             var s = 0
             if (mark(kind, key)?.state == State.INTERESTED) s += 3
             when (likes[id(kind, key)]?.lean) { Lean.MORE -> s += 2; Lean.LESS -> s -= 2; null -> {} }
-            if (tags.isNotEmpty()) {
-                val folded = tags.map { fold(it) }.toSet()
-                folded.forEach { t -> s += lean(kind, t) }
-                likes.values.filter { it.kind == kind && it.key != key }.forEach { l ->
-                    if (l.tags.any { fold(it) in folded }) s += if (l.lean == Lean.MORE) 1 else -1
-                }
-            }
-            return s
+            return if (tags.isEmpty()) s else s + tagScore(kind, key, tags.map { fold(it) }.toSet())
+        }
+
+        private fun tagScore(kind: Kind, key: String, folded: Set<String>): Int {
+            val direct = folded.sumOf { lean(kind, it) }
+            val similar = likes.values.filter { it.kind == kind && it.key != key && it.tags.any { t -> fold(t) in folded } }
+                .sumOf { if (it.lean == Lean.MORE) 1 else -1 }
+            return direct + similar
         }
     }
 
@@ -133,10 +134,10 @@ object Interest {
      * (stable: equal scores keep their order). [keyOf] gives the store key, [tagsOf] the item's genres if known.
      */
     fun <T> discovery(s: Snapshot, kind: (T) -> Kind, keyOf: (T) -> String, items: List<T>, tagsOf: (T) -> List<String> = { emptyList() }): List<T> {
-        if (s.marks.isEmpty() && s.likes.isEmpty() && s.weights.isEmpty()) return items
-        val kept = items.filterNot { s.notInterested(kind(it), keyOf(it)) }
-        if (s.marks.values.none { it.state == State.INTERESTED } && s.likes.isEmpty() && s.weights.isEmpty()) return kept
-        return kept.withIndex().sortedWith(compareByDescending<IndexedValue<T>> { s.score(kind(it.value), keyOf(it.value), tagsOf(it.value)) }.thenBy { it.index }).map { it.value }
+        val kept = if (s.marks.isEmpty()) items else items.filterNot { s.notInterested(kind(it), keyOf(it)) }
+        val ranks = s.marks.values.any { it.state == State.INTERESTED } || s.likes.isNotEmpty() || s.weights.isNotEmpty()
+        return if (!ranks) kept
+        else kept.withIndex().sortedWith(compareByDescending<IndexedValue<T>> { s.score(kind(it.value), keyOf(it.value), tagsOf(it.value)) }.thenBy { it.index }).map { it.value }
     }
 
     // region store
@@ -184,6 +185,7 @@ object Interest {
         s.copy(marks = if (state == null) s.marks - k else trim(s.marks + (k to Mark(key, kind, title, state, clock()))), impressions = s.impressions - k)
     }
 
+    @Suppress("LongParameterList") // the title, what was said, and its tags (so similar titles move)
     fun setLike(c: Context, kind: Kind, key: String, title: String, lean: Lean?, tags: List<String>): Snapshot = change(c) { s ->
         val k = id(kind, key)
         s.copy(likes = if (lean == null) s.likes - k else trim(s.likes + (k to Like(key, kind, title, lean, tags.take(24), clock()))))
@@ -195,6 +197,7 @@ object Interest {
     }
 
     /** 60-B Don't play again (forever) or 60-C Snooze 30 days; [artistWide] = the whole artist. Null [untilMs] removes. */
+    @Suppress("LongParameterList") // a song: its key, title, artist, until when, and song or whole artist
     fun setSong(c: Context, key: String, title: String, artist: String, untilMs: Long?, artistWide: Boolean = false): Snapshot = change(c) { s ->
         val k = if (artistWide) "a#" + fold(artist) else "s#$key"
         s.copy(songs = if (untilMs == null) s.songs - k else s.songs + (k to Song(key, title, artist, clock(), untilMs, artistWide)))
@@ -214,17 +217,21 @@ object Interest {
      * signal, [Mark.auto]); a tap ([tapped]) clears the count. [protected]: Library / Downloads / History titles are
      * never auto-marked. Nothing is recorded in a Private Session (incognito) or with auto-detect off.
      */
+    @Suppress("LongParameterList") // the card shown, and whether it was tapped or is in the Library
     fun impression(c: Context, kind: Kind, key: String, title: String, tapped: Boolean = false, protected: Boolean = false) {
-        if (dev.asfakul.yumeiro.security.Privacy.incognito.value) return
-        val s = snapshot(c)
-        if (!s.autoDetect || protected) return
         val k = id(kind, key)
-        if (s.marks.containsKey(k)) return
-        change(c) { x ->
-            if (tapped) return@change x.copy(impressions = x.impressions - k)
-            val n = (x.impressions[k] ?: 0) + 1
-            if (n >= AUTO_IMPRESSIONS) x.copy(marks = trim(x.marks + (k to Mark(key, kind, title, State.NOT_INTERESTED, clock(), auto = true))), impressions = x.impressions - k)
-            else x.copy(impressions = trimImpressions(x.impressions + (k to n)))
+        val s = snapshot(c)
+        val skip = dev.asfakul.yumeiro.security.Privacy.incognito.value || !s.autoDetect || protected || s.marks.containsKey(k)
+        if (!skip) change(c) { x -> counted(x, k, Mark(key, kind, title, State.NOT_INTERESTED, clock(), auto = true), tapped) }
+    }
+
+    /** Pure: one more impression of [k] (or a tap that clears its count); the 5th marks it [auto]. */
+    private fun counted(x: Snapshot, k: String, auto: Mark, tapped: Boolean): Snapshot {
+        val n = (x.impressions[k] ?: 0) + 1
+        return when {
+            tapped -> x.copy(impressions = x.impressions - k)
+            n >= AUTO_IMPRESSIONS -> x.copy(marks = trim(x.marks + (k to auto)), impressions = x.impressions - k)
+            else -> x.copy(impressions = trimImpressions(x.impressions + (k to n)))
         }
     }
 
@@ -259,18 +266,40 @@ object Interest {
         .put("imp", JSONObject().apply { s.impressions.forEach { (k, n) -> put(k, n) } })
 
     internal fun decode(o: JSONObject): Snapshot {
-        fun arr(name: String, f: (JSONObject) -> Unit) { o.optJSONArray(name)?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let(f) } }
-        val marks = LinkedHashMap<String, Mark>(); val likes = LinkedHashMap<String, Like>(); val weights = LinkedHashMap<String, Weight>(); val songs = LinkedHashMap<String, Song>()
-        arr("marks") { j -> val kind = Kind.of(j.optString("t")); val st = State.of(j.optString("s")); val k = j.optString("k"); if (kind != null && st != null && k.isNotEmpty()) marks[id(kind, k)] = Mark(k, kind, j.optString("n"), st, j.optLong("at"), j.optBoolean("a")) }
-        arr("likes") { j -> val kind = Kind.of(j.optString("t")); val l = Lean.of(j.optString("l")); val k = j.optString("k")
-            if (kind != null && l != null && k.isNotEmpty()) likes[id(kind, k)] = Like(k, kind, j.optString("n"), l, j.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.optString(it) } }.orEmpty(), j.optLong("at")) }
-        arr("weights") { j -> val kind = Kind.of(j.optString("t")); val l = Lean.of(j.optString("l")); val n = j.optString("n"); val cr = j.optBoolean("c")
-            if (kind != null && l != null && n.isNotBlank()) weights[wid(kind, n, cr)] = Weight(kind, n, l, j.optLong("at"), cr) }
-        arr("songs") { j -> val w = j.optBoolean("w"); val k = j.optString("k"); val ar = j.optString("ar")
-            val id = if (w) "a#" + fold(ar) else "s#$k"; if (k.isNotEmpty() || (w && ar.isNotBlank())) songs[id] = Song(k, j.optString("n"), ar, j.optLong("at"), j.optLong("u"), w) }
-        val pl = LinkedHashMap<String, Set<String>>(); o.optJSONObject("pl")?.let { p -> p.keys().forEach { name -> p.optJSONArray(name)?.let { a -> pl[name] = (0 until a.length()).map { a.optString(it) }.toSet() } } }
-        val imp = LinkedHashMap<String, Int>(); o.optJSONObject("imp")?.let { p -> p.keys().forEach { k -> imp[k] = p.optInt(k) } }
-        return Snapshot(marks, likes, weights, songs, pl, imp, o.optBoolean("auto"), o.optBoolean("quick"))
+        val pl = LinkedHashMap<String, Set<String>>()
+        o.optJSONObject("pl")?.let { p -> p.keys().forEach { name -> p.optJSONArray(name)?.let { a -> pl[name] = strings(a).toSet() } } }
+        val imp = LinkedHashMap<String, Int>()
+        o.optJSONObject("imp")?.let { p -> p.keys().forEach { k -> imp[k] = p.optInt(k) } }
+        return Snapshot(
+            objects(o, "marks").mapNotNull(::decodeMark).associateBy { id(it.kind, it.key) },
+            objects(o, "likes").mapNotNull(::decodeLike).associateBy { id(it.kind, it.key) },
+            objects(o, "weights").mapNotNull(::decodeWeight).associateBy { wid(it.kind, it.name, it.creator) },
+            objects(o, "songs").mapNotNull(::decodeSong).associateBy { if (it.artistWide) "a#" + fold(it.artist) else "s#" + it.key },
+            pl, imp, o.optBoolean("auto"), o.optBoolean("quick"),
+        )
+    }
+
+    private fun objects(o: JSONObject, name: String): List<JSONObject> = o.optJSONArray(name)?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
+    private fun strings(a: JSONArray?): List<String> = a?.let { g -> (0 until g.length()).map { g.optString(it) } }.orEmpty()
+
+    private fun decodeMark(j: JSONObject): Mark? {
+        val kind = Kind.of(j.optString("t")); val st = State.of(j.optString("s")); val k = j.optString("k")
+        return if (kind == null || st == null || k.isEmpty()) null else Mark(k, kind, j.optString("n"), st, j.optLong("at"), j.optBoolean("a"))
+    }
+
+    private fun decodeLike(j: JSONObject): Like? {
+        val kind = Kind.of(j.optString("t")); val l = Lean.of(j.optString("l")); val k = j.optString("k")
+        return if (kind == null || l == null || k.isEmpty()) null else Like(k, kind, j.optString("n"), l, strings(j.optJSONArray("g")), j.optLong("at"))
+    }
+
+    private fun decodeWeight(j: JSONObject): Weight? {
+        val kind = Kind.of(j.optString("t")); val l = Lean.of(j.optString("l")); val n = j.optString("n")
+        return if (kind == null || l == null || n.isBlank()) null else Weight(kind, n, l, j.optLong("at"), j.optBoolean("c"))
+    }
+
+    private fun decodeSong(j: JSONObject): Song? {
+        val w = j.optBoolean("w"); val k = j.optString("k"); val ar = j.optString("ar")
+        return if (k.isEmpty() && !(w && ar.isNotBlank())) null else Song(k, j.optString("n"), ar, j.optLong("at"), j.optLong("u"), w)
     }
 
     // endregion
