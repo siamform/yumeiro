@@ -95,6 +95,13 @@ class GroupVManyExtensionsDeviceTest {
     }
     private fun resetOwners() { worst.clear(); worstWhere.clear() }
 
+    /** r75 item 73 (logged only): the longest unbroken run of app-code samples in a stall, in ms (100 ms each). */
+    private fun appRun(samples: List<Array<StackTraceElement>>): Long {
+        var best = 0; var run = 0
+        for (st in samples) { run = if (sampleOwner(st).first == Owner.APP) run + 1 else 0; best = maxOf(best, run) }
+        return best * 100L
+    }
+
     /** r75 item 73: CPU per thread since the previous stall line (or the phase start), see [ThreadCpu]. */
     @Volatile private var cpuMark = ThreadCpu.now()
     private fun stallCpu(): String { val now = ThreadCpu.now(); return now.since(cpuMark, 6).also { cpuMark = now } }
@@ -109,9 +116,13 @@ class GroupVManyExtensionsDeviceTest {
         runCatching { rule.waitUntil(20_000) { has("home_screen_root") } }
         watch.onStall = { lag, samples ->
             val (o, where) = ownerOf(samples)
-            if (lag > FREEZE_MS) log("GV stall ${lag}ms owner=$o at=$where ${stallCpu()} samples=" + samples.joinToString(" | ") { st -> sampleOwner(st).let { "${it.first}:${it.second}" } })
+            if (lag > FREEZE_MS) log("GV stall ${lag}ms owner=$o at=$where appRunMs=${appRun(samples)} ${stallCpu()} samples=" + samples.joinToString(" | ") { st -> sampleOwner(st).let { "${it.first}:${it.second}" } })
             if (lag > FREEZE_MS && topShots.getAndIncrement() < 4) {
-                log("GV top " + runCatching { FirstRun.shell("top -b -n 1 -m 8 -o PID,NI,%CPU,S,CMD").lines().filter { it.isNotBlank() }.takeLast(9).joinToString(" ; ") { it.trim().replace(RX_SPACES, " ") } }.getOrDefault("?"))
+                // Second top iteration (the first has no CPU baseline) sorted by %CPU, plus the kernel's pressure-stall
+                // shares: is the whole guest short of CPU or memory (zram/kswapd on the 2 GB image)?
+                val top = runCatching { FirstRun.shell("top -b -n 2 -d 1 -m 10 -s 3 -o PID,NI,%CPU,NAME").lines().filter { it.isNotBlank() }.takeLast(10) }.getOrDefault(emptyList())
+                val psi = runCatching { FirstRun.shell("cat /proc/pressure/cpu /proc/pressure/memory").lines().filter { it.startsWith("some") || it.startsWith("full") }.map { it.substringBefore(" avg60") } }.getOrDefault(emptyList())
+                log("GV top psi=$psi " + top.joinToString(" ; ") { it.trim().replace(RX_SPACES, " ") })
             }
             if (lag > (worst[o] ?: 0L)) { worst[o] = lag; worstWhere[o] = where }
         }
@@ -164,7 +175,7 @@ class GroupVManyExtensionsDeviceTest {
                 it.primary && !it.isNsfw && !it.isDown && it.apiVersion <= OnlineRuntime.API_VERSION
             }
         }
-        log("GV market candidates=${market.size} installed=${ExtensionManager.state.value.installed.size} ${mem()}")
+        log("GV market candidates=${market.size} installed=${ExtensionManager.state.value.installed.size} ${mem()} cores=${Runtime.getRuntime().availableProcessors()} lowEnd=${DeviceClass.lowEnd}")
         val queue = market.iterator()
         for (want in SIZES) {
             // 1. Install up to [want] with Home on screen.
