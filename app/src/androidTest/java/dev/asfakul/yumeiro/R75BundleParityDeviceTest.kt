@@ -116,4 +116,33 @@ class R75BundleParityDeviceTest {
         }
         Log.i("MTDeviceTest", "R75_TORRENT_RESULT PASS")
     }
+
+    /**
+     * Mihon's image decoder (7 Keiyoushi extensions: toonkotsu, galleryepic, webtoonlib, ...). They look the class up by
+     * name, then call Companion.open$default, decodeNext and Frame getWidth/getHeight/getImage; same calls here.
+     */
+    @Test fun mihonImageDecoderDecodesAnImage() {
+        val bmp = android.graphics.Bitmap.createBitmap(5, 3, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
+        val png = java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val cls = Class.forName("ca.mpreg.imagedecoder.ImageDecoder")
+        val companionCls = Class.forName("ca.mpreg.imagedecoder.ImageDecoder\$Companion")
+        val open = companionCls.getMethod("open\$default", companionCls, java.io.InputStream::class.java, Boolean::class.javaPrimitiveType, Int::class.javaPrimitiveType, Any::class.java)
+        val decoder = open.invoke(null, cls.getField("Companion").get(null), java.io.ByteArrayInputStream(png), false, 2, null)
+        val frame = cls.getMethod("decodeNext").invoke(decoder)!!
+        val f = frame.javaClass
+        val w = f.getMethod("getWidth").invoke(frame) as Int
+        val h = f.getMethod("getHeight").invoke(frame) as Int
+        val image = f.getMethod("getImage").invoke(frame) as java.nio.ByteBuffer
+        Log.i("MTDeviceTest", "R75_IMGDEC ${w}x$h ${image.capacity()} hdr=${cls.getMethod("isHdr").invoke(decoder)}")
+        assertEquals(5 to 3, w to h)
+        assertEquals(true, image.capacity() >= 5 * 3 * 4)
+        assertEquals(false, cls.getMethod("isHdr").invoke(decoder))
+        Log.i("MTDeviceTest", "R75_IMGDEC_RESULT PASS")
+    }
+
+    /** Fail-before form of mihonLibarchiveReadsAnArchive (compiles without the library): the class must exist. */
+    @Test fun mihonLibarchiveReadsAnArchive() {
+        val c = Class.forName("me.zhanghai.android.libarchive.Archive")
+        assertEquals(true, c.getMethod("readNew").invoke(null) is Long)
+    }
 }
