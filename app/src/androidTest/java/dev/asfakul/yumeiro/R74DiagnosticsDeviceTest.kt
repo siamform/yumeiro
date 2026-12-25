@@ -60,17 +60,26 @@ class R74DiagnosticsDeviceTest {
         val ctx = rule.activity.applicationContext
         FeatureContainment.reset()
         repeat(3) { FeatureContainment.noteError("dev.asfakul.yumeiro.sources.websites.SiteLoader", null) }
-        rule.runOnUiThread {
-            rule.activity.setContent {
-                dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        dev.asfakul.yumeiro.ui.screens.settings.FeatureHealthCard()
-                        dev.asfakul.yumeiro.ui.screens.settings.CrashReportsCard()
+        // MainActivity may still be starting (first frame, locale / theme apply) and set its own content over ours:
+        // wait for it to settle, then show the cards, and show them again if the app's screen came back.
+        rule.waitForIdle()
+        var shown = false
+        for (attempt in 1..3) {
+            rule.runOnUiThread {
+                rule.activity.setContent {
+                    dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            dev.asfakul.yumeiro.ui.screens.settings.FeatureHealthCard()
+                            dev.asfakul.yumeiro.ui.screens.settings.CrashReportsCard()
+                        }
                     }
                 }
             }
+            shown = runCatching { rule.waitUntil(10_000) { has("diag_health_website_source") }; true }.getOrDefault(false)
+            log("cards shown=$shown attempt=$attempt")
+            if (shown) break
         }
-        rule.waitUntil(15_000) { has("diag_health_website_source") }
+        assertTrue("Feature health card is shown", shown)
         val site = text("diag_health_website_source")
         val player = text("diag_health_player")
         log("website=$site | player=$player")
