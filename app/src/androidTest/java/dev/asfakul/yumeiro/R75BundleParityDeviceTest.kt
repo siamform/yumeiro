@@ -289,4 +289,35 @@ class R75BundleParityDeviceTest {
         """), out)
         Log.i("MTDeviceTest", "R75_MANGAYOMI_RESULT PASS")
     }
+
+    /**
+     * r75 Fix 6 (MiruTime): `webview_fetch(url, {click, expect})` and `pow_solve`, which Yumeiro answered nil. The
+     * page mimics voe's/dood's gate: the marker only exists after the checkbox is clicked (the jQuery form dood uses).
+     * Then a filemoon/byse proof of work with MiruTime's own answer.
+     */
+    @Test fun miruTimeWebviewFetchAndPow() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        dev.asfakul.yumeiro.network.PublicOnly.allowLoopbackForTests = true
+        try {
+            mockwebserver3.MockWebServer().use { server ->
+                val page = "<html><body><p>" + "gate ".repeat(60) + "</p><input type=checkbox id=c " +
+                    "onclick=\"setTimeout(function(){var d=document.createElement('div');d.textContent='/pass_md5/r75';" +
+                    "document.body.appendChild(d)},300)\"></body></html>"
+                repeat(2) { server.enqueue(mockwebserver3.MockResponse.Builder().addHeader("Content-Type", "text/html").body(page).build()) }
+                server.start()
+                val url = server.url("/e/r75").toString()
+                val g = dev.asfakul.yumeiro.sources.ecosystem.MiruLua.sandbox(System.currentTimeMillis() + 60_000)
+                dev.asfakul.yumeiro.sources.ecosystem.MiruHost(ctx, okhttp3.OkHttpClient(), "r75miru", url, { null }).install(g)
+                val out = g.load("""
+                    local h = webview_fetch("$url", { click = [[${'$'}("#c").click()]], expect = "/pass_md5/" })
+                    return tostring(type(h) == "string" and h:match("/pass_md5/%w+")) .. "|" .. tostring(pow_solve("r75test12", 12))
+                """.trimIndent(), "=r75miru").call().tojstring()
+                Log.i("MTDeviceTest", "R75_MIRU $out")
+                assertEquals("/pass_md5/r75|889", out)
+            }
+        } finally {
+            dev.asfakul.yumeiro.network.PublicOnly.allowLoopbackForTests = false
+        }
+        Log.i("MTDeviceTest", "R75_MIRU_RESULT PASS")
+    }
 }
