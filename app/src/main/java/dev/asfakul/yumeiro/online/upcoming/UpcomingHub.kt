@@ -29,6 +29,18 @@ object UpcomingHub {
     /** Where a list comes from, in the order they are asked (pure; unit-tested). */
     enum class From { HUB, SIMKL, TVMAZE, WIKIDATA }
 
+    /** Pure: the country key the Upcoming list asks for (null = worldwide Simkl). */
+    fun sourceFor(byCountry: Boolean, web: Boolean, placeOn: Boolean, origin: String?, country: String?): String? = when {
+        !byCountry -> null
+        web -> TvmazeSchedule.webKey(country)
+        placeOn -> origin ?: country
+        else -> null
+    }
+
+    /** Pure: the sources asked, in order, for [source]. Every source but Simkl needs a [source] key. */
+    fun planFor(kind: Upcoming.Kind, web: Boolean, source: String?, hubOn: Boolean): List<From> =
+        if (web) listOf(From.TVMAZE) else plan(kind, source, hubOn)
+
     fun plan(kind: Upcoming.Kind, country: String?, hubOn: Boolean): List<From> = when {
         country == null -> listOf(From.SIMKL)
         country == TvmazeSchedule.STREAMING -> listOf(From.TVMAZE) // global web channels: TVmaze's own list
