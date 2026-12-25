@@ -42,8 +42,9 @@ okhttp = "5.5.1"
 conscrypt = "2.5.3"
 wireguardTunnel = "1.0.20260102"
 
-# CloudStream extension API (hosts .cs3 extensions). Pinned to a stable release.
-cloudstreamLibrary = "4.8.0"
+# CloudStream extension API (hosts .cs3 extensions). Pinned to a stable release. Keep it on CloudStream's newest
+# stable: extension repos build against its master/pre-release, so an older library fails only in Yumeiro (r75).
+cloudstreamLibrary = "4.9.1"
 nicehttp = "0.4.18"
 # YouTube / YouTube Music / SoundCloud without login (same extractor NewPipe, ArchiveTune and AuraMusic use).
 newpipeExtractor = "v0.26.5"

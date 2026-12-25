@@ -12,7 +12,6 @@ import android.content.Context
 import com.lagradost.api.setContext
 import dev.asfakul.yumeiro.network.NetworkClient
 import dev.asfakul.yumeiro.online.web.BrowserCheck
-import java.lang.ref.WeakReference
 
 /** One-time wiring of the bundled CloudStream library into the app. */
 object OnlineRuntime {
@@ -50,7 +49,8 @@ object OnlineRuntime {
         synchronized(this) {
             if (initialized) return
             val app = context.applicationContext
-            runCatching { setContext(WeakReference<Any>(app)) }
+            // CloudStream 4.9 takes the Context itself (4.8 took a WeakReference; passing one now stores null).
+            runCatching { setContext(app) }
             runCatching { com.lagradost.cloudstream3.CloudStreamApp.init(app) }
             // Same id keys as CloudStream, so extensions' addMalId/addAniListId/addImdbId land in
             // separate entries (AniSkip, AniList/MAL sync and subtitle search read them).
