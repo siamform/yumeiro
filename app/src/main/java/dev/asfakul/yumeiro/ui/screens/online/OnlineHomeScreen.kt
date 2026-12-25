@@ -488,6 +488,18 @@ fun OnlineHomeScreen(
             }
         }
         val pendingNames = remember(pendingKinds) { pendingKinds.filterValues { it != YumixFeed.PendingKind.NO_VIDEOS }.mapValues { it.value == YumixFeed.PendingKind.FAILED } }
+        // Item 80: each row's manifest language (the provider's own, else its extension's), for the Languages heading.
+        remember { dev.asfakul.yumeiro.online.ExtensionLanguages.init(context); true }
+        val langOff by dev.asfakul.yumeiro.online.ExtensionLanguages.off.collectAsState()
+        val langOf = remember(providers, pendingKinds, showFilter) {
+            if (!showFilter) emptyMap() else buildMap {
+                pendingKinds.keys.forEach { n -> put(n, engine.installed.firstOrNull { it.name == n }?.language ?: ecoState.installed.firstOrNull { it.name == n }?.lang) }
+                providers.forEach { a ->
+                    put(a.name, runCatching { a.lang }.getOrNull()?.takeIf { it.isNotBlank() }
+                        ?: runCatching { dev.asfakul.yumeiro.online.ExtensionManager.extensionOf(a)?.language }.getOrNull())
+                }
+            }
+        }
         // Item 79: rows of extensions not in the feed say their ecosystem and repository too.
         val pendingLabels = remember(pendingKinds, showFilter) {
             if (!showFilter) emptyMap() else pendingKinds.keys.associateWith { n ->
@@ -543,6 +555,12 @@ fun OnlineHomeScreen(
                 dev.asfakul.yumeiro.ui.components.AppMessages.success(context, if (picked.isEmpty()) tr(R.string.yumix_will_mix_every_extension, "Yumix will mix every extension") else tr(R.string.yumix_will_open_with_n, "Yumix will open with these extensions: %1\$d", picked.size))
             },
             order = extOrder,
+            language = { n -> langOf[n] },
+            languagesOff = langOff["videos"].orEmpty(),
+            onLanguagesOff = { codes ->
+                dev.asfakul.yumeiro.online.ExtensionLanguages.set(context, "videos", codes)
+                android.util.Log.i("YuYumix", "languages off: ${if (codes.isEmpty()) "none (all languages)" else codes.sorted().joinToString()}")
+            },
             onSaveOrder = { names ->
                 dev.asfakul.yumeiro.online.ExtensionOrder.set(context, names)
                 dev.asfakul.yumeiro.online.HomeMix.refresh()

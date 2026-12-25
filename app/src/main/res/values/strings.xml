@@ -6171,4 +6171,6 @@
     <string name="crash_recovery_title">Yumeiro had a problem</string>
     <string name="crash_recovery_body">Something went wrong, so Yumeiro closed. Your library, downloads and settings are safe. A report was saved in Settings › Crash reports.</string>
     <string name="mpv_crashed_fallback">This video closed Yumeiro last time it played with mpv, so it plays with the built-in player now.</string>
+    <string name="ext_languages">Languages</string>
+    <string name="x_of_y_languages">%1$d of %2$d languages</string>
 </resources>

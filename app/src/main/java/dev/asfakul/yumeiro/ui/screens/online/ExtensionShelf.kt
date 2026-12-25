@@ -74,6 +74,16 @@ object ExtensionShelf {
 
     data class Repo(val url: String, val name: String, val provider: Provider, val media: Media?)
 
+    /**
+     * 22-Dec item 80: a Mihon / Aniyomi package names its language ("eu.kanade.tachiyomi.extension.en.mangadex",
+     * "…animeextension.all.consumet"); null when the package doesn't follow that pattern.
+     */
+    fun tachiLang(pkg: String): String? {
+        val parts = pkg.split('.')
+        val i = parts.indexOfFirst { it == "extension" || it == "animeextension" }
+        return parts.getOrNull(i + 1)?.takeIf { i >= 0 && i + 2 < parts.size && it.length in 2..5 }
+    }
+
     fun mediaLabel(m: Media): String = when (m) {
         Media.ANIME -> tr(R.string.ext_shelf_anime, "Anime")
         Media.MANGA -> tr(R.string.ext_shelf_manga, "Manga")
@@ -122,7 +132,7 @@ object ExtensionShelf {
             TachiyomiExtensions.state.value.installed.forEach { e ->
                 val anime = e.kind == TachiyomiExtensions.Kind.ANIME
                 val media = when (e.kind) { TachiyomiExtensions.Kind.ANIME -> Media.ANIME; TachiyomiExtensions.Kind.NOVEL -> Media.NOVEL; else -> Media.MANGA }
-                out += Row("ty:" + e.pkg, e.name, e.versionName, if (anime) Provider.ANIYOMI else Provider.MIHON, media, e.iconUrl)
+                out += Row("ty:" + e.pkg, e.name, e.versionName, if (anime) Provider.ANIYOMI else Provider.MIHON, media, e.iconUrl, tachiLang(e.pkg))
             }
         }
         runCatching {

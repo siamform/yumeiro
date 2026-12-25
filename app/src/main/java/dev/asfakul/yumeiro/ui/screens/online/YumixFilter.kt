@@ -138,6 +138,10 @@ internal fun SourceFilterSheet(
     onSaveOrder: ((List<String>) -> Unit)? = null,
     /** 22-Dec item 78: other words a row is found by (its extension's name, its repository); null = its name only. */
     aliases: ((String) -> List<String>)? = null,
+    /** 22-Dec item 80: each entry's manifest language; null = no Languages heading. */
+    language: ((String) -> String?)? = null,
+    languagesOff: Set<String> = emptySet(),
+    onLanguagesOff: ((Set<String>) -> Unit)? = null,
 ) {
     val p = LocalMtPalette.current
     val t = texts
@@ -157,11 +161,12 @@ internal fun SourceFilterSheet(
     // search icon in the header instead of a box that is always there, so the list starts higher.
     var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
-    val groups = remember(names, group) { if (group == null) emptyList() else sourceGroups(names, group) }
+    val inLanguage = remember(names, language, languagesOff) { if (language == null) names else dev.asfakul.yumeiro.online.ExtensionLanguages.keep(names, language, languagesOff) }
+    val groups = remember(inLanguage, group) { if (group == null) emptyList() else sourceGroups(inLanguage, group) }
     // r48 item 24: Classic = the pre-r44 layout (one list, a chip per provider narrows it); Modern = provider headings.
     val classic by dev.asfakul.yumeiro.online.OnlineSettings.showVideosClassic.collectAsState()
     var source by rememberSaveable { mutableStateOf<String?>(null) }
-    val fromSource = remember(names, group, source, classic) { if (group == null || !classic) names else filterBySource(names, group, source) }
+    val fromSource = remember(inLanguage, group, source, classic) { if (group == null || !classic) inLanguage else filterBySource(inLanguage, group, source) }
     dev.asfakul.yumeiro.ui.components.YuSheet(
         onDismissRequest = onDismiss, containerColor = p.surface, sheetState = sheetState,
         shape = dev.asfakul.yumeiro.ui.theme.Yume.shapeSheet,
@@ -227,13 +232,17 @@ internal fun SourceFilterSheet(
                 )
                 androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
             }
+            if (language != null && onLanguagesOff != null) {
+                val langCounts = remember(names, language) { dev.asfakul.yumeiro.online.ExtensionLanguages.counts(names, language) }
+                LanguageSection(langCounts, languagesOff, t.tag, onLanguagesOff)
+            }
             // r44 N8 (owner): no source chips; each provider (CloudStream, Vega, Nuvio, Yumeiro…) is a heading that opens
             // to its own extensions, with how many it has, so every installed extension is one tap away.
             if (classic && groups.isNotEmpty()) FlowRow( // r50 item 44: one provider still shows its chip (was ≥ 2: Classic looked like Modern)
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).testTag("${t.tag}-sources"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SourceChip(tr(R.string.nx_all_sources, "All sources"), names.size, source == null, "${t.tag}-source-all") { source = null }
+                SourceChip(tr(R.string.nx_all_sources, "All sources"), inLanguage.size, source == null, "${t.tag}-source-all") { source = null }
                 groups.forEach { (g, n) -> SourceChip(if (g == OTHER_SOURCE) tr(R.string.other, "Other") else g, n, source == g, "${t.tag}-source-$g") { source = if (source == g) null else g } }
             }
             val pinnedShown = remember(shown, pins) { shown.count { it in pins } }
@@ -443,11 +452,52 @@ private fun SectionHead(title: String, end: String?, tag: String) {
 }
 
 /** r48 item 24 (Classic layout): one provider chip with its count; tap narrows the list to it. */
+/**
+ * 22-Dec item 80: a heading that opens to one toggle per language the listed extensions declare, with how many
+ * each has. "All languages" (nothing off) is the default; the choice is saved per profile by the caller.
+ */
 @Composable
-private fun SourceChip(label: String, count: Int, sel: Boolean, tag: String, onClick: () -> Unit) {
+internal fun LanguageSection(counts: List<Pair<String, Int>>, off: Set<String>, tag: String, onChange: (Set<String>) -> Unit) {
+    if (counts.size < 2) return
+    val p = LocalMtPalette.current
+    var open by rememberSaveable { mutableStateOf(false) }
+    val all = counts.map { it.first }
+    val on = all.count { it !in off }
+    Column(Modifier.fillMaxWidth().testTag("$tag-languages")) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = !open }.padding(horizontal = 24.dp).testTag("$tag-languages-head"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(tr(R.string.ext_languages, "Languages").uppercase(), color = p.textTertiary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                if (off.isEmpty()) stringResource(R.string.all_languages) else tr(R.string.x_of_y_languages, "%1\$d of %2\$d languages", on, all.size),
+                color = if (off.isEmpty()) p.textSecondary else p.accent, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1,
+            )
+            Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = p.textSecondary)
+        }
+        if (open) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SourceChip(stringResource(R.string.all_languages), counts.sumOf { it.second }, off.isEmpty(), "$tag-lang-all") { onChange(emptySet()) }
+            counts.forEach { (code, n) ->
+                val name = when (code) {
+                    dev.asfakul.yumeiro.online.ExtensionLanguages.OTHER -> stringResource(R.string.other)
+                    dev.asfakul.yumeiro.online.ExtensionLanguages.MULTI -> stringResource(R.string.multi_language)
+                    else -> dev.asfakul.yumeiro.online.ExtensionLanguages.displayName(code) ?: code
+                }
+                SourceChip(name, n, off.isNotEmpty() && code !in off, "$tag-lang-$code", Role.Checkbox) {
+                    // From "All languages" a tap keeps only that language; after that each tap turns one on or off.
+                    onChange(if (off.isEmpty()) all.toSet() - code else dev.asfakul.yumeiro.online.ExtensionLanguages.toggle(off, code, all))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceChip(label: String, count: Int, sel: Boolean, tag: String, role: Role = Role.RadioButton, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     val bg by animateColorAsState(if (sel) p.accent.copy(alpha = 0.18f) else p.textPrimary.copy(alpha = 0.06f), label = "src_bg")
-    Box(Modifier.heightIn(min = 48.dp).selectable(selected = sel, role = Role.RadioButton, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
+    Box(Modifier.heightIn(min = 48.dp).selectable(selected = sel, role = role, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
         Row(
             Modifier.heightIn(min = 32.dp).clip(yuRound(10)).background(bg)
                 .border(1.dp, if (sel) p.accent.copy(alpha = 0.6f) else Color.Transparent, yuRound(10)).padding(horizontal = 12.dp),

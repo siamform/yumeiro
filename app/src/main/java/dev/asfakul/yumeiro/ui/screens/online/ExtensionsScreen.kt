@@ -143,8 +143,18 @@ fun ExtensionsScreen(
     // r56 item 33: added websites are shelf rows too, so the shelf follows them (an added site shows at once).
     val websites by dev.asfakul.yumeiro.sources.websites.WebsiteSources.sites.collectAsState()
     val shelfRows = remember(engine.installed, tachi.installed, jsState.installed, scripts.installed, novelState.installed, stremio, websites) { ExtensionShelf.rows() }
-    val otherRows = remember(shelfRows, media, providers, query) {
+    // 22-Dec item 80: the shelf's extensions by manifest language; the languages turned off are saved per profile and shelf.
+    remember { dev.asfakul.yumeiro.online.ExtensionLanguages.init(context); true }
+    val langOffAll by dev.asfakul.yumeiro.online.ExtensionLanguages.off.collectAsState()
+    val langList = media.name.lowercase()
+    val langOff = langOffAll[langList].orEmpty()
+    val langCounts = remember(shelfRows, media) {
+        val rows = shelfRows.filter { it.media == media }
+        dev.asfakul.yumeiro.online.ExtensionLanguages.counts(rows.map { it.key }) { k -> rows.firstOrNull { it.key == k }?.lang }
+    }
+    val otherRows = remember(shelfRows, media, providers, query, langOff) {
         ExtensionShelf.page(shelfRows, media, providers, query).filter { it.provider != ExtensionShelf.Provider.CLOUDSTREAM }
+            .filter { langOff.isEmpty() || dev.asfakul.yumeiro.online.ExtensionLanguages.codeOf(it.lang) !in langOff }
     }
     val showCs = media == ExtensionShelf.Media.ANIME && (providers.isEmpty() || ExtensionShelf.Provider.CLOUDSTREAM in providers)
     val shelfEmpty = shelfRows.none { it.media == media }
@@ -246,8 +256,8 @@ fun ExtensionsScreen(
     }
 
     // Rows on screen (after search and filter); "Select all" acts on these.
-    val shown = remember(engine.installed, engine.runtime, query, status, updates) {
-        engine.installed.sortedBy { it.name.lowercase() }.filter { ext ->
+    val shown = remember(engine.installed, engine.runtime, query, status, updates, langOff) {
+        engine.installed.sortedBy { it.name.lowercase() }.filter { ext -> langOff.isEmpty() || dev.asfakul.yumeiro.online.ExtensionLanguages.codeOf(ext.language) !in langOff }.filter { ext ->
                 val q = query.trim()
                 (q.isEmpty() || ext.name.contains(q, true) || ext.internalName.contains(q, true) || ext.repoName.orEmpty().contains(q, true)) &&
                     when (status) {
@@ -318,6 +328,11 @@ fun ExtensionsScreen(
                                 Text(stringResource(R.string.update_all_2))
                             }
                         }
+                    }
+                }
+                if (!shelfEmpty && langCounts.size >= 2) item("languages") {
+                    LanguageSection(langCounts, langOff, "extensions") { codes ->
+                        dev.asfakul.yumeiro.online.ExtensionLanguages.set(context, langList, codes)
                     }
                 }
                 if (shelfEmpty) item("empty") {
