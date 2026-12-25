@@ -43,6 +43,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
  * 22-Dec item 58 (manga and novels): the title page's Interested / Not interested entry for books, where a cover's
  * long press already means Save. The same rows and Undo as the video title page; the label says the current choice.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun InterestEntry(t: InterestTarget, tag: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
