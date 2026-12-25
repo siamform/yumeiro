@@ -87,4 +87,14 @@ class R75BundleParityDeviceTest {
         assertEquals(Json.parseToJsonElement("""{"sha":"1a7674eb4ee78df7e1ac439a93c3fa8e3c945784d4dec9fd8e3011738b2f1d62","plain":"{\"a\":\"é1\"}","b64":"/wAB","extract":"function","id":"animecube"}"""), out)
         Log.i("MTDeviceTest", "R75_ZAN_RESULT PASS")
     }
+
+    /** Mihon's app.cash.quickjs API throws QuickJsException for a script error; Keiyoushi's lunaranime catches it. */
+    @Test fun cashQuickJsThrowsItsOwnException() {
+        val e = runCatching { app.cash.quickjs.QuickJs.create().use { it.evaluate("throw new Error('r75 boom')") } }.exceptionOrNull()
+        Log.i("MTDeviceTest", "R75_CASHQJS $e")
+        assertEquals(app.cash.quickjs.QuickJsException::class.java, e?.javaClass)
+        assertEquals(true, e?.message?.contains("r75 boom"))
+        assertEquals(2, app.cash.quickjs.QuickJs.create().use { it.evaluate("1 + 1") })
+        Log.i("MTDeviceTest", "R75_CASHQJS_RESULT PASS")
+    }
 }
