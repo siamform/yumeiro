@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.online
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -494,7 +495,7 @@ private fun QuickHideX(item: OnlineItem, modifier: Modifier) {
     val context = LocalContext.current
     val label = tr(R.string.fb_not_interested, "Not interested")
     Box(
-        modifier.padding(4.dp).size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.6f))
+        modifier.minimumInteractiveComponentSize().padding(4.dp).size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.6f))
             .clickable(onClickLabel = label) {
                 val before = dev.asfakul.yumeiro.intel.Interest.setMark(context, item.interestKind(), dev.asfakul.yumeiro.intel.TasteRefs.onlineKey(item.api, item.url), item.name, dev.asfakul.yumeiro.intel.Interest.State.NOT_INTERESTED)
                 dev.asfakul.yumeiro.ui.components.AppMessages.undo(context, tr(R.string.fb_hidden, "Hidden from your feeds"), tr(R.string.hx_undo, "Undo")) {

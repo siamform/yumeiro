@@ -9,6 +9,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -28,13 +29,16 @@ object ExtensionPopupRules {
     fun init(context: Context) {
         ctx = context.applicationContext
         val raw = runCatching { ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.getString("seen", null) }.getOrNull()
-        _seen.value = PopupRuleCodec.decode(raw)
+        // r74: the app loads this on a background thread at start; a choice made meanwhile (in memory) wins over the
+        // file, so a late load never wipes a "never show again" (CI 51761399534 popupListSurvivesRestart).
+        val stored = PopupRuleCodec.decode(raw)
+        _seen.update { stored + it }
     }
 
     /** A window from [key] reached the app. Returns true when the user asked never to see this extension's windows. */
     fun record(key: String, name: String, now: Long = System.currentTimeMillis()): Boolean {
         val cur = _seen.value[key]
-        _seen.value = _seen.value + (key to Seen(key, name, (cur?.count ?: 0) + 1, now, cur?.never == true))
+        _seen.update { m -> val c0 = m[key]; m + (key to Seen(key, name, (c0?.count ?: 0) + 1, now, c0?.never == true)) }
         save()
         return cur?.never == true
     }
@@ -47,13 +51,13 @@ object ExtensionPopupRules {
 
     fun setNever(key: String, never: Boolean) {
         val cur = _seen.value[key] ?: return
-        _seen.value = _seen.value + (key to cur.copy(never = never)); save()
+        _seen.update { m -> m[key]?.let { m + (key to it.copy(never = never)) } ?: m }; save()
     }
 
     /** Bulk: every listed extension on Never ([never] true) or all shown again. */
-    fun setAll(never: Boolean) { _seen.value = _seen.value.mapValues { it.value.copy(never = never) }; save() }
+    fun setAll(never: Boolean) { _seen.update { m -> m.mapValues { it.value.copy(never = never) } }; save() }
 
-    fun remove(key: String) { _seen.value = _seen.value - key; save() }
+    fun remove(key: String) { _seen.update { it - key }; save() }
 
     private fun save() {
         val c = ctx ?: return
@@ -98,8 +102,11 @@ object SiteRules {
         ctx = context.applicationContext
         val p = ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE) ?: return
         _autoVerify.value = p.getBoolean("auto", true)
-        _rules.value = (p.getStringSet("block", emptySet()).orEmpty().associateWith { Rule.BLOCK }) + (p.getStringSet("allow", emptySet()).orEmpty().associateWith { Rule.ALLOW })
-        _repoOrder.value = p.getString("order", null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+        // r74: merged, so a rule set while the background start-up load ran is kept.
+        val stored = (p.getStringSet("block", emptySet()).orEmpty().associateWith { Rule.BLOCK }) + (p.getStringSet("allow", emptySet()).orEmpty().associateWith { Rule.ALLOW })
+        _rules.update { stored + it }
+        val order = p.getString("order", null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+        _repoOrder.update { it.ifEmpty { order } }
     }
 
     fun setAutoVerify(on: Boolean) { _autoVerify.value = on; ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean("auto", on)?.apply() }

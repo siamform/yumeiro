@@ -706,7 +706,11 @@ fun OnlineHomeScreen(
                     }
                     val upcomingOn = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.UPCOMING) }
                     val tagSections = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.YUMIX_TAG_SECTIONS) }
-                    val cats = remember(feedReady) { YumixFeed.categories(feedReady, byTags = tagSections) }
+                    // r74 (GroupV api33-lowram: 744 ms on the main thread at 10 extensions): the chips are worked out off the main
+                    // thread; the last chips stay on screen until the new ones are ready.
+                    val cats by androidx.compose.runtime.produceState(emptyList<Pair<YumixFeed.Category, List<OnlineItem>>>(), feedReady, tagSections) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { YumixFeed.categories(feedReady, byTags = tagSections) }
+                    }
                     var cat by rememberSaveable { mutableStateOf<String?>(null) }
                     androidx.activity.compose.BackHandler(enabled = cat != null) { cat = null }
                     // Then one tidy section per extension: its first rows as shelves. More sections

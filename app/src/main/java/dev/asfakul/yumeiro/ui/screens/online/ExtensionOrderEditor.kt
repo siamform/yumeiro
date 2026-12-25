@@ -168,7 +168,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.OrderRow(
             Icons.Default.DragHandle, null, tint = if (r.moving) p.accent else p.textSecondary,
             modifier = Modifier.size(48.dp).padding(12.dp).testTag("${r.tag}_order_handle_$n").then(handle),
         )
-        Text("${i + 1}", color = p.textTertiary, fontSize = 13.sp, modifier = Modifier.width(28.dp))
+        Text((i + 1).toString(), color = p.textTertiary, fontSize = 13.sp, modifier = Modifier.width(28.dp))
         Text(
             nameOf(n), color = p.textPrimary, fontSize = 15.sp, fontWeight = if (r.moving) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),

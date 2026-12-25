@@ -146,7 +146,7 @@ internal fun SourceRow(
                     Spacer(Modifier.width(8.dp))
                     Text(SourceHub.ecosystemOf(a).label, color = SpotifyGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("${healthLabel(s?.health)} · ${statusLine(s, live)}", color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(healthLabel(s?.health) + " · " + statusLine(s, live), color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 dev.asfakul.yumeiro.ui.screens.sources.breakerText(dev.asfakul.yumeiro.diagnostics.Breakers.sources.snapshot(a.name))?.let {
                     Text(it, color = dev.asfakul.yumeiro.ui.theme.WarningTone, fontSize = 11.sp, maxLines = 1)
                 }

@@ -88,7 +88,10 @@ class GroupDSourcePagesTest {
     @Test fun cloudStreamRowOnlyWhenTheHostLinksIt() {
         var opened = 0
         rule.setContent { MTPlayerTheme { SourcesHubScreen(onBack = {}, onOpenCloudStream = { opened++ }) } }
-        rule.waitUntil(10_000) { has("src_page_cloudstream") }
+        // r74: the item 66/69 hub lists pages in a lazy column; the row can sit below the fold, so scroll to it.
+        rule.waitUntil(10_000) { has("src_home") }
+        rule.onNodeWithTag("src_home", true).performScrollToNode(hasTestTag("src_page_cloudstream"))
+        rule.waitUntil(5_000) { has("src_page_cloudstream") }
         click("src_page_cloudstream")
         assertEquals(1, opened)
         assertTrue("CloudStream opens its own screen, the overview stays", has("src_home"))

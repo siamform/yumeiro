@@ -70,6 +70,9 @@ class SettingsSearchCoverageTest {
         put(Category.VIDEO_QUALITY, "Switch to the next source", "Autoplay", "Play the next episode", "Skip recaps too", "Quality on sources", "Quality on posters", "Starting a video")
         // 22-Dec items 29 / 31: Settings → Title pages & ratings.
         put(Category.TITLE_PAGES, "Scores on posters", "Show the poster", "Age rating", "Cast, characters and staff", "Related titles", "More like this", "Watch progress", "Poster size")
+        // 22-Dec items 68 D / 83 E (Look & feel) and 63 (Privacy > Manage my feedback).
+        put(Category.APPEARANCE, "Show provider logos", "Snowfall", "Seasonal message")
+        put(Category.PRIVACY, "Auto-detect what I skip", "Quick hide on cards")
         put(Category.BACKUP, "Back up automatically", "Save loaded pages on the phone", "Erase everything")
     }
 

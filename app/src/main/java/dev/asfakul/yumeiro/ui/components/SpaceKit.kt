@@ -111,7 +111,7 @@ fun SpaceGroupHeader(g: SpaceGroup, expanded: Boolean, tag: String, onToggle: ()
             Text(title, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (hint != null) Text(hint, color = p.textTertiary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text("$count", color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+        Text(count.toString(), color = p.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
         Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = p.textSecondary)
     }
 }

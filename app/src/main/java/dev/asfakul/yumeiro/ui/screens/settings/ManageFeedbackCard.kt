@@ -103,7 +103,7 @@ private fun KindGroup(k: Interest.Kind, rows: List<FeedbackRow>, onClear: () -> 
             TextButton(onClick = {
                 val before = r.remove(context)
                 AppMessages.undo(context, tr(R.string.fb_preference_removed, "Preference removed"), tr(R.string.hx_undo, "Undo")) { Interest.restore(context, before) }
-            }, modifier = Modifier.testTag("feedback_remove")) { Text(tr(R.string.remove, "Remove"), color = SpotifyGreen, fontSize = 13.sp) }
+            }, modifier = Modifier.testTag("feedback_remove")) { Text(tr(R.string.remove_2, "Remove"), color = SpotifyGreen, fontSize = 13.sp) }
         }
     }
     if (rows.size > 8 && !all) Text(

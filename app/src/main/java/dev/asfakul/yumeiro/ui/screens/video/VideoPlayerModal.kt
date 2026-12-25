@@ -2058,7 +2058,9 @@ private fun VideoPlayerModalContent(
     LaunchedEffect(video.id) { dev.asfakul.yumeiro.player.SeekBuffer.clear() }
     // Progress updates ticker. r53 item 11: keyed on the lease too, so it reads the player that plays now (another
     // video can get a new ExoPlayer from PlaybackSession; the old block kept reading the released one).
-    LaunchedEffect(isPlaying, isUserSeeking, lease) {
+    // r74 (GroupV api36: "Player is accessed on the wrong thread" from this ticker): ExoPlayer is main-thread only, so the
+    // ticker pins itself to the main thread whatever dispatcher runs the effect.
+    LaunchedEffect(isPlaying, isUserSeeking, lease) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
         var ticks = 0
         while (true) {
             // Duration also while paused/buffering (it used to wait for the first playing tick).
@@ -2085,7 +2087,7 @@ private fun VideoPlayerModalContent(
             // while the seek bar is on screen; 1 s when hidden, slower again when the phone is warm.
             delay(dev.asfakul.yumeiro.player.HeatGuard.interval(if (isControlsVisible) 250L else 1_000L))
         }
-    }
+    } }
 
     // Auto-hide controls timer (3.5 seconds)
     val isAnyDialogOpen = chrome.showSleepSheet || chrome.showOpenIn || chrome.showTogether || chrome.showEnhanceSheet || chrome.showQualityDialog || chrome.showSpeedDialog || chrome.showAspectRatioDialog || chrome.showAudioTrackDialog || chrome.showSubtitleDialog || chrome.showSubtitleStyleDialog || chrome.showVideoInfoDialog || playerError != null
