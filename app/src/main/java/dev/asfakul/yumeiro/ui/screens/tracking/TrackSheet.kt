@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.network.NetworkClient
+import dev.asfakul.yumeiro.tracking.MangaBakaApi
+import dev.asfakul.yumeiro.tracking.MangaBakaRules
 import dev.asfakul.yumeiro.tracking.TitleTrack
 import dev.asfakul.yumeiro.tracking.TrackerLists
 import dev.asfakul.yumeiro.tracking.TrackerLists.Service
@@ -301,7 +303,7 @@ private fun TrackerEditor(s: Service, key: String, link: TitleTrack.Link, entry:
     var progress by remember(link.id, entry) { mutableIntStateOf(before) }
     var saving by remember { mutableStateOf(false) }
     val forward = TitleTrack.forwardOnly(s)
-    var extra by remember(link.id, entry) { mutableStateOf<dev.asfakul.yumeiro.tracking.MangaBakaRules.Extra?>(null) }
+    var extra by remember(link.id, entry) { mutableStateOf<MangaBakaRules.Extra?>(null) }
     val changed = status != null && (status != entry?.status || progress != before || extra != null)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TitleTrack.statuses(s).forEach { x ->
@@ -330,7 +332,7 @@ private fun TrackerEditor(s: Service, key: String, link: TitleTrack.Link, entry:
             val app = context.applicationContext
             saveScope.launch {
                 val r = runCatching { val c = NetworkClient.get(app) // r75 Q1: MangaBaka's extras go in the same single write.
-                    extra?.takeIf { s == Service.MANGABAKA }?.let { x -> dev.asfakul.yumeiro.tracking.MangaBakaApi.save(app, c, link.id, dev.asfakul.yumeiro.tracking.MangaBakaApi.Change(st, progress, x)).also { dev.asfakul.yumeiro.tracking.TrackerLists.forget() } } ?: TitleTrack.save(app, c, s, link, manga, st, progress, before)
+                    extra?.takeIf { s == Service.MANGABAKA }?.let { x -> MangaBakaApi.save(app, c, link.id, MangaBakaApi.Change(st, progress, x)).also { TrackerLists.forget() } } ?: TitleTrack.save(app, c, s, link, manga, st, progress, before)
                 }
                 withContext(Dispatchers.Main) {
                     saving = false
