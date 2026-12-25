@@ -6,7 +6,6 @@
 package dev.asfakul.yumeiro
 
 import android.util.Log
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,7 +14,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -41,7 +40,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class R74DiagnosticsDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val rule = createComposeRule() // a plain host: MainActivity drew over the cards (run 51742688316)
     private fun log(s: String) = Log.i("YuR74Diag", s)
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun text(tag: String): String = runCatching {
@@ -51,34 +50,25 @@ class R74DiagnosticsDeviceTest {
     }.getOrDefault("")
 
     @After fun restore() {
-        val ctx = rule.activity.applicationContext
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
         runCatching { FeatureContainment.setOff(ctx, Feature.WEBSITE_SOURCE, false) }
         FeatureContainment.reset()
     }
 
     @Test fun healthKillSwitchAndLogFilters() {
-        val ctx = rule.activity.applicationContext
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
         FeatureContainment.reset()
         repeat(3) { FeatureContainment.noteError("dev.asfakul.yumeiro.sources.websites.SiteLoader", null) }
-        // MainActivity may still be starting (first frame, locale / theme apply) and set its own content over ours:
-        // wait for it to settle, then show the cards, and show them again if the app's screen came back.
-        rule.waitForIdle()
-        var shown = false
-        for (attempt in 1..3) {
-            rule.runOnUiThread {
-                rule.activity.setContent {
-                    dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            dev.asfakul.yumeiro.ui.screens.settings.FeatureHealthCard()
-                            dev.asfakul.yumeiro.ui.screens.settings.CrashReportsCard()
-                        }
-                    }
+        rule.setContent {
+            dev.asfakul.yumeiro.ui.theme.MTPlayerTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    dev.asfakul.yumeiro.ui.screens.settings.FeatureHealthCard()
+                    dev.asfakul.yumeiro.ui.screens.settings.CrashReportsCard()
                 }
             }
-            shown = runCatching { rule.waitUntil(10_000) { has("diag_health_website_source") }; true }.getOrDefault(false)
-            log("cards shown=$shown attempt=$attempt")
-            if (shown) break
         }
+        val shown = runCatching { rule.waitUntil(10_000) { has("diag_health_website_source") }; true }.getOrDefault(false)
+        log("cards shown=$shown")
         assertTrue("Feature health card is shown", shown)
         val site = text("diag_health_website_source")
         val player = text("diag_health_player")

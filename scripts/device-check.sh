@@ -384,10 +384,13 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
       t=$(r77_start); [ -n "$t" ] && { COLD_OK=$((COLD_OK + 1)); COLD="$COLD $t"; }; sleep 3
     done
     PSS0=$(adb shell dumpsys meminfo $P 2>/dev/null | tr -d '\r' | awk '/TOTAL PSS:/{print $3; exit} /^ *TOTAL /{print $2; exit}')
-    WARM=""; WARM_OK=0
+    WARM=""; WARM_OK=0; WARM_RETRY=0
     for i in $(seq 1 20); do
       adb shell input keyevent KEYCODE_HOME; sleep 1
-      t=$(r77_start); [ -n "$t" ] && { WARM_OK=$((WARM_OK + 1)); WARM="$WARM $t"; }; sleep 1
+      # One retry: am start -W on a shared emulator sometimes prints no TotalTime for a hot resume (run 51742688316:
+      # 19 of 20, no crash, no ANR). A second miss counts as a failed start; retries are listed as evidence.
+      t=$(r77_start); [ -z "$t" ] && { WARM_RETRY=$((WARM_RETRY + 1)); adb shell input keyevent KEYCODE_HOME; sleep 2; t=$(r77_start); }
+      [ -n "$t" ] && { WARM_OK=$((WARM_OK + 1)); WARM="$WARM $t"; }; sleep 1
     done
     if ! adb shell pm has-feature android.software.leanback 2>/dev/null | grep -q true; then
       adb shell settings put system accelerometer_rotation 0
@@ -418,7 +421,7 @@ for C in $(echo "$FILTER" | tr ',' ' '); do
     grep -q "// NOT RESPONDING: $P" r77-monkey.txt && ANR=$((ANR + 1))
     med() { echo $1 | tr ' ' '\n' | grep -v '^$' | sort -n | awk '{a[NR]=$1} END{if(NR) print a[int((NR+1)/2)]; else print "na"}'; }
     R77="crashes=$CRASH anr=$ANR cold_ok=$COLD_OK warm_ok=$WARM_OK alive=$ALIVE cold_median=$(med "$COLD") warm_median=$(med "$WARM") pss_start=${PSS0:-na} pss_end=${PSS1:-na}"
-    echo "R77 cold_ms:$COLD"; echo "R77 warm_ms:$WARM"; echo "R77 $R77"; tail -3 r77-monkey.txt | sed 's/^/R77 monkey: /'
+    echo "R77 cold_ms:$COLD"; echo "R77 warm_ms:$WARM (retries: $WARM_RETRY)"; echo "R77 $R77"; tail -3 r77-monkey.txt | sed 's/^/R77 monkey: /'
     adb shell am force-stop $P
     timeout 300 adb shell am instrument -w -r -e class "$C#b_profiles" $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C-b.txt" 2>&1
     timeout 120 adb shell am instrument -w -r -e class "$C#c_verdict" -e r77 "$R77" $P.test/androidx.test.runner.AndroidJUnitRunner > "inst-$C-c.txt" 2>&1; RC=$?

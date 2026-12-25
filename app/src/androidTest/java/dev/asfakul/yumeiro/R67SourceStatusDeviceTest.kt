@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -74,7 +75,7 @@ class R67SourceStatusDeviceTest {
         rule.onNodeWithText("12 of 15", substring = true).assertIsDisplayed()
         rule.onNodeWithText(api.name, useUnmergedTree = true).performClick()
         rule.onNodeWithTag("ss_detail_${api.name}").assertIsDisplayed()
-        rule.onNodeWithText("Timed out", substring = true, useUnmergedTree = true).assertExists()
+        assertTrue("last errors listed", rule.onAllNodesWithText("Timed out", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
 
         rule.onNodeWithTag("ss_retry_${api.name}").performClick()
         rule.waitForIdle()

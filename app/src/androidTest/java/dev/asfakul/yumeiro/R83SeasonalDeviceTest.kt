@@ -126,7 +126,11 @@ class R83SeasonalDeviceTest {
                 dev.asfakul.yumeiro.ui.theme.MTPlayerTheme { Column(Modifier.height(600.dp)) { dev.asfakul.yumeiro.ui.screens.settings.SeasonalCard() } }
         }
         until(5_000) { count("seasonal_mode") > 0 }
+        // No snow on this page: the clock runs again so the menu's open animation finishes (TV34 run 51742691096
+        // tapped a menu that was still opening with the clock held).
+        rule.mainClock.autoAdvance = true
         rule.onAllNodesWithTag("seasonal_mode", true)[0].performClick()
+        rule.waitForIdle()
         until(5_000) { count("seasonal_mode_on") > 0 }
         rule.onAllNodesWithTag("seasonal_mode_on", true)[0].performClick()
         until(5_000) { SeasonalSettings.mode.value == SeasonMode.ON }
