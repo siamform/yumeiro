@@ -35,6 +35,8 @@ object NetworkClient {
             client ?: OkHttpClient.Builder()
                 // r75: first, so a non-I/O error thrown by any later interceptor fails the call, never the app.
                 .addInterceptor(CrashSafeCalls)
+                // r75: the person's own TMDB key on Yumeiro Cloud hub calls (none saved = unchanged).
+                .addInterceptor(TmdbKey)
                 // R15: one dispatcher for the whole app (images, extensions, YouTube, playback) with a
                 // hard cap. OkHttp's default (64 in flight, a thread each) let a fast home-feed scroll
                 // plus extension loads start dozens of "OkHttp …" threads on 2–3 GB phones.

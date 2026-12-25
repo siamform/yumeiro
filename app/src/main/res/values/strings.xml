@@ -4045,6 +4045,12 @@
     <string name="built_in">Built-in</string>
     <string name="not_set">Not set</string>
     <string name="set">Set</string>
+    <string name="tmdb_group">Movie and series data</string>
+    <string name="tmdb_api_key">TMDB API key</string>
+    <string name="tmdb_shared_key">Yumeiro Cloud (shared)</string>
+    <string name="tmdb_api_key_note">Optional. Your own free key keeps titles loading when the shared key is busy.</string>
+    <string name="tmdb_api_key_hint">Optional. Free key: sign in at themoviedb.org, open Settings → API and copy the API key (v3) or the read access token. With it, titles and Nuvio sources ask TMDB with your key instead of Yumeiro Cloud\'s shared one. Leave empty to use the shared key.</string>
+    <string name="tmdb_api_key_wrong">This doesn\'t look like a TMDB key: the API key has 32 letters and digits, the token starts with eyJ.</string>
     <string name="failed">Failed · %1$s</string>
     <string name="loading_2">Loading…</string>
     <string name="not_signed_in">Not signed in</string>

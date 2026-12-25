@@ -97,10 +97,10 @@ object SettingsCatalog {
                 tr(R.string.r71_st_poster_badges, "Quality on posters"))),
         // 22-Dec items 29 and 31: which scores a title page shows (and their order) and what the page itself shows.
         TITLE_PAGES(Group.MEDIA, tr(R.string.r71_tp_title, "Title pages & ratings"), tr(R.string.r71_tp_summary, "Which scores show and in what order, the poster, cast, related titles, progress"),
-            listOf("rating", "ratings", "score", "imdb", "tmdb", "trakt", "simkl", "anilist", "myanimelist", "mal", "kitsu", "refract", "poster", "details page", "title page", "cast", "age rating", "certificate", "trailer", "recommendations"),
+            listOf("rating", "ratings", "score", "imdb", "tmdb", "trakt", "simkl", "anilist", "myanimelist", "mal", "kitsu", "refract", "poster", "details page", "title page", "cast", "age rating", "certificate", "trailer", "recommendations", "tmdb key", "api key", "themoviedb"),
             settings = listOf(tr(R.string.r71_tp_ratings, "Ratings"), tr(R.string.r71_tp_poster_scores, "Scores on posters"), tr(R.string.r71_tp_poster, "Show the poster"), tr(R.string.r71_tp_poster_size, "Poster size"),
                 tr(R.string.r70_hero_trailer, "Trailers on title pages"), tr(R.string.r71_tp_age, "Age rating"), tr(R.string.r71_tp_people, "Cast, characters and staff"),
-                tr(R.string.r71_tp_related, "Related titles"), tr(R.string.r71_tp_similar, "More like this"), tr(R.string.r71_tp_progress, "Watch progress"))),
+                tr(R.string.r71_tp_related, "Related titles"), tr(R.string.r71_tp_similar, "More like this"), tr(R.string.r71_tp_progress, "Watch progress"), tr(R.string.tmdb_api_key, "TMDB API key"))),
         SUBTITLES(Group.MEDIA, tr(R.string.subtitles_intros, "Subtitles & intros"), tr(R.string.captions_subtitle_style_and_search_skip, "Captions, subtitle style and search, skip intro and outro"),
             listOf("cc", "captions", "subs", "opensubtitles", "subdl", "subsource", "language", "aniskip", "introdb", "intro", "outro", "opening", "ending"),
             settings = listOf(tr(R.string.captions_on_by_default, "Captions on by default"), tr(R.string.subtitle_style, "Subtitle style"), tr(R.string.subtitle_search_language, "Subtitle search language"), tr(R.string.skip_intros_outros, "Skip intros & outros"), tr(R.string.skip_automatically, "Skip automatically"))),

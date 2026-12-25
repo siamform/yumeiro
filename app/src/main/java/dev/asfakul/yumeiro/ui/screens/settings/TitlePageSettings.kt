@@ -95,6 +95,9 @@ internal fun TitlePageSettings() {
         SettingsToggleRow(tr(R.string.r71_tp_progress, "Watch progress"), tr(R.string.r71_tp_progress_sub, "Progress bars on episodes and how far you are in the series"),
             s.progress, { v -> TitlePagePrefs.update(context) { it.copy(progress = v) } }, "tp_progress")
     }
+    // r75 (owner, 25 Dec): an optional TMDB key of the person's own; Yumeiro Cloud's shared one otherwise.
+    GroupLabel(tr(R.string.tmdb_group, "Movie and series data"))
+    OnlineSettingsCard(OnlinePart.TMDB)
 }
 
 private fun sizeLabel(p: TitlePagePrefs.PosterSize): String = when (p) {

@@ -25,7 +25,7 @@ internal object SecretsBackup {
     private const val SECRETS_PREFS = "online_secrets"
     /** Plain preferences that belong with a sign-in (the YouTube account's "since" date and mode). */
     private val PLAIN_PREFS = setOf("yt_account")
-    private val FIXED = setOf("os_key", "subdl_key", "subsource_key")
+    private val FIXED = setOf("os_key", "subdl_key", "subsource_key", "tmdb_key")
     private const val MAX_VALUE = 64 * 1024
 
     /** Only names Yumeiro writes are restored. */

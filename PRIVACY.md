@@ -29,6 +29,7 @@ its own privacy policy.
 | AniList | Only if you sign in to AniList | An access token you approve, and the progress you choose to sync |
 | MyAnimeList | Only if you sign in to MyAnimeList | An access token you approve, and the progress you choose to sync |
 | OpenSubtitles | Only when you search subtitles online | The title you search for |
+| Yumeiro Cloud (api.yumeiro.click), for TMDB data | Movie and series pages, shelves and search | The title or TMDB id asked for. If you add your own TMDB API key (Settings → Title pages), it goes with these requests and is used for that request only: never stored or logged on the server. The key is also given to Nuvio sources you install, as Nuvio does |
 | AniSkip | When intro and outro skip is used for anime | The anime and episode number |
 | Playlist and stream hosts | When you play a stream or IPTV playlist | Standard media requests to that host |
 | Third-party extensions | Only extensions you install | Whatever that extension requests; extensions are written by third parties |
