@@ -94,6 +94,12 @@ class GroupVManyExtensionsDeviceTest {
         return Owner.SYSTEM to (st.firstOrNull()?.let { it.className.substringAfterLast('.') + "." + it.methodName } ?: "?")
     }
     private fun resetOwners() { worst.clear(); worstWhere.clear() }
+
+    /** r75 item 73: CPU per thread since the previous stall line (or the phase start), see [ThreadCpu]. */
+    @Volatile private var cpuMark = ThreadCpu.now()
+    private fun stallCpu(): String { val now = ThreadCpu.now(); return now.since(cpuMark, 6).also { cpuMark = now } }
+    @Volatile private var phaseCpu = ThreadCpu.now()
+    private val topShots = AtomicInteger()
     private fun owners(): String = Owner.values().joinToString(" ") { o -> "${o.name.lowercase()}LagMs=${worst[o] ?: 0}" + (worstWhere[o]?.let { "($it)" } ?: "") }
 
     @Before fun setUp() {
@@ -103,7 +109,10 @@ class GroupVManyExtensionsDeviceTest {
         runCatching { rule.waitUntil(20_000) { has("home_screen_root") } }
         watch.onStall = { lag, samples ->
             val (o, where) = ownerOf(samples)
-            if (lag > FREEZE_MS) log("GV stall ${lag}ms owner=$o at=$where samples=" + samples.joinToString(" | ") { st -> sampleOwner(st).let { "${it.first}:${it.second}" } })
+            if (lag > FREEZE_MS) log("GV stall ${lag}ms owner=$o at=$where ${stallCpu()} samples=" + samples.joinToString(" | ") { st -> sampleOwner(st).let { "${it.first}:${it.second}" } })
+            if (lag > FREEZE_MS && topShots.getAndIncrement() < 4) {
+                log("GV top " + runCatching { FirstRun.shell("top -b -n 1 -m 8 -o PID,NI,%CPU,S,CMD").lines().filter { it.isNotBlank() }.takeLast(9).joinToString(" ; ") { it.trim().replace(RX_SPACES, " ") } }.getOrDefault("?"))
+            }
             if (lag > (worst[o] ?: 0L)) { worst[o] = lag; worstWhere[o] = where }
         }
         watch.start()
@@ -140,6 +149,7 @@ class GroupVManyExtensionsDeviceTest {
     /** Runs [block] off the main thread while the UI keeps drawing; returns its time and the worst main delay. */
     private fun measured(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit): Pair<Long, Long> {
         watch.reset(); resetOwners()
+        phaseCpu = ThreadCpu.now(); cpuMark = phaseCpu
         val t0 = SystemClock.uptimeMillis()
         val job = Thread { runBlocking(Dispatchers.IO) { block() } }.apply { start() }
         while (job.isAlive) UiLiveness.pump(rule, 250)
@@ -169,7 +179,7 @@ class GroupVManyExtensionsDeviceTest {
             }
             val n = ExtensionManager.state.value.installed.count { e -> e.enabled }
             val providers = ExtensionManager.providers().size
-            log("GV install n=$n want=$want ms=$installMs failed=$failed providers=$providers appLagMs=$installLag ${owners()} ${gfxJank()} ${mem()}")
+            log("GV install n=$n want=$want ms=$installMs failed=$failed providers=$providers appLagMs=$installLag ${owners()} ${gfxJank()} ${mem()} ${ThreadCpu.now().since(phaseCpu)}")
             budget("install n=$n", installLag <= FREEZE_MS, "app code held the main thread $installLag ms (${worstWhere[Owner.APP]})")
 
             // 2. Relaunch-style load of every extension with Home on screen.
@@ -193,7 +203,7 @@ class GroupVManyExtensionsDeviceTest {
             UiLiveness.pump(rule, 500)
             val homeRestarts = dev.asfakul.yumeiro.ui.screens.home.HomeMemory.feed.gen - homeGen0
             log("GV load n=$n ms=$loadMs firstProviderMs=$firstMs emissions=${emissions.get()} homeRestarts=$homeRestarts providers=${ExtensionManager.providers().size} " +
-                "appLagMs=$loadLag ${owners()} ${gfxJank()} ${mem()} ${threadGroups()}")
+                "appLagMs=$loadLag ${owners()} ${gfxJank()} ${mem()} ${threadGroups()} ${ThreadCpu.now().since(phaseCpu)}")
             // Each state change makes Home, Yumix, Search and Most played work everything out again.
             if (n >= 30) budget("load n=$n", emissions.get() <= n / 2, "${emissions.get()} extension state changes in one load")
             // Home's rows: extensions that finish loading must not restart the rows of the others.
@@ -281,6 +291,7 @@ class GroupVManyExtensionsDeviceTest {
         val RX_JANKY = Regex("Janky frames: (\\d+) \\(([\\d.]+%)\\)")
         val RX_P90 = Regex("90th percentile: (\\d+)ms")
         val RX_DIGITS = Regex("\\d+")
+        val RX_SPACES = Regex("\\s+")
         /** Not an extension: the app, its CloudStream library, Android and the libraries the app ships. */
         val PLATFORM = listOf(
             "dev.asfakul.", "com.lagradost.", "android.", "androidx.", "com.android.", "java.", "javax.", "kotlin.",
