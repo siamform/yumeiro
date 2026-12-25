@@ -500,7 +500,7 @@ private fun MarketCard(
                     // F-21: shared label. Source count is only known after install, so the market leaves it out.
                     val label = remember(rich, ext.name, ext.language, ext.repoName, ext.version, ext.fileSize) {
                         dev.asfakul.yumeiro.online.ExtensionLabels.build(
-                            ext.name, ext.language.takeIf { rich }, null, "CloudStream".takeIf { rich }, ext.repoName,
+                            ext.name, ext.language.takeIf { rich }, null, "CloudStream".takeIf { rich }, dev.asfakul.yumeiro.online.ExtensionLabels.repoLabel(ext.repoName, ext.repoUrl),
                             listOfNotNull("v${ext.version}", ext.fileSize?.takeIf { it > 0 }?.let { formatSize(it) }),
                         )
                     }

@@ -488,6 +488,16 @@ fun OnlineHomeScreen(
             }
         }
         val pendingNames = remember(pendingKinds) { pendingKinds.filterValues { it != YumixFeed.PendingKind.NO_VIDEOS }.mapValues { it.value == YumixFeed.PendingKind.FAILED } }
+        // Item 79: rows of extensions not in the feed say their ecosystem and repository too.
+        val pendingLabels = remember(pendingKinds, showFilter) {
+            if (!showFilter) emptyMap() else pendingKinds.keys.associateWith { n ->
+                val cs = engine.installed.firstOrNull { it.name == n }
+                val eco = if (cs == null) ecoState.installed.firstOrNull { it.name == n } else null
+                dev.asfakul.yumeiro.online.ExtensionLabels.build(n, cs?.language ?: eco?.lang, null, eco?.ecosystem?.label ?: "CloudStream",
+                    if (cs != null) dev.asfakul.yumeiro.online.ExtensionLabels.repoLabel(cs.repoName, cs.repoUrl)
+                    else eco?.let { p -> dev.asfakul.yumeiro.online.ExtensionLabels.repoLabel(ecoState.repos.firstOrNull { it.url == p.repoUrl }?.name, p.repoUrl) })
+            }
+        }
         // Item 78: search also finds a provider by its extension's name and its repository.
         val aliasOf = remember(providers, showFilter) {
             if (!showFilter) emptyMap() else { val lookup = ExtensionManager.extensionLookup()
@@ -496,7 +506,7 @@ fun OnlineHomeScreen(
         val pendingSet = pendingKinds.keys
         if (showFilter) SourceFilterSheet(
             names = channelNames + pendingKinds.keys, selected = selected,
-            pins = pins, details = labels::get,
+            pins = pins, details = { n -> labels[n] ?: pendingLabels[n] },
             aliases = { n -> aliasOf[n].orEmpty() },
             // YF-2 (owner list 10): source chips from each provider's own ecosystem (CloudStream, Vega, SkyStream…).
             group = { n -> sourceOf[n] ?: pendingEco[n] ?: if (n in pendingSet) "CloudStream" else null },

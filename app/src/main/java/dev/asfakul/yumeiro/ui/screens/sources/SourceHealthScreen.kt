@@ -159,7 +159,10 @@ fun SourceHealthScreen(onBack: () -> Unit) {
             }
             items(apis, key = { it.name }) { a ->
                 val h = results[a.name]
-                HubCard(a.name, h?.let { "${it.detail} · ${it.ms} ms" } ?: tr(R.string.not_checked, "Not checked"), badge = SourceHub.ecosystemOf(a).label) {
+                // 22-Dec item 79: the repository next to the provider, ahead of the check result.
+                val repo = androidx.compose.runtime.remember(a) { dev.asfakul.yumeiro.online.ExtensionLabels.repoOf(a) }
+                val status = h?.let { "${it.detail} · ${it.ms} ms" } ?: tr(R.string.not_checked, "Not checked")
+                HubCard(a.name, listOfNotNull(repo, status).joinToString(" · "), badge = SourceHub.ecosystemOf(a).label) {
                     Box(Modifier.size(12.dp).background(when { h == null -> TextTertiary.copy(alpha = 0.4f); h.ok -> dev.asfakul.yumeiro.ui.theme.SuccessTone; else -> dev.asfakul.yumeiro.ui.theme.DangerTone }, CircleShape))
                 }
             }

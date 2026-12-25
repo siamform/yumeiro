@@ -578,9 +578,12 @@ private fun ExtensionSourceGroup(group: String, e: WatchExtensionSources, brush:
             Column(Modifier.weight(1f)) {
                 Text(e.name, color = if (playing) p.accent else ink.copy(alpha = 0.88f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("watch_ext_name"))
                 val n = e.servers.size
+                // 22-Dec item 79: the repository the extension came from, on the same line (one line, cut short).
+                val repo = androidx.compose.runtime.remember(e.name) { dev.asfakul.yumeiro.online.ExtensionLabels.repoOfName(e.name) }
                 Text(
-                    if (n == 0) tr(R.string.no_sources, "No sources") else trPlural(R.plurals.r44_ext_sources, n, "%1\$d source", "%1\$d sources", n),
-                    color = ink.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1,
+                    listOfNotNull(if (n == 0) tr(R.string.no_sources, "No sources") else trPlural(R.plurals.r44_ext_sources, n, "%1\$d source", "%1\$d sources", n), repo).joinToString(" • "),
+                    color = ink.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("watch_ext_line"),
                 )
             }
             if (expandable) Icon(Icons.Default.ExpandMore, null, tint = ink.copy(alpha = 0.6f), modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = turn })

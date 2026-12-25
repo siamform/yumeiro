@@ -567,9 +567,9 @@ private fun InstalledCard(
                 // F-21: shared label — name + language chip, then "3 sources • CloudStream • Repo • v12".
                 val rich = remember { dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.EXTENSION_LABELS) }
                 val label = remember(rich, ext.name, ext.language, ext.repoName, ext.version, info.loaded, info.providers.size) {
-                    if (!rich) dev.asfakul.yumeiro.online.ExtensionLabels.Label(ext.name, null, "v${ext.version} · ${ext.repoName}")
+                    if (!rich) dev.asfakul.yumeiro.online.ExtensionLabels.Label(ext.name, null, "v${ext.version} · ${dev.asfakul.yumeiro.online.ExtensionLabels.repoLabel(ext.repoName, ext.repoUrl).orEmpty()}")
                     else dev.asfakul.yumeiro.online.ExtensionLabels.build(
-                        ext.name, ext.language, info.providers.size.takeIf { info.loaded }, "CloudStream", ext.repoName, listOf("v${ext.version}"),
+                        ext.name, ext.language, info.providers.size.takeIf { info.loaded }, "CloudStream", dev.asfakul.yumeiro.online.ExtensionLabels.repoLabel(ext.repoName, ext.repoUrl), listOf("v${ext.version}"),
                     )
                 }
                 Column(Modifier.weight(1f)) {
