@@ -144,6 +144,7 @@ fun MusicMixScreen(
         feedback.lean(dev.asfakul.yumeiro.intel.Interest.Kind.MUSIC, artist, creator = true) >= 0
     var quick by remember { mutableStateOf<List<YtItem>>(emptyList()) }
     var because by remember { mutableStateOf<List<Pair<String, List<YtItem>>>>(emptyList()) }
+    var fans by remember { mutableStateOf<Pair<String, List<YtItem>>?>(null) } // 22-Dec item 61: similar-artist radio
     var loading by remember { mutableStateOf(true) }
     LaunchedEffect(online, seeds) {
         if (!online) { loading = false; return@LaunchedEffect }
@@ -156,10 +157,22 @@ fun MusicMixScreen(
             val songs = page?.shelves.orEmpty().flatMap { it.items }.filterIsInstance<dev.asfakul.yumeiro.youtube.music.YmItem.Song>().take(15).map { it.toYt() }.filter { keep(it.id, it.channel) }
             if (songs.isEmpty()) null else artist to songs
         }
+        // 22-Dec item 61: "Fans of X also play": two Last.fm similar artists of the top seed, Don't recommend honoured.
+        fans = seeds.firstOrNull()?.let { seed ->
+            val similar = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                dev.asfakul.yumeiro.intel.SimilarArtists.fetch(dev.asfakul.yumeiro.network.NetworkClient.get(context), seed, dev.asfakul.yumeiro.scrobble.LastFm.apiKey())
+            }
+            val picked = dev.asfakul.yumeiro.intel.SimilarArtists.pick(seed, similar, seeds, 2) { feedback.lean(dev.asfakul.yumeiro.intel.Interest.Kind.MUSIC, it, creator = true) >= 0 }
+            val songs = picked.flatMap { a ->
+                val page = runCatching { dev.asfakul.yumeiro.youtube.music.YtMusicApi.search(context, a, dev.asfakul.yumeiro.youtube.music.YtMusicApi.Filter.SONGS) }.getOrNull()
+                page?.shelves.orEmpty().flatMap { it.items }.filterIsInstance<dev.asfakul.yumeiro.youtube.music.YmItem.Song>().take(8).map { it.toYt() }
+            }.filter { keep(it.id, it.channel) }.distinctBy { it.id }
+            if (songs.isEmpty()) null else seed to songs.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay()))
+        }
         loading = false
     }
-    val onlinePool = remember(quick, because, onlineSongs, feedback) {
-        (quick + because.flatMap { it.second } + onlineSongs.take(20)).distinctBy { it.id }.filter { keep(it.id, it.channel) }
+    val onlinePool = remember(quick, because, fans, onlineSongs, feedback) {
+        (quick + because.flatMap { it.second } + fans?.second.orEmpty() + onlineSongs.take(20)).distinctBy { it.id }.filter { keep(it.id, it.channel) }
     }
     // One device song, one online song, repeated: a real mix rather than two lists glued together.
     val woven: List<MixEntry> = remember(tracks, onlinePool, feedback) {
@@ -281,6 +294,7 @@ fun MusicMixScreen(
             itemsIndexed(woven.take(12), key = { i, e -> "w$i" + e.key }) { i, e -> MixRow(e, e.key == currentTrackId) { playAt(i) } }
         }
         if (quick.isNotEmpty()) item("quick") { OnlineShelf("Quick picks", tr(R.string.from_youtube_music_2, "From YouTube Music"), quick.take(16), onOpenOnline, onPlayOnline) }
+        fans?.let { (seed, songs) -> item("fans_of") { OnlineShelf(tr(R.string.fans_also_play, "Fans of %1\$s also play", seed), tr(R.string.similar_artists_lastfm, "Similar artists from Last.fm"), songs, null, onPlayOnline) } }
         because.forEach { (artist, songs) -> item("because_$artist") { OnlineShelf(tr(R.string.because_you_play, "Because you play %1\$s", artist), tr(R.string.on_youtube_music, "On YouTube Music"), songs, null, onPlayOnline) } }
         if (loading && online && quick.isEmpty()) item("loading") {
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

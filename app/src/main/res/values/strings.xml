@@ -6376,4 +6376,6 @@
     <string name="hub_backup_hint">What a backup keeps and restores, and sync across devices</string>
     <string name="hub_device">On this device</string>
     <string name="hub_manage_addons">Manage add-ons</string>
+    <string name="fans_also_play">Fans of %1$s also play</string>
+    <string name="similar_artists_lastfm">Similar artists from Last.fm</string>
 </resources>
