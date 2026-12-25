@@ -5,6 +5,35 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
+## Unreleased: winter theme, your feedback shapes the feed, a calmer settings layout, and an app that stays up
+
+### Added
+- Winter theme (1 Dec to 6 Jan, or On / Off in Settings > Look & feel > Seasonal): aurora, fairy lights, falling snow you
+  can stir with a touch, and a once-a-day greeting on Home and the opening screen. It never runs in the player or the
+  reader, and stops on TV, with Battery saver, with animations off and on low-end phones.
+- Interested / Not interested, More like this / Less like this on titles, manga and novels; Settings > Privacy > Manage
+  my feedback lists and undoes them.
+- Music: remove from queue, Don't play again, snooze, hide from history and Speed dial, a taste profile from what you
+  play and skip, and a "Fans of ... also play" row from similar artists.
+- Extension settings page: repositories in order, per-site security checks (Verify, Block, Allow, Auto-verify), and a
+  pop-up manager per extension.
+- Source status: health per source, recent checks, Retry, Reset, Disable and "Notify when down".
+- Real provider logos on Home, Source status and "Show videos from", with Show provider logos, Clear logo cache and a
+  logo of your own per provider.
+- Diagnostics: health per feature with a kill switch, Safe Mode after repeated start-up crashes, and a log you can
+  filter by time and search.
+
+### Changed
+- Providers, Add-ons and Library settings are grouped, with shortcuts at the top, instead of long lists of cards.
+- Errors read as plain sentences with one clear next step; no exception text on screen.
+- A failing tracker or extension is paused and retried on its own instead of slowing everything else.
+- Repository name next to the provider name, and language groups in extension lists.
+
+### Fixed
+- Installed extensions missing from "Show videos from".
+- Secondary profiles saw every extension installed on the phone.
+- The "Other extensions" switch in Video quality & playback was ignored.
+
 ## v2.7.2: no more app closing during playback, websites checked when you add them, upload to YTG Cloud, manga translation, and Refract lists
 
 The fixes for the app closing during playback, plus websites checked when you add them, profiles that are fully
