@@ -156,6 +156,10 @@
 -keep class ca.mpreg.imagedecoder.** { *; }
 # r75 bundle parity: libarchive for extensions (its own rules keep the same; stated here so it never depends on them).
 -keep class me.zhanghai.android.libarchive.** { *; }
+# r75 bundle parity: Cronet API and providers for plugins (the app never calls them; providers are found by class name).
+-keep class org.chromium.net.** { *; }
+-keep class com.google.android.gms.net.** { *; }
+-dontwarn org.chromium.net.**
 -keep class org.chromium.support_lib_boundary.** { *; }
 -keep class rx.** { *; }
 -dontwarn rx.**

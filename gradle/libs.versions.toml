@@ -199,6 +199,11 @@ imagedecoder = { group = "ca.mpreg", name = "imagedecoder", version = "19" }
 # r75 bundle parity: libarchive for extensions (Keiyoushi Jellyfin reads archives with it; Apache-2.0). 1.1.6 has every
 # call they make; 1.1.7 needs compileSdk 37.2.
 libarchive = { group = "me.zhanghai.android.libarchive", name = "library", version = "1.1.6" }
+# r75 bundle parity: Cronet (org.chromium.net) for CloudStream plugins (AnimeStream fetches with it). CloudStream gets it
+# from Play services through media3-datasource-cronet; the fallback (Chromium, BSD-3-Clause; with Android 14+ HttpEngine)
+# makes CronetEngine.Builder work on devices without Play services too. Fallback = the cronet-api Play services uses.
+play-services-cronet = { group = "com.google.android.gms", name = "play-services-cronet", version = "18.1.1" }
+cronet-fallback = { group = "org.chromium.net", name = "cronet-fallback", version = "141.7340.3" }
 # Home servers: SMB / Windows shares
 smbj = { group = "com.hierynomus", name = "smbj", version = "0.15.0" }
 

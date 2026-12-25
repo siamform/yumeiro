@@ -523,6 +523,9 @@ dependencies {
   implementation(libs.imagedecoder)
   // r75 bundle parity: libarchive as Mihon gives it to extensions (me.zhanghai.android.libarchive, Apache-2.0).
   implementation(libs.libarchive)
+  // r75 bundle parity: Cronet for CloudStream plugins, as CloudStream ships it, plus a provider without Play services.
+  implementation(libs.play.services.cronet)
+  implementation(libs.cronet.fallback)
   // #109 item 6: MiruTime Lua plugins (MIT, sandboxed in MiruLua).
   implementation(libs.luaj.jse)
   // SMB shares (home servers)

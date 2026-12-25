@@ -178,4 +178,38 @@ class R75BundleParityDeviceTest {
         assertEquals(listOf("001.png", "dir/002.jpg"), names)
         Log.i("MTDeviceTest", "R75_LIBARCHIVE_RESULT PASS")
     }
+
+    /**
+     * CloudStream's Cronet (AnimeStream's StreamKeyFixer): CronetEngine.Builder(context).enableHttpCache().build(), then
+     * a UrlRequest read to the end, exactly the calls the plugin makes. Works with or without Play services.
+     */
+    @Test fun cloudStreamCronetFetches() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        mockwebserver3.MockWebServer().use { server ->
+            server.enqueue(mockwebserver3.MockResponse.Builder().body("r75-cronet-ok").build())
+            server.start()
+            val engine = org.chromium.net.CronetEngine.Builder(ctx).enableHttpCache(org.chromium.net.CronetEngine.Builder.HTTP_CACHE_IN_MEMORY, 100_000).build()
+            val done = java.util.concurrent.CountDownLatch(1)
+            val body = java.io.ByteArrayOutputStream()
+            var failure: Throwable? = null
+            val cb = object : org.chromium.net.UrlRequest.Callback() {
+                override fun onRedirectReceived(r: org.chromium.net.UrlRequest, info: org.chromium.net.UrlResponseInfo, url: String) = r.followRedirect()
+                override fun onResponseStarted(r: org.chromium.net.UrlRequest, info: org.chromium.net.UrlResponseInfo) = r.read(java.nio.ByteBuffer.allocateDirect(4096))
+                override fun onReadCompleted(r: org.chromium.net.UrlRequest, info: org.chromium.net.UrlResponseInfo, buf: java.nio.ByteBuffer) {
+                    buf.flip(); val b = ByteArray(buf.remaining()); buf.get(b); body.write(b); buf.clear(); r.read(buf)
+                }
+                override fun onSucceeded(r: org.chromium.net.UrlRequest, info: org.chromium.net.UrlResponseInfo) = done.countDown()
+                override fun onFailed(r: org.chromium.net.UrlRequest, info: org.chromium.net.UrlResponseInfo?, e: org.chromium.net.CronetException) { failure = e; done.countDown() }
+            }
+            engine.newUrlRequestBuilder(server.url("/k").toString(), cb, java.util.concurrent.Executors.newSingleThreadExecutor())
+                .addHeader("User-Agent", "r75").build().start()
+            assertEquals(true, done.await(30, java.util.concurrent.TimeUnit.SECONDS))
+            Log.i("MTDeviceTest", "R75_CRONET ${engine.versionString} ${body.toString(Charsets.UTF_8.name())} $failure")
+            assertEquals(null, failure)
+            assertEquals("r75-cronet-ok", body.toString(Charsets.UTF_8.name()))
+            assertEquals("r75", server.takeRequest().headers["User-Agent"])
+            engine.shutdown()
+        }
+        Log.i("MTDeviceTest", "R75_CRONET_RESULT PASS")
+    }
 }
