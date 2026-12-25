@@ -442,10 +442,16 @@ object OnlineSession {
         val e = s.episode ?: return false
         val p = runCatching { dev.asfakul.yumeiro.online.anticipation.Anticipator.take(s.api, s.detail.url, s.version, e.data) }.getOrNull() ?: return false
         if (p.links.none { !it.audioOnly }) return false
+        // Item 82: prepared from another extension while that was allowed, then Other extensions was turned Off:
+        // it is not played, offered or announced; the title's own extension is asked as usual.
+        if (!OtherSources.preparedAllowed(OtherSources.modeNow(app), p.via)) { Log.i(TAG, "prepared alternative from ${p.via} dropped: Other extensions is Off"); return false }
         job?.cancel() // the previous episode's gathering, if still running
         dev.asfakul.yumeiro.player.StartTimeline.mark("prepared", "${p.links.size} links")
         // r48 item 39: the chosen audio first among the prepared links too.
-        val seeded = s.copy(links = OnlineRepository.audioFirst(p.links, AudioLanguages.preferred.value ?: defaultAudioKey(), s.version), subtitles = p.subtitles, others = p.others, linksDone = true, linkIndex = 0, offer = null)
+        val off = OtherSources.modeNow(app) == OtherSources.Mode.OFF
+        val ownLinks = if (off) p.links.filter { it.via == null || it.via == p.via } else p.links
+        if (ownLinks.none { !it.audioOnly }) return false
+        val seeded = s.copy(links = OnlineRepository.audioFirst(ownLinks, AudioLanguages.preferred.value ?: defaultAudioKey(), s.version), subtitles = p.subtitles, others = if (off) emptyList() else p.others, linksDone = true, linkIndex = 0, offer = null)
         val via = p.via
         if (via != null && dev.asfakul.yumeiro.online.anticipation.AnticipationPrefs.askBeforeAlternative.value) {
             Log.i(TAG, "prepared alternative from $via for ${s.title}: asking first")

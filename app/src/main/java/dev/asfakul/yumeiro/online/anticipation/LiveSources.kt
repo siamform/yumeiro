@@ -39,7 +39,7 @@ internal class LiveSources(private val c: Context) : Anticipator.Sources {
     }
 
     private fun candidates(t: Anticipator.Target): List<MainAPI> {
-        if (OtherSources.mode.value == OtherSources.Mode.OFF) return emptyList()
+        if (OtherSources.modeNow(c) == OtherSources.Mode.OFF) return emptyList() // item 82: the saved choice, not the default
         return OtherSources.candidates(
             t.api, OtherSources.seriesOf(t.detail.type) ?: true, AdultContent.isAdult(t.detail.api, t.detail.type),
             ExtensionManager.providers(), { it is dev.asfakul.yumeiro.sources.lookup.StreamLookupProvider },
