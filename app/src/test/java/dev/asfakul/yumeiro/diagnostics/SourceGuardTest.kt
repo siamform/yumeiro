@@ -44,6 +44,7 @@ class SourceGuardTest {
             "eu/kanade/tachiyomi/util/CoroutinesExtensions.kt" to 4, // extension API (blocking parallel maps), extension threads
             "app/cash/quickjs/QuickJs.kt" to 2, // QuickJS API is blocking by contract; script threads
             "com/lagradost/cloudstream3/plugins/PluginManager.kt" to 1, // CloudStream plugin API, extension threads
+            "eu/kanade/tachiyomi/torrentutils/TorrentUtils.kt" to 1, // Aniyomi extension API (blocking getTorrentInfo), extension threads
             "com/lagradost/cloudstream3/network/DdosGuardKiller.kt" to 1, // OkHttp interceptor (network thread)
             "dev/asfakul/yumeiro/notify/Inbox.kt" to 1, // test hook
             "dev/asfakul/yumeiro/update/MigrationExportProvider.kt" to 1, // ContentProvider pipe (binder thread)

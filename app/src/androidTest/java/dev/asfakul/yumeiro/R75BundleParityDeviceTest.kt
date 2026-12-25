@@ -97,4 +97,33 @@ class R75BundleParityDeviceTest {
         assertEquals(2, app.cash.quickjs.QuickJs.create().use { it.evaluate("1 + 1") })
         Log.i("MTDeviceTest", "R75_CASHQJS_RESULT PASS")
     }
+
+    /**
+     * Aniyomi TorrentUtils (yuzono nyaatorrent / hentaitorrent): a .torrent link read through the JVM signature a
+     * compiled extension links against, then the per-file magnet it builds, back to the right file for the player.
+     */
+    @Test fun aniyomiTorrentUtilsReadsATorrentFile() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiRuntime.init(ctx)
+        fun b(vararg parts: Any): ByteArray = parts.fold(ByteArray(0)) { acc, p -> acc + (p as? ByteArray ?: p.toString().toByteArray()) }
+        val torrent = b(
+            "d8:announce18:udp://a.example:80",
+            "4:infod5:filesld6:lengthi100e4:pathl7:E01.mkveed4:attr1:p6:lengthi5e4:pathl4:.pad1:5eed6:lengthi300e4:pathl3:Sub7:E02.mkveee",
+            "4:name8:Show S0112:piece lengthi16384e6:pieces20:", ByteArray(20) { 1 }, "ee",
+        )
+        mockwebserver3.MockWebServer().use { server ->
+            server.enqueue(mockwebserver3.MockResponse.Builder().body(okio.Buffer().write(torrent)).build())
+            server.start()
+            val utils = Class.forName("eu.kanade.tachiyomi.torrentutils.TorrentUtils")
+            val call = utils.getMethod("getTorrentInfo", String::class.java, String::class.java)
+            val info = call.invoke(utils.getField("INSTANCE").get(null), server.url("/show.torrent").toString(), "Show") as eu.kanade.tachiyomi.torrentutils.model.TorrentInfo
+            Log.i("MTDeviceTest", "R75_TORRENT ${info.hash} ${info.files.map { it.indexFile to it.path }}")
+            assertEquals("48b0bfbb51e1d10531159f467e12a57cef7e7390", info.hash)
+            assertEquals(listOf(1 to "Show S01/E01.mkv", 3 to "Show S01/Sub/E02.mkv"), info.files.map { it.indexFile to it.path })
+            val magnet = info.files[1].toMagnetURI()
+            assertEquals("magnet:?xt=urn:btih:48b0bfbb51e1d10531159f467e12a57cef7e7390&tr=udp%3A%2F%2Fa.example%3A80&index=3", magnet)
+            assertEquals(2, dev.asfakul.yumeiro.stream.torrent.TorrentPlan.selectOnly(magnet))
+        }
+        Log.i("MTDeviceTest", "R75_TORRENT_RESULT PASS")
+    }
 }

@@ -288,7 +288,7 @@ object StreamResolver {
                     route.link, "a torrent app",
                     tr(R.string.yumeiro_streams_torrents_through_torrserver_add, "Yumeiro streams torrents through TorrServer. Add your TorrServer address in Settings › Video quality & playback › Torrent streaming, or open this link in a torrent app."),
                 )
-                return resolveBlocking(request.copy(url = LinkHosts.torrServerUrl(server, route.link, request.title), format = StreamFormat.AUTO), userAgent, client, thorough = true)
+                return resolveBlocking(request.copy(url = LinkHosts.torrServerUrl(server, route.link, request.title, index = dev.asfakul.yumeiro.stream.torrent.TorrentPlan.torrServerIndex(route.link) ?: 1), format = StreamFormat.AUTO), userAgent, client, thorough = true)
                     .let { r -> if (r is Resolution.Failed) Resolution.Failed(tr(R.string.torrserver_didnt_answer, "TorrServer didn't answer"), "Check that TorrServer is running at $server. ${r.message}") else r }
             }
             is LinkHosts.TelegramPost -> return resolveTelegram(request, route, client)
