@@ -25,6 +25,9 @@ object NetworkClient {
     /** Session cookies set by stream servers (token / CDN cookies). Kept in memory only. */
     val cookies = SessionCookies()
 
+    const val CONNECT_TIMEOUT_S = 10L
+    const val READ_TIMEOUT_S = 30L
+
     fun get(context: Context? = null): OkHttpClient {
         context?.let { NetworkSettings.init(it.applicationContext) }
         client?.let { return it }
@@ -42,8 +45,11 @@ object NetworkClient {
                 // NBUG-13 (ADR-045): the user's proxy; off = the system selector, exactly as before.
                 .proxySelector(AppProxy)
                 .proxyAuthenticator(AppProxy)
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(20, TimeUnit.SECONDS)
+                // 22-Dec item 73 G: 10 s to connect, 30 s between bytes (was 15 / 20): a dead host fails sooner, a slow
+                // server that is still sending gets longer. Never infinite. The extension client (NetworkHelper) keeps
+                // 30 / 30 like Mihon and Aniyomi, so extensions that work there behave the same here.
+                .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
+                .readTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
                 .followRedirects(true)
                 .followSslRedirects(true)
                 .retryOnConnectionFailure(true)

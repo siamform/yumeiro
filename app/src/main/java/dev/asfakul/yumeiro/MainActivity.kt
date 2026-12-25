@@ -171,6 +171,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
                     else if (!gateSplash) dev.asfakul.yumeiro.ui.screens.profiles.ProfileGate(this@MainActivity) // PR-1
                     dev.asfakul.yumeiro.ui.screens.splash.GateSplash(show = gateSplash && !profileChosen, onFinished = { gateSplash = false })
                     dev.asfakul.yumeiro.ui.screens.extras.AppLockGate(this@MainActivity)
+                    // 22-Dec item 73 J: dev-build Perf mode (nothing composed while off).
+                    dev.asfakul.yumeiro.ui.motion.PerfOverlay()
                   }
                 }
             }

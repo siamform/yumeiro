@@ -333,6 +333,20 @@ private fun SmoothnessSection() {
         }
         androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(R.string.reset, "Reset"), color = SpotifyGreen) }
     }
+    if (dev.asfakul.yumeiro.BuildConfig.DEBUG) PerfModeRow()
+}
+
+/** 22-Dec item 73 J: debug builds only, so the text is not translated (developers read it). */
+@Composable
+private fun PerfModeRow() {
+    val perf by dev.asfakul.yumeiro.ui.motion.PerfMode.on.collectAsState()
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Perf mode (debug build)", color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+            Text("FPS, slow frames and memory in a corner of every screen", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+        }
+        androidx.compose.material3.Switch(checked = perf, onCheckedChange = { dev.asfakul.yumeiro.ui.motion.PerfMode.set(it) }, modifier = Modifier.testTag("perf_mode_switch"))
+    }
 }
 
 /** TH-1: accent colour over the theme. Round moon swatches (48 dp targets); r33 item 36: a check, no kana. */
