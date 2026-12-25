@@ -444,6 +444,8 @@ object Profiles {
 
     /** Preference files that are kept per profile (removed with the profile). */
     val SCOPED_PREFS = listOf(
+        // 22-Dec item 80: the extension languages each profile picked.
+        "ext_languages",
         // r36 R3 (#52 / #47): Telegram's starred chats, Continue watching, cache tracking and sealed key, and the
         // Yumix default sources were kept per profile but stayed on the phone after the profile was deleted.
         "title_page", "telegram_shelf", "telegram_cache", "telegram_account", "telegram_accounts", "yumix_defaults",

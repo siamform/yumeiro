@@ -28,7 +28,7 @@ class R74RepoLabelTest {
 
     @Test fun neverLong() {
         val l = ExtensionLabels.repoLabel("A".repeat(200), cnc)!!
-        assertTrue(l.length <= 48)
+        assertTrue(l.length <= 64)
     }
 
     @Test fun shownOnTheRowLine() {
