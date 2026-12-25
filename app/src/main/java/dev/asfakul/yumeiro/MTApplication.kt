@@ -116,6 +116,8 @@ class MTApplication : Application(), ImageLoaderFactory {
             // E4: measured extension speeds (prefs read, so here and not on main).
             runCatching { dev.asfakul.yumeiro.online.ExtensionSpeed.init(app) }
             runCatching { dev.asfakul.yumeiro.online.SourceStatusLog.init(app) } // 22-Dec item 67
+            runCatching { dev.asfakul.yumeiro.online.ExtensionPopupRules.init(app) } // 22-Dec item 65 B
+            runCatching { dev.asfakul.yumeiro.online.SiteRules.init(app) } // 22-Dec item 65 A
             // FIND-2: remembered title → source matches (prefs read).
             runCatching { dev.asfakul.yumeiro.sources.hub.SourceFinder2.init(app) }
             // TRACK-2: Tracking V2 switch and its queue file (disk read, so here and not on main).

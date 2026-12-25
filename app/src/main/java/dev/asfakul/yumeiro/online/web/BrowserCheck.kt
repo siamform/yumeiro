@@ -402,6 +402,8 @@ object BrowserCheck {
     suspend fun warm(url: String) {
         val host = runCatching { java.net.URI(url).host }.getOrNull()?.takeIf { it.isNotBlank() } ?: return
         if (!centerOn() || onMainThread()) return
+        // 22-Dec item 65 A: Auto-verify off = never pass a site in the background.
+        if (!dev.asfakul.yumeiro.online.SiteRules.autoVerify.value) return
         val site = VerificationCenter.site(host) ?: return
         if (site.passes <= 0 || !VerificationCenter.mayAsk(host)) return
         if (cleared[host] != null || hasClearance(webCookies("https://$host/"))) return

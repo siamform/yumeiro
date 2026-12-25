@@ -134,6 +134,7 @@ fun ExtensionsScreen(
     val providers = remember(providerKeys) { providerKeys.mapNotNull { k -> ExtensionShelf.Provider.entries.firstOrNull { it.name == k } }.toSet() }
     var toolsOpen by remember { mutableStateOf(false) }
     var reposOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // 22-Dec item 65
     // The other managers start with the extension engine (ExtensionManager.start → Bridges); novels load on demand.
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { dev.asfakul.yumeiro.sources.novel.NovelSources.ensureLoaded(context.applicationContext) } } }
     val tachi by dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiExtensions.state.collectAsState()
@@ -271,6 +272,19 @@ fun ExtensionsScreen(
     }
     val shownKeys = remember(shown) { shown.map { it.key } }
     if (reposOpen) { AllReposPage(onBack = { reposOpen = false }, onChanged = { afterChange(); scope.launch { check(false) } }); return }
+    if (settingsOpen) {
+        ExtensionSettingsPage(
+            ExtSettingsActions(
+                onBack = { settingsOpen = false },
+                onAddRepo = { settingsOpen = false; showRepoDialog = true },
+                onAddFile = { picker.launch(arrayOf("*/*")) },
+                onAddLink = { settingsOpen = false; showLinkDialog = true },
+                onMarket = onOpenMarket,
+                onChanged = { afterChange(); scope.launch { check(false) } },
+            ),
+        )
+        return
+    }
     Column(Modifier.fillMaxSize().testTag("extensions_screen")) {
         SubPageHeader(
             title = tr(R.string.extensions, "Extensions"), onBack = { if (selecting) endSelection() else onBack() },
@@ -382,8 +396,19 @@ fun ExtensionsScreen(
                         }
                     }
                 }
-                item("popups") { ExtensionPopupsCard() }
-                item("security_checks") { SecurityChecksCard() }
+                // 22-Dec item 65: pop-ups and site checks moved into Extension settings (repositories, security, popup manager, tools).
+                item("ext_settings") {
+                    Surface(shape = yuRound(18), color = GlassFill, onClick = { settingsOpen = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("extensions_settings_entry")) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Settings, null, tint = SpotifyGreen)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(tr(R.string.es_title, "Extension settings"), color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                                Text(tr(R.string.es_entry_hint, "Repositories, security checks, pop-ups and tools"), color = TextTertiary, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
                 item("note") {
                     Text(
                         stringResource(R.string.extensions_run_code_from_their_authors),
