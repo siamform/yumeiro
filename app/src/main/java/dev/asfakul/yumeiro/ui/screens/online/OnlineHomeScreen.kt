@@ -463,18 +463,43 @@ fun OnlineHomeScreen(
         // r44 N2 (owner: "Show videos from shows only 30 of the extensions"): the sheet listed only extensions whose
         // code had loaded; with 100+ installed it opened while most were still loading and looked cut short. Every
         // installed (enabled) extension of this profile is a row now; one still loading says so until it is ready.
-        val pendingNames = remember(engine, adultOn, adultPrivate, channelNames, showFilter) {
-            if (!showFilter) emptyMap() else YumixFeed.pendingExtensions(
-                engine.ready, engine.installed.filter { it.enabled }.map { Triple(it.name, engine.runtime[it.key], it.tvTypes) }, channelNames.toSet(),
-                hideAdult = !adultOn || adultPrivate,
-            )
+        // 22-Dec item 78: every installed extension of every ecosystem, also one that loaded with no video source
+        // or a script extension (Vega, SkyStream, Nuvio…) that failed to build; matched to the feed by key, not name.
+        val ecoState by dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.state.collectAsState()
+        val ecoBuilt by dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.built.collectAsState()
+        val ecoProblems by dev.asfakul.yumeiro.sources.ecosystem.EcosystemRegistry.problems.collectAsState()
+        val pendingEco = remember(ecoState, ecoBuilt, ecoProblems) {
+            ecoState.installed.filter { it.key in ecoProblems || it.key in ecoBuilt }.associate { it.name to it.ecosystem.label }
         }
-        val pendingSet = pendingNames.keys
+        val pendingKinds = remember(engine, adultOn, adultPrivate, channelNames, showFilter, providers, ecoState, ecoBuilt, ecoProblems) {
+            if (!showFilter) emptyMap() else {
+                val lookup = ExtensionManager.extensionLookup()
+                val feedKeys = providers.mapNotNullTo(HashSet()) { lookup(it)?.key }
+                val cs = engine.installed.filter { it.enabled }.map { e ->
+                    val info = engine.runtime[e.key]
+                    YumixFeed.PendingExt(e.key, e.name, loaded = info?.loaded == true, failed = info?.error != null, waiting = info?.waiting == true, types = e.tvTypes)
+                }
+                // Only plugins the last publish looked at (their ecosystem is on and 18+ allows them) are listed.
+                val eco = ecoState.installed.filter { it.key in ecoProblems || it.key in ecoBuilt }.map { e ->
+                    YumixFeed.PendingExt(e.key, e.name, loaded = e.key !in ecoProblems, failed = e.key in ecoProblems, waiting = false, types = emptyList())
+                }
+                val ecoInFeed = ecoBuilt.filterValues { it > 0 }.keys.filterNot { it in ecoProblems }
+                YumixFeed.pendingRows(engine.ready, cs + eco, feedKeys + ecoInFeed, channelNames.toSet(), hideAdult = !adultOn || adultPrivate)
+            }
+        }
+        val pendingNames = remember(pendingKinds) { pendingKinds.filterValues { it != YumixFeed.PendingKind.NO_VIDEOS }.mapValues { it.value == YumixFeed.PendingKind.FAILED } }
+        // Item 78: search also finds a provider by its extension's name and its repository.
+        val aliasOf = remember(providers, showFilter) {
+            if (!showFilter) emptyMap() else { val lookup = ExtensionManager.extensionLookup()
+                providers.associate { api -> api.name to lookup(api)?.let { listOf(it.name, it.internalName, it.repoName) }.orEmpty() } }
+        }
+        val pendingSet = pendingKinds.keys
         if (showFilter) SourceFilterSheet(
-            names = channelNames + pendingNames.keys, selected = selected,
+            names = channelNames + pendingKinds.keys, selected = selected,
             pins = pins, details = labels::get,
+            aliases = { n -> aliasOf[n].orEmpty() },
             // YF-2 (owner list 10): source chips from each provider's own ecosystem (CloudStream, Vega, SkyStream…).
-            group = { n -> sourceOf[n] ?: if (n in pendingSet) "CloudStream" else null },
+            group = { n -> sourceOf[n] ?: pendingEco[n] ?: if (n in pendingSet) "CloudStream" else null },
             // r37 item 26: same-name extensions fold into one entry; each copy says which repository it came from.
             origin = originOf::get,
             onTogglePin = { n ->
@@ -484,6 +509,7 @@ fun OnlineHomeScreen(
             // r34 item 33: with hundreds of extensions most are not fetched yet (outside the feed's working set or the
             // mix); they showed a spinner forever. Only a fetch in progress spins; the rest say "Tap to load".
             status = { n ->
+                if (pendingKinds[n] == YumixFeed.PendingKind.NO_VIDEOS) return@SourceFilterSheet SourceStatus.NoVideos
                 val pend = pendingNames[n]
                 if (pend != null) return@SourceFilterSheet if (pend) SourceStatus.Failed else SourceStatus.Loading
                 val h = homes[n]
@@ -492,7 +518,8 @@ fun OnlineHomeScreen(
             },
             onPick = { n ->
                 val pend = n?.let { pendingNames[it] }
-                if (pend == false) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_ext_still_loading, "%1\$s is still loading. It opens here once it is ready.", n))
+                if (n != null && pendingKinds[n] == YumixFeed.PendingKind.NO_VIDEOS) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.ext_adds_no_videos_here, "%1\$s adds no videos of its own. Open it in Settings > Extensions.", n))
+                else if (pend == false) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_ext_still_loading, "%1\$s is still loading. It opens here once it is ready.", n))
                 else if (pend == true) dev.asfakul.yumeiro.ui.components.AppMessages.show(context, tr(R.string.r44_ext_failed, "%1\$s couldn't load. Update or reinstall it in Settings > Extensions.", n), dev.asfakul.yumeiro.ui.components.AppMessages.Kind.WARNING)
                 else { selected = n; showFilter = false }
             },

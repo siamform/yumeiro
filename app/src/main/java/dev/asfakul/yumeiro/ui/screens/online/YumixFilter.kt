@@ -89,6 +89,8 @@ internal sealed interface SourceStatus {
     data class Ready(val titles: Int) : SourceStatus
     /** r34 item 33: not fetched yet (outside the feed's working set or the mix); picking it loads it. No spinner. */
     data object Idle : SourceStatus
+    /** 22-Dec item 78: installed and loaded, but it adds no video source of its own (a helper, a playlist tool). */
+    data object NoVideos : SourceStatus
 }
 
 /** r34 item 33: one row's status in Yumix's "Show videos from" ([readyTitles] null = no home on screen yet). */
@@ -134,6 +136,8 @@ internal fun SourceFilterSheet(
     /** 22-Dec item 38: the saved extension order and where a new one is saved; null = no Reorder here. */
     order: List<String>? = null,
     onSaveOrder: ((List<String>) -> Unit)? = null,
+    /** 22-Dec item 78: other words a row is found by (its extension's name, its repository); null = its name only. */
+    aliases: ((String) -> List<String>)? = null,
 ) {
     val p = LocalMtPalette.current
     val t = texts
@@ -210,8 +214,8 @@ internal fun SourceFilterSheet(
                 return@Column
             }
             // R15 Phase 5: pinned extensions first (in pin order), then the rest.
-            val shown = remember(fromSource, query, pins) {
-                val hits = if (label == null) filterExtensionNames(fromSource, query) else filterByTitle(fromSource, query) { nameOf(it) }
+            val shown = remember(fromSource, query, pins, aliases) {
+                val hits = if (label == null) filterExtensionNames(fromSource, query, aliases) else filterByTitle(fromSource, query) { nameOf(it) }
                 dev.asfakul.yumeiro.online.PinnedExtensions.pinnedFirst(hits, pins)
             }
             if (searching) {
@@ -260,6 +264,7 @@ internal fun SourceFilterSheet(
                         SourceStatus.NeedsSetup -> tr(R.string.needs_setup, "Needs setup")
                         is SourceStatus.Ready -> t.ready(st.titles)
                         SourceStatus.Idle -> tr(R.string.tap_to_load, "Tap to load")
+                        SourceStatus.NoVideos -> tr(R.string.adds_no_videos_of_its_own, "Adds no videos of its own")
                     }
                     val info = remember(n, details) { details?.invoke(n) }
                     FilterRow(
@@ -291,6 +296,7 @@ internal fun SourceFilterSheet(
                                         SourceStatus.NeedsSetup -> tr(R.string.needs_setup, "Needs setup")
                                         is SourceStatus.Ready -> t.ready(st.titles)
                                         SourceStatus.Idle -> tr(R.string.tap_to_load, "Tap to load")
+                        SourceStatus.NoVideos -> tr(R.string.adds_no_videos_of_its_own, "Adds no videos of its own")
                                     }
                                     val from = remember(n) { origin?.invoke(n) }
                                     val base = remember(n, details) { details?.invoke(n) } ?: dev.asfakul.yumeiro.online.ExtensionLabels.Label(n, null, "")
@@ -519,12 +525,14 @@ private fun foldName(s: String): String =
  * Extensions whose name holds every word of [query] (accent and case blind). Names that start
  * with the query come first, then the rest in their original order. Blank query = all names.
  */
-internal fun filterExtensionNames(names: List<String>, query: String): List<String> {
+internal fun filterExtensionNames(names: List<String>, query: String, aliases: ((String) -> List<String>)? = null): List<String> {
     val words = foldName(query).split(RX_YUMIXFILTER_1).filter { it.isNotBlank() }
     if (words.isEmpty()) return names
-    val hits = names.filter { n -> val f = foldName(n); words.all { it in f } }
+    // 22-Dec item 78: a provider is also found by its extension's own name and its repository ("CNC Verse" finds
+    // Netflix, Prime Video…, which that one extension adds). A hit on the row's own name still comes first.
+    val hits = names.filter { n -> val f = foldName(n); words.all { it in f } || aliases?.invoke(n).orEmpty().any { a -> val fa = foldName(a); words.all { it in fa } } }
     val first = words.first()
-    return hits.sortedBy { n -> if (foldName(n).startsWith(first)) 0 else 1 }
+    return hits.sortedBy { n -> val f = foldName(n); if (f.startsWith(first)) 0 else if (words.all { it in f }) 1 else 2 }
 }
 
 /**

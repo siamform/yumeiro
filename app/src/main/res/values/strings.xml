@@ -2772,6 +2772,8 @@
     <string name="continue_where_you_left_off_off">Continue where you left off. Off: every video starts from the beginning</string>
     <string name="other_extensions">Other extensions</string>
     <string name="only_the_titles_own_extension_is_used">Only the title\'s own extension is used</string>
+    <string name="adds_no_videos_of_its_own">Adds no videos of its own</string>
+    <string name="ext_adds_no_videos_here">%1$s adds no videos of its own. Open it in Settings &gt; Extensions.</string>
     <string name="video_decoder">Video decoder</string>
     <string name="video_renderer">Video renderer</string>
     <string name="anime4k_enhancement">Anime4K enhancement</string>

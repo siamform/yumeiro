@@ -114,6 +114,9 @@ object EcosystemRegistry {
     /** Last publish error per ecosystem, for Source status and the Script repos tab. */
     private val _problems = MutableStateFlow<Map<String, String>>(emptyMap())
     val problems: StateFlow<Map<String, String>> = _problems.asStateFlow()
+    /** 22-Dec item 78: how many video sources each installed plugin (by key) built at the last [publish]. */
+    private val _built = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val built: StateFlow<Map<String, Int>> = _built.asStateFlow()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Any()
@@ -189,7 +192,7 @@ object EcosystemRegistry {
     }
 
     @androidx.annotation.VisibleForTesting
-    internal fun resetForTests() = synchronized(lock) { started = false; loaded = false; _state.value = State(); otherState = State(); _problems.value = emptyMap() }
+    internal fun resetForTests() = synchronized(lock) { started = false; loaded = false; _state.value = State(); otherState = State(); _problems.value = emptyMap(); _built.value = emptyMap() }
 
     /** OWN-5 test hook: a loaded state without disk or network (start() then does nothing). */
     @androidx.annotation.VisibleForTesting
@@ -461,6 +464,7 @@ object EcosystemRegistry {
     fun publish(context: Context) {
         val c = context.applicationContext
         val problems = HashMap<String, String>()
+        val built = HashMap<String, Int>()
         for (eco in known) {
             val adapter = adapters[eco]
             val apis = if (adapter == null || !FeatureFlags.on(c, adapter.flag)) emptyList() else {
@@ -470,6 +474,7 @@ object EcosystemRegistry {
                         check(intact(c, p)) { "code changed on disk" }
                         if (eco == SourceHub.Ecosystem.NUVIO) NuvioAdapter.problemOf(p)?.let { problems[p.key] = it }
                         adapter.buildAll(c, p, dirOf(c, p)) { wanted -> SourceHub.uniqueName(wanted, p.lang, taken).also(taken::add) }
+                            .also { built[p.key] = it.size }
                     }.onFailure { problems[p.key] = it.message ?: it.javaClass.simpleName; Log.w(TAG, "${p.key}: ${it.message}") }.getOrDefault(emptyList())
                 }
             }
@@ -481,6 +486,7 @@ object EcosystemRegistry {
             }
         }
         _problems.value = problems
+        _built.value = built
     }
 
     /** The profile's 18+ switch (18+ sources are neither offered nor published while it is off). */
