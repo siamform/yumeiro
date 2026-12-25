@@ -192,8 +192,9 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     if (item.kind == OnlineDownloads.Kind.LINK) " — the link may have expired; play the episode again and retry" else " — tap retry for a fresh link"
                 } else ""
                 is NoLink -> e.message ?: tr(R.string.no_downloadable_source, "No downloadable source")
-                is IOException -> e.message?.takeIf { it.isNotBlank() && !it.startsWith("HTTP") }?.let { "Network error — $it" } ?: "Network error — will retry"
-                else -> e.message ?: tr(R.string.download_failed, "Download failed")
+                is IOException -> e.message?.takeIf { it.isNotBlank() && !it.startsWith("HTTP") && !dev.asfakul.yumeiro.online.OnlineErrors.looksTechnical(it) }?.let { "Network error — $it" } ?: "Network error — will retry"
+                // 22-Dec item 76 A: no exception text in the list or the notification.
+                else -> e.message?.takeUnless { dev.asfakul.yumeiro.online.OnlineErrors.looksTechnical(it) } ?: tr(R.string.download_failed, "Download failed")
             } }
             // A full disk doesn't get better by retrying; the partial file stays for a later resume.
             // r54: YTG Cloud's own stops (not signed in, no passphrase, another account) wait for the person, not the network.
