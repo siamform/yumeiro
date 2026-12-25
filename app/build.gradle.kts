@@ -407,6 +407,7 @@ dependencies {
   implementation(project(":core-circuit-breaker"))
   implementation(project(":core-diagnostics"))
   implementation(project(":core-metrics"))
+  implementation(project(":core-network"))
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
   constraints {
