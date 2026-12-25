@@ -250,7 +250,14 @@ class GroupVManyExtensionsDeviceTest {
             withTimeoutOrNull(30_000) { OnlineRepository.search(QUERY + "p$n", apis).take(apis.size).collect { } }
         }
         val (d2, r2) = counters()
-        val idleDrop = d1 - d0; val idleRend = r1 - r0; val busyDrop = d2 - d1; val busyRend = r2 - r1
+        val idleDrop = d1 - d0; val idleRend = r1 - r0
+        // r74 (TV api34 run 51765342794): the emulator's own H.264 decoder service (goldfish c2, a system process)
+        // crashed; the player made a new decoder and kept playing, but the new decoder's counters start at 0, so
+        // r2 - r1 came out -91. After such a reset only the new decoder's counts are the busy part.
+        val decoderReset = r2 < r1 || d2 < d1
+        if (decoderReset) log("GV play n=$n: decoder counters reset during the busy part (decoder re-created)")
+        val busyDrop = if (decoderReset) d2 else d2 - d1
+        val busyRend = if (decoderReset) r2 else r2 - r1
         val state = PlaybackDiagnostics.state.value.state
         log("GV play n=$n idle rendered=$idleRend dropped=$idleDrop maxLagMs=$idleLag | busy ms=$busyMs rendered=$busyRend dropped=$busyDrop " +
             "appLagMs=$busyLag ${owners()} state=$state ${gfxJank()} ${mem()} ${threadGroups()}")
