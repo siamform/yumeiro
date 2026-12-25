@@ -15,6 +15,7 @@ Quality steps, in order:
 
 Usage: ai_translate.py <tag>[,<tag>...]   writes app/src/main/res/<dir>/strings.xml and plurals.xml
 """
+import http.client
 import json
 import os
 import re
@@ -291,7 +292,10 @@ def ask(prompt, want_json=True, tries=10):
                 log(f"  {model} HTTP {e.code}, waiting {delay}s")
                 time.sleep(delay); delay = min(delay * 2, 120); continue
             raise RuntimeError(f"{model} HTTP {e.code}: {msg}")
-        except (KeyError, IndexError, json.JSONDecodeError, TimeoutError, urllib.error.URLError) as e:
+        # r75: a dropped connection ("Remote end closed connection without response" = http.client.RemoteDisconnected,
+        # a ConnectionError, not a URLError) is as temporary as a timeout; it ended es-419 in run 51782828063.
+        except (KeyError, IndexError, json.JSONDecodeError, TimeoutError, urllib.error.URLError,
+                http.client.HTTPException, ConnectionError) as e:
             log(f"  {model} bad answer ({type(e).__name__}), retrying")
             time.sleep(delay); delay = min(delay * 2, 120)
     raise Quota("no answer after retries")
