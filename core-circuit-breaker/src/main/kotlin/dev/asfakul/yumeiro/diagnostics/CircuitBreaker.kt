@@ -124,7 +124,8 @@ object Breakers {
     private val all = CircuitBreaker.Kind.entries.associateWith { CircuitBreaker(it) }
     fun of(kind: CircuitBreaker.Kind): CircuitBreaker = all.getValue(kind)
     val sources: CircuitBreaker get() = of(CircuitBreaker.Kind.SOURCE_FETCH)
-    internal fun resetForTest() = all.values.forEach { it.reset() }
+    /** Tests only: closes every breaker. Public because the app module's tests call it across the module line. */
+    fun resetForTest() = all.values.forEach { it.reset() }
 }
 
 /**

@@ -90,7 +90,10 @@ class R69ProvidersPageDeviceTest {
     @Test fun rowOpensItsPage() {
         val rows = listOf(ProvidersPage.Row(ProvidersPage.Entry.STREMIO, "Stremio", "Catalogs and streams", "3 add-ons", null, true))
         var opened: ProvidersPage.Entry? = null
-        rule.setContent { ProvidersBody(rows, SourcePage.entries.associateWith { FocusRequester() }) { opened = it } }
+        rule.setContent {
+            val focus = androidx.compose.runtime.remember { SourcePage.entries.associateWith { FocusRequester() } }
+            ProvidersBody(rows, focus) { opened = it }
+        }
         rule.onNodeWithTag("src_page_stremio").performClick()
         rule.waitForIdle()
         assertTrue(opened == ProvidersPage.Entry.STREMIO)
