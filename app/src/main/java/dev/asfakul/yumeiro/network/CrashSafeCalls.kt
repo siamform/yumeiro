@@ -14,6 +14,7 @@ import java.io.IOException
  * the extensions use), but re-throws anything else on its own dispatcher thread, where nothing can catch it and the
  * whole app stops. Installed first, so it sees what every later interceptor throws (ours, NiceHttp's, an extension's).
  * The call fails with an [IOException] that keeps the real error as its cause; the app keeps running.
+ * Same idea as CloudStream's first interceptor (behaviour studied, not copied).
  */
 object CrashSafeCalls : Interceptor {
     @Suppress("TooGenericExceptionCaught", "RethrowCaughtException")
@@ -21,7 +22,15 @@ object CrashSafeCalls : Interceptor {
         chain.proceed(chain.request())
     } catch (e: IOException) {
         throw e
+    } catch (c: java.util.concurrent.CancellationException) {
+        // A blocking call on the caller's thread (a coroutine being cancelled) keeps its cancellation, exactly as
+        // before; only OkHttp's own async threads must never see it.
+        if (!onOkHttpThread()) throw c
+        throw IOException("call cancelled", c)
     } catch (t: Throwable) {
-        throw IOException("${t.javaClass.simpleName} in a network call", t)
+        throw IOException(t.message ?: t.javaClass.simpleName, t)
     }
+
+    /** OkHttp runs async calls on threads it names "OkHttp …" (its dispatcher's thread factory and AsyncCall). */
+    private fun onOkHttpThread(): Boolean = Thread.currentThread().name.startsWith("OkHttp ")
 }

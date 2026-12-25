@@ -79,6 +79,19 @@ class R75NetworkSafetyTest {
         assertEquals(emptyList<Throwable>(), uncaught.toList())
     }
 
+    @Test fun cancellationOnTheCallersThreadStaysACancellation() {
+        server.enqueue(MockResponse().setBody("ok"))
+        val c = java.util.concurrent.CancellationException("caller cancelled")
+        val client = NetworkClient.get(null).newBuilder().addInterceptor { throw c }.build()
+        val thrown = runCatching { client.newCall(Request.Builder().url(server.url("/x")).build()).execute().close() }.exceptionOrNull()
+        assertTrue("a blocking call keeps the caller's cancellation: $thrown", thrown === c)
+    }
+
+    @Test fun cancellationInAnAsyncCallFailsTheCallNotTheApp() {
+        enqueueWith(java.util.concurrent.CancellationException("inside an async call"))
+        assertEquals("nothing escaped to the dispatcher thread: $uncaught", emptyList<Throwable>(), uncaught.toList())
+    }
+
     @Test fun guardIsTheFirstInterceptor() {
         assertTrue("CrashSafeCalls must come first: ${NetworkClient.get(null).interceptors}",
             NetworkClient.get(null).interceptors.firstOrNull() === CrashSafeCalls)
