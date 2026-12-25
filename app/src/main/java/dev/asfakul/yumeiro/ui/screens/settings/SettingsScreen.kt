@@ -577,12 +577,16 @@ private fun CategoryPage(
                     item("a") { dev.asfakul.yumeiro.ui.screens.downloads.AutoDownloadSection() }
                     item("v") { GroupLabel(tr(R.string.private_downloads, "Private downloads")); SettingsCard { PrivateDownloadsRows() } }
                 }
-                Category.LIBRARY -> item("c") {
-                    SettingsCard {
-                        SettingsActionRow(tr(R.string.rescan_this_device, "Rescan this device"), tr(R.string.look_for_new_music_and_videos, "Look for new music and videos right now"), "setting_manual_rescan") { onRescanClick() }
-                        Text(stringResource(R.string.yumeiro_reads_androids_media_index_every),
-                            color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+                Category.LIBRARY -> {
+                    item("c") {
+                        GroupLabel(tr(R.string.hub_device, "On this device"))
+                        SettingsCard {
+                            SettingsActionRow(tr(R.string.rescan_this_device, "Rescan this device"), tr(R.string.look_for_new_music_and_videos, "Look for new music and videos right now"), "setting_manual_rescan") { onRescanClick() }
+                            Text(stringResource(R.string.yumeiro_reads_androids_media_index_every),
+                                color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+                        }
                     }
+                    item("hub") { SettingsHub("library", libraryGroups(), onOpenCategory) } // 22-Dec item 66 C
                 }
                 Category.NOTIFICATIONS -> {
                     item("c") { NotificationSettingsCard() }
@@ -611,7 +615,10 @@ private fun CategoryPage(
                     item("data") { GroupLabel(tr(R.string.clear_data, "Clear data")); PrivacyDataCard(onClearWatchHistory = onClearWatchHistory, onClearListeningHistory = onClearListeningHistory) }
                 }
                 Category.UPDATES -> item("c") { UpdateSettingsCard() }
-                Category.ADDONS -> item("c") { AddonManagerPage() }
+                Category.ADDONS -> {
+                    item("hub") { SettingsHub("addons", addonGroups(), onOpenCategory) } // 22-Dec item 66 B
+                    item("c") { GroupLabel(tr(R.string.hub_manage_addons, "Manage add-ons")); AddonManagerPage() }
+                }
                 Category.CRASHES -> {
                     item("c") { CrashReportsCard() }
                     item("health") { FeatureHealthCard() } // 22-Dec item 72

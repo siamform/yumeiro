@@ -6358,4 +6358,22 @@
     <string name="es_show_again">Show again</string>
     <string name="es_never">Never show again</string>
     <string name="es_entry_hint">Repositories, security checks, pop-ups and tools</string>
+    <string name="hub_ext">Extensions and repositories</string>
+    <string name="hub_ext_hint">CloudStream, Aniyomi, Mihon, Mangayomi, Stremio, Nuvio, Vega and novel repositories; Extension settings holds repositories, site checks and pop-ups</string>
+    <string name="hub_more_sources">More sources</string>
+    <string name="hub_more_sources_hint">Websites, Telegram channels and your YTG Cloud</string>
+    <string name="hub_accounts">Trackers and accounts</string>
+    <string name="hub_accounts_hint">AniList, MyAnimeList, Simkl, Trakt, Last.fm and sync</string>
+    <string name="hub_integrations">Subtitles and network</string>
+    <string name="hub_integrations_hint">Subtitle sources, proxy, WireGuard and secure connections</string>
+    <string name="hub_watch">Watching and reading</string>
+    <string name="hub_watch_hint">Title pages, ratings, Continue Watching, history and auto-tracking</string>
+    <string name="hub_music">Music library</string>
+    <string name="hub_music_hint">Offline song cache, queue, lyrics and scrobbling</string>
+    <string name="hub_storage">Downloads and storage</string>
+    <string name="hub_storage_hint">Download folder, auto-download, private downloads and the cloud</string>
+    <string name="hub_backup">Backup and sync</string>
+    <string name="hub_backup_hint">What a backup keeps and restores, and sync across devices</string>
+    <string name="hub_device">On this device</string>
+    <string name="hub_manage_addons">Manage add-ons</string>
 </resources>
