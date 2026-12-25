@@ -62,7 +62,8 @@ object CrashLog {
             // Item 70 A/B: a crash the user saw ends on Yumeiro's own recovery screen (Try again), not Android's dialog.
             val recovered = runCatching {
                 val c = appContext
-                if (c != null && CrashRecovery.shouldShow(CrashRecovery.onScreenNow(), dev.asfakul.yumeiro.backup.Restart.isRestartProcess(c))) {
+                // Unit tests (Robolectric) share one JVM with Gradle: ending "the process" there ends the whole test run.
+                if (c != null && android.os.Build.FINGERPRINT != "robolectric" && CrashRecovery.shouldShow(CrashRecovery.onScreenNow(), dev.asfakul.yumeiro.backup.Restart.isRestartProcess(c))) {
                     CrashRecovery.showAndEnd(c, if (oom) "Out of memory" else "Crash"); true
                 } else false
             }.getOrDefault(false)
