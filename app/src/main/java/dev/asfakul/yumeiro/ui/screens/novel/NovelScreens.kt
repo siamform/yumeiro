@@ -826,6 +826,11 @@ fun NovelDetailScreen(pluginId: String, path: String, name: String, cover: Strin
                 ) { Text(if (resume != null) "Continue · ${resume.name}" else tr(R.string.start_reading, "Start reading"), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) }
                 dev.asfakul.yumeiro.ui.components.TitleNoteCard(artKey, Modifier.padding(top = 12.dp))
                 dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 12.dp))
+                // 22-Dec item 58: Interested / Not interested for this novel.
+                dev.asfakul.yumeiro.ui.screens.online.InterestEntry(
+                    dev.asfakul.yumeiro.ui.screens.online.InterestTarget(dev.asfakul.yumeiro.intel.Interest.Kind.NOVEL, dev.asfakul.yumeiro.intel.TasteRefs.novelKey(pluginId, path), item.name, d?.genres.orEmpty(), tasteRef),
+                    "novel_detail_interest", Modifier.padding(top = 8.dp),
+                )
                 // B20: novels alike in characters and story (AniList tags).
                 dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp))
                 if (richTabs.size > 1) dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.NOVEL) { richTabId = it.id }

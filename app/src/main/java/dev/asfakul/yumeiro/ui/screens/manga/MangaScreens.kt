@@ -751,6 +751,13 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
             } }
             item("note") { dev.asfakul.yumeiro.ui.components.TitleNoteCard(artKey, Modifier.padding(top = 10.dp)) }
             if (details != null) item("taste") { dev.asfakul.yumeiro.ui.screens.intel.TasteRateButton(tasteRef, Modifier.padding(top = 10.dp)) }
+            // 22-Dec item 58: Interested / Not interested for this manga (a cover's long press is Save).
+            item("interest") {
+                dev.asfakul.yumeiro.ui.screens.online.InterestEntry(
+                    dev.asfakul.yumeiro.ui.screens.online.InterestTarget(dev.asfakul.yumeiro.intel.Interest.Kind.MANGA, dev.asfakul.yumeiro.intel.TasteRefs.mangaKey(providerId, url), item.title, details?.genres.orEmpty(), tasteRef),
+                    "manga_detail_interest", Modifier.padding(top = 8.dp),
+                )
+            }
             // B20: manga alike in characters and story (AniList tags).
             if (details != null) item("similar_story") { dev.asfakul.yumeiro.ui.screens.intel.SimilarByStory(tasteRef, Modifier.padding(top = 8.dp)) }
             if (richTabs.size > 1) item("md_tabs") { dev.asfakul.yumeiro.ui.screens.details.RichTabRow(richTabs, richTab, dev.asfakul.yumeiro.meta.MediaDetails.Kind.MANGA) { richTabId = it.id } }
