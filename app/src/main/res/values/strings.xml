@@ -6199,4 +6199,5 @@
     <string name="diag_last_week">Last 7 days</string>
     <string name="diag_all_time">Everything kept</string>
     <string name="diag_search">Search the log</string>
+    <string name="connect_to_play">Connect to play</string>
 </resources>

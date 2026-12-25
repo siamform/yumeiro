@@ -15,6 +15,7 @@ import dev.asfakul.yumeiro.R
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -236,14 +237,21 @@ internal fun playOrSaved(
     onPlayVideo: ((dev.asfakul.yumeiro.data.model.VideoItem) -> Unit)?,
 ) {
     if (dev.asfakul.yumeiro.network.Connectivity.isOnline(context)) { OnlineSession.play(context, d, version, index); return }
+    val saved = savedCopy(d, version, index, dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value)
+    if (saved != null && onPlayVideo != null) scope.launch { dev.asfakul.yumeiro.ui.screens.downloads.playDownload(context, saved, onPlayVideo) }
+    else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.offline_cant_load, "Can't load — connect to the internet"))
+}
+
+/** r39 item 39 / 22-Dec item 76 B: the finished download of this episode (or of the film), if there is one. */
+internal fun savedCopy(
+    d: OnlineDetail, version: String, index: Int, items: List<dev.asfakul.yumeiro.online.download.OnlineDownloads.Item>,
+): dev.asfakul.yumeiro.online.download.OnlineDownloads.Item? {
     val eps = OnlineSession.episodesOf(d, version)
     val data = if (index in eps.indices) eps[index].data else d.playData
-    val saved = dev.asfakul.yumeiro.online.download.PrivateDownloads.visible(dev.asfakul.yumeiro.online.download.OnlineDownloads.items.value).firstOrNull {
+    return dev.asfakul.yumeiro.online.download.PrivateDownloads.visible(items).firstOrNull {
         it.api == d.api && it.titleUrl == d.url && it.status == dev.asfakul.yumeiro.online.download.OnlineDownloads.Status.DONE &&
             (it.data == data || (data == null && it.data == null))
     }
-    if (saved != null && onPlayVideo != null) scope.launch { dev.asfakul.yumeiro.ui.screens.downloads.playDownload(context, saved, onPlayVideo) }
-    else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.offline_cant_load, "Can't load — connect to the internet"))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -477,6 +485,11 @@ private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit
                 // r31 §9: Play, Download and Favourite in one row under the banner.
                 Row(Modifier.fillMaxWidth().testTag("online_detail_actions"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (canPlay) {
+                        // 22-Dec item 76 B/C: offline, Play waits for the connection ("Connect to play") unless this
+                        // episode is downloaded; it comes back by itself when the connection does.
+                        val online by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
+                        val dls by dev.asfakul.yumeiro.online.download.OnlineDownloads.items.collectAsState()
+                        val waitsForNet = !online && savedCopy(d, version, target ?: -1, dls) == null
                         val resumeText = resume?.takeIf { it.positionMs > 15_000 }?.let { r -> " · " + formatClock(r.positionMs) + " left of " + formatClock(r.durationMs) }
                         Button(
                             onClick = {
@@ -487,10 +500,12 @@ private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit
                             },
                             shape = yuRound(24), colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent),
                             contentPadding = PaddingValues(horizontal = 14.dp),
-                            modifier = Modifier.weight(1f).height(50.dp).testTag("online_detail_play"),
+                            enabled = !waitsForNet,
+                            modifier = Modifier.weight(1f).height(50.dp).testTag(if (waitsForNet) "online_detail_play_offline" else "online_detail_play"),
                         ) {
-                            Icon(Icons.Default.PlayArrow, null)
+                            Icon(if (waitsForNet) Icons.Default.CloudOff else Icons.Default.PlayArrow, null)
                             Spacer(Modifier.width(6.dp))
+                            if (waitsForNet) { Text(tr(R.string.connect_to_play, "Connect to play"), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); return@Button }
                             val epLabel = targetEp?.let { e -> listOfNotNull(e.season?.let { "S$it" }, e.episode?.let { "E$it" }).joinToString("").ifBlank { "episode ${target + 1}" } }
                             Text(
                                 when {
