@@ -145,7 +145,9 @@ private fun HomePage(nav: SourcesPageNav, lastOpened: SourcePage?, onOpenCloudSt
         dev.asfakul.yumeiro.ui.components.HelpIconButton(tr(R.string.about_sources, "About sources"), SourcesNav.HOME_HELP, "sources_help")
     }
     if (any) UniversalAddDialog(onDismiss = { any = false }, onServer = { out -> AppMessages.show(context, out.message); any = false; nav.go(SourceRoute(SourcePage.SERVERS)) })
-    SourcesHome(lastOpened, onOpenCloudStream, onOpenNovels) { nav.go(SourceRoute(it)) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalProvidersAdd provides { any = true }) {
+        SourcesHome(lastOpened, onOpenCloudStream, onOpenNovels) { nav.go(SourceRoute(it)) }
+    }
 }
 
 /** Last fetched repository listings, so going Installed → Browse → back does not refetch every index. */

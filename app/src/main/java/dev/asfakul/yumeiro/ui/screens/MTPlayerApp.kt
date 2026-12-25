@@ -1596,7 +1596,11 @@ fun MTPlayerApp(
                     }
 
                     page(subPad, Screen.SourcesHub.route, arguments = listOf(navArgument(Screen.SourcesHub.ARG) { type = NavType.IntType; defaultValue = -1 })) { entry ->
-                        OpaquePage { dev.asfakul.yumeiro.ui.screens.sources.SourcesHubScreen(onBack = popSub, initialTab = entry.arguments?.getInt(Screen.SourcesHub.ARG) ?: -1, onOpenCloudStream = { navigateSub(Screen.Extensions.route) }, onOpenNovels = { navigateSub(Screen.NovelSources.route) }) }
+                        OpaquePage {
+                            androidx.compose.runtime.CompositionLocalProvider(dev.asfakul.yumeiro.ui.screens.sources.LocalOpenSourceStatus provides { navigateSub(Screen.SourceHealth.route) }) {
+                                dev.asfakul.yumeiro.ui.screens.sources.SourcesHubScreen(onBack = popSub, initialTab = entry.arguments?.getInt(Screen.SourcesHub.ARG) ?: -1, onOpenCloudStream = { navigateSub(Screen.Extensions.route) }, onOpenNovels = { navigateSub(Screen.NovelSources.route) })
+                            }
+                        }
                     }
                     page(subPad, Screen.SourceHealth.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.sources.SourceHealthScreen(onBack = popSub) }

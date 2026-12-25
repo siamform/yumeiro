@@ -6301,4 +6301,26 @@
     <string name="ss_notify_hint">One notice a day while it stays down for over 24 hours</string>
     <string name="ss_down_title">%1$s is down</string>
     <string name="ss_down_body">It has not answered for over a day. Yumeiro uses your other sources meanwhile.</string>
+    <string name="prov_space_summary">Every kind of source Yumeiro plays from, grouped by what it plays.</string>
+    <string name="prov_stat_set_up">Set up</string>
+    <string name="prov_stat_attention">To check</string>
+    <string name="prov_stat_kinds">Kinds</string>
+    <string name="prov_search_hint">Search providers</string>
+    <string name="prov_no_match">No provider matches \"%1$s\"</string>
+    <string name="prov_group_attention">%1$d to check</string>
+    <string name="prov_group_set_up">%1$d set up</string>
+    <string name="prov_add_repo">Add repo</string>
+    <string name="prov_search">Search</string>
+    <string name="prov_bulk">Turn on / off</string>
+    <string name="prov_sort_type">Sort: type</string>
+    <string name="prov_sort_name">Sort: A–Z</string>
+    <string name="prov_sort_setup">Sort: set up first</string>
+    <string name="prov_sort_title">Sort providers</string>
+    <string name="prov_bulk_done_on">%1$d extensions turned on</string>
+    <string name="prov_bulk_done_off">%1$d extensions turned off</string>
+    <string name="prov_bulk_title">Turn extensions on or off</string>
+    <string name="prov_bulk_state">%1$d of %2$d CloudStream extensions are on.</string>
+    <string name="prov_bulk_hint">Other providers are added and removed on their own pages.</string>
+    <string name="prov_bulk_all_on">Turn all on</string>
+    <string name="prov_bulk_all_off">Turn all off</string>
 </resources>
