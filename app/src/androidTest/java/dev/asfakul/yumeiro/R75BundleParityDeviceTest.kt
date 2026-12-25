@@ -66,4 +66,25 @@ class R75BundleParityDeviceTest {
         """), out)
         Log.i("MTDeviceTest", "R75_WEBCRYPTO_RESULT PASS")
     }
+
+    /** Zangetsu's helper set, through the real Zangetsu invoker (animecube decrypts its sources with these). */
+    @Test fun zangetsuHelpersAnswerOnQuickJs() = runBlocking<Unit> {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val src = """
+            function getHome() {
+              return sha256Hex("tok").then(function (h) {
+                return aesCtrDecrypt({ keyHex: h, counterHex: "000102030405060708090A0B00000002", dataB64: "+MxKMXP1+Vehmlw=" })
+                  .then(function (t) { return { sha: h, plain: t, b64: bytesToB64([255, 0, 1]), extract: typeof extractVideo, id: __SOURCE_ID }; });
+              });
+            }
+        """.trimIndent()
+        val out = ScriptRuntime.call(
+            ctx, "r75_zan", listOf(ScriptRuntime.Module("source", java.io.File(ctx.cacheDir, "r75zan.js"), raw = true, code = src)),
+            "source", "getHome", "[]", invoker = "__invokeZan",
+            globals = mapOf("__SOURCE_ID" to "\"animecube\"", "__settings" to "{}"), preludes = listOf("zangetsu_runtime.js"),
+        )
+        Log.i("MTDeviceTest", "R75_ZAN $out")
+        assertEquals(Json.parseToJsonElement("""{"sha":"1a7674eb4ee78df7e1ac439a93c3fa8e3c945784d4dec9fd8e3011738b2f1d62","plain":"{\"a\":\"é1\"}","b64":"/wAB","extract":"function","id":"animecube"}"""), out)
+        Log.i("MTDeviceTest", "R75_ZAN_RESULT PASS")
+    }
 }

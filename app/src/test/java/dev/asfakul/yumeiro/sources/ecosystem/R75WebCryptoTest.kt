@@ -34,7 +34,7 @@ class R75WebCryptoTest {
     /** The JS host binding, as ScriptRuntime gives it to QuickJS. */
     class Binding(private val host: ScriptHost) { fun send(ch: String, args: String): String = host.handle(ch, args)?.toString().orEmpty() }
 
-    private fun run(script: String): String {
+    private fun run(script: String, vararg preludes: String): String {
         val host = ScriptHost(JsBridge(context, OkHttpClient(), JsPreferences(context, "r75-wc")), ScriptHost.KvStore(context, "r75-wc"), "r75-wc")
         val cx = Context.enter()
         try {
@@ -45,6 +45,7 @@ class R75WebCryptoTest {
             ScriptableObject.putProperty(scope, "__b", Context.javaToJS(Binding(host), scope))
             cx.evaluateString(scope, "function sendMessage(c, a) { return String(__b.send(c, a)); } var console = { log: function () {}, error: function () {}, warn: function () {} }; var out = {};", "prelude", 1, null)
             cx.evaluateString(scope, File(RUNTIME).readText(), "provider_runtime.js", 1, null)
+            for (p in preludes) cx.evaluateString(scope, File(File(RUNTIME).parentFile, p).readText(), p, 1, null)
             cx.evaluateString(scope, HELPERS + script, "case", 1, null)
             cx.processMicrotasks()
             return Context.toString(cx.evaluateString(scope, "JSON.stringify(out)", "out", 1, null))
@@ -108,6 +109,17 @@ class R75WebCryptoTest {
             crypto.subtle.importKey("jwk", {}, "AES-GCM", false, ["encrypt"]).then(null, function (e) { out.jwk = e.name; });
         """.trimIndent())
         same("""{"ecdsa":"NotSupportedError","jwk":"NotSupportedError","hkdf":"3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865","pbkdf2":"4b007901b765489abead49d926f721d065a429c1","derived":"AES-GCM/256"}""", r)
+    }
+
+    /** Zangetsu's helper set (its own provider tests stub exactly these); animecube decrypts its sources with them. */
+    @Test fun zangetsuCryptoHelpersAnswerLikeZangetsu() {
+        val r = run("""
+            sha256Hex("tok").then(function (h) { out.sha = h; return aesCtrDecrypt({ keyHex: h, counterHex: "000102030405060708090A0B00000002", dataB64: "+MxKMXP1+Vehmlw=" }); })
+              .then(function (t) { out.plain = t; });
+            out.b64 = bytesToB64([255, 0, 1]);
+            out.extract = typeof extractVideo;
+        """.trimIndent(), "zangetsu_runtime.js")
+        same("""{"b64":"/wAB","extract":"function","sha":"1a7674eb4ee78df7e1ac439a93c3fa8e3c945784d4dec9fd8e3011738b2f1d62","plain":"{\"a\":\"é1\"}"}""", r)
     }
 
     private fun same(expected: String, actual: String) = assertEquals(Json.parseToJsonElement(expected), Json.parseToJsonElement(actual))
