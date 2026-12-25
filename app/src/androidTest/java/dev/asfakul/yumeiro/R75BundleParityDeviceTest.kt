@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.sources.ecosystem.ScriptRuntime
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -305,7 +306,8 @@ class R75BundleParityDeviceTest {
                     "document.body.appendChild(d)},300)\"></body></html>"
                 repeat(2) { server.enqueue(mockwebserver3.MockResponse.Builder().addHeader("Content-Type", "text/html").body(page).build()) }
                 server.start()
-                val url = server.url("/e/r75").toString()
+                // The rule refuses the name "localhost" outright (AddressRules.isLocalName); the test loopback is 127.0.0.1.
+                val url = "http://127.0.0.1:${server.port}/e/r75"
                 val g = dev.asfakul.yumeiro.sources.ecosystem.MiruLua.sandbox(System.currentTimeMillis() + 60_000)
                 dev.asfakul.yumeiro.sources.ecosystem.MiruHost(ctx, okhttp3.OkHttpClient(), "r75miru", url, { null }).install(g)
                 val out = g.load("""
@@ -336,7 +338,18 @@ class R75BundleParityDeviceTest {
         try {
             org.junit.Assert.assertTrue("repo: ${repo.exceptionOrNull()?.message}", repo.isSuccess)
             val (r, entry) = reg.available(ctx).first { it.first.url == repoUrl && it.second.id.equals("anime", true) }
-            val p = reg.install(ctx, r, entry).getOrThrow()
+            // The bridge loads its own code (flagged dangerous): like a CloudStream install, the review sheet asks and
+            // the person taps Install. This stands in for the tap; the request must name the finding.
+            val review = dev.asfakul.yumeiro.online.ExtensionReview
+            val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+            val wasAttached = review.hostAttached
+            review.hostAttached = true
+            val tap = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+                review.pending.collect { q -> if (q != null) { asked += q.report.findings.joinToString { it.title }; review.answer(true) } }
+            }
+            val p = try { reg.install(ctx, r, entry).getOrThrow() } finally { tap.cancel(); review.hostAttached = wasAttached }
+            Log.i("MTDeviceTest", "R75_HIKARI asked=$asked")
+            org.junit.Assert.assertTrue("the review sheet asked about the bundle's own code: $asked", asked.any { "Loads hidden code" in it })
             val apis = hub.providers().filter { it.name.startsWith(p.name) && hub.ecosystemOf(it).name == "HIKARI" }
             org.junit.Assert.assertTrue("bundle providers: ${reg.problems.value}", apis.isNotEmpty())
             val report = apis.map { api ->

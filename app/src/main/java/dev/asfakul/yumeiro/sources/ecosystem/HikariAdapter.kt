@@ -33,8 +33,10 @@ import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.newExtractorLink
 import dalvik.system.PathClassLoader
 import dev.asfakul.yumeiro.FeatureFlags
+import dev.asfakul.yumeiro.online.ExtensionReview
 import dev.asfakul.yumeiro.online.ExtensionScanner
 import dev.asfakul.yumeiro.sources.SourceHub
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -60,14 +62,20 @@ object HikariAdapter : RuntimeAdapter {
     const val MAX_EPISODES = 3000
     const val MAX_STREAMS = 100
     const val MAX_ROWS = 16
+    private const val ACCEPTED = "accepted"
 
     override fun required(p: PluginEntry): Set<String> = setOf(HikariRepoParser.FILE)
 
-    /** mainClass from manifest.json; refuses bundles and files the extension scanner calls dangerous. */
-    fun inspect(file: File): String {
-        val report = ExtensionScanner.scan(file.readBytes())
-        require(report.level != ExtensionScanner.Level.DANGER) {
-            "Blocked by the extension check: " + report.findings.filter { it.level == ExtensionScanner.Level.DANGER }.joinToString { it.title }.ifBlank { "dangerous code" }
+    private val ExtensionScanner.Report.dangers get() = findings.filter { it.level == ExtensionScanner.Level.DANGER }.map { it.title }
+
+    /**
+     * mainClass from manifest.json; refuses bundles, and files the extension scanner calls dangerous unless the user
+     * already accepted them on the review sheet ([reviewed], see [prepare]).
+     */
+    fun inspect(file: File, reviewed: Boolean = false): String {
+        if (!reviewed) {
+            val report = ExtensionScanner.scan(file.readBytes())
+            require(report.level != ExtensionScanner.Level.DANGER) { "Blocked by the extension check: " + report.dangers.joinToString().ifBlank { "dangerous code" } }
         }
         ZipFile(file).use { z ->
             require(z.entries().asSequence().none { it.name.endsWith(".cs3", true) }) { "This file bundles CloudStream plugins: add their CloudStream repository instead" }
@@ -78,9 +86,23 @@ object HikariAdapter : RuntimeAdapter {
         }
     }
 
+    /**
+     * r75: the same rule as a CloudStream install ([ExtensionReview]). Before, a dangerous finding refused the file
+     * outright, so Hikari bundles that load their own code (the Anime / CNC Verse / Phisher bridges, which Hikari
+     * runs) could never be used. Now the user decides on the review sheet; with no sheet on screen it is held back
+     * as before. An update that adds no danger the user already accepted goes ahead quietly. The accepted findings
+     * are kept in extra so [build] loads the file without asking again.
+     */
     override suspend fun prepare(context: Context, plugin: EcosystemRegistry.Installed, dir: File): JsonObject {
-        val main = inspect(File(dir, HikariRepoParser.FILE))
-        return buildJsonObject { put("mainClass", main) }
+        val file = File(dir, HikariRepoParser.FILE)
+        val report = ExtensionScanner.scan(file.readBytes())
+        val accepted = EcosystemRegistry.state.value.installed.firstOrNull { it.key == plugin.key }?.extra?.get(ACCEPTED)
+            ?.let { a -> (a as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } }.orEmpty()
+        val danger = report.dangers
+        val ok = ExtensionReview.quietGate(ExtensionReview.Mode.IF_RISKY, false, report, null) || (report.readable && accepted.containsAll(danger)) ||
+            ExtensionReview.decide(ExtensionReview.Mode.IF_RISKY, plugin.name, null, plugin.repoUrl, accepted.isNotEmpty(), report, plugin.key)
+        if (!ok) throw ExtensionReview.Declined(plugin.name)
+        return buildJsonObject { put("mainClass", inspect(file, reviewed = true)); put(ACCEPTED, JsonArray(danger.map(::JsonPrimitive))) }
     }
 
     override fun build(context: Context, plugin: EcosystemRegistry.Installed, dir: File, displayName: String): MainAPI {
