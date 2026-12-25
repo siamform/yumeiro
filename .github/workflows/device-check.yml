@@ -15,7 +15,7 @@ on:
   # play a clip, a download, the Downloads page, Settings) on one low-RAM phone. Docs-only PRs skip it.
   pull_request:
     branches: [main]
-    paths: ["app/**", "gradle/**", "*.gradle.kts", "scripts/device-check.sh", ".github/workflows/device-check.yml"]
+    paths: ["app/**", "core-*/**", "gradle/**", "*.gradle.kts", "scripts/device-check.sh", ".github/workflows/device-check.yml"]
   workflow_dispatch:
     inputs:
       weekly:

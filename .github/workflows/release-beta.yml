@@ -21,6 +21,7 @@ on:
     branches: [beta-main]
     paths:
       - "app/**"
+      - "core-*/**"
       - "gradle/**"
       - "*.gradle.kts"
       - "gradle.properties"
