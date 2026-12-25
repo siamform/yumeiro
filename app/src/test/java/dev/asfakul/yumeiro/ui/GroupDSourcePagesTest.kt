@@ -10,7 +10,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import dev.asfakul.yumeiro.ui.screens.sources.HubPart
 import dev.asfakul.yumeiro.ui.screens.sources.SourcePage
@@ -88,11 +87,11 @@ class GroupDSourcePagesTest {
 
     @Test fun cloudStreamRowOnlyWhenTheHostLinksIt() {
         var opened = 0
+        // r74: the overview keeps its scroll spot (ScrollMemory) across screens, and an earlier test in this class left it
+        // at the bottom; the restore runs after the first frame, so start this test as a fresh app start does.
+        dev.asfakul.yumeiro.ui.components.ScrollMemory.clear()
         rule.setContent { MTPlayerTheme { SourcesHubScreen(onBack = {}, onOpenCloudStream = { opened++ }) } }
-        // r74: the item 66/69 hub lists pages in a lazy column; the row can sit below the fold, so scroll to it.
         rule.waitUntil(10_000) { has("src_home") }
-        // The overview opens at the page the user came back from (an earlier test opened Mihon), so go to the top first.
-        rule.onNodeWithTag("src_home", true).performScrollToIndex(0)
         rule.onNodeWithTag("src_home", true).performScrollToNode(hasTestTag("src_page_cloudstream"))
         rule.waitUntil(5_000) { has("src_page_cloudstream") }
         click("src_page_cloudstream")
