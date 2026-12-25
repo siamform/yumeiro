@@ -113,7 +113,12 @@ fun SourceHealthScreen(onBack: () -> Unit) {
     fun runAll() = scope.launch {
         running = true; done = 0; results.clear()
         val gate = Semaphore(4)
-        apis.map { api -> async { gate.withPermit { results[api.name] = check(api); done++ } } }.awaitAll()
+        apis.map { api -> async { gate.withPermit {
+            val h = check(api)
+            // 22-Dec item 71: a check is a probe: a working source closes its breaker, a failing one counts as a failure.
+            if (h.ok) dev.asfakul.yumeiro.diagnostics.Breakers.sources.success(api.name) else dev.asfakul.yumeiro.diagnostics.Breakers.sources.failure(api.name)
+            results[api.name] = h; done++
+        } } }.awaitAll()
         running = false
     }
 
@@ -161,11 +166,25 @@ fun SourceHealthScreen(onBack: () -> Unit) {
                 val h = results[a.name]
                 // 22-Dec item 79: the repository next to the provider, ahead of the check result.
                 val repo = androidx.compose.runtime.remember(a) { dev.asfakul.yumeiro.online.ExtensionLabels.repoOf(a) }
-                val status = h?.let { "${it.detail} · ${it.ms} ms" } ?: tr(R.string.not_checked, "Not checked")
+                // 22-Dec item 71 F: the breaker's state and failure rate (last 50 calls) next to the check result.
+                val tick by dev.asfakul.yumeiro.diagnostics.Breakers.sources.changes.collectAsState()
+                val br = androidx.compose.runtime.remember(a.name, tick, h) { dev.asfakul.yumeiro.diagnostics.Breakers.sources.snapshot(a.name) }
+                val brText = dev.asfakul.yumeiro.ui.screens.sources.breakerText(br)
+                val status = listOfNotNull(h?.let { "${it.detail} · ${it.ms} ms" } ?: tr(R.string.not_checked, "Not checked"), brText).joinToString(" · ")
                 HubCard(a.name, listOfNotNull(repo, status).joinToString(" · "), badge = SourceHub.ecosystemOf(a).label) {
                     Box(Modifier.size(12.dp).background(when { h == null -> TextTertiary.copy(alpha = 0.4f); h.ok -> dev.asfakul.yumeiro.ui.theme.SuccessTone; else -> dev.asfakul.yumeiro.ui.theme.DangerTone }, CircleShape))
                 }
             }
         }
     }
+}
+
+/** 22-Dec item 71 F: "Paused, next try in 25 s" / "Trying again" / "20% failed"; null when nothing failed. */
+@Composable
+internal fun breakerText(b: dev.asfakul.yumeiro.diagnostics.CircuitBreaker.Snapshot): String? = when {
+    b.state == dev.asfakul.yumeiro.diagnostics.CircuitBreaker.State.OPEN ->
+        tr(R.string.breaker_paused, "Paused after failures, next try in %1\$d s", ((b.retryInMs + 999) / 1000).toInt())
+    b.state == dev.asfakul.yumeiro.diagnostics.CircuitBreaker.State.HALF_OPEN -> tr(R.string.breaker_probing, "Trying again")
+    b.failed > 0 -> tr(R.string.breaker_failed_share, "%1\$d%% failed recently", (b.failureRate * 100).toInt())
+    else -> null
 }

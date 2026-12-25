@@ -514,6 +514,11 @@ object OnlineRepository {
                 val failKey = "${api.name}|${searchQueryKey(api, q)}"
                 if (failMemory && !retry) searchFails[failKey]?.takeIf { System.currentTimeMillis() - it.at < SEARCH_FAIL_MS }
                     ?.let { send(SearchUpdate(api.name, emptyList(), it.value)); return@launch }
+                // 22-Dec item 71: the engine's own sweeps (other sources, Black Source) skip an extension whose breaker is
+                // open (3 failures in a row, 30 s, then one probe). A search the person starts always asks.
+                if (lane == PriorityGate.BACKGROUND && !retry && !dev.asfakul.yumeiro.diagnostics.Breakers.sources.allow(api.name)) {
+                    send(SearchUpdate(api.name, emptyList(), PAUSED)); return@launch
+                }
                 val update = parallel.withPermit {
                     val started = System.currentTimeMillis()
                     runCatching {
@@ -522,10 +527,12 @@ object OnlineRepository {
                         withContext(ProviderBase(runCatching { api.mainUrl }.getOrDefault(""))) { ExtensionCall.bounded(limit) { searchOne(api, q) } }
                     }.fold(
                         { if (speed) ExtensionSpeed.record(searchKey(api.name), System.currentTimeMillis() - started, ok = true)
+                          dev.asfakul.yumeiro.diagnostics.Breakers.sources.success(api.name)
                           searchFails.remove(failKey)
                           SearchUpdate(api.name, it) },
                         { if (it is kotlinx.coroutines.CancellationException && it !is kotlinx.coroutines.TimeoutCancellationException) throw it
                           if (speed) ExtensionSpeed.record(searchKey(api.name), System.currentTimeMillis() - started, ok = false)
+                          dev.asfakul.yumeiro.diagnostics.Breakers.sources.failure(api.name)
                           // 22-Dec item 24: a site whose server stayed down after the retry says so.
                           val msg = ServerRetry.downMessage(runCatching { api.mainUrl }.getOrNull()) ?: OnlineErrors.friendly(it)
                           if (failMemory) { if (searchFails.size > 256) searchFails.clear(); searchFails[failKey] = Timed(System.currentTimeMillis(), msg) }
@@ -536,6 +543,9 @@ object OnlineRepository {
             }
         }
     }.flowOn(Dispatchers.IO + PriorityGate.Lane(lane)) // FE-2c: the user is waiting for a search (B23: the engine's own searches go BACKGROUND).
+
+    /** 22-Dec item 71: the quiet reason a sweep skipped an extension (never shown as an error). */
+    const val PAUSED = "Paused after repeated failures"
 
     private val searchCache = ConcurrentHashMap<String, Timed<List<OnlineItem>>>()
     /** FE-S3: memory only, 2 minutes: a site that just failed a query is not asked again until Retry. */

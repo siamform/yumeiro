@@ -6173,4 +6173,7 @@
     <string name="mpv_crashed_fallback">This video closed Yumeiro last time it played with mpv, so it plays with the built-in player now.</string>
     <string name="ext_languages">Languages</string>
     <string name="x_of_y_languages">%1$d of %2$d languages</string>
+    <string name="breaker_paused">Paused after failures, next try in %1$d s</string>
+    <string name="breaker_probing">Trying again</string>
+    <string name="breaker_failed_share">%1$d%% failed recently</string>
 </resources>
