@@ -194,6 +194,11 @@ kotlinx-serialization-protobuf = { group = "org.jetbrains.kotlinx", name = "kotl
 # JavaScript sources (Mangayomi format): QuickJS with async/await and Kotlin suspend bindings
 luaj-jse = { module = "org.luaj:luaj-jse", version = "3.0.1" }
 quickjs-kt = { group = "io.github.dokar3", name = "quickjs-kt-android", version = "1.1.4" }
+# r75 bundle parity: Mihon's image decoder for manga extensions (MIT, Maven Central; JPEG XL, AVIF, HEIF, etc. in native code)
+imagedecoder = { group = "ca.mpreg", name = "imagedecoder", version = "19" }
+# r75 bundle parity: libarchive for extensions (Keiyoushi Jellyfin reads archives with it; Apache-2.0). 1.1.6 has every
+# call they make; 1.1.7 needs compileSdk 37.2.
+libarchive = { group = "me.zhanghai.android.libarchive", name = "library", version = "1.1.6" }
 # Home servers: SMB / Windows shares
 smbj = { group = "com.hierynomus", name = "smbj", version = "0.15.0" }
 

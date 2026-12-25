@@ -126,4 +126,56 @@ class R75BundleParityDeviceTest {
         }
         Log.i("MTDeviceTest", "R75_TORRENT_RESULT PASS")
     }
+
+    /**
+     * Mihon's image decoder (7 Keiyoushi extensions: toonkotsu, galleryepic, webtoonlib, ...). They look the class up by
+     * name, then call Companion.open$default, decodeNext and Frame getWidth/getHeight/getImage; same calls here.
+     */
+    @Test fun mihonImageDecoderDecodesAnImage() {
+        val bmp = android.graphics.Bitmap.createBitmap(5, 3, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
+        val png = java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val cls = Class.forName("ca.mpreg.imagedecoder.ImageDecoder")
+        val companionCls = Class.forName("ca.mpreg.imagedecoder.ImageDecoder\$Companion")
+        val open = companionCls.getMethod("open\$default", companionCls, java.io.InputStream::class.java, Boolean::class.javaPrimitiveType, Int::class.javaPrimitiveType, Any::class.java)
+        val decoder = open.invoke(null, cls.getField("Companion").get(null), java.io.ByteArrayInputStream(png), false, 2, null)
+        val frame = cls.getMethod("decodeNext").invoke(decoder)!!
+        val f = frame.javaClass
+        val w = f.getMethod("getWidth").invoke(frame) as Int
+        val h = f.getMethod("getHeight").invoke(frame) as Int
+        val image = f.getMethod("getImage").invoke(frame) as java.nio.ByteBuffer
+        Log.i("MTDeviceTest", "R75_IMGDEC ${w}x$h ${image.capacity()} hdr=${cls.getMethod("isHdr").invoke(decoder)}")
+        assertEquals(5 to 3, w to h)
+        assertEquals(true, image.capacity() >= 5 * 3 * 4)
+        assertEquals(false, cls.getMethod("isHdr").invoke(decoder))
+        Log.i("MTDeviceTest", "R75_IMGDEC_RESULT PASS")
+    }
+
+    /** Mihon's libarchive (Keiyoushi Jellyfin): open a real zip by file name and walk it with the same native calls. */
+    @Test fun mihonLibarchiveReadsAnArchive() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val zip = java.io.File(ctx.cacheDir, "r75-test.zip")
+        java.util.zip.ZipOutputStream(zip.outputStream()).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("001.png")); z.write(ByteArray(10) { it.toByte() }); z.closeEntry()
+            z.putNextEntry(java.util.zip.ZipEntry("dir/002.jpg")); z.write(ByteArray(7)); z.closeEntry()
+        }
+        val a = me.zhanghai.android.libarchive.Archive.readNew()
+        val names = ArrayList<String>()
+        try {
+            me.zhanghai.android.libarchive.Archive.setCharset(a, "UTF-8".toByteArray())
+            me.zhanghai.android.libarchive.Archive.readSupportFilterAll(a)
+            me.zhanghai.android.libarchive.Archive.readSupportFormatAll(a)
+            me.zhanghai.android.libarchive.Archive.readOpenFileName(a, zip.absolutePath.toByteArray(), 10240)
+            while (true) {
+                val e = me.zhanghai.android.libarchive.Archive.readNextHeader(a)
+                if (e == 0L) break
+                names += me.zhanghai.android.libarchive.ArchiveEntry.pathnameUtf8(e) ?: String(me.zhanghai.android.libarchive.ArchiveEntry.pathname(e))
+            }
+        } finally {
+            me.zhanghai.android.libarchive.Archive.readFree(a)
+            zip.delete()
+        }
+        Log.i("MTDeviceTest", "R75_LIBARCHIVE $names")
+        assertEquals(listOf("001.png", "dir/002.jpg"), names)
+        Log.i("MTDeviceTest", "R75_LIBARCHIVE_RESULT PASS")
+    }
 }

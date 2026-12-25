@@ -151,6 +151,11 @@
 -keep class app.cash.quickjs.** { *; }
 -keep class com.squareup.zstd.** { *; }
 -keep class org.brotli.** { *; }
+# r75 bundle parity: Mihon's image decoder (ca.mpreg:imagedecoder). Extensions call its Companion.open$default, which
+# the app itself never uses (the library's own rules keep ImageDecoder and Frame only).
+-keep class ca.mpreg.imagedecoder.** { *; }
+# r75 bundle parity: libarchive for extensions (its own rules keep the same; stated here so it never depends on them).
+-keep class me.zhanghai.android.libarchive.** { *; }
 -keep class org.chromium.support_lib_boundary.** { *; }
 -keep class rx.** { *; }
 -dontwarn rx.**

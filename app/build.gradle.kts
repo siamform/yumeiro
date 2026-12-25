@@ -519,6 +519,10 @@ dependencies {
   implementation(libs.kotlinx.serialization.protobuf)
   // Mangayomi-style JavaScript sources
   implementation(libs.quickjs.kt)
+  // r75 bundle parity: the image decoder Mihon gives manga extensions (ca.mpreg.imagedecoder, MIT).
+  implementation(libs.imagedecoder)
+  // r75 bundle parity: libarchive as Mihon gives it to extensions (me.zhanghai.android.libarchive, Apache-2.0).
+  implementation(libs.libarchive)
   // #109 item 6: MiruTime Lua plugins (MIT, sandboxed in MiruLua).
   implementation(libs.luaj.jse)
   // SMB shares (home servers)

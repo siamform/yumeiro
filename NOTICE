@@ -53,6 +53,8 @@ Third-party code included in this repository:
     SkyStream, Zangetsu) are not bundled: they load at run time from each project's own GitHub account or repository
     to name the extension format they belong to. The names and logos belong to their projects.
   - Libraries used at runtime (not vendored): quickjs-kt (Apache-2.0, https://github.com/dokar3/quickjs-kt),
+    imagedecoder (MIT, https://github.com/mpreg-ca/imagedecoder),
+    libarchive-android (Apache-2.0, https://github.com/zhanghai/libarchive-android; libarchive itself BSD-2-Clause),
     smbj (Apache-2.0, https://github.com/hierynomus/smbj), NanoHTTPD (BSD-3-Clause),
     RxJava 1 (Apache-2.0), Injekt (MIT, https://github.com/mihonapp/injekt), Jsoup (MIT), LuaJ (MIT, https://github.com/luaj/luaj), OkHttp (Apache-2.0),
     Conscrypt (Apache-2.0, https://github.com/google/conscrypt), WireGuard Android tunnel library
