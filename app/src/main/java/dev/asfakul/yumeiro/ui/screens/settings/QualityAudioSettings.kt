@@ -133,7 +133,7 @@ private fun AudioLanguagesRow() {
                     color = TextSecondary, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 8.dp))
                 langs.forEachIndexed { i, c ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("qa_audio_lang_on_$c"), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${i + 1}. ${name(c)}", color = TextPrimary, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                        Text((i + 1).toString() + ". " + name(c), color = TextPrimary, fontSize = 15.sp, modifier = Modifier.weight(1f))
                         if (i > 0) IconButton(onClick = { VideoPrefs.setAudioLangs(context, dev.asfakul.yumeiro.player.AudioPriority.up(langs, i)) }, modifier = Modifier.testTag("qa_audio_lang_up_$c")) {
                             Icon(Icons.Default.KeyboardArrowUp, contentDescription = tr(R.string.move_up, "Move up"), tint = TextSecondary)
                         }
