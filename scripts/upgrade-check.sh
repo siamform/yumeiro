@@ -91,6 +91,13 @@ for i in 1 2 3; do
   adb shell input keyevent 4; sleep 3
 done
 settle_first_run 45
+# r76 weekly 51937003276: the old release's "Update available" sheet came up only after its welcome guide,
+# when the 45 s above had run out, and still covered the tabs. Settle again while a prompt is on screen.
+for i in 1 2 3; do
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml upgrade/tap.xml > /dev/null 2>&1
+  grep -qE 'text="(Skip|Skip for now|Remind me later|Maybe Later|Update available)"' upgrade/tap.xml 2>/dev/null || break
+  note "a prompt is still open, settling again ($i)"; settle_first_run 15
+done
 dump old-tabs
 # Precondition (run 43869944264 lesson): the old app must be past its update dialog and welcome guide,
 # otherwise "guide again" after the upgrade means nothing. Report a harness error, not a product result.
