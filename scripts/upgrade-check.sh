@@ -28,20 +28,26 @@ texts = [x for x in re.findall(r'(?:text|content-desc)="([^"]+)"', t) if x.strip
 print("  texts:", " | ".join(texts[:40]))
 PY
 }
-tap_text() { # tap the first node whose text or description is exactly one of the arguments
+tap_text() { # tap a node whose text or description is exactly one of the arguments; earlier arguments win
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || return 1
   adb pull /sdcard/ui.xml upgrade/tap.xml > /dev/null 2>&1 || return 1
+  # r76 weekly 51945459701: the update sheet's backdrop ("Close", top of the screen) came first in the dump
+  # and tapping it left the sheet open; "Remind me later" is listed first, so it must win.
   XY=$(python3 - upgrade/tap.xml "$@" <<'PY'
 import sys, re
 t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-want = set(sys.argv[2:])
+want = sys.argv[2:]
+best = None
 for m in re.finditer(r'<node [^>]*>', t):
     n = m.group(0)
     tx = re.search(r' text="([^"]*)"', n); cd = re.search(r'content-desc="([^"]*)"', n)
-    if (tx and tx.group(1) in want) or (cd and cd.group(1) in want):
-        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
-        if b:
-            x1, y1, x2, y2 = map(int, b.groups()); print((x1 + x2) // 2, (y1 + y2) // 2); break
+    names = [x.group(1) for x in (tx, cd) if x and x.group(1) in want]
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+    if names and b:
+        rank = min(want.index(x) for x in names)
+        if best is None or rank < best[0]:
+            x1, y1, x2, y2 = map(int, b.groups()); best = (rank, (x1 + x2) // 2, (y1 + y2) // 2)
+if best: print(best[1], best[2])
 PY
 )
   [ -n "$XY" ] || return 1
