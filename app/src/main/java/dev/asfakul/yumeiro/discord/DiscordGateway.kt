@@ -197,7 +197,7 @@ class DiscordGateway(
         // DiscordPresence's own gap, so the gap is enforced here, at the socket; the newest wanted activity is sent.
         val sinceLast = if (sentAt.isEmpty()) MIN_GAP_MS else now - sentAt.last()
         if (sinceLast < MIN_GAP_MS) {
-            if (retryPresence?.isActive != true) retryPresence = scope.launch { delay(MIN_GAP_MS - sinceLast); if (state == State.READY) sendPresence() }
+            if (retryPresence?.isActive != true) retryPresence = scope.launch { delay(MIN_GAP_MS - sinceLast + GAP_MARGIN_MS); if (state == State.READY) sendPresence() }
             return
         }
         sentAt.addLast(now)
@@ -227,6 +227,8 @@ class DiscordGateway(
         const val HELLO_TIMEOUT_MS = 5_000L
         const val PRESENCE_BUDGET = 100
         const val MIN_GAP_MS = 1_000L
+        /** Millisecond clocks round; a small margin keeps every gap on the wire at or over [MIN_GAP_MS]. */
+        const val GAP_MARGIN_MS = 25L
         const val OP_DISPATCH = 0
         const val OP_HEARTBEAT = 1
         const val OP_IDENTIFY = 2
