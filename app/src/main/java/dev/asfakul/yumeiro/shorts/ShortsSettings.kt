@@ -37,11 +37,11 @@ object ShortsSettings {
     val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
-    private var loaded = false
+    @Volatile private var loaded = false
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, FILE), Context.MODE_PRIVATE)
 
-    fun init(c: Context) {
+    @Synchronized fun init(c: Context) {
         if (loaded) return
         loaded = true
         val p = prefs(c)

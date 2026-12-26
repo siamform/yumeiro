@@ -28,11 +28,12 @@ object RestShortsProviders {
     const val FILE = "shorts_rest"
     private val _entries = MutableStateFlow<List<Entry>>(emptyList())
     val entries: StateFlow<List<Entry>> = _entries.asStateFlow()
-    private var loaded = false
+    @Volatile private var loaded = false
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(Profiles.prefsName(c, FILE), Context.MODE_PRIVATE)
 
-    fun init(c: Context) {
+    /** Startup (yu-startup thread) reads it first, so the Shorts page never reads prefs on main. */
+    @Synchronized fun init(c: Context) {
         if (loaded) return
         loaded = true
         _entries.value = decode(prefs(c).getString("entries", null))

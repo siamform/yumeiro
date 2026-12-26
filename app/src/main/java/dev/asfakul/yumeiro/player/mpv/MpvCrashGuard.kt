@@ -48,8 +48,16 @@ object MpvCrashGuard {
     /** The message is shown once, for the first blocked video opened. */
     fun takeNotice(): String? = pendingNotice.also { pendingNotice = null }
 
-    private fun check(context: Context) {
-        checked = true
+    /** Startup (yu-startup thread): reads the marker and the exit record there, so the first video never does on main. */
+    fun warm(context: Context) { if (!checked) check(context) }
+
+    /** Locked, and [checked] is set only when done: a caller never sees "checked" while the marker is half read. */
+    @Synchronized private fun check(context: Context) {
+        if (checked) return
+        try { readMarker(context) } finally { checked = true }
+    }
+
+    private fun readMarker(context: Context) {
         val f = File(context.filesDir, FILE)
         val lines = runCatching { if (f.exists()) f.readLines() else null }.getOrNull() ?: return
         val pid = lines.getOrNull(0)?.trim()?.toIntOrNull()

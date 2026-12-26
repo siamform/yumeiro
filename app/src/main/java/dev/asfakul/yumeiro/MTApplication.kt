@@ -120,6 +120,14 @@ class MTApplication : Application(), ImageLoaderFactory {
                     dev.asfakul.yumeiro.online.OnlineHistory.progressOf(api, data)?.let { p -> p.durationMs <= 0 || p.positionMs < p.durationMs * 0.92 } ?: false
                 }
             }
+            // r77: the mpv crash marker + exit record and the Shorts picks are read here, not on main when the first
+            // video or the Shorts page opens (StrictMode DiskRead in run 51985829216, api33-lowram).
+            runCatching { dev.asfakul.yumeiro.player.mpv.MpvCrashGuard.warm(app) }
+            runCatching {
+                dev.asfakul.yumeiro.shorts.ShortsProviders.init(app)
+                dev.asfakul.yumeiro.shorts.ShortsSettings.init(app)
+                dev.asfakul.yumeiro.shorts.RestShortsProviders.init(app)
+            }
             // E4: measured extension speeds (prefs read, so here and not on main).
             runCatching { dev.asfakul.yumeiro.online.ExtensionSpeed.init(app) }
             runCatching { dev.asfakul.yumeiro.online.SourceStatusLog.init(app) } // 22-Dec item 67

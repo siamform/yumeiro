@@ -41,11 +41,11 @@ object ShortsProviders {
 
     const val FILE = "shorts_providers"
     private const val KEY = "state"
-    private var prefs: SharedPreferences? = null
+    @Volatile private var prefs: SharedPreferences? = null
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
-    fun init(context: Context) {
+    @Synchronized fun init(context: Context) {
         if (prefs != null) return
         val p = context.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, FILE), Context.MODE_PRIVATE).also { prefs = it }
         _state.value = decode(p.getString(KEY, null))
