@@ -104,7 +104,7 @@ class R85DownloaderTest {
 
     /** D2: the in-chunk record round-trips and ignores offsets outside their chunk or in a finished chunk. */
     @Test fun pieceMarksRoundTrip() {
-        val dir = createTempDir("r85")
+        val dir = java.nio.file.Files.createTempDirectory("r85").toFile()
         try {
             val f = File(dir, "x.part.pieces")
             val ranges = listOf(0L..99L, 100L..199L, 200L..299L)
@@ -119,7 +119,7 @@ class R85DownloaderTest {
 
     /** D13: a finished part that does not match its size record fails the check; no record, no check. */
     @Test fun sizeCheck() {
-        val dir = createTempDir("r85s")
+        val dir = java.nio.file.Files.createTempDirectory("r85s").toFile()
         try {
             val part = File(dir, "x.mp4.part").apply { writeBytes(ByteArray(100)) }
             SizeCheck.verify(part)

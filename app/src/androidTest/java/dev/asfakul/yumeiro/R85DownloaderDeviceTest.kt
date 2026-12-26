@@ -306,7 +306,7 @@ class R85DownloaderDeviceTest {
         val auto = run(0)
         val want = DownloadSettings.connectionsFor(DeviceClass.lowEnd)
         val single = size / (1024 * 1024) * 1000
-        result("D14", auto <= four * 1.25 && auto < single / 2.5, "1conn~${single}ms(cap) four=${four}ms auto(${want})=${auto}ms")
+        result("D14", auto <= four * 1.25 && auto < single / 2.5, "1conn~${single}ms(cap) four=${four}ms auto($want)=${auto}ms")
     }
 
     /** D9: Doze forced with the screen off for 10 minutes while a download runs: it keeps going and finishes. */

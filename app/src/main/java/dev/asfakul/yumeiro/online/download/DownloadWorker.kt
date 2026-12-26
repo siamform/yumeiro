@@ -196,7 +196,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     if (item.kind == OnlineDownloads.Kind.LINK) " — the link may have expired; play the episode again and retry" else " — tap retry for a fresh link"
                 } else ""
                 is NoLink -> e.message ?: tr(R.string.no_downloadable_source, "No downloadable source")
-                is SizeMismatch -> tr(R.string.download_size_mismatch_r85, "The file is not the expected size (%1\$s of %2\$s) — the part is kept, tap retry", DownloadPrompt.sizeText(e.got), DownloadPrompt.sizeText(e.expected))
+                is SizeMismatch -> tr(R.string.download_size_mismatch_r85, "The file is not the expected size (%1\$s of %2\$s) — the part is kept, tap retry", dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.sizeText(e.got), dev.asfakul.yumeiro.ui.screens.downloads.DownloadPrompt.sizeText(e.expected))
                 is IOException -> e.message?.takeIf { it.isNotBlank() && !it.startsWith("HTTP") && !dev.asfakul.yumeiro.online.OnlineErrors.looksTechnical(it) }?.let { "Network error — $it" } ?: "Network error — will retry"
                 // 22-Dec item 76 A: no exception text in the list or the notification.
                 else -> e.message?.takeUnless { dev.asfakul.yumeiro.online.OnlineErrors.looksTechnical(it) } ?: tr(R.string.download_failed, "Download failed")
