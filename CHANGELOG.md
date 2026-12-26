@@ -35,6 +35,12 @@ are now in [`licenses/`](licenses/).
   logo of your own per provider.
 - Diagnostics: health per feature with a kill switch, Safe Mode after repeated start-up crashes, and a log you can
   filter by time and search.
+- Google Translate as a translation engine for novels (Aa panel > Translated by) and subtitles.
+- Translated novel chapters are saved on the phone: they open at once next time, work offline, and can be redone or
+  deleted from the reader's menu.
+- Yumix remembers the section you picked (for example Series) and the scroll position when you come back from a title.
+- Preferred audio languages (Settings > Quality and audio): the player picks the first language on your list that the
+  video has.
 
 ### Changed
 - Providers, Add-ons and Library settings are grouped, with shortcuts at the top, instead of long lists of cards.
