@@ -109,6 +109,21 @@ class DiscordGatewayTest {
         assertFalse(states.toString().contains(token))
     }
 
+    @Test fun neverMoreThanOnePresenceASecondOnTheWire() {
+        val p = peer()
+        val g = gateway()
+        g.presence(PresenceRules.activity(PresenceRules.Now(PresenceRules.Kind.WATCHING, "Frieren · E5"), PresenceRules.Options()))
+        g.connect()
+        ready(p)
+        p.next(3)
+        val t0 = System.currentTimeMillis()
+        g.presence(PresenceRules.activity(PresenceRules.Now(PresenceRules.Kind.WATCHING, "Frieren · E6"), PresenceRules.Options()))
+        g.presence(PresenceRules.activity(PresenceRules.Now(PresenceRules.Kind.WATCHING, "Frieren · E7"), PresenceRules.Options()))
+        val next = p.next(3).getJSONObject("d").getJSONArray("activities").getJSONObject(0)
+        assertTrue("waited for the 1 s gap", System.currentTimeMillis() - t0 >= 900)
+        assertEquals("only the newest is sent", "E7", next.getString("state"))
+    }
+
     @Test fun missedHeartbeatKillsTheSocketAndTheNextConnectResumes() {
         val p = peer()
         val g = gateway()

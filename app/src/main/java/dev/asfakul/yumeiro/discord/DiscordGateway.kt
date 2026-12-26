@@ -182,6 +182,7 @@ class DiscordGateway(
 
     private fun forgetSession() { sessionId = null; resumeUrl = null; seq = null }
 
+    @Suppress("ReturnCount")
     private fun sendPresence() {
         val d = wanted ?: return
         // Discord allows 120 gateway events a minute; heartbeats need room too, so presence stops at [PRESENCE_BUDGET].
@@ -190,6 +191,13 @@ class DiscordGateway(
         if (sentAt.size >= PRESENCE_BUDGET) {
             val wait = 60_000 - (now - sentAt.first()) + 50
             if (retryPresence?.isActive != true) retryPresence = scope.launch { delay(wait); if (state == State.READY) sendPresence() }
+            return
+        }
+        // At most one presence a second on the wire (owner spec). The first send after READY/RESUMED is not gated by
+        // DiscordPresence's own gap, so the gap is enforced here, at the socket; the newest wanted activity is sent.
+        val sinceLast = if (sentAt.isEmpty()) MIN_GAP_MS else now - sentAt.last()
+        if (sinceLast < MIN_GAP_MS) {
+            if (retryPresence?.isActive != true) retryPresence = scope.launch { delay(MIN_GAP_MS - sinceLast); if (state == State.READY) sendPresence() }
             return
         }
         sentAt.addLast(now)
@@ -218,6 +226,7 @@ class DiscordGateway(
         const val URL = "wss://gateway.discord.gg"
         const val HELLO_TIMEOUT_MS = 5_000L
         const val PRESENCE_BUDGET = 100
+        const val MIN_GAP_MS = 1_000L
         const val OP_DISPATCH = 0
         const val OP_HEARTBEAT = 1
         const val OP_IDENTIFY = 2

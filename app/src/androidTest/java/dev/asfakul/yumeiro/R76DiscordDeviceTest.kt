@@ -61,13 +61,17 @@ class R76DiscordDeviceTest {
         val stamps = LinkedBlockingQueue<Long>()
         val opened = CountDownLatch(1)
         @Volatile var ws: WebSocket? = null
+        /** While true, heartbeats get an ACK; false = the network silently drops (no FIN, no Close). */
+        @Volatile var ackBeats = true
         override fun onOpen(webSocket: WebSocket, response: Response) { ws = webSocket; opened.countDown() }
         override fun onMessage(webSocket: WebSocket, text: String) {
             val o = JSONObject(text)
             if (o.optInt("op") == 3) stamps.put(System.currentTimeMillis())
+            if (o.optInt("op") == 1 && ackBeats) webSocket.send("""{"op":11}""")
             frames.put(o)
         }
-        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(code, null) }
+        val closed = CountDownLatch(1)
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { closed.countDown(); webSocket.close(code, null) }
         fun next(op: Int, ms: Long = 10_000): JSONObject {
             val end = System.currentTimeMillis() + ms
             while (System.currentTimeMillis() < end) {
@@ -80,9 +84,9 @@ class R76DiscordDeviceTest {
 
     private fun peer() = Peer().also { server.enqueue(MockResponse.Builder().webSocketUpgrade(it).build()) }
 
-    private fun hello(p: Peer) {
+    private fun hello(p: Peer, intervalMs: Long = 45_000) {
         assertTrue("socket opened", p.opened.await(10, TimeUnit.SECONDS))
-        p.ws!!.send("""{"op":10,"d":{"heartbeat_interval":45000}}""")
+        p.ws!!.send("""{"op":10,"d":{"heartbeat_interval":$intervalMs}}""")
     }
 
     private fun reset() {
@@ -104,7 +108,7 @@ class R76DiscordDeviceTest {
         val p1 = peer()
         DiscordPresence.signIn(context, token)
         DiscordPresence.watching("Frieren · S1 · E5", playing = true, positionMs = 60_000, durationMs = 1_440_000, live = false)
-        hello(p1)
+        hello(p1, intervalMs = 1_500)
         val id = p1.next(2).getJSONObject("d")
         assertEquals(token, id.getString("token"))
         p1.ws!!.send("""{"op":0,"t":"READY","s":1,"d":{"session_id":"dev-session","user":{"username":"neko"},"sessions":[{"status":"idle"}]}}""")
@@ -127,19 +131,21 @@ class R76DiscordDeviceTest {
         val stamps = p1.stamps.toList()
         val gaps = stamps.zipWithNext { a, b -> b - a }
         log("op3 gaps=$gaps")
-        assertTrue("≥ ~1 s between sends: $gaps", gaps.all { it >= 900 })
+        assertTrue("≥ 1 s between sends: $gaps", gaps.all { it >= 1_000 })
 
-        // A dropped connection (server goes away mid-session) comes back on its own and RESUMEs, no app restart.
+        // A silent network drop (heartbeats stop being answered, nothing closes the socket) is noticed, the dead
+        // socket is closed and never reused, and a new one RESUMEs on its own, no app restart, no 20 s hang.
         val p2 = peer()
         DiscordPresence.watching("Frieren · S1 · E6", playing = true, positionMs = 0, durationMs = 1_440_000, live = false)
         p1.next(3)
         val t0 = System.currentTimeMillis()
-        p1.ws!!.cancel()
+        p1.ackBeats = false
         hello(p2)
         val resume = p2.next(6).getJSONObject("d")
         log("resumed after ${System.currentTimeMillis() - t0} ms: session=${resume.getString("session_id")}")
         assertEquals("dev-session", resume.getString("session_id"))
         assertTrue("came back within 20 s", System.currentTimeMillis() - t0 < 20_000)
+        assertTrue("the dead socket got a Close frame", p1.closed.await(5, TimeUnit.SECONDS))
         p2.ws!!.send("""{"op":0,"t":"RESUMED","s":3,"d":{}}""")
         assertEquals("Watching — Frieren", p2.next(3).getJSONObject("d").getJSONArray("activities").getJSONObject(0).getString("details"))
         DiscordPresence.clear("video")
