@@ -180,7 +180,10 @@ class LocalPlayerDeviceTest {
         if (has("subtitle_track_item_0")) back()
         control("video_subtitle_btn")
         wait("subtitle dialog again") { has("disable_subtitles_item") }
+        log("P7 before off · sheets=${rule.onAllNodesWithTag("disable_subtitles_item", true).fetchSemanticsNodes().size} · ${FirstRun.onScreen(rule)}")
         rule.onAllNodesWithTag("disable_subtitles_item", true)[0].performClick()
+        rule.waitForIdle()
+        log("P7 after off click · ${FirstRun.onScreen(rule)}")
         wait("text track off", 10_000) { onPlayer { p -> p.currentTracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected } } == true }
         if (has("disable_subtitles_item")) back()
         log("P7 subtitle off")
