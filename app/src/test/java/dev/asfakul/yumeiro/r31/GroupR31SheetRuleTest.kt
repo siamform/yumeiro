@@ -26,6 +26,7 @@ class GroupR31SheetRuleTest {
         "dev/asfakul/yumeiro/ui/screens/youtube/ShortsPlayer.kt",
         "dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt",
         "dev/asfakul/yumeiro/ui/screens/online/HeroTrailers.kt", // r72 item 43 B: the trailer in full screen
+        "dev/asfakul/yumeiro/ui/screens/settings/DiscordSettings.kt", // r76: the full-screen Discord sign-in page
     )
     private val sheetHome = "dev/asfakul/yumeiro/ui/components/YuSheet.kt"
 

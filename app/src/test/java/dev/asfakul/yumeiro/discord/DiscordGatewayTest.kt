@@ -76,7 +76,7 @@ class DiscordGatewayTest {
         p.send("""{"op":10,"d":{"heartbeat_interval":$interval}}""")
         val id = p.next(2)
         assertEquals(token, id.getJSONObject("d").getString("token"))
-        p.send("""{"op":0,"t":"READY","s":1,"d":{"session_id":"abc","resume_gateway_url":"wss://example.invalid","user":{"username":"neko","global_name":null},"sessions":[{"status":"$status"}]}}""")
+        p.send("""{"op":0,"t":"READY","s":1,"d":{"session_id":"abc","resume_gateway_url":"ws://example.invalid","user":{"username":"neko","global_name":null},"sessions":[{"status":"$status"}]}}""")
     }
 
     @Before fun up() = server.start()
@@ -134,7 +134,7 @@ class DiscordGatewayTest {
         waitFor { g.state == DiscordGateway.State.CLOSED }
         assertEquals(DiscordGateway.Reason.MISSED_HEARTBEAT, states.last().second)
         assertNotNull(p.closes.poll(3, TimeUnit.SECONDS))
-        val p2 = peer() // the resume URL is not wss:// here, so the base address is used
+        val p2 = peer() // READY gave a ws:// resume URL: only wss:// is trusted, so the base address is used
         g.connect()
         assertTrue(p2.opened.await(3, TimeUnit.SECONDS))
         p2.send("""{"op":10,"d":{"heartbeat_interval":60000}}""")

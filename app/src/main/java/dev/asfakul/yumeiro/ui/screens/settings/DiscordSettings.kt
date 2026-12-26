@@ -118,7 +118,7 @@ internal fun DiscordSection(onChanged: () -> Unit, card: @Composable (user: Stri
             text = { Text(DISCORD_TOS_TEXT, color = TextSecondary, fontSize = 14.sp, modifier = Modifier.testTag("discord_tos_text")) },
             confirmButton = {
                 TextButton(onClick = { DiscordPresence.markWarned(context); warn = false; page = true }, modifier = Modifier.testTag("discord_tos_accept")) {
-                    Text("I understand — enable", color = DiscordBlurple)
+                    Text(tr(R.string.discord_tos_accept, "I understand — enable"), color = DiscordBlurple)
                 }
             },
             dismissButton = { TextButton(onClick = { warn = false }, modifier = Modifier.testTag("discord_tos_cancel")) { Text(tr(R.string.cancel, "Cancel")) } },

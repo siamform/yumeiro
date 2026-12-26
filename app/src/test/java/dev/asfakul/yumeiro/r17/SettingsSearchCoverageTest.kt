@@ -55,6 +55,8 @@ class SettingsSearchCoverageTest {
         // r53 item 27: YTG Cloud.
         put(Category.YTG_CLOUD, "Default destination", "File name template", "Parallel chunks")
         put(Category.TRACKING, "Scrobble what I play", "Tracking V2")
+        // r76 Discord Rich Presence.
+        put(Category.TRACKING, "Show what I'm doing on Discord", "Watching", "Reading", "Listening", "Browsing", "Show progress", "Show episode or chapter")
         put(Category.NOTIFICATIONS, "Show notifications", "New episodes", "New extensions", "New stream playlists",
             "Yumeiro news", "Service alerts", "Suggestions", "Yumeiro chime", "Instant alerts", "In-app reminders",
             "Send a test notification", "Reliable alerts (UnifiedPush)")

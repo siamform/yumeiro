@@ -6398,6 +6398,7 @@
     <string name="mb_token_only">Paste a personal access token from MangaBaka (Developer settings → Personal access tokens → New token).</string>
     <string name="mb_volumes">Volumes</string>
     <!-- r76 DRP -->
+    <string name="discord_tos_accept">I understand — enable</string>
     <string name="discord_share_browsing">Browsing</string>
     <string name="discord_share_browsing_sub">Websites and Reddit · the site\'s name only</string>
     <string name="discord_signed_in">Signed in</string>
