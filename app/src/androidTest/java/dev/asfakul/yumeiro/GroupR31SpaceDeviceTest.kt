@@ -76,14 +76,17 @@ class GroupR31SpaceDeviceTest {
         assertEquals(18, ids.size) // r53 Cloud, 22-Dec items 19/23 Audio stories + Offline, r76 Shorts
         ids.forEach { assertTrue("tile $it", has("space_tile_$it")) }
         assertTrue("Add tool tile", has("space_add_tool"))
-        val cells = ids.map { bounds("space_tile_$it") } + bounds("space_add_tool")
+        // 22-Dec item 32: the "Add anything" tile sits before "Add tool" in the grid.
+        val adds = listOfNotNull("space_add_anything".takeIf { has(it) }, "space_add_tool")
+        val cells = ids.map { bounds("space_tile_$it") } + adds.map { bounds(it) }
         val rows = cells.chunked(5)
         log("R31SPACE a rows=${rows.map { r -> r.map { it.left.toInt() } }}")
         rows.forEach { r -> r.forEach { assertTrue("tiles of one row level", abs(it.top - r[0].top) < 2f) } }
         rows.zipWithNext().forEach { (a, b) -> assertTrue("next row below", b[0].top >= a[0].bottom - 1f) }
         val mid = (rows[0].first().left + rows[0].last().right) / 2
-        val last = rows.last().first()
-        assertTrue("last row centred", abs((last.left + last.right) / 2 - mid) < 4f)
+        // The last row (full or not) is centred under the first.
+        val last = rows.last()
+        assertTrue("last row centred", abs((last.first().left + last.last().right) / 2 - mid) < 4f)
         FirstRun.shot("r31_space_a_sheet")
         log("R31SPACE_RESULT_A PASS")
     }
