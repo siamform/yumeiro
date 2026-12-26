@@ -20,6 +20,9 @@ import java.util.Locale
 
 private val FONT_UNSAFE = Regex("[,=\\r\\n\"]")
 
+/** r77: software decoding is on when the stall check turned it on, or libmpv already chose it ("no"). Pure. */
+fun decodesInSoftware(switched: Boolean, hwdecCurrent: String): Boolean = switched || hwdecCurrent == "no"
+
 /** r65: the libmpv settings Yumeiro uses (pure, unit-tested in MpvSupportTest). */
 object MpvOptions {
     /** Hardware decoding first (MediaCodec, copied back); see [hardwareStalled] for the way out when it gives nothing. */
@@ -39,9 +42,6 @@ object MpvOptions {
      * network), a picture can be shown, yet no frame came and the clock did not move. Pure.
      */
     fun hardwareStalled(p: Playing): Boolean = p.loaded && p.wanted && !p.buffering && p.hasSurface && !p.settled
-
-    /** r77: software decoding is on when the stall check turned it on, or libmpv already chose it ("no"). Pure. */
-    fun decodesInSoftware(switched: Boolean, hwdecCurrent: String): Boolean = switched || hwdecCurrent == "no"
 
     /** r66: the stall check runs again later (paused or buffering, not started yet). */
     fun watchAgain(p: Playing): Boolean = p.loaded && !p.settled

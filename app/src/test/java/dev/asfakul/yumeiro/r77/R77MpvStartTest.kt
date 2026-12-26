@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.r77
 
 import dev.asfakul.yumeiro.player.mpv.MpvOptions
+import dev.asfakul.yumeiro.player.mpv.decodesInSoftware
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,11 +27,11 @@ class R77MpvStartTest {
     }
 
     @Test fun aCodecAlreadyInSoftwareIsNotReloaded() {
-        assertTrue("libmpv chose software (wmv2)", MpvOptions.decodesInSoftware(false, "no"))
-        assertTrue("the stall check switched", MpvOptions.decodesInSoftware(true, "mediacodec-copy"))
-        assertFalse("hardware decoder in use", MpvOptions.decodesInSoftware(false, "mediacodec-copy"))
-        assertFalse("no decoder yet", MpvOptions.decodesInSoftware(false, ""))
-        val wmv = MpvOptions.Playing(true, true, false, true, false, 0.0, MpvOptions.decodesInSoftware(false, "no"))
+        assertTrue("libmpv chose software (wmv2)", decodesInSoftware(false, "no"))
+        assertTrue("the stall check switched", decodesInSoftware(true, "mediacodec-copy"))
+        assertFalse("hardware decoder in use", decodesInSoftware(false, "mediacodec-copy"))
+        assertFalse("no decoder yet", decodesInSoftware(false, ""))
+        val wmv = MpvOptions.Playing(true, true, false, true, false, 0.0, decodesInSoftware(false, "no"))
         assertFalse(MpvOptions.hardwareStalled(wmv))
     }
 }

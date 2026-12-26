@@ -161,7 +161,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             if (released) return
             // r77: a codec mpv decodes in software anyway (wmv2 is not on the hardware list) has no hardware decoder
             // to be stuck in: hwdec-current "no" counts as software, so the file is never reloaded for nothing.
-            val now = MpvOptions.Playing(fileLoaded, playWhenReady, pausedForCache, surface != null, frameShown, timePosS, MpvOptions.decodesInSoftware(softwareDecoding, hwdecCurrent))
+            val now = MpvOptions.Playing(fileLoaded, playWhenReady, pausedForCache, surface != null, frameShown, timePosS, decodesInSoftware(softwareDecoding, hwdecCurrent))
             if (!MpvOptions.hardwareStalled(now)) {
                 // Paused or waiting for the network: look again later, until a picture or the clock shows it started.
                 if (MpvOptions.watchAgain(now)) main.postDelayed(this, MpvOptions.HW_STALL_MS)
