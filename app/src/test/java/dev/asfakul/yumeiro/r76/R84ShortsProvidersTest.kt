@@ -208,4 +208,40 @@ class R84ShortsProvidersTest {
     }
 
     // endregion
+
+    // region item 84 B/G/H: status words, search, auto-skip
+
+    @Test fun n_statusFollowsTheSharedBreaker() {
+        var now = 1_000L
+        val b = CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH) { now }
+        assertEquals(ShortsProviders.Health.HEALTHY, ShortsProviders.health(b.snapshot("P")))
+        b.failure("P")
+        assertEquals(ShortsProviders.Health.DEGRADED, ShortsProviders.health(b.snapshot("P")))
+        b.failure("P"); b.failure("P")
+        assertEquals(ShortsProviders.Health.DOWN, ShortsProviders.health(b.snapshot("P")))
+        now += 30_000; assertTrue(b.allow("P"))
+        assertEquals(ShortsProviders.Health.DEGRADED, ShortsProviders.health(b.snapshot("P")))
+        b.reset("P")
+        assertEquals("Reset makes it healthy again", ShortsProviders.Health.HEALTHY, ShortsProviders.health(b.snapshot("P")))
+    }
+
+    @Test fun o_searchByNameOrRepository() {
+        val label = mapOf("DramaBox" to "DramaBox ShortDrama", "ReelShort" to "ReelShort ShortDrama", "Other" to "Other CNC")
+        val ids = listOf("DramaBox", "ReelShort", "Other")
+        assertEquals(ids, ShortsProviders.matching(ids, "  ") { label.getValue(it) })
+        assertEquals(listOf("DramaBox", "ReelShort"), ShortsProviders.matching(ids, "shortdrama") { label.getValue(it) })
+        assertEquals(listOf("ReelShort"), ShortsProviders.matching(ids, "reel") { label.getValue(it) })
+    }
+
+    @Test fun p_autoSkipIsOnByDefaultAndSaved() {
+        val c = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        ShortsSettings.resetForTest(); ShortsSettings.init(c)
+        assertTrue(ShortsSettings.state.value.autoSkip)
+        ShortsSettings.update(c) { it.copy(autoSkip = false) }
+        ShortsSettings.resetForTest(); ShortsSettings.init(c)
+        assertFalse(ShortsSettings.state.value.autoSkip)
+        ShortsSettings.update(c) { it.copy(autoSkip = true) }
+    }
+
+    // endregion
 }

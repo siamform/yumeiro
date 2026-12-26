@@ -29,6 +29,8 @@ object ShortsSettings {
         /** A tap shows the controls (off: a tap pauses / plays). */
         val controlsOnTap: Boolean = true,
         val muteOnOpen: Boolean = false,
+        /** Item 84 H: a Short that cannot play moves on by itself (off: it waits with Retry). */
+        val autoSkip: Boolean = true,
     )
 
     const val FILE = "shorts_settings"
@@ -47,6 +49,7 @@ object ShortsSettings {
             enabled = p.getBoolean("enabled", true),
             speed = clampSpeed(p.getFloat("speed", 1f)),
             autoAdvance = p.getBoolean("auto_advance", true),
+            autoSkip = p.getBoolean("auto_skip", true),
             autoNextEpisode = p.getBoolean("auto_next_episode", true),
             swipe = p.getBoolean("swipe", true),
             axis = runCatching { Axis.valueOf(p.getString("axis", null) ?: "VERTICAL") }.getOrDefault(Axis.VERTICAL),
@@ -60,7 +63,7 @@ object ShortsSettings {
         val s = change(_state.value).let { it.copy(speed = clampSpeed(it.speed)) }
         _state.value = s
         prefs(c).edit()
-            .putBoolean("enabled", s.enabled).putFloat("speed", s.speed).putBoolean("auto_advance", s.autoAdvance)
+            .putBoolean("enabled", s.enabled).putFloat("speed", s.speed).putBoolean("auto_advance", s.autoAdvance).putBoolean("auto_skip", s.autoSkip)
             .putBoolean("auto_next_episode", s.autoNextEpisode).putBoolean("swipe", s.swipe).putString("axis", s.axis.name)
             .putBoolean("controls_on_tap", s.controlsOnTap).putBoolean("mute_on_open", s.muteOnOpen)
             .apply()

@@ -247,9 +247,9 @@ private fun ShortsPagerView(
     val currentKey = current?.let { epKey(it) }
     val currentReq = currentKey?.let { resolved[it] }
     val currentErr = currentKey?.let { failed[it] }
-    // "Do NOT crash if a provider is down — skip it": a title that cannot play moves on by itself (auto-advance on).
+    // "Do NOT crash if a provider is down — skip it": a title that cannot play moves on by itself (Auto-skip on).
     LaunchedEffect(currentKey, currentErr) {
-        val canSkip = settings.autoAdvance && pager.settledPage < items.size - 1
+        val canSkip = settings.autoSkip && pager.settledPage < items.size - 1
         if (currentErr != null && canSkip && current?.let { continuing[it.key] } != true) {
             kotlinx.coroutines.delay(SKIP_AFTER_MS)
             go(1)

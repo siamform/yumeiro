@@ -120,13 +120,21 @@ fun ShortsProvidersSheet(onDismiss: () -> Unit) {
                 }
             }
 
+            // Item 84 B: search the list by name or repository once it is long.
+            var query by remember { mutableStateOf("") }
+            val addableAll = all.filterNot { it in s.members }
+            if (s.members.size + addableAll.size > SEARCH_FROM) OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
+                label = { Text(tr(R.string.search, "Search")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("shorts_search"))
+            val label: (String) -> String = { id -> nameOf(id) + " " + (if (id.startsWith("rest:")) "" else dev.asfakul.yumeiro.online.ExtensionLabels.repoOfName(id).orEmpty()) }
+
             Heading(tr(R.string.shorts_in_shorts, "In Shorts"))
             if (s.members.isEmpty()) Text(tr(R.string.shorts_none_yet, "None yet. Add one below."), color = p.textSecondary, fontSize = 13.sp)
-            s.members.forEachIndexed { i, id -> MemberRow(id, i, s) }
+            val shown = ShortsProviders.matching(s.members, query, label)
+            shown.forEach { id -> MemberRow(id, s.members.indexOf(id), s) }
 
             Heading(tr(R.string.shorts_add_extension, "Add from your extensions"))
-            val addable = all.filterNot { it in s.members }
-            if (addable.isEmpty()) Text(tr(R.string.shorts_no_extensions, "Install an extension first (short-drama repositories install like any other)."), color = p.textSecondary, fontSize = 13.sp)
+            val addable = ShortsProviders.matching(addableAll, query, label)
+            if (addableAll.isEmpty()) Text(tr(R.string.shorts_no_extensions, "Install an extension first (short-drama repositories install like any other)."), color = p.textSecondary, fontSize = 13.sp)
             addable.forEach { name ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).testTag("shorts_addable_$name"), verticalAlignment = Alignment.CenterVertically) {
                     Text(name, color = p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -145,7 +153,10 @@ private fun MemberRow(id: String, index: Int, s: ShortsProviders.State) {
     val p = LocalMtPalette.current
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(yuRound(14)).border(1.dp, p.outlineVariant, yuRound(14)).padding(10.dp).testTag("shorts_member_$id")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(nameOf(id), color = p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(nameOf(id), color = p.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                MemberDetails(id)
+            }
             Switch(checked = id !in s.off, onCheckedChange = { ShortsProviders.setEnabled(context, id, it) }, modifier = Modifier.testTag("shorts_enable_$id"))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -169,6 +180,8 @@ private fun MemberRow(id: String, index: Int, s: ShortsProviders.State) {
         }
     }
 }
+
+private const val SEARCH_FROM = 6
 
 /** Item 84 C: a short-drama REST service (DramaAPI-style) with the person's own key; its providers are picked from its list. */
 @Composable
@@ -290,6 +303,7 @@ fun ShortsSettingsContent(onProviders: () -> Unit, scroll: Boolean = true) {
         Heading(tr(R.string.shorts_speed, "Speed"))
         SpeedChips(st.speed) { v -> set { it.copy(speed = v) } }
         SwitchRow(tr(R.string.shorts_auto_advance, "Go to the next Short at the end"), st.autoAdvance, "shorts_set_auto") { v -> set { it.copy(autoAdvance = v) } }
+        SwitchRow(tr(R.string.shorts_auto_skip, "Skip a Short that can't play"), st.autoSkip, "shorts_set_skip") { v -> set { it.copy(autoSkip = v) } }
         SwitchRow(tr(R.string.shorts_auto_next_ep, "Play the next episode by itself"), st.autoNextEpisode, "shorts_set_next_ep") { v -> set { it.copy(autoNextEpisode = v) } }
         SwitchRow(tr(R.string.shorts_swipe, "Swipe to change Shorts"), st.swipe, "shorts_set_swipe") { v -> set { it.copy(swipe = v) } }
         SwitchRow(tr(R.string.shorts_sideways, "Swipe sideways instead of up and down"), st.axis == ShortsSettings.Axis.HORIZONTAL, "shorts_set_axis") { v ->

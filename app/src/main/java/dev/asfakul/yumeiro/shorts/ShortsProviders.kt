@@ -147,6 +147,22 @@ object ShortsProviders {
 
     // endregion
 
+    /** Item 84 G: what the provider list shows, from the shared source breaker (item 67 words). */
+    enum class Health { HEALTHY, DEGRADED, DOWN }
+
+    /** Pure: open = Down; trying again or failing lately = Degraded; else Healthy. */
+    fun health(s: dev.asfakul.yumeiro.diagnostics.CircuitBreaker.Snapshot): Health = when {
+        s.state == dev.asfakul.yumeiro.diagnostics.CircuitBreaker.State.OPEN -> Health.DOWN
+        s.state == dev.asfakul.yumeiro.diagnostics.CircuitBreaker.State.HALF_OPEN || s.failsInARow > 0 -> Health.DEGRADED
+        else -> Health.HEALTHY
+    }
+
+    /** Pure: [ids] whose shown name or repository contains [query] (blank = all). */
+    fun matching(ids: List<String>, query: String, label: (String) -> String): List<String> {
+        val q = query.trim()
+        return if (q.isEmpty()) ids else ids.filter { label(it).contains(q, ignoreCase = true) }
+    }
+
     /** Tests only. */
     internal fun resetForTest() { prefs = null; _state.value = State() }
     internal fun setForTest(s: State) { _state.value = s }

@@ -24,6 +24,7 @@ import dev.asfakul.yumeiro.shorts.ShortsProviders
 import dev.asfakul.yumeiro.shorts.ShortsSettings
 import dev.asfakul.yumeiro.shorts.ShortsSource
 import dev.asfakul.yumeiro.stream.StreamRequest
+import dev.asfakul.yumeiro.ui.screens.shorts.ShortsProvidersSheet
 import dev.asfakul.yumeiro.ui.screens.shorts.ShortsScreen
 import dev.asfakul.yumeiro.ui.screens.shorts.ShortsTestHooks
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
@@ -89,6 +90,7 @@ class R76ShortsDeviceTest {
 
     @After fun tearDown() {
         ShortsTestHooks.sources = null
+        ids.forEach { dev.asfakul.yumeiro.diagnostics.Breakers.sources.reset(it) }
         ids.forEach { ShortsProviders.remove(ctx, it) }
         ShortsSettings.update(ctx) { ShortsSettings.State() }
     }
@@ -118,6 +120,31 @@ class R76ShortsDeviceTest {
         assertFalse("a provider that is down was asked to play", streamed.any { it.startsWith("r76down") })
         assertTrue("B (after the provider that is down) never joined", runCatching { compose.waitUntil(20_000) { streamed.isNotEmpty() }; true }.getOrDefault(false))
         log("R76_SHORTS streamed=$streamed")
+    }
+
+    /** Item 84 B/G/H: the list shows a provider that keeps failing as Down, Reset makes it Healthy; Auto-skip off waits with Retry. */
+    @Test fun autoSkipOffWaitsWithRetry() {
+        ShortsSettings.update(ctx) { it.copy(autoSkip = false) }
+        ShortsTestHooks.sources = listOf(Local("r76a", 3, badAt = 0), Local("r76down", 2, down = true))
+        open()
+        // Auto-skip off: the first title cannot play and stays, with Retry, instead of moving on.
+        assertTrue("no Retry on a Short that cannot play", waitTag("shorts_retry", 30_000))
+        Thread.sleep(4_000)
+        assertFalse("Auto-skip is off but it moved on", has("shorts_frame_1"))
+        FirstRun.shot("r76_shorts_noskip")
+        log("R76_SHORTS autoskip-off PASS")
+    }
+
+    @Test fun statusAndReset() {
+        dev.asfakul.yumeiro.diagnostics.Breakers.sources.reset("r76down"); dev.asfakul.yumeiro.diagnostics.Breakers.sources.reset("r76a")
+        repeat(3) { dev.asfakul.yumeiro.diagnostics.Breakers.sources.failure("r76down") }
+        compose.setContent { MTPlayerTheme { ShortsProvidersSheet(onDismiss = {}) } }
+        assertTrue("Down is not shown", waitTag("shorts_health_r76down_down"))
+        assertTrue("Healthy provider not shown as Healthy", waitTag("shorts_health_r76a_healthy"))
+        FirstRun.shot("r76_shorts_status")
+        compose.onAllNodesWithTag("shorts_reset_r76down", true).onFirst().performClick()
+        assertTrue("Reset did not make it Healthy", waitTag("shorts_health_r76down_healthy"))
+        log("R76_SHORTS status PASS (down + reset)")
     }
 
     @Test fun thePickIsHonouredAndAChangeNeedsNoRestart() {

@@ -6449,6 +6449,7 @@
     <string name="shorts_add_service">Add a short-drama service</string>
     <string name="shorts_all_providers">All providers</string>
     <string name="shorts_auto_advance">Go to the next Short at the end</string>
+    <string name="shorts_auto_skip">Skip a Short that can\'t play</string>
     <string name="shorts_auto_next_ep">Play the next episode by itself</string>
     <string name="shorts_both">Both</string>
     <string name="shorts_continue">Watch this title on, episode by episode</string>
