@@ -77,7 +77,10 @@ class PlaybackSessionDeviceTest {
         closePlayer()
         val closedAt = android.os.SystemClock.uptimeMillis()
         var paused = false
-        rule.waitUntil(2_000) { rule.runOnUiThread { paused = !PlaybackSession.isPlaying() }; paused }
+        // The grace starts when the screen leaves and detaches the player (it pauses then). On the CI API 36
+        // emulator that took over 2 s after closeVideoPlayer (run 51924092798), so wait for the pause itself and
+        // check right away, well inside the 3 s grace that follows it.
+        rule.waitUntil(15_000) { rule.runOnUiThread { paused = !PlaybackSession.isPlaying() }; paused }
         val alive = PlaybackSession.alive
         note("closed (+${android.os.SystemClock.uptimeMillis() - closedAt} ms)")
         assertEquals("kept during the grace", 1, alive)
