@@ -54,7 +54,10 @@ are now in [`licenses/`](licenses/).
 - A crash you see ends on Yumeiro's recovery screen (Try again / Close); a crash in the video engine plays the next
   video on the other engine; three crashed starts in a row open Safe Mode.
 - Yumix home on Android TV never settled after D-pad moves in the "Upcoming" row, and the winter theme could stall
-  the screen for over a second on older TVs.
+  the screen for over a second on older TVs. When the winter scene slows a device down, it now stays lighter on the
+  next start too, until you change the seasonal or snow setting.
+- Closing the crash recovery screen no longer writes a second crash report for the same crash.
+- Closing a video and reopening it quickly no longer lets the old player be released under the new one.
 - Reddit loads through the in-app browser, so it keeps working when its public API refuses requests.
 - Translations brought up to date in 14 languages.
 - Installed extensions missing from "Show videos from".
