@@ -36,8 +36,11 @@ object DownloadRetry {
     /** Worker level: how many whole-run retries a download gets for a network error (each after the engine's own). */
     const val MAX_RUN_RETRIES = 20
 
+    /** Item 85 D13: a wrong-size file is never retried as a network error. */
+    fun wrongSize(e: Throwable): Boolean = e is SizeMismatch
+
     /** A connection error a range must not retry: refused ranges, a 4xx (stale link) or ranges lost (restart whole). */
-    fun stopsAtOnce(e: java.io.IOException): Boolean = e is Segmented.Refused || e is HttpStatus || e is RangesLost
+    fun stopsAtOnce(e: java.io.IOException): Boolean = e is Segmented.Refused || e is HttpStatus || e is RangesLost || e is SizeMismatch
 }
 
 /** Item 85: the host stopped serving byte ranges in the middle of a segmented download (answered 200). */
@@ -45,3 +48,19 @@ internal class RangesLost : java.io.IOException("The host stopped serving parts 
 
 /** Item 85: a busy or failing host (408 / 429 / 5xx); retried with back-off. */
 internal class Busy(val code: Int, val retryAfterMs: Long?) : java.io.IOException("HTTP $code")
+
+/**
+ * Item 85 (proof D13): the file is not the size it should be: a part of a file of another size (the host replaced
+ * it), or a finished part shorter or longer than its size record. Never retried and never marked done; the
+ * partial file stays so the person can see it and retry.
+ */
+internal class SizeMismatch(val got: Long, val expected: Long) : java.io.IOException("Size check failed: $got of $expected bytes")
+
+/** Item 85: the last check before a finished part becomes the file (pure; R85DownloaderTest). */
+internal object SizeCheck {
+    /** Throws [SizeMismatch] when [part] has a `.size` record (ranges or a Content-Length) it does not match. */
+    fun verify(part: java.io.File) {
+        val want = java.io.File(part.parentFile, part.name + ".size").takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: return
+        if (want > 0 && part.length() != want) throw SizeMismatch(part.length(), want)
+    }
+}

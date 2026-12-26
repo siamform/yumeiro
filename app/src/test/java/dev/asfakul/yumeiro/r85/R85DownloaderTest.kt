@@ -116,4 +116,20 @@ class R85DownloaderTest {
             assertTrue(PieceMarks.read(File(dir, "none"), ranges, emptySet()).isEmpty())
         } finally { dir.deleteRecursively() }
     }
+
+    /** D13: a finished part that does not match its size record fails the check; no record, no check. */
+    @Test fun sizeCheck() {
+        val dir = createTempDir("r85s")
+        try {
+            val part = File(dir, "x.mp4.part").apply { writeBytes(ByteArray(100)) }
+            SizeCheck.verify(part)
+            File(dir, "x.mp4.part.size").writeText("100")
+            SizeCheck.verify(part)
+            File(dir, "x.mp4.part.size").writeText("120")
+            val e = runCatching { SizeCheck.verify(part) }.exceptionOrNull()
+            assertTrue("$e", e is SizeMismatch && e.got == 100L && e.expected == 120L)
+            assertTrue(DownloadRetry.stopsAtOnce(SizeMismatch(1, 2)))
+            assertTrue("the part is kept", part.exists())
+        } finally { dir.deleteRecursively() }
+    }
 }

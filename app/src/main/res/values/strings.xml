@@ -5658,6 +5658,7 @@
     <string name="download_connections_desc_r85">Each file is split into parts that download at the same time. Auto uses 8 (4 on low-memory devices). A site that refuses parts gets one connection.</string>
     <string name="downloads_at_once_desc_r85">Downloads that run at the same time. The rest wait in line and start the moment one ends.</string>
     <string name="download_retrying_r85">Connection lost · trying again · %1$s saved</string>
+    <string name="download_size_mismatch_r85">The file is not the expected size (%1$s of %2$s) — the part is kept, tap retry</string>
     <string name="download_starting_r85">Starting…</string>
     <string name="download_waiting_network_r85">Waiting for the network · %1$s saved</string>
     <string name="saved_to_ytg_cloud">Saved to YTG Cloud</string>

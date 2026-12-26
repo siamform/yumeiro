@@ -309,6 +309,17 @@ class Segmented(
     /** ADR-016 F: one TCP connection per segment (HTTP/1.1), see [ForceGrab.rangeClient]. */
     private val http: OkHttpClient = ForceGrab.rangeClient(client)
 
+    /** Item 85: the size the download started with; every part must agree (else the file changed on the host). */
+    @Volatile private var expected = -1L
+
+    /** Item 85: a part must start where it was asked to, and belong to a file of the size being saved. */
+    private fun checkPart(contentRange: String?, from: Long) {
+        val start = contentRange?.substringAfter("bytes ", "")?.substringBefore('-')?.trim()?.toLongOrNull()
+        if (start != null && start != from) throw IOException("Part starts at $start, asked for $from")
+        val size = ForceGrab.totalFromContentRange(contentRange)
+        if (size != null && expected > 0 && size != expected) throw SizeMismatch(size, expected)
+    }
+
     /**
      * Downloads [url] into [out] (resuming). Returns the bytes written. Uses one connection when
      * the host has no byte ranges or the file is small; escalates headers on 401/403.
@@ -339,6 +350,7 @@ class Segmented(
         val probe = answer.total
         if (probe == null || probe < segmentFrom || connections <= 1) return single(url, headers, out, progress)
         val total = probe
+        expected = total
         val ranges = ForceGrab.chunks(total, chunk)
         checkSpace(total - (if (out.exists() && out.length() == total) out.length() / 2 else 0L))
         val state = File(out.parentFile, out.name + ".chunks")
@@ -520,8 +532,7 @@ class Segmented(
             if (resp.code == 200) throw RangesLost()
             if (DownloadRetry.transient(resp.code)) throw Busy(resp.code, DownloadRetry.retryAfterMs(resp.header("Retry-After")))
             if (resp.code != 206) throw HttpStatus(resp.code)
-            val cr = resp.header("Content-Range")?.substringAfter("bytes ", "")?.substringBefore('-')?.trim()?.toLongOrNull()
-            if (cr != null && cr != from) throw IOException("Part starts at $cr, asked for $from")
+            checkPart(resp.header("Content-Range"), from)
             RandomAccessFile(out, "rw").use { raf ->
                 resp.body.byteStream().use { input ->
                     val buf = ByteArray(64 * 1024)
