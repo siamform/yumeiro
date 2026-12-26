@@ -46,7 +46,7 @@ object Coverage {
         "ko" to 89,
         "id" to 89,
         "ms" to 99,
-        "th" to 96,
+        "th" to 99,
         "vi" to 89,
     )
 
