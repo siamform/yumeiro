@@ -45,6 +45,9 @@ import dev.asfakul.yumeiro.stream.StreamRepository
 @Suppress("TooManyFunctions") // one player session: lease, reuse, grace, release, engine switch
 object PlaybackSession {
     const val GRACE_MS = 3_000L
+
+    /** How long an open request keeps a closed player for the screen that is coming ([opening]). */
+    const val OPEN_HOLD_MS = 10_000L
     /** Stop first, release this much later (ST-7: release() then has little left to wait for). */
     const val STOP_TO_RELEASE_MS = 1_000L
 
@@ -230,9 +233,9 @@ object PlaybackSession {
     }
 
     /**
-     * r76: a video is being opened. A closed player waiting out its grace gets a fresh [GRACE_MS] from now, so the
-     * screen that is about to open can still take it back even if the main thread stalls before that screen leases
-     * it (CI API 36 run 51926023069: a 2.6 s framework stall right after close let the grace run out first).
+     * r76: a video is being opened. A closed player waiting out its grace is kept up to [OPEN_HOLD_MS] from now, so
+     * the screen that is about to open can still take it back even when the screen is slow to come (CI API 36 run
+     * 51926023069: a 2.6 s framework stall; API 33 low-RAM run 51928687268: a 4 s rotation back to the player).
      */
     @AnyThread
     fun opening() {
@@ -240,7 +243,7 @@ object PlaybackSession {
             main.post {
                 if (current?.detached == true) {
                     main.removeCallbacks(releaseLater)
-                    main.postDelayed(releaseLater, GRACE_MS)
+                    main.postDelayed(releaseLater, OPEN_HOLD_MS)
                 }
             }
         }
