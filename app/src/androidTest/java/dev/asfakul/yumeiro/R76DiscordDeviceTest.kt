@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
