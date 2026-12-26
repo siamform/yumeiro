@@ -11,7 +11,11 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -52,6 +56,14 @@ class LocalPlayerDeviceTest {
 
     private fun log(s: String) = Log.i("YuLocalPlayer", s)
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
+
+    /** Scrolls the innermost list that holds [anchor] until [target] is composed (no-op if no such list). */
+    private fun scrollSheetTo(anchor: String, target: String) {
+        val lists = rule.onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(hasTestTag(anchor)), true)
+        val n = lists.fetchSemanticsNodes().size
+        if (n > 0) runCatching { lists[n - 1].performScrollToNode(hasTestTag(target)) }
+        rule.waitForIdle()
+    }
     private fun hasText(t: String) = rule.onAllNodesWithText(t, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(what: String, ms: Long = 30_000, cond: () -> Boolean) {
         val ok = runCatching { rule.waitUntil(ms) { cond() }; true }.getOrDefault(false)
@@ -156,6 +168,10 @@ class LocalPlayerDeviceTest {
         // P7: the embedded subtitle track can be picked and turned off; delay moves.
         control("video_subtitle_btn")
         wait("subtitle dialog") { has("subtitle_track_item_0") || has("disable_subtitles_item") }
+        // r77 (TV 52004247875 / 52005550893): the track rows are lazy items under "Disable"; on a landscape TV the
+        // sheet is short, so they are not composed until the list scrolls (as a D-pad user does). Scroll the sheet's
+        // own list to the row, then the same assertion as before.
+        if (!has("subtitle_track_item_0")) scrollSheetTo("disable_subtitles_item", "subtitle_track_item_0")
         assertTrue("embedded subtitle listed · ${FirstRun.onScreen(rule)}", has("subtitle_track_item_0"))
         rule.onAllNodesWithTag("subtitle_track_item_0", true)[0].performClick()
         wait("text track selected", 10_000) { onPlayer { p -> p.currentTracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected } } == true }
