@@ -122,8 +122,11 @@ fun ShortsScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val feed = remember(sources) { ShortsFeed(scope, sources).also { it.start() } }
     DisposableEffect(feed) { onDispose { feed.stop() } }
-    val items by feed.items.collectAsState()
-    val status by feed.status.collectAsState()
+    // Read inside key(feed): collectAsState keeps its last value when the flow changes, so without the key a new feed
+    // was first drawn with the old feed's list, and its pager asked the old provider (item 84 E: after a pick change
+    // the first provider in the order was not asked; R76ShortsDeviceTest on api36 and api33-lowram, run 51990785207).
+    val items = androidx.compose.runtime.key(feed) { feed.items.collectAsState().value }
+    val status = androidx.compose.runtime.key(feed) { feed.status.collectAsState().value }
 
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("shorts_screen")) {
         when {

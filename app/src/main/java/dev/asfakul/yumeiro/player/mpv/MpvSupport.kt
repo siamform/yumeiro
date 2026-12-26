@@ -40,6 +40,9 @@ object MpvOptions {
      */
     fun hardwareStalled(p: Playing): Boolean = p.loaded && p.wanted && !p.buffering && p.hasSurface && !p.settled
 
+    /** r77: software decoding is on when the stall check turned it on, or libmpv already chose it ("no"). Pure. */
+    fun decodesInSoftware(switched: Boolean, hwdecCurrent: String): Boolean = switched || hwdecCurrent == "no"
+
     /** r66: the stall check runs again later (paused or buffering, not started yet). */
     fun watchAgain(p: Playing): Boolean = p.loaded && !p.settled
 
@@ -76,6 +79,15 @@ object MpvOptions {
         "sub-ass" to "yes",
         "sub-auto" to "no",
         "subs-with-matching-audio" to "yes",
+        // r77 (run 51990788245, R65 wmv first frame 8.6 s): mpv's own Lua scripts are not used (Yumeiro draws its own
+        // controls and resolves links itself), but the on-screen controller set up libass right after the first frame
+        // and scanned every system font on mpv's play thread (4 s with no picture moving). Off: subtitles still use
+        // libass, only when a file has them.
+        "osc" to "no",
+        "ytdl" to "no",
+        "load-stats-overlay" to "no",
+        "load-console" to "no",
+        "load-auto-profiles" to "no",
     )
 
     /**

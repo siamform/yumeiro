@@ -78,7 +78,10 @@ class R62WebsitesDeviceTest {
     private fun up(url: String): Boolean = runCatching {
         OkHttpClient.Builder().callTimeout(java.time.Duration.ofSeconds(25)).build()
             .newCall(Request.Builder().url(url).header("User-Agent", com.lagradost.cloudstream3.USER_AGENT).build())
-            .execute().use { it.code in 200..599 }
+            // r77: a 5xx at the home page (run 51990782243: emwbd.site HTTP 525, Cloudflare could not reach the site's
+            // own server) is the site being down, not the check being wrong; it counts as unreachable, as a timeout does.
+            // A Cloudflare 503 challenge page still counts as up (the validator must get through it).
+            .execute().use { it.code in 200..499 || (it.code == 503 && it.header("Server").orEmpty().contains("cloudflare", true)) }
     }.getOrDefault(false)
 
     @Test fun a_validatorVerdicts() {

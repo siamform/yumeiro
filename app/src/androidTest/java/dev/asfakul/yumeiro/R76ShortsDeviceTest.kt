@@ -103,8 +103,9 @@ class R76ShortsDeviceTest {
     private fun swipe(up: Boolean) = compose.onAllNodesWithTag("shorts_pager_screen", true).onFirst().performTouchInput { if (up) swipeUp() else swipeDown() }
 
     @Test fun firstPlaysSwipesAndSkipsWhatIsDown() {
-        // A answers first and fills the window (title 1 cannot play); "Down" fails; B joins after.
-        ShortsTestHooks.sources = listOf(Local("r76a", 3, badAt = 1), Local("r76down", 2, down = true), Local("r76b", 2))
+        // Item 84 E: one title per provider in the person's order (A0, B0, A1, B1, A2); "Down" fails and is skipped.
+        // B's first title (page 1) cannot play, so the feed moves on to page 2 by itself.
+        ShortsTestHooks.sources = listOf(Local("r76a", 3), Local("r76down", 2, down = true), Local("r76b", 2, badAt = 0))
         open()
         val t0 = System.currentTimeMillis()
         assertTrue("the first Short never showed a frame", waitTag("shorts_frame_0"))
@@ -158,7 +159,7 @@ class R76ShortsDeviceTest {
         inst.runOnMainSync { ShortsProviders.setPick(ctx, null) }
         // Item 84 E: A is first in the person's order, so the rebuilt feed opens on A's first title. (The old tree's
         // shorts_frame_0 is still on screen for a moment, so the frame is checked only after A was asked.)
-        assertTrue("after the change A was not asked", runCatching { compose.waitUntil(20_000) { "r76a-0#0" in streamed }; true }.getOrDefault(false))
+        assertTrue("after the change A was not asked (asked: $streamed)", runCatching { compose.waitUntil(20_000) { "r76a-0#0" in streamed }; true }.getOrDefault(false))
         assertTrue("after the change the feed did not play", waitTag("shorts_frame_0", 30_000))
         log("R76_SHORTS pick streamed=$streamed")
     }

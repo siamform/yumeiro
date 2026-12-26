@@ -79,6 +79,8 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     /** r66 (TV run 51310669650): the hardware decoder gave no picture, so this file is decoded in software. */
     @Volatile internal var softwareDecoding = false
         private set
+    /** libmpv's decoder in use ("no" = software, "" = none yet), from the hwdec-current property. */
+    @Volatile private var hwdecCurrent = ""
     // 22-Dec item 18: the chosen subtitle font follows the style while this player lives.
     private val fontScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
 
@@ -114,7 +116,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             }
             changed()
         }
-        override fun eventProperty(property: String, value: String) = Unit
+        override fun eventProperty(property: String, value: String) { if (property == "hwdec-current") hwdecCurrent = value }
         override fun eventProperty(property: String, value: Double) {
             when (property) {
                 "time-pos" -> {
@@ -157,7 +159,9 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     private val stallCheck: Runnable = object : Runnable {
         override fun run() {
             if (released) return
-            val now = MpvOptions.Playing(fileLoaded, playWhenReady, pausedForCache, surface != null, frameShown, timePosS, softwareDecoding)
+            // r77: a codec mpv decodes in software anyway (wmv2 is not on the hardware list) has no hardware decoder
+            // to be stuck in: hwdec-current "no" counts as software, so the file is never reloaded for nothing.
+            val now = MpvOptions.Playing(fileLoaded, playWhenReady, pausedForCache, surface != null, frameShown, timePosS, MpvOptions.decodesInSoftware(softwareDecoding, hwdecCurrent))
             if (!MpvOptions.hardwareStalled(now)) {
                 // Paused or waiting for the network: look again later, until a picture or the clock shows it started.
                 if (MpvOptions.watchAgain(now)) main.postDelayed(this, MpvOptions.HW_STALL_MS)
@@ -449,6 +453,10 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     private fun create(): MPV {
         `is`.xyz.mpv.Utils.copyAssets(app) // cacert.pem for libmpv's own TLS, fonts.conf for libass
+        // r77: the library writes fonts.conf (system font folders + a cache folder) but nothing pointed fontconfig at
+        // it ("No usable fontconfig configuration file found, using fallback"), so every run scanned the fonts again
+        // with no cache. Read before libmpv starts libass; the scan is then kept in the app's cache folder.
+        runCatching { android.system.Os.setenv("FONTCONFIG_FILE", app.filesDir.resolve("fonts.conf").path, true) }
         val m = MPV(app, app.filesDir.resolve("mpv").path, app.cacheDir.resolve("mpv").path)
         MpvOptions.global(dev.asfakul.yumeiro.DeviceClass.lowEnd, app.filesDir.resolve("cacert.pem").path).forEach { (k, v) -> m.setOptionString(k, v) }
         // 22-Dec item 18: fonts the user added are found by name.
@@ -470,6 +478,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             "eof-reached" to MPV.mpvFormat.MPV_FORMAT_FLAG, "seekable" to MPV.mpvFormat.MPV_FORMAT_FLAG,
             "width" to MPV.mpvFormat.MPV_FORMAT_INT64, "height" to MPV.mpvFormat.MPV_FORMAT_INT64,
             "track-list" to MPV.mpvFormat.MPV_FORMAT_NODE, "vo-configured" to MPV.mpvFormat.MPV_FORMAT_FLAG,
+            "hwdec-current" to MPV.mpvFormat.MPV_FORMAT_STRING,
         )
         private val COMMANDS = Player.Commands.Builder().addAll(
             Player.COMMAND_PLAY_PAUSE, Player.COMMAND_PREPARE, Player.COMMAND_STOP, Player.COMMAND_RELEASE,
