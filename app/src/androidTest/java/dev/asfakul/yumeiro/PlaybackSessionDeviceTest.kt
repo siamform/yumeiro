@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro
 import android.os.Debug
 import android.util.Log
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -42,7 +41,6 @@ class PlaybackSessionDeviceTest {
         PlaybackDiagnostics.reset("")
     }
 
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun pssMb(): Int { val m = Debug.MemoryInfo(); Debug.getMemoryInfo(m); return m.totalPss / 1024 }
     private fun note(s: String) { val l = "$s pss=${pssMb()}MB created=${PlaybackSession.created} reused=${PlaybackSession.reused} resumed=${PlaybackSession.resumedCount} alive=${PlaybackSession.alive}"; Log.i("YuPlayerTest", l); log.append(l).append('\n') }
 
@@ -73,10 +71,16 @@ class PlaybackSessionDeviceTest {
         assertEquals(1, PlaybackSession.alive)
 
         // Close, then reopen the same video inside the grace: resumed, no reload.
+        // r76: the check is made inside the grace. Waiting first for the player's UI to leave took ~5 s on the
+        // emulators (idle sync), past the 3 s grace, so the player was already (correctly) released (main 51918328516
+        // and r76 51918331025 both failed here with alive=0).
         closePlayer()
-        rule.waitUntil(5_000) { !has("video_player_root") }
-        note("closed")
-        assertEquals("kept during the grace", 1, PlaybackSession.alive)
+        val closedAt = android.os.SystemClock.uptimeMillis()
+        var paused = false
+        rule.waitUntil(2_000) { rule.runOnUiThread { paused = !PlaybackSession.isPlaying() }; paused }
+        val alive = PlaybackSession.alive
+        note("closed (+${android.os.SystemClock.uptimeMillis() - closedAt} ms)")
+        assertEquals("kept during the grace", 1, alive)
         val res0 = PlaybackSession.resumedCount
         rule.runOnUiThread { IncomingMedia.open(ctx, StreamRequest(url = "https://storage.googleapis.com/exoplayer-test-media-0/shortform_1.mp4", title = "Session C")) }
         rule.waitUntil(15_000) { PlaybackSession.resumedCount > res0 }

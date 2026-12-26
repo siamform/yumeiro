@@ -250,6 +250,17 @@ class ExtensionsDeviceTest {
     }
 
     /** E11: Source status loads the installed sources (even when opened right after start) and checks them off the main thread. */
+    /**
+     * Item 67 redesign: the header no longer says "N of M working"; a finished check shows "Check again" on the run
+     * button, enabled again (it is disabled while the check runs).
+     */
+    private fun checkFinished(): Boolean {
+        val again = rule.onAllNodesWithText("Check again", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        val enabled = rule.onAllNodesWithTag("source_health_run", useUnmergedTree = true).fetchSemanticsNodes()
+            .any { !it.config.contains(SemanticsProperties.Disabled) }
+        return again && enabled
+    }
+
     @Test fun e11_sourceStatusChecksInstalledSources() {
         inst.runOnMainSync { NavPrefs.setShortcut(ctx, NavPrefs.Shortcut.HEALTH, true) }
         try {
@@ -258,7 +269,7 @@ class ExtensionsDeviceTest {
             waitFor("the installed source is listed") { rule.onAllNodesWithText("Not checked", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
             assertFalse("no false empty state", has("source_status_empty"))
             tap("source_health_run")
-            waitFor("the check finished", 90_000) { rule.onAllNodesWithText(" working", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            waitFor("the check finished", 90_000) { checkFinished() }
             log("E11_RESULT PASS")
             // EXT-T1: which windows are up when the cleanup Back is sent.
             log("EXT_T1 before Back: focused=${FirstRun.focusedWindow()} added=${WindowSpy.added.map { "${it.root} type=${it.type} texts=${it.texts.take(3)} foreign=${it.foreign.take(2)}" }}")
@@ -311,7 +322,7 @@ class ExtensionsDeviceTest {
                 health.prewarm(c)
             }
             tap("source_health_run")
-            waitFor("the check finished", 90_000) { rule.onAllNodesWithText(" working", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            waitFor("the check finished", 90_000) { checkFinished() }
             waitFor("five feeds failed", 60_000) { seeded.get() >= 5 }
             Thread.sleep(3_000) // let the failures land (the original window came after the timeouts)
             val focused = FirstRun.focusedWindow()
