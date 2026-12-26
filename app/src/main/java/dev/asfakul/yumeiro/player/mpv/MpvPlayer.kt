@@ -256,22 +256,31 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         fontScope.cancel()
         holder?.removeCallback(holderCallback); holder = null
         val m = mpv; mpv = null
-        nativeThread.execute {
-            val t0 = android.os.SystemClock.uptimeMillis()
-            runCatching { m?.removeObserver(observer) }
-            // Item 70: unload the file before turning the video output off. vo=null with the file still loaded made
-            // libmpv rebuild the video chain (a new MediaCodec decoder with no surface) during close; the close
-            // had not finished 1.4 s later in device run 51686065201 (api36). Same order as the surface-gone path.
-            runCatching { m?.command("stop") }
-            val tStop = android.os.SystemClock.uptimeMillis()
-            runCatching { m?.setPropertyString("vo", "null"); m?.detachSurface() }
-            runCatching { m?.close() }
-            MpvCrashGuard.stopped(app)
-            val t1 = android.os.SystemClock.uptimeMillis()
-            android.util.Log.i("YuMpv", "released: stop ${tStop - t0} ms, close ${t1 - tStop} ms")
+        // r77: the surface stays this player's until close returns; a new player waits for it (MpvSurfaceHandoff).
+        if (m != null) MpvSurfaceHandoff.releasing()
+        val queued = runCatching {
+            nativeThread.execute {
+                try { closeNative(m) } finally { if (m != null) MpvSurfaceHandoff.released() }
+            }
         }
+        if (queued.isFailure && m != null) MpvSurfaceHandoff.released() // never left pending
         nativeThread.shutdown()
         return Futures.immediateVoidFuture()
+    }
+
+    private fun closeNative(m: MPV?) {
+        val t0 = android.os.SystemClock.uptimeMillis()
+        runCatching { m?.removeObserver(observer) }
+        // Item 70: unload the file before turning the video output off. vo=null with the file still loaded made
+        // libmpv rebuild the video chain (a new MediaCodec decoder with no surface) during close; the close
+        // had not finished 1.4 s later in device run 51686065201 (api36). Same order as the surface-gone path.
+        runCatching { m?.command("stop") }
+        val tStop = android.os.SystemClock.uptimeMillis()
+        runCatching { m?.setPropertyString("vo", "null"); m?.detachSurface() }
+        runCatching { m?.close() }
+        MpvCrashGuard.stopped(app)
+        val t1 = android.os.SystemClock.uptimeMillis()
+        android.util.Log.i("YuMpv", "released: stop ${tStop - t0} ms, close ${t1 - tStop} ms")
     }
 
     override fun handleSetPlaybackParameters(playbackParameters: PlaybackParameters): ListenableFuture<*> {
@@ -345,6 +354,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
     private fun attach(s: Surface) {
         surface = s
         onNative { m ->
+            surfaceFree()
             m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize)
             // A file that started with no picture output has its video track off; turn it back on.
             // r70 (api36 run 51353528229): tracked here, not read back from mpv (mid-load it does not read "no").
@@ -352,7 +362,14 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
         }
     }
 
-    private fun sized(w: Int, h: Int) {
+    /** Native thread: a player released just before this one may still hold the surface (r77, MpvSurfaceHandoff). */
+    private fun surfaceFree() {
+        if (MpvSurfaceHandoff.pendingNow == 0) return
+        val waited = MpvSurfaceHandoff.awaitFree()
+        android.util.Log.i(TAG, "surface handed over after $waited ms")
+    }
+
+        private fun sized(w: Int, h: Int) {
         surfaceSize = "${w}x$h"
         onNative { it.setPropertyString("android-surface-size", surfaceSize) }
     }
@@ -385,7 +402,7 @@ class MpvPlayer(context: Context) : SimpleBasePlayer(Looper.getMainLooper()) {
             file.strings.forEach { (k, v) -> m.setPropertyString(k, v) }
             subtitleStyle(m)
             file.lists.forEach { (k, v) -> m.setPropertyNode(k, MPVNode.ArrayNode(v.map { MPVNode.StringNode(it) }.toTypedArray())) }
-            if (s != null) { m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize) }
+            if (s != null) { surfaceFree(); m.attachSurface(s); m.setOptionString("force-window", "yes"); m.setPropertyString("vo", VO); m.setPropertyString("android-surface-size", surfaceSize) }
             // r70 (TV api34 run 51340498405, api36 run 51349149340): a file opened with no surface used to start its
             // video decoder with no output and open it again when the surface came; that second MediaCodec open
             // (c2.goldfish.h264, mediacodec-copy) could hang and hold libmpv's core, so the picture and even the
