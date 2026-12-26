@@ -137,7 +137,7 @@ fun ShortsScreen(onBack: () -> Unit) {
             items.isEmpty() && feed.settled -> Column(Modifier.align(Alignment.Center).padding(24.dp).testTag("shorts_empty"), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(tr(R.string.shorts_nothing, "No Shorts right now"), color = Color.White)
                 status.values.filter { it.error != null }.forEach { s ->
-                    Text("${s.name}: ${s.error}", color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 4.dp).testTag("shorts_status_${s.id}"))
+                    Text(listOf(s.name, s.error).joinToString(": "), color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 4.dp).testTag("shorts_status_${s.id}"))
                 }
                 TextButton(onClick = { showProviders = true }) { Text(tr(R.string.shorts_providers, "Shorts providers")) }
             }

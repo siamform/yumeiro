@@ -25,6 +25,7 @@ import dev.asfakul.yumeiro.ui.screens.shorts.ShortsKeys
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -122,10 +123,11 @@ class R84ShortsProvidersTest {
         val gate = CompletableDeferred<Unit>()
         val slow = Fake("Slow", listOf(t("Slow", "1")), gate = gate)
         val feed = ShortsFeed(this, listOf(slow, Fake("A", listOf(t("A", "1"), t("A", "2")))), CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH), io = here())
-        feed.start(); advanceUntilIdle()
+        // runCurrent, not advanceUntilIdle: idling would jump virtual time past the 30 s titles timeout and drop Slow.
+        feed.start(); runCurrent()
         val before = feed.items.value.map { it.key }
         assertEquals(listOf("A|1", "A|2"), before)
-        gate.complete(Unit); advanceUntilIdle()
+        gate.complete(Unit); runCurrent()
         assertEquals("append-only", before, feed.items.value.map { it.key }.take(2))
         assertTrue("Slow|1" in feed.items.value.map { it.key })
     }

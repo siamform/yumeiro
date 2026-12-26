@@ -27,7 +27,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -87,7 +87,7 @@ private fun SwitchRow(label: String, on: Boolean, tag: String, onChange: (Boolea
 private fun SpeedChips(speed: Float, onPick: (Float) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         ShortsSettings.SPEEDS.forEach { s ->
-            FilterChip(selected = s == speed, onClick = { onPick(s) }, label = { Text("${s}x") }, modifier = Modifier.testTag("shorts_speed_$s"))
+            FilterChip(selected = s == speed, onClick = { onPick(s) }, label = { Text(speedLabel(s)) }, modifier = Modifier.testTag("shorts_speed_$s"))
         }
     }
 }
@@ -262,7 +262,7 @@ fun ShortsControlsSheet(
                 Heading(tr(R.string.episodes, "Episodes"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     episodes.forEachIndexed { i, _ ->
-                        FilterChip(selected = i == episodeAt, onClick = { onEpisode(i); onDismiss() }, label = { Text("${i + 1}") }, modifier = Modifier.testTag("shorts_ep_$i"))
+                        FilterChip(selected = i == episodeAt, onClick = { onEpisode(i); onDismiss() }, label = { Text((i + 1).toString()) }, modifier = Modifier.testTag("shorts_ep_$i"))
                     }
                 }
             }

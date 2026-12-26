@@ -45,6 +45,7 @@ object RegexWarmup {
     val CLASSES: List<String> = listOf(
         "dev.asfakul.yumeiro.intel.Interest", // 22-Dec item 58 topic words
         "dev.asfakul.yumeiro.discord.TokenRules", // r76 Discord sign-in token shape
+        "dev.asfakul.yumeiro.shorts.RestShortsProviders", // r76 item 84 provider slug
         "dev.asfakul.yumeiro.online.OnlineErrors", // 22-Dec item 76 A looksTechnical
         "dev.asfakul.yumeiro.audiostory.AudiobookBanglaParse", // 22-Dec item 19 story cards
         "dev.asfakul.yumeiro.audiostory.FeedParse", // 22-Dec item 19 feeds

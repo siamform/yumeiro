@@ -127,6 +127,6 @@ class GroupR31SpaceTest {
         assertFalse(Shortcut.TELEGRAM in SpacePrefs.current(ctx))
         rule.onNodeWithTag("space_add_telegram", true).performScrollTo().performClick(); rule.waitForIdle()
         assertEquals(Shortcut.TELEGRAM, SpacePrefs.current(ctx).last())
-        assertEquals(17, SpacePrefs.current(ctx).size)
+        assertEquals(SpacePrefs.DEFAULTS.size, SpacePrefs.current(ctx).size) // all 18 back
     }
 }

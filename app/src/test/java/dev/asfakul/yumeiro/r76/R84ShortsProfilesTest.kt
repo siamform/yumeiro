@@ -13,6 +13,7 @@ import dev.asfakul.yumeiro.shorts.ShortsProviders
 import dev.asfakul.yumeiro.shorts.ShortsSettings
 import dev.asfakul.yumeiro.ui.theme.AccentTone
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -33,7 +34,9 @@ class R84ShortsProfilesTest {
 
     private fun reload() { ShortsProviders.resetForTest(); ShortsSettings.resetForTest(); RestShortsProviders.resetForTest() }
 
-    @After fun back() { Profiles.select(c, Profiles.DEFAULT); reload() }
+    // Profiles is process-wide: start and end with only the default profile, so no other test sees ours.
+    @Before fun clean() { Profiles.resetForTests(c); reload() }
+    @After fun back() { Profiles.resetForTests(c); reload() }
 
     @Test fun aNewProfileStartsFreshAndTheFirstKeepsItsOwn() {
         reload()

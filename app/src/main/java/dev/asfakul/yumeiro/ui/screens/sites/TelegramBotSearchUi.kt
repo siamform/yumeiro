@@ -159,7 +159,7 @@ private fun BotChips(bots: List<String>, remove: (String) -> Unit, add: () -> Un
         }
         items(bots, key = { it }) { b ->
             FilterChip(
-                selected = true, onClick = { remove(b) }, label = { Text("@" + b) },
+                selected = true, onClick = { remove(b) }, label = { Text(b.let { "@$it" }) },
                 trailingIcon = { Icon(Icons.Default.Close, tr(R.string.tg_bot_remove, "Remove @%1\$s", b)) },
                 modifier = Modifier.testTag("tg_bot_chip_$b"),
             )

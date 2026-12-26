@@ -108,9 +108,9 @@ object SettingsCatalog {
         // r76 Q3b: Shorts (own providers, speed, swipe, auto-advance).
         SHORTS(Group.MEDIA, tr(R.string.shorts_title, "Shorts"), tr(R.string.shorts_settings_summary, "Short dramas: providers, speed, swipe direction and what plays next"),
             listOf("shorts", "short drama", "reels", "vertical", "swipe", "auto advance", "next episode", "dramabox", "reelshort"),
-            settings = listOf(tr(R.string.shorts_enable, "Show Shorts"), tr(R.string.shorts_speed, "Speed"), tr(R.string.shorts_auto_advance, "Auto-advance"),
+            settings = listOf(tr(R.string.shorts_enable, "Shorts"), tr(R.string.shorts_speed, "Speed"), tr(R.string.shorts_auto_advance, "Go to the next Short at the end"),
                 tr(R.string.shorts_auto_skip, "Skip a Short that can't play"),
-                tr(R.string.shorts_auto_next_ep, "Next episode by itself"), tr(R.string.shorts_sideways, "Swipe sideways instead of up and down"), tr(R.string.shorts_mute_on_open, "Start muted"))),
+                tr(R.string.shorts_auto_next_ep, "Play the next episode by itself"), tr(R.string.shorts_sideways, "Swipe sideways instead of up and down"), tr(R.string.shorts_mute_on_open, "Start muted"))),
         MUSIC(Group.MEDIA, tr(R.string.music_sound, "Music & sound"), tr(R.string.hi_res_lossless_or_data_saver, "Hi-Res, lossless or data saver for Wi-Fi and mobile, equalizer, lyrics, Last.fm"),
             listOf("audio", "sound", "eq", "bass", "3d", "virtualizer", "quality", "flac", "lossless", "hi-res", "hires", "dolby", "atmos",
                 "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless", "cache", "offline songs", "queue", "swipe", "play next"),

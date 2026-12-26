@@ -52,10 +52,12 @@ internal fun MemberDetails(id: String) {
             ShortsProviders.Health.DOWN -> tr(R.string.ss_down, "Down") to Color(0xFFE05555)
         }
         Text(word, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("shorts_health_${id}_${health.name.lowercase()}"))
-        if (line != null) Text(" · $line", color = p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("shorts_repo_$id"))
+        if (line != null) Text(listOf("", line).joinToString(" · "), color = p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("shorts_repo_$id"))
         if (health != ShortsProviders.Health.HEALTHY) TextButton(onClick = { Breakers.sources.reset(id) }, modifier = Modifier.testTag("shorts_reset_$id")) {
             Text(tr(R.string.reset, "Reset"), fontSize = 12.sp)
         }
     }
 }
 
+/** "1.5x": a speed is a number and a sign, nothing to translate. */
+internal fun speedLabel(s: Float): String = s.toString() + "x"

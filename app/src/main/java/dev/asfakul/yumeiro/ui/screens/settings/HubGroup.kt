@@ -96,7 +96,10 @@ private fun HubRow(c: Category, onClick: () -> Unit) {
                 Text(c.title, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(c.summary, color = TextTertiary, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text("›", color = TextTertiary, fontSize = 18.sp)
+            Text(CHEVRON, color = TextTertiary, fontSize = 18.sp)
         }
     }
 }
+
+/** The row's "go in" mark: a sign, nothing to translate. */
+private const val CHEVRON = "\u203A"
