@@ -9,7 +9,9 @@ import dev.asfakul.yumeiro.diagnostics.Breakers
 import dev.asfakul.yumeiro.diagnostics.CircuitBreaker
 import dev.asfakul.yumeiro.stream.StreamRequest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 /**
@@ -34,6 +37,8 @@ class ShortsFeed(
     sources: List<ShortsSource>,
     private val breaker: CircuitBreaker = Breakers.sources,
     private val titlesTimeoutMs: Long = TITLES_MS,
+    /** Providers do network and disk work: never on the screen's (main) thread. Tests pass their own. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     enum class Health { LOADING, OK, EMPTY, FAILED, SKIPPED }
     data class Status(val id: String, val name: String, val health: Health, val error: String? = null)
@@ -64,7 +69,7 @@ class ShortsFeed(
                     if (!breaker.allow(src.id)) { note(src, Health.SKIPPED, "Paused after repeated failures"); return@launch }
                     val got = gate.withPermit {
                         try {
-                            withTimeout(titlesTimeoutMs) { src.titles(1) }.also { breaker.success(src.id) }
+                            withTimeout(titlesTimeoutMs) { withContext(io) { src.titles(1) } }.also { breaker.success(src.id) }
                         } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
                             breaker.failure(src.id); note(src, Health.FAILED, "Took too long"); null
                         } catch (c: CancellationException) {
@@ -100,7 +105,7 @@ class ShortsFeed(
 
     private suspend fun <T> call(id: String, block: suspend (ShortsSource) -> T): T {
         val src = byId[id] ?: error("Shorts provider removed")
-        return try { block(src).also { breaker.success(id) } } catch (c: CancellationException) { throw c } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
+        return try { withContext(io) { block(src) }.also { breaker.success(id) } } catch (c: CancellationException) { throw c } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
             breaker.failure(id); throw t
         }
     }

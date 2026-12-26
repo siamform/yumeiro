@@ -98,7 +98,7 @@ class R84ShortsProvidersTest {
         val a = Fake("A", listOf(t("A", "1"), t("A", "2"), t("A", "3")))
         val down = Fake("Down", fail = java.io.IOException("offline"))
         val b = Fake("B", listOf(t("B", "1")))
-        val feed = ShortsFeed(this, listOf(a, down, b), breaker)
+        val feed = ShortsFeed(this, listOf(a, down, b), breaker, io = here())
         feed.start(); advanceUntilIdle()
         // The first provider to answer fills the window at once (first video plays at once); the rest join after.
         assertEquals(listOf("A|1", "A|2", "A|3", "B|1"), feed.items.value.map { it.key })
@@ -111,7 +111,7 @@ class R84ShortsProvidersTest {
         val breaker = CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH)
         repeat(3) { breaker.failure("Down") }
         val down = Fake("Down", listOf(t("Down", "1")))
-        val feed = ShortsFeed(this, listOf(down, Fake("A", listOf(t("A", "1")))), breaker)
+        val feed = ShortsFeed(this, listOf(down, Fake("A", listOf(t("A", "1")))), breaker, io = here())
         feed.start(); advanceUntilIdle()
         assertEquals(0, down.calls)
         assertEquals(ShortsFeed.Health.SKIPPED, feed.status.value.getValue("Down").health)
@@ -121,7 +121,7 @@ class R84ShortsProvidersTest {
     @Test fun f_aSlowProviderJoinsLaterWithoutMovingWhatIsOnScreen() = runTest {
         val gate = CompletableDeferred<Unit>()
         val slow = Fake("Slow", listOf(t("Slow", "1")), gate = gate)
-        val feed = ShortsFeed(this, listOf(slow, Fake("A", listOf(t("A", "1"), t("A", "2")))), CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH))
+        val feed = ShortsFeed(this, listOf(slow, Fake("A", listOf(t("A", "1"), t("A", "2")))), CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH), io = here())
         feed.start(); advanceUntilIdle()
         val before = feed.items.value.map { it.key }
         assertEquals(listOf("A|1", "A|2"), before)
@@ -244,4 +244,7 @@ class R84ShortsProvidersTest {
     }
 
     // endregion
+
+    /** The test's own dispatcher, so virtual time and timeouts stay under the test's control. */
+    private fun kotlinx.coroutines.test.TestScope.here() = coroutineContext[kotlinx.coroutines.CoroutineDispatcher]!!
 }

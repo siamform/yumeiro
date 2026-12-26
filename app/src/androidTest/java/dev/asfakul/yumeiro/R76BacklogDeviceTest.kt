@@ -60,6 +60,17 @@ class R76BacklogDeviceTest {
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     private fun pass(item: Int, what: String) = Log.i("YuR76Backlog", "R76_BACKLOG $item PASS $what")
 
+    /** Interest saves on its own writer thread: reload from disk until [ok] or 5 s (a restart reads the same file). */
+    private fun reloaded(ok: (Interest.Snapshot) -> Boolean): Interest.Snapshot {
+        val end = System.currentTimeMillis() + 5_000
+        while (true) {
+            Interest.resetForTest()
+            val s = Interest.snapshot(ctx)
+            if (ok(s) || System.currentTimeMillis() > end) return s
+            Thread.sleep(100)
+        }
+    }
+
     @After fun clean() {
         runCatching { Privacy.setIncognito(ctx, false) }
         runCatching { Interest.clearAll(ctx, null); Interest.setAutoDetect(ctx, false) }
@@ -72,8 +83,7 @@ class R76BacklogDeviceTest {
         Interest.setMark(ctx, Kind.ANIME, "c", "C", State.INTERESTED)
         Interest.setLike(ctx, Kind.ANIME, "x", "X", Lean.MORE, listOf("Fantasy"))
         Interest.setWeight(ctx, Kind.ANIME, "Horror", Lean.LESS)
-        Interest.resetForTest()
-        val s = Interest.snapshot(ctx)
+        val s = reloaded { it.likes.isNotEmpty() }
         assertEquals(Lean.MORE, s.likes.values.single().lean)
         val tags = mapOf("a" to listOf("Horror"), "b" to listOf("fantasy"), "c" to emptyList(), "d" to emptyList())
         assertEquals(listOf("c", "b", "d", "a"), Interest.discovery(s, { Kind.ANIME }, { it }, listOf("a", "b", "c", "d"), { tags[it].orEmpty() }))
@@ -123,8 +133,7 @@ class R76BacklogDeviceTest {
         repeat(4) { Interest.impression(ctx, Kind.VIDEO, "o|z|1", "Z") }
         assertNull("a tap resets the count", Interest.snapshot(ctx).mark(Kind.VIDEO, "o|z|1"))
         Interest.impression(ctx, Kind.VIDEO, "o|z|1", "Z")
-        Interest.resetForTest()
-        val m = Interest.snapshot(ctx).mark(Kind.VIDEO, "o|z|1")
+        val m = reloaded { it.mark(Kind.VIDEO, "o|z|1") != null }.mark(Kind.VIDEO, "o|z|1")
         assertTrue("5th impression marks it, auto, after reload", m?.state == State.NOT_INTERESTED && m.auto)
         repeat(6) { Interest.impression(ctx, Kind.VIDEO, "o|lib|1", "L", protected = true) }
         assertNull(Interest.snapshot(ctx).mark(Kind.VIDEO, "o|lib|1"))

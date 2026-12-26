@@ -116,25 +116,29 @@ class R76SheetLabelsDeviceTest {
         val withLogo = mine.count { ExtensionLogos.urlFor(it.name, gen)?.startsWith("http") == true }
         val withIcon = mine.count { !lookup(it)?.iconUrl.isNullOrBlank() }
         openSheet()
-        val (tags, texts) = sheet()
+        val (_, texts) = sheet()
         FirstRun.shot("r76sheet_open")
         val repoShown = texts.count { repo!! in it }
         val langs = ExtensionLanguages.counts(mine.map { it.name }) { name -> mine.firstOrNull { it.name == name }?.let { lookup(it)?.language } }
-        // 80: switch the first language off on the sheet, its rows go and the choice is saved.
+        // 80: from "All languages" a tap on one language keeps only that language (the app's design); the rows of
+        // the other languages go, that language's rows stay, and the choice is saved.
         var off = ""; var removed = true
         if (has("online_filter-languages-head")) {
             FirstRun.tapVisible(rule, "online_filter-languages-head"); rule.waitForIdle()
-            val code = tags.firstOrNull { it.startsWith("online_filter-lang-") && it != "online_filter-lang-all" }?.removePrefix("online_filter-lang-")
-                ?: rule.onAllNodes(SemanticsMatcher("lang") { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag].startsWith("online_filter-lang-") && it.config[SemanticsProperties.TestTag] != "online_filter-lang-all" }, true)
-                    .fetchSemanticsNodes().firstOrNull()?.config?.get(SemanticsProperties.TestTag)?.removePrefix("online_filter-lang-")
+            val chips = rule.onAllNodes(SemanticsMatcher("lang") { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag].startsWith("online_filter-lang-") && it.config[SemanticsProperties.TestTag] != "online_filter-lang-all" }, true)
+                .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].removePrefix("online_filter-lang-") }
+            val code = langs.map { it.first }.firstOrNull { it in chips } ?: chips.firstOrNull()
             if (code != null) {
                 off = code
                 FirstRun.tapVisible(rule, "online_filter-lang-$code"); rule.waitForIdle()
-                val gone = mine.filter { ExtensionLanguages.codeOf(lookup(it)?.language) == code }.map { it.name }
-                wait("language $code saved as off") { code in ExtensionLanguages.off.value["videos"].orEmpty() }
+                wait("only $code kept and saved") { val o = ExtensionLanguages.off.value["videos"].orEmpty(); o.isNotEmpty() && code !in o && chips.all { it == code || it in o } }
                 val (after, _) = sheet()
-                FirstRun.shot("r76sheet_lang_off")
-                removed = gone.none { "online_filter_$it" in after || "online_filter_member_$it" in after }
+                FirstRun.shot("r76sheet_lang_only")
+                fun row(n: String) = "online_filter_$n" in after || "online_filter_member_$n" in after
+                val others = mine.filter { ExtensionLanguages.codeOf(lookup(it)?.language) != code }.map { it.name }
+                val kept = mine.filter { ExtensionLanguages.codeOf(lookup(it)?.language) == code }.map { it.name }
+                removed = others.none(::row) && (kept.isEmpty() || kept.any(::row))
+                log("lang only=$code others=${others.size} hidden=${others.count { !row(it) }} kept=${kept.count(::row)}/${kept.size}")
             }
         }
         val pass = repoShown > 0 && withLogo >= withIcon && withIcon > 0 && (langs.size < 2 || (off.isNotEmpty() && removed))

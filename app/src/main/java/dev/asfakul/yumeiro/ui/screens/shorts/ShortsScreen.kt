@@ -301,6 +301,8 @@ private fun ShortsPagerView(
             }
         }
         l.addListener(listener)
+        // The same Short again (the list was rebuilt): the player may already show it, so no new first-frame event comes.
+        if (l.player.playbackState == Player.STATE_READY && l.player.videoSize.width > 0) now.value?.let { framed[epKey(it)] = true }
         onDispose { l.removeListener(listener) }
     }
     // The next episode of a title watched on ("Continue").
