@@ -58,12 +58,10 @@ object WebViewWarmup {
         worker.execute {
             val t0 = android.os.SystemClock.uptimeMillis()
             runCatching {
-                val v2 = WebViewFeature.isStartupFeatureSupported(app, WebViewFeature.STARTUP_FEATURE_SET_UI_THREAD_STARTUP_MODE_V2)
-                val v1 = !v2 && WebViewFeature.isStartupFeatureSupported(app, WebViewFeature.STARTUP_FEATURE_SET_UI_THREAD_STARTUP_MODE)
-                if (v2 || v1) {
+                // V2 only: androidx.webkit 1.15 accepts no other start-up mode feature (the V1 one is not public).
+                if (WebViewFeature.isStartupFeatureSupported(app, WebViewFeature.STARTUP_FEATURE_SET_UI_THREAD_STARTUP_MODE_V2)) {
                     val config = ProcessGlobalConfig()
-                    if (v2) config.setUiThreadStartupModeV2(app, ProcessGlobalConfig.UI_THREAD_STARTUP_MODE_ASYNC)
-                    else config.setUiThreadStartupMode(app, ProcessGlobalConfig.UI_THREAD_STARTUP_MODE_ASYNC)
+                    config.setUiThreadStartupModeV2(app, ProcessGlobalConfig.UI_THREAD_STARTUP_MODE_ASYNC)
                     ProcessGlobalConfig.apply(config)
                     asyncUi = true
                 }
