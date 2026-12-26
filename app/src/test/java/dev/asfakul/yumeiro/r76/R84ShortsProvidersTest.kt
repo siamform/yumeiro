@@ -248,5 +248,6 @@ class R84ShortsProvidersTest {
     // endregion
 
     /** The test's own dispatcher, so virtual time and timeouts stay under the test's control. */
-    private fun kotlinx.coroutines.test.TestScope.here() = coroutineContext[kotlinx.coroutines.CoroutineDispatcher]!!
+    private fun kotlinx.coroutines.test.TestScope.here() =
+        coroutineContext[kotlin.coroutines.ContinuationInterceptor] as kotlinx.coroutines.CoroutineDispatcher
 }
