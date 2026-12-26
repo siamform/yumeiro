@@ -173,17 +173,17 @@ class LocalPlayerDeviceTest {
         // own list to the row, then the same assertion as before.
         if (!has("subtitle_track_item_0")) scrollSheetTo("disable_subtitles_item", "subtitle_track_item_0")
         assertTrue("embedded subtitle listed · ${FirstRun.onScreen(rule)}", has("subtitle_track_item_0"))
-        rule.onAllNodesWithTag("subtitle_track_item_0", true)[0].performClick()
+        rule.onAllNodesWithTag("subtitle_track_item_0", true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick()
         wait("text track selected", 10_000) { onPlayer { p -> p.currentTracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected } } == true }
         log("P7 subtitle on")
         if (has("subtitle_delay_add_250ms")) { tap("subtitle_delay_add_250ms"); log("P7 delay +250 ms tapped") }
         if (has("subtitle_track_item_0")) back()
         control("video_subtitle_btn")
         wait("subtitle dialog again") { has("disable_subtitles_item") }
-        log("P7 before off · sheets=${rule.onAllNodesWithTag("disable_subtitles_item", true).fetchSemanticsNodes().size} · ${FirstRun.onScreen(rule)}")
-        rule.onAllNodesWithTag("disable_subtitles_item", true)[0].performClick()
-        rule.waitForIdle()
-        log("P7 after off click · ${FirstRun.onScreen(rule)}")
+        // r77 (TV 52009680551): performClick is a touch at the row's centre; on a landscape TV the row was composed
+        // just under the sheet's visible part, so the touch hit the scrim and closed the sheet. Bring it into view
+        // first (a D-pad user's focus does the same), like control() does for buttons.
+        rule.onAllNodesWithTag("disable_subtitles_item", true)[0].also { n -> runCatching { n.performScrollTo() } }.performClick()
         wait("text track off", 10_000) { onPlayer { p -> p.currentTracks.groups.none { it.type == C.TRACK_TYPE_TEXT && it.isSelected } } == true }
         if (has("disable_subtitles_item")) back()
         log("P7 subtitle off")
