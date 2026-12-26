@@ -53,9 +53,21 @@ PY
   [ -n "$XY" ] || return 1
   adb shell input tap $XY; note "tapped [$*] at $XY"; return 0
 }
+# r76 weekly 51969126500: "Pixel Launcher isn't responding" (the emulator's launcher, not the app) covered the
+# screen while the old app should have finished its welcome guide; the guide was never finished, so the new app
+# showed it again and that read as a product FAIL. Answer the system dialog with Wait, as a user would.
+dismiss_system_anr() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || return 0
+  adb pull /sdcard/ui.xml upgrade/anr.xml > /dev/null 2>&1 || return 0
+  grep -qE "isn.t responding|isn&apos;t responding" upgrade/anr.xml 2>/dev/null || return 0
+  note "a system 'isn't responding' dialog is open: Wait"
+  tap_text "Wait" > /dev/null || true; sleep 2
+}
+app_in_front() { grep -q "package=\"$P\"" "$1" 2>/dev/null; }
 settle_first_run() { # answer the welcome guide / tour / permission or update prompts, up to $1 s
   local end=$(( $(date +%s) + $1 ))
   while [ "$(date +%s)" -lt "$end" ]; do
+    dismiss_system_anr
     tap_text "Remind me later" "Skip" "Skip for now" "Not now" "Later" "Maybe later" "Maybe Later" "Close" "Got it" "Allow" "Done" "No thanks" || true
     sleep 3
   done
@@ -101,6 +113,10 @@ settle_first_run 45
 # when the 45 s above had run out, and still covered the tabs. Settle again while a prompt is on screen.
 for i in 1 2 3; do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml upgrade/tap.xml > /dev/null 2>&1
+  if ! app_in_front upgrade/tap.xml || grep -qE "isn.t responding|isn&apos;t responding" upgrade/tap.xml 2>/dev/null; then
+    note "the old app is not in front, opening it again ($i)"; dismiss_system_anr
+    adb shell monkey -p $P -c $CAT 1 > /dev/null 2>&1; sleep 8; settle_first_run 20; continue
+  fi
   grep -qE 'text="(Skip|Skip for now|Remind me later|Maybe Later|Update available)"' upgrade/tap.xml 2>/dev/null || break
   note "a prompt is still open, settling again ($i)"; settle_first_run 15
 done
@@ -110,6 +126,8 @@ dump old-tabs
 PRE_OK=1
 # Run 43878778019: an extension pop-up ("Maybe Later") covered the tabs and still read as ready.
 grep -qE 'text="(Skip|Skip for now|Remind me later|Maybe Later|Update available)"' upgrade/ui-old-tabs.xml 2>/dev/null && PRE_OK=0
+# ...and its own screen must be what is shown (not the launcher or a system dialog).
+app_in_front upgrade/ui-old-tabs.xml || PRE_OK=0
 note "old app past update dialog and welcome guide: $PRE_OK"
 # A local clip through the app's own VIEW handler; the player records history and progress.
 adb shell am start -a android.intent.action.VIEW -d file:///sdcard/Movies/upgrade-clip.mp4 -t video/mp4 -p $P > /dev/null 2>&1
