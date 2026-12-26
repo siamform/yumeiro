@@ -128,6 +128,8 @@ object PlaybackSession {
     @MainThread
     private fun releaseInTwoSteps() {
         val cur = current ?: return
+        val left = holdLeft(openAt, android.os.SystemClock.uptimeMillis())
+        if (left > 0L && cur.detached) { main.postDelayed(releaseLater, left); return }
         current = null
         dev.asfakul.yumeiro.stats.ActivityLog.VideoClock.stop(); dev.asfakul.yumeiro.online.PlayingNow.video(false)
         cur.revoke()
@@ -172,6 +174,7 @@ object PlaybackSession {
         val engineWantsMpv = dev.asfakul.yumeiro.player.mpv.MpvEngine.startOnMpv(VideoPrefs.engine.value, request) { dev.asfakul.yumeiro.player.mpv.MpvEngine.media3CannotRead(context, uri, request) }
         val wantMpv = engineWantsMpv && !mpvCrashedHere(context, key, uri, request?.url)
         main.removeCallbacks(releaseLater)
+        openAt = 0L // the screen that was opening has come
         val cur = current
         val net = StreamMediaFactory.isNetworkUri(uri)
         if (cur != null && cur.key == key && cur.detached && !cur.revoked) {
@@ -239,20 +242,22 @@ object PlaybackSession {
      */
     @AnyThread
     fun opening() {
-        runCatching {
-            main.post {
-                if (current?.detached == true) {
-                    main.removeCallbacks(releaseLater)
-                    main.postDelayed(releaseLater, OPEN_HOLD_MS)
-                }
-            }
-        }
+        // r76 (weekly 51945459701, API 33 low-RAM): a posted re-arm lost the race with the grace on a stalled main
+        // thread. The request is now a time the release itself checks, so the order of close / open does not matter.
+        openAt = android.os.SystemClock.uptimeMillis()
     }
+
+    /** When [opening] was last called and no screen has taken a player since (uptime ms, 0 = none). */
+    @Volatile private var openAt = 0L
+
+    /** Ms the release must still wait for a screen that is opening, 0 when none is. Pure. */
+    internal fun holdLeft(openAt: Long, now: Long): Long = if (openAt <= 0L) 0L else (openAt + OPEN_HOLD_MS - now).coerceAtLeast(0L)
 
     /** Releases the player now (memory pressure, app exit, tests). */
     @MainThread
     fun releaseNow() {
         main.removeCallbacks(releaseLater)
+        openAt = 0L
         val cur = current ?: return
         current = null
         dev.asfakul.yumeiro.stats.ActivityLog.VideoClock.stop(); dev.asfakul.yumeiro.online.PlayingNow.video(false)
