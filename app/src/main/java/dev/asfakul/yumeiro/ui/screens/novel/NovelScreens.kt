@@ -935,6 +935,9 @@ fun NovelReaderScreen(pluginId: String, path: String, name: String, chapterPath:
     val index = chapters.indexOfFirst { it.path == current }
     val chapter = chapters.getOrNull(index) ?: NovelChapter(name, current, null, null)
     val item = NovelItem(pluginId, details?.name ?: name, path, details?.cover)
+    // r76 DRP: "Reading — <title>" on Discord (no-op unless turned on); clears when the reader closes.
+    LaunchedEffect(current, chapter.name, item.name) { dev.asfakul.yumeiro.discord.DiscordPresence.reading(item.name, chapter.name) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.discord.DiscordPresence.clear("reader") } }
     // The chapter loads before the novel's details may arrive: progress always uses the latest of both.
     val where by rememberUpdatedState(Triple(item, chapter, index))
     // B20: the last chapter completes the novel, known only when the whole chapter list is loaded (one page).

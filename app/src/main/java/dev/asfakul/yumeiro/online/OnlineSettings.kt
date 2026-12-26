@@ -153,7 +153,7 @@ object OnlineSettings {
         if (profileId == null || profileId == dev.asfakul.yumeiro.profiles.Profiles.DEFAULT || !ACCOUNT_SECRET.matches(key)) "secret:$key"
         else "secret:$key@p$profileId"
 
-    private val ACCOUNT_SECRET = Regex("^(anilist|mal|trakt|simkl|kitsu|lastfm|subdl|refract|mangabaka)_(token|refresh|expires|user|uid|avatar|session|verifier|steps)$|^refract_key$|^debrid_(key|service)$")
+    private val ACCOUNT_SECRET = Regex("^(anilist|mal|trakt|simkl|kitsu|lastfm|subdl|refract|mangabaka|discord)_(token|refresh|expires|user|uid|avatar|session|verifier|steps)$|^refract_key$|^debrid_(key|service)$")
 
     /** r63 item 7: the profile [profileId] is deleted or reset: its tracker sign-ins go with it. */
     fun forgetProfileSecrets(context: Context, profileId: String) {

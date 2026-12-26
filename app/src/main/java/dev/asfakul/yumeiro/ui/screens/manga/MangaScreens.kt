@@ -967,6 +967,9 @@ private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul
 @Composable
 fun MangaReaderScreen(providerId: String, mangaUrl: String, mangaTitle: String, chapterUrl: String, chapterName: String, onBack: () -> Unit) {
     var cur by rememberSaveable { mutableStateOf(chapterUrl to chapterName) }
+    // r76 DRP: "Reading — <title>" on Discord (no-op unless turned on); clears when the reader closes.
+    LaunchedEffect(cur.first) { dev.asfakul.yumeiro.discord.DiscordPresence.reading(mangaTitle, cur.second) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { dev.asfakul.yumeiro.discord.DiscordPresence.clear("reader") } }
     var chapters by remember { mutableStateOf<List<MangaChapter>>(emptyList()) }
     val readerContext = LocalContext.current
     // r62 (crash lane): leaving the reader keeps only a quarter of the decoded pages in memory.

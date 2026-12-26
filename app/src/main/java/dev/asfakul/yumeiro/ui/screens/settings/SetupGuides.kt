@@ -312,6 +312,22 @@ object SetupGuides {
         ),
     )
 
+    // r76 DRP: Discord Rich Presence (Kizzy-style, the person's own session).
+    val discord = SetupGuide(
+        id = "discord",
+        title = tr(R.string.discord_rich_presence, "Discord Rich Presence"),
+        intro = tr(R.string.discord_guide_intro, "Shows on your Discord profile what you're watching, reading or listening to in Yumeiro."),
+        steps = listOf(
+            SetupGuide.Step(tr(R.string.discord_guide_step1, "Tap Sign in and read the notice. It uses your own Discord session, which Discord's Terms don't allow.")),
+            SetupGuide.Step(tr(R.string.discord_guide_step2, "Sign in on Discord's own page. Yumeiro never sees your password; the session is encrypted on this phone and never backed up.")),
+            SetupGuide.Step(tr(R.string.discord_guide_step3, "Play something. Your status changes within a second or two and clears when you pause or stop.")),
+        ),
+        tips = listOf(
+            tr(R.string.discord_guide_tip1, "Each profile signs in on its own."),
+            tr(R.string.discord_guide_tip2, "Signing out forgets the session. Incognito mode pauses sharing."),
+        ),
+    )
+
     val lastfm = SetupGuide(
         id = "lastfm",
         title = tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"),

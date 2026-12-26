@@ -29,7 +29,10 @@ internal object SecretsBackup {
     private const val MAX_VALUE = 64 * 1024
 
     /** Only names Yumeiro writes are restored. */
-    internal fun nameOk(n: String) = n in FIXED || (n.startsWith("secret:") && n.length in 8..96 && n.drop(7).all { it.isLetterOrDigit() || it in "_.:-" })
+    internal fun nameOk(n: String) = !neverBackedUp(n) && (n in FIXED || (n.startsWith("secret:") && n.length in 8..96 && n.drop(7).all { it.isLetterOrDigit() || it in "_.:-" }))
+
+    /** r76 DRP: the Discord session never leaves the phone, not even inside a password-locked backup. */
+    internal fun neverBackedUp(n: String) = n.startsWith("secret:discord_")
 
     /** "secret:ai_key_p<id>" → id; null for other secrets. */
     internal fun aiProfileOf(n: String): String? = n.takeIf { it.startsWith("secret:ai_key_p") }?.removePrefix("secret:ai_key_p")

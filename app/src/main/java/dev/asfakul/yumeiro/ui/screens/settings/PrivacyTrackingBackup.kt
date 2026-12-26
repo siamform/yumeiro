@@ -450,6 +450,11 @@ fun TrackingScreen(onBack: () -> Unit) {
                         }
                     }
                 }
+                // r76 DRP: Discord Rich Presence (owner decision: Kizzy-style, off until turned on).
+                DiscordSection(onChanged = { refresh++ }) { user, onSignIn, onSignOut ->
+                    TrackerCard(name = "Discord", guide = SetupGuides.discord, tint = DiscordBlurple, user = user, configured = true, tag = "discord",
+                        onSetUp = null, onSignIn = onSignIn, onSignOut = onSignOut)
+                }
                 Text(stringResource(R.string.tokens_and_keys_are_encrypted_with),
                     color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             }

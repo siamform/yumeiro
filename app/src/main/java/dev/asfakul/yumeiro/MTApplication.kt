@@ -60,6 +60,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         // FINAL-17 (ADR-049): a full disk inside WorkManager's own threads no longer takes the app down.
         dev.asfakul.yumeiro.diagnostics.DiskFullGuard.install()
         dev.asfakul.yumeiro.security.Privacy.load(this)
+        // r76 DRP: Discord Rich Presence loads its settings off the main thread; nothing connects unless it is on.
+        dev.asfakul.yumeiro.discord.DiscordPresence.install(this)
         // Foreground/background tracking for seamless (Messenger-style) background updates.
         dev.asfakul.yumeiro.update.AppVisibility.install(this)
         // Round 2: thermal status + battery saver slow polling and extension work down.

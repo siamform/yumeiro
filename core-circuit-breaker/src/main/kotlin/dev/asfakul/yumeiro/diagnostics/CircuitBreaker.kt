@@ -29,6 +29,7 @@ class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = Sys
         WEBSITE(3, 30_000, 5 * 60_000, "Website source"),
         PLAYER_ENGINE(2, 60_000, 10 * 60_000, "Player engine"),
         DOWNLOAD(3, 30_000, 5 * 60_000, "Download server"),
+        PRESENCE(3, 30_000, 5 * 60_000, "Discord"),
     }
 
     enum class State { CLOSED, OPEN, HALF_OPEN }

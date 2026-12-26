@@ -347,6 +347,11 @@ private fun VideoPlayerModalContent(
     var durationMs by remember(video.id) { mutableLongStateOf(if (video.durationMs > 0) video.durationMs else 1L) }
     var isBuffering by remember(video.id) { mutableStateOf(false) }
     var isLiveStream by remember(video.id) { mutableStateOf(false) }
+    // r76 DRP: "Watching — <title>" on Discord while this plays (no-op unless the person turned it on); clears on close.
+    LaunchedEffect(video.id, isPlaying, isLiveStream) {
+        dev.asfakul.yumeiro.discord.DiscordPresence.watching(video.title, isPlaying, currentPositionMs, if (durationMs > 1L) durationMs else 0L, isLiveStream)
+    }
+    DisposableEffect(video.id) { onDispose { dev.asfakul.yumeiro.discord.DiscordPresence.clear("video") } }
     var isControlsVisible by remember { mutableStateOf(true) }
     // Window y of the seek bar row's top; captions are lifted above it while the controls show.
     var seekBarTopPx by remember { mutableStateOf<Int?>(null) }

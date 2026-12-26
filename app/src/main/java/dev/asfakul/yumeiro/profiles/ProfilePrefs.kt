@@ -26,6 +26,7 @@ object ProfilePrefs {
      *  mode, updates, downloads folder) stay shared. r62: extension settings are the profile's own too. */
     val SETTINGS: Set<String> = setOf(
         "mt_appearance",          // theme, accent, UI scale, background
+        "discord_presence", // r76 DRP: on/off, what is shared, ToS notice seen
         "mt_language",            // app language
         "mt_player",              // player settings (skip, gestures, speed, autoplay)
         "mt_player_video_prefs",  // local video favourites and hidden folders
