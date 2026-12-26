@@ -5,9 +5,18 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
-## Unreleased: winter theme, your feedback shapes the feed, a calmer settings layout, and an app that stays up
+## v2.7.3: winter theme, a new download engine, Shorts providers, your feedback shapes the feed, and an app that stays up
 
 ### Added
+- A new download engine. Downloads queue in order and start as soon as a slot is free; Settings > Downloads sets how
+  many run at once (1 to 5, changed live) and the connections per file (Auto: 8, or 4 on low-end phones). A download
+  that loses the network waits and resumes where it stopped, also after the app is closed; a server that ignores
+  partial requests restarts the file cleanly instead of corrupting it; a file whose size does not match is marked
+  failed (the partial file is kept) instead of "done". The Downloads list says why a file is waiting.
+- Shorts providers: pick which installed Shorts sources fill the Shorts feed. Shorts sources are kept apart from
+  regular video extensions, a source that is down is skipped, and a new one appears without a restart.
+- Discord "Now playing" status for what you watch, read or listen to. Nothing is shared until you sign in to Discord
+  in Settings > Privacy & tracking; it adds no SDK to the app.
 - MangaBaka tracking for manga and light novels (Settings > Tracking > Manga & novels): sign in in the browser or
   with a personal access token, link a series from the Track button (or type id:123), and chapters you finish move
   the entry forward. Reading never adds a series or marks it completed; score, volumes and dates change only when you
@@ -44,6 +53,10 @@ are now in [`licenses/`](licenses/).
   you make it right after the app starts.
 - A crash you see ends on Yumeiro's recovery screen (Try again / Close); a crash in the video engine plays the next
   video on the other engine; three crashed starts in a row open Safe Mode.
+- Yumix home on Android TV never settled after D-pad moves in the "Upcoming" row, and the winter theme could stall
+  the screen for over a second on older TVs.
+- Reddit loads through the in-app browser, so it keeps working when its public API refuses requests.
+- Translations brought up to date in 14 languages.
 - Installed extensions missing from "Show videos from".
 - Secondary profiles saw every extension installed on the phone.
 - The "Other extensions" switch in Video quality & playback was ignored.
