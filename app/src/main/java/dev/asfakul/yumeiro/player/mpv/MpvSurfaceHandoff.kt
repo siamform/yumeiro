@@ -30,7 +30,10 @@ internal object MpvSurfaceHandoff {
     fun releasing() = lock.withLock { pending++ }
 
     /** That player's surface is detached (always called, also when the release failed). */
-    fun released() = lock.withLock { if (pending > 0) pending--; free.signalAll() }
+    fun released() = lock.withLock {
+        pending = maxOf(0, pending - 1)
+        free.signalAll()
+    }
 
     /** Waits until no release holds a surface, at most [timeoutMs]; returns the milliseconds waited. */
     fun awaitFree(timeoutMs: Long = WAIT_MS): Long {
