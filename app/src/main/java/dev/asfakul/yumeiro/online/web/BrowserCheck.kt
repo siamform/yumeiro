@@ -428,10 +428,14 @@ object BrowserCheck {
         val ctx = appContext ?: return null
         val home = url
         var web: WebView? = null
+        // r76 item 73: the WebView provider loads on a worker first, not inside the main-thread WebView(ctx) below.
+        WebViewWarmup.await(ctx)
         return try {
             withContext(Dispatchers.Main) {
+                val t0 = android.os.SystemClock.uptimeMillis()
                 // Local + with(page), never WebView(..).apply {}: CodeQL counts apply's result as a new WebView and misses these settings.
                 val page = WebView(ctx)
+                Log.i(TAG, "headless WebView built in ${android.os.SystemClock.uptimeMillis() - t0} ms (warm=${WebViewWarmup.isDone})")
                 page.settings.allowFileAccess = false
                 page.settings.allowContentAccess = false
                 web = page
