@@ -63,7 +63,10 @@ class GroupSLocalizationTest {
 
     /** Strings a variant shows: its own folder over its family's base folder. */
     private fun shown(l: AppLanguage.Lang): Map<String, String> {
-        val base = AppLanguage.SHIPPED.first { it.family == l.family }
+        // Android falls back along the tag (zh-Hant-HK → zh-Hant), so the base is the longest shipped tag that
+        // l.tag extends, else the family's first (r76: zh-Hant-HK was counted over zh-Hans; coverage.py uses zh-Hant).
+        val base = AppLanguage.SHIPPED.filter { it.tag != l.tag && l.tag.startsWith(it.tag + "-") }.maxByOrNull { it.tag.length }
+            ?: AppLanguage.SHIPPED.first { it.family == l.family }
         return (if (base.tag != l.tag) strings(folder(base.tag)) else emptyMap()) + strings(folder(l.tag))
     }
 
