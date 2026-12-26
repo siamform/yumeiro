@@ -63,6 +63,12 @@ are now in [`licenses/`](licenses/).
 - Installed extensions missing from "Show videos from".
 - Secondary profiles saw every extension installed on the phone.
 - The "Other extensions" switch in Video quality & playback was ignored.
+- A Windows Media or RealMedia file named .mp4 took 9 to 13 seconds to start; it now opens in the second video engine
+  at once (under a second on Android TV).
+- The next video in the second engine could play sound with no picture; the screen is now handed over only after the
+  previous video has fully closed.
+- Seeking in downloaded and local files is faster (local files are read ahead in larger blocks).
+- Shorts now keeps the order you chose for Shorts providers, and a Shorts source that is down no longer stalls the feed.
 
 ## v2.7.2: no more app closing during playback, websites checked when you add them, upload to YTG Cloud, manga translation, and Refract lists
 
