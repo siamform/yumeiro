@@ -75,6 +75,9 @@ object DiscordPresence {
     private var musicKey: String? = null
     private var musicStart = 0L
 
+    /** Device tests point this at a local server; the app always uses Discord's gateway. */
+    @androidx.annotation.VisibleForTesting internal var gatewayUrl = DiscordGateway.URL
+
     private val breaker get() = Breakers.of(CircuitBreaker.Kind.PRESENCE)
 
     /** From Application.onCreate: reads its settings on a background thread (no main-thread disk read). */
@@ -234,7 +237,7 @@ object DiscordPresence {
 
     private fun newGateway(c: Context): DiscordGateway {
         val http = NetworkClient.get(c).newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(0, TimeUnit.MILLISECONDS).build()
-        return DiscordGateway(http, token = { OnlineSettings.secret(TOKEN) }, onState = { s, r -> scope.launch { onState(s, r) } })
+        return DiscordGateway(http, token = { OnlineSettings.secret(TOKEN) }, onState = { s, r -> scope.launch { onState(s, r) } }, url = gatewayUrl)
     }
 
     private fun onState(s: DiscordGateway.State, reason: DiscordGateway.Reason?) {
