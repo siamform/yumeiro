@@ -193,9 +193,18 @@ class R85DownloaderDeviceTest {
         val size = 160L * 1024 * 1024
         val s = serve(size).apply { perConnBytesPerSec = 3L * 1024 * 1024 }
         val id = enqueue("d2", s.url)
-        await(id, 5 * 60_000L) { if (it.bytes >= size * 4 / 10 && it.status == Status.RUNNING) OnlineDownloads.pause(ctx, it.id) }
+        // await() returns only on DONE / FAILED, so pausing inside it waited out its whole timeout (TV run
+        // 51921843785 was stopped by the harness there). Wait for 40 % here, pause, then wait for PAUSED.
+        val reach = System.currentTimeMillis() + 5 * 60_000L
+        while (System.currentTimeMillis() < reach) {
+            val it = OnlineDownloads.get(id) ?: error("download $id vanished")
+            if (it.status == Status.DONE || it.status == Status.FAILED) break
+            if (it.bytes >= size * 4 / 10 && it.status == Status.RUNNING) { OnlineDownloads.pause(ctx, it.id); break }
+            delay(200)
+        }
         val until = System.currentTimeMillis() + 30_000
         while (OnlineDownloads.get(id)?.status != Status.PAUSED && System.currentTimeMillis() < until) delay(200)
+        assertEquals("paused at 40 %", Status.PAUSED, OnlineDownloads.get(id)?.status)
         delay(1_500)
         val kept = OnlineDownloads.get(id)!!.bytes
         s.perConnBytesPerSec = 0

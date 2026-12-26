@@ -132,4 +132,11 @@ class R85DownloaderTest {
             assertTrue("the part is kept", part.exists())
         } finally { dir.deleteRecursively() }
     }
+
+    /** D13 message: sizes that round to the same text are shown in exact bytes. */
+    @Test fun mismatchMessageNeverReadsTheSameSizeTwice() {
+        val (a, b) = mismatchSizes(50_331_648L, 50_331_649L)
+        assertTrue("$a vs $b", a != b)
+        assertEquals("48 MB" to "96 MB", mismatchSizes(50_331_648L, 100_663_296L))
+    }
 }
