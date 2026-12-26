@@ -206,7 +206,7 @@ fun rememberSeasonActive(): Boolean {
     val context = LocalContext.current
     remember(context) { SeasonalSettings.load(context); true }
     val mode by SeasonalSettings.mode.collectAsState()
-    return SeasonRules.active(mode, LocalDate.now())
+    return SeasonRules.active(mode, platformToday())
 }
 
 /**
@@ -238,7 +238,7 @@ fun SeasonalGreetingHost(bottomInset: Dp, paused: Boolean) {
     val context = LocalContext.current
     val active = rememberSeasonActive()
     val messageOn by SeasonalSettings.message.collectAsState()
-    val today = LocalDate.now()
+    val today = platformToday()
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(active, messageOn, paused) {
         if (paused) { visible = false; return@LaunchedEffect }

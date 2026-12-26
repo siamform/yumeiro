@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import dev.asfakul.yumeiro.ui.seasonal.FlakeLayer
 import dev.asfakul.yumeiro.ui.seasonal.GarlandLine
 import dev.asfakul.yumeiro.ui.seasonal.SnowField
+import dev.asfakul.yumeiro.ui.seasonal.platformToday
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -155,5 +156,12 @@ class R83SeasonalTest {
         SeasonalSettings.markGreeted(c, 7)
         assertEquals(7L, SeasonalSettings.lastGreetingDay(c))
         assertTrue("seasonal" in Profiles.SCOPED_PREFS)
+    }
+
+    /** r76 gate (tv-api24 stall): the date comes from the platform calendar and matches java.time's today. */
+    @Test fun platformTodayMatchesLocalDate() {
+        val before = LocalDate.now()
+        val got = platformToday()
+        assertTrue(got == before || got == LocalDate.now())
     }
 }

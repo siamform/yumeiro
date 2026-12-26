@@ -108,3 +108,13 @@ object SeasonalSettings {
     fun lastGreetingDay(c: Context): Long = runCatching { prefs(c).getLong("greeted", -1L) }.getOrDefault(-1L)
     fun markGreeted(c: Context, day: Long) { prefs(c).edit().putLong("greeted", day).apply() }
 }
+
+/**
+ * Today from the platform calendar. On the Android 7 TV build java.time is the desugared copy, and its first
+ * `LocalDate.now()` loads the whole time-zone database on the caller's thread: 1,986 ms on the main thread in gate
+ * run 51912159298 (tv-api24). `LocalDate.of` needs no zone rules, so composition never pays that cost.
+ */
+internal fun platformToday(): LocalDate {
+    val c = java.util.Calendar.getInstance()
+    return LocalDate.of(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH))
+}

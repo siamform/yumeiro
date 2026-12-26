@@ -14,6 +14,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.asfakul.yumeiro.ui.space.SpacePrefs
@@ -105,6 +107,12 @@ class GroupR31SpaceDeviceTest {
         val list = has("online_home_list")
         if (list) runCatching { rule.onAllNodesWithTag("online_home_list", true)[0].performScrollToIndex(2) }
         settle()
+        // Phones hide the header on scroll (by design, since r3x): a short pull down brings the logo back, as a
+        // person would do before tapping it. The position is read after that.
+        if (list && !has("yumix_logo")) {
+            runCatching { rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeDown(centerY, centerY + 120f, 300) } }
+            settle()
+        }
         val before = scrollY("online_home_list")
         openSpace()
         androidx.test.espresso.Espresso.pressBackUnconditionally(); settle()

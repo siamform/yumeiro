@@ -107,6 +107,9 @@ class MTApplication : Application(), ImageLoaderFactory {
         // thread before the first frame. None of it is needed to draw the first screen.
         Thread({
             val app = this
+            // r76 gate: load the time-zone rules here; on the Android 7 TV build (desugared java.time) the first
+            // LocalDate.now() / ZoneId.systemDefault() otherwise reads the zone database on the main thread.
+            runCatching { java.time.ZoneId.systemDefault().rules.getOffset(java.time.Instant.now()) }
             // Precompile the big pattern tables (release tags, audio languages, source facts, Yumix
             // feed rules) here so the first list that shows a card never compiles them on the main thread.
             runCatching { dev.asfakul.yumeiro.text.RegexWarmup.run() }
