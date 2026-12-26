@@ -33,6 +33,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.backup.PendingRestore.applyIfAny(this)
         // R28-33: the open profile's own web sign-ins; must run before anything creates a WebView.
         dev.asfakul.yumeiro.profiles.ProfileWebView.apply(this)
+        // r76 item 73: WebView's UI-thread start-up in short tasks where the provider supports it (also before any WebView).
+        dev.asfakul.yumeiro.online.web.WebViewWarmup.configure(this)
         // F19: text made outside screens (messages, labels, notifications) in the picked language from the start.
         dev.asfakul.yumeiro.l10n.Tr.startProcess(dev.asfakul.yumeiro.l10n.AppLanguage.wrap(this), dev.asfakul.yumeiro.l10n.AppLanguage.saved(this))
         // FF-LOAD: flags read without a context load the saved file (not the defaults); no disk read here.

@@ -7,11 +7,15 @@ package dev.asfakul.yumeiro.online.web
 
 import android.content.Context
 import android.util.Log
+import androidx.webkit.ProcessGlobalConfig
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import androidx.webkit.WebViewStartUpConfig
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -20,31 +24,71 @@ import java.util.concurrent.atomic.AtomicBoolean
  * whichever thread asks, and BrowserCheck asked on the main thread. This loads it once on a background thread first
  * (androidx.webkit startUpWebView). UI-thread start-up tasks stay off, so the worker never waits for the main thread
  * (the dead lock BrowserCheck.userAgent avoids). Where the provider supports async start-up it also prepares itself
- * off the main thread; elsewhere only the provider load moves, which is the heavy part.
+ * off the main thread; elsewhere only the provider load moves. r76 run 51880106025 showed the rest: Chromium's own
+ * UI-thread start-up (809 ms there) at the first WebView(ctx); [configure] makes it short async tasks where the
+ * provider supports it.
  */
 @androidx.annotation.OptIn(WebViewCompat.ExperimentalAsyncStartUp::class)
 object WebViewWarmup {
     private const val TAG = "WebViewWarmup"
     private const val MAX_WAIT_MS = 4_000L
     private val started = AtomicBoolean(false)
+    private val configured = AtomicBoolean(false)
     private val done = CompletableDeferred<Unit>()
 
+    /** One worker, FIFO, gone when idle: configure() always runs before start(). */
+    private val worker = ThreadPoolExecutor(0, 1, 30, TimeUnit.SECONDS, LinkedBlockingQueue()) { r ->
+        Thread(r, "yu-webview-warm").apply { priority = Thread.NORM_PRIORITY - 1 }
+    }
+
+    /** True when the provider runs its UI-thread start-up in short async tasks (newer WebView builds). */
+    @Volatile var asyncUi: Boolean = false
+        private set
+
     val isDone: Boolean get() = done.isCompleted
+
+    /**
+     * Application.onCreate, before anything creates a WebView: where the WebView provider supports it, its UI-thread
+     * start-up runs as short tasks (ProcessGlobalConfig ASYNC) instead of one long main-thread task at the first
+     * WebView(ctx). Older providers keep the normal start-up. The check is a package lookup, done on the worker.
+     */
+    fun configure(context: Context) {
+        if (!configured.compareAndSet(false, true)) return
+        val app = context.applicationContext ?: context
+        worker.execute {
+            val t0 = android.os.SystemClock.uptimeMillis()
+            runCatching {
+                val v2 = WebViewFeature.isStartupFeatureSupported(app, WebViewFeature.STARTUP_FEATURE_SET_UI_THREAD_STARTUP_MODE_V2)
+                val v1 = !v2 && WebViewFeature.isStartupFeatureSupported(app, WebViewFeature.STARTUP_FEATURE_SET_UI_THREAD_STARTUP_MODE)
+                if (v2 || v1) {
+                    val config = ProcessGlobalConfig()
+                    if (v2) config.setUiThreadStartupModeV2(app, ProcessGlobalConfig.UI_THREAD_STARTUP_MODE_ASYNC)
+                    else config.setUiThreadStartupMode(app, ProcessGlobalConfig.UI_THREAD_STARTUP_MODE_ASYNC)
+                    ProcessGlobalConfig.apply(config)
+                    asyncUi = true
+                }
+            }.onFailure { Log.w(TAG, "start-up mode not set: ${it.javaClass.simpleName}") }
+            Log.i(TAG, "UI-thread start-up ${if (asyncUi) "async" else "sync (provider has no async start-up)"}, checked in ${android.os.SystemClock.uptimeMillis() - t0} ms")
+        }
+    }
 
     /** Starts loading the WebView provider in the background (once per process). Any thread. */
     fun start(context: Context) {
         if (!started.compareAndSet(false, true)) return
         val app = context.applicationContext ?: context
-        val t0 = android.os.SystemClock.uptimeMillis()
-        runCatching {
-            val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "yu-webview-warm").apply { priority = Thread.NORM_PRIORITY - 1 } }
-            val config = WebViewStartUpConfig.Builder(worker).setShouldRunUiThreadStartUpTasks(false).build()
-            WebViewCompat.startUpWebView(app, config) {
-                Log.i(TAG, "WebView provider ready in ${android.os.SystemClock.uptimeMillis() - t0} ms")
-                done.complete(Unit)
-                worker.shutdown()
-            }
-        }.onFailure { Log.w(TAG, "warm-up not available: ${it.javaClass.simpleName}"); done.complete(Unit) }
+        configure(app)
+        worker.execute {
+            val t0 = android.os.SystemClock.uptimeMillis()
+            runCatching {
+                // UI-thread tasks only where they are short (async provider); never block this worker on the main
+                // thread otherwise (BrowserCheck.userAgent's dead lock).
+                val config = WebViewStartUpConfig.Builder(worker).setShouldRunUiThreadStartUpTasks(asyncUi).build()
+                WebViewCompat.startUpWebView(app, config) {
+                    Log.i(TAG, "WebView ready in ${android.os.SystemClock.uptimeMillis() - t0} ms (asyncUi=$asyncUi)")
+                    done.complete(Unit)
+                }
+            }.onFailure { Log.w(TAG, "warm-up not available: ${it.javaClass.simpleName}"); done.complete(Unit) }
+        }
     }
 
     /** Off the main thread: starts the warm-up and waits for it (bounded), so the next WebView(ctx) is cheap. */
