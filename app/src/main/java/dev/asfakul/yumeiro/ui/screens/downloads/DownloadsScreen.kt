@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.data.model.VideoItem
 import dev.asfakul.yumeiro.online.download.DownloadGroups
 import dev.asfakul.yumeiro.online.download.DownloadSettings
+import dev.asfakul.yumeiro.online.download.DownloadWorker
 import dev.asfakul.yumeiro.online.download.OnlineDownloads
 import dev.asfakul.yumeiro.ui.components.AppMessages
 import dev.asfakul.yumeiro.ui.components.SubPageHeader
@@ -409,6 +410,9 @@ private fun EmptyDownloads(onBrowse: () -> Unit) {
 
 @Composable
 internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (VideoItem) -> Unit) {
+    val active by dev.asfakul.yumeiro.online.download.DownloadGate.slots.active.collectAsState()
+    val parallel by DownloadSettings.parallel.collectAsState()
+    val online by dev.asfakul.yumeiro.network.Connectivity.online.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val done = d.status == OnlineDownloads.Status.DONE
@@ -436,7 +440,9 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
                     if (d.publicUri != null) "on phone" else null, if (d.fileName.endsWith(".ts", true)) tr(R.string.ts_file, "TS file") else null, deleteLine(d, days),
                 ).joinToString(" · ")
                 OnlineDownloads.Status.RUNNING -> if (d.stage == "convert") tr(R.string.converting_to_mp4, "Converting to MP4…") else if (d.stage == "cloud") tr(R.string.uploading_to_ytg_cloud_pct, "Uploading to YTG Cloud · %1\$s%%", (d.fraction * 100).toInt().toString()) else if (d.total > 0) "${(d.fraction * 100).toInt()}% · ${DownloadPrompt.sizeText(d.bytes)} of ~${DownloadPrompt.sizeText(d.total)}" else "Downloading · ${DownloadPrompt.sizeText(d.bytes).ifBlank { "starting" }}"
-                OnlineDownloads.Status.QUEUED -> tr(R.string.waiting_for_a_free_slot, "Waiting for a free slot…")
+                // Item 85: "Waiting for a free slot" only while every place is really taken; a run that lost its
+                // connection says so (it shows the bytes kept), and one that waits for the network says that.
+                OnlineDownloads.Status.QUEUED -> queuedLine(d, active, parallel, online)
                 OnlineDownloads.Status.PAUSED -> tr(R.string.paused_tap_to_resume, "Paused · %1\$s · tap ↓ to resume", DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" })
                 OnlineDownloads.Status.FAILED -> d.error ?: tr(R.string.failed_2, "Failed")
             }
@@ -613,4 +619,15 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
         confirmButton = { TextButton(onClick = { confirm = false; list.forEach { OnlineDownloads.delete(context, it.id) } }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Item 85: what a waiting download is waiting for (pure; R85DownloaderTest). */
+internal fun queuedLine(d: OnlineDownloads.Item, active: Int, parallel: Int, online: Boolean): String {
+    val saved = DownloadPrompt.sizeText(d.bytes).ifBlank { "0 MB" }
+    return when {
+        d.stage == DownloadWorker.STAGE_RETRY -> tr(R.string.download_retrying_r85, "Connection lost · trying again · %1\$s saved", saved)
+        !online -> tr(R.string.download_waiting_network_r85, "Waiting for the network · %1\$s saved", saved)
+        active >= parallel -> tr(R.string.waiting_for_a_free_slot, "Waiting for a free slot…")
+        else -> tr(R.string.download_starting_r85, "Starting…")
+    }
 }

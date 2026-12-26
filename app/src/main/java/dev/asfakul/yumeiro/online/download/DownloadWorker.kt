@@ -45,6 +45,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         const val ACTION_OPEN_DOWNLOADS = "dev.asfakul.yumeiro.OPEN_DOWNLOADS"
         private const val LOG = "DownloadWorker"
         private const val LINK_TIMEOUT_MS = 90_000L
+        /** Item 85: [OnlineDownloads.Item.stage] of a download waiting to try again after a lost connection. */
+        const val STAGE_RETRY = "retry"
         /** Extensions the worker may switch between once the real container is known. */
         private val RENAMEABLE = setOf("ts", "mp4", "webm")
     }
@@ -59,12 +61,13 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val id = inputData.getString(KEY_ID) ?: return@withContext Result.failure()
         val first = OnlineDownloads.get(id) ?: return@withContext Result.failure()
         if (first.status == OnlineDownloads.Status.DONE) return@withContext Result.success()
-        // Limit parallel downloads; one at a time per extension (sites ban bursts, like Aniyomi).
-        val key = if (first.kind == OnlineDownloads.Kind.YT_VIDEO || first.kind == OnlineDownloads.Kind.YT_AUDIO) null else first.api
-        DownloadGate.acquire(id, key)
+        // Item 85: one shared limit sized by Settings > Downloads at once, read live (no per-extension lock).
+        DownloadGate.acquire(id)
+        val wifi = DownloadLocks.wifi(applicationContext)
         try {
             run(id)
         } finally {
+            DownloadLocks.release(wifi)
             DownloadGate.release(id)
         }
     }
@@ -74,6 +77,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (item.status == OnlineDownloads.Status.DONE || item.status == OnlineDownloads.Status.PAUSED) return Result.success()
         val label = listOfNotNull(item.title.takeIf { it.isNotBlank() }, item.episodeLabel?.takeIf { item.kind == OnlineDownloads.Kind.EPISODE }).joinToString(" · ")
         val notifId = DownloadNotices.idFor(id)
+        OnlineDownloads.stage(id, null) // item 85: a retry that runs again is no longer "trying again"
         DownloadNotices.open(id)
         runCatching { setForeground(foreground(notifId, label, 0, 0, true)) }
         val client = NetworkClient.get(applicationContext).newBuilder().addInterceptor(BrowserCheck.MediaInterceptor).build()
@@ -198,9 +202,12 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             } }
             // A full disk doesn't get better by retrying; the partial file stays for a later resume.
             // r54: YTG Cloud's own stops (not signed in, no passphrase, another account) wait for the person, not the network.
-            val retry = cloudStop == null && (!diskFull && e is IOException && e !is HttpStatus && e !is NoLink && runAttemptCount < 3)
-            // r57: waiting for the retry shows as queued, not as a download that sits still.
-            if (retry) { OnlineDownloads.stopped(id); return Result.retry() }
+            // Item 85: a network error was a permanent failure from the 4th run on (a long download met its 4th Wi-Fi
+            // blip and failed "after 3 GB"). Each run already rides out ~23 min without a byte (DownloadRetry), so
+            // only [DownloadRetry.MAX_RUN_RETRIES] runs in a row that end that way are a failure.
+            val retry = cloudStop == null && (!diskFull && e is IOException && e !is HttpStatus && e !is NoLink && runAttemptCount < DownloadRetry.MAX_RUN_RETRIES)
+            // r57: waiting for the retry shows as queued; item 85: with its own line ("Connection lost · trying again").
+            if (retry) { OnlineDownloads.stopped(id); OnlineDownloads.stage(id, STAGE_RETRY); return Result.retry() }
             OnlineDownloads.failed(id, msg)
             done(id, notifId, label, tr(R.string.download_failed_tap_to_retry_in, "Download failed: %1\$s · tap to retry in Downloads", msg))
             return Result.failure()
@@ -431,23 +438,6 @@ internal class HttpStatus(val code: Int) : IOException("HTTP $code")
 /** r39 item 34: answers that mean the link itself went stale. */
 internal val REFRESH_CODES = setOf(401, 403, 404, 410)
 internal class NoLink(message: String) : IOException(message)
-
-/** Parallel-download gate: at most [DownloadSettings.parallel] running, one per extension key. */
-internal object DownloadGate {
-    private val running = HashMap<String, String?>()
-
-    suspend fun acquire(id: String, key: String?) {
-        while (true) {
-            synchronized(this) {
-                val busyKey = key != null && running.values.any { it == key }
-                if (running.size < DownloadSettings.parallel.value && !busyKey) { running[id] = key; return }
-            }
-            kotlinx.coroutines.delay(700)
-        }
-    }
-
-    fun release(id: String) = synchronized(this) { running.remove(id); Unit }
-}
 
 /** Daily auto-delete pass for finished downloads. */
 class DownloadCleanupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

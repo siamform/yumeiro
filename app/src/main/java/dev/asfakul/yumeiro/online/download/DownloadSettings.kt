@@ -29,7 +29,7 @@ object DownloadSettings {
     val quality: StateFlow<Int> = _quality.asStateFlow()
 
     private val _parallel = MutableStateFlow(2)
-    /** Downloads at the same time (one per extension at a time, like Aniyomi, to avoid IP bans). */
+    /** Item 85: downloads at the same time, 1..[MAX_PARALLEL], honoured as set (no per-extension lock). */
     val parallel: StateFlow<Int> = _parallel.asStateFlow()
 
     private val _keepByDefault = MutableStateFlow(false)
@@ -72,7 +72,7 @@ object DownloadSettings {
         val p = context.applicationContext.getSharedPreferences("download_settings", Context.MODE_PRIVATE).also { prefs = it }
         _autoDeleteDays.value = p.getInt("auto_delete_days", 0).takeIf { it in AUTO_DELETE_CHOICES } ?: 0
         _quality.value = p.getInt("quality", 0).takeIf { it in QUALITY_CHOICES } ?: 0
-        _parallel.value = p.getInt("parallel", 2).coerceIn(1, 3)
+        _parallel.value = p.getInt("parallel", 2).coerceIn(1, MAX_PARALLEL)
         _keepByDefault.value = p.getBoolean("keep_default", false)
         _saveYouTubeToPhone.value = p.getBoolean("yt_to_phone", true)
         _askFirst.value = p.getBoolean("ask_first", true)
@@ -85,20 +85,25 @@ object DownloadSettings {
     }
 
     private val _connections = MutableStateFlow(0)
-    /** r52 Q17: connections per download (direct files: ranges, HLS: segments at once); 0 = Auto (4, 2 on low-end). */
+    /**
+     * r52 Q17 / item 85: connections per download (direct files: byte ranges, HLS: segments at once). 0 = Auto
+     * (8, 4 on low-end devices); presets 4 / 8 / 16 / 32 like ADM / 1DM. A saved 2 or 6 (old presets) reads as Auto.
+     */
     val connections: StateFlow<Int> = _connections.asStateFlow()
-    val CONNECTION_CHOICES = listOf(0, 2, 4, 6, 8)
+    val CONNECTION_CHOICES = listOf(0, 4, 8, 16, 32)
+    /** Item 85: Settings > Downloads at once offers 1..this. */
+    const val MAX_PARALLEL = 5
     fun setConnections(context: Context, n: Int) {
         init(context); _connections.value = n.takeIf { it in CONNECTION_CHOICES } ?: 0
         prefs?.edit()?.putInt("connections", _connections.value)?.apply()
     }
 
     /** The connections a download uses: the setting, or Auto. Pure apart from the setting. */
-    fun connectionsFor(lowEnd: Boolean, chosen: Int = connections.value): Int = if (chosen > 0) chosen else if (lowEnd) 2 else 4
+    fun connectionsFor(lowEnd: Boolean, chosen: Int = connections.value): Int = if (chosen > 0) chosen else if (lowEnd) 4 else 8
 
     fun setAutoDeleteDays(context: Context, days: Int) { init(context); _autoDeleteDays.value = days; prefs?.edit()?.putInt("auto_delete_days", days)?.apply() }
     fun setQuality(context: Context, height: Int) { init(context); _quality.value = height; prefs?.edit()?.putInt("quality", height)?.apply() }
-    fun setParallel(context: Context, n: Int) { init(context); _parallel.value = n.coerceIn(1, 3); prefs?.edit()?.putInt("parallel", _parallel.value)?.apply() }
+    fun setParallel(context: Context, n: Int) { init(context); _parallel.value = n.coerceIn(1, MAX_PARALLEL); prefs?.edit()?.putInt("parallel", _parallel.value)?.apply() }
     fun setKeepByDefault(context: Context, on: Boolean) { init(context); _keepByDefault.value = on; prefs?.edit()?.putBoolean("keep_default", on)?.apply() }
     fun setSaveYouTubeToPhone(context: Context, on: Boolean) { init(context); _saveYouTubeToPhone.value = on; prefs?.edit()?.putBoolean("yt_to_phone", on)?.apply() }
 

@@ -96,9 +96,9 @@ fun DownloadSettingsCard() {
             }
         }
         Text(stringResource(R.string.downloads_at_once), color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Text(stringResource(R.string.never_more_than_one_per_extension), color = TextTertiary, fontSize = 12.sp)
+        Text(stringResource(R.string.downloads_at_once_desc_r85), color = TextTertiary, fontSize = 12.sp)
         FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (1..3).forEach { n -> FilterChip(selected = n == parallel, onClick = { DownloadSettings.setParallel(context, n) }, label = { Text("$n") }) }
+            for (n in 1..DownloadSettings.MAX_PARALLEL) FilterChip(selected = n == parallel, onClick = { DownloadSettings.setParallel(context, n) }, label = { Text("$n") }, modifier = Modifier.testTag("setting_parallel_$n"))
         }
         DownloadSpeedSection()
         HorizontalDivider(Modifier.padding(vertical = 6.dp))

@@ -461,6 +461,8 @@ object OnlineDownloads {
             // Round 10: waits for a connection (and resumes from the .part file) instead of burning
             // its retries while offline; failures still retry with backoff.
             .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
+            // Item 85: a lost connection tries again after 10 s, 20 s, 40 s … (WorkManager's default starts at 30 s).
+            .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
             .addTag(DownloadWorker.TAG)
             .build()
         val app = context.applicationContext
