@@ -42,15 +42,20 @@ class LocalReadAheadDataSource(private val upstream: DataSource, private val chu
 
     override fun read(target: ByteArray, offset: Int, length: Int): Int {
         val b = buffer ?: return upstream.read(target, offset, length)
-        if (length == 0) return 0
-        if (start == end) {
-            if (ended) return C.RESULT_END_OF_INPUT
+        return when {
+            length == 0 -> 0
+            start < end -> copyOut(b, target, offset, length)
+            ended -> C.RESULT_END_OF_INPUT
             // A big read goes straight to the file (no copy); small ones fill the buffer.
-            if (length >= b.size) return upstream.read(target, offset, length).also { if (it == C.RESULT_END_OF_INPUT) ended = true }
-            val n = upstream.read(b, 0, b.size)
-            if (n == C.RESULT_END_OF_INPUT) { ended = true; return n }
-            start = 0; end = n
+            length >= b.size -> upstream.read(target, offset, length).also { if (it == C.RESULT_END_OF_INPUT) ended = true }
+            else -> {
+                val n = upstream.read(b, 0, b.size)
+                if (n == C.RESULT_END_OF_INPUT) { ended = true; n } else { start = 0; end = n; copyOut(b, target, offset, length) }
+            }
         }
+    }
+
+    private fun copyOut(b: ByteArray, target: ByteArray, offset: Int, length: Int): Int {
         val n = minOf(length, end - start)
         System.arraycopy(b, start, target, offset, n)
         start += n
