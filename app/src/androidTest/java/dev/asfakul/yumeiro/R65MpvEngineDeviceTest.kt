@@ -7,7 +7,7 @@ package dev.asfakul.yumeiro
 
 import android.net.Uri
 import android.util.Log
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -33,6 +33,10 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class R65MpvEngineDeviceTest {
     @get:Rule(order = 0) val hang = HangDumpRule()
+    // v2 rule (StandardTestDispatcher), as R73MpvCrashGuardDeviceTest: with the v1 rule's unconfined effect dispatcher
+    // an effect resuming from withContext(IO) ran the test frame clock's layout pass on a Dispatchers worker while the
+    // main thread was laying out ("performMeasureAndLayout called during measure layout", api33 low-RAM repeat run
+    // 52012606721 run 2/3). Test harness thread only; the app's own frame clock is the Choreographer on main.
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = inst.targetContext
