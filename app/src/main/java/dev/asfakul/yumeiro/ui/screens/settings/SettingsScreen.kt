@@ -214,7 +214,7 @@ internal fun Category.look(): CategoryLook = when (this) {
     Category.VIDEO_QUALITY -> CategoryLook(Icons.Default.Videocam, BrandCoral)
     Category.TITLE_PAGES -> CategoryLook(Icons.Default.StarRate, BrandAmber)
     Category.SUBTITLES -> CategoryLook(Icons.Default.ClosedCaption, Sky)
-    Category.SHORTS -> CategoryLook(Icons.Default.Smartphone, Sky)
+    Category.SHORTS -> CategoryLook(dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01, Sky)
     Category.MUSIC -> CategoryLook(Icons.Default.GraphicEq, BrandAmber)
     Category.DOWNLOADS -> CategoryLook(Icons.Default.Download, Teal)
     Category.LIBRARY -> CategoryLook(Icons.Default.Folder, Mint)

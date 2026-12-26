@@ -104,6 +104,7 @@ object ProfileData {
             }
         }
         step("secrets") { dev.asfakul.yumeiro.intel.ai.AiSettings.forgetProfile(app, id) }
+        step("shorts keys") { dev.asfakul.yumeiro.shorts.RestShortsProviders.forgetProfile(app, id) } // r76 item 84
         step("youtube") { dev.asfakul.yumeiro.youtube.YtAccount.forgetProfile(app, id) }
         step("trackers") { dev.asfakul.yumeiro.online.OnlineSettings.forgetProfileSecrets(app, id) } // r63 item 7
         step("web") { forgetWeb(app, id, id == current) }

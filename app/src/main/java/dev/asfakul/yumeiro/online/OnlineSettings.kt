@@ -155,6 +155,13 @@ object OnlineSettings {
 
     private val ACCOUNT_SECRET = Regex("^(anilist|mal|trakt|simkl|kitsu|lastfm|subdl|refract|mangabaka|discord)_(token|refresh|expires|user|uid|avatar|session|verifier|steps)$|^refract_key$|^debrid_(key|service)$")
 
+    /** Drops every stored secret whose key starts with [keyPrefix] (a profile's own named keys, e.g. Shorts API keys). */
+    fun forgetSecretsStartingWith(context: Context, keyPrefix: String) {
+        init(context)
+        val names = secrets?.all?.keys.orEmpty() + volatileSecrets.keys
+        names.filter { it.startsWith("secret:$keyPrefix") }.forEach { writeSecret(it, null) }
+    }
+
     /** r63 item 7: the profile [profileId] is deleted or reset: its tracker sign-ins go with it. */
     fun forgetProfileSecrets(context: Context, profileId: String) {
         init(context)

@@ -118,7 +118,7 @@ fun ShortsScreen(onBack: () -> Unit) {
 
     // "Do NOT require a restart after adding a Shorts provider": the list is rebuilt whenever the Shorts list, the
     // REST entries or the loaded extensions change.
-    val sources = remember(prefs.version, engine.generation, rest) { ShortsTestHooks.sources ?: buildSources(context, prefs) }
+    val sources = remember(prefs.version, engine.generation, rest) { buildSources(context, prefs) }
     val scope = rememberCoroutineScope()
     val feed = remember(sources) { ShortsFeed(scope, sources).also { it.start() } }
     DisposableEffect(feed) { onDispose { feed.stop() } }
@@ -158,9 +158,10 @@ fun ShortsScreen(onBack: () -> Unit) {
 
 /** The providers Shorts asks now, through the one interface (extensions by name, REST providers by id). */
 private fun buildSources(context: android.content.Context, s: ShortsProviders.State): List<ShortsSource> {
-    val apis = ExtensionManager.allProviders().associateBy { it.name }
-    val rest = RestShortsProviders.sources(context).associateBy { it.id }
-    return ShortsProviders.active(s, apis.keys + rest.keys).mapNotNull { id -> rest[id] ?: apis[id]?.let { MainApiShortsSource(it) } }
+    // Tests put their own providers in the pool; the person's list, order, switches and pick apply the same way.
+    val pool: Map<String, ShortsSource> = ShortsTestHooks.sources?.associateBy { it.id }
+        ?: (ExtensionManager.allProviders().associate { it.name to MainApiShortsSource(it) as ShortsSource } + RestShortsProviders.sources(context).associateBy { it.id })
+    return ShortsProviders.active(s, pool.keys).mapNotNull { pool[it] }
 }
 
 @Composable

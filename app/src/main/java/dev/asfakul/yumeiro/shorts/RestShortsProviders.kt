@@ -82,7 +82,16 @@ object RestShortsProviders {
     /** Last four characters, for "Key ending …abcd". */
     fun keyHint(c: Context, base: String): String? = key(c, base)?.takeIf { it.length >= 8 }?.takeLast(4)
 
-    private fun keyName(c: Context, base: String) = "shorts_rest_key:${Profiles.currentId(c)}:$base"
+    private fun keyName(c: Context, base: String) = keyPrefix(Profiles.currentId(c)) + base
+
+    /** Pure: every Shorts API key of profile [profileId] starts with this (each profile has its own keys). */
+    internal fun keyPrefix(profileId: String) = "shorts_rest_key:$profileId:"
+
+    /** The profile [profileId] is deleted or reset: its Shorts API keys go with it (its list goes with its prefs). */
+    fun forgetProfile(c: Context, profileId: String) {
+        OnlineSettings.forgetSecretsStartingWith(c, keyPrefix(profileId))
+        if (Profiles.currentId(c) == profileId) { loaded = false; _entries.value = emptyList() }
+    }
 
     fun sources(c: Context): List<ShortsSource> { init(c); return _entries.value.map { RestShortsSource(c, it.base, it.slug, it.name) } }
 
