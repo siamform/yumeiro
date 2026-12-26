@@ -3,6 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package dev.asfakul.yumeiro.ui.screens.shorts
 
 import androidx.compose.foundation.border
@@ -265,14 +267,23 @@ fun ShortsSettingsSheet(onDismiss: () -> Unit, onProviders: () -> Unit) {
     remember { ShortsSettings.init(context); true }
 }
 
+/** Settings › Shorts page: the same rows, and the providers sheet on top when asked. */
+@Composable
+fun ShortsSettingsPage() {
+    var providers by remember { mutableStateOf(false) }
+    ShortsSettingsContent(onProviders = { providers = true }, scroll = false)
+    if (providers) ShortsProvidersSheet(onDismiss = { providers = false })
+}
+
 /** The Settings › Shorts rows (in the sheet and on the Settings page). */
 @Composable
-fun ShortsSettingsContent(onProviders: () -> Unit) {
+fun ShortsSettingsContent(onProviders: () -> Unit, scroll: Boolean = true) {
     val context = LocalContext.current
     val p = LocalMtPalette.current
     val st by ShortsSettings.state.collectAsState()
     fun set(change: (ShortsSettings.State) -> ShortsSettings.State) = ShortsSettings.update(context, change)
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+    // On the Settings page the list scrolls; a second vertical scroll inside it would crash (unbounded height).
+    Column(Modifier.fillMaxWidth().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
         Text(tr(R.string.shorts_settings, "Shorts settings"), color = p.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         SwitchRow(tr(R.string.shorts_enable, "Shorts"), st.enabled, "shorts_set_enabled") { v -> set { it.copy(enabled = v) } }
         OutlinedButton(onClick = onProviders, modifier = Modifier.padding(vertical = 6.dp).testTag("shorts_set_providers")) { Text(tr(R.string.shorts_providers, "Shorts providers")) }

@@ -6435,6 +6435,13 @@
     <string name="discord_guide_tip2">Signing out forgets the session. Incognito mode pauses sharing.</string>
     <!-- r76 Q3b / item 84: Shorts providers -->
     <string name="shorts_title">Shorts</string>
+    <string name="default_speed_anime">Default speed for anime</string>
+    <string name="same_as_default_speed">Same as above</string>
+    <string name="shorts_settings_summary">Short dramas: providers, speed, swipe direction and what plays next</string>
+    <string name="shorts_place_ask">Where should it show?</string>
+    <string name="shorts_place_videos">Videos</string>
+    <string name="shorts_place_shorts">Shorts</string>
+    <string name="shorts_place_both">Both</string>
     <string name="shorts_detail">Short dramas and clips from your Shorts providers</string>
     <string name="not_interested">Not interested</string>
     <string name="shorts_add_extension">Add from your extensions</string>

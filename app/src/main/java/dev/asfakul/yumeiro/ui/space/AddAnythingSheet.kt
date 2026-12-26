@@ -74,6 +74,8 @@ internal sealed interface AddState {
     data object Checking : AddState
     class Found(val detection: UniversalAdd.Detection) : AddState
     class Failed(val message: String) : AddState
+    /** Item 84 F: an extension went in; where its providers show (Videos / Shorts / Both). */
+    class Place(val outcome: UniversalAdd.Outcome) : AddState
 }
 
 /** Typing pause before Yumeiro looks at the link (a paste is checked at once). */
@@ -108,17 +110,29 @@ fun AddAnythingSheet(onDismiss: () -> Unit, onOpenRoute: (String) -> Unit = {}) 
     var state by remember { mutableStateOf<AddState>(AddState.Empty) }
     var adding by remember { mutableStateOf(false) }
     var pasted by remember { mutableStateOf(false) }
+    fun finish(out: UniversalAdd.Outcome) {
+        OnlineRepository.clearCaches()
+        if (out.needsSignIn != null) onOpenRoute(dev.asfakul.yumeiro.ui.navigation.Screen.SourcesHub.route())
+        onDismiss()
+    }
     fun done(out: UniversalAdd.Outcome) {
-        AppMessages.success(ctx, out.message); OnlineRepository.clearCaches()
+        AppMessages.success(ctx, out.message)
+        if (out.extensionKey != null) { state = AddState.Place(out); return }
+        OnlineRepository.clearCaches()
         if (out.needsSignIn != null) onOpenRoute(dev.asfakul.yumeiro.ui.navigation.Screen.SourcesHub.route())
         onDismiss()
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             adding = true
-            val err = runUniversalAdd(ctx, UniversalAddInbox.Item.File(uri)) { done(it) }
+            var placeFor: UniversalAdd.Outcome? = null
+            val err = runUniversalAdd(ctx, UniversalAddInbox.Item.File(uri), onAdded = { if (it.extensionKey != null) placeFor = it }) { done(it) }
             adding = false
-            if (err == null) onDismiss() else state = AddState.Failed(err)
+            when {
+                err != null -> state = AddState.Failed(err)
+                placeFor != null -> state = AddState.Place(placeFor!!)
+                else -> onDismiss()
+            }
         }
     }
     LaunchedEffect(text) {
@@ -149,6 +163,15 @@ fun AddAnythingSheet(onDismiss: () -> Unit, onOpenRoute: (String) -> Unit = {}) 
                 modifier = Modifier.fillMaxWidth().testTag("add_anything_field"),
             )
             Spacer(Modifier.height(12.dp))
+            (state as? AddState.Place)?.let { pl ->
+                PlaceCard { placement ->
+                    val key = pl.outcome.extensionKey.orEmpty()
+                    val names = dev.asfakul.yumeiro.online.ExtensionManager.allProviders()
+                        .filter { dev.asfakul.yumeiro.online.ExtensionManager.extensionOf(it)?.key == key }.map { it.name }
+                    dev.asfakul.yumeiro.shorts.ShortsProviders.placeExtension(ctx, key, placement, names)
+                    finish(pl.outcome)
+                }
+            }
             DetectedCard(state, adding) { d ->
                 scope.launch {
                     adding = true
@@ -194,6 +217,31 @@ private fun FormatChips() {
     }
 }
 
+/** Item 84 F: "Add to Videos / Shorts / Both". Videos is the usual place; Shorts keeps it out of video lists. */
+@Composable
+private fun PlaceCard(onPick: (dev.asfakul.yumeiro.shorts.ShortsProviders.Placement) -> Unit) {
+    val p = LocalMtPalette.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("add_anything_place")) {
+        Text(tr(R.string.shorts_place_ask, "Where should it show?"), color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf(
+                dev.asfakul.yumeiro.shorts.ShortsProviders.Placement.VIDEOS to tr(R.string.shorts_place_videos, "Videos"),
+                dev.asfakul.yumeiro.shorts.ShortsProviders.Placement.SHORTS to tr(R.string.shorts_place_shorts, "Shorts"),
+                dev.asfakul.yumeiro.shorts.ShortsProviders.Placement.BOTH to tr(R.string.shorts_place_both, "Both"),
+            ).forEach { (pl, label) ->
+                Box(
+                    Modifier.weight(1f).clip(yuRound(14)).background(if (pl == dev.asfakul.yumeiro.shorts.ShortsProviders.Placement.VIDEOS) p.accent else p.accent.copy(alpha = 0.14f))
+                        .clickable(role = Role.Button) { onPick(pl) }.padding(vertical = 12.dp).testTag("add_anything_place_" + pl.name.lowercase()),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, color = if (pl == dev.asfakul.yumeiro.shorts.ShortsProviders.Placement.VIDEOS) p.onAccent else p.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun DetectedCard(state: AddState, adding: Boolean, onAdd: (UniversalAdd.Detection) -> Unit) {
     val p = LocalMtPalette.current
@@ -204,6 +252,7 @@ private fun DetectedCard(state: AddState, adding: Boolean, onAdd: (UniversalAdd.
             Spacer(Modifier.width(10.dp))
             Text(tr(R.string.r71_aa_checking, "Checking the link…"), color = p.textSecondary, fontSize = 13.sp)
         }
+        is AddState.Place -> Unit
         is AddState.Failed -> Text(state.message, color = dev.asfakul.yumeiro.ui.theme.DangerTone, fontSize = 13.sp, modifier = Modifier.testTag("add_anything_error"))
         is AddState.Found -> {
             val d = state.detection

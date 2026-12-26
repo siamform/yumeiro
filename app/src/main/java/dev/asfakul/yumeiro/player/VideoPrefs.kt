@@ -119,6 +119,8 @@ object VideoPrefs {
     private val _quality = MutableStateFlow(Quality.AUTO); val quality: StateFlow<Quality> = _quality.asStateFlow()
     private val _audio = MutableStateFlow(AudioDefault.SUB); val audio: StateFlow<AudioDefault> = _audio.asStateFlow()
     private val _speed = MutableStateFlow(1f); val speed: StateFlow<Float> = _speed.asStateFlow()
+    /** r76 Q3b: default speed for anime; 0 = the same as [speed] (Movies & Dramas). Shorts keep their own; live is 1x. */
+    private val _animeSpeed = MutableStateFlow(0f); val animeSpeed: StateFlow<Float> = _animeSpeed.asStateFlow()
     /** #109 item 4: audio languages in order of preference (ISO 639-1); empty = the video's own default track. */
     private val _audioLangs = MutableStateFlow<List<String>>(emptyList()); val audioLangs: StateFlow<List<String>> = _audioLangs.asStateFlow()
     private val _decoder = MutableStateFlow(Decoder.AUTO); val decoder: StateFlow<Decoder> = _decoder.asStateFlow()
@@ -169,6 +171,7 @@ object VideoPrefs {
         _audio.value = enumOf(p.getString("audio", null), AudioDefault.SUB)
         _audioLangs.value = AudioPriority.parse(p.getString("audio_langs", null))
         _speed.value = p.getFloat("speed", 1f).takeIf { it in 0.25f..4f } ?: 1f
+        _animeSpeed.value = p.getFloat("speed_anime", 0f).takeIf { it == 0f || it in 0.25f..4f } ?: 0f
         _decoder.value = enumOf(p.getString("decoder", null), Decoder.AUTO)
         _renderer.value = enumOf(p.getString("renderer", null), Renderer.AUTO)
         _engine.value = enumOf(p.getString("engine", null), Engine.AUTO)
@@ -230,6 +233,14 @@ object VideoPrefs {
     }
     fun setSeekStep(c: Context, sec: Int) { val v = sec.coerceIn(SEEK_STEP_MIN, SEEK_STEP_MAX); _seekStepSec.value = v; edit(c) { putInt("seek_step_sec", v) } }
     fun setSpeed(c: Context, v: Float) { _speed.value = v; edit(c) { putFloat("speed", v) } }
+    fun setAnimeSpeed(c: Context, v: Float) { _animeSpeed.value = v; edit(c) { putFloat("speed_anime", v) } }
+
+    /** Pure (r76 Q3b): the speed a video starts at. Live is always 1x; anime uses its own default when set. */
+    fun startSpeed(general: Float, anime: Float, isAnime: Boolean, isLive: Boolean): Float = when {
+        isLive -> 1f
+        isAnime && anime > 0f -> anime
+        else -> general
+    }
     fun setDecoder(c: Context, v: Decoder) { _decoder.value = v; edit(c) { putString("decoder", v.name) } }
     fun setEngine(c: Context, v: Engine) { _engine.value = v; edit(c) { putString("engine", v.name) } }
     fun setRenderer(c: Context, v: Renderer) { _renderer.value = v; edit(c) { putString("renderer", v.name) } }

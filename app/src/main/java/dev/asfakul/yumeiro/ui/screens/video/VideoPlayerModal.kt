@@ -551,7 +551,11 @@ private fun VideoPlayerModalContent(
             playWhenReady = autoPlayStart
           } else {
             // Round 13: default speed and default quality from Settings → Quality and audio.
-            dev.asfakul.yumeiro.player.VideoPrefs.speed.value.takeIf { it != 1f }?.let { playbackParameters = PlaybackParameters(it) }
+            // r76 Q3b: per content type (Movies & Dramas / Anime); live is put back to 1x once it is known to be live.
+            val anime = dev.asfakul.yumeiro.online.OnlineSession.state.value?.takeIf { it.videoId == video.id }?.detail
+                ?.let { dev.asfakul.yumeiro.online.anime.AnimeIds.isAnime(it) } == true
+            dev.asfakul.yumeiro.player.VideoPrefs.startSpeed(dev.asfakul.yumeiro.player.VideoPrefs.speed.value, dev.asfakul.yumeiro.player.VideoPrefs.animeSpeed.value, anime, isLive = false)
+                .takeIf { it != 1f }?.let { playbackParameters = PlaybackParameters(it); currentSpeed = it }
             // A4K-3: Anime4K (× iterations) and the picture preset / controls, in the defined order, for this title.
             dev.asfakul.yumeiro.player.PictureLook.setTitle(dev.asfakul.yumeiro.player.PictureLook.titleKey(video.title))
             val fx = dev.asfakul.yumeiro.player.PictureChain.effects(dev.asfakul.yumeiro.player.VideoPrefs.anime4k.value, hdr = false)
@@ -1771,7 +1775,9 @@ private fun VideoPlayerModalContent(
                 if (exoPlayer.duration > 0) durationMs = exoPlayer.duration
                 // R29: a jump held while the timeline was a placeholder lands as soon as it turns seekable.
                 if (!repairing && seekReady() == true) queuedSeekMs?.let { q -> queuedSeekMs = null; seekPlayer(q) }
-                isLiveStream = exoPlayer.isCurrentMediaItemLive
+                val nowLive = exoPlayer.isCurrentMediaItemLive
+                if (nowLive && !isLiveStream && exoPlayer.playbackParameters.speed != 1f) { exoPlayer.playbackParameters = PlaybackParameters(1f); currentSpeed = 1f }
+                isLiveStream = nowLive
                 dev.asfakul.yumeiro.player.PlaybackDiagnostics.update {
                     it.copy(durationMs = exoPlayer.duration.takeIf { d -> d > 0 && d != C.TIME_UNSET } ?: it.durationMs, live = exoPlayer.isCurrentMediaItemLive)
                 }

@@ -105,6 +105,11 @@ object SettingsCatalog {
             listOf("cc", "captions", "subs", "opensubtitles", "subdl", "subsource", "language", "aniskip", "introdb", "intro", "outro", "opening", "ending"),
             settings = listOf(tr(R.string.captions_on_by_default, "Captions on by default"), tr(R.string.subtitle_style, "Subtitle style"), tr(R.string.subtitle_search_language, "Subtitle search language"), tr(R.string.skip_intros_outros, "Skip intros & outros"), tr(R.string.skip_automatically, "Skip automatically"))),
 
+        // r76 Q3b: Shorts (own providers, speed, swipe, auto-advance).
+        SHORTS(Group.MEDIA, tr(R.string.shorts_title, "Shorts"), tr(R.string.shorts_settings_summary, "Short dramas: providers, speed, swipe direction and what plays next"),
+            listOf("shorts", "short drama", "reels", "vertical", "swipe", "auto advance", "next episode", "dramabox", "reelshort"),
+            settings = listOf(tr(R.string.shorts_enable, "Show Shorts"), tr(R.string.shorts_speed, "Speed"), tr(R.string.shorts_auto_advance, "Auto-advance"),
+                tr(R.string.shorts_auto_next_ep, "Next episode by itself"), tr(R.string.shorts_sideways, "Swipe sideways instead of up and down"), tr(R.string.shorts_mute_on_open, "Start muted"))),
         MUSIC(Group.MEDIA, tr(R.string.music_sound, "Music & sound"), tr(R.string.hi_res_lossless_or_data_saver, "Hi-Res, lossless or data saver for Wi-Fi and mobile, equalizer, lyrics, Last.fm"),
             listOf("audio", "sound", "eq", "bass", "3d", "virtualizer", "quality", "flac", "lossless", "hi-res", "hires", "dolby", "atmos",
                 "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless", "cache", "offline songs", "queue", "swipe", "play next"),

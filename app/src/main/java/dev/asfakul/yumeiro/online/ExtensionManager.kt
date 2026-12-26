@@ -912,6 +912,7 @@ object ExtensionManager {
             val mine = APIHolder.allProviders.toList().filter { it.sourcePlugin == file.absolutePath }
             mine.forEach { api -> runCatching { api.init() } }
             Log.i(TAG, "Loaded ${ext.internalName}: ${mine.map { it.name }}")
+            dev.asfakul.yumeiro.shorts.ShortsProviders.onExtensionLoaded(context, ext.key, mine.map { it.name })
             LoadInfo(mine.map { it.name }, loaded = true)
         } catch (t: NeedsScreen) {
             removeRegistrations(file.absolutePath)

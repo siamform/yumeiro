@@ -70,6 +70,25 @@ object ShortsProviders {
     fun setPick(context: Context, id: String?) { init(context); save(_state.value.copy(pick = id?.takeIf { it in _state.value.members })) }
 
     /** Takes [id] out of Shorts (and out of Shorts-only, so it is a normal video source again). */
+    private val pending = java.util.concurrent.ConcurrentHashMap<String, Placement>()
+
+    /**
+     * Item 84 F: put every provider of the extension [extensionKey] in [placement]. Providers that are loaded are
+     * placed now; the rest when the extension finishes loading ([onExtensionLoaded]). Videos = nothing to do.
+     */
+    fun placeExtension(context: Context, extensionKey: String, placement: Placement, loadedNames: List<String>) {
+        if (placement == Placement.VIDEOS) { pending.remove(extensionKey); return }
+        pending[extensionKey] = placement
+        if (loadedNames.isNotEmpty()) onExtensionLoaded(context, extensionKey, loadedNames)
+    }
+
+    /** Called by the extension loader with the provider names an extension registered. */
+    fun onExtensionLoaded(context: Context, extensionKey: String, names: List<String>) {
+        val placement = pending.remove(extensionKey) ?: return
+        if (names.isEmpty()) { pending[extensionKey] = placement; return }
+        init(context); save(names.fold(_state.value) { s, n -> placed(s, n, placement) })
+    }
+
     fun remove(context: Context, id: String) { init(context); save(placed(_state.value, id, Placement.VIDEOS)) }
 
     fun placementOf(id: String, s: State = _state.value): Placement = when {

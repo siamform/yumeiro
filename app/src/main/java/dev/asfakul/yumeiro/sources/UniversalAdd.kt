@@ -99,7 +99,8 @@ object UniversalAdd {
         tr(R.string.ua_not_yet, "This is a %1\$s. Yumeiro recognises it, but can't run it in this version yet. Nothing was added.", kind.label)
 
     /** What happened. [needsSignIn] is set for home servers: the user still has to sign in. */
-    data class Outcome(val kind: Kind, val message: String, val needsSignIn: HomeServers.Kind? = null, val url: String? = null)
+    /** [extensionKey]: the installed extension (item 84 F: the sheet then asks Videos / Shorts / Both). */
+    data class Outcome(val kind: Kind, val message: String, val needsSignIn: HomeServers.Kind? = null, val url: String? = null, val extensionKey: String? = null)
 
     /** A link cleaned up, with the kind its scheme already tells (if any). */
     data class Hint(val url: String, val kind: Kind? = null, val shortCode: String? = null)
@@ -377,7 +378,7 @@ object UniversalAdd {
             when (sniff(displayName.orEmpty(), head)) {
                 Kind.CS_PLUGIN -> {
                     val ext = ExtensionManager.installFromFile(context, uri, displayName)
-                    Outcome(Kind.CS_PLUGIN, tr(R.string.ua_installed, "%1\$s installed", ext.name))
+                    Outcome(Kind.CS_PLUGIN, tr(R.string.ua_installed, "%1\$s installed", ext.name), extensionKey = ext.key)
                 }
                 Kind.TACHI_APK -> Outcome(Kind.TACHI_APK, installApk(context, head))
                 Kind.SKY_PLUGIN -> error(notYetMessage(Kind.SKY_PLUGIN))
@@ -402,7 +403,7 @@ object UniversalAdd {
     }
 
     private suspend fun addAs(context: Context, kind: Kind, url: String, body: ByteArray?): Outcome = when (kind) {
-        Kind.CS_PLUGIN -> ExtensionManager.installFromUrl(context, url).let { Outcome(kind, tr(R.string.ua_installed, "%1\$s installed", it.name)) }
+        Kind.CS_PLUGIN -> ExtensionManager.installFromUrl(context, url).let { Outcome(kind, tr(R.string.ua_installed, "%1\$s installed", it.name), extensionKey = it.key) }
         Kind.CS_REPO, Kind.CS_LIST -> ExtensionManager.addRepository(context, url).let { Outcome(kind, tr(R.string.ua_cs_repo_added, "%1\$s added. Its extensions are in the market", it.name)) }
         Kind.ANIYOMI_REPO, Kind.MIHON_REPO, Kind.TACHI_REPO -> {
             val k = when (kind) {

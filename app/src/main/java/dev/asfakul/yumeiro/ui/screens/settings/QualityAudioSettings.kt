@@ -185,6 +185,11 @@ fun QualityAndAudioCard() {
         SettingsDivider()
         ChoiceRow(tr(R.string.default_speed, "Default speed"), "qa_speed", VideoPrefs.SPEEDS, speed, { if (it == 1f) tr(R.string.normal_1x, "Normal (1x)") else "${it}x" }) { VideoPrefs.setSpeed(context, it) }
         SettingsDivider()
+        // r76 Q3b: anime keeps its own default speed (Shorts have theirs in Settings › Shorts; live is always 1x).
+        val animeSpeed by VideoPrefs.animeSpeed.collectAsState()
+        ChoiceRow(tr(R.string.default_speed_anime, "Default speed for anime"), "qa_speed_anime", listOf(0f) + VideoPrefs.SPEEDS, animeSpeed,
+            { if (it == 0f) tr(R.string.same_as_default_speed, "Same as above") else if (it == 1f) tr(R.string.normal_1x, "Normal (1x)") else "${it}x" }) { VideoPrefs.setAnimeSpeed(context, it) }
+        SettingsDivider()
         SettingsToggleRow(tr(R.string.resume_playback, "Resume playback"), tr(R.string.continue_where_you_left_off_off, "Continue where you left off. Off: every video starts from the beginning"), resume, { VideoPrefs.setResume(context, it) }, "qa_resume")
         SettingsDivider()
         VideoAgentRow()

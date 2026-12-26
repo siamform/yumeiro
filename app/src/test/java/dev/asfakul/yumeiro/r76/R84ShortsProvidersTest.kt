@@ -199,5 +199,13 @@ class R84ShortsProvidersTest {
         assertEquals("OK on a button presses the button", ShortsKeys.Action.NONE, ShortsKeys.action(KeyEvent.KEYCODE_DPAD_CENTER, true, false))
     }
 
+    @Test fun m_speedPerContentType() {
+        val v = dev.asfakul.yumeiro.player.VideoPrefs
+        assertEquals("live is always 1x", 1f, v.startSpeed(1.5f, 2f, isAnime = true, isLive = true))
+        assertEquals(2f, v.startSpeed(1.5f, 2f, isAnime = true, isLive = false))
+        assertEquals("anime not set: same as Movies & Dramas", 1.5f, v.startSpeed(1.5f, 0f, isAnime = true, isLive = false))
+        assertEquals(1.5f, v.startSpeed(1.5f, 2f, isAnime = false, isLive = false))
+    }
+
     // endregion
 }
