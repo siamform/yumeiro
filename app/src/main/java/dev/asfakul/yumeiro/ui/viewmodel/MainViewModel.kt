@@ -367,6 +367,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun playVideo(video: VideoItem) = playVideo(video, emptyList())
 
     fun playVideo(videoIn: VideoItem, queue: List<VideoItem>) {
+        dev.asfakul.yumeiro.player.PlaybackSession.opening() // r76: keep a closed player through its grace
         // BUG-1 (D1): YouTube videos and links arrive without a position (IncomingMedia); start them
         // where they were left. Online titles bring their own position from OnlineHistory.
         val start = dev.asfakul.yumeiro.data.ResumeRules.startPosition(videoIn.id, videoIn.playbackPositionMs, repository::savedVideoPosition)

@@ -42,6 +42,7 @@ object IncomingMedia {
      */
     fun open(context: Context, request: StreamRequest, recent: Recent = Recent.NONE, id: String? = null, positionMs: Long = 0L, folder: String? = null) {
         StreamRepository.register(request)
+        dev.asfakul.yumeiro.player.PlaybackSession.opening() // r76: keep a closed player through its grace
         when (recent) {
             Recent.NONE -> Unit
             Recent.LINK -> StreamRepository.addToHistory(context, request)
