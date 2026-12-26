@@ -63,7 +63,8 @@ class R65MpvEngineDeviceTest {
             if (frameAt == 0L && st.uri.contains(saveAs) && st.firstFrame && mpv == wantMpv) frameAt = android.os.SystemClock.elapsedRealtime()
             return st.uri.contains(saveAs) && st.firstFrame && pos >= 2_000 && mpv == wantMpv
         }
-        runCatching { rule.waitUntil(60_000) { done() } }
+        val sampler = MainStallSampler("YuR65Stall").also { it.start() }
+        try { runCatching { rule.waitUntil(60_000) { done() } } } finally { sampler.stop() }
         val st = PlaybackDiagnostics.state.value
         val (pos, mpv, name) = engineState()
         val ok = done()
