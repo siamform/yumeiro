@@ -101,6 +101,8 @@ internal fun addIcon(kind: UniversalAdd.Kind): ImageVector = when (kind) {
  * know which app a link was made for or where its add screen is. A file (.cs3, extension .apk, saved index) works too.
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+// The sheet is one state machine (input, checking, found, place, done); r76 item 84 added the Shorts placement step.
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun AddAnythingSheet(onDismiss: () -> Unit, onOpenRoute: (String) -> Unit = {}) {
     val ctx = LocalContext.current
