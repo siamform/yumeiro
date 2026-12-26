@@ -55,7 +55,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -221,11 +220,15 @@ fun SeasonalSnow(paused: Boolean, modifier: Modifier = Modifier, lights: Boolean
         tv = dev.asfakul.yumeiro.Edition.isTv, lowEnd = dev.asfakul.yumeiro.DeviceClass.lowEnd, powerSave = rememberPowerSave(),
         reducedMotion = dev.asfakul.yumeiro.ui.components.reducedMotion(), snowOn = snowOn,
     )
-    var slow by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val slow by SeasonalSettings.slowSteps.collectAsState()
     if (!active) return
     val moving = !paused && snowOn && SeasonRules.animates(env, slow)
     Box(modifier) {
-        WinterScene(count = if (paused) 0 else SeasonRules.flakes(env, slow), animate = moving, lights = lights, onSlow = { slow++ })
+        WinterScene(count = if (paused) 0 else SeasonRules.flakes(env, slow), animate = moving, lights = lights, onSlow = {
+            SeasonalSettings.noteSlow(context)
+            android.util.Log.i("YuGate", "winter scene: slow frames (${SnowStats.lastAvgFrameMs} ms), step ${SeasonalSettings.slowSteps.value}")
+        })
     }
 }
 

@@ -41,7 +41,7 @@ object SeasonRules {
     const val FLAKES_PHONE = 36
     const val FLAKES_LOW_END = 18
     private const val FLAKES_MIN = 6
-    private const val MAX_SLOW_STEPS = 3
+    const val MAX_SLOW_STEPS = 3
     private const val SEASON_LAST_JAN_DAY = 6
 
     fun inSeason(d: LocalDate): Boolean = d.monthValue == 12 || (d.monthValue == 1 && d.dayOfMonth <= SEASON_LAST_JAN_DAY)
@@ -89,6 +89,15 @@ object SeasonalSettings {
     val snow: StateFlow<Boolean> = _snow.asStateFlow()
     private val _message = MutableStateFlow(true)
     val message: StateFlow<Boolean> = _message.asStateFlow()
+    private val _slowSteps = MutableStateFlow(0)
+
+    /**
+     * The frame guard's step-downs on this phone, kept across starts. It used to live in the composition, so every cold
+     * start and every return to Home ran the full scene again for 3 x 90 slow frames while the app was starting (gate
+     * 51963103459, api36: a 4 s render stall and an ANR in R77's cold-start loop). Changing the mode or the Snowfall
+     * switch starts it fresh.
+     */
+    val slowSteps: StateFlow<Int> = _slowSteps.asStateFlow()
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(
         dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, PREFS), Context.MODE_PRIVATE,
@@ -99,10 +108,18 @@ object SeasonalSettings {
         _mode.value = SeasonMode.of(p.getString("mode", null))
         _snow.value = p.getBoolean("snow", true)
         _message.value = p.getBoolean("message", true)
+        _slowSteps.value = p.getInt("slow_steps", 0).coerceIn(0, SeasonRules.MAX_SLOW_STEPS)
     }
 
-    fun setMode(c: Context, m: SeasonMode) { _mode.value = m; prefs(c).edit().putString("mode", m.code).apply() }
-    fun setSnow(c: Context, on: Boolean) { _snow.value = on; prefs(c).edit().putBoolean("snow", on).apply() }
+    fun setMode(c: Context, m: SeasonMode) { _mode.value = m; _slowSteps.value = 0; prefs(c).edit().putString("mode", m.code).putInt("slow_steps", 0).apply() }
+    fun setSnow(c: Context, on: Boolean) { _snow.value = on; _slowSteps.value = 0; prefs(c).edit().putBoolean("snow", on).putInt("slow_steps", 0).apply() }
+
+    /** The frame guard saw slow frames: one step calmer, now and on the next starts. */
+    fun noteSlow(c: Context) {
+        val n = (_slowSteps.value + 1).coerceAtMost(SeasonRules.MAX_SLOW_STEPS)
+        _slowSteps.value = n
+        runCatching { prefs(c).edit().putInt("slow_steps", n).apply() }
+    }
     fun setMessage(c: Context, on: Boolean) { _message.value = on; prefs(c).edit().putBoolean("message", on).apply() }
 
     fun lastGreetingDay(c: Context): Long = runCatching { prefs(c).getLong("greeted", -1L) }.getOrDefault(-1L)

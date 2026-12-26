@@ -155,6 +155,9 @@ object PlaybackSession {
     @Volatile var reused = 0; private set
     @Volatile var resumedCount = 0; private set
 
+    /** When a screen last let its player go and the grace began (uptime ms; the device test times its reopen by it). */
+    @Volatile var detachedAt = 0L; private set
+
     @VisibleForTesting
     var factory: (Context, String, () -> String) -> ExoPlayer = { c, uri, now -> StreamMediaFactory.createPlayer(c, uri, now) }
 
@@ -229,6 +232,7 @@ object PlaybackSession {
     fun detach(lease: Lease) {
         if (lease.revoked || current !== lease) return
         lease.detached = true
+        detachedAt = android.os.SystemClock.uptimeMillis()
         lease.cancelTimers()
         runCatching { lease.player.pause() }
         main.removeCallbacks(releaseLater)

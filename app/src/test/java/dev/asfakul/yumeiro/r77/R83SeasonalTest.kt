@@ -159,6 +159,21 @@ class R83SeasonalTest {
     }
 
     /** r76 gate (tv-api24 stall): the date comes from the platform calendar and matches java.time's today. */
+    @Test fun frameGuardStepsAreKeptAcrossStartsAndResetBySwitches() {
+        SeasonalSettings.setSnow(c, true)
+        assertEquals(0, SeasonalSettings.slowSteps.value)
+        repeat(5) { SeasonalSettings.noteSlow(c) }
+        assertEquals(SeasonRules.MAX_SLOW_STEPS, SeasonalSettings.slowSteps.value)
+        SeasonalSettings.load(c) // a new start reads the same decision back
+        assertEquals(SeasonRules.MAX_SLOW_STEPS, SeasonalSettings.slowSteps.value)
+        assertFalse(SeasonRules.animates(phone, SeasonalSettings.slowSteps.value))
+        SeasonalSettings.setMode(c, SeasonMode.AUTO)
+        SeasonalSettings.load(c)
+        assertEquals(0, SeasonalSettings.slowSteps.value)
+        SeasonalSettings.noteSlow(c); SeasonalSettings.setSnow(c, true); SeasonalSettings.load(c)
+        assertEquals(0, SeasonalSettings.slowSteps.value)
+    }
+
     @Test fun platformTodayMatchesLocalDate() {
         val before = LocalDate.now()
         val got = platformToday()
