@@ -978,6 +978,7 @@ fun MTPlayerApp(
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.CLOUD -> navigateSub(Screen.Cloud.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.OFFLINE -> navigateSub(Screen.Downloads.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.AUDIO_STORIES -> navigateSub(Screen.AudioStories.route)
+            dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SHORTS -> navigateSub(Screen.Shorts.route)
             dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.NETWORK_STREAM -> {
                 dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch.openLink()
                 openVideos(dev.asfakul.yumeiro.ui.screens.online.VideoSource.LIVE)
@@ -1731,6 +1732,10 @@ fun MTPlayerApp(
                     }
                     page(subPad, Screen.AudioStories.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.audiostory.AudioStoriesScreen(onBack = popSub, onPlay = { t, q -> viewModel.playTrack(t, q) }) }
+                    }
+                    // r76 Q3b / item 84: Shorts from the person's Shorts providers.
+                    page(subPad, Screen.Shorts.route) {
+                        OpaquePage { dev.asfakul.yumeiro.ui.screens.shorts.ShortsScreen(onBack = popSub) }
                     }
                     page(subPad, Screen.AiPersonal.route) {
                         OpaquePage { dev.asfakul.yumeiro.ui.screens.settings.AiPersonalScreen(onBack = popSub) }

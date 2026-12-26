@@ -72,7 +72,7 @@ fun SourceHealthScreen(onBack: () -> Unit) {
     // Keyed on the engine: opened before the extensions finished loading, this used to stay
     // "No sources installed yet" for the whole visit.
     val engine by ExtensionManager.state.collectAsState()
-    val apis = remember(engine.generation, engine.ready) { if (engine.ready) ExtensionManager.providers().sortedBy { it.name.lowercase() } else emptyList() }
+    val apis = remember(engine.generation, engine.ready) { if (engine.ready) ExtensionManager.allProviders().sortedBy { it.name.lowercase() } else emptyList() }
     val results = remember { mutableStateMapOf<String, Health>() }
     var running by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(0) }

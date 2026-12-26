@@ -68,7 +68,7 @@ private fun LogoOverrideDialog(onDone: () -> Unit) {
     var provider by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     val names = remember {
-        runCatching { dev.asfakul.yumeiro.online.ExtensionManager.providers().map { it.name } }.getOrDefault(emptyList()).distinct().sorted()
+        runCatching { dev.asfakul.yumeiro.online.ExtensionManager.allProviders().map { it.name } }.getOrDefault(emptyList()).distinct().sorted()
     }
     val matches = remember(provider, names) { names.filter { it.contains(provider.trim(), ignoreCase = true) && it != provider }.take(6) }
     val valid = provider.trim() in names && cleanLogoUrl(url) != null

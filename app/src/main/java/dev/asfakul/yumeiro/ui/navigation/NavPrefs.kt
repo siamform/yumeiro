@@ -96,6 +96,8 @@ object NavPrefs {
         AUDIO_STORIES("audio_stories", tr(R.string.r71_audio_stories, "Audio stories"), tr(R.string.r71_audio_stories_detail, "Audiobooks, narrated stories and radio dramas"), nav("audio_stories", tr(R.string.r71_stories_short, "Stories"), androidx.compose.material.icons.Icons.Filled.Headphones, androidx.compose.material.icons.Icons.Outlined.OutlinedHeadphones)),
         // 22-Dec item 23: the Offline gallery (every download and the phone's own videos and music), in Yumeiro Space.
         OFFLINE("offline", tr(R.string.r71_offline_gallery, "Offline gallery"), tr(R.string.r71_offline_gallery_detail, "Downloaded movies, series, videos and songs"), nav("offline", tr(R.string.offline, "Offline"), androidx.compose.material.icons.Icons.Filled.DownloadForOffline, androidx.compose.material.icons.Icons.Outlined.OutlinedDownloadForOffline)),
+        // r76 Q3b / item 84: Shorts from the person's own Shorts providers (Yumeiro Space and the bar).
+        SHORTS("shorts", tr(R.string.shorts_title, "Shorts"), tr(R.string.shorts_detail, "Short dramas and clips from your Shorts providers"), nav("shorts", tr(R.string.shorts_title, "Shorts"), dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01Duo, dev.asfakul.yumeiro.ui.icons.HugeIcons.Video01)),
         CLOUD("cloud", tr(R.string.ytg_cloud, "YTG Cloud"), tr(R.string.ytg_cloud_summary, "Save downloads to your own Telegram and play them from there"), nav("cloud", tr(R.string.ytg_cloud, "YTG Cloud"), androidx.compose.material.icons.Icons.Filled.Cloud, androidx.compose.material.icons.Icons.Outlined.OutlinedCloud)),
         ;
         companion object {

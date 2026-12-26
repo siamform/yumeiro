@@ -26,6 +26,7 @@ object PrefsWarmup {
         "online",
         "pinned_extensions",
         "extension_order", // 22-Dec item 38: ExtensionOrder.init
+        "shorts_providers", // item 84: ShortsProviders.init
         "download_settings",
         "provider_overrides",
         // Second StrictMode pass (device run 43629395323):

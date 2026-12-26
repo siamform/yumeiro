@@ -470,6 +470,8 @@ object Profiles {
         "yt_history", "online_settings", "private_vault", "pinned_extensions", "pinned_playlists", "upcoming",
         // 22-Dec item 38: the profile's own extension order in "Show videos from".
         "extension_order",
+        // Item 84: the profile's own Shorts providers (list, Shorts-only, on/off, pick).
+        "shorts_providers", "shorts_rest", "shorts_settings",
         // B19 (GH-47): searches, saved and visited websites, site sign-in marks, Play Link / Live TV recents and
         // episode marks are the profile's own too (they were shared by every profile).
         "online", "search_recent", "yu_sites", "yu_sites_recent", "site_logins", "mt_streams", "live_tv", "episode_seen",

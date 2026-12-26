@@ -531,7 +531,7 @@ private fun InstalledCard(
     // F7: the extension's clone sites are listed with it (they share its file).
     val cloneTick by dev.asfakul.yumeiro.online.SiteClones.versionFlow.collectAsState()
     val apis = remember(info.loaded, info.providers, cloneTick) {
-        ExtensionManager.providers().filter { it.name in info.providers || dev.asfakul.yumeiro.online.SiteClones.originOf(it.name) in info.providers }
+        ExtensionManager.allProviders().filter { it.name in info.providers || dev.asfakul.yumeiro.online.SiteClones.originOf(it.name) in info.providers }
     }
     var cloneOf by remember { mutableStateOf<com.lagradost.cloudstream3.MainAPI?>(null) }
     LaunchedEffect(ext.fileName) { report = ExtensionManager.reportFor(context, ext) }

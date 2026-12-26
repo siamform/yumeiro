@@ -64,6 +64,7 @@ object NavActive {
             NavPrefs.Shortcut.CLOUD -> r == Screen.Cloud.route
             NavPrefs.Shortcut.OFFLINE -> r == Screen.Downloads.route
             NavPrefs.Shortcut.AUDIO_STORIES -> r == Screen.AudioStories.route
+            NavPrefs.Shortcut.SHORTS -> r == Screen.Shorts.route
         }
     }
 

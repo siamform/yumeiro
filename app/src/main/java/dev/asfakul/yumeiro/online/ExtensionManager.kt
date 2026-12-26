@@ -281,7 +281,7 @@ object ExtensionManager {
             // as it is loaded (pinned first), and the next files are opened while the current one loads.
             // 22-Dec item 38: then the person's own extension order, so the first ones they ordered are ready first.
             val pins = runCatching {
-                PinnedExtensions.init(context); ExtensionOrder.init(context)
+                PinnedExtensions.init(context); ExtensionOrder.init(context); dev.asfakul.yumeiro.shorts.ShortsProviders.init(context)
                 (PinnedExtensions.pins.value + ExtensionOrder.order.value).distinct()
             }.getOrDefault(emptyList())
             val order = if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.E4_SPEED_ORDER)) {
@@ -333,7 +333,16 @@ object ExtensionManager {
      * (several times per frame on Home, Yumix and Search); rebuilding it on every call was the cost behind the
      * 2.0.0 touch freeze (FREEZE-1).
      */
-    fun providers(): List<MainAPI> = providerMemo.get(providerStamp()) { buildProviders() }
+    fun providers(): List<MainAPI> = videoMemo.get(providerStamp()) {
+        // Item 84: Shorts-only providers never show in regular video lists (Home, Yumix, Search, pickers…).
+        dev.asfakul.yumeiro.shorts.ShortsProviders.videosOnly(allProviders(), dev.asfakul.yumeiro.shorts.ShortsProviders.state.value) { it.name }
+    }
+
+    /**
+     * Item 84: every loaded provider, Shorts-only ones included. For the Shorts engine, the Extensions screen and
+     * name lookups (a Shorts title still opens with its provider); regular video lists use [providers].
+     */
+    fun allProviders(): List<MainAPI> = providerMemo.get(providerStamp()) { buildProviders() }
 
     /**
      * COUNT-1: the sources that feed Yumix (one extension package can add several, and built-in sources count
@@ -346,6 +355,7 @@ object ExtensionManager {
         else ExtensionOrder.sorted(providers().filterNot { (!adultOn || adultPrivate) && AdultContent.isAdultApi(it.name) }) { it.name }
 
     private val providerMemo = StampMemo<List<MainAPI>>()
+    private val videoMemo = StampMemo<List<MainAPI>>()
 
     private fun buildProviders(): List<MainAPI> {
         val enabled = _state.value.installed.filter { it.enabled }.map { it.key }.toSet()
@@ -389,9 +399,9 @@ object ExtensionManager {
     /** Called by [dev.asfakul.yumeiro.sources.SourceHub] when bridged sources change, so screens reload. */
     fun bumpGeneration() = _state.update { it.copy(generation = it.generation + 1) }
 
-    fun provider(name: String): MainAPI? = providers().firstOrNull { it.name == name }
+    fun provider(name: String): MainAPI? = allProviders().firstOrNull { it.name == name }
         // OWN-13: titles saved under "Yumeiro Drama" / "Yumeiro Classics" open with the one "Yumeiro" source.
-        ?: dev.asfakul.yumeiro.sources.hub.YumeiroHub.aliasOf(name)?.let { alias -> providers().firstOrNull { it.name == alias } }
+        ?: dev.asfakul.yumeiro.sources.hub.YumeiroHub.aliasOf(name)?.let { alias -> allProviders().firstOrNull { it.name == alias } }
 
     /**
      * FREEZE-1: changes whenever [providers] can change: engine state, bridged sources, loaded CloudStream

@@ -32,7 +32,8 @@ internal object SecretsBackup {
     internal fun nameOk(n: String) = !neverBackedUp(n) && (n in FIXED || (n.startsWith("secret:") && n.length in 8..96 && n.drop(7).all { it.isLetterOrDigit() || it in "_.:-" }))
 
     /** r76 DRP: the Discord session never leaves the phone, not even inside a password-locked backup. */
-    internal fun neverBackedUp(n: String) = n.startsWith("secret:discord_")
+    // Item 84: a Shorts REST provider's own API key stays on the phone too.
+    internal fun neverBackedUp(n: String) = n.startsWith("secret:discord_") || n.startsWith("secret:shorts_rest_key")
 
     /** "secret:ai_key_p<id>" → id; null for other secrets. */
     internal fun aiProfileOf(n: String): String? = n.takeIf { it.startsWith("secret:ai_key_p") }?.removePrefix("secret:ai_key_p")

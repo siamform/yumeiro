@@ -68,7 +68,7 @@ object ExtensionLabels {
     }.getOrNull()
 
     /** Item 79: [repoOf] for a provider known only by its shown name (player source groups, Source Status). */
-    fun repoOfName(name: String): String? = runCatching { ExtensionManager.providers().firstOrNull { it.name == name } }.getOrNull()?.let(::repoOf)
+    fun repoOfName(name: String): String? = runCatching { ExtensionManager.allProviders().firstOrNull { it.name == name } }.getOrNull()?.let(::repoOf)
 
     private const val BRIDGE = "yumeiro-bridge:"
 }
