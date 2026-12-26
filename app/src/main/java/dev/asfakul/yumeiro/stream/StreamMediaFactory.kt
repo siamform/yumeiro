@@ -187,7 +187,8 @@ object StreamMediaFactory {
         // player was created still gets its Referer / Cookie / token headers.
         val http = RequestAwareHttpFactory(appContext, defaultUa) { StreamRepository.requestFor(uriNow()) }
         // HLS playlists pass through the ad-break filter (the mid-stream "black screen" ads).
-        val adFilter = AdFilterDataSource.Factory(DefaultDataSource.Factory(appContext, http))
+        // r77: local files are read 64 KB at a time (LocalReadAheadDataSource), not a few bytes per system call.
+        val adFilter = AdFilterDataSource.Factory(LocalReadAheadDataSource.Factory(DefaultDataSource.Factory(appContext, http)))
         return MediaChain(http, adFilter, SafeSubtitleDataSource.Factory(adFilter))
     }
 
