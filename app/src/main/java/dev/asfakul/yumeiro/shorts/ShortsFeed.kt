@@ -28,6 +28,12 @@ import kotlinx.coroutines.withTimeout
  * time (a few at once), then shows them one provider after another in the person's order (round-robin), so the first
  * provider leads and none floods the feed. Only through [ShortsSource]: no provider-specific code here.
  *
+ * Item 84 E/J ("provider priority = the order set in the selector"): the first titles are shown once every provider
+ * has answered or [orderWaitMs] has passed, whichever comes first. Without this the fastest provider took every slot
+ * of the first window, so the order was ignored and, on low-RAM phones (one Short prepared ahead), the person's first
+ * provider was not asked at all until they swiped past the faster one's titles. A provider slower than the wait
+ * joins at the end as before (append-only: what is on screen never moves).
+ *
  * A provider that is down, slow or broken is skipped ("Do NOT crash if a provider is down — skip it"): its error is
  * kept in [status], its breaker ([CircuitBreaker.Kind.SOURCE_FETCH], the one Source Status shows) counts the
  * failure, and an open breaker means it is not asked at all until the probe. A title that cannot play is skipped too.
@@ -39,6 +45,7 @@ class ShortsFeed(
     private val titlesTimeoutMs: Long = TITLES_MS,
     /** Providers do network and disk work: never on the screen's (main) thread. Tests pass their own. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val orderWaitMs: Long = ORDER_WAIT_MS,
 ) {
     enum class Health { LOADING, OK, EMPTY, FAILED, SKIPPED }
     data class Status(val id: String, val name: String, val health: Health, val error: String? = null)
@@ -60,10 +67,14 @@ class ShortsFeed(
 
     private var job: Job? = null
 
+    /** False until every provider answered or [orderWaitMs] passed: until then nothing is shown (see the class doc). */
+    @Volatile private var ordered = false
+
     fun start() {
         if (job != null) return
         val gate = Semaphore(PARALLEL)
         job = scope.launch {
+            launch { kotlinx.coroutines.delay(orderWaitMs); ordered = true; reveal(0) }
             sources.forEach { src ->
                 launch {
                     if (!breaker.allow(src.id)) { note(src, Health.SKIPPED, "Paused after repeated failures"); return@launch }
@@ -95,6 +106,7 @@ class ShortsFeed(
      * [AHEAD] titles after [index]. Called as the pager settles and whenever a provider answers.
      */
     fun reveal(index: Int) {
+        if (!ordered) { if (settled) ordered = true else return }
         val add = synchronized(queues) { take(queues, (index + AHEAD + 1) - _items.value.size) }
         if (add.isNotEmpty()) _items.update { it + add }
     }
@@ -115,6 +127,8 @@ class ShortsFeed(
     companion object {
         const val TITLES_MS = 30_000L
         const val PARALLEL = 3
+        /** Longest wait for the providers ahead in the person's order before the first Short is shown. */
+        const val ORDER_WAIT_MS = 1_500L
         /** Titles kept ready after the one on screen. */
         const val AHEAD = 4
 

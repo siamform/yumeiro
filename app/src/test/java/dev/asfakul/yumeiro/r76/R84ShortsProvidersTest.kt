@@ -24,6 +24,7 @@ import dev.asfakul.yumeiro.stream.StreamRequest
 import dev.asfakul.yumeiro.ui.screens.shorts.ShortsKeys
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -101,8 +102,8 @@ class R84ShortsProvidersTest {
         val b = Fake("B", listOf(t("B", "1")))
         val feed = ShortsFeed(this, listOf(a, down, b), breaker, io = here())
         feed.start(); advanceUntilIdle()
-        // The first provider to answer fills the window at once (first video plays at once); the rest join after.
-        assertEquals(listOf("A|1", "A|2", "A|3", "B|1"), feed.items.value.map { it.key })
+        // Item 84 E: every provider answered, so the window follows the person's order, one per provider per round.
+        assertEquals(listOf("A|1", "B|1", "A|2", "A|3"), feed.items.value.map { it.key })
         assertEquals(ShortsFeed.Health.FAILED, feed.status.value.getValue("Down").health)
         assertTrue(feed.settled)
         feed.stop()
@@ -125,11 +126,26 @@ class R84ShortsProvidersTest {
         val feed = ShortsFeed(this, listOf(slow, Fake("A", listOf(t("A", "1"), t("A", "2")))), CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH), io = here())
         // runCurrent, not advanceUntilIdle: idling would jump virtual time past the 30 s titles timeout and drop Slow.
         feed.start(); runCurrent()
+        // Slow is first in the order: nothing is shown until it answers or the order wait passes.
+        assertTrue("shown before the order wait", feed.items.value.isEmpty())
+        advanceTimeBy(ShortsFeed.ORDER_WAIT_MS + 1); runCurrent()
         val before = feed.items.value.map { it.key }
         assertEquals(listOf("A|1", "A|2"), before)
         gate.complete(Unit); runCurrent()
         assertEquals("append-only", before, feed.items.value.map { it.key }.take(2))
         assertTrue("Slow|1" in feed.items.value.map { it.key })
+    }
+
+    @Test fun f2_theFirstProviderLeadsEvenWhenAnotherAnswersFirst() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val a = Fake("A", listOf(t("A", "1"), t("A", "2")), gate = gate)
+        val b = Fake("B", listOf(t("B", "1"), t("B", "2")))
+        val feed = ShortsFeed(this, listOf(a, b), CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH), io = here())
+        feed.start(); runCurrent()
+        assertTrue("B answered first but A leads", feed.items.value.isEmpty())
+        gate.complete(Unit); runCurrent()
+        assertEquals(listOf("A|1", "B|1", "A|2", "B|2"), feed.items.value.map { it.key })
+        feed.stop()
     }
 
     @Test fun g_takeIsRoundRobin() {

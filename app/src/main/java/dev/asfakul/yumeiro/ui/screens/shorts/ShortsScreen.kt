@@ -142,7 +142,11 @@ fun ShortsScreen(onBack: () -> Unit) {
                 TextButton(onClick = { showProviders = true }) { Text(tr(R.string.shorts_providers, "Shorts providers")) }
             }
             items.isEmpty() -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(40.dp).testTag("shorts_loading"), color = Color.White)
-            else -> ShortsPagerView(feed, items, settings, onBack, onControls = { showControls = true }, onProviders = { showProviders = true }, onSettings = { showSettings = true }, controlsOpen = showControls, onControlsClosed = { showControls = false })
+            // A new feed (pick, order, switches or providers changed) starts a new pager: its effects, links and
+            // page belong to that feed, so nothing from the old list is reused by index or asked of the old feed.
+            else -> androidx.compose.runtime.key(feed) {
+                ShortsPagerView(feed, items, settings, onBack, onControls = { showControls = true }, onProviders = { showProviders = true }, onSettings = { showSettings = true }, controlsOpen = showControls, onControlsClosed = { showControls = false })
+            }
         }
         if (items.isEmpty()) Row(Modifier.fillMaxWidth().safeDrawingPadding().padding(4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("shorts_back")) { Icon(Icons.Default.ArrowBack, tr(R.string.close_shorts, "Close Shorts"), tint = Color.White) }

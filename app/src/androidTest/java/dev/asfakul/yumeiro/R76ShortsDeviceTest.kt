@@ -156,8 +156,10 @@ class R76ShortsDeviceTest {
         // Back to all providers while the page is open: the feed is rebuilt at once.
         streamed.clear()
         inst.runOnMainSync { ShortsProviders.setPick(ctx, null) }
+        // Item 84 E: A is first in the person's order, so the rebuilt feed opens on A's first title. (The old tree's
+        // shorts_frame_0 is still on screen for a moment, so the frame is checked only after A was asked.)
+        assertTrue("after the change A was not asked", runCatching { compose.waitUntil(20_000) { "r76a-0#0" in streamed }; true }.getOrDefault(false))
         assertTrue("after the change the feed did not play", waitTag("shorts_frame_0", 30_000))
-        assertTrue("after the change A was not asked", runCatching { compose.waitUntil(20_000) { streamed.any { it.startsWith("r76a") } }; true }.getOrDefault(false))
         log("R76_SHORTS pick streamed=$streamed")
     }
 

@@ -207,7 +207,9 @@ class R85DownloaderDeviceTest {
         assertEquals("paused at 40 %", Status.PAUSED, OnlineDownloads.get(id)?.status)
         delay(1_500)
         val kept = OnlineDownloads.get(id)!!.bytes
-        s.perConnBytesPerSec = 0
+        // Stays throttled after the resume: unthrottled, the last ~80 MB came in under one 200 ms poll on API 36
+        // (run 51985829216: DONE, sent 1.038 x size, but the RUNNING sample with its first byte count was missed).
+        s.perConnBytesPerSec = 3L * 1024 * 1024
         OnlineDownloads.start(ctx, id)
         var firstAfter = -1L
         val item = await(id, 5 * 60_000L) { if (firstAfter < 0 && it.status == Status.RUNNING && it.bytes > 0) firstAfter = it.bytes }
