@@ -139,8 +139,13 @@ class SettingsWalkDeviceTest {
 
     /** Brings [tag] on screen (scrolls the lists item by item) and returns its state, or null. */
     private fun find(tag: String): Boolean? {
+        // r77 (api36 run 52049397489): a LazyColumn composes the next item ahead (prefetch) without placing it, and
+        // its switches are in the tree. Reading one of those said "found" while it was off screen: the click missed
+        // ("could not go back") and performScrollTo on the unplaced node never settled (waitForIdle hung 12 min).
+        // Only a placed switch counts; otherwise the list is stepped until it is.
         fun now(): Boolean? = runCatching {
-            rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().firstOrNull()
+            rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes()
+                .firstOrNull { n -> generateSequence(n) { it.parent }.all { it.layoutInfo.isPlaced } }
                 ?.config?.getOrElseNullable(SemanticsProperties.ToggleableState) { null }?.let { it == ToggleableState.On }
         }.getOrNull()
         now()?.let { return it }
