@@ -1129,6 +1129,7 @@ private fun YumixScrollTop(listState: androidx.compose.foundation.lazy.LazyListS
         val seen = YumixHeader.topAsks.value
         YumixHeader.topAsks.collect { n ->
             if (n == seen) return@collect
+            android.util.Log.d("YuScrollMem", "yumix top ask $n (seen $seen) first=${listState.firstVisibleItemIndex}")
             runCatching {
                 if (listState.firstVisibleItemIndex > 6) listState.scrollToItem(3)
                 listState.animateScrollToItem(0)

@@ -76,6 +76,7 @@ class GroupR33YumixBackDeviceTest {
         repeat(4) {
             rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
             settle(1_200)
+            log("R33BACK swipe ${it + 1} scroll=${scrollValue()} cards=${cards().size} drag=${runCatching { rule.onAllNodesWithTag("online_home_list", true).fetchSemanticsNodes().first().boundsInRoot }.getOrNull()}")
         }
         wait("a poster on screen after scrolling", 60_000) { cards().keys.any { it.isNotEmpty() } }
         settle(2_000)
