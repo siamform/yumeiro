@@ -57,6 +57,13 @@ class GroupR33YumixBackDeviceTest {
             .config[SemanticsProperties.VerticalScrollAxisRange].value()
     }.getOrDefault(-1f)
 
+    /** r77 diagnostics: test tags on the path from the root to the focused node (TV: where Back put the D-pad focus). */
+    private fun focusedTags(): String = runCatching {
+        rule.onAllNodes(androidx.compose.ui.test.isFocused(), true).fetchSemanticsNodes().joinToString(";") { n ->
+            generateSequence(n) { it.parent }.mapNotNull { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null } }.toList().reversed().joinToString(">")
+        }.ifEmpty { "none" }
+    }.getOrDefault("?")
+
     private fun skeletons() = listOf("poster_row_skeleton", "online_row_skeleton", "poster_skeleton").filter { has(it) }
 
     @Test fun a_backFromStreamDetailsKeepsYumixWhereItWas() {
@@ -86,6 +93,7 @@ class GroupR33YumixBackDeviceTest {
             // before OK opens it, so "where it was" is the screen with that card focused.
             rule.onAllNodesWithTag("online_poster", true)[i].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.RequestFocus)
             settle(1_500)
+            log("R33BACK focus after RequestFocus: ${focusedTags()}")
         }
         val before = cards(); val sBefore = scrollValue()
         log("R33BACK before scroll=$sBefore cards=${before.size} ${before.entries.take(6)}")
@@ -111,7 +119,7 @@ class GroupR33YumixBackDeviceTest {
                 val c = cards(); val s = scrollValue(); val sk = skeletons()
                 if (sk.isNotEmpty()) sawSkeleton = true
                 if (firstBack == null && c.isNotEmpty()) { firstBack = c; firstScroll = s }
-                samples += "${SystemClock.uptimeMillis() - t0}ms scroll=$s cards=${c.size} sk=$sk"
+                samples += "${SystemClock.uptimeMillis() - t0}ms scroll=$s cards=${c.size} sk=$sk focus=${focusedTags()}"
             }
             SystemClock.sleep(150)
         }
