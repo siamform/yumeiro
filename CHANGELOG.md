@@ -41,6 +41,11 @@ are now in [`licenses/`](licenses/).
 - Yumix remembers the section you picked (for example Series) and the scroll position when you come back from a title.
 - Preferred audio languages (Settings > Quality and audio): the player picks the first language on your list that the
   video has.
+- Subtitles from speech (subtitle menu) for videos that have none: offline on the phone after a one-time download of
+  a small speech model, or with your own Yumeiro AI provider's speech-to-text, with an optional translated track.
+  They come back the next time you play the video.
+- MiruTime plugins: add a MiruTime index.yaml or a single .lua file (also from your phone's storage); novel, manga and
+  video plugins run in a sandbox with no access to your files, apps or home network.
 
 ### Changed
 - Providers, Add-ons and Library settings are grouped, with shortcuts at the top, instead of long lists of cards.
