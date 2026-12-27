@@ -39,7 +39,10 @@ import java.io.File
  *
  * Not walked (they open system prompts or need an account): 18+ (confirm dialog), App lock and
  * Hide in recents (device lock prompt), UnifiedPush (needs the ntfy app), Last.fm scrobbling (only
- * shown when signed in), navigation-bar tabs (change the bar the test uses).
+ * shown when signed in), navigation-bar tabs (change the bar the test uses), and Perf mode (debug
+ * builds only, item 73 J: by design it is never saved, so phase b has nothing to read back, and while
+ * on its FPS overlay redraws every frame, so Compose never goes idle; PR #111 runs 52026377854,
+ * 52026538982, 52030052292 timed out right after this click; R73PerfTest covers it).
  * `scripts/device-check.sh` runs both phases. Log tag YuSettingsWalk.
  */
 @RunWith(AndroidJUnit4::class)
@@ -55,7 +58,7 @@ class SettingsWalkDeviceTest {
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun pause(ms: Long) { val until = System.currentTimeMillis() + ms; runCatching { rule.waitUntil(ms + 2_000) { System.currentTimeMillis() > until } } }
 
-    private val skip = setOf("setting_adult", "privacy_lock", "privacy_hide_recents", "toggle_push_alerts", "lastfm_scrobble_toggle")
+    private val skip = setOf("setting_adult", "privacy_lock", "privacy_hide_recents", "toggle_push_alerts", "lastfm_scrobble_toggle", "perf_mode_switch")
     private fun skipped(tag: String) = tag in skip || tag.startsWith("nav_settings_tab_")
 
     private class Page(val name: String, val open: List<String>, val backs: Int)
