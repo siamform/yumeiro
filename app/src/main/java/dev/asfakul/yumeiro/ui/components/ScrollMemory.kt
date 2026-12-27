@@ -111,6 +111,27 @@ object ScrollMemory {
     }
     const val MAX_ANCHOR_MOVES = 4
 
+    /** A laid-out card: string key, offset and size (px). */
+    data class Placed(val key: String, val offset: Int, val size: Int)
+
+    private fun placed(state: LazyListState): List<Placed> =
+        state.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.let { Placed(it, i.offset, i.size) } }
+
+    /**
+     * Pure rule (r77): the list was scrolled between two layouts by someone other than the anchor. A scroll moves every
+     * card still on screen by the same distance and changes no size; content that loads or collapses (what the anchor
+     * is there for, r33 item 29) changes a size, or replaces every card (skeletons), and is not a scroll.
+     */
+    fun scrolledByOther(before: List<Placed>?, now: List<Placed>): Boolean {
+        if (before == null) return false
+        val was = before.associateBy { it.key }
+        val both = now.mapNotNull { n -> was[n.key]?.let { it to n } }
+        if (both.isEmpty()) return false
+        if (both.any { (b, n) -> b.size != n.size }) return false
+        val d = both.first().let { (b, n) -> n.offset - b.offset }
+        return d != 0 && both.all { (b, n) -> n.offset - b.offset == d }
+    }
+
     private fun onScreen(state: LazyListState): List<Pair<String, Int>> =
         state.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.let { it to i.offset } }
 
@@ -127,11 +148,19 @@ object ScrollMemory {
             kotlinx.coroutines.coroutineScope {
                 val watch = launch {
                     val follow = AnchorFollow(left)
+                    var last: List<Placed>? = null
                     withTimeoutOrNull(ANCHOR_WATCH_MS) {
-                        snapshotFlow { onScreen(state) }.collect { now ->
-                            val shift = follow.next(now)
-                            if (shift != null) state.scrollBy(shift.toFloat())
+                        snapshotFlow { placed(state) }.collect { now ->
+                            // r77: a scroll that isn't ours (a group chip, TalkBack or a test scrolling to an item, a TV
+                            // D-pad bring-into-view) ends the watch, the way a drag does; following the old card then
+                            // pulled the list back under the person's tap (PR #111 run 52039960719: Settings home
+                            // returned to Providers after scrolling to the top, so the tap meant for Privacy opened
+                            // Title pages).
+                            if (scrolledByOther(last, now)) throw kotlinx.coroutines.CancellationException("moved by someone else")
+                            val shift = follow.next(now.map { it.key to it.offset })
+                            if (shift != null) { state.scrollBy(shift.toFloat()); last = placed(state) }
                             else if (follow.done) throw kotlinx.coroutines.CancellationException("anchor gave up")
+                            else last = now
                         }
                     }
                 }
