@@ -43,7 +43,7 @@
 
 ## Contents
 
-[See it](#see-it) · [Why Yumeiro](#why-yumeiro) · [Features](#features) · [What's new in Beta](#whats-new-in-beta) ·
+[See it](#see-it) · [Why Yumeiro](#why-yumeiro) · [Features](#features) · [What's new in 2.7.3](#whats-new-in-273) ·
 [Stable and Beta](#stable-and-beta) · [Install](#install) · [Android TV](#android-tv-google-tv-and-fire-tv) ·
 [Verify a release](#verify-a-release) · [Compared](#how-yumeiro-compares) · [Build](#build-from-source) ·
 [Community](#community) · [License](#license)
@@ -148,30 +148,31 @@ formats you already use, so your repositories just work.
 </tr>
 </table>
 
-## What's new in Beta
+## What's new in 2.7.3
 
-The Beta channel has the next release, **2.4.0**, while it is being tested. Highlights:
+**2.7.3** is the current Stable release (27 Dec 2026). It has over 80 fixes and features since 2.7.2, many of them
+requested by users. Highlights:
 
 | | |
 |---|---|
-| **BlackSource search** | Find anime by genre, tags and demographic, then the copies of each title in your own extensions (off until you turn it on) |
-| **Yumeiro Vault** | Keep a title from any website with the links on its page, as a small file you own |
-| **Bangla and Arabic** | Settings › Appearance › Language, with right-to-left layout |
-| **60+ extensions, still smooth** | Home no longer rebuilds for every extension that loads; playback keeps going while extensions install, load and search |
-| **Other extensions** | When a title won't play, Yumeiro tries the same title in your other video extensions |
-| **Play a pasted link** | A video link, magnet link or info hash in Search plays at once |
-| **Compressor controls** | Threshold, ratio, make-up, attack and release, in the player and in Settings |
-| **Profiles fixed** | Each profile has its own search history, downloads and saved websites |
-| **Sports** | Live TV › Tools › Sports: live scores for yesterday, today and tomorrow, and match statistics where the feed has them |
-| **For You** | Shelves picked from what each profile watches, reads and listens to, each with its reason |
-| **Yumeiro AI (optional)** | Your own free key from Google Gemini, OpenRouter, Groq or Cloudflare, or your own server, for the Assistant and AI subtitles. Nothing needs it |
-| **Translated subtitles** | English subtitles into Bangla, Hindi, Arabic and more, on the phone itself or with Yumeiro AI |
-| **Next episode, ready sooner** | The next episodes are prepared while one plays; if a link is missing, Yumeiro asks before playing another source |
-| **Trakt and SubDL** | Trakt links through its own sign-in pages; SubDL sits next to your trackers with a free key |
-| **Locked backups** | A password-locked backup can carry your keys and sign-ins |
+| **Fewer closes** | Extensions that never answered could close the app ("closed unexpectedly" in 2.7.2). They now run in their own lane with a time limit; recovery screen and Safe Mode if something still goes wrong |
+| **A second video engine** | mpv next to Media3: Auto plays WMV, RealMedia and other files at once, and a video that crashes one engine plays on the other |
+| **Player** | Bookmarks, Mute, control size, a seek bar that shows what is loaded, portrait or landscape, preferred audio languages, separate dub tracks and AI dub |
+| **Subtitles from speech** | For videos with none: offline on the phone or with your own Yumeiro AI provider, plus custom subtitle fonts |
+| **A new download engine** | Queued, 1 to 5 at once, resumes after a lost connection or after the app is closed, and never marks a broken file as done |
+| **Shorts providers** | Choose and order the sources that fill Shorts; a source that is down is skipped |
+| **More extensions** | MiruTime plugins, Seanime extensions, NovelSourcery novels, and better CloudStream, Aniyomi, Mihon and LNReader compatibility |
+| **Source status and logos** | Health per source with Retry and Notify when down, real provider logos, and extensions grouped by language |
+| **Your feedback** | Interested / Not interested and More / Less like this; Yumeiro learns from what you watch, skip and search |
+| **Music that learns** | Queue control, Don't play again, a taste profile, "Fans of … also play" and an offline song cache |
+| **Accounts** | Debrid (Real-Debrid, AllDebrid, Premiumize, TorBox), Jellyfin 12, MangaBaka tracking, Discord "Now playing", Telegram bot search |
+| **Phone to TV** | Send your extensions from the phone to the TV with a QR code |
+| **Winter theme** | Aurora, fairy lights and snow from 1 Dec to 6 Jan, off in Settings › Look & feel › Seasonal |
+| **Clearer errors** | Plain sentences with one next step, and Diagnostics with health and an on/off switch per feature |
 
-Every item was checked with automatic tests on Android phone and TV emulators; checks on real phones and TVs are still
-open. Full list: [yumeiro.click/changelog](https://yumeiro.click/changelog) and [CHANGELOG.md](CHANGELOG.md).
+Every change was tested in the real app on Android phone, low-RAM phone and TV emulators. Full list:
+[release notes](https://github.com/siamform/yumeiro/releases/tag/v2.7.3),
+[yumeiro.click/changelog](https://yumeiro.click/changelog) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Stable and Beta
 
