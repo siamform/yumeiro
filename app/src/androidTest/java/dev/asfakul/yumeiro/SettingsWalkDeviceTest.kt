@@ -250,7 +250,7 @@ class SettingsWalkDeviceTest {
                 val t = r[1]; if (t in restored) continue
                 val orig = r[2].toBoolean()
                 val now = find(t) ?: continue
-                if (now != orig) flip(t)?.let { if (it != orig) log("SW_RESTORE ${p.name} $t could not go back to $orig · ${FirstRun.onScreen(rule)}"); FirstRun.shot("settings_walk_b_restore_${t}") }
+                if (now != orig) flip(t)?.let { if (it != orig) log("SW_RESTORE ${p.name} $t could not go back to $orig · ${FirstRun.onScreen(rule)}"); FirstRun.shot("settings_walk_b_restore_$t") }
             }
             close(p)
         }
