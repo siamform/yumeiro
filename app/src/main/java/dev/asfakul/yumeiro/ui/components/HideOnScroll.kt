@@ -58,7 +58,7 @@ class HideOnScrollState {
 
     internal var reduced = false
 
-    fun show() { offsetPx = 0f }
+    fun show() { offsetPx = 0f; lastFraction = 0f }
 
     private var shownFor: Any? = NotYet
     private object NotYet
@@ -73,6 +73,22 @@ class HideOnScrollState {
         if (k == shownFor) return false
         shownFor = k
         return true
+    }
+
+    /** How far the bar was hidden (0..1) when it last had a height; kept while the bar is empty. */
+    private var lastFraction = 0f
+
+    /**
+     * r77 (TV run 52050696238, GroupR33YumixBack): on the way back from Stream Details the category chips are empty
+     * for the first frames (they are produced again), so the bar measured 0 px and clamping the offset to that
+     * height forgot that it was hidden; when the chips came back the bar was shown and pushed the feed 96 px down.
+     * The bar keeps how far it was hidden (as a fraction) through an empty layout and applies it to the new height.
+     */
+    fun resized(newHeight: Int) {
+        if (newHeight == heightPx) return
+        if (heightPx > 0) lastFraction = fraction
+        heightPx = newHeight
+        if (newHeight > 0) offsetPx = -lastFraction * newHeight
     }
 
     internal fun consume(dy: Float): Float {
@@ -120,10 +136,10 @@ fun HideOnScrollColumn(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     state.reduced = reducedMotion()
-    LaunchedEffect(showKey, enabled) { if (state.keyChanged(showKey, enabled)) { if (state.offsetPx < 0f) android.util.Log.i("YuHideBar", "show: key $showKey enabled=$enabled"); state.show() } }
+    LaunchedEffect(showKey, enabled) { if (state.keyChanged(showKey, enabled)) state.show() }
     Layout(
         content = {
-            Column(Modifier.testTag("hide_on_scroll_header").onFocusChanged { if (it.hasFocus) { if (state.offsetPx < 0f) android.util.Log.i("YuHideBar", "show: focus entered the bar"); state.show() } }) { header() }
+            Column(Modifier.testTag("hide_on_scroll_header").onFocusChanged { if (it.hasFocus) state.show() }) { header() }
             Column(Modifier.fillMaxSize(), content = content)
         },
         modifier = modifier
@@ -132,10 +148,7 @@ fun HideOnScrollColumn(
     ) { measurables, constraints ->
         val loose = constraints.copy(minHeight = 0)
         val head = measurables[0].measure(loose)
-        if (state.heightPx != head.height) {
-            state.heightPx = head.height
-            if (state.offsetPx < -head.height) state.offsetPx = -head.height.toFloat()
-        }
+        if (state.heightPx != head.height) state.resized(head.height)
         val off = if (enabled) state.offsetPx.roundToInt() else 0
         val top = (head.height + off).coerceAtLeast(0)
         val h = if (constraints.hasBoundedHeight) constraints.maxHeight else head.height + 2000
