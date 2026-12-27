@@ -39,7 +39,8 @@ import java.io.File
  *
  * Not walked (they open system prompts or need an account): 18+ (confirm dialog), App lock and
  * Hide in recents (device lock prompt), UnifiedPush (needs the ntfy app), Last.fm scrobbling (only
- * shown when signed in), navigation-bar tabs (change the bar the test uses), and Perf mode (debug
+ * shown when signed in), Discord activity (signed out, it opens the Terms notice and sign-in
+ * page first, by design; R76DiscordDeviceTest walks that), navigation-bar tabs (change the bar the test uses), and Perf mode (debug
  * builds only, item 73 J: by design it is never saved, so phase b has nothing to read back, and while
  * on its FPS overlay redraws every frame, so Compose never goes idle; PR #111 runs 52026377854,
  * 52026538982, 52030052292 timed out right after this click; R73PerfTest covers it).
@@ -58,7 +59,7 @@ class SettingsWalkDeviceTest {
     private fun has(tag: String) = runCatching { rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     private fun pause(ms: Long) { val until = System.currentTimeMillis() + ms; runCatching { rule.waitUntil(ms + 2_000) { System.currentTimeMillis() > until } } }
 
-    private val skip = setOf("setting_adult", "privacy_lock", "privacy_hide_recents", "toggle_push_alerts", "lastfm_scrobble_toggle", "perf_mode_switch")
+    private val skip = setOf("setting_adult", "privacy_lock", "privacy_hide_recents", "toggle_push_alerts", "lastfm_scrobble_toggle", "perf_mode_switch", "discord_presence_toggle")
     private fun skipped(tag: String) = tag in skip || tag.startsWith("nav_settings_tab_")
 
     private class Page(val name: String, val open: List<String>, val backs: Int)
@@ -92,6 +93,12 @@ class SettingsWalkDeviceTest {
 
     private fun open(p: Page) {
         toSettingsHome()
+        // r77 (PR #111 runs 52034887908 x3 on main, 52035607471, 52035609791): Settings home keeps its scroll,
+        // so after Network (Providers group, low on the list) the list stood below Privacy (the last row of
+        // the first group). The search for the row then ran down to the end of the list and never found it
+        // ("no visible 'settings_cat_privacy'", the shot shows the list at About). Start each page from the
+        // top of Settings home, as the walk's page order assumes; the row is then found by scrolling down.
+        runCatching { rule.onAllNodesWithTag("settings_home", true)[0].performScrollToIndex(0); rule.waitForIdle() }
         p.open.forEach { FirstRun.tapVisible(rule, it); pause(1_200) }
     }
 

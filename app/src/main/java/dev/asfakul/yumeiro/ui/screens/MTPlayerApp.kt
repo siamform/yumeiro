@@ -2530,11 +2530,14 @@ fun MTPlayerApp(
             } else if (tabPager.currentPage != 0) {
                 android.util.Log.i("YuBack", "tab back: page ${tabPager.currentPage} → Home")
                 tabJump.value?.cancel()
-                tabJump.value = tabScope.launch {
-                    // A far jump cancelled mid-fade must not leave Home invisible or shifted.
-                    tabFade.snapTo(1f); tabShift.snapTo(0f)
-                    tabPager.animateScrollToPage(0)
-                }
+                // A far jump cancelled mid-fade must not leave Home invisible or shifted.
+                tabScope.launch { tabFade.snapTo(1f); tabShift.snapTo(0f) }
+                // r77 (PR #111 low-RAM runs 52026377854, 52026538982, 52035607471): Back from Library slid the
+                // pager across Music with animateScrollToPage(0), composing Music on the way; at cold start that
+                // took 9.2 s (back 01:19:26.66, page 0 at 01:19:35.89, 1 s frames). Back now goes the way the tab
+                // bar does (navigateTop): a neighbour slides, a far tab fades through without composing the page
+                // in between, and with reduced motion it snaps at a priority a focus bring-into-view can't break.
+                navigateTop(pageItems.first().route)
             } else {
                 exitArmed = true
                 android.util.Log.i("YuBack", "home back: exit armed for ${EXIT_WINDOW_MS} ms")
