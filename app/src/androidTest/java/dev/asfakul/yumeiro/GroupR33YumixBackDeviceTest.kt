@@ -64,6 +64,15 @@ class GroupR33YumixBackDeviceTest {
         }.ifEmpty { "none" }
     }.getOrDefault("?")
 
+    /** r77 diagnostics: the feed list's scroll range and its children (tag@top+height). */
+    private fun listInfo(): String = runCatching {
+        val n = rule.onAllNodesWithTag("online_home_list", true).fetchSemanticsNodes().first()
+        val r = n.config[SemanticsProperties.VerticalScrollAxisRange]
+        "range=${r.value()}/${r.maxValue()} kids=" + n.children.joinToString(" ") { c ->
+            (c.config.getOrElseNullable(SemanticsProperties.TestTag) { null } ?: "?") + "@" + c.boundsInRoot.top.toInt() + "+" + c.size.height
+        }
+    }.getOrDefault("?")
+
     private fun skeletons() = listOf("poster_row_skeleton", "online_row_skeleton", "poster_skeleton").filter { has(it) }
 
     @Test fun a_backFromStreamDetailsKeepsYumixWhereItWas() {
@@ -73,10 +82,11 @@ class GroupR33YumixBackDeviceTest {
         // Fresh install: the Yumeiro extension is off (item 35), so the feed is the built-in rows (hero, Coming up, ...).
         wait("cards in the feed", 180_000) { has("online_poster") || has("online_hero_card") || cards().isNotEmpty() }
         settle(4_000)
+        log("R33BACK pre-swipe ${listInfo()}")
         repeat(4) {
             rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
             settle(1_200)
-            log("R33BACK swipe ${it + 1} scroll=${scrollValue()} cards=${cards().size} drag=${runCatching { rule.onAllNodesWithTag("online_home_list", true).fetchSemanticsNodes().first().boundsInRoot }.getOrNull()}")
+            log("R33BACK swipe ${it + 1} scroll=${scrollValue()} cards=${cards().size} ${listInfo()}")
         }
         wait("a poster on screen after scrolling", 60_000) { cards().keys.any { it.isNotEmpty() } }
         settle(2_000)

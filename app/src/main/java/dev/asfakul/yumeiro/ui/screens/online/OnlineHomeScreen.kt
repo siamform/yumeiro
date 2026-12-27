@@ -673,6 +673,10 @@ fun OnlineHomeScreen(
                 // R35 item 5: an extension's own page hides the header on scroll too, like "All".
                 if (topInset > 0.dp) YumixHeaderFollows(listState)
                 YumixScrollTop(listState)
+                if (dev.asfakul.yumeiro.BuildConfig.DEBUG) LaunchedEffect(listState) {
+                    androidx.compose.runtime.snapshotFlow { listState.layoutInfo.let { i -> Triple(i.totalItemsCount, i.viewportEndOffset, i.visibleItemsInfo.joinToString(" ") { v -> "${v.key}@${v.offset}+${v.size}" }) } }
+                        .collect { (t, end, vis) -> android.util.Log.d("YuScrollMem", "yumix list total=$t end=$end canFwd=${listState.canScrollForward} vis=$vis") }
+                }
                 if (sel == null) {
                     // DEDUP-1 (owner list 14): one card per title across extensions on "All"; an extension's own page is unfiltered.
                     // PERF-A1: de-duplication (4 regex passes per new card) and its evidence log ran in composition, on the
