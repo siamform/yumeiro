@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -87,6 +88,17 @@ class GroupR33YumixBackDeviceTest {
             rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
             settle(1_200)
             log("R33BACK swipe ${it + 1} scroll=${scrollValue()} cards=${cards().size} ${listInfo()}")
+        }
+        if (scrollValue() <= 0f) {
+            // r77 diagnostics: the four swipes from the deck row did not move the feed; find what does.
+            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startX = width * 0.02f, endX = width * 0.02f, startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
+            settle(1_200); log("R33BACK probe edge-of-deck scroll=${scrollValue()} ${listInfo()}")
+            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.45f, endY = bottom * 0.1f, durationMillis = 450) }
+            settle(1_200); log("R33BACK probe from-hero scroll=${scrollValue()} ${listInfo()}")
+            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
+            settle(1_200); log("R33BACK probe deck-again scroll=${scrollValue()} ${listInfo()}")
+            runCatching { rule.onAllNodesWithTag("online_home_list", true)[0].performScrollToIndex(4) }.onFailure { log("R33BACK probe scrollToIndex failed $it") }
+            settle(1_200); log("R33BACK probe semantics scroll=${scrollValue()} ${listInfo()}")
         }
         wait("a poster on screen after scrolling", 60_000) { cards().keys.any { it.isNotEmpty() } }
         settle(2_000)
