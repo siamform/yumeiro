@@ -155,7 +155,7 @@ object ScrollMemory {
                             // Title pages).
                             if (scrolledByOther(last, now)) throw kotlinx.coroutines.CancellationException("moved by someone else")
                             val shift = follow.next(now.mapNotNull { p -> (p.key as? String)?.let { it to p.offset } })
-                            if (shift != null) { android.util.Log.d("YuScrollMem", "anchor $key shift $shift"); state.scrollBy(shift.toFloat()); last = placed(state) }
+                            if (shift != null) { state.scrollBy(shift.toFloat()); last = placed(state) }
                             else if (follow.done) throw kotlinx.coroutines.CancellationException("anchor gave up")
                             else last = now
                         }
@@ -188,7 +188,6 @@ object ScrollMemory {
                     }
                         .collect { now ->
                             if (pushedFromTop(was, now.first, now.third)) {
-                                android.util.Log.d("YuScrollMem", "stayTop $key pulled to top: was=$was now=$now")
                                 runCatching { state.scrollToItem(0) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                                 was = Triple(0, 0, state.layoutInfo.visibleItemsInfo.firstOrNull()?.key)
                             } else was = now.takeIf { it.first == 0 && it.second == 0 }

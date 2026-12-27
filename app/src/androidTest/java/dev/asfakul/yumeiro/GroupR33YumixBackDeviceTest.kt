@@ -15,9 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.asfakul.yumeiro.ui.feed.FeedCardKey
@@ -66,15 +64,6 @@ class GroupR33YumixBackDeviceTest {
         }.ifEmpty { "none" }
     }.getOrDefault("?")
 
-    /** r77 diagnostics: the feed list's scroll range and its children (tag@top+height). */
-    private fun listInfo(): String = runCatching {
-        val n = rule.onAllNodesWithTag("online_home_list", true).fetchSemanticsNodes().first()
-        val r = n.config[SemanticsProperties.VerticalScrollAxisRange]
-        "range=${r.value()}/${r.maxValue()} kids=" + n.children.joinToString(" ") { c ->
-            (c.config.getOrElseNullable(SemanticsProperties.TestTag) { null } ?: "?") + "@" + c.boundsInRoot.top.toInt() + "+" + c.size.height
-        }
-    }.getOrDefault("?")
-
     private fun skeletons() = listOf("poster_row_skeleton", "online_row_skeleton", "poster_skeleton").filter { has(it) }
 
     @Test fun a_backFromStreamDetailsKeepsYumixWhereItWas() {
@@ -84,22 +73,17 @@ class GroupR33YumixBackDeviceTest {
         // Fresh install: the Yumeiro extension is off (item 35), so the feed is the built-in rows (hero, Coming up, ...).
         wait("cards in the feed", 180_000) { has("online_poster") || has("online_hero_card") || cards().isNotEmpty() }
         settle(4_000)
-        log("R33BACK pre-swipe ${listInfo()}")
+        // The once-a-day seasonal greeting (item 83 C) shows on a fresh install for 9 s just above the dock, where these
+        // swipes start; a drag that begins on that card belongs to the card, not the feed. Close it the way a user would.
+        if (has("seasonal_greeting_close")) {
+            log("R33BACK closing the seasonal greeting")
+            rule.onAllNodesWithTag("seasonal_greeting_close", true)[0].performClick()
+            wait("seasonal greeting closed", 10_000) { !has("seasonal_greeting") }
+            settle()
+        }
         repeat(4) {
             rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
             settle(1_200)
-            log("R33BACK swipe ${it + 1} scroll=${scrollValue()} cards=${cards().size} ${listInfo()}")
-        }
-        if (scrollValue() <= 0f) {
-            // r77 diagnostics: the four swipes from the deck row did not move the feed; find what does.
-            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipe(androidx.compose.ui.geometry.Offset(width * 0.02f, bottom * 0.8f), androidx.compose.ui.geometry.Offset(width * 0.02f, bottom * 0.3f), 450) }
-            settle(1_200); log("R33BACK probe edge-of-deck scroll=${scrollValue()} ${listInfo()}")
-            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.45f, endY = bottom * 0.1f, durationMillis = 450) }
-            settle(1_200); log("R33BACK probe from-hero scroll=${scrollValue()} ${listInfo()}")
-            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
-            settle(1_200); log("R33BACK probe deck-again scroll=${scrollValue()} ${listInfo()}")
-            runCatching { rule.onAllNodesWithTag("online_home_list", true)[0].performScrollToIndex(4) }.onFailure { log("R33BACK probe scrollToIndex failed $it") }
-            settle(1_200); log("R33BACK probe semantics scroll=${scrollValue()} ${listInfo()}")
         }
         wait("a poster on screen after scrolling", 60_000) { cards().keys.any { it.isNotEmpty() } }
         settle(2_000)

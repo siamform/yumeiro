@@ -47,7 +47,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import dev.asfakul.yumeiro.ui.components.Icon
-import dev.asfakul.yumeiro.ui.components.pointerDiag
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -674,10 +673,6 @@ fun OnlineHomeScreen(
                 // R35 item 5: an extension's own page hides the header on scroll too, like "All".
                 if (topInset > 0.dp) YumixHeaderFollows(listState)
                 YumixScrollTop(listState)
-                if (dev.asfakul.yumeiro.BuildConfig.DEBUG) LaunchedEffect(listState) {
-                    androidx.compose.runtime.snapshotFlow { listState.layoutInfo.let { i -> Triple(i.totalItemsCount, i.viewportEndOffset, i.visibleItemsInfo.joinToString(" ") { v -> "${v.key}@${v.offset}+${v.size}" }) } }
-                        .collect { (t, end, vis) -> android.util.Log.d("YuScrollMem", "yumix list total=$t end=$end canFwd=${listState.canScrollForward} vis=$vis") }
-                }
                 if (sel == null) {
                     // DEDUP-1 (owner list 14): one card per title across extensions on "All"; an extension's own page is unfiltered.
                     // PERF-A1: de-duplication (4 regex passes per new card) and its evidence log ran in composition, on the
@@ -847,7 +842,7 @@ fun OnlineHomeScreen(
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
                     }) { overlayTop ->
                     if (pullTop != overlayTop) androidx.compose.runtime.SideEffect { pullTop = overlayTop }
-                    LazyColumn(Modifier.fillMaxSize().then(Modifier.pointerDiag("list")).testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = maxOf(160.dp, bottomInset + 24.dp))) {
+                    LazyColumn(Modifier.fillMaxSize().testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = maxOf(160.dp, bottomInset + 24.dp))) {
                         val st = dev.asfakul.yumeiro.ui.components.StagedList(this, staged.intValue, late)
                         if (catItems != null) {
                             st.items(categoryGridRows(catItems), key = { r -> "cat_" + cat + "_" + r.first().key }) { r -> CategoryGridRow(r, openInfo) }
@@ -859,7 +854,7 @@ fun OnlineHomeScreen(
                                 dev.asfakul.yumeiro.ui.components.SkeletonBlock(196.dp, 294.dp, shape = yuRound(20))
                             }
                         }
-                        if (deckFaces.isNotEmpty() && yx("deck")) st.item("yumix_deck") { androidx.compose.foundation.layout.Box(Modifier.pointerDiag("deck_item")) { YumixDeckRow(deckFaces, onDeck) } }
+                        if (deckFaces.isNotEmpty() && yx("deck")) st.item("yumix_deck") { YumixDeckRow(deckFaces, onDeck) }
                         if (continueItems.isNotEmpty() && yx("continue")) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
                         }
@@ -1134,7 +1129,6 @@ private fun YumixScrollTop(listState: androidx.compose.foundation.lazy.LazyListS
         val seen = YumixHeader.topAsks.value
         YumixHeader.topAsks.collect { n ->
             if (n == seen) return@collect
-            android.util.Log.d("YuScrollMem", "yumix top ask $n (seen $seen) first=${listState.firstVisibleItemIndex}")
             runCatching {
                 if (listState.firstVisibleItemIndex > 6) listState.scrollToItem(3)
                 listState.animateScrollToItem(0)
