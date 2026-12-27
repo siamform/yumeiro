@@ -111,25 +111,22 @@ object ScrollMemory {
     }
     const val MAX_ANCHOR_MOVES = 4
 
-    /** A laid-out card: string key, offset and size (px). */
-    data class Placed(val key: String, val offset: Int, val size: Int)
+    /** A laid-out item: its key (any type: an item without a string key can still change size), offset and size (px). */
+    data class Placed(val key: Any, val offset: Int, val size: Int)
 
     private fun placed(state: LazyListState): List<Placed> =
-        state.layoutInfo.visibleItemsInfo.mapNotNull { i -> (i.key as? String)?.let { Placed(it, i.offset, i.size) } }
+        state.layoutInfo.visibleItemsInfo.map { Placed(it.key, it.offset, it.size) }
 
     /**
      * Pure rule (r77): the list was scrolled between two layouts by someone other than the anchor. A scroll moves every
-     * card still on screen by the same distance and changes no size; content that loads or collapses (what the anchor
-     * is there for, r33 item 29) changes a size, or replaces every card (skeletons), and is not a scroll.
+     * item still on screen by the same distance and changes no size; content that loads or collapses (what the anchor
+     * is there for, r33 item 29) changes a size, or replaces every item (skeletons), and is not a scroll.
      */
     fun scrolledByOther(before: List<Placed>?, now: List<Placed>): Boolean {
-        if (before == null) return false
-        val was = before.associateBy { it.key }
+        val was = before.orEmpty().associateBy { it.key }
         val both = now.mapNotNull { n -> was[n.key]?.let { it to n } }
-        if (both.isEmpty()) return false
-        if (both.any { (b, n) -> b.size != n.size }) return false
-        val d = both.first().let { (b, n) -> n.offset - b.offset }
-        return d != 0 && both.all { (b, n) -> n.offset - b.offset == d }
+        val moves = both.map { (b, n) -> n.offset - b.offset }.distinct()
+        return both.isNotEmpty() && both.none { (b, n) -> b.size != n.size } && moves.size == 1 && moves[0] != 0
     }
 
     private fun onScreen(state: LazyListState): List<Pair<String, Int>> =
@@ -157,7 +154,7 @@ object ScrollMemory {
                             // returned to Providers after scrolling to the top, so the tap meant for Privacy opened
                             // Title pages).
                             if (scrolledByOther(last, now)) throw kotlinx.coroutines.CancellationException("moved by someone else")
-                            val shift = follow.next(now.map { it.key to it.offset })
+                            val shift = follow.next(now.mapNotNull { p -> (p.key as? String)?.let { it to p.offset } })
                             if (shift != null) { state.scrollBy(shift.toFloat()); last = placed(state) }
                             else if (follow.done) throw kotlinx.coroutines.CancellationException("anchor gave up")
                             else last = now

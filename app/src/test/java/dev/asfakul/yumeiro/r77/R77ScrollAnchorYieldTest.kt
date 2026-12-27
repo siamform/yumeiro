@@ -36,6 +36,13 @@ class R77ScrollAnchorYieldTest {
         assertFalse(ScrollMemory.scrolledByOther(back, collapsed))
     }
 
+    @Test fun anItemWithoutAStringKeyThatGrowsIsContent() {
+        // An item keyed by index (no string key) above the cards grew 96 px: the cards below all move by 96.
+        val was = listOf(Placed(7, -90, 200)) + back.map { it.copy(offset = it.offset + 110) }
+        val grown = listOf(Placed(7, -90, 296)) + back.map { it.copy(offset = it.offset + 206) }
+        assertFalse(ScrollMemory.scrolledByOther(was, grown))
+    }
+
     @Test fun rowsInsertedBetweenCardsAreContent() {
         val inserted = listOf(Placed("g_PROVIDERS", -601, 1_630), Placed("new", 1_057, 300), Placed("g_MEDIA", 1_357, 1_276))
         assertFalse(ScrollMemory.scrolledByOther(back, inserted))
