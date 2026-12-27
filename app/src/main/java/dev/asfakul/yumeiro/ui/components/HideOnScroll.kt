@@ -120,10 +120,10 @@ fun HideOnScrollColumn(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     state.reduced = reducedMotion()
-    LaunchedEffect(showKey, enabled) { if (state.keyChanged(showKey, enabled)) state.show() }
+    LaunchedEffect(showKey, enabled) { if (state.keyChanged(showKey, enabled)) { if (state.offsetPx < 0f) android.util.Log.i("YuHideBar", "show: key $showKey enabled=$enabled"); state.show() } }
     Layout(
         content = {
-            Column(Modifier.testTag("hide_on_scroll_header").onFocusChanged { if (it.hasFocus) state.show() }) { header() }
+            Column(Modifier.testTag("hide_on_scroll_header").onFocusChanged { if (it.hasFocus) { if (state.offsetPx < 0f) android.util.Log.i("YuHideBar", "show: focus entered the bar"); state.show() } }) { header() }
             Column(Modifier.fillMaxSize(), content = content)
         },
         modifier = modifier
