@@ -47,6 +47,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import dev.asfakul.yumeiro.ui.components.Icon
+import dev.asfakul.yumeiro.ui.components.pointerDiag
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -846,7 +847,7 @@ fun OnlineHomeScreen(
                         if (cats.isNotEmpty()) CategoryBar(cats, cat, onPick = { cat = it })
                     }) { overlayTop ->
                     if (pullTop != overlayTop) androidx.compose.runtime.SideEffect { pullTop = overlayTop }
-                    LazyColumn(Modifier.fillMaxSize().then(dev.asfakul.yumeiro.ui.components.run { Modifier.pointerDiag("list") }).testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = maxOf(160.dp, bottomInset + 24.dp))) {
+                    LazyColumn(Modifier.fillMaxSize().then(Modifier.pointerDiag("list")).testTag("online_home_list"), state = listState, contentPadding = PaddingValues(top = if (bannerOn) 0.dp else overlayTop, bottom = maxOf(160.dp, bottomInset + 24.dp))) {
                         val st = dev.asfakul.yumeiro.ui.components.StagedList(this, staged.intValue, late)
                         if (catItems != null) {
                             st.items(categoryGridRows(catItems), key = { r -> "cat_" + cat + "_" + r.first().key }) { r -> CategoryGridRow(r, openInfo) }
@@ -858,7 +859,7 @@ fun OnlineHomeScreen(
                                 dev.asfakul.yumeiro.ui.components.SkeletonBlock(196.dp, 294.dp, shape = yuRound(20))
                             }
                         }
-                        if (deckFaces.isNotEmpty() && yx("deck")) st.item("yumix_deck") { androidx.compose.foundation.layout.Box(dev.asfakul.yumeiro.ui.components.run { Modifier.pointerDiag("deck_item") }) { YumixDeckRow(deckFaces, onDeck) } }
+                        if (deckFaces.isNotEmpty() && yx("deck")) st.item("yumix_deck") { androidx.compose.foundation.layout.Box(Modifier.pointerDiag("deck_item")) { YumixDeckRow(deckFaces, onDeck) } }
                         if (continueItems.isNotEmpty() && yx("continue")) st.item("continue") {
                             ContinueRow(continueItems, onClick = { onOpenTitle(it) }, onSeeAll = onOpenHistory)
                         }
