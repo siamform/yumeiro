@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.asfakul.yumeiro.ui.feed.FeedCardKey
@@ -91,7 +92,7 @@ class GroupR33YumixBackDeviceTest {
         }
         if (scrollValue() <= 0f) {
             // r77 diagnostics: the four swipes from the deck row did not move the feed; find what does.
-            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startX = width * 0.02f, endX = width * 0.02f, startY = bottom * 0.8f, endY = bottom * 0.3f, durationMillis = 450) }
+            rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipe(androidx.compose.ui.geometry.Offset(width * 0.02f, bottom * 0.8f), androidx.compose.ui.geometry.Offset(width * 0.02f, bottom * 0.3f), 450) }
             settle(1_200); log("R33BACK probe edge-of-deck scroll=${scrollValue()} ${listInfo()}")
             rule.onAllNodesWithTag("online_home_list", true)[0].performTouchInput { swipeUp(startY = bottom * 0.45f, endY = bottom * 0.1f, durationMillis = 450) }
             settle(1_200); log("R33BACK probe from-hero scroll=${scrollValue()} ${listInfo()}")
