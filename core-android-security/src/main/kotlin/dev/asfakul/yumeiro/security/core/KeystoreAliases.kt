@@ -11,7 +11,7 @@ package dev.asfakul.yumeiro.security.core
  */
 object KeystoreAliases {
     /** [KeystoreSecretBox]: AES-256-GCM, no user authentication. */
-    const val SECRETS = "yumeiro_secrets_v1"
+    const val SEALED_STORE = "yumeiro_secrets_v1"
 
     /** [UserAuthKey]: AES-GCM, usable only right after a strong biometric or the device credential. */
     const val LOCK = "yumeiro_lock_v1"

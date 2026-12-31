@@ -19,7 +19,7 @@ import javax.crypto.SecretKey
  *
  * One lookup failure is retried once with a fresh key handle (the cached handle can go stale).
  */
-class KeystoreSecretBox(private val alias: String = KeystoreAliases.SECRETS) : SecretSealer {
+class KeystoreSecretBox(private val alias: String = KeystoreAliases.SEALED_STORE) : SecretSealer {
     override fun isSealed(stored: String): Boolean = SealedEnvelope.isSealed(stored)
 
     override fun seal(plain: String): String? = sealWith(plain) ?: run { cachedKey = null; sealWith(plain) }

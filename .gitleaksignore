@@ -11,3 +11,6 @@ c387041220ca49889e9b19cbb452518538095500:app/src/test/resources/pages/chain-srnk
 # r75 TmdbKeyTest / hub.test.ts: jwt rule on a fake v4-shaped TMDB token (header {alg:HS256}, payload {sub:abcdef123456}, 'signature-value'; not a secret); built from parts in a later commit.
 c0a4587fb8e22269cb845a504d00260b48bc5673:server/test/hub.test.ts:jwt:83
 c0a4587fb8e22269cb845a504d00260b48bc5673:app/src/test/java/dev/asfakul/yumeiro/network/TmdbKeyTest.kt:jwt:17
+# P1-7 (restructure): generic-api-key on a Keystore alias NAME in KeystoreAliases (the alias the app has always shipped,
+# not a credential). The constant was renamed SEALED_STORE in a later commit; the alias value is unchanged.
+5cdf81fc5e3886fddaca3d25b82846348f3d84fc:core-android-security/src/main/kotlin/dev/asfakul/yumeiro/security/core/KeystoreAliases.kt:generic-api-key:14

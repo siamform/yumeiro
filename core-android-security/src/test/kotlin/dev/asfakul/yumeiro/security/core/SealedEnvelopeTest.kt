@@ -50,7 +50,7 @@ class SealedEnvelopeTest {
         assertEquals("AES/GCM/NoPadding", SealedEnvelope.TRANSFORM)
         assertEquals(12, SealedEnvelope.IV_BYTES)
         assertEquals(128, SealedEnvelope.TAG_BITS)
-        assertEquals("yumeiro_secrets_v1", KeystoreAliases.SECRETS)
+        assertEquals("yumeiro_secrets_v1", KeystoreAliases.SEALED_STORE)
         assertEquals("yumeiro_lock_v1", KeystoreAliases.LOCK)
         assertEquals("AndroidKeyStore", KeystoreAliases.KEYSTORE)
     }
