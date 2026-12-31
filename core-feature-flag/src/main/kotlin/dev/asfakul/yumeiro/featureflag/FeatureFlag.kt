@@ -5,11 +5,9 @@
  */
 package dev.asfakul.yumeiro.featureflag
 
-/**
- * Restructure Phase 1, P1-6 (rebuild ADR-0001, owner prompt 006): local-only feature flags and kill switches.
- * This module holds the contract and the pure rules. The storage stays where it is today (app FeatureFlags,
- * prefs file feature_flags; FeatureContainment, prefs file feature_switches); they implement these types. No network.
- */
+// Restructure Phase 1, P1-6 (rebuild ADR-0001, owner prompt 006): local-only feature flags and kill switches.
+// This module holds the contract and the pure rules. The storage stays where it is today (app FeatureFlags,
+// prefs file feature_flags; FeatureContainment, prefs file feature_switches); they implement these types. No network.
 
 /** One flag: its saved key and the value it has when nothing is saved. */
 interface FlagKey {

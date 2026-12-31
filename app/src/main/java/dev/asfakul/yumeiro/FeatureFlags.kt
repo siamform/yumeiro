@@ -306,9 +306,8 @@ object FeatureFlags : FeatureFlagReader {
 
     /** Without a context: the saved value (loaded on first use once [attach] ran), else the default. */
     override fun isOn(flag: FlagKey): Boolean {
-        cache?.let { return it[flag.key] ?: flag.default }
-        val c = app ?: return flag.default
-        return on(c, flag)
+        val c = cache ?: app?.let { a -> load(a).also { cache = it } }
+        return c?.get(flag.key) ?: flag.default
     }
 
     private fun load(context: Context): Map<String, Boolean> = runCatching {

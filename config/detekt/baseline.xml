@@ -1906,7 +1906,6 @@
     <ID>ReturnCount:FcmPush.kt$FcmPush$fun syncFollows(c: Context)</ID>
     <ID>ReturnCount:FcmPush.kt$FcmPush$internal fun handle(c: Context, data: Map&lt;String, String&gt;, fallbackTitle: String?, fallbackBody: String?, sentMs: Long)</ID>
     <ID>ReturnCount:FcmPush.kt$FcmPush$private fun registerWithCloud(c: Context, fid: String, topics: Set&lt;String&gt;, wanted: Set&lt;String&gt;): Boolean</ID>
-    <ID>ReturnCount:FeatureFlags.kt$FeatureFlags$fun isOn(flag: Flag): Boolean</ID>
     <ID>ReturnCount:FloatingSnap.kt$FloatingSnap$fun settle(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float): Settle</ID>
     <ID>ReturnCount:FluidMotion.kt$FluidMotion$fun decide(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision</ID>
     <ID>ReturnCount:ForceGrab.kt$RequestPace$fun slowed(n: Long, nowNs: Long, waitedNs: Long = -1L): Boolean</ID>
