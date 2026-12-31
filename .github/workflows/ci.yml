@@ -93,7 +93,7 @@ jobs:
         run: ./gradlew testMobileDebugUnitTest
 
       - name: Unit tests (restructure core modules)
-        run: ./gradlew :core-android-performance:testDebugUnitTest :core-feature-flag:test :core-circuit-breaker:test :core-error:test
+        run: ./gradlew :core-android-performance:testDebugUnitTest :core-android-security:testDebugUnitTest :core-feature-flag:test :core-circuit-breaker:test :core-error:test
 
       - name: Unit tests (TV app, TV-only behaviour)
         run: ./gradlew testTvDebugUnitTest --tests 'dev.asfakul.yumeiro.EditionTest' --tests 'dev.asfakul.yumeiro.update.*' --tests 'dev.asfakul.yumeiro.compat.*'

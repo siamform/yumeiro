@@ -16,3 +16,8 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
 }
+
+// Restructure P1-7: plain JUnit tests for the pure parts (SealedEnvelope, Redaction); CI: :core-android-security:testDebugUnitTest.
+dependencies {
+  testImplementation(libs.junit)
+}

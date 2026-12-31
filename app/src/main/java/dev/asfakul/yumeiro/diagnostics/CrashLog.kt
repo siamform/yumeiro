@@ -168,14 +168,11 @@ object CrashLog {
         return f
     }
 
-    /** Removes query strings (keys, tokens, signed links) and e-mail addresses. Pure → unit-tested. */
-    internal fun scrub(s: String): String = s
-        .replace(SCRUB_QUERY, "$1?…")
-        .replace(SCRUB_EMAIL, "<email>")
-        .replace(SCRUB_SECRET, "$1=…")
-    private val SCRUB_QUERY = Regex("""(https?://[^\s?#"']+)\?[^\s"']*""")
-    private val SCRUB_EMAIL = Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
-    private val SCRUB_SECRET = Regex("""(?i)(token|key|secret|password|auth)=([^\s&]+)""")
+    /**
+     * Removes query strings (keys, tokens, signed links) and e-mail addresses. Pure → unit-tested.
+     * Restructure P1-7: the rules live in `:core-android-security` ([dev.asfakul.yumeiro.security.core.Redaction]), unchanged.
+     */
+    internal fun scrub(s: String): String = dev.asfakul.yumeiro.security.core.Redaction.scrub(s)
 
     /**
      * Pure. Which exit records are problems worth a report: see [ExitReasons.kind] (r62: every exit while the app
