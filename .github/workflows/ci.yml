@@ -34,7 +34,9 @@ jobs:
     # green run took 39m22s (46269011108), so the job had no headroom left.
     # 55 was hit on 48981622455 (TV lint cut at 11 min): main ran 47-49 min (48968916906), and the LeakCanary
     # debug dependency adds about 1-2 min each to assemble, unit tests and both lint passes. No step is dropped.
-    timeout-minutes: 70
+    # 70 was hit on 52994202597 (TV lint cut at 17 min): every step ran 1.4-1.7x slower than on 52972957548 (49 min:
+    # assemble 14 vs 10, phone unit 17 vs 15, phone lint 18 vs 10.5 min), so a slow runner needs about 80 min.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
