@@ -420,6 +420,8 @@ dependencies {
   implementation(project(":core-diagnostics"))
   implementation(project(":core-metrics"))
   implementation(project(":core-network"))
+  // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
+  implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
   constraints {

@@ -29,6 +29,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         // The helper process that restarts the app after a restore does nothing else.
         if (dev.asfakul.yumeiro.backup.Restart.isRestartProcess(this)) return
+        // Restructure Phase 1 (rebuild ADR-0001): the DI graph. Empty for now; features register into it as they move.
+        dev.asfakul.yumeiro.di.AppGraph.start(this)
         // Round 12: a staged restore / reset is applied before anything reads a setting or file.
         dev.asfakul.yumeiro.backup.PendingRestore.applyIfAny(this)
         // R28-33: the open profile's own web sign-ins; must run before anything creates a WebView.

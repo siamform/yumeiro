@@ -36,6 +36,8 @@ coil = "2.7.0"
 # r31 §11: QR sign-in code for Telegram (Apache-2.0), core only (no camera, no Android parts).
 zxing = "3.5.3"
 kotlinxCoroutines = "1.11.0"
+# Restructure Phase 1 (rebuild ADR-0001/0011): DI. Kept only if the measured release APK grows <= 1 % vs main.
+koin = "4.2.2"
 # Shared HTTP stack: Media3 OkHttp data source + configurable DNS (DoH) for streams
 okhttp = "5.5.1"
 # r58 item 33 (network parity): modern TLS engine (Apache-2.0) and the user's own WireGuard tunnel (Apache-2.0).
@@ -83,6 +85,7 @@ espressoCore = "3.7.0"
 robolectric = "4.18"
 
 [libraries]
+koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmarkMacro" }
 androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
