@@ -246,6 +246,10 @@ jobs:
           } > dist/RELEASE_NOTES.md
           cat dist/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
 
+      # BUG-003: libmpv's JNI needs MPV's callbacks by name; never publish a build where R8 removed them.
+      - name: JNI members kept by R8 (BUG-003)
+        run: python3 .github/scripts/jni_keep_check.py dist/*.apk
+
       - name: Malware scan (ClamAV) of the APKs to publish
         run: bash .github/scripts/malware_scan.sh dist
 

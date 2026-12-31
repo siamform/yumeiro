@@ -59,6 +59,12 @@ jobs:
       - name: Build release APKs (unsigned, phone and TV)
         run: ./gradlew --no-configuration-cache assembleMobileRelease assembleTvRelease
 
+      # BUG-003: libmpv's JNI looks MPV's callbacks up by name; a release build without them aborts on the first mpv
+      # video. Checked on the PR's own build only (the base may predate the keep rule).
+      - name: JNI members kept by R8 (BUG-003)
+        if: matrix.side == 'head'
+        run: python3 .github/scripts/jni_keep_check.py app/build/outputs/apk/*/release/*.apk
+
       - name: Record sizes
         env:
           SIDE: ${{ matrix.side }}
