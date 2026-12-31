@@ -144,7 +144,8 @@ object CrashLog {
             append(tr(R.string.yumeiro_crash_report, "Yumeiro crash report\n"))
             append("Kind: ").append(kind).append('\n')
             append("Error: ").append(scrub(error?.let { it.javaClass.name + (it.message?.let { m -> ": $m" } ?: "") } ?: body?.lineSequence()?.firstOrNull().orEmpty()).take(300)).append('\n')
-            // Item 70 B: the typed kind and severity (Network, Parse, Auth, Player, Extension, Storage, Unknown).
+            // Item 70 B: the typed kind and severity (Network, Parse, Auth, Player, Extension, Storage, Unknown;
+            // P1-9 adds Security and Rate limit — new logs only, older logs keep their label).
             error?.let { e ->
                 runCatching { YuError.of(e, uncaught = kind == "Crash" || kind == "Out of memory", isExtension = dev.asfakul.yumeiro.online.ExtensionGuard::isFromExtension) }
                     .getOrNull()?.let { append("Type: ").append(it.toString()).append('\n') }
