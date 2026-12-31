@@ -1,0 +1,104 @@
+name: APK size
+
+# Restructure P1-10 / rebuild ADR-0011 (owner decisions, prompts 005 and 006): a pull request may not grow the
+# release APK by more than 1 % against its base unless the PR description says why ("APK size justification: ...").
+# Base = merge-base of the PR head and the base branch, so the number is this PR's own change. Both sides are built
+# the same way: unsigned release (R8 and resource shrinking on), no signing key and no build secrets.
+on:
+  pull_request:
+    paths-ignore: ["**/*.md", "docs/**"]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: apk-size-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: UTC
+  LC_ALL: C.UTF-8
+
+jobs:
+  build:
+    name: Release APK size (${{ matrix.side }})
+    runs-on: ubuntu-latest
+    # A release build with R8 for phone and TV; review-apk.yml uses 45 for the same tasks plus signing checks.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the commit to measure
+        env:
+          SIDE: ${{ matrix.side }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cp .github/scripts/apk_size_gate.py "$RUNNER_TEMP/"
+          if [ "$SIDE" = base ]; then
+            MB=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+            git checkout --quiet --detach "$MB"
+          fi
+          echo "measuring $SIDE at $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21.0.13"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Build release APKs (unsigned, phone and TV)
+        run: ./gradlew --no-configuration-cache assembleMobileRelease assembleTvRelease
+
+      - name: Record sizes
+        env:
+          SIDE: ${{ matrix.side }}
+        run: |
+          python3 "$RUNNER_TEMP/apk_size_gate.py" sizes app/build/outputs/apk "sizes-$SIDE.json"
+          git rev-parse HEAD > "commit-$SIDE.txt"
+          cat "sizes-$SIDE.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-size-${{ matrix.side }}
+          path: |
+            sizes-${{ matrix.side }}.json
+            commit-${{ matrix.side }}.txt
+          retention-days: 14
+
+  compare:
+    name: APK size gate (≤ 1 % vs base)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: apk-size-*
+          merge-multiple: true
+          path: sizes
+      # The description is read now, not from the event, so "Re-run failed jobs" after adding a justification works
+      # without rebuilding (a re-run keeps the original event payload).
+      - name: Compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "base $(cat sizes/commit-base.txt), head $(cat sizes/commit-head.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          PR_BODY=$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')
+          export PR_BODY
+          python3 .github/scripts/apk_size_gate.py compare sizes/sizes-base.json sizes/sizes-head.json

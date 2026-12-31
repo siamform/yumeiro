@@ -265,8 +265,10 @@ jobs:
         run: scripts/ci/check_pinned_actions.sh
       - name: Module tree rules (22-Dec item 74 D)
         run: scripts/ci/module_rules.sh
-      - name: Module tree rules self-test (core-* vs core-android-*)
+      - name: Module tree rules self-test (core-* vs core-android-*, string edges)
         run: scripts/ci/module_rules_test.sh
+      - name: App string edges report (D-017, report only)
+        run: scripts/ci/string_edges_report.sh
       - name: Layer rules inside the app (22-Dec item 74 C)
         run: scripts/ci/layer_rules.sh
       - name: detekt (fails on findings not in the baseline)

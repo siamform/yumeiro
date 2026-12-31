@@ -21,6 +21,10 @@ c_droid_android() { mod core-android-b; src core-android-b 'import android.conte
 c_pure_android()  { mod core-a; src core-a 'import android.content.Context'; }
 c_droid_ui()      { mod core-android-b; src core-android-b 'import dev.asfakul.yumeiro.ui.Foo'; }
 c_droid_droid()   { mod core-android-b 'implementation(project(":core-android-c"))'; mod core-android-c; }
+c_str_edge()      { mod core-a; src core-a 'val k = Class.forName("dev.asfakul.yumeiro.ui.Foo")'; }
+c_droid_str_edge(){ mod core-android-b; src core-android-b 'val n = "dev.asfakul.yumeiro.online.Bar"'; }
+c_other_string()  { mod core-android-b; src core-android-b 'val k = Class.forName("android.os.SystemProperties")'; }
+c_services()      { mod core-a; mkdir -p core-a/src/main/resources/META-INF/services; echo 'dev.asfakul.yumeiro.X' > core-a/src/main/resources/META-INF/services/kotlinx.Y; }
 run_case "core-android depends on core"          0 c_ok
 run_case "core depends on core-android"          1 c_pure_on_droid
 run_case "core-android depends on :app"          1 c_droid_on_app
@@ -28,4 +32,8 @@ run_case "core-android imports android.*"        0 c_droid_android
 run_case "core imports android.*"                1 c_pure_android
 run_case "core-android imports app UI"           1 c_droid_ui
 run_case "core-android depends on core-android"  0 c_droid_droid
+run_case "core names an app class in a string"   1 c_str_edge
+run_case "core-android names an app class"       1 c_droid_str_edge
+run_case "core-android Class.forName non-app"    0 c_other_string
+run_case "core has META-INF/services"            1 c_services
 exit $pass

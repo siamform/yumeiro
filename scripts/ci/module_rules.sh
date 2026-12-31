@@ -9,6 +9,10 @@
 #   - core-* stays pure Kotlin (KMP-shareable) and must never depend on a core-android-* module;
 #   - core-android-* may use Android APIs and may depend on core-* and other core-android-* modules only;
 #   - core-android-* never imports app UI (dev.asfakul.yumeiro.ui.*).
+# Restructure P1-10 (rebuild D-017): string edges. A class named in a string ("dev.asfakul.yumeiro.x.Y" for
+# Class.forName / reflection) or listed in META-INF/services is a dependency Gradle and the import rules can't see.
+#   - core-* and core-android-* main sources hold no "dev.asfakul.yumeiro.…" string and no META-INF/services file.
+#     (The app's string edges are reported, not blocked: scripts/ci/string_edges_report.sh.)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail=0
@@ -32,6 +36,12 @@ visit() { local m=$1 path=$2; for d in $(deps "$m"); do d=${d#:}; case " $path "
 for m in core-*; do [ -d "$m" ] && visit "$m" "$m"; done
 for m in core-*; do
   [ -d "$m/src/main" ] || continue
+  if hits=$(grep -rnE --include='*.kt' --include='*.java' '"dev\.asfakul\.yumeiro\.' "$m/src/main"); then
+    echo "::error::$m names app classes in strings (hidden dependency, D-017):"; echo "$hits"; fail=1
+  fi
+  if [ -d "$m/src/main/resources/META-INF/services" ]; then
+    echo "::error::$m has META-INF/services entries (hidden dependency, D-017):"; ls "$m/src/main/resources/META-INF/services"; fail=1
+  fi
   case "$m" in
     core-android-*)
       if hits=$(grep -rnE '^import dev\.asfakul\.yumeiro\.ui\.' "$m/src/main"); then
