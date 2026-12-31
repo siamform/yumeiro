@@ -5,6 +5,10 @@
 #   - a feature module (feature-*) never depends on another feature module;
 #   - no dependency cycles between core modules;
 #   - core module sources never import Android or app UI (they stay pure).
+# Restructure Phase 1 (rebuild ADR-0001, owner prompt 006): a second core namespace, core-android-*.
+#   - core-* stays pure Kotlin (KMP-shareable) and must never depend on a core-android-* module;
+#   - core-android-* may use Android APIs and may depend on core-* and other core-android-* modules only;
+#   - core-android-* never imports app UI (dev.asfakul.yumeiro.ui.*).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail=0
@@ -13,6 +17,9 @@ for m in core-* feature-*; do
   [ -f "$m/build.gradle.kts" ] || continue
   for d in $(deps "$m"); do
     case "$m:$d" in
+      core-android-*::core-*) ;;
+      core-android-*:*) echo "::error file=$m/build.gradle.kts::android core module $m depends on $d (core-android modules depend on core modules only)"; fail=1 ;;
+      core-*::core-android-*) echo "::error file=$m/build.gradle.kts::pure core module $m depends on Android module $d (core-* must stay pure)"; fail=1 ;;
       core-*::core-*) ;;
       core-*:*) echo "::error file=$m/build.gradle.kts::core module $m depends on $d (core modules depend on core modules only)"; fail=1 ;;
       feature-*::feature-*) echo "::error file=$m/build.gradle.kts::feature $m depends on feature $d"; fail=1 ;;
@@ -25,6 +32,13 @@ visit() { local m=$1 path=$2; for d in $(deps "$m"); do d=${d#:}; case " $path "
 for m in core-*; do [ -d "$m" ] && visit "$m" "$m"; done
 for m in core-*; do
   [ -d "$m/src/main" ] || continue
+  case "$m" in
+    core-android-*)
+      if hits=$(grep -rnE '^import dev\.asfakul\.yumeiro\.ui\.' "$m/src/main"); then
+        echo "::error::$m must not import app UI:"; echo "$hits"; fail=1
+      fi
+      continue ;;
+  esac
   if hits=$(grep -rnE '^import (android\.|androidx\.|dev\.asfakul\.yumeiro\.ui\.)' "$m/src/main"); then
     echo "::error::$m must stay pure (no Android or UI imports):"; echo "$hits"; fail=1
   fi

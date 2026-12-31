@@ -51,3 +51,8 @@ include(":core-circuit-breaker")
 include(":core-diagnostics")
 include(":core-metrics")
 include(":core-network")
+// Restructure Phase 1 (owner prompt 006): new, empty foundation modules.
+include(":core-feature-flag")
+include(":core-android-performance")
+include(":core-android-security")
+include(":core-android-design-system")
