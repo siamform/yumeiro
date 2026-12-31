@@ -30,6 +30,18 @@ services=$(find "$src/resources/META-INF/services" -type f 2>/dev/null | sort ||
   grep -rnoE --include='*.kt' --include='*.java' "$pat" "$src" | grep -vE '\.[A-Z0-9_]+$' | cut -d: -f1 | sort | uniq -c \
     | sort -k1,1rn -k2 | awk '{printf "| `%s` | %s |\n", $2, $1}'
   echo
+  # FeatureContainment matches crash stack frames against relative package strings (".player.", ".online.download.").
+  # Moving a package without updating these silently blames the wrong feature (or none) for a crash.
+  fc=$src/java/dev/asfakul/yumeiro/diagnostics/FeatureContainment.kt
+  if [ -f "$fc" ]; then
+    rows=$(grep -oE '^ +[A-Z_]+\("[^"]*", listOf\([^)]*\)' "$fc" | sed -E 's/^ +([A-Z_]+)\("[^"]*", listOf\(([^)]*)\)/\1|\2/' || true)
+    echo "FeatureContainment package prefixes ($(printf '%s\n' "$rows" | grep -c .) features, \`$fc\`):"
+    echo
+    echo "| Feature | Prefixes |"
+    echo "|---|---|"
+    printf '%s\n' "$rows" | grep . | awk -F'|' '{gsub(/"/, "`", $2); printf "| %s | %s |\n", $1, $2}'
+    echo
+  fi
   if [ -n "$services" ]; then
     echo "META-INF/services:"
     for f in $services; do echo "- \`$(basename "$f")\` → $(grep -v '^#' "$f" | tr '\n' ' ')"; done
