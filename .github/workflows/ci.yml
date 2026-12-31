@@ -92,6 +92,9 @@ jobs:
       - name: Unit tests (phone app, all shared code)
         run: ./gradlew testMobileDebugUnitTest
 
+      - name: Unit tests (restructure core modules)
+        run: ./gradlew :core-android-performance:testDebugUnitTest
+
       - name: Unit tests (TV app, TV-only behaviour)
         run: ./gradlew testTvDebugUnitTest --tests 'dev.asfakul.yumeiro.EditionTest' --tests 'dev.asfakul.yumeiro.update.*' --tests 'dev.asfakul.yumeiro.compat.*'
 
