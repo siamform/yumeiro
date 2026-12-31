@@ -5,6 +5,13 @@ All notable changes to Yumeiro.
 Older entries name files under `docs/`. Those notes moved to a private repository on 2026-11-25; licence texts
 are now in [`licenses/`](licenses/).
 
+## Unreleased
+
+### Fixed
+- Release builds of 2.7.3 closed when a video first played on the mpv engine. The app shrinker removed the methods
+  the mpv library calls back into; they are kept now, and the release workflows check the built APK for them before
+  it is published.
+
 ## v2.7.3: winter theme, a new download engine, Shorts providers, your feedback shapes the feed, and an app that stays up
 
 Everything that changed since v2.7.2. The numbers in brackets are the items on the owner's list (22 to 26 Dec 2026),
