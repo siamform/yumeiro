@@ -8,6 +8,8 @@ package dev.asfakul.yumeiro.r31c
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import dev.asfakul.yumeiro.designsystem.TypeScale
+import dev.asfakul.yumeiro.designsystem.TypeToken
 import dev.asfakul.yumeiro.ui.components.YuSheetDefaults
 import dev.asfakul.yumeiro.ui.theme.LiquidGlass
 import dev.asfakul.yumeiro.ui.theme.MtPalette
@@ -146,9 +148,20 @@ class GroupR31cGlassTest {
 
     /** Font / tab audit, moved one step down by r33 item 25 (owner: slightly smaller than AnymeX / Zangetsu). */
     @Test fun i_sizesAtTheBenchmarkAverage() {
+        // Restructure P1-4: the numbers moved unchanged from Type.kt to :core-android-design-system's TypeScale, and
+        // Type.kt maps each Material slot to the token of the same name. Same sizes and face (Manrope) as before.
         val type = src("ui/theme/Type.kt")
-        for (t in listOf("titleLarge = d(17, 23,", "titleMedium = s(14, 20,", "bodyLarge = s(15, 21,", "bodyMedium = s(14, 20,", "labelLarge = s(13, 18,"))
-            assertTrue(t, type.contains(t))
+        for ((slot, token, sizeLine) in listOf(
+            Triple("titleLarge", TypeScale.titleLarge, 17 to 23),
+            Triple("titleMedium", TypeScale.titleMedium, 14 to 20),
+            Triple("bodyLarge", TypeScale.bodyLarge, 15 to 21),
+            Triple("bodyMedium", TypeScale.bodyMedium, 14 to 20),
+            Triple("labelLarge", TypeScale.labelLarge, 13 to 18),
+        )) {
+            assertEquals(slot, sizeLine, token.size to token.line)
+            assertEquals(slot, TypeToken.Face.BODY, token.face)
+            assertTrue(slot, type.contains("$slot = TypeScale.$slot.style()"))
+        }
         val bar = src("ui/components/MTBottomBar.kt")
         assertTrue(bar.contains("val Icon = 20.dp")); assertTrue(bar.contains("val LabelSize = 10.5.sp")) // r41 item 53: one more step down
     }
