@@ -7,6 +7,8 @@ package dev.asfakul.yumeiro.diagnostics
 
 import android.content.Context
 import dev.asfakul.yumeiro.FeatureFlags.Flag
+import dev.asfakul.yumeiro.featureflag.FlagRules
+import dev.asfakul.yumeiro.featureflag.KillSwitchFeature
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Only features with a whole-feature flag can be switched off; the rest (Player, Library, Settings…) still get health.
  */
 object FeatureContainment {
-    enum class Feature(val label: String, val packages: List<String>, val flags: List<Flag> = emptyList()) {
+    enum class Feature(val label: String, val packages: List<String>, val flags: List<Flag> = emptyList()) : KillSwitchFeature {
         PLAYER("Player", listOf(".player.", ".ui.screens.video.", ".stream.")),
         EXTENSIONS("Extensions", listOf(".online.Extension", ".sources.ecosystem.", ".sources.scripts.", "com.lagradost.")),
         SCRIPT_ECOSYSTEMS("Vega, Nuvio, SkyStream and other script extensions", listOf(".sources.scripts.", ".sources.js."),
@@ -44,7 +46,8 @@ object FeatureContainment {
         SETTINGS("Settings", listOf(".ui.screens.settings.")),
         ;
 
-        val switchable: Boolean get() = flags.isNotEmpty()
+        // Restructure P1-6: switchable (flags not empty) now comes from KillSwitchFeature.
+        override val flagKeys: List<String> get() = flags.map { it.key }
     }
 
     enum class Health { HEALTHY, DEGRADED, FAILING }
@@ -108,7 +111,7 @@ object FeatureContainment {
 
     /** Pure: flag keys that must read false: those of every feature switched off, or of every switchable one in Safe Mode. */
     fun blockedFlagKeys(off: Set<Feature>, safeMode: Boolean): Set<String> =
-        (if (safeMode) Feature.entries.filter { it.switchable } else off.toList()).flatMap { f -> f.flags.map { it.key } }.toSet()
+        FlagRules.blockedKeys(Feature.entries, off, safeMode)
 
     /** Read by FeatureFlags when it loads its file (same moment, same thread). */
     fun blockedFlagKeys(context: Context): Set<String> = runCatching {
