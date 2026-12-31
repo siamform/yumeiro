@@ -13,8 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.max
-import kotlin.math.roundToInt
 
 /**
  * F12 (Beta chapter, audits/AUDIT_Q.md): "Compact text and corners", one switch in Settings › Appearance.
@@ -59,9 +57,8 @@ object UiScale {
     fun textFactor(system: Float, compact: Boolean): Float =
         if (compact && system <= MAX_SYSTEM_SCALE) TEXT_FACTOR else 1f
 
-    /** A corner radius in dp as drawn. Pure. */
-    fun corner(r: Float, compact: Boolean): Float =
-        if (!compact || r <= 8f) r else max(8f, (r * 0.78f).roundToInt().toFloat())
+    /** A corner radius in dp as drawn. Pure. Restructure P1-4: the rule lives in `:core-android-design-system`, unchanged. */
+    fun corner(r: Float, compact: Boolean): Float = dev.asfakul.yumeiro.designsystem.CornerScale.corner(r, compact)
 
     fun cornerDp(r: Int): Dp = corner(r.toFloat(), compact).dp
 

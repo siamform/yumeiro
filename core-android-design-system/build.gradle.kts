@@ -16,3 +16,13 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
 }
+
+// Restructure P1-4: tokens are Compose values (Dp, FontWeight, spring specs). No @Composable code here, so no Compose
+// compiler plugin. Versions come from the same BOM as the app; nothing new reaches the APK.
+dependencies {
+  implementation(platform(libs.androidx.compose.bom))
+  api(libs.androidx.compose.ui.unit)
+  api(libs.androidx.compose.ui.text)
+  api(libs.androidx.compose.animation.core)
+  testImplementation(libs.junit)
+}

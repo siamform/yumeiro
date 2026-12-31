@@ -25,23 +25,25 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.asfakul.yumeiro.designsystem.YumeTokens.MaterialShape
 import kotlinx.coroutines.delay
 
+/** The Material 3 shape scale (10 / 12 / 18 / 24 / 28 dp). Restructure P1-4: values from [MaterialShape] (`:core-android-design-system`). */
 val MTPlayerShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(MaterialShape.EXTRA_SMALL.dp),
+    small = RoundedCornerShape(MaterialShape.SMALL.dp),
+    medium = RoundedCornerShape(MaterialShape.MEDIUM.dp),
+    large = RoundedCornerShape(MaterialShape.LARGE.dp),
+    extraLarge = RoundedCornerShape(MaterialShape.EXTRA_LARGE.dp),
 )
 
 /** F12: the same scale with compact corners (8 / 9 / 14 / 19 / 22 dp), see [UiScale]. */
 val MTPlayerCompactShapes = Shapes(
-    extraSmall = RoundedCornerShape(UiScale.corner(10f, true).dp),
-    small = RoundedCornerShape(UiScale.corner(12f, true).dp),
-    medium = RoundedCornerShape(UiScale.corner(18f, true).dp),
-    large = RoundedCornerShape(UiScale.corner(24f, true).dp),
-    extraLarge = RoundedCornerShape(UiScale.corner(28f, true).dp),
+    extraSmall = RoundedCornerShape(UiScale.corner(MaterialShape.EXTRA_SMALL.toFloat(), true).dp),
+    small = RoundedCornerShape(UiScale.corner(MaterialShape.SMALL.toFloat(), true).dp),
+    medium = RoundedCornerShape(UiScale.corner(MaterialShape.MEDIUM.toFloat(), true).dp),
+    large = RoundedCornerShape(UiScale.corner(MaterialShape.LARGE.toFloat(), true).dp),
+    extraLarge = RoundedCornerShape(UiScale.corner(MaterialShape.EXTRA_LARGE.toFloat(), true).dp),
 )
 
 private fun MtPalette.toColorScheme(): ColorScheme {

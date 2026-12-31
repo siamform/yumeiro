@@ -13,6 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.TypeScale
+import dev.asfakul.yumeiro.designsystem.TypeToken
 
 /** Manrope (SIL OFL 1.1), bundled as static instances so text renders identically offline. */
 val Manrope = FontFamily(
@@ -47,50 +49,42 @@ internal fun displayFaceFor(language: String): FontFamily =
 /** The heading face for this process's language (see [displayFaceFor]). */
 val DisplayFace: FontFamily by lazy { displayFaceFor(java.util.Locale.getDefault().language) }
 
-private fun u(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
-    fontFamily = DisplayFace, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp,
-    letterSpacing = tracking.em,
-)
-
-private fun d(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
-    fontFamily = Manrope, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp,
-    letterSpacing = tracking.em,
+/** Restructure P1-4: a type-scale token from `:core-android-design-system` as the app's text style (bundled fonts). */
+internal fun TypeToken.style(): TextStyle = TextStyle(
+    fontFamily = if (face == TypeToken.Face.HEADING) DisplayFace else Manrope, fontWeight = weight, fontSize = size.sp,
+    lineHeight = line.sp, letterSpacing = tracking.em,
 )
 
 /** Display style for hero titles ("For You", artist names, big numbers). */
-val DisplayStyle = d(24, 30, FontWeight.ExtraBold, -0.02f)
-
-private fun s(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
-    fontFamily = Manrope, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp,
-    letterSpacing = tracking.em,
-)
+val DisplayStyle = TypeScale.display.style()
 
 /** Overline style used for "NOW PLAYING", "CONTINUE LISTENING", section eyebrows. */
-val OverlineStyle = s(11, 15, FontWeight.Bold, 0.08f)
+val OverlineStyle = TypeScale.overline.style()
 
 /** Section heading on Home and tab pages (Unbounded, 16sp). */
-val SectionTitleStyle = u(15, 20, FontWeight.SemiBold, -0.01f)
+val SectionTitleStyle = TypeScale.sectionTitle.style()
 
 /** Page title in the top bar (Unbounded). */
-val PageTitleStyle = u(20, 26, FontWeight.SemiBold, -0.02f)
-val PageTitleCompactStyle = u(18, 23, FontWeight.SemiBold, -0.02f)
+val PageTitleStyle = TypeScale.pageTitle.style()
+val PageTitleCompactStyle = TypeScale.pageTitleCompact.style()
 
 // r31c item 2 (font audit): the scale sat 1-2 sp under AnymeX / SkyStream / Material (titleLarge 20-22, body 14,
 // label 14); moved to their average. Numbers and sources in the docs repo, audits/AUDIT_R31C_M.md.
 // r33 item 25 (size audit): one step under the r31c average, the owner asked for slightly smaller text, tabs, buttons
 // and icons than AnymeX / Zangetsu; body text keeps 15 / 14 / 12 so reading stays comfortable. docs: AUDIT_SIZES.md.
+// Restructure P1-4: the numbers are in [TypeScale] (`:core-android-design-system`), unchanged.
 val Typography = Typography(
-    displaySmall = u(24, 30, FontWeight.SemiBold, -0.02f),
-    headlineLarge = u(20, 26, FontWeight.SemiBold, -0.02f),
-    headlineMedium = d(19, 25, FontWeight.ExtraBold, -0.01f),
-    headlineSmall = d(17, 23, FontWeight.Bold, -0.01f),
-    titleLarge = d(17, 23, FontWeight.ExtraBold, -0.01f),
-    titleMedium = s(14, 20, FontWeight.Bold),
-    titleSmall = s(13, 18, FontWeight.Bold),
-    bodyLarge = s(15, 21, FontWeight.Medium),
-    bodyMedium = s(14, 20, FontWeight.Medium),
-    bodySmall = s(12, 16, FontWeight.Medium),
-    labelLarge = s(13, 18, FontWeight.Bold),
-    labelMedium = s(12, 16, FontWeight.Bold, 0.02f),
-    labelSmall = s(11, 14, FontWeight.Bold, 0.06f),
+    displaySmall = TypeScale.displaySmall.style(),
+    headlineLarge = TypeScale.headlineLarge.style(),
+    headlineMedium = TypeScale.headlineMedium.style(),
+    headlineSmall = TypeScale.headlineSmall.style(),
+    titleLarge = TypeScale.titleLarge.style(),
+    titleMedium = TypeScale.titleMedium.style(),
+    titleSmall = TypeScale.titleSmall.style(),
+    bodyLarge = TypeScale.bodyLarge.style(),
+    bodyMedium = TypeScale.bodyMedium.style(),
+    bodySmall = TypeScale.bodySmall.style(),
+    labelLarge = TypeScale.labelLarge.style(),
+    labelMedium = TypeScale.labelMedium.style(),
+    labelSmall = TypeScale.labelSmall.style(),
 )

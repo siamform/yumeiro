@@ -422,6 +422,7 @@ dependencies {
   implementation(project(":core-network"))
   implementation(project(":core-feature-flag"))
   implementation(project(":core-android-security"))
+  implementation(project(":core-android-design-system"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
   implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
