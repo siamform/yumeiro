@@ -1,4 +1,6 @@
 """P1-10 unit tests for apk_size_gate.py: python3 -m unittest discover -s .github/scripts -p 'test_*.py'"""
+import contextlib
+import io
 import json
 import os
 import sys
@@ -77,10 +79,14 @@ class ApkSizeGateTest(unittest.TestCase):
             env = dict(os.environ)
             try:
                 os.environ.pop("GITHUB_STEP_SUMMARY", None)
-                os.environ["PR_BODY"] = ""
-                self.assertEqual(g.main(["x", "compare", b, h]), 1)
-                os.environ["PR_BODY"] = "APK size justification: measured, owner OK"
-                self.assertEqual(g.main(["x", "compare", b, h]), 0)
+                # Output is captured: printed in CI, the gate's "::error::" line became a real job annotation.
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    os.environ["PR_BODY"] = ""
+                    self.assertEqual(g.main(["x", "compare", b, h]), 1)
+                    os.environ["PR_BODY"] = "APK size justification: measured, owner OK"
+                    self.assertEqual(g.main(["x", "compare", b, h]), 0)
+                self.assertIn("::error::APK grows more than 1 %", out.getvalue())
             finally:
                 os.environ.clear()
                 os.environ.update(env)
