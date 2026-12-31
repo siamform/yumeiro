@@ -3,10 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
-package dev.asfakul.yumeiro.r74
+package dev.asfakul.yumeiro.diagnostics
 
-import dev.asfakul.yumeiro.diagnostics.Backoff
-import dev.asfakul.yumeiro.diagnostics.CircuitBreaker
 import dev.asfakul.yumeiro.diagnostics.CircuitBreaker.State
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 22-Dec item 71: closed → open after 3 → one probe after 30 s → closed on success, longer open on failure. */
-class R74CircuitBreakerTest {
+class CircuitBreakerTest {
     private var now = 1_000_000L
     private val b = CircuitBreaker(CircuitBreaker.Kind.SOURCE_FETCH) { now }
 
