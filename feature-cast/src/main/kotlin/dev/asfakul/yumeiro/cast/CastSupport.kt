@@ -105,7 +105,6 @@ object CastSupport {
 
     fun connected(ctx: Context): Boolean = runCatching { get(ctx)?.sessionManager?.currentCastSession?.isConnected == true }.getOrDefault(false)
 
-    /** Opens the system device picker (Chromecast / Google TV). */
     /** Opens the system device picker (Chromecast / Google TV). False when it could not open (the caller says so). */
     fun pickDevice(activity: Activity): Boolean {
         val cc = get(activity) ?: return false
