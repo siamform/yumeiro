@@ -17,7 +17,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -41,7 +40,8 @@ class ScriptEngineCloseTest {
 
     private fun stoppedMessage(block: suspend () -> Unit): String {
         val error = runBlocking { runCatching { block() }.exceptionOrNull() }
-        if (error !is IllegalStateException) fail("the call on a closed engine did not stop: $error")
+        // JUnit's fail() returns Unit, so a throw keeps the smart cast.
+        if (error !is IllegalStateException) throw AssertionError("the call on a closed engine did not stop: $error")
         return error.message.orEmpty()
     }
 
