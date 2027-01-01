@@ -60,15 +60,14 @@ object FeatureContainment {
      * Pure: which feature an error belongs to, from where it was caught and its stack (the first app frame that names a
      * feature package wins; specific features before Extensions). Null when it names none.
      */
-    fun classify(where: String, error: Throwable?): Feature? {
-        val frames = buildList {
-            add(where)
-            generateSequence(error) { it.cause }.take(4).forEach { t -> t.stackTrace.take(40).forEach { add(it.className + "." + it.methodName) } }
-        }
-        val order = Feature.entries.sortedBy { if (it == Feature.EXTENSIONS) 1 else 0 }
-        val hit = frames.firstNotNullOfOrNull { f -> order.firstOrNull { feature -> feature.packages.any { p -> f.contains(p) } } }
-        return hit ?: Feature.EXTENSIONS.takeIf { where.contains("extension", true) || where.contains("plugin", true) }
-    }
+    fun classify(where: String, error: Throwable?): Feature? =
+        owners.owner(where, error) ?: Feature.EXTENSIONS.takeIf { where.contains("extension", true) || where.contains("plugin", true) }
+
+    /**
+     * Restructure P2-10f: the feature list registered with the generic lookup in `:core-diagnostics` (same frames, same
+     * order: specific features first, Extensions after them). FeatureRegistryTest checks every string names real code.
+     */
+    val owners: ErrorOwners<Feature> by lazy { ErrorOwners(Feature.entries.map { it to it.packages }, last = setOf(Feature.EXTENSIONS)) }
 
     /** Pure: the health for error times [at] (ms) at [now]. */
     fun healthOf(at: List<Long>, now: Long): Health =
