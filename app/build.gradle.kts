@@ -434,6 +434,7 @@ dependencies {
   // Restructure P2-10b: WindowRoots (WebViewQuiet) and ExitReasons (CrashLog), same package.
   implementation(project(":core-android-diagnostics"))
   // Restructure P2-11c-3: the home-screen widget (the shell binds its contracts in di/AppGraph).
+  implementation(project(":feature-cast")) // P2-13: CastSupport (the Cast framework and MediaRouter come with it)
   implementation(project(":feature-stats")) // P2-12: ActivityLog, StatsMath
   implementation(project(":feature-widget"))
   implementation(project(":feature-wireguard")) // P2-9e: YuWireGuard, WgConfig (the tunnel library comes with it)
@@ -523,7 +524,7 @@ dependencies {
   // Rhino already ships at runtime with the CloudStream library; compile against it for the
   // restored Vidguard extractor (com/lagradost/cloudstream3/extractors/Vidguard.kt).
   compileOnly(libs.rhino)
-  implementation(libs.cast.framework) // Chromecast
+  // Chromecast: libs.cast.framework is :feature-cast's api since P2-13 (same artifact and version).
   // Push: Firebase Cloud Messaging only. Initialised by hand from BuildConfig (no google-services
   // plugin, no Analytics); a build without FCM config simply runs with push off.
   implementation(platform(libs.firebase.bom))
@@ -534,7 +535,7 @@ dependencies {
   implementation(libs.mlkit.text.chinese)
   implementation(libs.mlkit.text.korean)
   implementation(libs.mlkit.translate)
-  implementation(libs.androidx.mediarouter)
+  // androidx.mediarouter: :feature-cast's since P2-13 (only CastSupport used it).
   implementation(libs.jackson.module.kotlin) // same Jackson the CloudStream library already ships; extensions use it
   implementation(libs.nicehttp) // CloudStream's `app` HTTP helper, wired to our OkHttp client
   // YouTube / YouTube Music (no login). The CloudStream library already pulls an older NewPipeExtractor

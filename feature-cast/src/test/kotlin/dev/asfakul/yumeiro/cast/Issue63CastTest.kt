@@ -40,7 +40,12 @@ class Issue63CastTest {
         assertEquals("video/mp4", CastSupport.contentType("https://x/play?id=9", isHls = false, isDash = false))
     }
 
-    private fun src(path: String) = listOf(File("src/main/java/$path"), File("app/src/main/java/$path")).first { it.exists() }.readText()
+    // Restructure P2-13: CastSupport is in :feature-cast (src/main/kotlin), the player in :app. Works from feature-cast/
+    // (where Gradle runs this module's tests) and from the repository root.
+    private fun src(path: String) = listOf(
+        File("src/main/kotlin/$path"), File("feature-cast/src/main/kotlin/$path"),
+        File("../app/src/main/java/$path"), File("app/src/main/java/$path"),
+    ).first { it.exists() }.readText()
 
     @Test fun c_castWaitsForTheTvAndReportsFailures() {
         val cast = src("dev/asfakul/yumeiro/cast/CastSupport.kt")

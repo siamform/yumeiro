@@ -121,9 +121,10 @@ object CastSupport {
 
     /**
      * #63: the TV fetches the stream itself, so a link only the phone can open (a file, content://, or a server on the
-     * phone's loopback such as the local stream server) can never play there. Pure; unit-tested.
+     * phone's loopback such as the local stream server) can never play there. Pure; unit-tested. Public since P2-13: the
+ * player in `:app` checks it before casting.
      */
-    internal fun reachableByTv(url: String): Boolean {
+    fun reachableByTv(url: String): Boolean {
         val u = runCatching { java.net.URI(url) }.getOrNull() ?: return false
         if (u.scheme?.lowercase() !in setOf("http", "https")) return false
         val h = u.host?.lowercase()?.trim('[', ']') ?: return false
@@ -232,8 +233,15 @@ object CastSupport {
             else -> return null
         }
         if (bytes.size > CastSubtitleServer.MAX_BYTES) return null
-        return dev.asfakul.yumeiro.online.subtitles.SubtitleArchive.decode(bytes)
+        return decodeText(bytes)
     }
+
+    /**
+     * Restructure P2-13 (`:feature-cast`): subtitle bytes to text. `:app` sets it in `MTApplication.onCreate` to
+     * `SubtitleArchive.decode` (code-page detection, the call this used before the move); a feature cannot depend on
+     * `:app`. Until then: UTF-8 without a BOM, so casting still works and only old code pages read worse.
+     */
+    @Volatile var decodeText: (ByteArray) -> String = { b -> b.toString(Charsets.UTF_8).removePrefix("\uFEFF") }
 
     /** Stops the subtitle server when the cast session ends (added once, at the first play). */
     private val sessionEndWatch = java.util.concurrent.atomic.AtomicBoolean(false)

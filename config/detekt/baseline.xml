@@ -1803,7 +1803,7 @@
     <ID>ReturnCount:BrowserCheckHost.kt$&lt;no name provided&gt;$override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean</ID>
     <ID>ReturnCount:CastSubtitleServer.kt$CastSubtitleServer$@Synchronized fun register(vtt: String, address: InetAddress? = localAddress()): String?</ID>
     <ID>ReturnCount:CastSupport.kt$CastSupport$fun pickDevice(activity: Activity): Boolean</ID>
-    <ID>ReturnCount:CastSupport.kt$CastSupport$internal fun reachableByTv(url: String): Boolean</ID>
+    <ID>ReturnCount:CastSupport.kt$CastSupport$fun reachableByTv(url: String): Boolean</ID>
     <ID>ReturnCount:CastSupport.kt$CastSupport$private fun readText(ctx: Context, sub: Sub): String?</ID>
     <ID>ReturnCount:CastSupport.kt$CastSupport$suspend fun play(ctx: Context, media: Media): Outcome</ID>
     <ID>ReturnCount:CatalogueSearch.kt$CatalogueSearch$fun aniVars(words: String, filters: SearchFilters, page: Int = 1): JSONObject?</ID>

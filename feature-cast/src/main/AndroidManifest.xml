@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-13: moved from the app's manifest unchanged. The Cast framework reads the provider's full class name
+     from this meta-data; the merged manifest is the same as before. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Chromecast (Google's default media receiver) -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="dev.asfakul.yumeiro.cast.CastOptionsProvider" />
+    </application>
+</manifest>

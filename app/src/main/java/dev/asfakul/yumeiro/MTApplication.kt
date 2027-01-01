@@ -61,6 +61,9 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.stats.ActivityLog.paused = { c ->
             dev.asfakul.yumeiro.security.Privacy.incognito.value || !FeatureFlags.on(c, FeatureFlags.Flag.PROFILE_STATS)
         }
+        // Restructure P2-13: CastSupport is in :feature-cast; subtitles it converts for the TV are decoded by the app's
+        // code-page detection, as before the move. Set before any screen (only the online player casts).
+        dev.asfakul.yumeiro.cast.CastSupport.decodeText = { bytes -> dev.asfakul.yumeiro.online.subtitles.SubtitleArchive.decode(bytes) }
         // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.
         dev.asfakul.yumeiro.online.telegram.td.TgAccounts.purgeLeftovers(this)
         // Restructure P2-9c: NetworkSettings is in :core-android-network; its two kill switches read the app's flags,
