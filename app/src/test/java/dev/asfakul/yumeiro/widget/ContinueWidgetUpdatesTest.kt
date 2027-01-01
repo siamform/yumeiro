@@ -245,7 +245,7 @@ class ContinueWidgetUpdatesTest {
         val e = OnlineContinueSource(ctx).latest()!!
         val intent = ContinueWidget.openIntent(ctx, ShellWidgetHost, e)
         assertEquals("dev.asfakul.yumeiro.OPEN_TITLE", intent.action)
-        assertEquals(MainActivity::class.java.name, intent.component?.className)
+        assertEquals(dev.asfakul.yumeiro.MainActivity::class.java.name, intent.component?.className)
         assertEquals(listOf("api", "url", "name", "poster", "type"), listOf(ContinueWidget.EXTRA_API, ContinueWidget.EXTRA_URL,
             ContinueWidget.EXTRA_NAME, ContinueWidget.EXTRA_POSTER, ContinueWidget.EXTRA_TYPE))
         assertEquals(OpenTitle(e.name, e.url, e.api, e.posterUrl, e.type), ContinueWidget.itemFrom(intent))
