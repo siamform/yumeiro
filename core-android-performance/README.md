@@ -15,10 +15,11 @@ The contract:
 - Phases run in `StartupPhase` order, and tasks in registration order within a phase. Registering a name again
   replaces the task in place.
 - RESTORE runs on the caller, once per argument, and is not guarded: an exception reaches the caller and is not retried.
-- WARM and FIRST_FRAME run on one background thread per `startBackground` call, each task guarded. A failure goes to
-  `onFailure(name, error)` and the next task still runs.
-- `startBackground` runs the restore first if it has not run for that argument yet.
-- No Android calls: tested with plain JUnit (`StartupRegistryTest`, 9 tests).
+- WARM and FIRST_FRAME run on one background thread, each task guarded. A failure goes to `onFailure(name, error)`
+  and the next task still runs.
+- `startBackground` runs the restore first if it has not run for that argument yet, and starts the thread once per
+  argument: a later call returns the first call's thread.
+- No Android calls: tested with plain JUnit (`StartupRegistryTest`, 10 tests).
 
 Rules: Android library; may use Android APIs; must not import app UI; depends on core modules only; no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
 Plan: `siamform/yumeiro-rebuild` → `phases/phase-1-foundation/plan.md`.

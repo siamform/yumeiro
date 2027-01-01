@@ -33,7 +33,8 @@ enum class StartupPhase {
  * - [StartupPhase.WARM] and [StartupPhase.FIRST_FRAME] tasks run on one background thread, each guarded:
  *   a failure goes to [onFailure] (name and exception) and the next task still runs.
  * - [startBackground] always runs the restore first when it has not run for that argument yet, so no warm-up
- *   can load a file a restore is about to replace.
+ *   can load a file a restore is about to replace. It starts the background thread once per argument; a later call
+ *   returns the first call's thread (startup audit R-3: a second start no longer loads everything twice).
  *
  * No Android calls, so the rules are tested with plain JUnit.
  */
@@ -43,6 +44,7 @@ class StartupRegistry<C : Any>(private val onFailure: (name: String, error: Thro
     private val lock = Any()
     private val entries = ArrayList<Entry<C>>()
     private val restored = WeakHashMap<C, Boolean>()
+    private val started = WeakHashMap<C, Thread>()
 
     /** Adds [task] to [phase] under [name], or replaces the task already registered under [name] in place. */
     fun register(phase: StartupPhase, name: String, task: (C) -> Unit) {
@@ -72,15 +74,19 @@ class StartupRegistry<C : Any>(private val onFailure: (name: String, error: Thro
 
     /**
      * Runs the restore for [arg] if it has not run yet, then starts a thread named [threadName] at [priority]
-     * that runs [StartupPhase.WARM], then [StartupPhase.FIRST_FRAME]. Each call starts its own thread.
+     * that runs [StartupPhase.WARM], then [StartupPhase.FIRST_FRAME]. Once per [arg]: a later call starts nothing
+     * and returns the thread the first call started.
      */
     fun startBackground(arg: C, threadName: String, priority: Int = Thread.NORM_PRIORITY): Thread {
         runRestore(arg)
-        val warm = snapshot(StartupPhase.WARM)
-        val firstFrame = snapshot(StartupPhase.FIRST_FRAME)
-        return Thread({ runGuarded(warm + firstFrame, arg) }, threadName)
-            .apply { this.priority = priority }
-            .also { it.start() }
+        synchronized(lock) {
+            started[arg]?.let { return it }
+            val tasks = entries.filter { it.phase == StartupPhase.WARM } + entries.filter { it.phase == StartupPhase.FIRST_FRAME }
+            val thread = Thread({ runGuarded(tasks, arg) }, threadName).apply { this.priority = priority }
+            started[arg] = thread
+            thread.start()
+            return thread
+        }
     }
 
     private fun runGuarded(tasks: List<Entry<C>>, arg: C) {

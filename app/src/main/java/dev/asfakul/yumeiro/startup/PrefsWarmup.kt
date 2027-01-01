@@ -79,8 +79,8 @@ object PrefsWarmup {
     )
 
     /** Files opened under the profile's name ([dev.asfakul.yumeiro.profiles.Profiles.prefsName]) that are not in
-     *  SCOPED_PREFS (the backup's per-profile list). */
-    val PER_PROFILE_TOO = setOf("yumix_defaults")
+     *  SCOPED_PREFS (the backup's per-profile list). Startup audit I-2: the one list in [dev.asfakul.yumeiro.profiles.ProfilePrefs]. */
+    val PER_PROFILE_TOO: Set<String> get() = dev.asfakul.yumeiro.profiles.ProfilePrefs.PER_PROFILE_TOO
 
     /**
      * BUG-006: per-profile files whose reader falls back to the plain (main profile's) file while the profile has
@@ -127,8 +127,8 @@ object PrefsWarmup {
         firstFrame("stats.ActivityLog.ensureLoaded") { app -> dev.asfakul.yumeiro.stats.ActivityLog.ensureLoaded(app) }
         // R35b item 3: tracker tokens are opened through the Keystore (~150 ms each) here, not while Tracking draws.
         firstFrame("online.OnlineSettings.warmSecrets") { app -> dev.asfakul.yumeiro.online.OnlineSettings.warmSecrets(app) }
-        // FINAL-47: after an update, one Inbox note on where the new features are.
-        firstFrame("notify.WhatsNew.postOnce") { app -> dev.asfakul.yumeiro.notify.WhatsNew.postOnce(app) }
+        // Startup audit I-1: FINAL-47's WhatsNew.postOnce is no longer called here. Its shouldPost is true only for
+        // 1.9./2.0./2.1. versions, so since 2.2 it only cost a getPackageInfo call on every start.
         // R16 (stress 43687396407 StrictMode): the page backdrop checks its photo file, Home
         // reads the bookmarks and downloads JSON files; all three ran on main at first draw.
         firstFrame("ui.theme.BackdropSettings.init") { app -> dev.asfakul.yumeiro.ui.theme.BackdropSettings.init(app) }
@@ -142,7 +142,7 @@ object PrefsWarmup {
         firstFrame("stream.YumeiroRenderersFactory.ffmpegAvailable") { dev.asfakul.yumeiro.stream.YumeiroRenderersFactory.ffmpegAvailable }
     }
 
-    /** Starts the warm-up on the [THREAD] thread, after the staged restore ([AppStartup.startWarmup]). */
+    /** Starts the warm-up on the [THREAD] thread, after the staged restore, once per process ([AppStartup.startWarmup]). */
     fun start(context: Context) {
         AppStartup.startWarmup(context)
     }

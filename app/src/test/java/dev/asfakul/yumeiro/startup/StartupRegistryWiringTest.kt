@@ -9,6 +9,7 @@ import android.content.Context
 import dev.asfakul.yumeiro.performance.startup.StartupPhase
 import dev.asfakul.yumeiro.performance.startup.StartupRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -29,7 +30,6 @@ class StartupRegistryWiringTest {
                 "library.TitleArt.warm",
                 "stats.ActivityLog.ensureLoaded",
                 "online.OnlineSettings.warmSecrets",
-                "notify.WhatsNew.postOnce",
                 "ui.theme.BackdropSettings.init",
                 "online.OnlineBookmarks.ensureLoaded",
                 "online.download.OnlineDownloads.ensureLoaded",
@@ -40,6 +40,18 @@ class StartupRegistryWiringTest {
             registered.names(StartupPhase.FIRST_FRAME),
         )
         assertTrue("PrefsWarmup registers no restore", registered.names(StartupPhase.RESTORE).isEmpty())
+    }
+
+    @Test fun theDeadWhatsNewNoteIsNotPosted() {
+        // Startup audit I-1: shouldPost matches 1.9./2.0./2.1. only; the app is past them, so the call was dead.
+        val version = File("../version.properties").readLines().first { it.startsWith("VERSION_NAME=") }.substringAfter('=')
+        assertTrue("version $version", !dev.asfakul.yumeiro.notify.WhatsNew.shouldPost(firstInstall = 1L, lastUpdate = 2L, version = version))
+        val src = File("src/main/java/dev/asfakul/yumeiro/startup/PrefsWarmup.kt").readText()
+        assertEquals(-1, src.indexOf("WhatsNew.postOnce(app)"))
+    }
+
+    @Test fun thePerProfileListIsTheProfilesOne() {
+        assertSame(dev.asfakul.yumeiro.profiles.ProfilePrefs.PER_PROFILE_TOO, PrefsWarmup.PER_PROFILE_TOO)
     }
 
     @Test fun theRestoreIsTheOnlyRestoreTask() {

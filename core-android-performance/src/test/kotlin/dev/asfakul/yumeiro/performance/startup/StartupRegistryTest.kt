@@ -110,14 +110,25 @@ class StartupRegistryTest {
         val seen = Collections.synchronizedList(ArrayList<Any>())
         val r = registry()
         r.register(StartupPhase.WARM, "who") { seen += Thread.currentThread().name; seen += Thread.currentThread().priority }
-        val arg = Any()
-        val t = r.startBackground(arg, "yu-prefs", Thread.NORM_PRIORITY - 1)
+        val t = r.startBackground(Any(), "yu-prefs", Thread.NORM_PRIORITY - 1)
         t.join(5_000)
         assertFalse(t.isAlive)
         assertEquals(listOf<Any>("yu-prefs", Thread.NORM_PRIORITY - 1), seen)
-        r.register(StartupPhase.WARM, "arg") { seen += it }
-        r.startBackground(arg, "yu-prefs").join(5_000)
-        assertSame("each start runs the tasks again with the argument", arg, seen.last())
+    }
+
+    @Test fun theBackgroundStartRunsOncePerArgument() {
+        val runs = Collections.synchronizedList(ArrayList<Any>())
+        val r = registry()
+        r.register(StartupPhase.WARM, "count") { runs += it }
+        val app = Any()
+        val first = r.startBackground(app, "yu-prefs")
+        val second = r.startBackground(app, "yu-prefs")
+        assertSame("a second start returns the first thread", first, second)
+        first.join(5_000)
+        assertEquals(listOf(app), runs)
+        val other = Any()
+        r.startBackground(other, "yu-prefs").join(5_000)
+        assertEquals("another argument gets its own start", listOf(app, other), runs)
     }
 
     @Test fun aTaskNeedsAName() {
