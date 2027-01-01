@@ -268,7 +268,8 @@ class MTApplication : Application(), ImageLoaderFactory {
     override fun onLowMemory() {
         super.onLowMemory()
         runCatching { dev.asfakul.yumeiro.diagnostics.MemoryWatch.onTrim(this, android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) }
-        dev.asfakul.yumeiro.online.FeedThrottle.memoryLow()
+        // AR-04: wrapped like every other memory hook, so a failing hook never crashes a low-memory call.
+        runCatching { dev.asfakul.yumeiro.online.FeedThrottle.memoryLow() }
     }
 
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
