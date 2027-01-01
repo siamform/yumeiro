@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-16: WatchTogether's text (values-ko). Moved from app/src/main/res as it was; edit it here. watch_connecting is app's "connecting" (still used by WireGuard). -->
+<resources>
+    <string name="yumeiro_room">Yumeiro 방</string>
+    <string name="watch_connecting">연결 중…</string>
+    <string name="cant_reach_the_room">방에 연결할 수 없습니다.</string>
+    <string name="the_room_closed">방이 닫혔습니다.</string>
+    <string name="install_to_follow_room">이 방을 따라가려면 \"%1$s\"을(를) 설치하세요</string>
+    <string name="couldnt_open_title">%1$s을(를) 열 수 없습니다</string>
+    <string name="couldnt_start_room">방을 시작할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="no_room_with_code">그 코드의 방이 없습니다. 코드를 확인하거나 새 코드를 요청하세요.</string>
+    <string name="room_full_or_busy">방이 가득 찼거나(8명) 혼잡합니다. 잠시 후 다시 시도하세요.</string>
+    <string name="you_name">%1$s (나)</string>
+</resources>

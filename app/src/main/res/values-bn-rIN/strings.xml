@@ -2065,9 +2065,6 @@
     <string name="fill_screen">স্ক্রিন ফিট করুন</string>
     <string name="fill_screen_desc">পুরো স্ক্রিন জুড়ে দেখায়। ছবির অনুপাত একই থাকে; চারপাশ কিছুটা কেটে যায়</string>
     <string name="couldnt_search_now">এখন খোঁজা গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
-    <string name="couldnt_open_title">%1$s খোলা গেল না</string>
-    <string name="couldnt_start_room">রুম শুরু করা গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
-    <string name="room_full_or_busy">রুমটি ভর্তি (৮ জন) বা ব্যস্ত। এক মিনিট পর আবার চেষ্টা করুন।</string>
     <string name="same_wifi_rooms_hint">একই Wi-Fi, ইন্টারনেটের প্রয়োজন নেই: লাইব্রেরি → একসাথে দেখুন।</string>
     <string name="rewind_n_s">%1$d সেকেন্ড পেছান</string>
     <string name="forward_n_s">%1$d সেকেন্ড এগোন</string>

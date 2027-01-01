@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-16: WatchTogether's text (values-bn-rIN). Moved from app/src/main/res as it was; edit it here. watch_connecting is app's "connecting" (still used by WireGuard). -->
+<resources>
+    <string name="watch_connecting">কানেক্ট করা হচ্ছে…</string>
+    <string name="couldnt_open_title">%1$s খোলা গেল না</string>
+    <string name="couldnt_start_room">রুম শুরু করা গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="room_full_or_busy">রুমটি ভর্তি (৮ জন) বা ব্যস্ত। এক মিনিট পর আবার চেষ্টা করুন।</string>
+</resources>

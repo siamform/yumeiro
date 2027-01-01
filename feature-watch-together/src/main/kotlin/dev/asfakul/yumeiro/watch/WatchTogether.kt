@@ -6,7 +6,6 @@
 package dev.asfakul.yumeiro.watch
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -16,9 +15,6 @@ import android.os.Looper
 import android.util.Log
 import androidx.media3.common.Player
 import dev.asfakul.yumeiro.network.NetworkClient
-import dev.asfakul.yumeiro.online.ExtensionManager
-import dev.asfakul.yumeiro.online.OnlineRepository
-import dev.asfakul.yumeiro.online.OnlineSession
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,9 +50,35 @@ import kotlin.math.abs
  * Everyone in a room can play, pause, seek and change the episode; the newest change (room seq) wins. A phone's own
  * player is only reported when it differs from the room ([isOwnChange]), so applying a room change never echoes back.
  * Each device streams from the source itself, so no video is relayed.
+ *
+ * Restructure P2-16: moved from :app unchanged in the same package. What this phone plays, opening the room's title,
+ * the error message and the room server's host are the app's; they are the hooks below, set by MTApplication.
  */
 object WatchTogether {
     private const val TAG = "WatchTogether"
+
+    /** What this phone's online player shows now (the app's player session), or null. */
+    data class Now(val api: String, val url: String, val version: String, val index: Int, val title: String)
+
+    /** How [openTitle] ended. */
+    enum class Open { NO_SOURCE, FAILED, OPENED }
+
+    /** Hook (MTApplication): the app's online player state, read once per use. Unset: nothing is playing. */
+    @Volatile var nowPlaying: () -> Now? = { null }
+
+    /**
+     * Hook (MTApplication): opens the room's title. The app finds the room's extension (none: [Open.NO_SOURCE], before
+     * `onFound`), calls `onFound`, loads the title page (fails: [Open.FAILED]), then reads `targetAt` and plays on the
+     * main thread ([Open.OPENED]). Unset: [Open.NO_SOURCE].
+     */
+    @Volatile var openTitle: suspend (context: Context, room: RoomState, onFound: () -> Unit, targetAt: () -> Long) -> Open =
+        { _, _, _, _ -> Open.NO_SOURCE }
+
+    /** Hook (MTApplication): a visible error message. Unset: nothing is shown. */
+    @Volatile var showError: (Context, String) -> Unit = { _, _ -> }
+
+    /** Hook (MTApplication): the room server's host (the app's CLOUD_HOST). Unset: empty, so no online room opens. */
+    @Volatile var cloudHost: String = ""
     const val SERVICE_TYPE = "_yumeiro-room._tcp."
 
     enum class Role { NONE, HOST, GUEST, ONLINE }
@@ -154,10 +176,10 @@ object WatchTogether {
 
     /** This phone's player as a room state (on this phone's clock). playWhenReady, not isPlaying: buffering is not a pause. */
     private fun localState(): RoomState {
-        val s = OnlineSession.state.value
+        val s = nowPlaying()
         val p = player
         return RoomState(
-            api = s?.api.orEmpty(), url = s?.detail?.url.orEmpty(), version = s?.version.orEmpty(), index = s?.index ?: -1,
+            api = s?.api.orEmpty(), url = s?.url.orEmpty(), version = s?.version.orEmpty(), index = s?.index ?: -1,
             title = s?.title.orEmpty(), positionMs = p?.currentPosition ?: 0, playing = p?.playWhenReady == true,
             at = System.currentTimeMillis(),
         )
@@ -192,10 +214,10 @@ object WatchTogether {
     private fun publishFromPlayer() {
         if (_status.value.role != Role.HOST) return
         if (opening != null) { settleOpening(); if (opening != null) return }
-        val s = OnlineSession.state.value
+        val s = nowPlaying()
         val p = player
         val next = RoomState(
-            api = s?.api.orEmpty(), url = s?.detail?.url.orEmpty(), version = s?.version.orEmpty(), index = s?.index ?: -1,
+            api = s?.api.orEmpty(), url = s?.url.orEmpty(), version = s?.version.orEmpty(), index = s?.index ?: -1,
             title = s?.title.orEmpty(), positionMs = p?.currentPosition ?: 0, playing = p?.playWhenReady == true,
             at = System.currentTimeMillis(), seq = hostState.seq + 1,
         )
@@ -282,7 +304,7 @@ object WatchTogether {
         val base = "http://" + address.removePrefix("http://").trim().removeSuffix("/")
         guestBase = base; guestCode = code.trim()
         val guestId = java.util.UUID.randomUUID().toString()
-        _status.value = Status(Role.GUEST, name, code, address, message = tr(R.string.connecting, "Connecting…"))
+        _status.value = Status(Role.GUEST, name, code, address, message = tr(R.string.watch_connecting, "Connecting…"))
         val client = NetworkClient.get(app).newBuilder().callTimeout(4, TimeUnit.SECONDS).build()
         attachIfActive()
         guestJob = scope.launch {
@@ -310,7 +332,7 @@ object WatchTogether {
                     if (e.message == "Wrong room code") {
                         // N1-1: leave() resets the status, so the guest card (and its message) vanished silently.
                         leave(app)
-                        dev.asfakul.yumeiro.ui.components.AppMessages.error(app, "Wrong room code. Check the 4-digit code on the host's screen")
+                        showError(app, "Wrong room code. Check the 4-digit code on the host's screen")
                         return@launch
                     }
                     if (failures > 30) { _status.value = _status.value.copy(message = tr(R.string.the_room_closed, "The room closed")); return@launch }
@@ -339,20 +361,19 @@ object WatchTogether {
     /** Opens the room's title / episode when this phone shows something else, then matches play/pause and position. */
     private suspend fun follow(context: Context, remote: RoomState, offset: Long, positionOnly: Boolean = false) {
         if (!remote.hasContent) return
-        val cur = OnlineSession.state.value
-        val local = RoomState(api = cur?.api.orEmpty(), url = cur?.detail?.url.orEmpty(), index = cur?.index ?: -1)
+        val cur = nowPlaying()
+        val local = RoomState(api = cur?.api.orEmpty(), url = cur?.url.orEmpty(), index = cur?.index ?: -1)
         if (!local.sameContent(remote)) {
             if (positionOnly) return
             if (opening?.sameContent(remote) == true) return // already opening
-            val api = ExtensionManager.provider(remote.api)
-            if (api == null) { _status.value = _status.value.copy(message = tr(R.string.install_to_follow_room, "Install \"%1\$s\" to follow this room", remote.api)); return }
-            leaving = local; opening = remote
-            val detail = runCatching { OnlineRepository.load(api, remote.url) }.getOrElse {
-                leaving = null; opening = null
-                _status.value = _status.value.copy(message = tr(R.string.couldnt_open_title, "Couldn't open %1\$s", remote.title)); return
+            when (openTitle(context, remote, { leaving = local; opening = remote }, { remote.positionAt(System.currentTimeMillis() + offset) })) {
+                Open.NO_SOURCE -> _status.value = _status.value.copy(message = tr(R.string.install_to_follow_room, "Install \"%1\$s\" to follow this room", remote.api))
+                Open.FAILED -> {
+                    leaving = null; opening = null
+                    _status.value = _status.value.copy(message = tr(R.string.couldnt_open_title, "Couldn't open %1\$s", remote.title))
+                }
+                Open.OPENED -> Unit
             }
-            val target = remote.positionAt(System.currentTimeMillis() + offset)
-            withContext(Dispatchers.Main) { OnlineSession.play(context, detail, remote.version.ifBlank { OnlineSession.defaultVersion(detail.versions) }, remote.index, target) }
             return
         }
         settleOpening()
@@ -367,8 +388,8 @@ object WatchTogether {
     /** The room's episode is on screen now: changes are this person's again. */
     private fun settleOpening() {
         val o = opening ?: return
-        val cur = OnlineSession.state.value ?: return
-        if (cur.api == o.api && cur.detail.url == o.url && cur.index == o.index) { opening = null; leaving = null }
+        val cur = nowPlaying() ?: return
+        if (cur.api == o.api && cur.url == o.url && cur.index == o.index) { opening = null; leaving = null }
     }
 
     /** This person played, paused, seeked or changed the episode: tell the room (unless it is the room's own echo). */
@@ -407,14 +428,14 @@ object WatchTogether {
 
     // region online (r48 item 41)
 
-    private val cloudBase: String get() = "https://" + dev.asfakul.yumeiro.BuildConfig.CLOUD_HOST
+    private val cloudBase: String get() = "https://" + cloudHost
 
     /** Starts a room on Yumeiro's server and joins it; the 6-character code is shown to share. */
     fun startOnline(context: Context, name: String) {
         leave(context)
         val app = context.applicationContext
         appContext = app
-        _status.value = Status(Role.ONLINE, roomName = name, message = tr(R.string.connecting, "Connecting…"))
+        _status.value = Status(Role.ONLINE, roomName = name, message = tr(R.string.watch_connecting, "Connecting…"))
         scope.launch {
             val code = runCatching {
                 NetworkClient.get(app).newCall(Request.Builder().url("$cloudBase/v1/watch/new").post(ByteArray(0).toRequestBody(null)).build()).execute().use { r ->
@@ -423,7 +444,7 @@ object WatchTogether {
                 }
             }.getOrElse {
                 _status.value = Status(message = tr(R.string.cant_reach_the_room, "Can't reach the room"))
-                dev.asfakul.yumeiro.ui.components.AppMessages.error(app, tr(R.string.couldnt_start_room, "Couldn't start a room. Check the connection and try again."))
+                showError(app, tr(R.string.couldnt_start_room, "Couldn't start a room. Check the connection and try again."))
                 return@launch
             }
             withContext(Dispatchers.Main) { connect(app, code, name, create = true) }
@@ -439,7 +460,7 @@ object WatchTogether {
     }
 
     /** Codes are typed loosely: spaces, dashes and lower case are fine. */
-    internal fun normalizeCode(c: String) = c.uppercase().filter { it in ROOM_ALPHABET }
+    fun normalizeCode(c: String) = c.uppercase().filter { it in ROOM_ALPHABET }
     const val ROOM_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     const val ROOM_CODE_LENGTH = 6
 
@@ -447,8 +468,8 @@ object WatchTogether {
 
     private fun connect(app: Context, code: String, name: String, create: Boolean, attempt: Int = 0) {
         me = java.util.UUID.randomUUID().toString().take(12)
-        _status.value = _status.value.copy(role = Role.ONLINE, roomName = name, code = code, address = dev.asfakul.yumeiro.BuildConfig.CLOUD_HOST,
-            connected = false, message = tr(R.string.connecting, "Connecting…"))
+        _status.value = _status.value.copy(role = Role.ONLINE, roomName = name, code = code, address = cloudHost,
+            connected = false, message = tr(R.string.watch_connecting, "Connecting…"))
         attachIfActive()
         val client = NetworkClient.get(app).newBuilder().pingInterval(25, TimeUnit.SECONDS).build()
         val url = "$cloudBase/v1/watch/$code?id=$me&name=" + java.net.URLEncoder.encode(name.take(32), "UTF-8") + if (create) "&create=1" else ""
@@ -485,8 +506,8 @@ object WatchTogether {
                 val code0 = response?.code
                 when {
                     code0 == 409 && create && attempt < 3 -> main.post { startOnline(app, name) }
-                    code0 == 404 -> { leave(app); dev.asfakul.yumeiro.ui.components.AppMessages.error(app, tr(R.string.no_room_with_code, "No room with that code. Check the code, or ask for a new one.")) }
-                    code0 == 429 -> { leave(app); dev.asfakul.yumeiro.ui.components.AppMessages.error(app, tr(R.string.room_full_or_busy, "That room is full (8 people) or busy. Try again in a minute.")) }
+                    code0 == 404 -> { leave(app); showError(app, tr(R.string.no_room_with_code, "No room with that code. Check the code, or ask for a new one.")) }
+                    code0 == 429 -> { leave(app); showError(app, tr(R.string.room_full_or_busy, "That room is full (8 people) or busy. Try again in a minute.")) }
                     attempt < 5 && _status.value.role == Role.ONLINE -> {
                         _status.value = _status.value.copy(connected = false, message = tr(R.string.cant_reach_the_room, "Can't reach the room"))
                         main.postDelayed({ if (socketOwner === mine) connect(app, code, name, create = false, attempt = attempt + 1) }, 2_000L * (attempt + 1))

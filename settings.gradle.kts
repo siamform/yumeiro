@@ -73,6 +73,8 @@ include(":feature-adchain")
 include(":feature-stats")
 // Restructure P2-15: the phone-to-TV sync protocol (TvSync; same package as before; TvSyncLink stays in :app).
 include(":feature-tvsync")
+// Restructure P2-16: Watch Together (WatchTogether; same package as before; the screens stay in :app).
+include(":feature-watch-together")
 // Restructure P2-11c-3: the first feature module (ADR-0001): the home-screen Continue Watching widget.
 include(":feature-widget")
 include(":feature-wireguard")

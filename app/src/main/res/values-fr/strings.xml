@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP non chiffré, port 53 — le plus rapide, visible par le réseau</string>
     <string name="always_use_it">Toujours l\'utiliser</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS système · contournement auto pour les sites bloqués</string>
-    <string name="yumeiro_room">Salon Yumeiro</string>
     <string name="connecting">Connexion en cours…</string>
-    <string name="cant_reach_the_room">Impossible de rejoindre le salon</string>
-    <string name="the_room_closed">Le salon a fermé</string>
     <string name="unknown_title">Titre inconnu</string>
     <string name="various_artists">Artistes variés</string>
     <string name="internal_storage_2">Stockage interne</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">Lancer les vidéos en plein écran</string>
     <string name="start_videos_full_screen_desc">Chaque vidéo, en ligne ou sur le téléphone, s\'ouvre en plein écran paysage. Les vidéos verticales restent verticales</string>
     <string name="title_name">Nom du titre</string>
-    <string name="install_to_follow_room">Installez « %1$s » pour suivre ce salon</string>
-    <string name="couldnt_open_title">Impossible d\'ouvrir %1$s</string>
-    <string name="couldnt_start_room">Impossible de créer le salon. Vérifiez la connexion et réessayez.</string>
-    <string name="no_room_with_code">Aucun salon avec ce code. Vérifiez le code ou demandez-en un nouveau.</string>
-    <string name="room_full_or_busy">Le salon est plein (8 personnes) ou occupé. Réessayez dans une minute.</string>
-    <string name="you_name">%1$s (vous)</string>
     <string name="internet_room_hint">Par internet : créez un salon et partagez son code. Chacun peut lancer, mettre en pause, avancer ou changer d\'épisode pour tout le monde (jusqu\'à 8 personnes).</string>
     <string name="start_a_room">Créer un salon</string>
     <string name="join_with_a_code">Rejoindre avec un code</string>

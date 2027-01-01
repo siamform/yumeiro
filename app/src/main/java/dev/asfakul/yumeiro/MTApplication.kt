@@ -74,6 +74,27 @@ class MTApplication : Application(), ImageLoaderFactory {
                 else -> false
             }
         }
+        // Restructure P2-16: WatchTogether is in :feature-watch-together; what this phone plays, opening the room's title,
+        // the error message and the room server are the app's, as before the move. Set before any screen can open a room.
+        dev.asfakul.yumeiro.watch.WatchTogether.nowPlaying = {
+            dev.asfakul.yumeiro.online.OnlineSession.state.value?.let { s ->
+                dev.asfakul.yumeiro.watch.WatchTogether.Now(api = s.api, url = s.detail.url, version = s.version, index = s.index, title = s.title)
+            }
+        }
+        dev.asfakul.yumeiro.watch.WatchTogether.openTitle = open@{ context, room, onFound, targetAt ->
+            val api = dev.asfakul.yumeiro.online.ExtensionManager.provider(room.api) ?: return@open dev.asfakul.yumeiro.watch.WatchTogether.Open.NO_SOURCE
+            onFound()
+            val detail = runCatching { dev.asfakul.yumeiro.online.OnlineRepository.load(api, room.url) }
+                .getOrElse { return@open dev.asfakul.yumeiro.watch.WatchTogether.Open.FAILED }
+            val target = targetAt()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                dev.asfakul.yumeiro.online.OnlineSession.play(context, detail,
+                    room.version.ifBlank { dev.asfakul.yumeiro.online.OnlineSession.defaultVersion(detail.versions) }, room.index, target)
+            }
+            dev.asfakul.yumeiro.watch.WatchTogether.Open.OPENED
+        }
+        dev.asfakul.yumeiro.watch.WatchTogether.showError = { context, text -> dev.asfakul.yumeiro.ui.components.AppMessages.error(context, text) }
+        dev.asfakul.yumeiro.watch.WatchTogether.cloudHost = dev.asfakul.yumeiro.BuildConfig.CLOUD_HOST
         // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.
         dev.asfakul.yumeiro.online.telegram.td.TgAccounts.purgeLeftovers(this)
         // Restructure P2-9c: NetworkSettings is in :core-android-network; its two kill switches read the app's flags,

@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Onversleutelde UDP-poort 53 — snelste, zichtbaar voor het netwerk</string>
     <string name="always_use_it">Altijd gebruiken</string>
     <string name="system_dns_auto_bypass_for_blocked">Systeem-DNS · automatische omzeiling voor geblokkeerde sites</string>
-    <string name="yumeiro_room">Yumeiro-kamer</string>
     <string name="connecting">Verbinden…</string>
-    <string name="cant_reach_the_room">Kan de kamer niet bereiken</string>
-    <string name="the_room_closed">De kamer is gesloten</string>
     <string name="unknown_title">Onbekende titel</string>
     <string name="various_artists">Diverse artiesten</string>
     <string name="internal_storage_2">Interne opslag</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">Video\'s schermvullend starten</string>
     <string name="start_videos_full_screen_desc">Elke video, online of op de telefoon, opent schermvullend liggend. Staande video\'s blijven staand</string>
     <string name="title_name">Titelnaam</string>
-    <string name="install_to_follow_room">Installeer \"%1$s\" om deze kamer te volgen</string>
-    <string name="couldnt_open_title">Kan %1$s niet openen</string>
-    <string name="couldnt_start_room">Kan geen kamer starten. Controleer de verbinding en probeer het opnieuw.</string>
-    <string name="no_room_with_code">Geen kamer met die code. Controleer de code of vraag een nieuwe.</string>
-    <string name="room_full_or_busy">De kamer is vol (8 mensen) of bezet. Probeer het over een minuut opnieuw.</string>
-    <string name="you_name">%1$s (jij)</string>
     <string name="internet_room_hint">Via internet: start een kamer en deel de code. Iedereen erin kan voor iedereen afspelen, pauzeren, spoelen of de aflevering wisselen (tot 8 mensen).</string>
     <string name="start_a_room">Kamer starten</string>
     <string name="join_with_a_code">Meedoen met een code</string>

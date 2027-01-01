@@ -87,7 +87,7 @@
 #     own HTML (site key filtered to [0-9A-Za-z_-]), only http(s) origins, no JS bridge (the token is read by
 #     evaluateJavascript polling), SafeWebView.harden, allowFileAccess/allowContentAccess = false where it is created,
 #     main-frame navigation blocked, destroyed after the check.
-#  7. java/unsafe-cert-trust in network/DnsMessage.kt (DNS-over-TLS): the socket comes from the system
+#  7. java/unsafe-cert-trust in network/DnsMessage.kt (DNS-over-TLS; restructure: now in :core-network, both paths match): the socket comes from the system
 #     SSLSocketFactory (system CAs, no custom TrustManager), sets endpointIdentificationAlgorithm = "HTTPS" via
 #     setSSLParameters before the handshake and then checks the name with the system HostnameVerifier. The
 #     query's barrier doesn't follow Kotlin property setters through to the later socket reads.
@@ -98,6 +98,9 @@ def suppressed:
       and ($u | test("^app/src/main/java/(eu/kanade/|dev/asfakul/yumeiro/sources/js/JsCrypto\\.kt$|dev/asfakul/yumeiro/sources/ecosystem/ScriptCrypto\\.kt$|dev/asfakul/yumeiro/youtube/YtAuthHash\\.kt$|dev/asfakul/yumeiro/scrobble/LastFmSignature\\.kt$|dev/asfakul/yumeiro/music/server/SubsonicToken\\.kt$|com/lagradost/cloudstream3/extractors/(Vidplay|VidSrcTo)\\.kt$)")))
     or (($r == "java/android/missing-certificate-pinning")
       and ($u | test("^app/src/main/java/dev/asfakul/yumeiro/(tracking/(Kitsu|Trakt|Simkl)|scrobble/LastFm|lyrics/LrcLib|sources/servers/PlexProvider|notify/(PushWake|CloudAlerts)|watch/WatchTogether|youtube/YtAccount(Http)?|online/subtitles/(OpenSubtitles|SubDL|SubSource)|online/anime/(AniList|AniSkip|AnimeIds)|youtube/music/YtMusicApi|notify/FcmPush|online/ExtensionMarket|sources/UniversalAdd|subtitles/OnlineSubtitles|online/EpisodeStills|online/upcoming/Upcoming|stream/TeraBoxApi|stream/torrent/TorrentEngine|online/telegram/td/TdEngine|tracking/v2/TrackReading|online/meta/TitleFacts|online/anime/IntroDb|network/AppProxy|online/subtitles/FreeSubtitles|sports/SportsScores|tracking/mal/MalTrack|addons/BlocklistDiscovery)\\.kt$")))
+    # Restructure P2-16: item 13's file moved to :feature-watch-together (same reasoning; the old path stays above).
+    or (($r == "java/android/missing-certificate-pinning")
+      and ($u == "feature-watch-together/src/main/kotlin/dev/asfakul/yumeiro/watch/WatchTogether.kt"))
     or (($r == "java/android/websettings-javascript-enabled")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/settings/YouTubeAccountScreen.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt")
@@ -120,5 +123,6 @@ def suppressed:
     or (($r == "js/weak-cryptographic-algorithm")
       and ($u == "server/test/lastfm.test.ts"))
     or (($r == "java/unsafe-cert-trust")
-      and ($u == "app/src/main/java/dev/asfakul/yumeiro/network/DnsMessage.kt"));
+      and (($u == "app/src/main/java/dev/asfakul/yumeiro/network/DnsMessage.kt")
+        or ($u == "core-network/src/main/kotlin/dev/asfakul/yumeiro/network/DnsMessage.kt")));
 .runs |= map(.results |= map(select(suppressed | not)))

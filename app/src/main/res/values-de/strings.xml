@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Unverschlüsseltes UDP, Port 53 — am schnellsten, für das Netzwerk sichtbar</string>
     <string name="always_use_it">Immer verwenden</string>
     <string name="system_dns_auto_bypass_for_blocked">System-DNS · Automatischer Umweg für blockierte Websites</string>
-    <string name="yumeiro_room">Yumeiro-Raum</string>
     <string name="connecting">Verbinden…</string>
-    <string name="cant_reach_the_room">Raum nicht erreichbar</string>
-    <string name="the_room_closed">Der Raum wurde geschlossen</string>
     <string name="unknown_title">Unbekannter Titel</string>
     <string name="various_artists">Verschiedene Interpreten</string>
     <string name="internal_storage_2">Interne Speicher</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">Videos im Vollbild starten</string>
     <string name="start_videos_full_screen_desc">Jedes Video, online oder auf dem Telefon, öffnet im Vollbild quer. Hochkant-Videos bleiben hochkant</string>
     <string name="title_name">Titelname</string>
-    <string name="install_to_follow_room">Installiere „%1$s“, um diesem Raum zu folgen</string>
-    <string name="couldnt_open_title">%1$s konnte nicht geöffnet werden</string>
-    <string name="couldnt_start_room">Raum konnte nicht gestartet werden. Prüfe die Verbindung und versuche es erneut.</string>
-    <string name="no_room_with_code">Kein Raum mit diesem Code. Prüfe den Code oder frage nach einem neuen.</string>
-    <string name="room_full_or_busy">Der Raum ist voll (8 Personen) oder ausgelastet. Versuche es gleich noch einmal.</string>
-    <string name="you_name">%1$s (du)</string>
     <string name="internet_room_hint">Über das Internet: Starte einen Raum und teile den Code. Jeder darin kann für alle abspielen, pausieren, spulen oder die Folge wechseln (bis zu 8 Personen).</string>
     <string name="start_a_room">Raum starten</string>
     <string name="join_with_a_code">Mit Code beitreten</string>

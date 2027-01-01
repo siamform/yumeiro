@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-16: WatchTogether's text (values). Moved from app/src/main/res as it was; edit it here. watch_connecting is app's "connecting" (still used by WireGuard). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="yumeiro_room">Yumeiro room</string>
+    <string name="watch_connecting">Connecting…</string>
+    <string name="cant_reach_the_room">Can\'t reach the room</string>
+    <string name="the_room_closed">The room closed</string>
+    <string name="install_to_follow_room">Install \"%1$s\" to follow this room</string>
+    <string name="couldnt_open_title">Couldn\'t open %1$s</string>
+    <string name="couldnt_start_room">Couldn\'t start a room. Check the connection and try again.</string>
+    <string name="no_room_with_code">No room with that code. Check the code, or ask for a new one.</string>
+    <string name="room_full_or_busy">That room is full (8 people) or busy. Try again in a minute.</string>
+    <string name="you_name">%1$s (you)</string>
+</resources>

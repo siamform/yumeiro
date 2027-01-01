@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP port 53 tidak terenkripsi — tercepat, terlihat oleh jaringan</string>
     <string name="always_use_it">Selalu gunakan</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS sistem · pintasan otomatis untuk situs yang diblokir</string>
-    <string name="yumeiro_room">Ruang Yumeiro</string>
     <string name="connecting">Menghubungkan…</string>
-    <string name="cant_reach_the_room">Tidak dapat menjangkau ruang</string>
-    <string name="the_room_closed">Ruang ditutup</string>
     <string name="unknown_title">Judul Tidak Diketahui</string>
     <string name="various_artists">Berbagai Artis</string>
     <string name="internal_storage_2">Penyimpanan internal</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">Mulai video dalam layar penuh</string>
     <string name="start_videos_full_screen_desc">Setiap video, online atau di ponsel, terbuka dalam layar penuh mendatar. Video tegak tetap tegak</string>
     <string name="title_name">Nama judul</string>
-    <string name="install_to_follow_room">Pasang \"%1$s\" untuk mengikuti ruang ini</string>
-    <string name="couldnt_open_title">Tidak dapat membuka %1$s</string>
-    <string name="couldnt_start_room">Tidak dapat memulai ruang. Periksa koneksi lalu coba lagi.</string>
-    <string name="no_room_with_code">Tidak ada ruang dengan kode itu. Periksa kodenya atau minta yang baru.</string>
-    <string name="room_full_or_busy">Ruang penuh (8 orang) atau sibuk. Coba lagi sebentar lagi.</string>
-    <string name="you_name">%1$s (Anda)</string>
     <string name="internet_room_hint">Lewat internet: mulai ruang dan bagikan kodenya. Siapa pun di dalamnya bisa memutar, menjeda, menggeser, atau mengganti episode untuk semua (hingga 8 orang).</string>
     <string name="start_a_room">Mulai ruang</string>
     <string name="join_with_a_code">Gabung dengan kode</string>

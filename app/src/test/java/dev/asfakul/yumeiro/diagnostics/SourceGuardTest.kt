@@ -34,13 +34,14 @@ class SourceGuardTest {
     /** P2-9e (BUG-009 lesson): the feature modules are read too, with their module first in the path. */
     @Test fun theFeatureModulesAreChecked() {
         val names = SourceTree.feature.keys
-        for (m in listOf("feature-adchain", "feature-cast", "feature-stats", "feature-tvsync", "feature-widget", "feature-wireguard")) assertTrue("$m is checked: $names", m in names)
+        for (m in listOf("feature-adchain", "feature-cast", "feature-stats", "feature-tvsync", "feature-watch-together", "feature-widget", "feature-wireguard")) assertTrue("$m is checked: $names", m in names)
         assertTrue(sources().any { rel(it) == "feature-wireguard/dev/asfakul/yumeiro/network/YuWireGuard.kt" })
         assertTrue(sources().any { rel(it) == "feature-widget/dev/asfakul/yumeiro/widget/ContinueWidget.kt" })
         assertTrue(sources().any { rel(it) == "feature-stats/dev/asfakul/yumeiro/stats/ActivityLog.kt" }) // P2-12
         assertTrue(sources().any { rel(it) == "feature-cast/dev/asfakul/yumeiro/cast/CastSupport.kt" }) // P2-13
         assertTrue(sources().any { rel(it) == "feature-adchain/dev/asfakul/yumeiro/adchain/AdChainHttp.kt" }) // P2-14
         assertTrue(sources().any { rel(it) == "feature-tvsync/dev/asfakul/yumeiro/sync/TvSync.kt" }) // P2-15
+        assertTrue(sources().any { rel(it) == "feature-watch-together/dev/asfakul/yumeiro/watch/WatchTogether.kt" }) // P2-16
     }
 
     @Test fun noEmptyCatchBlocks() {

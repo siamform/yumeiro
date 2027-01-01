@@ -437,6 +437,7 @@ dependencies {
   implementation(project(":feature-cast")) // P2-13: CastSupport (the Cast framework and MediaRouter come with it)
   implementation(project(":feature-stats")) // P2-12: ActivityLog, StatsMath
   implementation(project(":feature-tvsync")) // P2-15: TvSync (the protocol; TvSyncLink stays in :app)
+  implementation(project(":feature-watch-together")) // P2-16: WatchTogether (hooks set in MTApplication)
   // Restructure P2-11c-3: the home-screen widget (the shell binds its contracts in di/AppGraph).
   implementation(project(":feature-widget"))
   implementation(project(":feature-wireguard")) // P2-9e: YuWireGuard, WgConfig (the tunnel library comes with it)

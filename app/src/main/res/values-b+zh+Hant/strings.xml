@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">未加密 UDP 連接埠 53 — 速度最快，但在網路上可見</string>
     <string name="always_use_it">總是使用</string>
     <string name="system_dns_auto_bypass_for_blocked">系統 DNS · 自動繞過被封鎖的網站</string>
-    <string name="yumeiro_room">Yumeiro 房間</string>
     <string name="connecting">連線中…</string>
-    <string name="cant_reach_the_room">無法連線至房間</string>
-    <string name="the_room_closed">房間已關閉</string>
     <string name="unknown_title">未知標題</string>
     <string name="various_artists">多位演出者</string>
     <string name="internal_storage_2">內部儲存空間</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">以全螢幕開始播放影片</string>
     <string name="start_videos_full_screen_desc">所有影片（線上或手機上的）都以橫向全螢幕開啟。直式影片維持直式</string>
     <string name="title_name">作品名稱</string>
-    <string name="install_to_follow_room">安裝「%1$s」以跟隨此房間</string>
-    <string name="couldnt_open_title">無法開啟 %1$s</string>
-    <string name="couldnt_start_room">無法建立房間。請檢查網路後重試。</string>
-    <string name="no_room_with_code">沒有此代碼的房間。請檢查代碼，或索取新代碼。</string>
-    <string name="room_full_or_busy">房間已滿（8 人）或忙碌。請稍後再試。</string>
-    <string name="you_name">%1$s（你）</string>
     <string name="internet_room_hint">透過網際網路：建立房間並分享代碼。房間裡的任何人都能為所有人播放、暫停、跳轉或切換集數（最多 8 人）。</string>
     <string name="start_a_room">建立房間</string>
     <string name="join_with_a_code">用代碼加入</string>

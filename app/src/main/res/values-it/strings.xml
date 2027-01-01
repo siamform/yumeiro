@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP non criptato porta 53 — il più veloce, visibile alla rete</string>
     <string name="always_use_it">Usalo sempre</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS di sistema · bypass automatico per siti bloccati</string>
-    <string name="yumeiro_room">Stanza Yumeiro</string>
     <string name="connecting">Connessione in corso…</string>
-    <string name="cant_reach_the_room">Impossibile raggiungere la stanza</string>
-    <string name="the_room_closed">La stanza è chiusa</string>
     <string name="unknown_title">Titolo sconosciuto</string>
     <string name="various_artists">Artisti vari</string>
     <string name="internal_storage_2">Memoria interna</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">Avvia i video a schermo intero</string>
     <string name="start_videos_full_screen_desc">Ogni video, online o sul telefono, si apre a schermo intero in orizzontale. I video verticali restano verticali</string>
     <string name="title_name">Nome del titolo</string>
-    <string name="install_to_follow_room">Installa \"%1$s\" per seguire questa stanza</string>
-    <string name="couldnt_open_title">Impossibile aprire %1$s</string>
-    <string name="couldnt_start_room">Impossibile avviare la stanza. Controlla la connessione e riprova.</string>
-    <string name="no_room_with_code">Nessuna stanza con questo codice. Controlla il codice o chiedine uno nuovo.</string>
-    <string name="room_full_or_busy">La stanza è piena (8 persone) o occupata. Riprova tra un minuto.</string>
-    <string name="you_name">%1$s (tu)</string>
     <string name="internet_room_hint">Via internet: avvia una stanza e condividi il codice. Chiunque al suo interno può avviare, mettere in pausa, spostarsi o cambiare episodio per tutti (fino a 8 persone).</string>
     <string name="start_a_room">Avvia stanza</string>
     <string name="join_with_a_code">Entra con un codice</string>

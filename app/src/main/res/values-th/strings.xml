@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP พอร์ต 53 แบบไม่เข้ารหัส — เร็วที่สุด มองเห็นได้โดยเครือข่าย</string>
     <string name="always_use_it">ใช้เสมอ</string>
     <string name="system_dns_auto_bypass_for_blocked">ระบบ DNS · ข้ามอัตโนมัติสำหรับเว็บไซต์ที่ถูกบล็อก</string>
-    <string name="yumeiro_room">ห้อง Yumeiro</string>
     <string name="connecting">กำลังเชื่อมต่อ…</string>
-    <string name="cant_reach_the_room">ไม่สามารถเชื่อมต่อกับห้องได้</string>
-    <string name="the_room_closed">ห้องปิดแล้ว</string>
     <string name="unknown_title">ชื่อที่ไม่รู้จัก</string>
     <string name="various_artists">ศิลปินหลายท่าน</string>
     <string name="internal_storage_2">ที่เก็บข้อมูลภายใน</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">เริ่มวิดีโอแบบเต็มจอ</string>
     <string name="start_videos_full_screen_desc">ทุกวิดีโอ ทั้งออนไลน์และในเครื่อง จะเปิดแบบเต็มจอแนวนอน วิดีโอแนวตั้งยังคงเป็นแนวตั้ง</string>
     <string name="title_name">ชื่อเรื่อง</string>
-    <string name="install_to_follow_room">ติดตั้ง \"%1$s\" เพื่อดูตามห้องนี้</string>
-    <string name="couldnt_open_title">เปิด %1$s ไม่ได้</string>
-    <string name="couldnt_start_room">เริ่มห้องไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
-    <string name="no_room_with_code">ไม่มีห้องที่ใช้รหัสนี้ ตรวจสอบรหัสหรือขอรหัสใหม่</string>
-    <string name="room_full_or_busy">ห้องเต็ม (8 คน) หรือไม่ว่าง ลองใหม่ในอีกสักครู่</string>
-    <string name="you_name">%1$s (คุณ)</string>
     <string name="internet_room_hint">ผ่านอินเทอร์เน็ต: เริ่มห้องแล้วแชร์รหัส ทุกคนในห้องเล่น หยุด เลื่อน หรือเปลี่ยนตอนให้ทุกคนได้ (สูงสุด 8 คน)</string>
     <string name="start_a_room">เริ่มห้อง</string>
     <string name="join_with_a_code">เข้าร่วมด้วยรหัส</string>

@@ -3199,10 +3199,7 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Без шифрування, UDP порт 53 — найшвидший, видимий для мережі</string>
     <string name="always_use_it">Завжди використовувати</string>
     <string name="system_dns_auto_bypass_for_blocked">Системний DNS · автообхід заблокованих сайтів</string>
-    <string name="yumeiro_room">Кімната Yumeiro</string>
     <string name="connecting">Підключення…</string>
-    <string name="cant_reach_the_room">Не вдається підключитися до кімнати</string>
-    <string name="the_room_closed">Кімната закрита</string>
     <string name="unknown_title">Невідома назва</string>
     <string name="various_artists">Різні виконавці</string>
     <string name="internal_storage_2">Внутрішня пам\'ять</string>
@@ -5542,12 +5539,6 @@
     <string name="start_videos_full_screen">Відкривати відео на весь екран</string>
     <string name="start_videos_full_screen_desc">Будь-яке відео, онлайн чи на телефоні, відкривається на весь екран горизонтально. Вертикальні відео лишаються вертикальними</string>
     <string name="title_name">Назва тайтлу</string>
-    <string name="install_to_follow_room">Установіть «%1$s», щоб стежити за кімнатою</string>
-    <string name="couldnt_open_title">Не вдалося відкрити %1$s</string>
-    <string name="couldnt_start_room">Не вдалося створити кімнату. Перевірте з’єднання й спробуйте знову.</string>
-    <string name="no_room_with_code">Кімнати з таким кодом немає. Перевірте код або попросіть новий.</string>
-    <string name="room_full_or_busy">Кімната заповнена (8 осіб) або зайнята. Спробуйте за хвилину.</string>
-    <string name="you_name">%1$s (ви)</string>
     <string name="internet_room_hint">Через інтернет: створіть кімнату й поділіться кодом. Будь-хто в ній може вмикати, ставити на паузу, перемотувати чи змінювати серію для всіх (до 8 осіб).</string>
     <string name="start_a_room">Створити кімнату</string>
     <string name="join_with_a_code">Увійти за кодом</string>
