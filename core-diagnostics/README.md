@@ -4,8 +4,14 @@ Responsibility: the pure pieces of diagnostics that need no Android calls.
 - `TombstoneText`: reads a native crash tombstone (signal, abort message, top frames) into short readable text.
 - `DrawCounter`: counts recompositions/draws per screen key (one map lookup and an increment), drained by the
   memory watch in `:app`.
+- Failure metrics (package `dev.asfakul.yumeiro.metrics`, was `:core-metrics` until restructure P2-4, ADR-0001 Q1):
+  `HealthWindow` turns a list of error times into Healthy / Degraded / Failing for a time window; `CrashStreak` counts
+  starts that crashed before the app was ready and says when Safe Mode turns on. Package name unchanged, so no call site
+  changed. Used by `FeatureContainment` and `StartupGuard` in `:app`. Tests: `app/src/test/.../r74/R74CoreMetricsTest.kt`.
 
-API: `TombstoneText.*`, `DrawCounter.hit(key)`, `DrawCounter.drain()`, `DrawCounter.resetForTests()`.
+API: `TombstoneText.*`, `DrawCounter.hit(key)`, `DrawCounter.drain()`, `DrawCounter.resetForTests()`,
+`HealthWindow.count(at, now, windowMs)`, `HealthWindow.level(at, now, windowMs, failingAt)`, `HealthWindow.Level`,
+`CrashStreak.next(crashedStarts, safeAfter)`.
 
 Rules: pure Kotlin/JVM, no Android calls, no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
 The Android-bound diagnostics (crash handler, diagnostics log, memory watch, feature containment) stay in `:app`

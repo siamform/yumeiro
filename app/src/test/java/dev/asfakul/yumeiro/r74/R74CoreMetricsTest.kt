@@ -12,7 +12,7 @@ import dev.asfakul.yumeiro.metrics.HealthWindow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 22-Dec item 74: the rules moved to :core-metrics give the same answers the app gave before the move. */
+/** 22-Dec item 74: the rules moved to :core-metrics (now in :core-diagnostics, restructure P2-4) give the same answers the app gave before the move. */
 class R74CoreMetricsTest {
     private val w = FeatureContainment.WINDOW_MS
     private val now = 100 * w

@@ -417,8 +417,8 @@ dependencies {
   implementation(project(":core-common"))
   implementation(project(":core-error"))
   implementation(project(":core-circuit-breaker"))
+  // Restructure Phase 2 (P2-4, ADR-0001 Q1): :core-metrics is folded into :core-diagnostics (HealthWindow, CrashStreak).
   implementation(project(":core-diagnostics"))
-  implementation(project(":core-metrics"))
   implementation(project(":core-network"))
   implementation(project(":core-feature-flag"))
   implementation(project(":core-android-security"))

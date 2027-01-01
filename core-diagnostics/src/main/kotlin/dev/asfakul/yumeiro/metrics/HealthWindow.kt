@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.metrics
 
 /**
- * 22-Dec item 74 (core-metrics) / item 72: the pure counting rules behind feature health. No Android, no app code.
+ * 22-Dec item 74 (core-metrics, folded into core-diagnostics in restructure P2-4, ADR-0001) / item 72: the pure counting rules behind feature health. No Android, no app code.
  * An event list is a list of times in ms; only times inside the window count.
  */
 object HealthWindow {

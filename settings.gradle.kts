@@ -49,7 +49,6 @@ include(":core-common")
 include(":core-error")
 include(":core-circuit-breaker")
 include(":core-diagnostics")
-include(":core-metrics")
 include(":core-network")
 // Restructure Phase 1 (owner prompt 006): new, empty foundation modules.
 include(":core-feature-flag")
