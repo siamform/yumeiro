@@ -239,8 +239,13 @@ object OnlineSettings {
     @androidx.annotation.VisibleForTesting
     fun forgetOpenedForTests() { opened.clear(); secretsWarm = false; keystoreOpensOnMain = 0 }
 
+    /**
+     * Takes [init]'s lock: a reset made while the start-up warm-up is inside [initLocked] used to be undone by its
+     * `ready = true` (with [secrets] cleared), so the test's own init was skipped and [writeSecret] dropped every
+     * value (BackupCryptTest.keysOnlyGoIntoALockedBackup, CI 53177510445, red on both attempts).
+     */
     @androidx.annotation.VisibleForTesting
-    internal fun resetForTests() { ready = false; prefs = null; secrets = null; volatileSecrets.clear() }
+    internal fun resetForTests() = synchronized(this) { ready = false; prefs = null; secrets = null; volatileSecrets.clear() }
 
     /** Same name as in res/xml/backup_rules.xml and data_extraction_rules.xml. */
     private const val SECRETS_FILE = "online_secrets"
