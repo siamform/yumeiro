@@ -102,9 +102,14 @@ class DataCacheModuleWiringTest {
         val key = "home|Some Api|https://example.org|"
         DataCache.write("home-1", key, "{\"v\":1}")
         val sha = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
-        val expected = File(File(File(app.cacheDir, "data_cache"), "home1"), "$sha.json")
-        assertEquals(expected, DataCache.fileFor("home-1", key))
-        assertTrue(expected.isFile)
-        assertEquals("$key\n{\"v\":1}", expected.readText())
+        // The layout under the cache root: DataCache keeps the root of its first init for the JVM's life, and each
+        // Robolectric test has its own cacheDir, so the absolute path is not compared (CI run 53127809431).
+        val actual = DataCache.fileFor("home-1", key)!!
+        assertEquals("$sha.json", actual.name)
+        assertEquals("home1", actual.parentFile!!.name)
+        assertEquals("data_cache", actual.parentFile!!.parentFile!!.name)
+        assertEquals(DataCache.DIR, actual.parentFile!!.parentFile!!.name)
+        assertTrue(actual.isFile)
+        assertEquals("$key\n{\"v\":1}", actual.readText())
     }
 }
