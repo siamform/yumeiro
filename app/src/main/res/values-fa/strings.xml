@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Yumeiro را باز کنید و تماشا را شروع کنید</string>
     <string name="widget_resume">ادامه</string>
     <string name="widget_open">باز کردن</string>
+    <string name="widget_hidden">در حالت ناشناس یا وقتی قفل برنامه روشن است پنهان است</string>
     <string name="version">نسخه %1$s</string>
     <string name="processor_installed_build">پردازنده %1$s · نسخه نصب‌شده: %2$s</string>
     <string name="check_for_updates">بررسی به‌روزرسانی‌ها</string>

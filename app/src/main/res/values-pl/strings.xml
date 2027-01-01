@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Otwórz Yumeiro i zacznij coś oglądać</string>
     <string name="widget_resume">Wznów</string>
     <string name="widget_open">Otwórz</string>
+    <string name="widget_hidden">Ukryte w trybie incognito lub przy włączonej blokadzie aplikacji</string>
     <string name="version">Wersja %1$s</string>
     <string name="processor_installed_build">Procesor %1$s · zainstalowana wersja: %2$s</string>
     <string name="check_for_updates">Sprawdź aktualizacje</string>

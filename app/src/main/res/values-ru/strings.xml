@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Откройте Yumeiro и включите что-нибудь</string>
     <string name="widget_resume">Продолжить</string>
     <string name="widget_open">Открыть</string>
+    <string name="widget_hidden">Скрыто в режиме инкогнито или при включённой блокировке приложения</string>
     <string name="version">Версия %1$s</string>
     <string name="processor_installed_build">Процессор: %1$s · сборка: %2$s</string>
     <string name="check_for_updates">Проверить обновления</string>

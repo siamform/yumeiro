@@ -9,6 +9,7 @@
     <string name="widget_empty_body">เปิด Yumeiro เพื่อเริ่มดูบางอย่าง</string>
     <string name="widget_resume">เล่นต่อ</string>
     <string name="widget_open">เปิด</string>
+    <string name="widget_hidden">ซ่อนไว้ขณะไม่ระบุตัวตนหรือเมื่อเปิดล็อกแอป</string>
     <string name="version">เวอร์ชัน %1$s</string>
     <string name="processor_installed_build">หน่วยประมวลผล %1$s · บิลด์ที่ติดตั้ง: %2$s</string>
     <string name="check_for_updates">ตรวจสอบการอัปเดต</string>

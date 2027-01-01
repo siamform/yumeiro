@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Hãy mở Yumeiro và bắt đầu xem gì đó</string>
     <string name="widget_resume">Tiếp tục</string>
     <string name="widget_open">Mở</string>
+    <string name="widget_hidden">Bị ẩn khi ở chế độ ẩn danh hoặc khi bật khóa ứng dụng</string>
     <string name="version">Phiên bản %1$s</string>
     <string name="processor_installed_build">Bộ xử lý %1$s · bản dựng đã cài đặt: %2$s</string>
     <string name="check_for_updates">Kiểm tra cập nhật</string>

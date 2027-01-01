@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Відкрийте Yumeiro і почніть перегляд</string>
     <string name="widget_resume">Продовжити</string>
     <string name="widget_open">Відкрити</string>
+    <string name="widget_hidden">Приховано в режимі інкогніто або коли ввімкнено блокування програми</string>
     <string name="version">Версія %1$s</string>
     <string name="processor_installed_build">Процесор %1$s · встановлена збірка: %2$s</string>
     <string name="check_for_updates">Перевірити оновлення</string>

@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Open Yumeiro en start een video</string>
     <string name="widget_resume">Hervatten</string>
     <string name="widget_open">Openen</string>
+    <string name="widget_hidden">Verborgen tijdens incognito of als de appvergrendeling aan staat</string>
     <string name="version">Versie %1$s</string>
     <string name="processor_installed_build">Processor %1$s · geïnstalleerde build: %2$s</string>
     <string name="check_for_updates">Controleren op updates</string>

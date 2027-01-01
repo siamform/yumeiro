@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Yumeiro খুলে কিছু শুরু করুন</string>
     <string name="widget_resume">আবার চালান</string>
     <string name="widget_open">খুলুন</string>
+    <string name="widget_hidden">ইনকগনিটো বা অ্যাপ লক চালু থাকলে লুকানো থাকে</string>
     <string name="version">ভার্সন %1$s</string>
     <string name="processor_installed_build">প্রসেসর %1$s · ইনস্টল করা বিল্ড: %2$s</string>
     <string name="check_for_updates">আপডেট খুঁজুন</string>

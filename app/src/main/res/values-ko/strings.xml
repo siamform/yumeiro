@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Yumeiro를 열고 시청을 시작하세요</string>
     <string name="widget_resume">이어보기</string>
     <string name="widget_open">열기</string>
+    <string name="widget_hidden">시크릿 모드 또는 앱 잠금이 켜져 있는 동안 숨겨짐</string>
     <string name="version">버전 %1$s</string>
     <string name="processor_installed_build">프로세서 %1$s · 설치된 빌드: %2$s</string>
     <string name="check_for_updates">업데이트 확인</string>

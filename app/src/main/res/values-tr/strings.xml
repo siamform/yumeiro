@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Yumeiro\'yu açın ve bir şeyler başlatın</string>
     <string name="widget_resume">Devam et</string>
     <string name="widget_open">Aç</string>
+    <string name="widget_hidden">Gizli moddayken veya uygulama kilidi açıkken gizlenir</string>
     <string name="version">Sürüm %1$s</string>
     <string name="processor_installed_build">İşlemci %1$s · yüklü yapı: %2$s</string>
     <string name="check_for_updates">Güncellemeleri denetle</string>

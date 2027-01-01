@@ -11,14 +11,23 @@ import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import coil.imageLoader
+import coil.size.Size
 import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.online.OnlineDetail
 import dev.asfakul.yumeiro.online.OnlineEpisode
 import dev.asfakul.yumeiro.online.OnlineHistory
+import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.online.OnlineKind
+import dev.asfakul.yumeiro.online.OnlineSettings
+import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.security.Privacy
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -26,6 +35,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
 
@@ -54,7 +64,13 @@ class ContinueWidgetUpdatesTest {
         awaitTitle(ctx.getString(R.string.widget_empty_title))
     }
 
-    @After fun tidy() { Privacy.setIncognito(ctx, false); OnlineHistory.clear(ctx) }
+    @After fun tidy() {
+        Privacy.setIncognito(ctx, false)
+        val me = Profiles.currentId(ctx)
+        Profiles.setPin(ctx, me, null)
+        Profiles.setBiometric(ctx, me, false)
+        OnlineHistory.clear(ctx)
+    }
 
     private fun view(): View = shadowOf(AppWidgetManager.getInstance(ctx)).getViewFor(id)
     private fun title() = view().findViewById<TextView>(R.id.widget_title).text.toString()
@@ -82,8 +98,8 @@ class ContinueWidgetUpdatesTest {
     private fun awaitTitle(want: String, ms: Long = 5_000) { awaitShown(want, ms = ms) }
     private fun awaitHidden() = awaitShown(ctx.getString(R.string.widget_empty_title), "containing \"Hidden\"") { it.contains("Hidden") }
 
-    private fun detail(name: String, poster: String? = null) = OnlineDetail(
-        "Demo", "https://x/$name", name, OnlineKind.SERIES, "TvSeries", poster, null, emptyMap(), null, 2020,
+    private fun detail(name: String, poster: String? = null, type: String = "TvSeries", headers: Map<String, String> = emptyMap()) = OnlineDetail(
+        "Demo", "https://x/$name", name, OnlineKind.SERIES, type, poster, null, headers, null, 2020,
         emptyList(), null, null, null, null, emptyMap(), emptyMap(), emptyList(),
     )
     private fun ep(n: Int) = OnlineEpisode("ep-$n", null, 1, n, null, null, 24)
@@ -165,5 +181,114 @@ class ContinueWidgetUpdatesTest {
             }
             acceptor.interrupt(); held.forEach { runCatching { it.close() } }
         }
+    }
+
+    // Restructure P2-11a: the audit gaps (audits/widget.md §15) and the BUG-002, BUG-004 and BUG-005 regressions.
+
+    /** BUG-005: a PIN on the open profile hides the widget at once (it waited for the next progress save). */
+    @Test fun aPinOnTheOpenProfileHidesAndRestores() {
+        OnlineHistory.record(ctx, detail("Frieren"), "", ep(1), 300_000, 1_200_000)
+        awaitTitle("Frieren")
+        assertTrue(Profiles.setPin(ctx, Profiles.currentId(ctx), "1234"))
+        awaitHidden()
+        assertTrue(Profiles.setPin(ctx, Profiles.currentId(ctx), null))
+        awaitShown("Frieren", "starting with \"E1\"") { it.startsWith("E1") }
+    }
+
+    /** BUG-005: the biometric lock on the open profile hides the widget at once. */
+    @Test fun aBiometricLockOnTheOpenProfileHidesAndRestores() {
+        OnlineHistory.record(ctx, detail("Frieren"), "", ep(1), 300_000, 1_200_000)
+        awaitTitle("Frieren")
+        assertTrue(Profiles.setBiometric(ctx, Profiles.currentId(ctx), true))
+        awaitHidden()
+        assertTrue(Profiles.setBiometric(ctx, Profiles.currentId(ctx), false))
+        awaitTitle("Frieren")
+    }
+
+    /** BUG-005: an 18+ title leaves the widget when 18+ content is turned off or kept private, and comes back. */
+    @Test fun the18PlusSettingsReRenderTheWidget() {
+        val adultWas = OnlineSettings.adult.value
+        val privateWas = OnlineSettings.adultPrivate.value
+        try {
+            OnlineSettings.setAdult(ctx, true)
+            OnlineSettings.setAdultPrivate(ctx, false)
+            OnlineHistory.record(ctx, detail("Night", type = "NSFW"), "", ep(1), 300_000, 1_200_000)
+            awaitTitle("Night")
+            OnlineSettings.setAdult(ctx, false)
+            awaitShown(ctx.getString(R.string.widget_empty_title), "the empty note") { it == ctx.getString(R.string.widget_empty_body) }
+            OnlineSettings.setAdult(ctx, true)
+            awaitTitle("Night")
+            OnlineSettings.setAdultPrivate(ctx, true)
+            awaitShown(ctx.getString(R.string.widget_empty_title), "the empty note") { it == ctx.getString(R.string.widget_empty_body) }
+        } finally {
+            OnlineSettings.setAdult(ctx, adultWas)
+            OnlineSettings.setAdultPrivate(ctx, privateWas)
+        }
+    }
+
+    /** The intent a tap sends reads back as the same title; the action and extra names are a stable contract. */
+    @Test fun theOpenIntentReadsBackAsTheSameTitle() {
+        OnlineHistory.record(ctx, detail("Frieren", "https://img/p.jpg"), "", ep(1), 300_000, 1_200_000)
+        val e = OnlineHistory.entries.value.first()
+        val intent = ContinueWidget.openIntent(ctx, e)
+        assertEquals("dev.asfakul.yumeiro.OPEN_TITLE", intent.action)
+        assertEquals(listOf("api", "url", "name", "poster", "type"), listOf(ContinueWidget.EXTRA_API, ContinueWidget.EXTRA_URL,
+            ContinueWidget.EXTRA_NAME, ContinueWidget.EXTRA_POSTER, ContinueWidget.EXTRA_TYPE))
+        assertEquals(OnlineItem(e.name, e.url, e.api, e.posterUrl, emptyMap(), e.type), ContinueWidget.itemFrom(intent))
+        assertEquals(OnlineItem("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", emptyMap(), "TvSeries"), ContinueWidget.itemFrom(intent))
+        assertEquals("another action is not a title", null, ContinueWidget.itemFrom(android.content.Intent("x")))
+        assertEquals("no url is not a title", null, ContinueWidget.itemFrom(android.content.Intent(ContinueWidget.ACTION_OPEN_TITLE).putExtra("api", "Demo")))
+    }
+
+    /** BUG-004: posters load through the app's one image loader, with the widget's size, a software bitmap and the headers. */
+    @Test fun postersUseTheAppsImageLoader() {
+        assertSame(ctx.imageLoader, WidgetPoster.loader(ctx))
+        assertSame("no new loader per render", WidgetPoster.loader(ctx), WidgetPoster.loader(ctx))
+        val req = WidgetPoster.request(ctx, "https://img/p.jpg", mapOf("Referer" to "https://r/"))
+        assertEquals(Size(192, 288), runBlocking { req.sizeResolver.size() })
+        assertFalse("RemoteViews need a software bitmap", req.allowHardware)
+        assertEquals("https://r/", req.headers["Referer"])
+        for (f in File("src/main/java/dev/asfakul/yumeiro/widget").listFiles()!!.filter { it.extension == "kt" }) {
+            assertFalse("${f.name} builds its own ImageLoader again", f.readText().contains("ImageLoader.Builder("))
+        }
+    }
+
+    /** BUG-005: the start refresh runs after Privacy.load (never from the warm-up thread, which may run before it). */
+    @Test fun theStartRefreshComesAfterThePrivacyLoad() {
+        val app = File("src/main/java/dev/asfakul/yumeiro/MTApplication.kt").readText()
+        val load = app.indexOf("security.Privacy.load(this)")
+        val start = app.indexOf("widget.ContinueWidget.refreshAtStart(this)")
+        assertTrue("both in onCreate: $load $start", load >= 0 && start >= 0)
+        assertTrue("the widget's start refresh runs after Privacy.load", load < start)
+        for (f in listOf("startup/PrefsWarmup.kt", "startup/AppStartup.kt")) {
+            assertFalse("$f refreshes the widget", File("src/main/java/dev/asfakul/yumeiro/$f").readText().contains("ContinueWidget"))
+        }
+    }
+}
+
+/** BUG-002: the hidden note is translated (it was an English literal in every language). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "de")
+class ContinueWidgetHiddenNoteTest {
+    private val ctx = ApplicationProvider.getApplicationContext<Context>()
+
+    @After fun tidy() { Privacy.setIncognito(ctx, false); OnlineHistory.clear(ctx) }
+
+    @Test fun theHiddenNoteIsInTheAppsLanguage() {
+        OnlineHistory.clear(ctx)
+        val id = shadowOf(AppWidgetManager.getInstance(ctx)).createWidget(ContinueWidget::class.java, R.layout.widget_continue)
+        Privacy.setIncognito(ctx, true)
+        val want = "Ausgeblendet, solange der Inkognitomodus oder die App-Sperre aktiv ist"
+        assertEquals(want, ctx.getString(R.string.widget_hidden))
+        val end = System.currentTimeMillis() + 5_000
+        var last = ""
+        while (System.currentTimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
+            last = shadowOf(AppWidgetManager.getInstance(ctx)).getViewFor(id).findViewById<TextView>(R.id.widget_subtitle).text.toString()
+            if (last == want) break
+            Thread.sleep(25)
+        }
+        assertEquals(want, last)
+        assertNotEquals("Hidden while incognito or app lock is on", last)
     }
 }

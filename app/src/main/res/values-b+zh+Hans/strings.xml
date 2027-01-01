@@ -9,6 +9,7 @@
     <string name="widget_empty_body">打开 Yumeiro 开始观看吧</string>
     <string name="widget_resume">继续播放</string>
     <string name="widget_open">打开</string>
+    <string name="widget_hidden">无痕模式或应用锁开启时隐藏</string>
     <string name="version">版本 %1$s</string>
     <string name="processor_installed_build">处理器 %1$s · 已安装版本：%2$s</string>
     <string name="check_for_updates">检查更新</string>

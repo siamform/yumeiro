@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Buka Yumeiro dan mula tonton sesuatu</string>
     <string name="widget_resume">Sambung</string>
     <string name="widget_open">Buka</string>
+    <string name="widget_hidden">Disembunyikan semasa inkognito atau kunci apl dihidupkan</string>
     <string name="version">Versi %1$s</string>
     <string name="processor_installed_build">Pemproses %1$s · binaan dipasang: %2$s</string>
     <string name="check_for_updates">Semak kemas kini</string>

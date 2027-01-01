@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Buka Yumeiro dan mulai sesuatu</string>
     <string name="widget_resume">Lanjutkan</string>
     <string name="widget_open">Buka</string>
+    <string name="widget_hidden">Disembunyikan saat mode penyamaran atau kunci aplikasi aktif</string>
     <string name="version">Versi %1$s</string>
     <string name="processor_installed_build">Prosesor %1$s · build terpasang: %2$s</string>
     <string name="check_for_updates">Periksa pembaruan</string>

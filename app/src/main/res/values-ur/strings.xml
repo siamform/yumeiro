@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Yumeiro کھولیں اور کچھ دیکھنا شروع کریں</string>
     <string name="widget_resume">دوبارہ چلائیں</string>
     <string name="widget_open">کھولیں</string>
+    <string name="widget_hidden">انکوگنیٹو یا ایپ لاک آن ہونے پر چھپا ہوا ہے</string>
     <string name="version">ورژن %1$s</string>
     <string name="processor_installed_build">پروسیسر %1$s · انسٹالڈ بلڈ: %2$s</string>
     <string name="check_for_updates">اپ ڈیٹس چیک کریں</string>

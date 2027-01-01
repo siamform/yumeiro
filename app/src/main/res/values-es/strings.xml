@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Abre Yumeiro y empieza algo</string>
     <string name="widget_resume">Reanudar</string>
     <string name="widget_open">Abrir</string>
+    <string name="widget_hidden">Oculto mientras el modo incógnito o el bloqueo de la aplicación están activados</string>
     <string name="version">Versión %1$s</string>
     <string name="processor_installed_build">Procesador %1$s · compilación instalada: %2$s</string>
     <string name="check_for_updates">Buscar actualizaciones</string>

@@ -6,6 +6,7 @@ widget_empty_title	لا يوجد ما تتابعه بعد
 widget_empty_body	افتح Yumeiro وابدأ مشاهدة شيء ما
 widget_resume	استئناف
 widget_open	فتح
+widget_hidden	مخفي أثناء التصفح المتخفي أو عند تشغيل قفل التطبيق
 version	الإصدار %1$s
 processor_installed_build	المعالج %1$s · النسخة المثبتة: %2$s
 check_for_updates	البحث عن تحديثات

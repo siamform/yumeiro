@@ -6,6 +6,7 @@ widget_empty_title	চালিয়ে যাওয়ার মতো এখ�
 widget_empty_body	Yumeiro খুলে কিছু শুরু করুন
 widget_resume	আবার চালান
 widget_open	খুলুন
+widget_hidden	ইনকগনিটো বা অ্যাপ লক চালু থাকলে লুকানো থাকে
 version	ভার্সন %1$s
 processor_installed_build	প্রসেসর %1$s · ইনস্টল করা বিল্ড: %2$s
 check_for_updates	আপডেট খুঁজুন

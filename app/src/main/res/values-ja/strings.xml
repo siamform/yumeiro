@@ -9,6 +9,7 @@
     <string name="widget_empty_body">Yumeiroを開いて何か視聴しましょう</string>
     <string name="widget_resume">再開</string>
     <string name="widget_open">開く</string>
+    <string name="widget_hidden">シークレットモードまたはアプリロックがオンの間は非表示</string>
     <string name="version">バージョン %1$s</string>
     <string name="processor_installed_build">プロセッサ %1$s · インストール済みビルド: %2$s</string>
     <string name="check_for_updates">アップデートを確認</string>
