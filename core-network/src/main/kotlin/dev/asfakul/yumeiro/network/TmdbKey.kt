@@ -17,7 +17,12 @@ import okhttp3.Response
  *    so a wrong key never empties a page;
  *  - Nuvio scrapers get it as `globalThis.TMDB_API_KEY`, as Nuvio gives them its own (a v3 key only, the form they
  *    put in `api_key=`). Without one they keep the key written in their own code, exactly as before.
- * The key is sealed on the device ([dev.asfakul.yumeiro.online.OnlineSettings]) and goes only to Yumeiro Cloud.
+ * The key is sealed on the device (the app's `OnlineSettings`) and goes only to Yumeiro Cloud.
+ *
+ * Restructure P2-9d-2b: moved from `:app` (same package and name). Its two app reads became hooks that the app sets in
+ * `MTApplication.onCreate`, before the network settings attach: [savedKey] (`OnlineSettings.tmdbKey`, read on every
+ * call as before) and [cloudHosts] (`BuildConfig.CLOUD_HOST` and `CLOUD_HUB_FALLBACK`). Until then there is no key and
+ * no Yumeiro Cloud host, so a request carries nothing, the same as no key saved.
  */
 object TmdbKey : Interceptor {
     const val HEADER = "X-Tmdb-Key"
@@ -30,8 +35,15 @@ object TmdbKey : Interceptor {
     /** Pure: the v3 form (what Nuvio scrapers put in `api_key=`). */
     fun isV3(key: String): Boolean = V3.matches(key)
 
+    /** The saved key as the user typed it ("" = none); the app reads `OnlineSettings.tmdbKey`. */
+    @Volatile var savedKey: () -> String = { "" }
+
+    /** The Yumeiro Cloud hosts that get the key. Blank names (a build without a fallback host) are dropped. */
+    @Volatile var cloudHosts: Set<String> = emptySet()
+        set(value) { field = value.filter { it.isNotBlank() }.toSet() }
+
     /** The saved key, or null for Yumeiro Cloud's shared one. */
-    fun current(): String? = dev.asfakul.yumeiro.online.OnlineSettings.tmdbKey.value.takeIf(::valid)
+    fun current(): String? = savedKey().takeIf(::valid)
 
     /** `TMDB_API_KEY` for a Nuvio scraper (JSON), or null to leave the global unset. */
     fun forScrapers(): String? = current()?.takeIf(::isV3)?.let { kotlinx.serialization.json.JsonPrimitive(it).toString() }
@@ -39,10 +51,6 @@ object TmdbKey : Interceptor {
     /** Pure: a request that should carry the key: HTTPS to a Yumeiro Cloud host, under `/v1/hub/`. */
     internal fun applies(scheme: String, host: String, path: String, cloudHosts: Set<String>): Boolean =
         scheme == "https" && host in cloudHosts && path.startsWith("/v1/hub/")
-
-    private val cloudHosts: Set<String> by lazy {
-        setOf(dev.asfakul.yumeiro.BuildConfig.CLOUD_HOST, dev.asfakul.yumeiro.BuildConfig.CLOUD_HUB_FALLBACK).filter { it.isNotBlank() }.toSet()
-    }
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request()

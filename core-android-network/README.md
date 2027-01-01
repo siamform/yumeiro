@@ -36,8 +36,9 @@ loader). The Android behaviour stays tested in `:app` under Robolectric (`Connec
 and on devices (`R58ModernTlsDeviceTest`).
 
 Still in `:app/network`, next slice (P2-9d): `AppProxy`
-(translated messages, `SecretBox`, `FeatureFlags`, `OnlineErrors`), `NetworkClient` (`TmdbKey`; `DeviceClass` is in `:core-android-performance` since P2-9d-1;
-`DiagNetwork` is in `:core-android-diagnostics` since P2-10e), `TmdbKey`, `NetworkParity`; `YuWireGuard` goes to its
+(translated messages, `SecretBox`, `FeatureFlags`, `OnlineErrors`), `NetworkClient` (`DeviceClass` is in `:core-android-performance` since P2-9d-1, `TmdbKey` in `:core-network` since
+P2-9d-2b, `DiagNetwork` in `:core-android-diagnostics` since P2-10e; it and `AppProxy` call each other, so they move
+together), `NetworkParity`; `YuWireGuard` goes to its
 own feature module.
 
 Rules: Android library; may use Android APIs; must not import app UI; depends on core modules only; no dependency on

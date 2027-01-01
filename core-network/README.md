@@ -21,6 +21,16 @@ Restructure P2-9a (moved unchanged from `:app`, package `dev.asfakul.yumeiro.net
   session never reaches script sources (r55 SEC, r56 SEC3).
 - `InputStream.readAtMost(limit)` (`BoundedRead.kt`): `readNBytes` without API 33.
 
+Restructure P2-9d-2b (moved from `:app`, same package and name):
+- `TmdbKey`: the shared client's second interceptor (r75). It adds the person's own TMDB key (`X-Tmdb-Key`) to HTTPS
+  Yumeiro Cloud calls under `/v1/hub/`, and never replaces a header the request already has. `valid`, `isV3`,
+  `current()`, `forScrapers()` (JSON, v3 only), `HEADER`. Its two app reads became hooks that `MTApplication.onCreate`
+  sets before the network settings attach: `savedKey` (`OnlineSettings.tmdbKey`, read on every call as before) and
+  `cloudHosts` (`BuildConfig.CLOUD_HOST` and `CLOUD_HUB_FALLBACK`; blank names dropped). Until they are set there is no
+  key, the same as no key saved. `kotlinx-serialization-json` is `implementation` (same version as the app).
+  Tests: `TmdbKeyTest` (5: the rules, the hooks, the interceptor with a local answer; mutation 5/5 killed); the app's
+  `TmdbKeyWiringTest` checks where it is used and that the hooks are set before the network starts.
+
 Restructure P2-9b (same package; only the app calls below became hooks):
 - `DnsProvider`, `DnsTransport`, `DnsMode`, `DnsConfig` (`DnsTypes.kt`, from `NetworkSettings.kt`). The saved names
   and values are unchanged. The shown text (`label`, `description`, `summary`) comes from `DnsText.active`: English

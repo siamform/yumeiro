@@ -61,6 +61,11 @@ class MTApplication : Application(), ImageLoaderFactory {
         // set before attach and before any screen, warm-up or resolver can load the settings.
         dev.asfakul.yumeiro.network.NetworkSettings.dnsFallbackFlag = { FeatureFlags.on(it, FeatureFlags.Flag.DNS_FALLBACK) }
         dev.asfakul.yumeiro.network.NetworkSettings.cloudflareDefaultFlag = { FeatureFlags.on(it, FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS) }
+        // Restructure P2-9d-2b: TmdbKey is in :core-network; the person's own key and the Yumeiro Cloud hosts come
+        // from the app, set before the network settings attach and before any client is built. The key is read on
+        // every call, as before.
+        dev.asfakul.yumeiro.network.TmdbKey.savedKey = { dev.asfakul.yumeiro.online.OnlineSettings.tmdbKey.value }
+        dev.asfakul.yumeiro.network.TmdbKey.cloudHosts = setOf(dev.asfakul.yumeiro.BuildConfig.CLOUD_HOST, dev.asfakul.yumeiro.BuildConfig.CLOUD_HUB_FALLBACK)
         // G12 X11-2: the first network request loads the user's DNS settings (not the defaults).
         dev.asfakul.yumeiro.network.NetworkSettings.attach(this)
         // r58 item 33: Conscrypt first among the TLS providers (Android 7–9 by default) before any client is built.
