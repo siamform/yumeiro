@@ -3,7 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
-package dev.asfakul.yumeiro.r62
+package dev.asfakul.yumeiro.diagnostics
 
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
@@ -11,9 +11,6 @@ import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_S
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
 import android.app.ApplicationExitInfo
-import dev.asfakul.yumeiro.diagnostics.DiagLife
-import dev.asfakul.yumeiro.diagnostics.DiagLog
-import dev.asfakul.yumeiro.diagnostics.ExitReasons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,6 +21,8 @@ import java.util.TimeZone
 /**
  * r62 P0 "the app closes by itself": 2.7.1 wrote a report only for ANR, native crashes and foreground low-memory kills.
  * The Pixel 6a died on screen (12:50) and left nothing. Every exit reason is pinned here.
+ * Restructure P2-10b: moved with ExitReasons into :core-android-diagnostics (the DiagLog / DiagLife tests stay in
+ * :app, R62DiagnosticsLogTest). Plain JUnit: the Android constants are compile-time ints.
  */
 class R62ExitReasonsTest {
     private val onScreen = listOf(IMPORTANCE_FOREGROUND, IMPORTANCE_FOREGROUND_SERVICE, IMPORTANCE_VISIBLE)
@@ -108,23 +107,5 @@ class R62ExitReasonsTest {
         assertTrue(ExitReasons.handlerWrote(listOf(99_000L), 100_000L))
         assertFalse(ExitReasons.handlerWrote(listOf(10_000L), 100_000L))
         assertFalse(ExitReasons.handlerWrote(emptyList(), 100_000L))
-    }
-
-    /** The doubled "app: started": the merge writes old + pre-install events once; later events only by append. */
-    @Test fun diagnosticsMergeWritesEachStartOnce() {
-        val old = listOf(DiagLog.Event(1, DiagLog.Cat.LIFECYCLE, "app", "started"))
-        val before = listOf(DiagLog.Event(2, DiagLog.Cat.LIFECYCLE, "app", "started"))
-        val merged = DiagLog.merged(old, before)
-        assertEquals(2, merged.size)
-        assertEquals(1, merged.count { it.at == 2L })
-    }
-
-    /** "first screen after 1746027 ms" was a background process whose screen opened 29 min later. */
-    @Test fun startupMetricIgnoresTimeSpentAsABackgroundProcess() {
-        val (slow, msg) = DiagLife.startupLine(processStart = 0, created = 1_745_700, resumed = 1_746_027)
-        assertFalse(slow)
-        assertEquals("first screen after 327 ms (process already running 1745 s for background work)", msg)
-        val (coldSlow, cold) = DiagLife.startupLine(processStart = 0, created = 400, resumed = 6_100)
-        assertTrue(coldSlow); assertEquals("first screen after 6100 ms", cold)
     }
 }

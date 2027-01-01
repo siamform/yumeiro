@@ -63,3 +63,5 @@ include(":core-android-l10n")
 include(":core-android-storage")
 // Restructure P2-9c: network code that needs Android (Connectivity, ModernTls; same package as before).
 include(":core-android-network")
+// Restructure P2-10b: diagnostics code that needs Android (WindowRoots, ExitReasons; same package as before).
+include(":core-android-diagnostics")

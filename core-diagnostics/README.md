@@ -18,5 +18,5 @@ API: `TombstoneText.*`, `DrawCounter.hit(key)`, `DrawCounter.drain()`, `DrawCoun
 `CrashStreak.next(crashedStarts, safeAfter)`.
 
 Rules: pure Kotlin/JVM, no Android calls, no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
-The Android-bound diagnostics (crash handler, diagnostics log, memory watch, feature containment) stay in `:app`
-until the next update's module split (item 74 plan, yumeiro-docs).
+The Android-bound diagnostics go to `:core-android-diagnostics` (restructure P2-10b: `WindowRoots`, `ExitReasons`);
+the crash handler, diagnostics log, memory watch and feature containment stay in `:app` for the next P2-10 slices.
