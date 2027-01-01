@@ -77,7 +77,5 @@ class R58WireGuardConfigTest {
         for (k in listOf(me.privateKey, me.publicKey, server.publicKey)) assertFalse(k.toBase64() in shown)
     }
 
-    @Test fun modernTlsIsOffByDefaultFromAndroid10() = assertFalse(ModernTls.defaultOn())
-
-    @Test @Config(sdk = [28]) fun modernTlsIsOnByDefaultOnAndroid9AndOlder() = assertTrue(ModernTls.defaultOn())
+    // P2-9e: the two ModernTls default checks moved to :core-android-network (R58ModernTlsDefaultTest), next to ModernTls.
 }

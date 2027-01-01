@@ -41,6 +41,8 @@ dependencies {
   // @VisibleForTesting only (class retention): compile-only, so the app's runtime classpath is unchanged.
   compileOnly(libs.androidx.annotation)
   testImplementation(libs.junit)
+  // P2-9e: R58ModernTlsDefaultTest reads Build.VERSION per SDK (Robolectric). Same version as :app's tests.
+  testImplementation(libs.robolectric)
 }
 
 // Same rule as :app (CI 50220627625): JVM unit tests must never load the Android build of Conscrypt.
