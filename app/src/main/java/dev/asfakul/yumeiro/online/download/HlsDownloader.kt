@@ -219,14 +219,10 @@ class HlsDownloader(
         try { fetchBytesNow(call, start, length) } finally { watch.cancel() }
     }
 
+    /** BUG-024: at most the piece is read, also when the host ignores `Range` and answers 200 ([RangePiece]). */
     private fun fetchBytesNow(call: okhttp3.Call, start: Long, length: Long): ByteArray = call.execute().use { r ->
-        if (!r.isSuccessful) throw HttpStatus(r.code)
-        val body = r.body.bytes()
-        when {
-            start < 0 || length <= 0 || r.code == 206 -> body
-            body.size < start + length -> throw IOException("Byte range $start+$length is past the end of ${body.size} bytes")
-            else -> body.copyOfRange(start.toInt(), (start + length).toInt())
-        }
+        val ranged = start >= 0 && length > 0 // the only case [request] sends a Range for
+        RangePiece.read(r, if (ranged) start else -1, if (ranged) length else -1)
     }
 
     /**

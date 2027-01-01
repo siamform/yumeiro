@@ -805,12 +805,9 @@ class DashGrab(private val client: OkHttpClient, private val headers: Map<String
     private fun bytes(p: Part, h: Map<String, String>): ByteArray {
         val b = Request.Builder().url(p.url)
         h.forEach { (k, v) -> runCatching { b.header(k, v) } }
-        if (p.length > 0) b.header("Range", "bytes=${p.start}-${p.start + p.length - 1}")
-        else if (p.start > 0) b.header("Range", "bytes=${p.start}-")
-        client.newCall(b.build()).execute().use { r ->
-            if (!r.isSuccessful) throw HttpStatus(r.code)
-            return r.body.bytes()
-        }
+        RangePiece.header(p.start, p.length)?.let { b.header("Range", it) }
+        // BUG-024: a 200 whole-file answer is cut to the piece; it used to be written to the track file whole.
+        client.newCall(b.build()).execute().use { r -> return RangePiece.read(r, p.start, p.length) }
     }
 
     private fun text(url: String): String {
