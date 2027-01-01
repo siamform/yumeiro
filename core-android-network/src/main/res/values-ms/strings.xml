@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-ms). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">Tidak dapat menyimpan kata laluan dengan selamat pada peranti ini.</string>
+    <string name="enter_the_proxys_address">Masukkan alamat proksi.</string>
+    <string name="port_must_be_a_number_from">Port mestilah nombor dari 1 hingga 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Gagal · proksi memerlukan log masuk (atau log masuk salah).</string>
+</resources>

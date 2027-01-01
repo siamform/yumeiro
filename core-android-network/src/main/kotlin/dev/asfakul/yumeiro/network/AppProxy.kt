@@ -5,17 +5,17 @@
  */
 package dev.asfakul.yumeiro.network
 
-import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.os.Looper
 import android.util.Log
 import android.webkit.HttpAuthHandler
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
-import dev.asfakul.yumeiro.FeatureFlags
+import dev.asfakul.yumeiro.androidnetwork.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.security.SecretBox
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +45,11 @@ import java.net.URLConnection
  * can't be reached fails the request; it never silently falls back to a direct connection.
  *
  * The password is sealed with [SecretBox] in its own file, which backups exclude; it never reaches logs.
+ *
+ * Restructure P2-9d-2c: moved from `:app` with [NetworkClient] (they call each other), same package and name. Its
+ * app calls became hooks that `MTApplication.onCreate` sets before [attach]: [proxyFlag] (APP_PROXY), [reachFirstFlag]
+ * (PROXY_REACH_FIRST) and [friendlyError] (`OnlineErrors.friendly`). The flag defaults are the flags' own defaults;
+ * its four messages are this module's strings.
  */
 object AppProxy : ProxySelector(), okhttp3.Authenticator {
     private const val TAG = "AppProxy"
@@ -67,6 +72,15 @@ object AppProxy : ProxySelector(), okhttp3.Authenticator {
     val config: StateFlow<Config> = _config.asStateFlow()
     private val _web = MutableStateFlow(WebState.NOT_USED)
     val webState: StateFlow<WebState> = _web.asStateFlow()
+
+    /** The APP_PROXY kill switch, asked on every load (the app: `FeatureFlags.on(context, APP_PROXY)`; default on). */
+    @Volatile var proxyFlag: (Context) -> Boolean = { true }
+
+    /** The PROXY_REACH_FIRST switch for [message] (the app: `FeatureFlags.isOn(PROXY_REACH_FIRST)`; default on). */
+    @Volatile var reachFirstFlag: () -> Boolean = { true }
+
+    /** Any other failure in words, with a fallback (the app: `OnlineErrors.friendly`). */
+    @Volatile var friendlyError: (Throwable, String) -> String = { _, fallback -> fallback }
 
     @Volatile private var app: Context? = null
     @Volatile private var loaded = false
@@ -103,7 +117,7 @@ object AppProxy : ProxySelector(), okhttp3.Authenticator {
         val type = runCatching { Type.valueOf(p.getString("proxy_type", null) ?: "OFF") }.getOrDefault(Type.OFF)
         val sealed = c.getSharedPreferences(SECRET_PREFS, Context.MODE_PRIVATE).getString("pass", null)
         val cfg = Config(
-            type = if (FeatureFlags.on(c, FeatureFlags.Flag.APP_PROXY)) type else Type.OFF,
+            type = if (proxyFlag(c)) type else Type.OFF,
             host = p.getString("proxy_host", null).orEmpty(),
             port = p.getInt("proxy_port", 0),
             user = p.getString("proxy_user", null).orEmpty(),
@@ -294,7 +308,7 @@ object AppProxy : ProxySelector(), okhttp3.Authenticator {
     }
 
     @Volatile var TEST_URL = "https://www.gstatic.com/generate_204"
-        internal set
+        @VisibleForTesting set
 
     /** What a failed request through the proxy means, in words. */
     fun message(e: Throwable, cfg: Config = _config.value): String {
@@ -302,19 +316,19 @@ object AppProxy : ProxySelector(), okhttp3.Authenticator {
         // NBUG-13-PORT: a connect failure names the proxy's address ("Failed to connect to /127.0.0.1:40712"),
         // so the "407" check must not see it first. Reaching the proxy is decided by the exception type; the
         // login answer only by OkHttp's own CONNECT wording or a whole 407 code.
-        if (dev.asfakul.yumeiro.FeatureFlags.isOn(dev.asfakul.yumeiro.FeatureFlags.Flag.PROXY_REACH_FIRST)) return when {
+        if (reachFirstFlag()) return when {
             e is java.net.UnknownHostException -> "couldn't find the proxy ${cfg.host}."
             e is java.net.ConnectException || e is java.net.SocketTimeoutException || e is java.net.NoRouteToHostException ->
                 "couldn't reach the proxy ${cfg.host}:${cfg.port}."
             loginAnswer(m) -> "the proxy wants a login (or the login is wrong)."
             m.contains("SOCKS", true) -> "couldn't reach the proxy ${cfg.host}:${cfg.port}."
-            else -> dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, "no answer")
+            else -> friendlyError(e, "no answer")
         }
         return when {
             m.contains("407") || m.contains("Proxy Authentication", true) -> "the proxy wants a login (or the login is wrong)."
             e is java.net.UnknownHostException -> "couldn't find the proxy ${cfg.host}."
             e is java.net.ConnectException || e is java.net.SocketTimeoutException || m.contains("SOCKS", true) -> "couldn't reach the proxy ${cfg.host}:${cfg.port}."
-            else -> dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, "no answer")
+            else -> friendlyError(e, "no answer")
         }
     }
 
@@ -331,6 +345,7 @@ object AppProxy : ProxySelector(), okhttp3.Authenticator {
         return false
     }
 
-    internal fun setForTests(cfg: Config) { activate(cfg); loaded = true }
-    internal fun resetForTests() { loaded = false; app = null; activate(Config()) }
+    // Public since P2-9d-2c: the app's tests call them from another module.
+    @VisibleForTesting fun setForTests(cfg: Config) { activate(cfg); loaded = true }
+    @VisibleForTesting fun resetForTests() { loaded = false; app = null; activate(Config()) }
 }

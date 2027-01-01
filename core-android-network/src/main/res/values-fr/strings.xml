@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-fr). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">Impossible de stocker le mot de passe en toute sécurité sur cet appareil.</string>
+    <string name="enter_the_proxys_address">Entrez l\'adresse du proxy.</string>
+    <string name="port_must_be_a_number_from">Le port doit être un nombre entre 1 et 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Échec · le proxy nécessite des identifiants (ou ils sont incorrects).</string>
+</resources>

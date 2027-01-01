@@ -61,6 +61,11 @@ class MTApplication : Application(), ImageLoaderFactory {
         // set before attach and before any screen, warm-up or resolver can load the settings.
         dev.asfakul.yumeiro.network.NetworkSettings.dnsFallbackFlag = { FeatureFlags.on(it, FeatureFlags.Flag.DNS_FALLBACK) }
         dev.asfakul.yumeiro.network.NetworkSettings.cloudflareDefaultFlag = { FeatureFlags.on(it, FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS) }
+        // Restructure P2-9d-2c: AppProxy is in :core-android-network; its two kill switches and its error words come
+        // from the app, set with the other network hooks, before any client is built or the proxy settings can load.
+        dev.asfakul.yumeiro.network.AppProxy.proxyFlag = { FeatureFlags.on(it, FeatureFlags.Flag.APP_PROXY) }
+        dev.asfakul.yumeiro.network.AppProxy.reachFirstFlag = { FeatureFlags.isOn(FeatureFlags.Flag.PROXY_REACH_FIRST) }
+        dev.asfakul.yumeiro.network.AppProxy.friendlyError = { e, fallback -> dev.asfakul.yumeiro.online.OnlineErrors.friendly(e, fallback) }
         // Restructure P2-9d-2b: TmdbKey is in :core-network; the person's own key and the Yumeiro Cloud hosts come
         // from the app, set before the network settings attach and before any client is built. The key is read on
         // every call, as before.

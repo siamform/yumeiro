@@ -3191,10 +3191,6 @@
     <string name="json_export">JSON 匯出</string>
     <string name="archivetune_token">ArchiveTune 權杖</string>
     <string name="top_result">最佳結果</string>
-    <string name="couldnt_store_the_password_safely_on">無法在此裝置上安全地儲存密碼。</string>
-    <string name="enter_the_proxys_address">輸入代理伺服器位址。</string>
-    <string name="port_must_be_a_number_from">連接埠必須是 1 到 65535 之間的數字。</string>
-    <string name="failed_the_proxy_wants_a_login">失敗 · 代理伺服器要求登入（或登入資訊錯誤）。</string>
     <string name="dns_over_https">基於 HTTPS 的 DNS (DoH)</string>
     <string name="encrypted_port_443_works_on_most">已加密，連接埠 443 — 適用於大多數網路</string>
     <string name="dns_over_tls">基於 TLS 的 DNS (DoT)</string>

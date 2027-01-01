@@ -3191,10 +3191,6 @@
     <string name="json_export">خروجی JSON</string>
     <string name="archivetune_token">توکن ArchiveTune</string>
     <string name="top_result">نتیجه برتر</string>
-    <string name="couldnt_store_the_password_safely_on">ذخیره امن رمز عبور روی این دستگاه ممکن نبود.</string>
-    <string name="enter_the_proxys_address">آدرس پروکسی را وارد کنید.</string>
-    <string name="port_must_be_a_number_from">پورت باید عددی بین ۱ تا ۶۵۵۳۵ باشد.</string>
-    <string name="failed_the_proxy_wants_a_login">ناموفق · پروکسی نیاز به ورود دارد (یا اطلاعات ورود اشتباه است).</string>
     <string name="dns_over_https">DNS روی HTTPS</string>
     <string name="encrypted_port_443_works_on_most">رمزگذاری‌شده، پورت ۴۴۳ — در اکثر شبکه‌ها کار می‌کند</string>
     <string name="dns_over_tls">DNS روی TLS</string>

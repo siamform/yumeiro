@@ -3191,10 +3191,6 @@
     <string name="json_export">Esportazione JSON</string>
     <string name="archivetune_token">Token ArchiveTune</string>
     <string name="top_result">Risultato principale</string>
-    <string name="couldnt_store_the_password_safely_on">Impossibile salvare la password in modo sicuro su questo dispositivo.</string>
-    <string name="enter_the_proxys_address">Inserisci l\'indirizzo del proxy.</string>
-    <string name="port_must_be_a_number_from">La porta deve essere un numero da 1 a 65535.</string>
-    <string name="failed_the_proxy_wants_a_login">Errore · il proxy richiede un login (o il login è errato).</string>
     <string name="dns_over_https">DNS su HTTPS</string>
     <string name="encrypted_port_443_works_on_most">Criptato, porta 443 — funziona sulla maggior parte delle reti</string>
     <string name="dns_over_tls">DNS su TLS</string>

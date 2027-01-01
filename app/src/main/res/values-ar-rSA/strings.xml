@@ -519,8 +519,6 @@
     <string name="channel_you_watch">قناة تتابعها</string>
     <string name="from_your_searches">بناءً على عمليات بحثك</string>
     <string name="energy_boost">لزيادة الحماس</string>
-    <string name="couldnt_store_the_password_safely_on">تعذّر حفظ كلمة المرور بأمان على هذا الجهاز.</string>
-    <string name="failed_the_proxy_wants_a_login">فشل · يطلب الوكيل تسجيل الدخول (أو أن بيانات الدخول غير صحيحة).</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS النظام · تجاوز تلقائي للمواقع المحجوبة</string>
     <string name="all_in_one_free_live_tv">بث مباشر مجاني وشامل: جميع البلدان، يتم فحصه يوميًا، مع إزالة القنوات المعطّلة</string>
     <string name="terabox_wants_you_to_confirm_youre">"يطلب TeraBox التحقق من أنك لست روبوتًا قبل عرض هذا الملف. "</string>

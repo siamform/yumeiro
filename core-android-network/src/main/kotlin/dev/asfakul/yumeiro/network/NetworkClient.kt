@@ -13,6 +13,10 @@ import java.util.concurrent.TimeUnit
  * One shared OkHttp client for stream probing, playlist downloads and playback, so DNS settings,
  * connection pooling and session cookies are consistent everywhere. Redirects are followed,
  * including http ⇄ https (many IPTV hosts redirect across protocols).
+ *
+ * Restructure P2-9d-2c: moved from `:app` with [AppProxy], same package and name; the builder is unchanged
+ * (`NetworkClientOrderTest` pins every step). The pool tier is `DeviceClass` (`:core-android-performance`), the log
+ * interceptor `DiagNetwork` (`:core-android-diagnostics`), the rest `:core-network`.
  */
 object NetworkClient {
     @Volatile private var client: OkHttpClient? = null
@@ -82,7 +86,7 @@ object NetworkClient {
             .also { loop = it }
     }
 
-    /** Longer than [dev.asfakul.yumeiro.online.telegram.td.TdFileSource]'s own wait, so the source decides, not the socket. */
+    /** Longer than the app's Telegram source's own wait (`TdFileSource`), so the source decides, not the socket. */
     const val LOOPBACK_READ_TIMEOUT_S = 60L
 
     /** Client that reports redirects instead of following them (link analysis shows the chain). */

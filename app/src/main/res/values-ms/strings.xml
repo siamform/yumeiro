@@ -3191,10 +3191,6 @@
     <string name="json_export">Eksport JSON</string>
     <string name="archivetune_token">Token ArchiveTune</string>
     <string name="top_result">Keputusan teratas</string>
-    <string name="couldnt_store_the_password_safely_on">Tidak dapat menyimpan kata laluan dengan selamat pada peranti ini.</string>
-    <string name="enter_the_proxys_address">Masukkan alamat proksi.</string>
-    <string name="port_must_be_a_number_from">Port mestilah nombor dari 1 hingga 65535.</string>
-    <string name="failed_the_proxy_wants_a_login">Gagal · proksi memerlukan log masuk (atau log masuk salah).</string>
     <string name="dns_over_https">DNS melalui HTTPS</string>
     <string name="encrypted_port_443_works_on_most">Disulitkan, port 443 — berfungsi pada kebanyakan rangkaian</string>
     <string name="dns_over_tls">DNS melalui TLS</string>

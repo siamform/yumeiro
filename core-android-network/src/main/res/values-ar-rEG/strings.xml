@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-ar-rEG). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="enter_the_proxys_address">أدخل عنوان الـ proxy.</string>
+    <string name="failed_the_proxy_wants_a_login">فشل · الـ proxy يتطلب تسجيل الدخول (أو بيانات الدخول غير صحيحة).</string>
+</resources>

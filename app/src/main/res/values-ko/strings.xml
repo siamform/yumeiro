@@ -3191,10 +3191,6 @@
     <string name="json_export">JSON 내보내기</string>
     <string name="archivetune_token">ArchiveTune 토큰</string>
     <string name="top_result">최상위 결과</string>
-    <string name="couldnt_store_the_password_safely_on">이 기기에 비밀번호를 안전하게 저장할 수 없습니다.</string>
-    <string name="enter_the_proxys_address">프록시 주소를 입력하세요.</string>
-    <string name="port_must_be_a_number_from">포트 번호는 1부터 65535 사이여야 합니다.</string>
-    <string name="failed_the_proxy_wants_a_login">실패 · 프록시 로그인 필요 (또는 로그인 정보가 잘못됨).</string>
     <string name="dns_over_https">HTTPS를 통한 DNS</string>
     <string name="encrypted_port_443_works_on_most">암호화됨, 포트 443 — 대부분의 네트워크에서 작동</string>
     <string name="dns_over_tls">TLS를 통한 DNS</string>

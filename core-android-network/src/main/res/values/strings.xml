@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values). Moved from app/src/main/res as they were; edit them here. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="couldnt_store_the_password_safely_on">Couldn\'t store the password safely on this device.</string>
+    <string name="enter_the_proxys_address">Enter the proxy\'s address.</string>
+    <string name="port_must_be_a_number_from">Port must be a number from 1 to 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Failed · the proxy wants a login (or the login is wrong).</string>
+</resources>

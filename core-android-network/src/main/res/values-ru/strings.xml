@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-ru). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">Не удалось безопасно сохранить пароль на этом устройстве.</string>
+    <string name="enter_the_proxys_address">Введите адрес прокси.</string>
+    <string name="port_must_be_a_number_from">Порт должен быть числом от 1 до 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Ошибка: прокси требует логин (или данные неверны).</string>
+</resources>

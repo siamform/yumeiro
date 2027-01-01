@@ -1212,8 +1212,6 @@
     <string name="free_some_storage_space_and_retry">وفّر بعض مساحة التخزين وأعد المحاولة</string>
     <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (اضغط «التحقق من وجود تحديث»)</string>
     <string name="good_afternoon">مساء الخير</string>
-    <string name="enter_the_proxys_address">أدخل عنوان الـ proxy.</string>
-    <string name="failed_the_proxy_wants_a_login">فشل · الـ proxy يتطلب تسجيل الدخول (أو بيانات الدخول غير صحيحة).</string>
     <string name="internal_storage_2">وحدة التخزين الداخلية</string>
     <string name="my_playlist">قائمة التشغيل الخاصة بي</string>
     <string name="open_the_links_page_to_finish">افتح صفحة الرابط للإكمال</string>

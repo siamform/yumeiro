@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-vi). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">Không thể lưu trữ mật khẩu an toàn trên thiết bị này.</string>
+    <string name="enter_the_proxys_address">Nhập địa chỉ của máy proxy.</string>
+    <string name="port_must_be_a_number_from">Cổng phải là số từ 1 đến 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Thất bại · proxy yêu cầu đăng nhập (hoặc thông tin đăng nhập sai).</string>
+</resources>

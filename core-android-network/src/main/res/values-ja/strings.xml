@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-ja). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">このデバイスにパスワードを安全に保存できませんでした。</string>
+    <string name="enter_the_proxys_address">プロキシのアドレスを入力してください。</string>
+    <string name="port_must_be_a_number_from">ポート番号は1から65535の間で入力してください。</string>
+    <string name="failed_the_proxy_wants_a_login">失敗しました · プロキシのログインが必要です（またはログイン情報が間違っています）。</string>
+</resources>

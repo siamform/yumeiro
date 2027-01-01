@@ -3191,10 +3191,6 @@
     <string name="json_export">JSON ایکسپورٹ</string>
     <string name="archivetune_token">ArchiveTune ٹوکن</string>
     <string name="top_result">پہلا نتیجہ</string>
-    <string name="couldnt_store_the_password_safely_on">اس ڈیوائس پر پاس ورڈ محفوظ طریقے سے محفوظ نہیں ہو سکا۔</string>
-    <string name="enter_the_proxys_address">پراکسی کا پتہ درج کریں۔</string>
-    <string name="port_must_be_a_number_from">پورٹ 1 سے 65535 کے درمیان کا نمبر ہونا چاہیے۔</string>
-    <string name="failed_the_proxy_wants_a_login">فیل ہو گیا · پراکسی لاگ ان مانگتی ہے (یا لاگ ان غلط ہے)۔</string>
     <string name="dns_over_https">DNS over HTTPS</string>
     <string name="encrypted_port_443_works_on_most">انکرپٹڈ، پورٹ 443 — زیادہ تر نیٹ ورکس پر کام کرتا ہے</string>
     <string name="dns_over_tls">DNS over TLS</string>

@@ -3190,10 +3190,6 @@
     <string name="json_export">JSON export</string>
     <string name="archivetune_token">ArchiveTune token</string>
     <string name="top_result">Top result</string>
-    <string name="couldnt_store_the_password_safely_on">Couldn\'t store the password safely on this device.</string>
-    <string name="enter_the_proxys_address">Enter the proxy\'s address.</string>
-    <string name="port_must_be_a_number_from">Port must be a number from 1 to 65535.</string>
-    <string name="failed_the_proxy_wants_a_login">Failed · the proxy wants a login (or the login is wrong).</string>
     <string name="dns_over_https">DNS over HTTPS</string>
     <string name="encrypted_port_443_works_on_most">Encrypted, port 443 — works on most networks</string>
     <string name="dns_over_tls">DNS over TLS</string>

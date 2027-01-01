@@ -3191,10 +3191,6 @@
     <string name="json_export">Экспорт JSON</string>
     <string name="archivetune_token">Токен ArchiveTune</string>
     <string name="top_result">Лучший результат</string>
-    <string name="couldnt_store_the_password_safely_on">Не удалось безопасно сохранить пароль на этом устройстве.</string>
-    <string name="enter_the_proxys_address">Введите адрес прокси.</string>
-    <string name="port_must_be_a_number_from">Порт должен быть числом от 1 до 65535.</string>
-    <string name="failed_the_proxy_wants_a_login">Ошибка: прокси требует логин (или данные неверны).</string>
     <string name="dns_over_https">DNS через HTTPS</string>
     <string name="encrypted_port_443_works_on_most">Зашифровано, порт 443 — работает в большинстве сетей</string>
     <string name="dns_over_tls">DNS через TLS</string>

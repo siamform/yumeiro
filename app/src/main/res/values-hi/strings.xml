@@ -3191,10 +3191,6 @@
     <string name="json_export">JSON एक्सपोर्ट</string>
     <string name="archivetune_token">ArchiveTune टोकन</string>
     <string name="top_result">शीर्ष परिणाम</string>
-    <string name="couldnt_store_the_password_safely_on">इस डिवाइस पर पासवर्ड सुरक्षित रूप से स्टोर नहीं किया जा सका।</string>
-    <string name="enter_the_proxys_address">प्रॉक्सी का पता दर्ज करें।</string>
-    <string name="port_must_be_a_number_from">पोर्ट 1 से 65535 के बीच की संख्या होनी चाहिए।</string>
-    <string name="failed_the_proxy_wants_a_login">असफल · प्रॉक्सी को लॉगिन चाहिए (या लॉगिन गलत है)।</string>
     <string name="dns_over_https">DNS over HTTPS</string>
     <string name="encrypted_port_443_works_on_most">एक्रिप्टेड, पोर्ट 443 — अधिकांश नेटवर्क पर काम करता है</string>
     <string name="dns_over_tls">DNS over TLS</string>

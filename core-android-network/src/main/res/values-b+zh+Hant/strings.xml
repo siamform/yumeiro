@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-b+zh+Hant). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">無法在此裝置上安全地儲存密碼。</string>
+    <string name="enter_the_proxys_address">輸入代理伺服器位址。</string>
+    <string name="port_must_be_a_number_from">連接埠必須是 1 到 65535 之間的數字。</string>
+    <string name="failed_the_proxy_wants_a_login">失敗 · 代理伺服器要求登入（或登入資訊錯誤）。</string>
+</resources>

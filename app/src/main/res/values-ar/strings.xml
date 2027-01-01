@@ -3191,10 +3191,6 @@
     <string name="json_export">تصدير JSON</string>
     <string name="archivetune_token">رمز ArchiveTune</string>
     <string name="top_result">أفضل نتيجة</string>
-    <string name="couldnt_store_the_password_safely_on">تعذّر تخزين كلمة المرور بأمان على هذا الجهاز.</string>
-    <string name="enter_the_proxys_address">أدخل عنوان الوكيل.</string>
-    <string name="port_must_be_a_number_from">يجب أن يكون المنفذ رقمًا من 1 إلى 65535.</string>
-    <string name="failed_the_proxy_wants_a_login">فشل · يطلب الوكيل تسجيل الدخول (أو أن بيانات الدخول خاطئة).</string>
     <string name="dns_over_https">DNS over HTTPS</string>
     <string name="encrypted_port_443_works_on_most">مشفّر، المنفذ 443 — يعمل على معظم الشبكات</string>
     <string name="dns_over_tls">DNS over TLS</string>

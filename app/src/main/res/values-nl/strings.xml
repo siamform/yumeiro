@@ -3191,10 +3191,6 @@
     <string name="json_export">JSON-export</string>
     <string name="archivetune_token">ArchiveTune-token</string>
     <string name="top_result">Topresultaat</string>
-    <string name="couldnt_store_the_password_safely_on">Kan het wachtwoord niet veilig opslaan op dit apparaat.</string>
-    <string name="enter_the_proxys_address">Voer het adres van de proxy in.</string>
-    <string name="port_must_be_a_number_from">Poort moet een getal zijn van 1 tot 65535.</string>
-    <string name="failed_the_proxy_wants_a_login">Mislukt · de proxy vereist een login (of de login is onjuist).</string>
     <string name="dns_over_https">DNS over HTTPS</string>
     <string name="encrypted_port_443_works_on_most">Versleuteld, poort 443 — werkt op de meeste netwerken</string>
     <string name="dns_over_tls">DNS over TLS</string>
