@@ -44,7 +44,7 @@ class NetworkSettingsHooksTest {
             kotlinx.coroutines.flow.MutableStateFlow::class.java, okhttp3.OkHttpClient::class.java, okio.Buffer::class.java,
             android.content.Context::class.java,
         ).map { it.protectionDomain.codeSource.location }.distinct().toTypedArray()
-        URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
+        URLClassLoader(urls, platformLoader()).use { loader ->
             val settings = loader.loadClass("dev.asfakul.yumeiro.network.NetworkSettings")
             val instance = settings.getField("INSTANCE").get(null)
             val function1 = loader.loadClass("kotlin.jvm.functions.Function1")
@@ -58,4 +58,10 @@ class NetworkSettingsHooksTest {
             assertEquals(false, hook("CloudflareDefaultFlag"))
         }
     }
+
+    /**
+     * The JVM's platform class loader (Java 9+), found by reflection: an Android module's unit tests compile against
+     * android.jar, whose ClassLoader has no getPlatformClassLoader (CI 53139200511), but run on the JDK, which has it.
+     */
+    private fun platformLoader(): ClassLoader = ClassLoader::class.java.getMethod("getPlatformClassLoader").invoke(null) as ClassLoader
 }

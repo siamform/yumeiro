@@ -42,7 +42,7 @@ class ConnectivityHookTest {
             kotlinx.coroutines.flow.MutableStateFlow::class.java, okhttp3.OkHttpClient::class.java, okio.Buffer::class.java,
             android.net.ConnectivityManager::class.java,
         ).map { it.protectionDomain.codeSource.location }.distinct().toTypedArray()
-        URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
+        URLClassLoader(urls, platformLoader()).use { loader ->
             val env = loader.loadClass("dev.asfakul.yumeiro.network.DnsEnvironment")
             val envInstance = env.getField("INSTANCE").get(null)
             val function0 = loader.loadClass("kotlin.jvm.functions.Function0")
@@ -61,4 +61,10 @@ class ConnectivityHookTest {
         assertEquals("tls_conscrypt", ModernTls.KEY)
         assertFalse(ModernTls.installed)
     }
+
+    /**
+     * The JVM's platform class loader (Java 9+), found by reflection: an Android module's unit tests compile against
+     * android.jar, whose ClassLoader has no getPlatformClassLoader (CI 53139200511), but run on the JDK, which has it.
+     */
+    private fun platformLoader(): ClassLoader = ClassLoader::class.java.getMethod("getPlatformClassLoader").invoke(null) as ClassLoader
 }
