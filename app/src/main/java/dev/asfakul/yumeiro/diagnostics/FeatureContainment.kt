@@ -25,8 +25,9 @@ import kotlinx.coroutines.flow.asStateFlow
 object FeatureContainment {
     enum class Feature(val label: String, val packages: List<String>, val flags: List<Flag> = emptyList()) : KillSwitchFeature {
         PLAYER("Player", listOf(".player.", ".ui.screens.video.", ".stream.")),
-        EXTENSIONS("Extensions", listOf(".online.Extension", ".sources.ecosystem.", ".sources.scripts.", "com.lagradost.")),
-        SCRIPT_ECOSYSTEMS("Vega, Nuvio, SkyStream and other script extensions", listOf(".sources.scripts.", ".sources.js."),
+        EXTENSIONS("Extensions", listOf(".online.Extension", "com.lagradost.")),
+        // BUG-010: the script ecosystems live in .sources.ecosystem. (ADR-047); ".sources.scripts." named no code.
+        SCRIPT_ECOSYSTEMS("Vega, Nuvio, SkyStream and other script extensions", listOf(".sources.ecosystem.", ".sources.js."),
             listOf(Flag.SCRIPTS_VEGA, Flag.SCRIPTS_NUVIO, Flag.SCRIPTS_SKYSTREAM, Flag.SCRIPTS_ZANGETSU, Flag.SCRIPTS_HIKARI, Flag.SCRIPTS_SORA, Flag.SCRIPTS_MIRUTIME, Flag.SCRIPTS_SEANIME)),
         STREMIO("Stremio add-ons", listOf(".sources.stremio.", ".addons."), listOf(Flag.STREAM_ADDONS, Flag.F05_STREMIO_STREAMS, Flag.STREMIO_LOCAL_INDEX)),
         WEBSITE_SOURCE("Website sources", listOf(".sources.websites.", ".online.web.", ".ui.screens.sites."), listOf(Flag.WEBSITE_TAB, Flag.WEB_DOWNLOAD_LISTENER)),
@@ -34,7 +35,8 @@ object FeatureContainment {
         LIBRARY("Library, reading and music", listOf(".library.", ".music.", ".youtube.music.", ".lyrics.")),
         TELEGRAM("Telegram", listOf(".online.telegram."), listOf(Flag.TELEGRAM_PUBLIC, Flag.TELEGRAM_LOGIN)),
         REDDIT("Reddit", listOf(".online.reddit.")),
-        LIVE_TV("Live TV", listOf(".online.live", ".ui.screens.live")),
+        // BUG-010: ".online.live" and ".ui.screens.live" named no code (the match is case-sensitive); these are the Live TV files.
+        LIVE_TV("Live TV", listOf(".online.LiveGuide", ".stream.Live", ".ui.screens.stream.LiveTv")),
         SPORTS("Sports", listOf(".sports.")),
         UPCOMING("Upcoming", listOf(".online.upcoming."), listOf(Flag.UPCOMING, Flag.UPCOMING_SECTIONS)),
         TORRENT("Built-in torrent", listOf(".torrent"), listOf(Flag.BUILTIN_TORRENT)),
@@ -66,8 +68,12 @@ object FeatureContainment {
     /**
      * Restructure P2-10f: the feature list registered with the generic lookup in `:core-diagnostics` (same frames, same
      * order: specific features first, Extensions after them). FeatureRegistryTest checks every string names real code.
+     * BUG-010: Live TV is tried first, because its files sit inside Player's `.stream.` packages. The Settings card keeps
+     * [Feature.entries] order.
      */
-    val owners: ErrorOwners<Feature> by lazy { ErrorOwners(Feature.entries.map { it to it.packages }, last = setOf(Feature.EXTENSIONS)) }
+    val owners: ErrorOwners<Feature> by lazy {
+        ErrorOwners(Feature.entries.sortedBy { if (it == Feature.LIVE_TV) 0 else 1 }.map { it to it.packages }, last = setOf(Feature.EXTENSIONS))
+    }
 
     /** Pure: the health for error times [at] (ms) at [now]. */
     fun healthOf(at: List<Long>, now: Long): Health =
