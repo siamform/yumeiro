@@ -6467,4 +6467,6 @@
     <string name="shorts_speed">Speed</string>
     <string name="shorts_swipe">Swipe to change Shorts</string>
     <string name="shorts_turn_on">Turn on</string>
+    <string name="code_too_large_to_check">Code too large to check</string>
+    <string name="the_code_in_this_file_is_too_large">The code in this file is too large for this check to read.</string>
 </resources>

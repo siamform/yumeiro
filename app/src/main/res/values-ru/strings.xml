@@ -5888,4 +5888,6 @@
     <string name="tg_bot_bad_name">Некорректное имя бота. Введите @имя или ссылку t.me.</string>
     <string name="tg_bot_none">Добавьте бота для поиска</string>
     <string name="tg_bot_query">Название фильма или видео</string>
+    <string name="code_too_large_to_check">Код слишком большой для проверки</string>
+    <string name="the_code_in_this_file_is_too_large">Код в этом файле слишком большой, чтобы эта проверка могла его прочитать.</string>
 </resources>

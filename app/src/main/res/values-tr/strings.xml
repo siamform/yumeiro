@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">Hız</string>
     <string name="shorts_swipe">Shorts değiştirmek için kaydırın</string>
     <string name="shorts_turn_on">Aç</string>
+    <string name="code_too_large_to_check">Kod denetlenemeyecek kadar büyük</string>
+    <string name="the_code_in_this_file_is_too_large">Bu dosyadaki kod, bu denetimin okuyamayacağı kadar büyük.</string>
 </resources>

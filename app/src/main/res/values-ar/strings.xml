@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">السرعة</string>
     <string name="shorts_swipe">مرّر للتنقل بين الفيديوهات القصيرة</string>
     <string name="shorts_turn_on">تفعيل</string>
+    <string name="code_too_large_to_check">الشيفرة أكبر من أن تُفحص</string>
+    <string name="the_code_in_this_file_is_too_large">الشيفرة في هذا الملف أكبر من أن يقرأها هذا الفحص.</string>
 </resources>

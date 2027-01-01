@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">Velocidad</string>
     <string name="shorts_swipe">Desliza para cambiar de Short</string>
     <string name="shorts_turn_on">Activar</string>
+    <string name="code_too_large_to_check">Código demasiado grande para revisarlo</string>
+    <string name="the_code_in_this_file_is_too_large">El código de este archivo es demasiado grande para que esta revisión lo lea.</string>
 </resources>

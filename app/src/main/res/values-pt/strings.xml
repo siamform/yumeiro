@@ -5833,4 +5833,6 @@
     <string name="sub_font_err_type">Isto não é uma fonte .ttf ou .otf</string>
     <string name="sub_font_err_read">O Android não conseguiu ler esta fonte</string>
     <string name="sub_font_err_save">Não foi possível salvar a fonte</string>
+    <string name="code_too_large_to_check">Código grande demais para verificar</string>
+    <string name="the_code_in_this_file_is_too_large">O código deste arquivo é grande demais para esta verificação ler.</string>
 </resources>

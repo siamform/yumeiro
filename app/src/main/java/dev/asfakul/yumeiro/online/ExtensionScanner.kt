@@ -8,6 +8,8 @@ package dev.asfakul.yumeiro.online
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.R
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
@@ -205,23 +207,50 @@ object ExtensionScanner {
             (d.method("Landroid/os/Environment;", "getExternalStorageDirectory", "getExternalStoragePublicDirectory") || d.str("/sdcard/", "/storage/emulated/"))
     }
 
-    private const val MAX_DEX = 48 * 1024 * 1024
+    internal const val MAX_DEX = 48 * 1024 * 1024
+    /** BUG-023: all `classes*.dex` together; a real extension is a few MB. */
+    internal const val MAX_CODE = 2 * MAX_DEX
+    /** BUG-023: a real extension has a handful of entries. */
+    internal const val MAX_ENTRIES = 4096
+    private const val READ_CHUNK = 64 * 1024
+
+    /**
+     * BUG-023: the bytes of [input] up to its end, or null as soon as more than [limit] bytes come (the rest is never
+     * read). Before, `readBytes()` unpacked a whole entry first, so a small zip holding a huge all-zero dex ran the phone
+     * out of memory. Pure, unit tested.
+     */
+    internal fun readAtMost(input: InputStream, limit: Int): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(READ_CHUNK)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return out.toByteArray()
+            total += n
+            if (total > limit) return null
+            out.write(buf, 0, n)
+        }
+    }
 
     fun scan(bytes: ByteArray): Report {
         val dexes = mutableListOf<ByteArray>()
         val entryFindings = mutableListOf<Finding>()
         var entries = 0
+        var codeBytes = 0
+        var tooLarge = false
         try {
             ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
-                while (true) {
+                while (!tooLarge) {
                     val e = zip.nextEntry ?: break
                     entries++
                     val name = e.name
                     val lower = name.lowercase()
                     when {
+                        entries > MAX_ENTRIES -> tooLarge = true
                         RX_EXTENSIONSCANNER_1.matches(name) -> {
-                            val d = zip.readBytes()
-                            if (d.size <= MAX_DEX) dexes += d
+                            // BUG-023: bounded read; a dex over the cap used to be skipped silently (the rest was still checked).
+                            val d = readAtMost(zip, minOf(MAX_DEX, MAX_CODE - codeBytes))
+                            if (d == null) tooLarge = true else { codeBytes += d.size; dexes += d }
                         }
                         lower.endsWith(".so") -> entryFindings += Finding(Level.DANGER, tr(R.string.ships_native_code, "Ships native code"), tr(R.string.contains_a_native_library_this_check, "Contains a native library (%1\$s) this check can't read.", name))
                         lower.endsWith(".dex") || lower.endsWith(".apk") || lower.endsWith(".jar") || lower.endsWith(".odex") ->
@@ -233,6 +262,11 @@ object ExtensionScanner {
             }
         } catch (_: Exception) {
             return Report(Level.DANGER, listOf(Finding(Level.DANGER, tr(R.string.unreadable_file, "Unreadable file"), tr(R.string.the_extension_file_is_damaged_or, "The extension file is damaged or not a .cs3."))), readable = false)
+        }
+        if (tooLarge) {
+            return Report(Level.DANGER, entryFindings + Finding(Level.DANGER, tr(R.string.code_too_large_to_check, "Code too large to check"),
+                tr(R.string.the_code_in_this_file_is_too_large, "The code in this file is too large for this check to read.")),
+                sizeBytes = bytes.size, readable = false)
         }
         if (entries == 0 || dexes.isEmpty()) {
             return Report(Level.DANGER, entryFindings + Finding(Level.DANGER, tr(R.string.no_code_found, "No code found"), tr(R.string.the_file_has_no_classes_dex, "The file has no classes.dex — it isn't a CloudStream extension.")),

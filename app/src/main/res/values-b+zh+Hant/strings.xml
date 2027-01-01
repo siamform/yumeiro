@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">播放速度</string>
     <string name="shorts_swipe">滑動以切換 Shorts</string>
     <string name="shorts_turn_on">開啟</string>
+    <string name="code_too_large_to_check">程式碼太大，無法檢查</string>
+    <string name="the_code_in_this_file_is_too_large">此檔案中的程式碼太大，此檢查無法讀取。</string>
 </resources>

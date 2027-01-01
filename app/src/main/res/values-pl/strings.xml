@@ -6352,4 +6352,6 @@
     <string name="mb_rejected">MangaBaka nie zaakceptowała tego tokenu. Wygeneruj nowy i wklej go ponownie.</string>
     <string name="mb_score">Ocena</string>
     <string name="mb_start">Rozpoczęto</string>
+    <string name="code_too_large_to_check">Kod jest za duży, by go sprawdzić</string>
+    <string name="the_code_in_this_file_is_too_large">Kod w tym pliku jest za duży, by ta kontrola mogła go odczytać.</string>
 </resources>

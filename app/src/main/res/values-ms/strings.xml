@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">Kelajuan</string>
     <string name="shorts_swipe">Leret untuk tukar Shorts</string>
     <string name="shorts_turn_on">Hidupkan</string>
+    <string name="code_too_large_to_check">Kod terlalu besar untuk diperiksa</string>
+    <string name="the_code_in_this_file_is_too_large">Kod dalam fail ini terlalu besar untuk dibaca oleh pemeriksaan ini.</string>
 </resources>

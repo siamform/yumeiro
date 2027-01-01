@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">倍速</string>
     <string name="shorts_swipe">滑动切换短视频</string>
     <string name="shorts_turn_on">开启</string>
+    <string name="code_too_large_to_check">代码太大，无法检查</string>
+    <string name="the_code_in_this_file_is_too_large">此文件中的代码太大，此检查无法读取。</string>
 </resources>

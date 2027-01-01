@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">Швидкість</string>
     <string name="shorts_swipe">Гортайте, щоб переглядати Shorts</string>
     <string name="shorts_turn_on">Увімкнути</string>
+    <string name="code_too_large_to_check">Код завеликий для перевірки</string>
+    <string name="the_code_in_this_file_is_too_large">Код у цьому файлі завеликий, щоб ця перевірка могла його прочитати.</string>
 </resources>

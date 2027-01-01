@@ -5953,4 +5953,6 @@
     <string name="r71_type_story">朗読ストーリー</string>
     <string name="r71_under_ai_dub">AI吹き替えの音声</string>
     <string name="r71_ai_dub_ready">準備完了: タップして表示中の字幕を読み上げ</string>
+    <string name="code_too_large_to_check">コードが大きすぎて確認できません</string>
+    <string name="the_code_in_this_file_is_too_large">このファイルのコードは大きすぎて、このチェックでは読み取れません。</string>
 </resources>

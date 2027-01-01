@@ -6017,4 +6017,6 @@
     <string name="r71_aa_sub">کسی ایکسٹینشن، ریپوزٹری، ایڈ آن، ہوم سرور یا ویب سائٹ کا لنک چسپاں کریں۔ Yumeiro خود سمجھ لے گا یہ کیا ہے۔</string>
     <string name="r71_aa_paste">پیسٹ کریں</string>
     <string name="r71_aa_file">فائل منتخب کریں (.cs3، ایکسٹینشن .apk، انڈیکس)</string>
+    <string name="code_too_large_to_check">کوڈ جانچنے کے لیے بہت بڑا ہے</string>
+    <string name="the_code_in_this_file_is_too_large">اس فائل کا کوڈ اس جانچ کے پڑھنے کے لیے بہت بڑا ہے۔</string>
 </resources>

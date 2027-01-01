@@ -5953,4 +5953,6 @@
     <string name="r71_type_story">Vorgelesene Geschichten</string>
     <string name="r71_under_ai_dub">Unter der KI-Synchronisation</string>
     <string name="r71_ai_dub_ready">Bereit: Tippen, um den aktiven Untertitel gesprochen anzuhören</string>
+    <string name="code_too_large_to_check">Code zu groß zum Prüfen</string>
+    <string name="the_code_in_this_file_is_too_large">Der Code in dieser Datei ist zu groß, um von dieser Prüfung gelesen zu werden.</string>
 </resources>

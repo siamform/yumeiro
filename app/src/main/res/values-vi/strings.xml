@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">Tốc độ</string>
     <string name="shorts_swipe">Vuốt để chuyển Video ngắn</string>
     <string name="shorts_turn_on">Bật</string>
+    <string name="code_too_large_to_check">Mã quá lớn để kiểm tra</string>
+    <string name="the_code_in_this_file_is_too_large">Mã trong tệp này quá lớn để bước kiểm tra này đọc được.</string>
 </resources>

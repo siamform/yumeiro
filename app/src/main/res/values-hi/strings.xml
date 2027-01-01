@@ -6446,4 +6446,6 @@
     <string name="shorts_speed">स्पीड</string>
     <string name="shorts_swipe">शॉर्ट्स बदलने के लिए स्वाइप करें</string>
     <string name="shorts_turn_on">चालू करें</string>
+    <string name="code_too_large_to_check">कोड जाँचने के लिए बहुत बड़ा है</string>
+    <string name="the_code_in_this_file_is_too_large">इस फ़ाइल का कोड इस जाँच के पढ़ने के लिए बहुत बड़ा है।</string>
 </resources>
