@@ -112,6 +112,7 @@
 -keepnames class dev.asfakul.yumeiro.profiles.Profiles
 -keepnames class dev.asfakul.yumeiro.scrobble.ScrobbleRulesKt
 -keepnames class dev.asfakul.yumeiro.scrobble.TrackNames
+-keepnames class dev.asfakul.yumeiro.security.core.Redaction
 -keepnames class dev.asfakul.yumeiro.shorts.RestShortsProviders
 -keepnames class dev.asfakul.yumeiro.sources.UniversalAdd
 -keepnames class dev.asfakul.yumeiro.sources.UniversalAddKt

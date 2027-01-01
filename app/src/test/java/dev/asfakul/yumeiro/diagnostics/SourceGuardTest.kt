@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro.diagnostics
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import dev.asfakul.yumeiro.testing.SourceTree
 import java.io.File
 
 /**
@@ -17,20 +18,9 @@ import java.io.File
  *     anything new goes through [OffMain.block], which names a main-thread wait in DiagLog.
  */
 class SourceGuardTest {
-    private val root = File("src/main/java")
-
-    /** Restructure P2-10d: every core-* / core-android-* module's main sources (Gradle runs :app's tests in app/). */
-    private val coreRoots: Map<String, File> = File("..").listFiles { f -> f.isDirectory && f.name.startsWith("core-") }.orEmpty()
-        .sortedBy { it.name }.associate { it.name to File(it, "src/main/kotlin") }.filterValues { it.isDirectory }
-
-    private fun sources() = (listOf(root) + coreRoots.values).flatMap { r -> r.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }
-
-    /** App files as before (`dev/…`); core files with their module first (`core-network/dev/…`), so keys never clash. */
-    private fun rel(f: File): String {
-        val core = coreRoots.entries.firstOrNull { f.startsWith(it.value) }
-        val path = if (core != null) core.key + "/" + f.relativeTo(core.value).path else f.relativeTo(root).path
-        return path.replace('\\', '/')
-    }
+    private fun sources() = SourceTree.kotlinFiles()
+    private fun rel(f: File) = SourceTree.rel(f)
+    private val coreRoots get() = SourceTree.core
 
     @Test fun theCoreModulesAreChecked() {
         val names = coreRoots.keys

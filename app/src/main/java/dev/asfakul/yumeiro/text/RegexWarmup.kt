@@ -52,6 +52,7 @@ object RegexWarmup {
         dev.asfakul.yumeiro.update.UpdatePatternHolders,
         dev.asfakul.yumeiro.data.DataPatternHolders,
         dev.asfakul.yumeiro.diagnostics.DiagnosticsPatternHolders,
+        dev.asfakul.yumeiro.security.SecurityPatternHolders,
         dev.asfakul.yumeiro.lyrics.LyricsPatternHolders,
         dev.asfakul.yumeiro.notify.NotifyPatternHolders,
         dev.asfakul.yumeiro.cast.CastPatternHolders,
