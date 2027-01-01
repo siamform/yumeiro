@@ -129,7 +129,7 @@ internal fun PrivacyLockSections() {
         }
         Section(tr(R.string.app_lock, "App lock"), tr(R.string.ask_for_your_fingerprint_face_or, "Ask for your fingerprint, face or screen lock when Yumeiro opens.")) {
             SettingsToggleRow(tr(R.string.lock_yumeiro, "Lock Yumeiro"), if (Privacy.canAuthenticate(context)) tr(R.string.uses_the_devices_own_lock, "Uses the device's own lock") else tr(R.string.set_a_screen_lock_in_android, "Set a screen lock in Android settings first"), lock, { on ->
-                if (activity != null) Privacy.setLockEnabled(activity, on) { ok -> if (!ok && on) AppMessages.error(context, "App lock wasn't turned on") }
+                if (activity != null) Privacy.setLockEnabled(activity, on) { ok -> if (!ok && on) AppMessages.error(context, tr(R.string.app_lock_wasnt_turned_on, "App lock wasn't turned on")) }
             }, "privacy_lock")
             if (lock) {
                 val options = listOf(0 to tr(R.string.every_time, "Every time"), 60 to tr(R.string.after_1_minute, "After 1 minute"), 300 to tr(R.string.after_5_minutes, "After 5 minutes"), 1800 to tr(R.string.after_30_minutes, "After 30 minutes"))
@@ -297,7 +297,7 @@ fun TrackingScreen(onBack: () -> Unit) {
         }
     }
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        .onFailure { AppMessages.error(context, "No browser to sign in with") }
+        .onFailure { AppMessages.error(context, tr(R.string.no_browser_to_sign_in_with, "No browser to sign in with")) }
 
     Column(Modifier.fillMaxSize().testTag("tracking_screen")) {
         SubPageHeader(title = tr(R.string.tracking, "Tracking"), onBack = onBack, subtitle = tr(R.string.watched_episodes_update_your_lists_automatically, "Watched episodes update your lists automatically"))

@@ -309,7 +309,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
         loading = true
         val r = TachiyomiExtensions.addRepo(context, url, kind)
         r.onSuccess { AppMessages.success(context, tr(R.string.repository_added_extensions, "Repository added · %1\$s extensions", it)); refresh() }
-            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { scope.launch { addRepo(url) } } }
+            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { scope.launch { addRepo(url) } } }
         loading = false
         return r.isSuccess
     }
@@ -457,7 +457,7 @@ private fun StremioTab(nav: SourcesPageNav) {
         busy = true
         val r = StremioAddons.add(context, url)
         r.onSuccess { AppMessages.success(context, "${it.name} added"); afterChange() }
-            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { scope.launch { addAddon(url) } } }
+            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { scope.launch { addAddon(url) } } }
         busy = false
         return r.isSuccess
     }
@@ -529,7 +529,7 @@ private fun JsTab(nav: SourcesPageNav) {
         loading = true
         val r = JsSources.addRepo(context, url)
         r.onSuccess { AppMessages.success(context, tr(R.string.repository_added_sources, "Repository added · %1\$s sources", it)); refresh() }
-            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { scope.launch { addRepo(url) } } }
+            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { scope.launch { addRepo(url) } } }
         loading = false
         return r.isSuccess
     }

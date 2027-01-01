@@ -85,7 +85,7 @@ fun BackdropSettingsSection() {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val err = BackdropSettings.importPhoto(context, uri)
-            if (err == null) AppMessages.success(context, "Backdrop updated") else AppMessages.error(context, err)
+            if (err == null) AppMessages.success(context, tr(R.string.backdrop_updated, "Backdrop updated")) else AppMessages.error(context, err)
         }
     }
     val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }

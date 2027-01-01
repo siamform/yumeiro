@@ -516,14 +516,14 @@ private fun LyricsPanel(
             scope.launch {
                 val ok = TrackDetailsRepository.importLyrics(context, id, uri)
                 if (ok) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.lyrics_imported, "Lyrics imported"))
-                else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "That file has no readable lyrics")
+                else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.file_has_no_readable_lyrics, "That file has no readable lyrics"))
                 if (ok) onReload()
             }
         }
     }
     val launchImport: () -> Unit = {
         runCatching { importLauncher.launch(arrayOf("*/*")) }.onFailure {
-            dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "No file picker available")
+            dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.no_file_picker_available, "No file picker available"))
         }
     }
 

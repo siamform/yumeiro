@@ -141,7 +141,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
             photoBusy = true
             val err = dev.asfakul.yumeiro.profiles.ProfilePhotos.import(context, p.id, uri)
             photoBusy = false
-            if (err == null) AppMessages.success(context, "Picture updated for ${p.name}") else AppMessages.error(context, err)
+            if (err == null) AppMessages.success(context, tr(R.string.picture_updated_for, "Picture updated for %1\$s", p.name)) else AppMessages.error(context, err)
         }
     }
     val pickPhoto = { photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -179,7 +179,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                     }
                     Switch(p.biometric, onCheckedChange = { on ->
                         if (!on) Profiles.setBiometric(context, p.id, false)
-                        else if (activity != null) Privacy.verify(activity, "Lock ${p.name}") { ok -> if (ok) Profiles.setBiometric(context, p.id, true) else AppMessages.error(context, "Not turned on") }
+                        else if (activity != null) Privacy.verify(activity, tr(R.string.lock_profile_x, "Lock %1\$s", p.name)) { ok -> if (ok) Profiles.setBiometric(context, p.id, true) else AppMessages.error(context, tr(R.string.not_turned_on, "Not turned on")) }
                     }, modifier = Modifier.testTag("profile_bio"))
                 }
                 if (!isCurrent && activity != null) ActionRow(tr(R.string.switch_to, "Switch to %1\$s", p.name), "profile_switch") { ProfileSession.open(activity, p.id) }

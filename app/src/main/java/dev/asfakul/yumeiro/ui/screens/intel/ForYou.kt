@@ -162,7 +162,7 @@ fun ForYouShelf(category: MediaCategory, onOpen: (Discovery.Rec) -> Unit, modifi
             why = null
             val index = shelf.recs.indexOfFirst { it.key == r.key }
             val before = Discovery.dismiss(context, r)
-            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
+            AppMessages.show(context, tr(R.string.you_wont_see_again, "You won't see %1\$s again", r.title), actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
         })
     }
 }
@@ -369,7 +369,7 @@ fun ForYouMix(onOpen: (Discovery.Rec) -> Unit, modifier: Modifier = Modifier, gu
             why = null
             val index = state[r.category]?.recs?.indexOfFirst { it.key == r.key } ?: 0
             val before = Discovery.dismiss(context, r)
-            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
+            AppMessages.show(context, tr(R.string.you_wont_see_again, "You won't see %1\$s again", r.title), actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
         })
     }
 }

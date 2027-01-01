@@ -64,7 +64,7 @@ object StreamDownloadAsk {
             // Old path: start at once.
             when (val o = StreamDownload.enqueue(context, req, sourceUrl)) {
                 is StreamDownload.Outcome.Refused -> onRefused(o.message)
-                is StreamDownload.Outcome.Queued -> AppMessages.show(context, "Downloading \"${o.title}\"", AppMessages.Kind.INFO, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
+                is StreamDownload.Outcome.Queued -> AppMessages.show(context, tr(R.string.downloading, "Downloading %1\$s", "\"${o.title}\""), AppMessages.Kind.INFO, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
             }
             return
         }

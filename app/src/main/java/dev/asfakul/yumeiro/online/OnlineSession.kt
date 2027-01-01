@@ -952,7 +952,7 @@ object OnlineSession {
                 if (cur.data != s.data) return@launch
                 if (req == null) {
                     _state.value = cur.copy(phase = Phase.FAILED, message = tr(R.string.every_source_refused_playback_even_from, "Every source refused playback, even from the site's own page."))
-                    dev.asfakul.yumeiro.ui.components.AppMessages.error(app, "Every source refused playback (HTTP 403), even from the site's own page. Try another episode or update the extension.")
+                    dev.asfakul.yumeiro.ui.components.AppMessages.error(app, tr(R.string.every_source_refused_playback_403, "Every source refused playback (HTTP 403), even from the site's own page. Try another episode or update the extension."))
                     return@launch
                 }
                 val id = videoIdFor(cur.api, cur.data ?: "") + ":web"

@@ -196,7 +196,7 @@ fun ExtensionsScreen(
     fun update(ext: InstalledExtension, remote: RemoteExtension, mode: dev.asfakul.yumeiro.online.ExtensionReview.Mode = dev.asfakul.yumeiro.online.ExtensionReview.Mode.ALWAYS): kotlinx.coroutines.Job = dev.asfakul.yumeiro.online.ExtensionJobs.launch {
         runCatching { if (ext.manual) ExtensionManager.applyUpdate(context, ext, remote) else ExtensionManager.install(context, remote, mode) }
             .onSuccess { AppMessages.success(context, "${it.name} updated to v${it.version}"); afterChange() }
-            .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { update(ext, remote) } }
+            .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { update(ext, remote) } }
     }
     /** One at a time, one summary message (R16 Group 2: was one parallel job and one toast per extension). */
     suspend fun bulkUpdate(list: List<Pair<InstalledExtension, RemoteExtension>>) {
@@ -451,7 +451,7 @@ fun ExtensionsScreen(
             dev.asfakul.yumeiro.sources.UniversalAdd.addFromRepoDialog(context, text)
                 .onSuccess { (repo, other) ->
                     done(null); showRepoDialog = false
-                    if (repo != null) { AppMessages.success(context, "Added ${repo.name}"); check(true); onOpenMarket() }
+                    if (repo != null) { AppMessages.success(context, tr(R.string.added_2, "Added %1\$s", repo.name)); check(true); onOpenMarket() }
                     else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); afterChange() }
                 }
                 .onFailure { if (it is dev.asfakul.yumeiro.online.ExtensionReview.Declined) { done(null); showRepoDialog = false } else done(OnlineErrors.friendly(it)) }

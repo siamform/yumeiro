@@ -181,7 +181,7 @@ fun ExtensionMarketScreen(onBack: () -> Unit, onOpenExtensions: () -> Unit, onOp
                     if (err != null) AppMessages.error(context, "${it.name} installed but couldn't start: $err")
                     else AppMessages.show(context, "${it.name} installed", AppMessages.Kind.SUCCESS, tr(R.string.manage, "Manage")) { onOpenExtensions() }
                 }
-                .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { install(remote) } }
+                .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { install(remote) } }
         }
     }
     fun updateAll() {

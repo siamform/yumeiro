@@ -115,7 +115,7 @@ fun PushAlertsCard() {
                 scope.launch {
                     val err = PushWake.sendTest(context)
                     testing = false
-                    if (err == null) AppMessages.success(context, "Sent. Watch the last wake-up time") else AppMessages.error(context, err)
+                    if (err == null) AppMessages.success(context, tr(R.string.sent_watch_last_wakeup, "Sent. Watch the last wake-up time")) else AppMessages.error(context, err)
                 }
             }
             if (!background) Text(

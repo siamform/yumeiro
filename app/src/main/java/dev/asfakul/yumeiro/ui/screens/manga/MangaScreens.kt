@@ -669,7 +669,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 var told = false // one error message for the batch, not one per chapter
                 list.forEach { ch -> MangaOffline.enqueue(context, p, item, ch) { e ->
                     if (e != null && e !is kotlinx.coroutines.CancellationException && !told) { told = true
-                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}") }
+                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.couldnt_save_x, "Couldn't save: %1\$s", OnlineErrors.friendly(e))) }
                 } }
                 if (list.isNotEmpty()) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rd_queued, "Downloading %1\$d chapters", list.size))
             },
@@ -807,7 +807,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                                     pct != null -> MangaOffline.cancel(providerId, ch.url)
                                     isSaved -> { MangaOffline.delete(context, providerId, ch.url); dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.removed_from_this_device, "Removed from this device")) }
                                     provider != null -> MangaOffline.enqueue(context, provider, item, ch) { e ->
-                                        if (e == null) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.saved_for_offline_reading, "Saved for offline reading")) else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}")
+                                        if (e == null) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.saved_for_offline_reading, "Saved for offline reading")) else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.couldnt_save_x, "Couldn't save: %1\$s", OnlineErrors.friendly(e)))
                                     }
                                 }
                             },

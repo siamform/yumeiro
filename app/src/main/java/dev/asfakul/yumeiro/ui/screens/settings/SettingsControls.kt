@@ -313,7 +313,7 @@ fun PrivacyDataCard(onClearWatchHistory: () -> Unit, onClearListeningHistory: ()
                     scope.launch {
                         runCatching { a.run() }
                             .onSuccess { AppMessages.success(context, a.done) }
-                            .onFailure { AppMessages.error(context, "Couldn't clear. Try again") }
+                            .onFailure { AppMessages.error(context, tr(R.string.couldnt_clear_try_again, "Couldn't clear. Try again")) }
                     }
                 }, modifier = Modifier.testTag("privacy_confirm")) { Text(stringResource(R.string.clear), color = dev.asfakul.yumeiro.ui.theme.DangerTone) }
             },
@@ -380,7 +380,7 @@ fun SocialMediaCard() {
             if (i > 0) SettingsDivider()
             SettingsActionRow(s.label, "${s.detail} · ${s.url.removePrefix("https://")}", "social_${s.name.lowercase()}") {
                 if (Links.open(context, s.url)) Reminders.recordFollow(context, s)
-                else AppMessages.error(context, "Couldn't open ${s.label}")
+                else AppMessages.error(context, tr(R.string.couldnt_open_x, "Couldn't open %1\$s", s.label))
             }
         }
         if (more) {
@@ -395,7 +395,7 @@ fun SocialMediaCard() {
         SettingsDivider()
         SettingsActionRow(tr(R.string.star_on_github, "Star on GitHub"), "github.com/siamform/yumeiro", "social_github") {
             if (Links.open(context, Reminders.GITHUB_URL)) Reminders.recordStar(context)
-            else AppMessages.error(context, "Couldn't open GitHub")
+            else AppMessages.error(context, tr(R.string.couldnt_open_x, "Couldn't open %1\$s", "GitHub"))
         }
     }
 }

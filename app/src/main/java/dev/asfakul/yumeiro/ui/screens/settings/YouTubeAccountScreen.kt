@@ -198,7 +198,7 @@ fun YouTubeAccountScreen(onBack: () -> Unit) {
         title = { Text(stringResource(R.string.sign_out_of_youtube)) },
         text = { Text(stringResource(R.string.the_saved_sign_in_is_deleted)) },
         confirmButton = {
-            TextButton(onClick = { askSignOut = false; YtAccount.signOut(context); AppMessages.success(context, "Signed out of YouTube") }, modifier = Modifier.testTag("yt_sign_out_confirm")) {
+            TextButton(onClick = { askSignOut = false; YtAccount.signOut(context); AppMessages.success(context, tr(R.string.signed_out_of_youtube, "Signed out of YouTube")) }, modifier = Modifier.testTag("yt_sign_out_confirm")) {
                 Text(stringResource(R.string.sign_out), color = dev.asfakul.yumeiro.ui.theme.DangerTone)
             }
         },

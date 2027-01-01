@@ -66,7 +66,7 @@ object YouTubePlayback {
                 .onFailure { e ->
                     if (e is kotlinx.coroutines.CancellationException) return@onFailure
                     YtWatch.onFailed(item.id, e.message ?: e.javaClass.simpleName)
-                    AppMessages.error(context, "YouTube couldn't play this video: ${dev.asfakul.yumeiro.online.OnlineErrors.friendly(e)}", "Retry") {
+                    AppMessages.error(context, tr(R.string.youtube_couldnt_play_this_video, "YouTube couldn't play this video: %1\$s", dev.asfakul.yumeiro.online.OnlineErrors.friendly(e)), tr(R.string.retry, "Retry")) {
                         playVideo(context, item, maxHeight)
                     }
                 }

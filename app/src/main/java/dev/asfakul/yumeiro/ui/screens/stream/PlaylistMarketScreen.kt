@@ -138,9 +138,9 @@ fun PlaylistMarketScreen(
         scope.launch {
             try {
                 val p = PlaylistStore.installFromMarket(app, e)
-                AppMessages.show(context, "Installed ${p.name} · ${p.channelCount} streams", AppMessages.Kind.SUCCESS, tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open")) { onOpenPlaylist(p.id) }
+                AppMessages.show(context, tr(R.string.installed_playlist_streams, "Installed %1\$s · %2\$d streams", p.name, p.channelCount), AppMessages.Kind.SUCCESS, tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open")) { onOpenPlaylist(p.id) }
             } catch (ex: CancellationException) { throw ex } catch (ex: Exception) {
-                AppMessages.error(context, "Couldn't install ${e.name}: ${PlaylistMarket.friendlyError(ex)}", "Retry") { install(e) }
+                AppMessages.error(context, tr(R.string.couldnt_install_x, "Couldn't install %1\$s: %2\$s", e.name, PlaylistMarket.friendlyError(ex)), tr(R.string.retry, "Retry")) { install(e) }
             } finally { busy.remove(e.id) }
         }
     }
@@ -155,7 +155,7 @@ fun PlaylistMarketScreen(
                 when {
                     r.updated.isEmpty() && r.failed.isEmpty() -> AppMessages.show(context, tr(R.string.everything_is_up_to_date, "Everything is up to date"))
                     r.failed.isEmpty() -> AppMessages.success(context, trPlural(R.plurals.updated_playlists, r.updated.size, "Updated %1\$d playlist", "Updated %1\$d playlists", r.updated.size))
-                    else -> AppMessages.error(context, "Updated ${r.updated.size}, failed: ${r.failed.joinToString()}", "Retry") { update(ids) }
+                    else -> AppMessages.error(context, tr(R.string.updated_n_failed, "Updated %1\$d, failed: %2\$s", r.updated.size, r.failed.joinToString()), tr(R.string.retry, "Retry")) { update(ids) }
                 }
             } catch (ex: CancellationException) { throw ex } catch (ex: Exception) {
                 AppMessages.error(context, PlaylistMarket.friendlyError(ex))
@@ -293,7 +293,7 @@ fun PlaylistMarketScreen(
                     e.repo?.let { r ->
                         TextButton(onClick = {
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$r")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                .onFailure { AppMessages.error(context, "No browser available") }
+                                .onFailure { AppMessages.error(context, tr(R.string.no_browser_available, "No browser available")) }
                         }) { Text(stringResource(R.string.view_on_github), color = SpotifyGreen) }
                     }
                 }

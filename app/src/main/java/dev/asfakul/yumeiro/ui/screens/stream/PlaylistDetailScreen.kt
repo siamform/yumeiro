@@ -377,7 +377,7 @@ fun PlaylistDetailScreen(
                                         launchSafe {
                                             val next = PlaylistStore.removeChannel(app, id, index)
                                             StreamRepository.setPlaylist(playlist.name, next, id)
-                                            AppMessages.show(context, "Removed ${ch.displayTitle}", actionLabel = tr(R.string.hx_undo, "Undo"), action = {
+                                            AppMessages.show(context, tr(R.string.removed_2, "Removed %1\$s", ch.displayTitle), actionLabel = tr(R.string.hx_undo, "Undo"), action = {
                                                 launchSafe { val restored = PlaylistStore.addChannels(app, id, listOf(ch)); StreamRepository.setPlaylist(playlist.name, restored, id) }
                                             })
                                         }

@@ -2766,7 +2766,7 @@ private fun VideoPlayerModalContent(
                         val h = activeVideoFormat?.height?.takeIf { it > 0 } ?: video.height
                         // A refused request used to do nothing at all; say so instead.
                         val ok = activity?.let { PipController.enter(it, w, h, isPlaying) } == true
-                        if (!ok) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Picture-in-picture isn't available right now")
+                        if (!ok) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.pip_isnt_available_right_now, "Picture-in-picture isn't available right now"))
                     }
                 val qualityNow: String? = run {
                         val h = activeVideoFormat?.let { f -> minOf(f.width, f.height).takeIf { f.width > 0 && f.height > 0 } }

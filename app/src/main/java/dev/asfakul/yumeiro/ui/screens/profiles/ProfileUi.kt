@@ -175,7 +175,7 @@ object ProfileSession {
         } catch (t: Throwable) {
             // OWN-15: never a force close here. The gate stays; the person can try again or pick another profile.
             dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("ProfileSession.open", t)
-            dev.asfakul.yumeiro.ui.components.AppMessages.error(activity, "Could not open this profile. Try again.")
+            dev.asfakul.yumeiro.ui.components.AppMessages.error(activity, tr(R.string.could_not_open_this_profile, "Could not open this profile. Try again."))
         }
     }
 }

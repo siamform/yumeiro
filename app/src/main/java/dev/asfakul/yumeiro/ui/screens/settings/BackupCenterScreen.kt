@@ -355,7 +355,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     work(tr(R.string.clearing_cache, "Clearing cache")) {
                         val freed = ResetCenter.clearCache(context)
                         dev.asfakul.yumeiro.online.OnlineRepository.clearCaches()
-                        AppMessages.success(context, "Cache cleared · ${if (freed <= 0) "0 MB" else formatFileSize(freed)} freed")
+                        AppMessages.success(context, tr(R.string.cache_cleared_freed, "Cache cleared · %1\$s freed", if (freed <= 0) "0 MB" else formatFileSize(freed)))
                     }
                 }
                 SettingsActionRow(ResetCenter.Scope.COOKIES.label, ResetCenter.Scope.COOKIES.hint, "reset_cookies") {
@@ -445,7 +445,7 @@ fun BackupScreen(onBack: () -> Unit) {
             text = { Text(stringResource(R.string.is_removed_from_the_phone_this, item.name)) },
             confirmButton = { TextButton(onClick = {
                 deleting = null
-                if (BackupStore.delete(context, item)) AppMessages.success(context, "Backup deleted") else AppMessages.error(context, "Couldn't delete that file")
+                if (BackupStore.delete(context, item)) AppMessages.success(context, tr(R.string.backup_deleted, "Backup deleted")) else AppMessages.error(context, tr(R.string.couldnt_delete_that_file, "Couldn't delete that file"))
                 refresh++
             }, modifier = Modifier.testTag("backup_delete_confirm")) { Text(stringResource(R.string.delete)) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },

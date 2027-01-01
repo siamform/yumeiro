@@ -82,7 +82,7 @@ internal fun ScriptReposTab() {
         loading = true
         EcosystemRegistry.addRepo(context, url)
             .onSuccess { AppMessages.success(context, "${it.name} added · ${it.plugins.size} providers"); refresh() }
-            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { addRepo(url) } }
+            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { addRepo(url) } }
         loading = false
     }
     val installed = state.installed.associateBy { it.repoUrl to it.id }

@@ -301,7 +301,7 @@ private fun SettingsHome(
     val groups = remember { SettingsCatalog.byGroup().map { it.first } }
 
     Column(Modifier.fillMaxSize()) {
-        SubPageHeader(title = "Settings", onBack = onBack, subtitle = "Yumeiro ${BuildConfig.VERSION_NAME}", handleBack = false, modifier = Modifier.testTag("settings_back_button")) {
+        SubPageHeader(title = tr(R.string.settings, "Settings"), onBack = onBack, subtitle = "Yumeiro ${BuildConfig.VERSION_NAME}", handleBack = false, modifier = Modifier.testTag("settings_back_button")) {
             dev.asfakul.yumeiro.ui.components.SearchIconButton(searchOpen || query.isNotEmpty(), {
                 if (searchOpen || query.isNotEmpty()) { searchOpen = false; query = "" } else searchOpen = true
             }, "settings_search_open", tr(R.string.search_settings, "Search settings"))

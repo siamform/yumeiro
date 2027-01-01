@@ -625,8 +625,9 @@ internal fun TelegramUserSheet(
                     if (ok) {
                         runCatching { TgAccounts.afterSignOut(context) } // r53: an extra account's slot goes; the next one becomes default
                         AppMessages.info(context, tr(R.string.signed_out_of_telegram, "Signed out of Telegram")); onSignedOut()
+                    } else {
+                        AppMessages.error(context, tr(R.string.couldnt_sign_out_check_connection, "Couldn't sign out. Check the connection and try again."))
                     }
-                    else AppMessages.error(context, "Couldn't sign out. Check the connection and try again.")
                 }
             }, modifier = Modifier.testTag("tg_logout_confirm")) { Text(stringResource(R.string.sign_out)) }
         },
