@@ -7,7 +7,11 @@ Responsibility: the pure pieces of diagnostics that need no Android calls.
 - Failure metrics (package `dev.asfakul.yumeiro.metrics`, was `:core-metrics` until restructure P2-4, ADR-0001 Q1):
   `HealthWindow` turns a list of error times into Healthy / Degraded / Failing for a time window; `CrashStreak` counts
   starts that crashed before the app was ready and says when Safe Mode turns on. Package name unchanged, so no call site
-  changed. Used by `FeatureContainment` and `StartupGuard` in `:app`. Tests: `app/src/test/.../r74/R74CoreMetricsTest.kt`.
+  changed. Used by `FeatureContainment` and `StartupGuard` in `:app`.
+
+Tests (restructure P2-10a, plain JUnit, run in CI by `:core-diagnostics:test`): `HealthWindowTest` (window edges,
+levels, crash streak), `DrawCounterTest` and `R61TombstoneTest` (both moved from `:app`). `:app` keeps
+`r74/R74CoreMetricsTest.kt`, which checks that `FeatureContainment` and `StartupGuard` give the same answers.
 
 API: `TombstoneText.*`, `DrawCounter.hit(key)`, `DrawCounter.drain()`, `DrawCounter.resetForTests()`,
 `HealthWindow.count(at, now, windowMs)`, `HealthWindow.level(at, now, windowMs, failingAt)`, `HealthWindow.Level`,
