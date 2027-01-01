@@ -255,12 +255,27 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
             @Suppress("DEPRECATION") (it.getParcelableExtra(Intent.EXTRA_STREAM) as? android.net.Uri)
                 ?: it.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf { t -> !t.contains(' ') }?.let(android.net.Uri::parse)
         }
-        val incomingName = incoming?.takeIf { it.scheme == "content" }?.let { u ->
-            runCatching { contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull()
-        }
         // r54: the same private-storage guard as IncomingMedia (another app must not hand us our own files).
-        if (incoming != null && !IncomingMedia.pointsIntoPrivateStorage(this, incoming) &&
-            dev.asfakul.yumeiro.ui.screens.sources.UniversalAddInbox.offer(incoming, incomingName)) return
+        val offerable = incoming != null && !IncomingMedia.pointsIntoPrivateStorage(this, incoming)
+        if (incoming != null && offerable && incoming.scheme == "content") {
+            // AR-03: the sending app's provider answers DISPLAY_NAME on IO; a slow one no longer holds the first frame.
+            lifecycleScope.launch {
+                val name = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { displayNameOf(incoming) }
+                offerOrPlay(intent, incoming, name)
+            }
+            return
+        }
+        offerOrPlay(intent, incoming.takeIf { offerable }, null)
+    }
+
+    /** "Add anything" takes extension, repository and add-on links / files; everything else goes to [IncomingMedia]. */
+    private fun offerOrPlay(intent: Intent?, incoming: android.net.Uri?, name: String?) {
+        if (incoming != null && dev.asfakul.yumeiro.ui.screens.sources.UniversalAddInbox.offer(incoming, name)) return
         IncomingMedia.handle(this, intent)
     }
+
+    private fun displayNameOf(uri: android.net.Uri): String? = runCatching {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+    }.getOrNull()
 }
