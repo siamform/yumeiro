@@ -53,5 +53,27 @@ for m in core-*; do
     echo "::error::$m must stay pure (no Android or UI imports):"; echo "$hits"; fail=1
   fi
 done
+# ERR-003 (P2-11c-3): an `api(libs.x)` whose catalog entry has no version (a BOM gives it) needs the BOM as
+# `api(platform(...))` too. Otherwise a module that uses this one without the BOM can't resolve it.
+if [ -f gradle/libs.versions.toml ]; then
+  if hits=$(python3 - <<'PY'
+import glob, re, sys, tomllib
+libs = tomllib.load(open("gradle/libs.versions.toml", "rb")).get("libraries", {})
+def versionless(v):
+    if isinstance(v, str): return v.count(":") < 2
+    return "version" not in v and not (v.get("module", "").count(":") == 2)
+bad = []
+for f in sorted(glob.glob("core-*/build.gradle.kts") + glob.glob("feature-*/build.gradle.kts")):
+    s = open(f).read()
+    if re.search(r"\bapi\(platform\(", s): continue
+    for m in re.finditer(r"\bapi\(libs\.([\w.]+)\)", s):
+        key = m.group(1).replace(".", "-")
+        if key in libs and versionless(libs[key]): bad.append(f"{f}: {m.group(0)} has no version and the BOM is not api")
+print("\n".join(bad)); sys.exit(1 if bad else 0)
+PY
+); then :; else
+    echo "::error::a versionless api library without an api BOM:"; echo "$hits"; fail=1
+  fi
+fi
 [ "$fail" = 0 ] && echo "module rules: OK ($(ls -d core-* feature-* 2>/dev/null | tr '\n' ' '))"
 exit $fail

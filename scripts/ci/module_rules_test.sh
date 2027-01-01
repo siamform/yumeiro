@@ -25,6 +25,11 @@ c_str_edge()      { mod core-a; src core-a 'val k = Class.forName("dev.asfakul.y
 c_droid_str_edge(){ mod core-android-b; src core-android-b 'val n = "dev.asfakul.yumeiro.online.Bar"'; }
 c_other_string()  { mod core-android-b; src core-android-b 'val k = Class.forName("android.os.SystemProperties")'; }
 c_services()      { mod core-a; mkdir -p core-a/src/main/resources/META-INF/services; echo 'dev.asfakul.yumeiro.X' > core-a/src/main/resources/META-INF/services/kotlinx.Y; }
+toml()            { mkdir -p gradle; printf '%s\n' '[libraries]' 'ui = { group = "g", name = "ui" }' 'bom = { group = "g", name = "bom", version = "1" }' 'ok = { module = "g:ok", version = "2" }' > gradle/libs.versions.toml; }
+c_bom_impl()      { toml; mod core-android-b 'implementation(platform(libs.bom))' 'api(libs.ui)'; }
+c_bom_api()       { toml; mod core-android-b 'api(platform(libs.bom))' 'api(libs.ui)'; }
+c_versioned_api() { toml; mod core-android-b 'api(libs.ok)'; }
+c_versionless_impl() { toml; mod feature-w 'implementation(platform(libs.bom))' 'implementation(libs.ui)'; }
 run_case "core-android depends on core"          0 c_ok
 run_case "core depends on core-android"          1 c_pure_on_droid
 run_case "core-android depends on :app"          1 c_droid_on_app
@@ -36,4 +41,8 @@ run_case "core names an app class in a string"   1 c_str_edge
 run_case "core-android names an app class"       1 c_droid_str_edge
 run_case "core-android Class.forName non-app"    0 c_other_string
 run_case "core has META-INF/services"            1 c_services
+run_case "versionless api, BOM only implementation" 1 c_bom_impl
+run_case "versionless api, BOM api"              0 c_bom_api
+run_case "versioned api"                         0 c_versioned_api
+run_case "versionless implementation"            0 c_versionless_impl
 exit $pass
