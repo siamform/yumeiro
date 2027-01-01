@@ -57,6 +57,8 @@ object SubtitleTranslate {
     private const val PREFS = "sub_tl"
     const val BATCH = 40
     private const val MAX_SOURCE = 4L * 1024 * 1024
+    /** AutoSubs' folder in filesDir (its `ROOT`; AutoSubs needs Media3's UnstableApi opt-in, so it is not referenced). */
+    internal const val AUTO_SUBS_DIR = "auto-subs"
 
     enum class Mode(val code: String, val label: String) {
         NATIVE("native", "Translated"), LATIN("latin", "Romanised"), BOTH("both", "Both lines");
@@ -513,13 +515,7 @@ that meaning. Keep native words where people use them. Short, easy to read at su
     /** The bytes of a subtitle at [url] (https, the app's cache, or a file the person picked). */
     private fun read(app: Context, url: String, headers: Map<String, String>): ByteArray {
         val uri = Uri.parse(url)
-        if (uri.scheme == "file") {
-            val f = File(uri.path ?: throw IllegalStateException("Bad subtitle file"))
-            // Only Yumeiro's own cache (hub downloads) may be read this way.
-            if (!f.canonicalPath.startsWith(app.cacheDir.canonicalPath)) throw IllegalStateException("Bad subtitle file")
-            if (f.length() > MAX_SOURCE) throw IllegalStateException("The subtitle file is too large")
-            return f.readBytes()
-        }
+        if (uri.scheme == "file") return readFile(app, uri)
         if (uri.scheme == "content") {
             // R28 item 6: a subtitle file the person picked for this video (Storage Access Framework).
             return app.contentResolver.openInputStream(uri)?.use { SubtitleNet.readCapped(it, MAX_SOURCE) }
@@ -531,6 +527,19 @@ that meaning. Keep native words where people use them. Short, easy to read at su
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             SubtitleNet.readCapped(r.body.byteStream(), MAX_SOURCE)
         }
+    }
+
+    /**
+     * A `file://` subtitle. Only Yumeiro's own cache (hub downloads) and the subtitles it made from speech (AutoSubs keeps
+     * them under filesDir/auto-subs, BUG-015) may be read this way.
+     */
+    private fun readFile(app: Context, uri: Uri): ByteArray {
+        val f = File(uri.path ?: error("Bad subtitle file"))
+        val path = f.canonicalPath
+        val made = File(app.filesDir, AUTO_SUBS_DIR).canonicalPath + File.separator
+        check(path.startsWith(app.cacheDir.canonicalPath) || path.startsWith(made)) { "Bad subtitle file" }
+        check(f.length() <= MAX_SOURCE) { "The subtitle file is too large" }
+        return f.readBytes()
     }
 
     // endregion
