@@ -6,24 +6,22 @@
 package dev.asfakul.yumeiro.discord
 
 import android.content.Context
-import dev.asfakul.yumeiro.data.model.PlaybackState
 import dev.asfakul.yumeiro.diagnostics.Backoff
 import dev.asfakul.yumeiro.diagnostics.Breakers
 import dev.asfakul.yumeiro.diagnostics.CircuitBreaker
 import dev.asfakul.yumeiro.network.NetworkClient
-import dev.asfakul.yumeiro.online.OnlineSettings
-import dev.asfakul.yumeiro.player.BackgroundPlaybackWatch
-import dev.asfakul.yumeiro.security.Privacy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
@@ -33,8 +31,8 @@ import kotlin.math.abs
 /**
  * r76 DRP (owner decision: Kizzy-style, no SDK, no application id): shows what this profile is watching, reading or
  * listening to on the person's own Discord account. Off until they turn it on, read the ToS notice and sign in. The
- * session token lives only in the encrypted secrets store of this profile ([OnlineSettings.setSecret]), is never
- * logged and never goes into a backup ([dev.asfakul.yumeiro.backup.SecretsBackup.neverBackedUp]). Updates are
+ * session token lives only in the encrypted secrets store of this profile (the [setSecret] hook), is never
+ * logged and never goes into a backup (`backup.SecretsBackup.neverBackedUp` in `:app`). Updates are
  * debounced (500 ms) and sent at most once a second; failures go through the PRESENCE circuit breaker and never
  * crash anything. While media plays, the app's media service keeps the process (and so the socket) alive.
  */
@@ -44,6 +42,36 @@ object DiscordPresence {
     enum class Status { OFF, SIGNED_OUT, IDLE, CONNECTING, CONNECTED, RECONNECTING, PAUSED, AUTH_FAILED }
 
     data class Ui(val status: Status = Status.OFF, val user: String? = null, val reason: DiscordGateway.Reason? = null)
+
+    /** What is playing in the app's music player, as the Listening line needs it (restructure P2-18). */
+    data class Listening(
+        val id: String,
+        val title: String,
+        val artist: String,
+        val positionMs: Long,
+        /** The player's duration, or the track's when the player has none yet (resolved by the app, as before). */
+        val durationMs: Long,
+        val playing: Boolean,
+    )
+
+    // Restructure P2-18 (features/discord.md level 2): the app's parts this module reads, set by
+    // app/.../discord/DiscordAppHooks.kt right before [install]. The secret hooks are read at each use; [music] and
+    // [incognito] are collected once, in [init].
+
+    /** Hook: the profile's encrypted secret [key]. Unset: none, so signed out. */
+    @Volatile var secret: (key: String) -> String? = { null }
+
+    /** Hook: stores (or, with null, forgets) the secret [key] of this profile. Unset: nothing is stored. */
+    @Volatile var setSecret: (context: Context, key: String, value: String?) -> Unit = { _, _, _ -> }
+
+    /** Hook: opens the secrets store before the first read. Unset: nothing to open. */
+    @Volatile var initSecrets: (context: Context) -> Unit = {}
+
+    /** Hook: the music player's state; null when no track is loaded. Unset: no music. */
+    @Volatile var music: Flow<Listening?> = emptyFlow()
+
+    /** Hook: incognito (nothing is shared while it is on). Unset: off. */
+    @Volatile var incognito: StateFlow<Boolean> = MutableStateFlow(false)
 
     const val PREFS = "discord_presence"
     const val TOKEN = "discord_token"
@@ -76,7 +104,8 @@ object DiscordPresence {
     private var musicStart = 0L
 
     /** Device tests point this at a local server; the app always uses Discord's gateway. */
-    @androidx.annotation.VisibleForTesting internal var gatewayUrl = DiscordGateway.URL
+    // Public since restructure P2-18: the device test in :app (R76DiscordDeviceTest) points it at a local server.
+    @androidx.annotation.VisibleForTesting var gatewayUrl = DiscordGateway.URL
 
     private val breaker get() = Breakers.of(CircuitBreaker.Kind.PRESENCE)
 
@@ -91,13 +120,13 @@ object DiscordPresence {
         synchronized(this) {
             if (app != null) return
             val c = context.applicationContext ?: context
-            OnlineSettings.init(c)
+            initSecrets(c)
             load(c)
             app = c
         }
         scope.launch { wake.collectLatest { delay(DEBOUNCE_MS); evaluate() } }
-        scope.launch { BackgroundPlaybackWatch.state.collect { music(it) } }
-        scope.launch { Privacy.incognito.collect { poke() } }
+        scope.launch { music.collect { music(it) } }
+        scope.launch { incognito.collect { poke() } }
     }
 
     private fun load(c: Context) {
@@ -114,7 +143,7 @@ object DiscordPresence {
         _ui.value = baseUi()
     }
 
-    fun signedIn(): Boolean = !OnlineSettings.secret(TOKEN).isNullOrBlank()
+    fun signedIn(): Boolean = !secret(TOKEN).isNullOrBlank()
 
     /** The ToS notice is shown once per profile. */
     fun warned(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("warned", false)
@@ -140,7 +169,7 @@ object DiscordPresence {
     /** Called by the sign-in page with a token that passed [TokenRules.looksValid]. */
     fun signIn(context: Context, token: String) {
         init(context)
-        OnlineSettings.setSecret(context, TOKEN, token)
+        setSecret(context, TOKEN, token)
         breaker.reset()
         retries = 0
         setEnabled(context, true)
@@ -150,8 +179,8 @@ object DiscordPresence {
     fun signOut(context: Context) {
         init(context)
         scope.launch { shut() }
-        OnlineSettings.setSecret(context, TOKEN, null)
-        OnlineSettings.setSecret(context, USER, null)
+        setSecret(context, TOKEN, null)
+        setSecret(context, USER, null)
         setEnabled(context, false)
     }
 
@@ -195,17 +224,16 @@ object DiscordPresence {
         poke()
     }
 
-    private fun music(s: PlaybackState) {
-        val t = s.currentTrack
+    private fun music(t: Listening?) {
         if (t == null) { musicKey = null; clear("music"); return }
-        val start = System.currentTimeMillis() - s.currentPositionMs.coerceAtLeast(0)
-        val key = t.id + "|" + s.isPlaying
+        val start = System.currentTimeMillis() - t.positionMs.coerceAtLeast(0)
+        val key = t.id + "|" + t.playing
         if (key == musicKey && abs(start - musicStart) < SEEK_JUMP_MS) return
         musicKey = key
         musicStart = start
-        val dur = if (s.durationMs > 0) s.durationMs else t.durationMs
+        val dur = t.durationMs
         set("music", PresenceRules.Now(PresenceRules.Kind.LISTENING, t.title, line = t.artist.takeIf { it.isNotBlank() && it != "<unknown>" },
-            playing = s.isPlaying, startMs = start, endMs = if (dur > 0) start + dur else null))
+            playing = t.playing, startMs = start, endMs = if (dur > 0) start + dur else null))
     }
 
     private fun poke() = wake.update { it + 1 }
@@ -216,7 +244,7 @@ object DiscordPresence {
     private suspend fun evaluate() {
         val c = app ?: return
         if (!_enabled.value || !signedIn()) { shut(); _ui.value = baseUi(); return }
-        val pick = if (Privacy.incognito.value) null else sources.values.maxByOrNull { it.first }?.second
+        val pick = if (incognito.value) null else sources.values.maxByOrNull { it.first }?.second
         val activity = PresenceRules.activity(pick, _options.value)
         if (activity == null) {
             if (gateway == null) { _ui.value = baseUi(); return }
@@ -237,7 +265,7 @@ object DiscordPresence {
 
     private fun newGateway(c: Context): DiscordGateway {
         val http = NetworkClient.get(c).newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(0, TimeUnit.MILLISECONDS).build()
-        return DiscordGateway(http, token = { OnlineSettings.secret(TOKEN) }, onState = { s, r -> scope.launch { onState(s, r) } }, url = gatewayUrl)
+        return DiscordGateway(http, token = { secret(TOKEN) }, onState = { s, r -> scope.launch { onState(s, r) } }, url = gatewayUrl)
     }
 
     private fun onState(s: DiscordGateway.State, reason: DiscordGateway.Reason?) {
@@ -247,7 +275,7 @@ object DiscordPresence {
             DiscordGateway.State.READY -> {
                 breaker.success(KEY)
                 retries = 0
-                g.user?.let { app?.let { c -> OnlineSettings.setSecret(c, USER, it) } }
+                g.user?.let { app?.let { c -> setSecret(c, USER, it) } }
                 _ui.value = Ui(Status.CONNECTED, g.user ?: storedUser(), null)
             }
             DiscordGateway.State.CLOSED -> {
@@ -258,7 +286,7 @@ object DiscordPresence {
             }
             DiscordGateway.State.AUTH_FAILED -> {
                 // A rejected session can't come back: forget it and ask for a new sign-in.
-                app?.let { OnlineSettings.setSecret(it, TOKEN, null) }
+                app?.let { setSecret(it, TOKEN, null) }
                 shut()
                 _ui.value = Ui(Status.AUTH_FAILED, storedUser(), reason)
             }
@@ -291,7 +319,7 @@ object DiscordPresence {
         lastSent = null
     }
 
-    private fun storedUser(): String? = OnlineSettings.secret(USER)
+    private fun storedUser(): String? = secret(USER)
 
     private fun baseUi(): Ui = when {
         !_enabled.value -> Ui(Status.OFF, storedUser().takeIf { signedIn() })

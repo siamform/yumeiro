@@ -139,6 +139,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         // after Privacy.load, never from the warm-up thread, which may run before it (the widget would read "not hidden").
         dev.asfakul.yumeiro.widget.ContinueWidget.attach(this, dev.asfakul.yumeiro.di.AppGraph.events)
         // r76 DRP: Discord Rich Presence loads its settings off the main thread; nothing connects unless it is on.
+        // P2-18: its app parts (secrets, music, incognito) are hooks, set first so DiscordPresence.init sees them.
+        dev.asfakul.yumeiro.discord.DiscordAppHooks.install()
         dev.asfakul.yumeiro.discord.DiscordPresence.install(this)
         // Foreground/background tracking for seamless (Messenger-style) background updates.
         dev.asfakul.yumeiro.update.AppVisibility.install(this)

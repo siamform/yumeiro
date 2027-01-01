@@ -16,9 +16,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-/** r76 DRP: the owner's status lines, toggles and privacy rules, exactly. */
+/**
+ * r76 DRP: the owner's status lines, toggles and privacy rules, exactly. Moved from :app in restructure P2-18; its backup
+ * test (SecretsBackup is app code) stays in :app as DiscordSecretsBackupTest.
+ */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36]) // pinned like the other moved tests (a library module has no targetSdk to default to)
 class PresenceRulesTest {
     @Test fun watchingSplitsTheEpisode() {
         val a = PresenceRules.activity(Now(Kind.WATCHING, "Solo Leveling · S1 · E3", startMs = 1_000, endMs = 1_441_000), Options())!!
@@ -101,12 +106,5 @@ class PresenceRulesTest {
         assertEquals("Browsing — reddit.com", a.getString("details"))
         assertFalse(a.has("state"))
         assertNull(PresenceRules.activity(Now(Kind.BROWSING, "reddit.com"), Options(browsing = false)))
-    }
-
-    @Test fun discordSessionNeverGoesIntoABackup() {
-        assertFalse(dev.asfakul.yumeiro.backup.SecretsBackup.nameOk("secret:discord_token"))
-        assertFalse(dev.asfakul.yumeiro.backup.SecretsBackup.nameOk("secret:discord_token@p2"))
-        assertFalse(dev.asfakul.yumeiro.backup.SecretsBackup.nameOk("secret:discord_user"))
-        assertTrue(dev.asfakul.yumeiro.backup.SecretsBackup.nameOk("secret:lastfm_session"))
     }
 }

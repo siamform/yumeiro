@@ -12,7 +12,8 @@ import dev.asfakul.yumeiro.text.PatternHolders
  * thread by [dev.asfakul.yumeiro.text.RegexWarmup]. RegexGuardTest keeps the app-wide set complete, and each name needs
  * a `-keepnames` line in app/proguard-pattern-holders.pro (BUG-008, PatternHoldersTest checks both).
  */
-internal object DiscordPatternHolders : PatternHolders {
+// Public since restructure P2-18: RegexWarmup in :app lists it.
+object DiscordPatternHolders : PatternHolders {
     override val owner = "discord"
 
     override val classNames = listOf(

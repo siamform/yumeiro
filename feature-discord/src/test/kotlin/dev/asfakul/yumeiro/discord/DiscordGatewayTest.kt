@@ -21,6 +21,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -31,6 +32,7 @@ import java.util.concurrent.TimeUnit
  * 4004 = signed out, and the token is never part of any state the app reports.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36]) // pinned like the other moved tests (a library module has no targetSdk to default to)
 class DiscordGatewayTest {
     private val server = MockWebServer()
     private val http = OkHttpClient.Builder().readTimeout(0, TimeUnit.MILLISECONDS).build()

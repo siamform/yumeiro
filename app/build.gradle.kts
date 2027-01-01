@@ -434,6 +434,7 @@ dependencies {
   // Restructure P2-10b: WindowRoots (WebViewQuiet) and ExitReasons (CrashLog), same package.
   implementation(project(":core-android-diagnostics"))
   implementation(project(":feature-adchain")) // P2-14: AdChainHttp, AdChainPages, AdChainDestinations
+  implementation(project(":feature-discord")) // P2-18: DiscordPresence, DiscordGateway, PresenceRules, TokenRules
   implementation(project(":feature-cast")) // P2-13: CastSupport (the Cast framework and MediaRouter come with it)
   implementation(project(":feature-sports")) // P2-17: SportsScores, SportsPicks, SportsShare
   implementation(project(":feature-stats")) // P2-12: ActivityLog, StatsMath

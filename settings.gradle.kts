@@ -69,6 +69,9 @@ include(":core-android-diagnostics")
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).
 include(":feature-adchain")
+// Restructure P2-18: Discord Rich Presence (DiscordPresence, DiscordGateway; same package as before; the settings
+// screen stays in :app).
+include(":feature-discord")
 // Restructure P2-17: live scores and fixtures (SportsScores, SportsPicks; same package as before; the screens stay in
 // :app).
 include(":feature-sports")
