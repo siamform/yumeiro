@@ -18,5 +18,7 @@ android {
 }
 
 dependencies {
+  // @VisibleForTesting only (class retention): compile-only, so the app's runtime classpath is unchanged.
+  compileOnly(libs.androidx.annotation)
   testImplementation(libs.junit)
 }

@@ -57,3 +57,5 @@ include(":core-android-security")
 include(":core-android-design-system")
 // Restructure P2-5: the app's language and its text outside screens (Tr, AppLanguage).
 include(":core-android-l10n")
+// Restructure P2-7: on-device storage (DataCache: the namespaced cache of loaded pages, same disk layout).
+include(":core-android-storage")

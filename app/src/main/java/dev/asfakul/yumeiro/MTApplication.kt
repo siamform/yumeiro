@@ -59,6 +59,9 @@ class MTApplication : Application(), ImageLoaderFactory {
         runCatching { dev.asfakul.yumeiro.diagnostics.CrashLog.install(this) }
         // r48 item 30: the categorized diagnostics log (Settings → Crash reports → Diagnostics log).
         runCatching { dev.asfakul.yumeiro.diagnostics.DiagLog.install(this); dev.asfakul.yumeiro.diagnostics.DiagLife.install(this) }
+        // Restructure P2-7: DataCache is in :core-android-storage; it gets the two :app facts it used through hooks.
+        dev.asfakul.yumeiro.cache.DataCache.isLowEnd = { DeviceClass.lowEnd }
+        dev.asfakul.yumeiro.cache.DataCache.cookieClearer = dev.asfakul.yumeiro.backup.ResetCenter::clearCookies
         dev.asfakul.yumeiro.cache.DataCache.init(this)
         dev.asfakul.yumeiro.online.download.OfflineMeta.init(this)
         DeviceClass.init(this)
@@ -212,7 +215,7 @@ class MTApplication : Application(), ImageLoaderFactory {
             add(VideoThumbnailFetcher.Factory(this@MTApplication))
         }
         .memoryCache { MemoryCache.Builder(this).maxSizePercent(if (DeviceClass.lowEnd && !Edition.isTv) 0.15 else Edition.imageMemoryShare).build() }
-        .diskCache { DiskCache.Builder().directory(cacheDir.resolve("image_cache")).maxSizeBytes(dev.asfakul.yumeiro.cache.ImageCacheSize.bytes(this)).build() }
+        .diskCache { DiskCache.Builder().directory(cacheDir.resolve("image_cache")).maxSizeBytes(dev.asfakul.yumeiro.performance.ImageCacheSize.bytes(this)).build() }
         // TV: no crossfade (cheap TV GPUs drop frames while a rail scrolls) and 16-bit posters.
         // Round 13: the same on low-end phones (smooth scrolling over pretty fades).
         .crossfade(if (Edition.isTv || DeviceClass.lowEnd) 0 else 150)

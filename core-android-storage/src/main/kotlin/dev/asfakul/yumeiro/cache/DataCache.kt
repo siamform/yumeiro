@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro.cache
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -20,10 +21,22 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Stored under the app's cache folder (Android may also clear it when storage runs low). Plain
  * JSON text the app wrote itself; never code, never sign-in data.
+ *
+ * Restructure P2-7: moved unchanged to `:core-android-storage` (same package, same disk layout and prefs). The two
+ * things it used from `:app` are hooks `:app` sets in `MTApplication.onCreate` before [init]: [isLowEnd]
+ * (`DeviceClass.lowEnd`) and [cookieClearer] (`ResetCenter.clearCookies`). The members tests and `backup` use are
+ * public now; those only for tests carry [VisibleForTesting].
  */
 object DataCache {
     private const val TAG = "YuCache"
-    internal const val DIR = "data_cache"
+    /** The folder under `cacheDir`; `backup.HistoryWipe` deletes `DIR/search`. */
+    const val DIR = "data_cache"
+
+    /** Set by `:app` (`DeviceClass.lowEnd`); read each time, because [init] runs before `DeviceClass.init`. */
+    @Volatile var isLowEnd: () -> Boolean = { false }
+
+    /** Set by `:app` (`ResetCenter.clearCookies`): the periodic website-cookie clear of [runJanitor]. */
+    @Volatile var cookieClearer: (() -> Unit)? = null
     @Volatile private var root: File? = null
     /**
      * In-memory copies, least recently used first. G12 X12-1: bounded by total size as well as by
@@ -34,8 +47,8 @@ object DataCache {
     private var memoryChars = 0L
     private const val MAX_MEMORY_ENTRIES = 48
     /** Test hook; otherwise read each time, because DataCache.init runs before DeviceClass.init. */
-    internal var memoryBudgetOverride: Long? = null
-    private val memoryBudgetChars: Long get() = memoryBudgetOverride ?: if (dev.asfakul.yumeiro.DeviceClass.lowEnd) 2_000_000L else 6_000_000L
+    @VisibleForTesting var memoryBudgetOverride: Long? = null
+    private val memoryBudgetChars: Long get() = memoryBudgetOverride ?: if (isLowEnd()) 2_000_000L else 6_000_000L
 
     /** Call with the [memory] lock held. */
     private fun remember(mk: String, at: Long, v: String) {
@@ -49,7 +62,7 @@ object DataCache {
         }
     }
 
-    internal fun memoryCharsForTests(): Long = synchronized(memory) { memoryChars }
+    @VisibleForTesting fun memoryCharsForTests(): Long = synchronized(memory) { memoryChars }
     private val locks = ConcurrentHashMap<String, Any>()
 
     /** User settings (in Settings → Backup, storage & reset). */
@@ -82,7 +95,8 @@ object DataCache {
         internal var clearedAt: Long
             get() = p?.getLong("cleared_at", 0) ?: 0
             set(v) { p?.edit()?.putLong("cleared_at", v)?.apply() }
-        internal var lastCookieClear: Long
+        /** When [runJanitor] last cleared website cookies (public for tests, which set it). */
+        var lastCookieClear: Long
             get() = p?.getLong("last_cookie_clear", 0) ?: 0
             set(v) { p?.edit()?.putLong("last_cookie_clear", v)?.apply() }
     }
@@ -99,7 +113,7 @@ object DataCache {
         if (root == null) root = File(context.applicationContext.cacheDir, DIR).apply { mkdirs() }
     }
 
-    internal fun fileFor(ns: String, key: String): File? {
+    @VisibleForTesting fun fileFor(ns: String, key: String): File? {
         val r = root ?: return null
         val h = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
         return File(File(r, ns.filter { it.isLetterOrDigit() || it == '_' }), "$h.json")
@@ -182,7 +196,7 @@ object DataCache {
     }
 
     /** Test hook: waits until background deletes queued so far are done. */
-    internal fun awaitClearForTests() { clearer.submit {}.get(30, java.util.concurrent.TimeUnit.SECONDS) }
+    @VisibleForTesting fun awaitClearForTests() { clearer.submit {}.get(30, java.util.concurrent.TimeUnit.SECONDS) }
 
     fun bytesUsed(): Long = root?.walkTopDown()?.filter { it.isFile }?.sumOf { it.length() } ?: 0
 
@@ -220,7 +234,10 @@ object DataCache {
             val last = Settings.lastCookieClear
             if (last == 0L) Settings.lastCookieClear = now
             else if (now - last > days * 86_400_000L) {
-                runCatching { dev.asfakul.yumeiro.backup.ResetCenter.clearCookies() }
+                runCatching {
+                    val clear = cookieClearer
+                    if (clear != null) clear() else Log.w(TAG, "cookie clear skipped: no cookieClearer set")
+                }
                 Settings.lastCookieClear = now
             }
         }

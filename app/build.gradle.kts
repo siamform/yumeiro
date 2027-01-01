@@ -427,6 +427,8 @@ dependencies {
   implementation(project(":core-android-performance"))
   // Restructure P2-5: the app's language and text outside screens (Tr, tr(), AppLanguage); same package as before.
   implementation(project(":core-android-l10n"))
+  // Restructure P2-7: DataCache (same package); :app sets its isLowEnd and cookieClearer hooks in MTApplication.
+  implementation(project(":core-android-storage"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
   implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)

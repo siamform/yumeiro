@@ -4,13 +4,13 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.cache.DataCache
-import dev.asfakul.yumeiro.cache.ImageCacheSize
 import dev.asfakul.yumeiro.cache.OnlineCodec
 import dev.asfakul.yumeiro.online.OnlineDetail
 import dev.asfakul.yumeiro.online.OnlineEpisode
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.online.OnlineKind
 import dev.asfakul.yumeiro.online.OnlineRow
+import dev.asfakul.yumeiro.performance.ImageCacheSize
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

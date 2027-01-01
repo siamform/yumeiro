@@ -6,6 +6,9 @@ Also the start-up task registry (restructure P2-2, startup level-2 map).
 State: Phase 1. `TierRules` (pure tier and profile rules, unit-tested in `src/test`) and `DeviceFactsReader` (heap class, cores, API level).
 Phase 2 replaces `DeviceClass.lowEnd` with the tier rules.
 P2-2: `startup.StartupRegistry` and `startup.StartupPhase`, used by `:app` (`startup/AppStartup.kt`, `startup/PrefsWarmup.kt`).
+P2-7: `ImageCacheSize` (moved unchanged from `:app`'s `cache` package): the poster disk-cache size, 2 % of free space,
+64–512 MB; `bytes(context)` (used by `MTApplication.newImageLoader`) and `pick(freeBytes)` (`@VisibleForTesting`, tested in
+`ImageCacheSizeTest`). `androidx.annotation` is compile-only for that annotation.
 
 API: `TierRules.tier(facts)`, `TierRules.defaultProfile(tier)`, `TierRules.profile(facts, userOverride)`, `DeviceFactsReader.read(context, isTv)`.
 
