@@ -18,12 +18,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * SEC-LFM (ADR-048): Yumeiro's built-in Last.fm key is signed by Yumeiro Cloud, so the APK carries no shared
  * secret. The phone sends only the call's parameters; every refusal keeps the plays (transient), so the
  * scrobble queue tries again on its next flush instead of dropping them or looping.
  */
+// Restructure P2-19: org.json is the platform's in a library module, so Robolectric (it was a plain JVM test in :app).
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class LastFmCloudSignTest {
     private val seen = mutableListOf<Request>()
     private var bodies = mutableListOf<String>()

@@ -10,7 +10,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+// Restructure P2-19: org.json is the platform's in a library module, so Robolectric (it was a plain JVM test in :app).
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class LastFmTest {
     @Test fun signatureSortsParamsAndAppendsSecret() {
         // md5("api_keykmethodauth.getSessiontokents")

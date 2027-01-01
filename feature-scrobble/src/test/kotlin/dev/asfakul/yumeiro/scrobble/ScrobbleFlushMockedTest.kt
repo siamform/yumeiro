@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro.scrobble
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.network.NetworkClient
-import dev.asfakul.yumeiro.online.OnlineSettings
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -68,6 +67,9 @@ class ScrobbleFlushMockedTest {
         target.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(target, value)
     }
 
+    private val secrets = mutableMapOf<String, String>()
+    private val before = Triple(LastFm.secret, LastFm.setSecret, LastFm.cloudHost)
+
     private val now get() = System.currentTimeMillis() / 1000
     private fun queue(n: Int, startedAt: (Int) -> Long = { now - 3_600 + it }) {
         val a = JSONArray(); repeat(n) { a.put(Scrobbler.encode(ScrobblePlay("Artist", "T$it", "", 200, startedAt(it)))) }
@@ -78,15 +80,20 @@ class ScrobbleFlushMockedTest {
 
     @Before fun setUp() {
         setField(Scrobbler, "prefs", null)
-        OnlineSettings.resetForTests()
-        OnlineSettings.setSecret(ctx, "lastfm_session", "sk-test")
+        // Restructure P2-19: the profile's secrets are a hook; a map stands in for OnlineSettings.
+        secrets.clear()
+        LastFm.secret = { k -> secrets[k] }
+        LastFm.setSecret = { _, k, v -> if (v == null) secrets.remove(k) else secrets[k] = v }
+        LastFm.cloudHost = "api.yumeiro.click"
+        LastFm.setSecret(ctx, "lastfm_session", "sk-test")
         setField(NetworkClient, "client", mock)
         Scrobbler.setEnabled(ctx, true)
     }
 
     @After fun tearDown() {
         setField(NetworkClient, "client", null)
-        OnlineSettings.setSecret(ctx, "lastfm_session", null)
+        LastFm.setSecret(ctx, "lastfm_session", null)
+        LastFm.secret = before.first; LastFm.setSecret = before.second; LastFm.cloudHost = before.third
     }
 
     @Test fun sendsOldestFirstInBatchesOf50AndEmptiesTheQueue() {

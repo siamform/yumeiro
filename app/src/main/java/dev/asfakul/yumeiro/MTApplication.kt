@@ -142,6 +142,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         // P2-18: its app parts (secrets, music, incognito) are hooks, set first so DiscordPresence.init sees them.
         dev.asfakul.yumeiro.discord.DiscordAppHooks.install()
         dev.asfakul.yumeiro.discord.DiscordPresence.install(this)
+        // P2-19: Last.fm's app parts (secrets, build keys, messages, incognito) are hooks on :feature-scrobble.
+        dev.asfakul.yumeiro.scrobble.ScrobbleAppHooks.install()
         // Foreground/background tracking for seamless (Messenger-style) background updates.
         dev.asfakul.yumeiro.update.AppVisibility.install(this)
         // Round 2: thermal status + battery saver slow polling and extension work down.

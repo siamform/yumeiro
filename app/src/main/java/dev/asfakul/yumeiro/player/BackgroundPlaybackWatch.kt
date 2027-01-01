@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -57,7 +58,8 @@ object BackgroundPlaybackWatch {
             }
         })
         _state.value = snapshot(player)
-        dev.asfakul.yumeiro.scrobble.Scrobbler.watch(app, state, scope)
+        // P2-19: :feature-scrobble gets the state as Scrobbler.Now (ScrobbleAppHooks.now keeps the key and duration rule).
+        dev.asfakul.yumeiro.scrobble.Scrobbler.watch(app, state.map(dev.asfakul.yumeiro.scrobble.ScrobbleAppHooks::now), scope)
     }
 
     private var continueKey: Triple<String, Boolean, Long>? = null

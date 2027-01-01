@@ -34,7 +34,7 @@ class SourceGuardTest {
     /** P2-9e (BUG-009 lesson): the feature modules are read too, with their module first in the path. */
     @Test fun theFeatureModulesAreChecked() {
         val names = SourceTree.feature.keys
-        for (m in listOf("feature-adchain", "feature-cast", "feature-discord", "feature-sports", "feature-stats", "feature-tvsync", "feature-watch-together", "feature-widget", "feature-wireguard")) assertTrue("$m is checked: $names", m in names)
+        for (m in listOf("feature-adchain", "feature-cast", "feature-discord", "feature-scrobble", "feature-sports", "feature-stats", "feature-tvsync", "feature-watch-together", "feature-widget", "feature-wireguard")) assertTrue("$m is checked: $names", m in names)
         assertTrue(sources().any { rel(it) == "feature-wireguard/dev/asfakul/yumeiro/network/YuWireGuard.kt" })
         assertTrue(sources().any { rel(it) == "feature-widget/dev/asfakul/yumeiro/widget/ContinueWidget.kt" })
         assertTrue(sources().any { rel(it) == "feature-stats/dev/asfakul/yumeiro/stats/ActivityLog.kt" }) // P2-12
@@ -44,6 +44,7 @@ class SourceGuardTest {
         assertTrue(sources().any { rel(it) == "feature-watch-together/dev/asfakul/yumeiro/watch/WatchTogether.kt" }) // P2-16
         assertTrue(sources().any { rel(it) == "feature-sports/dev/asfakul/yumeiro/sports/SportsScores.kt" }) // P2-17
         assertTrue(sources().any { rel(it) == "feature-discord/dev/asfakul/yumeiro/discord/DiscordGateway.kt" }) // P2-18
+        assertTrue(sources().any { rel(it) == "feature-scrobble/dev/asfakul/yumeiro/scrobble/Scrobbler.kt" }) // P2-19
     }
 
     @Test fun noEmptyCatchBlocks() {

@@ -5,11 +5,7 @@
  */
 package dev.asfakul.yumeiro.scrobble
 
-import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import android.content.Context
-import dev.asfakul.yumeiro.BuildConfig
-import dev.asfakul.yumeiro.online.OnlineSettings
 import kotlinx.coroutines.delay
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -31,16 +27,42 @@ object LastFm {
     private const val API = "https://ws.audioscrobbler.com/2.0/"
     const val MAX_BATCH = 50
 
-    private fun userKey(): String = OnlineSettings.secret("lastfm_key").orEmpty()
-    fun apiKey(): String = userKey().ifBlank { BuildConfig.LASTFM_API_KEY }
-    private fun userSecret(): String = OnlineSettings.secret("lastfm_secret").orEmpty()
+    // Hooks (restructure P2-19, features/scrobble.md level 2), set by the app's ScrobbleAppHooks.install.
+    /** Hook: the profile's encrypted secret [key]. Unset: none, so no own key and signed out. */
+    @Volatile var secret: (key: String) -> String? = { null }
+
+    /** Hook: stores (or, with null, forgets) the secret [key] of this profile. Unset: nothing is stored. */
+    @Volatile var setSecret: (context: Context, key: String, value: String?) -> Unit = { _, _, _ -> }
+
+    /** Hook: Yumeiro's built-in API key (the app's build config). Unset: none, so not configured. */
+    @Volatile var builtInKey: String = ""
+
+    /** Hook: the Yumeiro Cloud host that signs for the built-in key. Unset: none, so not configured. */
+    @Volatile var cloudHost: String = ""
+
+    /** Hook: the app version for the user agent. */
+    @Volatile var versionName: String = ""
+
+    /** The messages the user can see from the cloud signature; the app translates them. */
+    enum class Message(val english: String) {
+        OWN_KEY_NEEDED("Last.fm needs your own API key in this build (Settings → Tracking)"),
+        BUSY("Last.fm is busy. Your plays are kept and sent later"),
+        LINK_UNAVAILABLE("Yumeiro's Last.fm link isn't available right now. Your plays are kept and sent later; you can also add your own API key in Settings → Tracking"),
+    }
+
+    /** Hook: the translated text of [Message]. Unset: the English text (the same fallback tr() has). */
+    @Volatile var message: (Message) -> String = { it.english }
+
+    private fun userKey(): String = secret("lastfm_key").orEmpty()
+    fun apiKey(): String = userKey().ifBlank { builtInKey }
+    private fun userSecret(): String = secret("lastfm_secret").orEmpty()
     /** Built-in key: signed by Yumeiro Cloud. Own key: needs its own secret. */
-    val configured: Boolean get() = if (userKey().isNotBlank()) userSecret().isNotBlank() else BuildConfig.LASTFM_API_KEY.isNotBlank() && BuildConfig.CLOUD_HOST.isNotBlank()
-    fun session(): String? = OnlineSettings.secret("lastfm_session")
-    fun user(): String? = OnlineSettings.secret("lastfm_user")
+    val configured: Boolean get() = if (userKey().isNotBlank()) userSecret().isNotBlank() else builtInKey.isNotBlank() && cloudHost.isNotBlank()
+    fun session(): String? = secret("lastfm_session")
+    fun user(): String? = secret("lastfm_user")
     val signedIn: Boolean get() = session() != null
 
-    private fun userAgent() = "Yumeiro/${BuildConfig.VERSION_NAME} (https://github.com/siamform/yumeiro)"
+    private fun userAgent() = "Yumeiro/$versionName (https://github.com/siamform/yumeiro)"
 
     /** A Last.fm error with its numeric code (https://www.last.fm/api/errorcodes). */
     class ApiException(val code: Int, message: String) : Exception(message) {
@@ -56,14 +78,14 @@ object LastFm {
     /** The signed parameters: on the phone for the user's own key, by Yumeiro Cloud for the built-in one. */
     private fun sign(client: OkHttpClient, params: Map<String, String>): Map<String, String> =
         if (userKey().isNotBlank()) signed(params, userSecret())
-        else params + ("api_sig" to cloudSig(client, params, BuildConfig.CLOUD_HOST)) + ("format" to "json")
+        else params + ("api_sig" to cloudSig(client, params, cloudHost)) + ("format" to "json")
 
     /**
      * SEC-LFM: asks Yumeiro Cloud for the signature. Its refusals become transient [ApiException]s (Last.fm's
      * codes 16 / 29), so the scrobble queue keeps the plays and tries again on its next flush, never in a loop.
      */
     internal fun cloudSig(client: OkHttpClient, params: Map<String, String>, host: String): String {
-        if (host.isBlank()) throw ApiException(26, tr(R.string.last_fm_needs_your_own_api, "Last.fm needs your own API key in this build (Settings → Tracking)"))
+        if (host.isBlank()) throw ApiException(26, message(Message.OWN_KEY_NEEDED))
         val body = JSONObject().put("params", JSONObject(params)).toString()
             .toRequestBody("application/json".toMediaType())
         val req = Request.Builder().url("https://$host/v1/lastfm/sign").post(body).header("User-Agent", userAgent()).build()
@@ -72,8 +94,8 @@ object LastFm {
             val sig = o?.optString("api_sig").orEmpty()
             when {
                 r.isSuccessful && sig.length == 32 -> sig
-                r.code == 429 -> throw ApiException(29, tr(R.string.last_fm_is_busy_your_plays, "Last.fm is busy. Your plays are kept and sent later"))
-                r.code == 503 || r.code >= 500 || o == null -> throw ApiException(16, tr(R.string.yumeiros_last_fm_link_isnt_available, "Yumeiro's Last.fm link isn't available right now. Your plays are kept and sent later; you can also add your own API key in Settings → Tracking"))
+                r.code == 429 -> throw ApiException(29, message(Message.BUSY))
+                r.code == 503 || r.code >= 500 || o == null -> throw ApiException(16, message(Message.LINK_UNAVAILABLE))
                 // Kept as transient: a refusal is a server set-up problem, never the user's plays (they expire after 14 days).
                 else -> throw ApiException(16, "Yumeiro's server refused this Last.fm request (${o.optString("error").ifBlank { "HTTP ${r.code}" }})")
             }
@@ -111,8 +133,8 @@ object LastFm {
             delay(3000)
             try {
                 val s = get(client, mapOf("method" to "auth.getSession", "api_key" to apiKey(), "token" to token)).getJSONObject("session")
-                OnlineSettings.setSecret(context, "lastfm_session", s.getString("key"))
-                OnlineSettings.setSecret(context, "lastfm_user", s.optString("name").ifBlank { "Last.fm" })
+                setSecret(context, "lastfm_session", s.getString("key"))
+                setSecret(context, "lastfm_user", s.optString("name").ifBlank { "Last.fm" })
                 return user().orEmpty()
             } catch (e: ApiException) {
                 when (e.code) {
@@ -125,7 +147,7 @@ object LastFm {
         error("Sign-in timed out. Try again.")
     }
 
-    fun signOut(context: Context) = listOf("lastfm_session", "lastfm_user").forEach { OnlineSettings.setSecret(context, it, null) }
+    fun signOut(context: Context) = listOf("lastfm_session", "lastfm_user").forEach { setSecret(context, it, null) }
 
     internal fun nowPlayingParams(p: ScrobblePlay, apiKey: String, sk: String): Map<String, String> = buildMap {
         put("method", "track.updateNowPlaying"); put("api_key", apiKey); put("sk", sk)

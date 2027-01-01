@@ -72,6 +72,9 @@ include(":feature-adchain")
 // Restructure P2-18: Discord Rich Presence (DiscordPresence, DiscordGateway; same package as before; the settings
 // screen stays in :app).
 include(":feature-discord")
+// Restructure P2-19: Last.fm scrobbling (LastFm, Scrobbler, ScrobbleRules; same package as before; the settings card
+// stays in :app).
+include(":feature-scrobble")
 // Restructure P2-17: live scores and fixtures (SportsScores, SportsPicks; same package as before; the screens stay in
 // :app).
 include(":feature-sports")

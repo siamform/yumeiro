@@ -104,6 +104,12 @@ def suppressed:
     # Restructure P2-17: item 11's sports/SportsScores.kt moved to :feature-sports (same reasoning; the old path stays above).
     or (($r == "java/android/missing-certificate-pinning")
       and ($u == "feature-sports/src/main/kotlin/dev/asfakul/yumeiro/sports/SportsScores.kt"))
+    # Restructure P2-19: item 1's scrobble/LastFmSignature.kt and item 2's scrobble/LastFm.kt moved to :feature-scrobble
+    # (same reasoning; the old paths stay above).
+    or ((($r == "java/weak-cryptographic-algorithm") or ($r == "java/potentially-weak-cryptographic-algorithm"))
+      and ($u == "feature-scrobble/src/main/kotlin/dev/asfakul/yumeiro/scrobble/LastFmSignature.kt"))
+    or (($r == "java/android/missing-certificate-pinning")
+      and ($u == "feature-scrobble/src/main/kotlin/dev/asfakul/yumeiro/scrobble/LastFm.kt"))
     or (($r == "java/android/websettings-javascript-enabled")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/settings/YouTubeAccountScreen.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt")

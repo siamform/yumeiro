@@ -8,11 +8,10 @@ package dev.asfakul.yumeiro.scrobble
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
-import dev.asfakul.yumeiro.data.model.PlaybackState
 import dev.asfakul.yumeiro.network.NetworkClient
-import dev.asfakul.yumeiro.security.Privacy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,18 +49,33 @@ object Scrobbler {
 
     fun setEnabled(context: Context, v: Boolean) { init(context); _enabled.value = v; prefs?.edit()?.putBoolean("enabled", v)?.apply() }
 
-    private fun active() = _enabled.value && LastFm.signedIn && !Privacy.incognito.value
+    /** Hook (restructure P2-19): incognito; nothing is recorded or sent while it is on. Unset: off. */
+    @Volatile var incognito: StateFlow<Boolean> = MutableStateFlow(false)
+
+    /**
+     * One player snapshot as the tracker needs it (restructure P2-19: the app maps its `PlaybackState` in
+     * `ScrobbleAppHooks.now`). [trackKey] is null when nothing plays; [durationMs] is already resolved.
+     */
+    data class Now(
+        val trackKey: String?,
+        val artist: String,
+        val title: String,
+        val album: String,
+        val isPlaying: Boolean,
+        val positionMs: Long,
+        val durationMs: Long,
+    )
+
+    private fun active() = _enabled.value && LastFm.signedIn && !incognito.value
 
     /** Starts watching [state] in [scope] (the player's own scope, so it stops with the player). */
-    fun watch(context: Context, state: StateFlow<PlaybackState>, scope: CoroutineScope) {
+    fun watch(context: Context, state: Flow<Now>, scope: CoroutineScope) {
         init(context)
         val app = context.applicationContext
         scope.launch {
             state.collect { s ->
-                val t = s.currentTrack
                 val events = tracker.feed(
-                    t?.let { "${s.currentQueueIndex}:${it.id}" }, t?.artist.orEmpty(), t?.title.orEmpty(), t?.album.orEmpty(),
-                    s.isPlaying, s.currentPositionMs, s.durationMs.takeIf { it > 0 } ?: (t?.durationMs ?: 0L), System.currentTimeMillis(),
+                    s.trackKey, s.artist, s.title, s.album, s.isPlaying, s.positionMs, s.durationMs, System.currentTimeMillis(),
                 )
                 if (events.isEmpty() || !active()) return@collect
                 launch(Dispatchers.IO) {
