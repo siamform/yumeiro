@@ -31,4 +31,7 @@ dependencies {
   // ExitReasons.of is @RequiresApi(30) (class retention): compile-only, so the app's runtime classpath is unchanged.
   compileOnly(libs.androidx.annotation)
   testImplementation(libs.junit)
+  // WindowRootsTest builds real views and WebViews (Robolectric). Same versions as :app's tests.
+  testImplementation(libs.robolectric)
+  testImplementation(libs.androidx.test.core)
 }
