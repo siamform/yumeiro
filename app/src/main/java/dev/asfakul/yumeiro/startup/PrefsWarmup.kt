@@ -72,6 +72,19 @@ object PrefsWarmup {
      *  SCOPED_PREFS (the backup's per-profile list). */
     val PER_PROFILE_TOO = setOf("yumix_defaults")
 
+    /**
+     * BUG-006: per-profile files whose reader falls back to the plain (main profile's) file while the profile has
+     * not changed its own (NavPrefs.prefs). In another profile both names are warmed.
+     */
+    val ALSO_PLAIN = setOf("yu_nav")
+
+    /** The preference file names [start] warms, in order, for the open profile. */
+    internal fun names(app: Context): List<String> = FIRST_FRAME.flatMap { n ->
+        val scoped = n in dev.asfakul.yumeiro.profiles.Profiles.SCOPED_PREFS || n in PER_PROFILE_TOO
+        val name = if (scoped) dev.asfakul.yumeiro.profiles.Profiles.prefsName(app, n) else n
+        if (name != n && n in ALSO_PLAIN) listOf(name, n) else listOf(name)
+    }
+
     fun start(context: Context) {
         val app = context.applicationContext
         Thread({
@@ -81,11 +94,8 @@ object PrefsWarmup {
             // of them first loads them side by side; the main thread then finds most ready instead
             // of waiting for a file far down a one-by-one list (R16: 3rd entry still read on main).
             // B19 (GH-47): files kept per profile are warmed under the open profile's name.
-            val all = FIRST_FRAME.mapNotNull { n ->
-                runCatching {
-                    val name = if (n in dev.asfakul.yumeiro.profiles.Profiles.SCOPED_PREFS || n in PER_PROFILE_TOO) dev.asfakul.yumeiro.profiles.Profiles.prefsName(app, n) else n
-                    app.getSharedPreferences(name, Context.MODE_PRIVATE)
-                }.getOrNull()
+            val all = (runCatching { names(app) }.getOrNull() ?: FIRST_FRAME).mapNotNull { name ->
+                runCatching { app.getSharedPreferences(name, Context.MODE_PRIVATE) }.getOrNull()
             }
             // contains() waits for the load, so any parse cost lands here, not on the main thread.
             for (p in all) runCatching { p.contains("") }
