@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.os.SystemClock
 import android.view.WindowManager
+import dev.asfakul.yumeiro.security.core.PrivacyState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,26 +23,27 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Privacy switches: incognito (no watch/read history, no "continue watching") and app lock
  * (fingerprint, face or the device PIN, via the platform BiometricPrompt — no extra library).
+ * Restructure P2-6: the read-only state is the [PrivacyState] contract in `:core-android-security`; features read that.
  */
-object Privacy {
+object Privacy : PrivacyState {
     private const val PREFS = "privacy"
 
     private val _incognito = MutableStateFlow(false)
     /** While on, players and readers skip writing history and progress. */
-    val incognito: StateFlow<Boolean> = _incognito.asStateFlow()
+    override val incognito: StateFlow<Boolean> = _incognito.asStateFlow()
 
     private val _lockEnabled = MutableStateFlow(false)
-    val lockEnabled: StateFlow<Boolean> = _lockEnabled.asStateFlow()
+    override val lockEnabled: StateFlow<Boolean> = _lockEnabled.asStateFlow()
 
     /** Seconds in the background before the lock comes back (0 = every time). */
     private val _lockAfter = MutableStateFlow(60)
-    val lockAfter: StateFlow<Int> = _lockAfter.asStateFlow()
+    override val lockAfter: StateFlow<Int> = _lockAfter.asStateFlow()
 
     private val _hideInRecents = MutableStateFlow(false)
-    val hideInRecents: StateFlow<Boolean> = _hideInRecents.asStateFlow()
+    override val hideInRecents: StateFlow<Boolean> = _hideInRecents.asStateFlow()
 
     private val _locked = MutableStateFlow(false)
-    val locked: StateFlow<Boolean> = _locked.asStateFlow()
+    override val locked: StateFlow<Boolean> = _locked.asStateFlow()
 
     @Volatile private var backgroundAt = 0L
     @Volatile private var loaded = false

@@ -2711,7 +2711,7 @@
     <ID>TooManyFunctions:PlaybackHealthMonitor.kt$PlaybackHealthMonitor : AnalyticsListener</ID>
     <ID>TooManyFunctions:PlayerSettings.kt$PlayerSettings</ID>
     <ID>TooManyFunctions:PlaylistStore.kt$PlaylistStore</ID>
-    <ID>TooManyFunctions:Privacy.kt$Privacy</ID>
+    <ID>TooManyFunctions:Privacy.kt$Privacy : PrivacyState</ID>
     <ID>TooManyFunctions:PrivateDownloads.kt$PrivateDownloads</ID>
     <ID>TooManyFunctions:ProfileScope.kt$ProfileScope</ID>
     <ID>TooManyFunctions:Profiles.kt$Profiles</ID>

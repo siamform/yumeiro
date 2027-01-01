@@ -17,8 +17,33 @@ API (restructure P1-7, moved unchanged from `app/security` and `app/diagnostics/
 Secret-scan patterns: the in-app one is the `name=value` secret rule in `Redaction`. The repository secret scan is
 gitleaks in CI (`.gitleaks.toml`, `ci.yml` job "Secret scan"); it is not app code and stays there.
 
-Not here yet: `Privacy`, `IntegrityGuard`, `TrustedSources` stay in `app/security` until the security feature migrates
-(Phase 2; level-2 map in the rebuild repo, `features/security.md`).
+API (restructure P2-6, the rest of `app/security`; the rules move, the app objects delegate, call sites unchanged):
+- `PrivacyState`: the privacy switches as read-only `StateFlow`s (`incognito`, `lockEnabled`, `lockAfter` in seconds,
+  `hideInRecents`, `locked`). The app's `security.Privacy` implements it and keeps the writes, the `privacy` prefs file and
+  the lock prompt, which need `:app` (strings, the widget refresh). Features read `PrivacyState`, never the object.
+  Wiring it into the DI graph waits for the first feature that reads it (P2-11 widget).
+- `SigningCheck`: `expectedDigest(masked, key)` unmasks the build's certificate digest (character i is
+  `masked[i] xor ((key + i * 7) and 0xFF)`; obfuscation, not secrecy). `status(debug, expected, signerDigests)` gives
+  `OFFICIAL` / `DEVELOPMENT` / `UNOFFICIAL`:
+  - debug, or no 64-character digest baked in: `DEVELOPMENT`, and the signers are not read;
+  - a signer matches: `OFFICIAL`;
+  - none matches or the signers can't be read: `UNOFFICIAL`.
+  The app's `security.IntegrityGuard` passes BuildConfig and the package's signer digests, and caches the verdict.
+- `TrustedUrls`: the trust-boundary allowlist, on an already-parsed URL (`TrustedUrls.ParsedUrl`: HTTPS flag, host,
+  port, path segments):
+  - `isOfficialCatalog`: `raw.githubusercontent.com`, port 443, `siamform/yumeiro/{market|streams|extensions|feed}/…`,
+    with no `.` or `..` segment;
+  - `isOfficialReleaseAsset`: the GitHub browser and API release-asset forms;
+  - `isGitHubDownloadHost`.
+  The app's `security.TrustedSources` parses with OkHttp as before, so this module needs no HTTP library. It keeps
+  `fetchCatalogText`, which uses the app's `NetworkClient` and moves with the network module (P2-9).
+
+Still in `app/security`: `Privacy` (writes, BiometricPrompt, window flags), the `IntegrityGuard` and `TrustedSources` shells,
+and the `SecretBox` / `LockKey` delegates from P1-7.
+
+Dependencies: `kotlinx-coroutines-core` as `api` (P2-6: `StateFlow` is in `PrivacyState`; the app already has the same
+version).
 
 Rules: Android library; may use Android APIs; must not import app UI; depends on core modules only; no dependency on
-`:app` or any feature (scripts/ci/module_rules.sh). Tests: `./gradlew :core-android-security:testDebugUnitTest`.
+`:app` or any feature (scripts/ci/module_rules.sh). Tests: `./gradlew :core-android-security:testDebugUnitTest`
+(`SealedEnvelopeTest`, `RedactionTest`, and from P2-6 `SigningCheckTest` and `TrustedUrlsTest`; plain JUnit).

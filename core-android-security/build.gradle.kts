@@ -19,5 +19,7 @@ android {
 
 // Restructure P1-7: plain JUnit tests for the pure parts (SealedEnvelope, Redaction); CI: :core-android-security:testDebugUnitTest.
 dependencies {
+  // P2-6: PrivacyState has StateFlow in its public API, so this is api (the app already has the same version).
+  api(libs.kotlinx.coroutines.core)
   testImplementation(libs.junit)
 }

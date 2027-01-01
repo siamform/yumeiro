@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.security
 
 import dev.asfakul.yumeiro.network.NetworkClient
+import dev.asfakul.yumeiro.security.core.TrustedUrls
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -21,26 +22,21 @@ import java.util.concurrent.TimeUnit
  * Rules: HTTPS only, exact host allowlist, path must stay inside `siamform/yumeiro`, the final
  * URL after redirects is re-checked, and every fetch has a hard size and wall-clock limit.
  * User-added playlists and third-party extension repositories do NOT go through here.
+ * Restructure P2-6: the allowlist rules are [TrustedUrls] in `:core-android-security`; this object parses the URL
+ * (OkHttp, as before) and keeps the fetch, which moves with the network module (P2-9).
  */
 object TrustedSources {
-    const val OWNER = "siamform"
-    const val REPO = "yumeiro"
+    const val OWNER = TrustedUrls.OWNER
+    const val REPO = TrustedUrls.REPO
 
-    private const val RAW_HOST = "raw.githubusercontent.com"
-    /** Bot-only branches the app reads catalogs from. */
-    private val CATALOG_BRANCHES = setOf("market", "streams", "extensions", "feed")
     /** Whole-call limit for catalog downloads (connect + redirects + body). */
     private const val CALL_TIMEOUT_S = 45L
 
     class UntrustedSourceException(message: String) : IOException(message)
 
     /** True for `https://raw.githubusercontent.com/siamform/yumeiro/{market|streams|extensions|feed}/…`. */
-    fun isOfficialCatalogUrl(url: HttpUrl): Boolean {
-        if (!url.isHttps || url.host != RAW_HOST || url.port != 443) return false
-        val seg = url.pathSegments
-        return seg.size >= 4 && seg[0] == OWNER && seg[1] == REPO && seg[2] in CATALOG_BRANCHES &&
-            seg.none { it == ".." || it == "." }
-    }
+    fun isOfficialCatalogUrl(url: HttpUrl): Boolean =
+        TrustedUrls.isOfficialCatalog(url.parsed())
 
     fun isOfficialCatalogUrl(url: String): Boolean = url.toHttpUrlOrNull()?.let(::isOfficialCatalogUrl) == true
 
@@ -51,24 +47,16 @@ object TrustedSources {
      */
     fun isOfficialReleaseAssetUrl(url: String?, owner: String = OWNER, repo: String = REPO): Boolean {
         val u = url?.toHttpUrlOrNull() ?: return false
-        if (!u.isHttps || u.port != 443) return false
-        val s = u.pathSegments
-        return when (u.host) {
-            "github.com" -> s.size >= 6 && s[0].equals(owner, true) && s[1].equals(repo, true) &&
-                s[2] == "releases" && s[3] == "download"
-            "api.github.com" -> s.size == 6 && s[0] == "repos" && s[1].equals(owner, true) &&
-                s[2].equals(repo, true) && s[3] == "releases" && s[4] == "assets" && s[5].all(Char::isDigit)
-            else -> false
-        }
+        return TrustedUrls.isOfficialReleaseAsset(u.parsed(), owner, repo)
     }
 
     /** Hosts GitHub redirects release downloads to (signed, short-lived URLs). */
     fun isGitHubDownloadHost(url: String?): Boolean {
         val u = url?.toHttpUrlOrNull() ?: return false
-        if (!u.isHttps) return false
-        val h = u.host
-        return h == "github.com" || h == "api.github.com" || h.endsWith(".githubusercontent.com")
+        return TrustedUrls.isGitHubDownloadHost(u.isHttps, u.host)
     }
+
+    private fun HttpUrl.parsed() = TrustedUrls.ParsedUrl(isHttps, host, port, pathSegments)
 
     private val client: OkHttpClient by lazy {
         NetworkClient.get().newBuilder().callTimeout(CALL_TIMEOUT_S, TimeUnit.SECONDS).build()
