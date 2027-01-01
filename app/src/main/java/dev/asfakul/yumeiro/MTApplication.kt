@@ -53,6 +53,10 @@ class MTApplication : Application(), ImageLoaderFactory {
         FeatureFlags.attach(this)
         // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.
         dev.asfakul.yumeiro.online.telegram.td.TgAccounts.purgeLeftovers(this)
+        // Restructure P2-9c: NetworkSettings is in :core-android-network; its two kill switches read the app's flags,
+        // set before attach and before any screen, warm-up or resolver can load the settings.
+        dev.asfakul.yumeiro.network.NetworkSettings.dnsFallbackFlag = { FeatureFlags.on(it, FeatureFlags.Flag.DNS_FALLBACK) }
+        dev.asfakul.yumeiro.network.NetworkSettings.cloudflareDefaultFlag = { FeatureFlags.on(it, FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS) }
         // G12 X11-2: the first network request loads the user's DNS settings (not the defaults).
         dev.asfakul.yumeiro.network.NetworkSettings.attach(this)
         // r58 item 33: Conscrypt first among the TLS providers (Android 7–9 by default) before any client is built.

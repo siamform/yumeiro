@@ -11,8 +11,16 @@ Responsibility: the network code that needs Android (rebuild ADR-0001 L23). Rest
 - `ModernTls`: Settings → Network → Modern TLS. Puts Conscrypt ahead of the platform TLS on Android 7–9 (TLS 1.3).
   `defaultOn()`, `enabled`, `setEnabled`, `restartNeeded`, `install(context)` (`MTApplication.onCreate`, before any
   client), `installed`. Prefs file `mt_network`, key `tls_conscrypt` (unchanged, so the saved choice survives).
+- `NetworkSettings`: the saved DNS choice (Settings → Network). `dns: StateFlow<DnsConfig>`, `attach(context)` (first
+  thing in `MTApplication.onCreate`, no disk), `init(context)`, `ensureLoaded()`, `setDns(context, config)`. Prefs file
+  `mt_network`, keys `dns_provider`, `dns_transport`, `dns_mode`, `dns_auto`, `dns_fallback_auto`, `dns_bypass_hosts`
+  (unchanged). Its `init` sets `DnsEnvironment.ensureLoaded`, `settings`, `fallbackAllowed` and `saveBypass` (P2-9b).
+  Hooks `:app` sets in `MTApplication.onCreate` before `attach`: `dnsFallbackFlag` (`FeatureFlags.Flag.DNS_FALLBACK`,
+  default on) and `cloudflareDefaultFlag` (`FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS`, default off). Nothing can load
+  the settings earlier: screens, `PrefsWarmup` and `StreamResolver` all run after `onCreate`.
 - Test hooks (`@VisibleForTesting`, public since the move because the app's tests call them from another module):
-  `Connectivity.overrideForTests(online)`, `Connectivity.callback()`.
+  `Connectivity.overrideForTests(online)`, `Connectivity.callback()`, `NetworkSettings.setForTests`, `resetForTests`,
+  `freshDefault`, `afterPrefsReadForTests`.
 
 Dependencies: `:core-network` (implementation; its OkHttp `api` comes with it), `kotlinx-coroutines-core` (api, the
 `StateFlow`), `conscrypt-android` (implementation, same version `:app` used), `androidx.annotation` compile-only. The
@@ -20,11 +28,14 @@ JVM unit-test classpath excludes `conscrypt-android`, as `:app`'s does (CI 50220
 
 Tests: `./gradlew :core-android-network:testDebugUnitTest` (CI "Unit tests (restructure core modules)"):
 `ConnectivityHookTest` (3, plain JUnit, no Android calls): the DNS hook follows the signal, a fresh process starts
-online with the hook set on first use (fresh class loader), the saved key. The Android behaviour stays tested in
-`:app` (Robolectric `ConnectivityLostTest`, `R58WireGuardConfigTest`, the screen tests that set `overrideForTests`)
+online with the hook set on first use (fresh class loader), the saved key. `NetworkSettingsHooksTest` (2): without an
+attached app the fallback is allowed and the flag is not asked; the starting hooks are the flag defaults (fresh class
+loader). The Android behaviour stays tested in `:app` under Robolectric (`ConnectivityLostTest`,
+`R58WireGuardConfigTest`, `DnsSettingsRaceTest`, `Own7CloudflareDefaultTest`, `Nbug6FallbackTest`,
+`DefaultDnsBudgetTest`, the screen tests that set `overrideForTests`; the flag tests also check the start-up wiring)
 and on devices (`R58ModernTlsDeviceTest`).
 
-Still in `:app/network`, next slices of P2-9c: `NetworkSettings` (saved DNS prefs, feature-flag hooks), `AppProxy`
+Still in `:app/network`, next slices of P2-9c: `AppProxy`
 (translated messages, `SecretBox`, `FeatureFlags`, `OnlineErrors`), `NetworkClient` (`DeviceClass`, `DiagNetwork`,
 `TmdbKey`), `TmdbKey`, `NetworkParity`; `YuWireGuard` goes to its own feature module.
 

@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.network
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,14 @@ object NetworkSettings {
 
     @Volatile private var app: Context? = null
 
+    // Restructure P2-9c: this object is in :core-android-network, and the two feature flags it reads live in :app
+    // (FeatureFlags). :app sets these in MTApplication.onCreate, before attach() and before anything can call init()
+    // (screens, PrefsWarmup and StreamResolver all run later). The defaults are the flags' own defaults.
+    /** NBUG-6 kill switch (FeatureFlags.Flag.DNS_FALLBACK, default on). */
+    @Volatile var dnsFallbackFlag: (Context) -> Boolean = { true }
+    /** OWN-7 (FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS, default off). */
+    @Volatile var cloudflareDefaultFlag: (Context) -> Boolean = { false }
+
     /**
      * G12 X11-2: called first thing in Application.onCreate (no disk access). Requests made before
      * any screen called [init] used the default DNS settings and an empty bypass list; now the first
@@ -34,7 +43,7 @@ object NetworkSettings {
     fun attach(context: Context) { app = context.applicationContext ?: context }
 
     /** NBUG-6: the kill switch; true when no context is attached (unit tests drive [SmartDns] directly). */
-    internal fun fallbackAllowed(): Boolean = app?.let { dev.asfakul.yumeiro.FeatureFlags.on(it, dev.asfakul.yumeiro.FeatureFlags.Flag.DNS_FALLBACK) } ?: true
+    internal fun fallbackAllowed(): Boolean = app?.let { dnsFallbackFlag(it) } ?: true
 
     /** Loads the settings if [attach] was called and nothing loaded them yet. Disk read: off main. */
     fun ensureLoaded() { if (!loaded) app?.let { init(it) } }
@@ -47,7 +56,8 @@ object NetworkSettings {
      */
     private val writeLock = Any()
     /** Test hook: runs after [init] read the prefs, before it writes. */
-    @Volatile internal var afterPrefsReadForTests: (() -> Unit)? = null
+    @VisibleForTesting
+    @Volatile var afterPrefsReadForTests: (() -> Unit)? = null
 
     /** CI-DNS-RACE-2: bumped by [resetForTests]; an init that started before a reset must not write after it. */
     @Volatile private var generation = 0
@@ -77,10 +87,12 @@ object NetworkSettings {
      * blocks or hijacks the sources' hosts in a way the bypass does not notice, online features failed until the
      * user picked a resolver in Settings → Network (the setup guide's "Set up DNS" step). Now Cloudflare
      * DNS-over-HTTPS answers, system DNS is the safety net when Cloudflare can't be reached, and LAN names still
-     * use system DNS. A saved choice (any [setDns]) is always kept. Kill switch: [FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS].
+     * use system DNS. A saved choice (any [setDns]) is always kept. Kill switch: FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS
+     * ([cloudflareDefaultFlag]).
      */
-    internal fun freshDefault(context: Context): DnsConfig =
-        if (dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.CLOUDFLARE_DEFAULT_DNS))
+    @VisibleForTesting
+    fun freshDefault(context: Context): DnsConfig =
+        if (cloudflareDefaultFlag(context))
             DnsConfig(provider = DnsProvider.CLOUDFLARE, transport = DnsTransport.DOH, mode = DnsMode.ALWAYS, quick = true)
         else DnsConfig()
 
@@ -97,8 +109,10 @@ object NetworkSettings {
     }
 
     /** For tests. */
-    internal fun setForTests(config: DnsConfig) { synchronized(writeLock) { _dns.value = config; loaded = true }; SmartDns.clearCache() }
-    internal fun resetForTests() { synchronized(writeLock) { generation++; loaded = false }; app = null; prefs = null; _dns.value = DnsConfig(); SmartDns.clearCache() }
+    @VisibleForTesting
+    fun setForTests(config: DnsConfig) { synchronized(writeLock) { _dns.value = config; loaded = true }; SmartDns.clearCache() }
+    @VisibleForTesting
+    fun resetForTests() { synchronized(writeLock) { generation++; loaded = false }; app = null; prefs = null; _dns.value = DnsConfig(); SmartDns.clearCache() }
 
     private inline fun <reified T : Enum<T>> enumOr(name: String?, default: T): T =
         runCatching { enumValueOf<T>(name ?: return default) }.getOrDefault(default)

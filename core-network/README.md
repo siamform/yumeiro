@@ -36,8 +36,8 @@ Restructure P2-9b (same package; only the app calls below became hooks):
   `AUTO_PROVIDERS`, `FALLBACK_ATTEMPT_MS`, `PARTIAL_ANSWER_MS`, `fallbackAttempts`, `fallbackMaxConcurrent`,
   `sessionResolver` (read only), `isBogon`, `isIpLiteral`; `AutoBypassInterceptor.looksLikeBlocking`; `DnsMessage`.
 
-P2-9c moved `Connectivity` and `ModernTls` to the Android module `:core-android-network` (it depends on this one).
-Still in `:app/network`: `NetworkSettings` (saved prefs), `TmdbKey`, `NetworkParity`, `NetworkClient`, `AppProxy`;
+P2-9c moved `Connectivity`, `ModernTls` and `NetworkSettings` (saved prefs) to the Android module
+`:core-android-network` (it depends on this one). Still in `:app/network`: `TmdbKey`, `NetworkParity`, `NetworkClient`, `AppProxy`;
 `YuWireGuard` goes to its own feature module.
 
 Rules: pure Kotlin/JVM, no Android calls, no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
