@@ -4,7 +4,7 @@ Responsibility: Android Keystore access, token storage, redaction rules (rebuild
 
 API (restructure P1-7, moved unchanged from `app/security` and `app/diagnostics/CrashLog`):
 - `SecretSealer` — token storage contract: `isSealed`, `seal` (null if the Keystore is unavailable; never fall back to
-  plaintext), `open` (null if it can't be decrypted). The app's `security.SecretBox` implements it by delegation.
+  plaintext), `open` (null if it can't be decrypted). `security.SecretBox` implements it by delegation (in this module since P2-9d-2a).
 - `KeystoreSecretBox` — AES-256-GCM key in the Android Keystore, alias `yumeiro_secrets_v1`, no user authentication.
 - `SealedEnvelope` — the stored format, `v1:` + Base64(iv 12 B ‖ ciphertext ‖ tag 16 B). Pure JVM, unit-tested with a
   vector made outside Kotlin. A sealed empty string does not open (shipped behaviour, kept).
@@ -41,7 +41,11 @@ API (restructure P2-6, the rest of `app/security`; the rules move, the app objec
   `fetchCatalogText`, which uses the app's `NetworkClient` and moves with the network module (P2-9).
 
 Still in `app/security`: `Privacy` (writes, BiometricPrompt, window flags), the `IntegrityGuard` and `TrustedSources` shells,
-and the `SecretBox` / `LockKey` delegates from P1-7.
+and the `LockKey` delegate from P1-7.
+
+P2-9d-2a: `security.SecretBox` (`object SecretBox : SecretSealer by KeystoreSecretBox()`) moved here unchanged, same
+package and name. The app's 14 callers don't change, and `:core-android-network`'s `AppProxy` (P2-9d-2) can seal the
+proxy password with the same Keystore key.
 
 Dependencies: `kotlinx-coroutines-core` as `api` (P2-6: `StateFlow` is in `PrivacyState`; the app already has the same
 version).
