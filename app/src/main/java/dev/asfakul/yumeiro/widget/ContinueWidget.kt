@@ -141,8 +141,8 @@ class ContinueWidget : AppWidgetProvider() {
             // BUG-002: the hidden note is a translated string (it was an English literal).
             views.setTextViewText(R.id.widget_subtitle, context.getString(if (hidden) R.string.widget_hidden else R.string.widget_empty_body))
             views.setViewVisibility(R.id.widget_progress, View.GONE)
-            views.setTextViewText(R.id.widget_action, context.getString(R.string.widget_open))
-            views.setImageViewResource(R.id.widget_poster, R.drawable.ic_app_logo)
+            views.setTextViewText(R.id.widget_action, context.getString(dev.asfakul.yumeiro.designsystem.R.string.widget_open))
+            views.setImageViewResource(R.id.widget_poster, dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo)
             views.setOnClickPendingIntent(R.id.widget_root, openApp)
             views.setOnClickPendingIntent(R.id.widget_action, openApp)
         }
@@ -153,12 +153,12 @@ class ContinueWidget : AppWidgetProvider() {
             val pct = WidgetRules.progress(entry.positionMs, entry.durationMs)
             views.setViewVisibility(R.id.widget_progress, if (pct > 0) View.VISIBLE else View.GONE)
             views.setProgressBar(R.id.widget_progress, WidgetRules.PROGRESS_MAX, pct, false)
-            views.setTextViewText(R.id.widget_action, context.getString(R.string.widget_resume))
+            views.setTextViewText(R.id.widget_action, context.getString(dev.asfakul.yumeiro.designsystem.R.string.widget_resume))
             val pi = PendingIntent.getActivity(context, 1, openIntent(context, host, entry), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             views.setOnClickPendingIntent(R.id.widget_root, pi)
             views.setOnClickPendingIntent(R.id.widget_action, pi)
             val bmp = entry.posterUrl?.let { WidgetPoster.load(context, it, entry.posterHeaders) }
-            if (bmp != null) views.setImageViewBitmap(R.id.widget_poster, bmp) else views.setImageViewResource(R.id.widget_poster, R.drawable.ic_app_logo)
+            if (bmp != null) views.setImageViewBitmap(R.id.widget_poster, bmp) else views.setImageViewResource(R.id.widget_poster, dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo)
         }
 
         /** The intent a tap on a shown title sends; [itemFrom] reads it back. */

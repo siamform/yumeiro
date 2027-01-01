@@ -2,13 +2,10 @@
 <!-- R28-24: Traditional Chinese (Taiwan) (zh-Hant). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_name">繼續觀看</string>
     <string name="widget_description">快速回到上次觀看的內容</string>
     <string name="widget_overline">繼續觀看</string>
     <string name="widget_empty_title">目前沒有可繼續觀看的內容</string>
     <string name="widget_empty_body">開啟 Yumeiro 並開始觀看內容</string>
-    <string name="widget_resume">繼續播放</string>
-    <string name="widget_open">開啟</string>
     <string name="widget_hidden">無痕模式或應用程式鎖定開啟時隱藏</string>
     <string name="version">版本 %1$s</string>
     <string name="processor_installed_build">處理器 %1$s · 已安裝版本：%2$s</string>

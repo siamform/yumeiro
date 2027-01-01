@@ -514,7 +514,7 @@ private fun DetailContent(d: OnlineDetail, shownName: String, onBack: () -> Unit
                                 when {
                                     d.playData != null && d.kind == OnlineKind.LIVE -> tr(R.string.watch_live, "Watch live")
                                     newestHistory != null && targetEp != null && resumeIndex != null && target == resumeIndex -> tr(R.string.label_continue_2, "Continue %1\$s", epLabel)
-                                    resume != null && targetEp == null && resume.positionMs > 15_000 -> tr(R.string.widget_resume, "Resume")
+                                    resume != null && targetEp == null && resume.positionMs > 15_000 -> tr(dev.asfakul.yumeiro.designsystem.R.string.widget_resume, "Resume")
                                     targetEp != null -> tr(R.string.play_3, "Play %1\$s", epLabel)
                                     else -> tr(R.string.play, "Play")
                                 },
@@ -1028,7 +1028,7 @@ private fun LastActivity(d: OnlineDetail, version: String, own: OnlineHistory.En
                 val label = e.episodeLabel?.substringBefore(" · ")?.takeIf { idx >= 0 }
                 TextButton(onClick = { OnlineSession.play(ctx, d, playVersion, idx, resumeMs = other.positionMs.takeIf { it > 15_000 }) },
                     modifier = Modifier.testTag("online_detail_resume_here")) {
-                    Text(if (label != null) tr(R.string.la_resume_here, "Resume %1\$s here", label) else tr(R.string.widget_resume, "Resume"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                    Text(if (label != null) tr(R.string.la_resume_here, "Resume %1\$s here", label) else tr(dev.asfakul.yumeiro.designsystem.R.string.widget_resume, "Resume"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }
             }
         }

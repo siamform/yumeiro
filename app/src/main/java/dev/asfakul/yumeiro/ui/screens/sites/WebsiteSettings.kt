@@ -273,7 +273,7 @@ internal fun WebsiteTabsSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f), leadingIcon = Icons.Default.Add, keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, onDone = { go() },
                 )
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = { go() }, enabled = address.isNotBlank(), modifier = Modifier.testTag("browser_new_tab_go")) { Text(stringResource(R.string.widget_open)) }
+                TextButton(onClick = { go() }, enabled = address.isNotBlank(), modifier = Modifier.testTag("browser_new_tab_go")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_open)) }
             }
         }
     }

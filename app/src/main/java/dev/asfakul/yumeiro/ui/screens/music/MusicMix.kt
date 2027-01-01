@@ -420,7 +420,7 @@ private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = n
     dev.asfakul.yumeiro.ui.components.YuSection(
         kana = kana, label = subtitle, title = title,
         modifier = Modifier.padding(start = 16.dp, end = 8.dp), top = 20.dp,
-        action = if (onMore != null) tr(R.string.widget_open, "Open") else null, onAction = onMore,
+        action = if (onMore != null) tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open") else null, onAction = onMore,
     )
     if (onClear != null) Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.End) {
         androidx.compose.material3.TextButton(onClick = onClear, modifier = Modifier.testTag("music_history_clear")) {

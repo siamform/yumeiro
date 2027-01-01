@@ -467,7 +467,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
                 Icon(if (d.hidden) Icons.Default.Visibility else Icons.Default.VisibilityOff, if (d.hidden) tr(R.string.unhide_back_to_downloads, "Unhide (back to Downloads)") else tr(R.string.hide_in_private, "Hide in Private"), tint = TextTertiary)
             }
             OnlineDownloads.Status.RUNNING, OnlineDownloads.Status.QUEUED -> IconButton(onClick = { OnlineDownloads.pause(context, d.id) }) { Icon(Icons.Default.Pause, stringResource(R.string.pause), tint = TextPrimary) }
-            OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, stringResource(R.string.widget_resume), tint = TextPrimary) }
+            OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_resume), tint = TextPrimary) }
             OnlineDownloads.Status.FAILED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = TextPrimary) }
         }
         // Issue #91: a file saved from a website has no title page; "Add to a title" makes it an episode of one.

@@ -2,13 +2,10 @@
 <!-- R28-24: German (de). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_name">Weiterschauen</string>
     <string name="widget_description">Dort fortsetzen, wo du zuletzt aufgehört hast</string>
     <string name="widget_overline">WEITERSCHAUEN</string>
     <string name="widget_empty_title">Noch nichts zum Weiterschauen</string>
     <string name="widget_empty_body">Öffne Yumeiro und starte einen Titel</string>
-    <string name="widget_resume">Fortsetzen</string>
-    <string name="widget_open">Öffnen</string>
     <string name="widget_hidden">Ausgeblendet, solange der Inkognitomodus oder die App-Sperre aktiv ist</string>
     <string name="version">Version %1$s</string>
     <string name="processor_installed_build">Prozessor %1$s · Installierte Build: %2$s</string>

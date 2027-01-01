@@ -2,13 +2,10 @@
 <!-- R28-24: Modern Standard Arabic (ar). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_name">متابعة المشاهدة</string>
     <string name="widget_description">ارجع إلى آخر ما كنت تشاهده</string>
     <string name="widget_overline">متابعة المشاهدة</string>
     <string name="widget_empty_title">لا يوجد ما تتابعه بعد</string>
     <string name="widget_empty_body">افتح Yumeiro وابدأ مشاهدة شيء ما</string>
-    <string name="widget_resume">استئناف</string>
-    <string name="widget_open">فتح</string>
     <string name="widget_hidden">مخفي أثناء التصفح المتخفي أو عند تشغيل قفل التطبيق</string>
     <string name="version">الإصدار %1$s</string>
     <string name="processor_installed_build">المعالج %1$s · النسخة المثبتة: %2$s</string>

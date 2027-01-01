@@ -287,7 +287,7 @@ private fun WelcomePage(onExplore: () -> Unit, onSkip: () -> Unit, onChecklist: 
                     contentAlignment = Alignment.Center,
                 ) {
                     androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.R.drawable.ic_app_logo),
+                        painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo),
                         contentDescription = tr(R.string.app_name, "Yumeiro"),
                         modifier = Modifier.size(96.dp).scale(markScale).clip(yuRound(28)),
                     )

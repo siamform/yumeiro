@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-2: shared interface words, used by the app's screens and the home-screen widget (values-ru). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_name">Продолжить просмотр</string>
+    <string name="widget_resume">Продолжить</string>
+    <string name="widget_open">Открыть</string>
+</resources>

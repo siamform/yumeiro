@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: European Portuguese (Portugal) (pt-PT). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_name">Continuar a ver</string>
     <string name="widget_overline">CONTINUAR A VER</string>
     <string name="widget_empty_body">Abra o Yumeiro e comece a ver algo</string>
     <string name="check_for_updates">Procurar atualizações</string>

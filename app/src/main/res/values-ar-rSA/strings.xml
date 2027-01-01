@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Arabic as used in Saudi Arabia and the Gulf (ar-SA). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_name">أكمل المشاهدة</string>
     <string name="widget_description">عد إلى آخر ما شاهدته</string>
     <string name="widget_overline">أكمل المشاهدة</string>
     <string name="widget_empty_title">لا يوجد ما تتابعه حالياً</string>
     <string name="widget_empty_body">افتح Yumeiro وابدأ بالمشاهدة</string>
-    <string name="widget_resume">متابعة</string>
     <string name="processor_installed_build">المعالج %1$s · نسخة البناء: %2$s</string>
     <string name="check_for_updates">تحديث التطبيق</string>
     <string name="check_automatically">تحديث تلقائي</string>

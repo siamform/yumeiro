@@ -111,7 +111,7 @@ private fun MiniAppConsentCard(bot: String, onAllow: () -> Unit, onCancel: () ->
             Text(dev.asfakul.yumeiro.online.telegram.td.TgMiniApp.CONSENT_TEXT, color = TextSecondary, fontSize = 13.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.TextButton(onClick = onCancel, modifier = Modifier.testTag("page_finder_miniapp_cancel")) { Text(stringResource(R.string.not_now), color = TextSecondary) }
-                androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.testTag("page_finder_miniapp_allow")) { Text(stringResource(R.string.widget_open)) }
+                androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.testTag("page_finder_miniapp_allow")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_open)) }
             }
         }
     }
@@ -805,7 +805,7 @@ fun PageStreamFinderDialog(
     /** R28 item 45: where the page's tap shield sends new tabs and held windows, and the long-press menu. Main thread. */
     /** B12: Stop redirects held the page's own jump to another site; the person can still go there. */
     fun redirectHeld(target: String) = main.post {
-        barNote = BarNote(tr(R.string.redirect_stopped, "Redirect stopped"), tr(R.string.widget_open, "Open"), { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
+        barNote = BarNote(tr(R.string.redirect_stopped, "Redirect stopped"), tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open"), { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, target, emptyMap()) }; Unit })
     }
 
     /** r37 item 30: a pop-up the person allowed opens in a new tab (or this page when tabs aren't offered). */
@@ -828,7 +828,7 @@ fun PageStreamFinderDialog(
                 null -> { popupAsk = target; return@post }
             }
         }
-        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
+        barNote = BarNote(tr(R.string.pop_up_blocked, "Pop-up blocked"), if (target != null) tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open") else null, target?.let { t -> { webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, t, emptyMap()) }; Unit } })
     }
 
     fun bindShield(v: WebView) {

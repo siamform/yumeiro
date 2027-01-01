@@ -183,7 +183,7 @@ fun PlayerBrandBar(
             Icon(Icons.Default.ExpandMore, minimizeLabel, tint = TextPrimary, modifier = Modifier.size(28.dp))
         }
         androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.R.drawable.ic_app_logo),
+            painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo),
             contentDescription = null,
             modifier = Modifier.size(24.dp).clip(yuRound(7)),
         )

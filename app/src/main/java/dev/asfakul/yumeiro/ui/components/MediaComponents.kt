@@ -984,7 +984,7 @@ fun VideoDetailsDialog(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (video.playbackPositionMs > 0) tr(R.string.widget_resume, "Resume") else tr(R.string.play, "Play"),
+                    text = if (video.playbackPositionMs > 0) tr(dev.asfakul.yumeiro.designsystem.R.string.widget_resume, "Resume") else tr(R.string.play, "Play"),
                     color = OnAccent,
                     fontWeight = FontWeight.Bold
                 )

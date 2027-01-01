@@ -176,7 +176,7 @@ internal fun PlaylistCard(
                     Icon(Icons.Default.MoreVert, stringResource(R.string.playlist_options), tint = TextSecondary)
                 }
                 dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
-                    if (playlist.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.widget_open)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }, onClick = { menu = false; onOpen() })
+                    if (playlist.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_open)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }, onClick = { menu = false; onOpen() })
                     if (!playlist.isLocal) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.refresh_now)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onRefresh() })
                     dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() }, modifier = Modifier.testTag("playlist_edit"))
                     dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })

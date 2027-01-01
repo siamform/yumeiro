@@ -2,13 +2,10 @@
 <!-- R28-24: Brazilian Portuguese (pt). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_name">Continuar assistindo</string>
     <string name="widget_description">Retome de onde parou</string>
     <string name="widget_overline">CONTINUAR ASSISTINDO</string>
     <string name="widget_empty_title">Nada para continuar ainda</string>
     <string name="widget_empty_body">Abra o Yumeiro e comece algo</string>
-    <string name="widget_resume">Retomar</string>
-    <string name="widget_open">Abrir</string>
     <string name="widget_hidden">Oculto no modo anônimo ou com o bloqueio do app ativado</string>
     <string name="version">Versão %1$s</string>
     <string name="processor_installed_build">Processador %1$s · build instalada: %2$s</string>

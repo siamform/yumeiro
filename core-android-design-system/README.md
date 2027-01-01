@@ -14,6 +14,14 @@ API (restructure P1-4, values moved unchanged from `app/ui/theme`):
   tracking). The app turns them into `TextStyle` with `TypeToken.style()` in `Type.kt`, because the font files are app
   resources (`R.font`).
 
+Resources (restructure P2-11c-2, moved unchanged from `app/src/main/res`, same names and translations):
+- `drawable/ic_app_logo` — the app logo (rounded tile): app screens (setup guide, watch, settings, TV rail) and the
+  widget's fallback poster.
+- `widget_name` ("Continue watching"), `widget_open` ("Open"), `widget_resume` ("Resume") in `values` and every
+  language that had them — shared words the app's screens and the home-screen widget both show. The names are kept
+  (translators' keys); code names them `dev.asfakul.yumeiro.designsystem.R` (non-transitive R classes). The app's
+  localisation checks read this folder too (`ResRoots`, `tools/l10n/resroots.py`).
+
 Stays in the app for Phase 1 (not tokens, or tied to app resources / user settings):
 - Colours: `MtPalette` / palettes (616 references in 142 files; they also drive the DreamScene backdrop).
 - Fonts (`R.font`), the `UiScale` user setting, `LiquidGlass` / `GlassStyle` / `ModalGlass`, `DreamBackdrop`,

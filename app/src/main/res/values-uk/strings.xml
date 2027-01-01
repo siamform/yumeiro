@@ -2,13 +2,10 @@
 <!-- R28-24: Ukrainian (uk). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_name">Продовжити перегляд</string>
     <string name="widget_description">Поверніться до того, що дивилися останнім</string>
     <string name="widget_overline">ПРОДОВЖИТИ ПЕРЕГЛЯД</string>
     <string name="widget_empty_title">Поки що нічого продовжувати</string>
     <string name="widget_empty_body">Відкрийте Yumeiro і почніть перегляд</string>
-    <string name="widget_resume">Продовжити</string>
-    <string name="widget_open">Відкрити</string>
     <string name="widget_hidden">Приховано в режимі інкогніто або коли ввімкнено блокування програми</string>
     <string name="version">Версія %1$s</string>
     <string name="processor_installed_build">Процесор %1$s · встановлена збірка: %2$s</string>

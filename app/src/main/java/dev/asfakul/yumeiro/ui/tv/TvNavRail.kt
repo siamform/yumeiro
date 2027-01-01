@@ -128,7 +128,7 @@ fun TvNavRail(
             // Brand mark: the app logo (same tile as the launcher icon), the name when the rail opens.
             Row(Modifier.height(52.dp).padding(start = 6.dp).testTag("tv_rail_logo"), verticalAlignment = Alignment.CenterVertically) {
                 Image(
-                    painter = painterResource(R.drawable.ic_app_logo),
+                    painter = painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo),
                     contentDescription = tr(R.string.app_name, "Yumeiro"),
                     modifier = Modifier.size(40.dp).clip(yuRound(11)),
                 )

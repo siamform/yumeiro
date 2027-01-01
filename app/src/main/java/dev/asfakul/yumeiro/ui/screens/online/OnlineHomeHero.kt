@@ -136,7 +136,7 @@ internal fun TopTenRow(title: String, items: List<OnlineItem>, onClick: (OnlineI
 internal fun ContinueRow(entries: List<OnlineHistory.Entry>, onClick: (OnlineItem) -> Unit, onSeeAll: () -> Unit, edgePadding: androidx.compose.ui.unit.Dp = 16.dp) {
     if (entries.isEmpty()) return
     Column(Modifier.testTag("online_continue")) {
-        SectionHeader(tr(R.string.widget_name, "Continue watching")) { SeeAllButton(onSeeAll) }
+        SectionHeader(tr(dev.asfakul.yumeiro.designsystem.R.string.widget_name, "Continue watching")) { SeeAllButton(onSeeAll) }
         LazyRow(contentPadding = PaddingValues(horizontal = edgePadding), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(entries.take(15), key = { i, it -> "${i}_${it.key}" }) { _, e ->
                 // F-09-FEED: long press / Menu key: Watch later / Favorite for the title being watched.

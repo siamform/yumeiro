@@ -525,7 +525,7 @@ fun DeveloperCard() {
     SettingsCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(R.drawable.ic_app_logo),
+                painter = painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo),
                 contentDescription = null,
                 modifier = Modifier.size(48.dp).clip(yuRound(14)),
             )

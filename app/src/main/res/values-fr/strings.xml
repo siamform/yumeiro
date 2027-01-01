@@ -2,13 +2,10 @@
 <!-- R28-24: French (France) (fr). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_name">Reprendre la lecture</string>
     <string name="widget_description">Reprenez votre dernier visionnage</string>
     <string name="widget_overline">REPRENDRE LA LECTURE</string>
     <string name="widget_empty_title">Rien à reprendre pour l\'instant</string>
     <string name="widget_empty_body">Ouvrez Yumeiro et lancez un contenu</string>
-    <string name="widget_resume">Reprendre</string>
-    <string name="widget_open">Ouvrir</string>
     <string name="widget_hidden">Masqué en navigation privée ou quand le verrouillage de l\'appli est activé</string>
     <string name="version">Version %1$s</string>
     <string name="processor_installed_build">Processeur %1$s · build installé : %2$s</string>

@@ -604,7 +604,7 @@ fun HomeScreen(
                         onClick = resumeVideo?.onClick ?: onNavigateToVideos,
                         kanji = "映",
                         playIcon = if (resumeVideo == null) Icons.Default.VideoLibrary else Icons.Default.PlayArrow,
-                        playLabel = if (resumeVideo == null) tr(R.string.open_videos, "Open videos") else tr(R.string.widget_resume, "Resume"),
+                        playLabel = if (resumeVideo == null) tr(R.string.open_videos, "Open videos") else tr(dev.asfakul.yumeiro.designsystem.R.string.widget_resume, "Resume"),
                         playTag = "home_continue_video_play", onPlay = resumeVideo?.onClick ?: onNavigateToVideos,
                     ) {
                         val v = resumeVideo
@@ -644,7 +644,7 @@ fun HomeScreen(
                             LaunchedEffect(fresh.map { it.key }, feed.loading) { if (held.isEmpty() || !feed.loading) held = fresh }
                             val picks = held.ifEmpty { fresh }
                             val slides = remember(picks) {
-                                picks.map { HeroSlide(it.key, it.name, it.posterUrl, it.posterHeaders, tr(R.string.latest, "Latest"), fresh = false, line = it.type, meta = it.api, cta = tr(R.string.widget_open, "Open")) }
+                                picks.map { HeroSlide(it.key, it.name, it.posterUrl, it.posterHeaders, tr(R.string.latest, "Latest"), fresh = false, line = it.type, meta = it.api, cta = tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open")) }
                             }
                             HeroCarousel(slides, tag = "home_next_episodes") { i -> onOpenOnlineTitle(picks[i]) }
                             Text(

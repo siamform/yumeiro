@@ -68,7 +68,8 @@ class L10nGuardTest {
     private fun calls(): List<Triple<String, String, String>> {
         val out = ArrayList<Triple<String, String, String>>()
         src.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            val t = f.readText()
+            // P2-11c-2: a module's R, named in full (`tr(dev.asfakul.yumeiro.designsystem.R.string.k, …)`), is checked too.
+            val t = qualifiedR.replace(f.readText(), "tr(R.string.")
             var i = 0
             while (true) {
                 val a = t.indexOf("tr(R.string.", i); if (a < 0) break
@@ -88,8 +89,14 @@ class L10nGuardTest {
         return out
     }
 
+    private val qualifiedR = Regex("""tr\((?:[a-z]+\.)+R\.string\.""")
+
+    /** P2-11c-2: the English of every module that ships strings (a key is defined in one module only, GroupS). */
+    private fun allEnglish(): Map<String, String> =
+        ResRoots.all.map { File(it, "values/strings.xml") }.filter { it.isFile }.fold(emptyMap()) { acc, f -> acc + strings(f) }
+
     @Test fun everyCallMatchesTheEnglishFile() {
-        val en = strings(File(res, "values/strings.xml"))
+        val en = allEnglish()
         val c = calls()
         assertTrue("the app's text goes through tr() (${c.size} calls)", c.size > 2000)
         val wrong = c.filter { (_, k, text) -> en[k] != text }.map { (f, k, text) -> "$f: $k = \"$text\" but strings.xml has \"${en[k]}\"" }
