@@ -44,13 +44,14 @@ paths = [
 
 # ADCHAIN-3 (2026-11-24): links.tpxsub.com wrappers encode the destination with a public 40-hex constant that ships in
 # the site's own redirect page script (every visitor downloads it); it decodes a link and grants no access. Only that
-# constant, only in AdChainPages.kt.
+# constant, only in AdChainPages.kt (Restructure P2-14: the file moved to :feature-adchain; both paths, the old one for history).
 [[allowlists]]
 description = "Public tpxsub link-decoding constant in AdChainPages (not a credential)"
 condition = "AND"
 regexTarget = "line"
 paths = [
-  '''^app/src/main/java/dev/asfakul/yumeiro/adchain/AdChainPages\.kt$''',
+  '''^app/src/main/java/dev/asfakul/yumeiro/adchain/AdChainPages\.kt$''', # history (gitleaks git)
+  '''^feature-adchain/src/main/kotlin/dev/asfakul/yumeiro/adchain/AdChainPages\.kt$''',
 ]
 regexes = [
   '''private const val TPX_KEY = "7eea12b58ee6bd4833706e6d5a9468a865315209"''',

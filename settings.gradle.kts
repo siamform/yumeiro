@@ -68,6 +68,8 @@ include(":core-android-diagnostics")
 // Restructure P2-11c-3: the first feature module (ADR-0001): the home-screen Continue Watching widget.
 // Restructure P2-13: Chromecast (CastSupport, the Cast subtitle server, SrtToVtt; same package as before).
 include(":feature-cast")
+// Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).
+include(":feature-adchain")
 include(":feature-stats")
 include(":feature-widget")
 include(":feature-wireguard")

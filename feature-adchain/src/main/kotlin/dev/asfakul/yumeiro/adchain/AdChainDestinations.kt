@@ -5,16 +5,17 @@
  */
 package dev.asfakul.yumeiro.adchain
 
-import dev.asfakul.yumeiro.online.web.AdFilter
-import dev.asfakul.yumeiro.stream.LinkHosts
 import java.net.URI
 import java.net.URLDecoder
 
 /**
  * ADCHAIN-3 (owner item 28): which addresses a chain may go to, and which address is the end of the chain.
- * Adapted from the contributor's DestinationValidator; differences: one ad list ([AdFilter]), file hosts come
- * from Yumeiro's own [LinkHosts] (no second list), and unsafe targets are refused (non-http schemes, user info
+ * Adapted from the contributor's DestinationValidator; differences: one ad list (the app's AdFilter), file hosts come
+ * from Yumeiro's own LinkHosts (no second list), and unsafe targets are refused (non-http schemes, user info
  * in the address, this phone / local network addresses, ad hosts, parked domains). Pure.
+ *
+ * Restructure P2-14 (`:feature-adchain`): AdFilter and LinkHosts are `:app` code, so they come in through [isAd] and
+ * [isFileLink], set by `MTApplication.onCreate` to the calls this code made before the move.
  */
 object AdChainDestinations {
     /** Shortener / safelink gate hosts: a chain that ends on one of these has not reached its link. */
@@ -28,8 +29,17 @@ object AdChainDestinations {
     private val MEDIA = Regex("\\.(m3u8|mpd|mp4|mkv|webm|mov|avi|ts)(\$|[?#])", RegexOption.IGNORE_CASE)
     private val IPV4 = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\$")
 
-    /** Tests talk to MockWebServer on this computer; the app never does. */
-    @Volatile internal var allowLoopbackForTest = false
+    /** Tests talk to MockWebServer on this computer; the app never does. Public since P2-14: `:app`'s AdChain28Test. */
+    @Volatile var allowLoopbackForTest = false
+
+    /**
+     * P2-14 hook: `AdFilter.isAd` (the app's one ad list). Until the app sets it, every address counts as an ad, so an
+     * unwired walk opens nothing.
+     */
+    @Volatile var isAd: (String) -> Boolean = { true }
+
+    /** P2-14 hook: `LinkHosts.classify(url)` is Direct, Browser or TelegramPost (a file host). Unwired: never. */
+    @Volatile var isFileLink: (String) -> Boolean = { false }
 
     fun hostOf(url: String): String? = runCatching { URI(url.trim()).host?.lowercase()?.trimEnd('.')?.removePrefix("www.") }.getOrNull()
 
@@ -50,10 +60,7 @@ object AdChainDestinations {
 
     fun isMediaOrFileHost(url: String): Boolean {
         if (MEDIA.containsMatchIn(url.substringBefore('#'))) return true
-        return when (LinkHosts.classify(url)) {
-            is LinkHosts.Direct, is LinkHosts.Browser, is LinkHosts.TelegramPost -> true
-            else -> false
-        }
+        return isFileLink(url)
     }
 
     /** The reason [url] must not be opened by the chain, or null when it may. */
@@ -65,7 +72,7 @@ object AdChainDestinations {
         val host = u.host?.lowercase()?.trimEnd('.') ?: return "no host"
         if (local(host)) return "local address"
         if (under(host.removePrefix("www."), PARKED)) return "dead site"
-        if (AdFilter.isAd(url)) return "ad"
+        if (isAd(url)) return "ad"
         return null
     }
 

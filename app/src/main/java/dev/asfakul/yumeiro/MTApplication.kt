@@ -64,6 +64,16 @@ class MTApplication : Application(), ImageLoaderFactory {
         // Restructure P2-13: CastSupport is in :feature-cast; subtitles it converts for the TV are decoded by the app's
         // code-page detection, as before the move. Set before any screen (only the online player casts).
         dev.asfakul.yumeiro.cast.CastSupport.decodeText = { bytes -> dev.asfakul.yumeiro.online.subtitles.SubtitleArchive.decode(bytes) }
+        // Restructure P2-14: the shortener walk is in :feature-adchain; the app's one ad list and its file hosts decide,
+        // as before the move. Set before any link can resolve (unwired, the walk refuses every address).
+        dev.asfakul.yumeiro.adchain.AdChainDestinations.isAd = { url -> dev.asfakul.yumeiro.online.web.AdFilter.isAd(url) }
+        dev.asfakul.yumeiro.adchain.AdChainDestinations.isFileLink = { url ->
+            when (dev.asfakul.yumeiro.stream.LinkHosts.classify(url)) {
+                is dev.asfakul.yumeiro.stream.LinkHosts.Direct, is dev.asfakul.yumeiro.stream.LinkHosts.Browser,
+                is dev.asfakul.yumeiro.stream.LinkHosts.TelegramPost -> true
+                else -> false
+            }
+        }
         // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.
         dev.asfakul.yumeiro.online.telegram.td.TgAccounts.purgeLeftovers(this)
         // Restructure P2-9c: NetworkSettings is in :core-android-network; its two kill switches read the app's flags,

@@ -48,6 +48,8 @@ kotlinxCoroutines = "1.11.0"
 koin = "4.2.2"
 # Shared HTTP stack: Media3 OkHttp data source + configurable DNS (DoH) for streams
 okhttp = "5.5.1"
+# Restructure P2-14: :feature-adchain compiles against Jsoup; the version :app resolves (its security floor constraint).
+jsoup = "1.24.1"
 # r58 item 33 (network parity): modern TLS engine (Apache-2.0) and the user's own WireGuard tunnel (Apache-2.0).
 conscrypt = "2.5.3"
 wireguardTunnel = "1.0.20260102"
@@ -167,6 +169,7 @@ nextlib-media3ext = { group = "io.github.anilbeesetti", name = "nextlib-media3ex
 media3-datasource-okhttp = { group = "androidx.media3", name = "media3-datasource-okhttp", version.ref = "media3" }
 
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 okhttp-dnsoverhttps = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
 okhttp-brotli = { group = "com.squareup.okhttp3", name = "okhttp-brotli", version.ref = "okhttp" }
 okhttp-zstd = { group = "com.squareup.okhttp3", name = "okhttp-zstd", version.ref = "okhttp" }

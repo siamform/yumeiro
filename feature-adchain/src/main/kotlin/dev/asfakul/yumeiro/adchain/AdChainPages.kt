@@ -15,7 +15,7 @@ import java.util.Base64
  * ADCHAIN-3 (owner item 28): what kind of link-shortener page a page is, from its forms and scripts (not from
  * a list of domains). Adapted from the contributor's AdProviderRecognizer (wanxtaexe-ai/legendary-octo-fishstick,
  * yumeiro-adchain): same families, regexes hoisted, captcha detection kept, the "Continue" link is never an ad host
- * (Yumeiro's one ad list, [dev.asfakul.yumeiro.online.web.AdFilter]). Pure.
+ * (Yumeiro's one ad list, the app's AdFilter, through [AdChainDestinations.isAd] since P2-14). Pure.
  */
 object AdChainPages {
     enum class Family { ADLINKFLY, WP_SAFELINK, TOKEN_WRAPPER, COUNTDOWN, HUMAN_CHECK, MEDIA_OR_FILE_HOST, PLAIN_PAGE }
@@ -130,7 +130,7 @@ object AdChainPages {
             if (href.isBlank() || href.startsWith("#") || href.startsWith("javascript:", true)) return@firstOrNull false
             val idc = "${a.id()} ${a.className()}".lowercase()
             ("get-link" in idc || "tp-snp2" in idc || a.text().trim().lowercase() in CONTINUE) &&
-                !dev.asfakul.yumeiro.online.web.AdFilter.isAd(resolve(href, url) ?: href)
+                !AdChainDestinations.isAd(resolve(href, url) ?: href)
         }?.let { resolve(it.attr("href"), url) }
         val waiting = tooEarly || WAIT_MARKERS.any { it in lower } || meta != null || js != null || cont != null
         return Page(if (waiting) Family.COUNTDOWN else Family.PLAIN_PAGE, next = meta ?: js ?: cont, tooEarly = tooEarly)
