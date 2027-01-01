@@ -9,6 +9,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,8 +44,9 @@ object Connectivity {
         }
     }
 
-    /** Tests only: simulate losing / regaining the connection. */
-    internal fun overrideForTests(online: Boolean) { _online.value = online }
+    /** Tests only: simulate losing / regaining the connection. Public since P2-9c (the app's tests set it). */
+    @VisibleForTesting
+    fun overrideForTests(online: Boolean) { _online.value = online }
 
     /** Starts listening once for the lifetime of the process. */
     @Synchronized
@@ -65,7 +67,8 @@ object Connectivity {
      * stayed "online" with Wi-Fi and data off (DNS already failing). For the default-network callback
      * onLost means there is no default network until the next onAvailable, so it is simply offline.
      */
-    internal fun callback(): ConnectivityManager.NetworkCallback = object : ConnectivityManager.NetworkCallback() {
+    @VisibleForTesting
+    fun callback(): ConnectivityManager.NetworkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) { _online.value = true; SmartDns.onNetworkChanged() }
         override fun onLost(network: Network) { _online.value = false }
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {

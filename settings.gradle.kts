@@ -61,3 +61,5 @@ include(":core-android-design-system")
 include(":core-android-l10n")
 // Restructure P2-7: on-device storage (DataCache: the namespaced cache of loaded pages, same disk layout).
 include(":core-android-storage")
+// Restructure P2-9c: network code that needs Android (Connectivity, ModernTls; same package as before).
+include(":core-android-network")
