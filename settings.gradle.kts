@@ -65,11 +65,14 @@ include(":core-android-storage")
 include(":core-android-network")
 // Restructure P2-10b: diagnostics code that needs Android (WindowRoots, ExitReasons; same package as before).
 include(":core-android-diagnostics")
-// Restructure P2-11c-3: the first feature module (ADR-0001): the home-screen Continue Watching widget.
 // Restructure P2-13: Chromecast (CastSupport, the Cast subtitle server, SrtToVtt; same package as before).
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).
 include(":feature-adchain")
+// Restructure P2-12: the profile statistics (ActivityLog, StatsMath; same package as before).
 include(":feature-stats")
+// Restructure P2-15: the phone-to-TV sync protocol (TvSync; same package as before; TvSyncLink stays in :app).
+include(":feature-tvsync")
+// Restructure P2-11c-3: the first feature module (ADR-0001): the home-screen Continue Watching widget.
 include(":feature-widget")
 include(":feature-wireguard")
