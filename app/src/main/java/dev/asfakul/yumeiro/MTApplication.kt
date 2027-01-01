@@ -29,10 +29,11 @@ class MTApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         // The helper process that restarts the app after a restore does nothing else.
         if (dev.asfakul.yumeiro.backup.Restart.isRestartProcess(this)) return
+        // Round 12: a staged restore / reset is applied before anything reads a setting or file.
+        // Restructure P2-2: the RESTORE phase of the start-up registry (startup/AppStartup.kt), first of all.
+        dev.asfakul.yumeiro.startup.AppStartup.restore(this)
         // Restructure Phase 1 (rebuild ADR-0001): the DI graph. Empty for now; features register into it as they move.
         dev.asfakul.yumeiro.di.AppGraph.start(this)
-        // Round 12: a staged restore / reset is applied before anything reads a setting or file.
-        dev.asfakul.yumeiro.backup.PendingRestore.applyIfAny(this)
         // R28-33: the open profile's own web sign-ins; must run before anything creates a WebView.
         dev.asfakul.yumeiro.profiles.ProfileWebView.apply(this)
         // r76 item 73: WebView's UI-thread start-up in short tasks where the provider supports it (also before any WebView).
@@ -50,7 +51,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         // NBUG-13 (ADR-045): proxy settings load with the first request; WebView set-up only when it is on, at idle.
         dev.asfakul.yumeiro.network.AppProxy.attach(this)
         runCatching { dev.asfakul.yumeiro.network.AppProxy.applyWhenIdle(this) }
-        // R15: load the settings files the first screen reads, off the main thread.
+        // R15: load the settings files the first screen reads, off the main thread (P2-2: the WARM and FIRST_FRAME phases).
         dev.asfakul.yumeiro.startup.PrefsWarmup.start(this)
         // Round 2: crash reports are written to the phone (Settings → Crash reports) before anything else can fail.
         runCatching { dev.asfakul.yumeiro.diagnostics.CrashLog.install(this) }
