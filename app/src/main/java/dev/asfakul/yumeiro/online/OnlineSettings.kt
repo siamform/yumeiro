@@ -117,8 +117,8 @@ object OnlineSettings {
     }
 
     /** BUG-005: both 18+ controls change what the widget may show (OnlineHistory.forFeed), so it re-renders. */
-    fun setAdult(context: Context, v: Boolean) { init(context); _adult.value = v; adultPrefs?.edit()?.putBoolean("adult", v)?.apply(); OnlineRepository.clearCaches(); dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context) }
-    fun setAdultPrivate(context: Context, v: Boolean) { init(context); _adultPrivate.value = v; adultPrefs?.edit()?.putBoolean("adult_private", v)?.apply(); dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context) }
+    fun setAdult(context: Context, v: Boolean) { init(context); _adult.value = v; adultPrefs?.edit()?.putBoolean("adult", v)?.apply(); OnlineRepository.clearCaches(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) }
+    fun setAdultPrivate(context: Context, v: Boolean) { init(context); _adultPrivate.value = v; adultPrefs?.edit()?.putBoolean("adult_private", v)?.apply(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) }
     fun setSkipIntro(context: Context, v: Boolean) { init(context); _skipIntro.value = v; prefs?.edit()?.putBoolean("skip_intro", v)?.apply() }
     /** R28 item 1: turning automatic skipping on also turns on loading the skip times (without them nothing is skipped). */
     fun setAutoSkip(context: Context, v: Boolean) {

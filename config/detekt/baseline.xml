@@ -1819,7 +1819,6 @@
     <ID>ReturnCount:ChapterSwipe.kt$ChapterSwipe$fun decide(dx: Float, vx: Float, width: Float, rtl: Boolean): Int</ID>
     <ID>ReturnCount:CloudAlerts.kt$CloudAlerts$fun sync(c: Context)</ID>
     <ID>ReturnCount:CloudRecapture.kt$CloudRecapture.&lt;no name provided&gt;$override suspend fun refresh(context: Context, request: StreamRequest): StreamRequest?</ID>
-    <ID>ReturnCount:ContinueWidget.kt$ContinueWidget.Companion$fun itemFrom(intent: Intent?): OnlineItem?</ID>
     <ID>ReturnCount:ContinueWidget.kt$ContinueWidget.Companion$private fun renderAll(context: Context)</ID>
     <ID>ReturnCount:CrashLog.kt$CrashLog$private fun importExitReasons(context: Context)</ID>
     <ID>ReturnCount:DataCache.kt$DataCache$fun read(ns: String, key: String, maxAgeMs: Long = Settings.freshMs): String?</ID>

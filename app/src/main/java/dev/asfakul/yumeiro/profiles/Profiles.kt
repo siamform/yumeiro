@@ -196,7 +196,7 @@ object Profiles {
     fun setBiometric(context: Context, id: String, on: Boolean): Boolean {
         if (find(context, id) == null) return false
         replace(context, id) { it.copy(biometric = on) }
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context) // BUG-005: the widget hides a locked profile
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) // BUG-005: the widget hides a locked profile
         return true
     }
 
@@ -255,13 +255,13 @@ object Profiles {
     @Synchronized
     fun setPin(context: Context, id: String, pin: String?): Boolean {
         if (find(context, id) == null) return false
-        if (pin.isNullOrEmpty()) { replace(context, id) { it.copy(pinHash = null, salt = null) }; dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context); return true }
+        if (pin.isNullOrEmpty()) { replace(context, id) { it.copy(pinHash = null, salt = null) }; dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED); return true }
         if (!validPin(pin)) return false
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val hash = hash(pin, salt)
         replace(context, id) { it.copy(pinHash = hash, salt = Base64.encodeToString(salt, Base64.NO_WRAP)) }
         clearGuard(context, id)
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context) // BUG-005: the widget hides a locked profile
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) // BUG-005: the widget hides a locked profile
         return true
     }
 

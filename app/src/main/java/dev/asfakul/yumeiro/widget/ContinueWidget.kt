@@ -13,19 +13,18 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
-import dev.asfakul.yumeiro.MainActivity
 import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.continuewatching.ContinueEntry
+import dev.asfakul.yumeiro.continuewatching.ContinueStateChanged
+import dev.asfakul.yumeiro.continuewatching.OpenTitle
 import dev.asfakul.yumeiro.diagnostics.DiagLog
-import dev.asfakul.yumeiro.online.OnlineHistory
-import dev.asfakul.yumeiro.online.OnlineItem
-import dev.asfakul.yumeiro.security.Privacy
+import dev.asfakul.yumeiro.event.EventBus
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Home-screen widget: the last title you watched online, its episode and progress, one tap to open
@@ -34,6 +33,9 @@ import kotlinx.coroutines.launch
  *
  * Restructure P2-11a: the rules are in [WidgetRules], [RenderThrottle] and [RenderGenerations]; failures that were
  * silent go to the diagnostics log (ADR-0006); posters load in [WidgetPoster]; BUG-002, BUG-004 and BUG-005 are fixed.
+ * P2-11b: nothing calls the widget any more. The history, privacy, profile and 18+ code publish
+ * [ContinueStateChanged] on the app's [EventBus] ([attach] subscribes), and the widget reads the contracts in
+ * [WidgetDeps] (the app's DI graph), not the app's objects.
  */
 class ContinueWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -49,10 +51,41 @@ class ContinueWidget : AppWidgetProvider() {
 
         private val throttle = RenderThrottle()
         private val generations = RenderGenerations()
+        private val subscribed = AtomicBoolean()
+
+        /** The application the event handler renders for (the newest [attach]). */
+        @Volatile private var app: Context? = null
+
+        /**
+         * P2-11b: called once per start from MTApplication.onCreate, right after Privacy.load. Subscribes to [bus]
+         * (once per process; the subscription is in place when this returns, so an event published next is not
+         * missed), then re-renders once (BUG-005: controls changed before this start, a profile switch restarts the
+         * app). The re-render runs off the main thread: the widget-id lookup is a call into the system.
+         */
+        fun attach(context: Context, bus: EventBus) {
+            val a = context.applicationContext
+            app = a
+            if (subscribed.compareAndSet(false, true)) {
+                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    bus.events<ContinueStateChanged>().collect { e ->
+                        val c = app ?: return@collect
+                        // One failing event must not end the subscription (every later change would be missed).
+                        runCatching { on(c, e) }.onFailure { DiagLog.error("widget: event", it) }
+                    }
+                }
+            }
+            scope.launch { refresh(a) }
+        }
+
+        /** One event: a forced change re-renders now, a progress save through the throttle. */
+        internal fun on(context: Context, e: ContinueStateChanged) {
+            val key = e.key
+            if (e.force || key == null) refresh(context) else maybeRefresh(context, key)
+        }
 
         /**
          * Called on every progress save: re-render when the title or episode changes, or every
-         * 2 minutes. [key] is the title key plus the episode ([OnlineHistory.record]).
+         * 2 minutes. [key] is the title key plus the episode (OnlineHistory.record).
          */
         fun maybeRefresh(context: Context, key: String) {
             val now = System.currentTimeMillis()
@@ -72,16 +105,6 @@ class ContinueWidget : AppWidgetProvider() {
             renderAll(context)
         }
 
-        /**
-         * BUG-005: once per start, after [Privacy.load] (MTApplication.onCreate), so the widget follows a control that
-         * changed before the restart (a profile switch restarts the app). Off the main thread: the widget-id lookup
-         * is a call into the system.
-         */
-        fun refreshAtStart(context: Context) {
-            val app = context.applicationContext
-            scope.launch { refresh(app) }
-        }
-
         private fun renderAll(context: Context) {
             val app = context.applicationContext
             val manager = AppWidgetManager.getInstance(app) ?: return
@@ -93,15 +116,17 @@ class ContinueWidget : AppWidgetProvider() {
         }
 
         private suspend fun render(context: Context, manager: AppWidgetManager, ids: IntArray, gen: Long = generations.next()) {
-            OnlineHistory.ensureLoaded(context)
+            // Without its contracts the widget paints nothing (the last paint stays); WidgetDeps logs why.
+            val deps = WidgetDeps.current() ?: return
             val hidden = WidgetRules.hidden(
-                Privacy.incognito.value, Privacy.lockEnabled.value,
-                profileHidden = { dev.asfakul.yumeiro.profiles.Profiles.hideFromWidget(context) }, // PR-1
+                deps.privacy.incognito.value, deps.privacy.lockEnabled.value,
+                profileHidden = deps.profileLock::currentProfileLocked, // PR-1
                 onProfileError = { DiagLog.error("widget: profile check", it) },
             )
-            val entry = if (hidden) null else OnlineHistory.forFeed(OnlineHistory.entries.value).firstOrNull()
+            // P2-11b: the history is read only when something may be shown.
+            val entry = if (hidden) null else runCatching { deps.source.latest() }.onFailure { DiagLog.error("widget: history", it) }.getOrNull()
             val views = RemoteViews(context.packageName, R.layout.widget_continue)
-            if (entry == null) empty(context, views, hidden) else shown(context, views, entry)
+            if (entry == null) empty(context, deps.host, views, hidden) else shown(context, deps.host, views, entry)
             // A poster can take up to 8 s; a newer request (removal, incognito, next title) may have
             // rendered meanwhile. Painting this older state would bring it back.
             generations.paintIfNewest(gen) {
@@ -109,8 +134,8 @@ class ContinueWidget : AppWidgetProvider() {
             }
         }
 
-        private fun empty(context: Context, views: RemoteViews, hidden: Boolean) {
-            val openApp = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        private fun empty(context: Context, host: WidgetHost, views: RemoteViews, hidden: Boolean) {
+            val openApp = PendingIntent.getActivity(context, 0, host.mainIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_empty_title))
             // BUG-002: the hidden note is a translated string (it was an English literal).
@@ -122,14 +147,14 @@ class ContinueWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_action, openApp)
         }
 
-        private suspend fun shown(context: Context, views: RemoteViews, entry: OnlineHistory.Entry) {
+        private suspend fun shown(context: Context, host: WidgetHost, views: RemoteViews, entry: ContinueEntry) {
             views.setTextViewText(R.id.widget_title, entry.name)
             views.setTextViewText(R.id.widget_subtitle, listOfNotNull(entry.episodeLabel, entry.api).joinToString(" · "))
             val pct = WidgetRules.progress(entry.positionMs, entry.durationMs)
             views.setViewVisibility(R.id.widget_progress, if (pct > 0) View.VISIBLE else View.GONE)
             views.setProgressBar(R.id.widget_progress, WidgetRules.PROGRESS_MAX, pct, false)
             views.setTextViewText(R.id.widget_action, context.getString(R.string.widget_resume))
-            val pi = PendingIntent.getActivity(context, 1, openIntent(context, entry), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val pi = PendingIntent.getActivity(context, 1, openIntent(context, host, entry), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             views.setOnClickPendingIntent(R.id.widget_root, pi)
             views.setOnClickPendingIntent(R.id.widget_action, pi)
             val bmp = entry.posterUrl?.let { WidgetPoster.load(context, it, entry.posterHeaders) }
@@ -137,26 +162,19 @@ class ContinueWidget : AppWidgetProvider() {
         }
 
         /** The intent a tap on a shown title sends; [itemFrom] reads it back. */
-        internal fun openIntent(context: Context, entry: OnlineHistory.Entry): Intent =
-            Intent(context, MainActivity::class.java).setAction(ACTION_OPEN_TITLE)
+        internal fun openIntent(context: Context, host: WidgetHost, entry: ContinueEntry): Intent =
+            host.mainIntent(context).setAction(ACTION_OPEN_TITLE)
                 .putExtra(EXTRA_API, entry.api).putExtra(EXTRA_URL, entry.url).putExtra(EXTRA_NAME, entry.name)
                 .putExtra(EXTRA_POSTER, entry.posterUrl).putExtra(EXTRA_TYPE, entry.type)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
-        /** Parses the widget's open intent back into a title. */
-        fun itemFrom(intent: Intent?): OnlineItem? {
-            if (intent?.action != ACTION_OPEN_TITLE) return null
-            val api = intent.getStringExtra(EXTRA_API) ?: return null
-            val url = intent.getStringExtra(EXTRA_URL) ?: return null
-            return OnlineItem(intent.getStringExtra(EXTRA_NAME).orEmpty(), url, api, intent.getStringExtra(EXTRA_POSTER), emptyMap(), intent.getStringExtra(EXTRA_TYPE))
+        /** Parses the widget's open intent back into a title (P2-11b: the core [OpenTitle], not the app's item). */
+        fun itemFrom(intent: Intent?): OpenTitle? {
+            val i = intent?.takeIf { it.action == ACTION_OPEN_TITLE }
+            val api = i?.getStringExtra(EXTRA_API)
+            val url = i?.getStringExtra(EXTRA_URL)
+            return if (i == null || api == null || url == null) null
+            else OpenTitle(i.getStringExtra(EXTRA_NAME).orEmpty(), url, api, i.getStringExtra(EXTRA_POSTER), i.getStringExtra(EXTRA_TYPE))
         }
     }
-}
-
-/** One-shot "open this title" requests from outside Compose (widget, shortcuts). */
-object TitleNav {
-    private val _pending = MutableStateFlow<OnlineItem?>(null)
-    val pending: StateFlow<OnlineItem?> = _pending.asStateFlow()
-    fun open(item: OnlineItem) { _pending.value = item }
-    fun consumed() { _pending.value = null }
 }

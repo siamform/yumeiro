@@ -14,6 +14,13 @@ import androidx.test.core.app.ApplicationProvider
 import coil.imageLoader
 import coil.size.Size
 import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.continuewatching.ContinueEntry
+import dev.asfakul.yumeiro.continuewatching.ContinueSource
+import dev.asfakul.yumeiro.continuewatching.OpenTitle
+import dev.asfakul.yumeiro.di.AppGraph
+import dev.asfakul.yumeiro.di.ShellWidgetHost
+import dev.asfakul.yumeiro.event.EventBus
+import dev.asfakul.yumeiro.online.OnlineContinueSource
 import dev.asfakul.yumeiro.online.OnlineDetail
 import dev.asfakul.yumeiro.online.OnlineEpisode
 import dev.asfakul.yumeiro.online.OnlineHistory
@@ -21,7 +28,11 @@ import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.online.OnlineKind
 import dev.asfakul.yumeiro.online.OnlineSettings
 import dev.asfakul.yumeiro.profiles.Profiles
+import dev.asfakul.yumeiro.profiles.ProfilesLockState
 import dev.asfakul.yumeiro.security.Privacy
+import dev.asfakul.yumeiro.security.core.PrivacyState
+import dev.asfakul.yumeiro.security.core.ProfileLockState
+import dev.asfakul.yumeiro.ui.navigation.toOnlineItem
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -32,6 +43,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -229,15 +241,81 @@ class ContinueWidgetUpdatesTest {
     /** The intent a tap sends reads back as the same title; the action and extra names are a stable contract. */
     @Test fun theOpenIntentReadsBackAsTheSameTitle() {
         OnlineHistory.record(ctx, detail("Frieren", "https://img/p.jpg"), "", ep(1), 300_000, 1_200_000)
-        val e = OnlineHistory.entries.value.first()
-        val intent = ContinueWidget.openIntent(ctx, e)
+        // P2-11b: the widget's entry comes from the ContinueSource contract, the tap opens the shell's main screen.
+        val e = OnlineContinueSource(ctx).latest()!!
+        val intent = ContinueWidget.openIntent(ctx, ShellWidgetHost, e)
         assertEquals("dev.asfakul.yumeiro.OPEN_TITLE", intent.action)
+        assertEquals(MainActivity::class.java.name, intent.component?.className)
         assertEquals(listOf("api", "url", "name", "poster", "type"), listOf(ContinueWidget.EXTRA_API, ContinueWidget.EXTRA_URL,
             ContinueWidget.EXTRA_NAME, ContinueWidget.EXTRA_POSTER, ContinueWidget.EXTRA_TYPE))
-        assertEquals(OnlineItem(e.name, e.url, e.api, e.posterUrl, emptyMap(), e.type), ContinueWidget.itemFrom(intent))
-        assertEquals(OnlineItem("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", emptyMap(), "TvSeries"), ContinueWidget.itemFrom(intent))
+        assertEquals(OpenTitle(e.name, e.url, e.api, e.posterUrl, e.type), ContinueWidget.itemFrom(intent))
+        assertEquals(OpenTitle("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", "TvSeries"), ContinueWidget.itemFrom(intent))
+        // The shell still opens the same online item as before the move.
+        assertEquals(OnlineItem("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", emptyMap(), "TvSeries"), ContinueWidget.itemFrom(intent)!!.toOnlineItem())
         assertEquals("another action is not a title", null, ContinueWidget.itemFrom(android.content.Intent("x")))
         assertEquals("no url is not a title", null, ContinueWidget.itemFrom(android.content.Intent(ContinueWidget.ACTION_OPEN_TITLE).putExtra("api", "Demo")))
+    }
+
+    /** P2-11b: the source maps the feed's first title field by field (the widget showed the same before). */
+    @Test fun theSourceIsTheFeedsFirstTitle() {
+        assertEquals(null, OnlineContinueSource(ctx).latest())
+        OnlineHistory.record(ctx, detail("Frieren", "https://img/p.jpg"), "", ep(2), 300_000, 1_200_000)
+        val h = OnlineHistory.forFeed(OnlineHistory.entries.value).first()
+        assertEquals(
+            ContinueEntry(h.api, h.url, h.name, h.posterUrl, h.posterHeaders, h.type, h.episodeLabel, h.positionMs, h.durationMs),
+            OnlineContinueSource(ctx).latest(),
+        )
+    }
+
+    /** P2-11b: the graph binds the widget's contracts to the app's objects, and restarts for a new Application. */
+    @Test fun theGraphBindsTheWidgetsContracts() {
+        val k = GlobalContext.get()
+        assertSame("the graph was started for this test's Application", ctx, k.get<android.app.Application>())
+        assertSame(AppGraph.events, k.get<EventBus>())
+        assertSame(Privacy, k.get<PrivacyState>())
+        assertSame(ShellWidgetHost, k.get<WidgetHost>())
+        assertTrue(k.get<ContinueSource>() is OnlineContinueSource)
+        assertTrue(k.get<ProfileLockState>() is ProfilesLockState)
+        val before = k
+        AppGraph.start(ctx as android.app.Application)
+        assertSame("a second start for the same Application does nothing", before, GlobalContext.get())
+    }
+
+    /** P2-11b: one subscription per process, however often attach runs (Robolectric runs onCreate per test). */
+    @Test fun attachSubscribesOnce() {
+        val n = AppGraph.events.subscriberCount
+        assertEquals("onCreate attached the widget", 1, n)
+        ContinueWidget.attach(ctx, AppGraph.events)
+        ContinueWidget.attach(ctx, AppGraph.events)
+        assertEquals(1, AppGraph.events.subscriberCount)
+    }
+
+    /** P2-11b: a change published right after attach returns is not lost (the subscription is in place by then). */
+    @Test fun anEventRightAfterAttachIsHandled() {
+        OnlineHistory.record(ctx, detail("Dandadan", null), "", ep(1), 300_000, 1_200_000)
+        awaitTitle("Dandadan")
+        ContinueWidget.attach(ctx, AppGraph.events)
+        Privacy.setIncognito(ctx, true)
+        try {
+            awaitShown(ctx.getString(R.string.widget_empty_title), "the hidden note") { it == ctx.getString(R.string.widget_hidden) }
+        } finally {
+            Privacy.setIncognito(ctx, false)
+        }
+        awaitTitle("Dandadan")
+    }
+
+    /** P2-11b: no code outside the widget calls it; the shell only attaches it and reads its open intent. */
+    @Test fun nothingCallsTheWidgetDirectly() {
+        val root = File("src/main/java/dev/asfakul/yumeiro")
+        val allowed = mapOf(
+            "MTApplication.kt" to listOf("widget.ContinueWidget.attach(this, dev.asfakul.yumeiro.di.AppGraph.events)"),
+            "MainActivity.kt" to listOf("widget.ContinueWidget.itemFrom(intent)"),
+        )
+        for (f in root.walkTopDown().filter { it.extension == "kt" && it.parentFile.name != "widget" }) {
+            var text = f.readText()
+            allowed[f.name]?.forEach { text = text.replace(it, "") }
+            assertFalse("${f.path} calls the widget", text.contains("ContinueWidget"))
+        }
     }
 
     /** BUG-004: posters load through the app's one image loader, with the widget's size, a software bitmap and the headers. */
@@ -253,11 +331,11 @@ class ContinueWidgetUpdatesTest {
         }
     }
 
-    /** BUG-005: the start refresh runs after Privacy.load (never from the warm-up thread, which may run before it). */
+    /** BUG-005: the start refresh (P2-11b: attach) runs after Privacy.load (never from the warm-up thread, which may run before it). */
     @Test fun theStartRefreshComesAfterThePrivacyLoad() {
         val app = File("src/main/java/dev/asfakul/yumeiro/MTApplication.kt").readText()
         val load = app.indexOf("security.Privacy.load(this)")
-        val start = app.indexOf("widget.ContinueWidget.refreshAtStart(this)")
+        val start = app.indexOf("widget.ContinueWidget.attach(this, dev.asfakul.yumeiro.di.AppGraph.events)")
         assertTrue("both in onCreate: $load $start", load >= 0 && start >= 0)
         assertTrue("the widget's start refresh runs after Privacy.load", load < start)
         for (f in listOf("startup/PrefsWarmup.kt", "startup/AppStartup.kt")) {

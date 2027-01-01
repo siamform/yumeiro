@@ -195,7 +195,7 @@ object OnlineHistory {
         _entries.value = listOf(entry.copy(finished = finishedMovie)) + _entries.value.filterNot { it.key == entry.key }.take(MAX_TITLES - 1)
         _version.value++
         save()
-        dev.asfakul.yumeiro.widget.ContinueWidget.maybeRefresh(context, "${entry.key}|${entry.episodeData}")
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.saved("${entry.key}|${entry.episodeData}"))
     }
 
     /**
@@ -292,7 +292,7 @@ object OnlineHistory {
         _entries.value = _entries.value.filterNot { it.key in keys }
         _version.value++
         save()
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED)
         // R28 item 40: a title removed from history leaves Home's Most played too.
         val ids = gone.map { dev.asfakul.yumeiro.data.PlayCounts.onlineId(it.api, it.url) }.toHashSet()
         val plays = forgetPlays(context) { it.id in ids }
@@ -313,7 +313,7 @@ object OnlineHistory {
         }
         _version.value++
         save()
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED)
         runCatching { dev.asfakul.yumeiro.data.PlayCounts.restore(context, r.plays) }
     }
 
@@ -325,7 +325,7 @@ object OnlineHistory {
         ensureLoaded(context)
         _entries.value = _entries.value.filterNot { it.api == api && it.url == url }
         save()
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED)
         val id = dev.asfakul.yumeiro.data.PlayCounts.onlineId(api, url)
         forgetPlays(context) { it.id == id }
     }
@@ -366,7 +366,7 @@ object OnlineHistory {
         synchronized(this) { progress.clear(); looseIndex = null }
         _version.value++
         save()
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context)
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED)
     }
 
     // R16 (ST-7): the history was turned into JSON and written to disk on the caller's thread.

@@ -39,7 +39,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         // Round 12: a staged restore / reset is applied before anything reads a setting or file.
         // Restructure P2-2: the RESTORE phase of the start-up registry (startup/AppStartup.kt), first of all.
         dev.asfakul.yumeiro.startup.AppStartup.restore(this)
-        // Restructure Phase 1 (rebuild ADR-0001): the DI graph. Empty for now; features register into it as they move.
+        // Restructure Phase 1 (rebuild ADR-0001): the DI graph; features register into it as they move (P2-11b: the widget).
         dev.asfakul.yumeiro.di.AppGraph.start(this)
         // R28-33: the open profile's own web sign-ins; must run before anything creates a WebView.
         dev.asfakul.yumeiro.profiles.ProfileWebView.apply(this)
@@ -87,7 +87,7 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.security.Privacy.load(this)
         // BUG-005: the widget follows controls changed before this start (a profile switch restarts the app). Right
         // after Privacy.load, never from the warm-up thread, which may run before it (the widget would read "not hidden").
-        dev.asfakul.yumeiro.widget.ContinueWidget.refreshAtStart(this)
+        dev.asfakul.yumeiro.widget.ContinueWidget.attach(this, dev.asfakul.yumeiro.di.AppGraph.events)
         // r76 DRP: Discord Rich Presence loads its settings off the main thread; nothing connects unless it is on.
         dev.asfakul.yumeiro.discord.DiscordPresence.install(this)
         // Foreground/background tracking for seamless (Messenger-style) background updates.

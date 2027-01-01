@@ -61,7 +61,7 @@ object Privacy : PrivacyState {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun setIncognito(context: Context, on: Boolean) { _incognito.value = on; prefs(context).edit().putBoolean("incognito", on).apply(); dev.asfakul.yumeiro.widget.ContinueWidget.refresh(context) }
+    fun setIncognito(context: Context, on: Boolean) { _incognito.value = on; prefs(context).edit().putBoolean("incognito", on).apply(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) }
     fun setLockAfter(context: Context, seconds: Int) { _lockAfter.value = seconds; prefs(context).edit().putInt("lock_after", seconds).apply() }
     fun setHideInRecents(activity: Activity, on: Boolean) {
         _hideInRecents.value = on
@@ -71,10 +71,10 @@ object Privacy : PrivacyState {
 
     /** Turning the lock on asks for authentication first so nobody locks themselves out by accident. */
     fun setLockEnabled(activity: Activity, on: Boolean, onResult: (Boolean) -> Unit = {}) {
-        if (!on) { _lockEnabled.value = false; prefs(activity).edit().putBoolean("lock", false).apply(); dev.asfakul.yumeiro.widget.ContinueWidget.refresh(activity); onResult(true); return }
+        if (!on) { _lockEnabled.value = false; prefs(activity).edit().putBoolean("lock", false).apply(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED); onResult(true); return }
         if (!canAuthenticate(activity)) { onResult(false); return }
         authenticate(activity, tr(R.string.turn_on_app_lock, "Turn on app lock")) { ok ->
-            if (ok) { _lockEnabled.value = true; prefs(activity).edit().putBoolean("lock", true).apply(); dev.asfakul.yumeiro.widget.ContinueWidget.refresh(activity) }
+            if (ok) { _lockEnabled.value = true; prefs(activity).edit().putBoolean("lock", true).apply(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) }
             onResult(ok)
         }
     }
@@ -135,7 +135,7 @@ object Privacy : PrivacyState {
         _lockEnabled.value = false
         _locked.value = false
         prefs(activity).edit().putBoolean("lock", false).apply()
-        dev.asfakul.yumeiro.widget.ContinueWidget.refresh(activity)
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED)
         android.util.Log.i("YuPrivacy", "LOCK_RELEASED no secure lock screen")
         dev.asfakul.yumeiro.ui.components.AppMessages.info(activity, tr(R.string.app_lock_was_turned_off_because, "App lock was turned off because this phone has no screen lock. Set one, then turn it on again in Settings."))
         return true

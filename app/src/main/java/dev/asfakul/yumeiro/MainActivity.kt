@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import dev.asfakul.yumeiro.player.PipController
 import dev.asfakul.yumeiro.stream.IncomingMedia
 import dev.asfakul.yumeiro.stream.StreamRepository
+import dev.asfakul.yumeiro.ui.navigation.toOnlineItem
 import dev.asfakul.yumeiro.ui.screens.MTPlayerApp
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
 import dev.asfakul.yumeiro.ui.theme.rememberMtPalette
@@ -245,7 +246,7 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
             }
             return
         }
-        dev.asfakul.yumeiro.widget.ContinueWidget.itemFrom(intent)?.let { dev.asfakul.yumeiro.widget.TitleNav.open(it); return }
+        dev.asfakul.yumeiro.widget.ContinueWidget.itemFrom(intent)?.let { dev.asfakul.yumeiro.ui.navigation.TitleNav.open(it.toOnlineItem()); return }
         intent?.data?.let { uri ->
             if (dev.asfakul.yumeiro.online.anime.AnimeSync.handleRedirect(this, uri) { msg -> runOnUiThread { dev.asfakul.yumeiro.ui.components.AppMessages.show(this, msg) } }) return
         }

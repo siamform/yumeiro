@@ -402,8 +402,8 @@ fun MTPlayerApp(
     }
     // "Resume" on the home-screen widget.
     LaunchedEffect(openOnline) {
-        dev.asfakul.yumeiro.widget.TitleNav.pending.collect { item ->
-            if (item != null) { dev.asfakul.yumeiro.widget.TitleNav.consumed(); openOnline(item) }
+        dev.asfakul.yumeiro.ui.navigation.TitleNav.pending.collect { item ->
+            if (item != null) { dev.asfakul.yumeiro.ui.navigation.TitleNav.consumed(); openOnline(item) }
         }
     }
 

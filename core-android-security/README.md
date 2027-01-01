@@ -22,6 +22,8 @@ API (restructure P2-6, the rest of `app/security`; the rules move, the app objec
   `hideInRecents`, `locked`). The app's `security.Privacy` implements it and keeps the writes, the `privacy` prefs file and
   the lock prompt, which need `:app` (strings, the widget refresh). Features read `PrivacyState`, never the object.
   Wiring it into the DI graph waits for the first feature that reads it (P2-11 widget).
+- `ProfileLockState` (restructure P2-11b): `currentProfileLocked()`, whether the open profile is locked (PR-1: a
+  locked profile hides from the widget). The app implements it over its profiles.
 - `SigningCheck`: `expectedDigest(masked, key)` unmasks the build's certificate digest (character i is
   `masked[i] xor ((key + i * 7) and 0xFF)`; obfuscation, not secrecy). `status(debug, expected, signerDigests)` gives
   `OFFICIAL` / `DEVELOPMENT` / `UNOFFICIAL`:
