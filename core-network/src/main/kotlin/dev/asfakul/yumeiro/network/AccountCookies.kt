@@ -14,7 +14,7 @@ import okhttp3.HttpUrl
  * store, which script sources (SkyStream / Vega / Mangayomi JS, run through ScriptHost and JsBridge) can reach:
  * `getCookies(url)` read it and every script request carried it. A script must never see or use that session, so
  * Google and YouTube hosts get no cookies from (and give none to) the store on a script's behalf. The app's own
- * YouTube code is unaffected: it uses its sealed copy ([dev.asfakul.yumeiro.youtube.YtAccount]), not this path.
+ * YouTube code is unaffected: it uses its sealed copy (`youtube.YtAccount` in `:app`), not this path.
  */
 object AccountCookies {
     /** youtube.com and its subdomains; google.<tld>, google.co.<cc>, google.com.<cc> and their subdomains. */

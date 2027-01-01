@@ -14,3 +14,10 @@ java {
 kotlin {
   compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
+
+dependencies {
+  // Restructure P2-9a: the interceptors and the cookie store have OkHttp types in their public API, so this is api.
+  api(libs.okhttp)
+  testImplementation(libs.junit)
+  testImplementation(libs.okhttp.mockwebserver)
+}
