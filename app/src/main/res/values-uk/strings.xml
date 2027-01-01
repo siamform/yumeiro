@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Без шифрування, UDP порт 53 — найшвидший, видимий для мережі</string>
     <string name="always_use_it">Завжди використовувати</string>
     <string name="system_dns_auto_bypass_for_blocked">Системний DNS · автообхід заблокованих сайтів</string>
-    <string name="first_day_with_yumeiro">Перший день з Yumeiro</string>
     <string name="yumeiro_room">Кімната Yumeiro</string>
     <string name="connecting">Підключення…</string>
     <string name="cant_reach_the_room">Не вдається підключитися до кімнати</string>

@@ -15,6 +15,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * F-17: per-day activity for the profile statistics. Stored only on this device (prefs `activity_log`, about one
  * year, a few KB), never sent anywhere, not written while incognito is on, wiped by "Clear statistics".
  * Writes are batched: the in-memory list updates at once, the file at most every 30 s or when playback stops.
+ *
+ * Restructure P2-12: in :feature-stats, which never depends on :app. The two app facts it read became hooks that
+ * `MTApplication.onCreate` sets before the warm-up can load the log: [prefsName] (the open profile's file name,
+ * Profiles.prefsName) and [paused] (incognito is on, or the PROFILE_STATS flag is off). Both are read on every call,
+ * as before. Until they are set nothing is recorded ([paused] is true) and the default profile's file name is used.
  */
 object ActivityLog {
     private const val PREFS = "activity_log"
@@ -23,6 +28,12 @@ object ActivityLog {
     val days: StateFlow<List<StatsMath.Day>> = _days.asStateFlow()
     @Volatile private var loaded = false
     @Volatile private var lastSave = 0L
+
+    /** The per-profile SharedPreferences name for [name] (the app sets Profiles.prefsName). */
+    @Volatile var prefsName: (Context, String) -> String = { _, name -> name }
+
+    /** True while nothing may be recorded (the app: incognito on, or the PROFILE_STATS flag off). */
+    @Volatile var paused: (Context) -> Boolean = { true }
 
     fun today(): Long = java.time.LocalDate.now().toEpochDay()
 
@@ -35,10 +46,8 @@ object ActivityLog {
         }
     }
 
-    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(dev.asfakul.yumeiro.profiles.Profiles.prefsName(context, PREFS), Context.MODE_PRIVATE) // B20-A2: per profile
-    private fun off(context: Context): Boolean =
-        dev.asfakul.yumeiro.security.Privacy.incognito.value ||
-            !dev.asfakul.yumeiro.FeatureFlags.on(context, dev.asfakul.yumeiro.FeatureFlags.Flag.PROFILE_STATS)
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(prefsName(context, PREFS), Context.MODE_PRIVATE) // B20-A2: per profile
+    private fun off(context: Context): Boolean = paused(context)
 
     private fun save(context: Context, force: Boolean) {
         val now = SystemClock.elapsedRealtime()

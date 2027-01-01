@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">এনক্রিপ্ট ছাড়া UDP পোর্ট 53 — সবচেয়ে দ্রুত, নেটওয়ার্ক দেখতে পায়</string>
     <string name="always_use_it">সবসময় ব্যবহার করুন</string>
     <string name="system_dns_auto_bypass_for_blocked">সিস্টেম DNS · ব্লক করা সাইটের জন্য স্বয়ংক্রিয় বিকল্প পথ</string>
-    <string name="first_day_with_yumeiro">Yumeiro-র সাথে প্রথম দিন</string>
     <string name="yumeiro_room">Yumeiro রুম</string>
     <string name="connecting">যুক্ত হচ্ছে…</string>
     <string name="cant_reach_the_room">রুমে পৌঁছানো যাচ্ছে না</string>

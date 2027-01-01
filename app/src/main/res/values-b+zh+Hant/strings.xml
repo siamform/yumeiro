@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">未加密 UDP 連接埠 53 — 速度最快，但在網路上可見</string>
     <string name="always_use_it">總是使用</string>
     <string name="system_dns_auto_bypass_for_blocked">系統 DNS · 自動繞過被封鎖的網站</string>
-    <string name="first_day_with_yumeiro">使用 Yumeiro 的第一天</string>
     <string name="yumeiro_room">Yumeiro 房間</string>
     <string name="connecting">連線中…</string>
     <string name="cant_reach_the_room">無法連線至房間</string>

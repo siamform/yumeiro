@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">암호화되지 않은 UDP 포트 53 — 가장 빠름, 네트워크에 노출됨</string>
     <string name="always_use_it">항상 사용</string>
     <string name="system_dns_auto_bypass_for_blocked">시스템 DNS · 차단된 사이트 자동 우회</string>
-    <string name="first_day_with_yumeiro">Yumeiro와 함께한 첫날</string>
     <string name="yumeiro_room">Yumeiro 방</string>
     <string name="connecting">연결 중…</string>
     <string name="cant_reach_the_room">방에 연결할 수 없습니다.</string>

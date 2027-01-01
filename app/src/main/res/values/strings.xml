@@ -3198,7 +3198,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Unencrypted UDP port 53 — fastest, visible to the network</string>
     <string name="always_use_it">Always use it</string>
     <string name="system_dns_auto_bypass_for_blocked">System DNS · auto bypass for blocked sites</string>
-    <string name="first_day_with_yumeiro">First day with Yumeiro</string>
     <string name="yumeiro_room">Yumeiro room</string>
     <string name="connecting">Connecting…</string>
     <string name="cant_reach_the_room">Can\'t reach the room</string>

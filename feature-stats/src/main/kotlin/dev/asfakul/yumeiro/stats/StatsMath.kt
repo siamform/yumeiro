@@ -6,11 +6,11 @@
 package dev.asfakul.yumeiro.stats
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 
 /**
  * F-17: pure rules behind the profile statistics (unit-tested). One [Day] per calendar day with activity:
  * listening time, watching time and plays per [Kind]. At most [MAX_DAYS] days are kept (about a year).
+ * Restructure P2-12: in :feature-stats; its one translated word is this module's string (R = dev.asfakul.yumeiro.stats.R).
  */
 object StatsMath {
     enum class Kind(val label: String) { MUSIC("Songs"), DEVICE("Videos on this phone"), ONLINE("Yumix"), YOUTUBE("YouTube") }

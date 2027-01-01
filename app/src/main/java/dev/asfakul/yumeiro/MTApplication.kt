@@ -55,6 +55,12 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.network.DnsEnvironment.log = { tag, line -> android.util.Log.i(tag, line) }
         // FF-LOAD: flags read without a context load the saved file (not the defaults); no disk read here.
         FeatureFlags.attach(this)
+        // Restructure P2-12: ActivityLog is in :feature-stats; the open profile's file and "may it record" come from the
+        // app, set before the warm-up below can load the log and before anything can play. Both read on every call.
+        dev.asfakul.yumeiro.stats.ActivityLog.prefsName = { c, name -> dev.asfakul.yumeiro.profiles.Profiles.prefsName(c, name) }
+        dev.asfakul.yumeiro.stats.ActivityLog.paused = { c ->
+            dev.asfakul.yumeiro.security.Privacy.incognito.value || !FeatureFlags.on(c, FeatureFlags.Flag.PROFILE_STATS)
+        }
         // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.
         dev.asfakul.yumeiro.online.telegram.td.TgAccounts.purgeLeftovers(this)
         // Restructure P2-9c: NetworkSettings is in :core-android-network; its two kill switches read the app's flags,

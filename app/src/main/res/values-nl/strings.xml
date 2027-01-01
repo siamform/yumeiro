@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Onversleutelde UDP-poort 53 — snelste, zichtbaar voor het netwerk</string>
     <string name="always_use_it">Altijd gebruiken</string>
     <string name="system_dns_auto_bypass_for_blocked">Systeem-DNS · automatische omzeiling voor geblokkeerde sites</string>
-    <string name="first_day_with_yumeiro">Eerste dag met Yumeiro</string>
     <string name="yumeiro_room">Yumeiro-kamer</string>
     <string name="connecting">Verbinden…</string>
     <string name="cant_reach_the_room">Kan de kamer niet bereiken</string>

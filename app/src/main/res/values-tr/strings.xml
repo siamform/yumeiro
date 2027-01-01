@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Şifrelenmemiş UDP port 53 — en hızlısı, ağ tarafından görülebilir</string>
     <string name="always_use_it">Her zaman kullan</string>
     <string name="system_dns_auto_bypass_for_blocked">Sistem DNS\'i · engellenen siteler için otomatik atlama</string>
-    <string name="first_day_with_yumeiro">Yumeiro ile ilk gün</string>
     <string name="yumeiro_room">Yumeiro odası</string>
     <string name="connecting">Bağlanıyor…</string>
     <string name="cant_reach_the_room">Odaya ulaşılamıyor</string>

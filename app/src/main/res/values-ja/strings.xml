@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">暗号化なし UDPポート53 — 最速ですが、ネットワークに表示されます</string>
     <string name="always_use_it">常に使用する</string>
     <string name="system_dns_auto_bypass_for_blocked">システムDNS · ブロックされたサイトを自動バイパス</string>
-    <string name="first_day_with_yumeiro">Yumeiroを使い始めた日</string>
     <string name="yumeiro_room">Yumeiroルーム</string>
     <string name="connecting">接続中…</string>
     <string name="cant_reach_the_room">ルームに接続できません</string>

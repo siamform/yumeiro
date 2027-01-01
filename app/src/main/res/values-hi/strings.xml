@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">अनएक्रिप्टेड UDP पोर्ट 53 — सबसे तेज़, नेटवर्क को दिखाई देता है</string>
     <string name="always_use_it">हमेशा इसका इस्तेमाल करें</string>
     <string name="system_dns_auto_bypass_for_blocked">सिस्टम DNS · ब्लॉक की गई साइटों के लिए ऑटो बायपास</string>
-    <string name="first_day_with_yumeiro">Yumeiro के साथ पहला दिन</string>
     <string name="yumeiro_room">Yumeiro रूम</string>
     <string name="connecting">कनेक्ट हो रहा है…</string>
     <string name="cant_reach_the_room">रूम तक नहीं पहुँच सकते</string>

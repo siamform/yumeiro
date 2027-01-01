@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">بدون رمزگذاری، پورت UDP ۵۳ — سریع‌ترین، قابل مشاهده برای شبکه</string>
     <string name="always_use_it">همیشه استفاده شود</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS سیستم · دور زدن خودکار برای سایت‌های مسدود</string>
-    <string name="first_day_with_yumeiro">اولین روز با Yumeiro</string>
     <string name="yumeiro_room">اتاق Yumeiro</string>
     <string name="connecting">در حال اتصال…</string>
     <string name="cant_reach_the_room">دسترسی به اتاق ممکن نیست</string>

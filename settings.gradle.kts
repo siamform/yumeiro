@@ -66,5 +66,6 @@ include(":core-android-network")
 // Restructure P2-10b: diagnostics code that needs Android (WindowRoots, ExitReasons; same package as before).
 include(":core-android-diagnostics")
 // Restructure P2-11c-3: the first feature module (ADR-0001): the home-screen Continue Watching widget.
+include(":feature-stats")
 include(":feature-widget")
 include(":feature-wireguard")

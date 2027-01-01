@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP porta 53 não criptografado — mais rápido, visível para a rede</string>
     <string name="always_use_it">Usar sempre</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS do sistema · contorno automático para sites bloqueados</string>
-    <string name="first_day_with_yumeiro">Primeiro dia com o Yumeiro</string>
     <string name="yumeiro_room">Sala do Yumeiro</string>
     <string name="connecting">Conectando…</string>
     <string name="cant_reach_the_room">Não foi possível acessar a sala</string>

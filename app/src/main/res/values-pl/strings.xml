@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">Nieszyfrowane, port UDP 53 — najszybsze, widoczne dla sieci</string>
     <string name="always_use_it">Zawsze używaj</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS systemowy · automatyczne omijanie blokad</string>
-    <string name="first_day_with_yumeiro">Pierwszy dzień z Yumeiro</string>
     <string name="yumeiro_room">Pokój Yumeiro</string>
     <string name="connecting">Łączenie…</string>
     <string name="cant_reach_the_room">Nie można połączyć się z pokojem</string>

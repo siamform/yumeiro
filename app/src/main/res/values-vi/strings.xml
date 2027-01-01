@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP cổng 53 không mã hóa — nhanh nhất, hiển thị với mạng</string>
     <string name="always_use_it">Luôn sử dụng</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS hệ thống · tự động bỏ qua cho các trang bị chặn</string>
-    <string name="first_day_with_yumeiro">Ngày đầu tiên với Yumeiro</string>
     <string name="yumeiro_room">Phòng Yumeiro</string>
     <string name="connecting">Đang kết nối…</string>
     <string name="cant_reach_the_room">Không thể kết nối với phòng</string>

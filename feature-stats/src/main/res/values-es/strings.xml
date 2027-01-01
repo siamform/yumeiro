@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-12: StatsMath's milestone word (values-es). Moved from app/src/main/res as it was; edit it here. -->
+<resources>
+    <string name="first_day_with_yumeiro">Primer día con Yumeiro</string>
+</resources>

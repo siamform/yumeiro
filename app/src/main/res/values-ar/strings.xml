@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP غير مشفّر على المنفذ 53 — الأسرع، ومرئي للشبكة</string>
     <string name="always_use_it">استخدامه دائمًا</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS النظام · تجاوز تلقائي للمواقع المحظورة</string>
-    <string name="first_day_with_yumeiro">اليوم الأول مع Yumeiro</string>
     <string name="yumeiro_room">غرفة Yumeiro</string>
     <string name="connecting">جارٍ الاتصال…</string>
     <string name="cant_reach_the_room">تعذّر الوصول إلى الغرفة</string>

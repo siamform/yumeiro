@@ -3199,7 +3199,6 @@
     <string name="unencrypted_udp_port_53_fastest_visible">UDP port 53 tidak disulitkan — paling pantas, kelihatan kepada rangkaian</string>
     <string name="always_use_it">Sentiasa gunakannya</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS sistem · pintasan automatik untuk tapak yang disekat</string>
-    <string name="first_day_with_yumeiro">Hari pertama dengan Yumeiro</string>
     <string name="yumeiro_room">Bilik Yumeiro</string>
     <string name="connecting">Menyambungkan…</string>
     <string name="cant_reach_the_room">Tidak dapat menghubungi bilik</string>
