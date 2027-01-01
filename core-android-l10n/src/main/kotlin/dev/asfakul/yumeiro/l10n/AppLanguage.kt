@@ -155,10 +155,19 @@ object AppLanguage {
         if (Tr.staleFor(t)) restartInto(context)
     }
 
+    /**
+     * Restructure P2-5: how the app restarts after a language change. `:app` sets it in Application.onCreate to its
+     * restart (`backup.Restart.now`: a helper process starts the app again, then this one ends); this module cannot
+     * see that class. Until it is set, [restartInto] only logs a warning, so the new language shows from the next start.
+     */
+    @Volatile var restarter: ((Context) -> Unit)? = null
+
     /** Restarts the app and opens Settings again (the page the language was picked on). */
     fun restartInto(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_REOPEN, true).commit()
-        dev.asfakul.yumeiro.backup.Restart.now(context)
+        val restart = restarter
+        if (restart != null) restart(context)
+        else runCatching { android.util.Log.w("AppLanguage", "no restarter set: the new language shows from the next start") }
     }
 
     /** True once after [restartInto]: the shell opens Settings. */
@@ -191,6 +200,9 @@ object AppLanguage {
         return base.createConfigurationContext(cfg)
     }
 
-    /** For tests: forget the cached pick. */
-    internal fun resetCache() { cached = null }
+    /**
+     * Forgets the cached pick (it is read again on the next [saved]). Public since restructure P2-5
+     * (`:core-android-l10n`): MainActivity and the `:app` device tests call it from another module.
+     */
+    fun resetCache() { cached = null }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """R28-24: measures how much of each shipped language is translated and writes
-  app/src/main/java/dev/asfakul/yumeiro/l10n/Coverage.kt   (the picker shows the share, hides languages with none)
+  core-common/src/main/kotlin/dev/asfakul/yumeiro/l10n/Coverage.kt   (the picker shows the share, hides languages with none)
   app/src/main/res/xml/locales_config.xml                    (Android 13+ per-app language page: the same languages)
 
 A variant counts its own strings plus its family's base folder (that is what Android shows). English variants are
@@ -15,7 +15,7 @@ from locales import LOCALES, by_tag  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app/src/main/res"
-KT = ROOT / "app/src/main/java/dev/asfakul/yumeiro/l10n/Coverage.kt"
+KT = ROOT / "core-common/src/main/kotlin/dev/asfakul/yumeiro/l10n/Coverage.kt"  # restructure P2-5: moved from :app
 CFG = RES / "xml/locales_config.xml"
 
 

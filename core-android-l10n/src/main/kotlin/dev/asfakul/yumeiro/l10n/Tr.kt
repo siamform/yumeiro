@@ -20,7 +20,7 @@ import java.util.Locale
  * from; `L10nGuardTest` keeps it identical to values/strings.xml, so the two can never drift apart.
  *
  * Some text is made once per process (labels of enums and lists). So a language change restarts the app
- * ([AppLanguage.set], and [MainActivity] when Android's own per-app language page changed it): every line is then
+ * ([AppLanguage.set], and `:app`'s MainActivity when Android's own per-app language page changed it): every line is then
  * in the new language, never a mix. Settings, library, history and positions are saved files and stay; the app
  * opens Settings again. Plurals: [trPlural] (Android quantity rules for every language).
  */
@@ -37,8 +37,11 @@ object Tr {
     /** Called once per process, from Application.onCreate, with the application in the picked language [tag]. */
     fun startProcess(context: Context, tag: String) { res = context.resources; markProcess(tag) }
 
-    /** The language this process starts making text in (a new process is a new start). */
-    internal fun markProcess(tag: String) { processTag = tag }
+    /**
+     * The language this process starts making text in (a new process is a new start). Public since restructure P2-5
+     * (`:core-android-l10n`): start-up and the `:app` tests call it from another module.
+     */
+    fun markProcess(tag: String) { processTag = tag }
 
     /** True when the language is now [tag] but this process already made text in another one. Pure. */
     fun staleFor(tag: String): Boolean = processTag != null && processTag != tag

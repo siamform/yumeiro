@@ -13,6 +13,8 @@ kover = "0.9.11"
 
 # AndroidX
 coreKtx = "1.19.1"
+# Restructure P2-5: @StringRes for :core-android-l10n (compile-only). 1.10.0 is what androidx.core 1.19.1 brings.
+androidxAnnotation = "1.10.0"
 activityCompose = "1.13.0"
 lifecycle = "2.11.0"
 navigationCompose = "2.10.2"
@@ -104,6 +106,7 @@ leakcanary-android-instrumentation = { group = "com.squareup.leakcanary", name =
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version = "2.1.5" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileInstaller" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidxAnnotation" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }

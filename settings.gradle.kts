@@ -55,3 +55,5 @@ include(":core-feature-flag")
 include(":core-android-performance")
 include(":core-android-security")
 include(":core-android-design-system")
+// Restructure P2-5: the app's language and its text outside screens (Tr, AppLanguage).
+include(":core-android-l10n")

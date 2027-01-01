@@ -425,6 +425,8 @@ dependencies {
   implementation(project(":core-android-design-system"))
   // Restructure P2-2: the start-up task registry (RESTORE → WARM → FIRST_FRAME); PrefsWarmup registers into it.
   implementation(project(":core-android-performance"))
+  // Restructure P2-5: the app's language and text outside screens (Tr, tr(), AppLanguage); same package as before.
+  implementation(project(":core-android-l10n"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
   implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
