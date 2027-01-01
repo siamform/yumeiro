@@ -254,17 +254,38 @@ object NovelSources {
 
     fun plugin(id: String): NovelPlugin? = _state.value.installed.firstOrNull { it.id == id }
 
-    /** The engine for [p]; at most [MAX_ENGINES] stay open (least recently used is closed). */
+    /**
+     * The engine for [p]; at most [MAX_ENGINES] stay open (the least recently used idle one is closed).
+     * BUG-021: an engine a call runs in is never picked (for a while more than [MAX_ENGINES] may be open while
+     * "All sources" runs every plugin at once), and [NovelEngine.close] waits for a running call anyway.
+     */
     fun engine(context: Context, p: NovelPlugin): NovelEngine = synchronized(engines) {
         engines[p.id] ?: run {
             OnlineRuntime.init(context) // browser-check passes (VERIFY-1/2) apply to novel sources too
             val code = codeFile(context, p.id).takeIf { it.isFile }?.readText() ?: error("${p.name} isn't installed any more")
-            NovelEngine(context.applicationContext, p, code, OnlineRuntime.extensionClient(context)).also {
+            val app = context.applicationContext
+            NovelEngine(app, p, code, OnlineRuntime.extensionClient(context)) { current(app, p.id) }.also {
                 engines[p.id] = it
-                while (engines.size > MAX_ENGINES) engines.entries.first().let { e -> e.value.close(); engines.remove(e.key) }
+                trimEngines(keep = p.id)
             }
         }
     }
+
+    /** BUG-021: the source's engine now, for a call that found its engine closed; null when it is gone. */
+    private fun current(context: Context, id: String): NovelEngine? =
+        plugin(id)?.let { p -> runCatching { engine(context, p) }.getOrNull() }
+
+    /** Closes least recently used engines no call runs in, until at most [MAX_ENGINES] are open. Under [engines]. */
+    private fun trimEngines(keep: String) {
+        while (engines.size > MAX_ENGINES) {
+            val idle = idleToClose(engines.entries.map { it.key to it.value.busy }, keep) ?: return
+            engines.remove(idle)?.close()
+        }
+    }
+
+    /** Pure (BUG-021): the first entry (least recently used first) that is idle and not [keep]; null = none. */
+    internal fun idleToClose(entries: List<Pair<String, Boolean>>, keep: String): String? =
+        entries.firstOrNull { (id, busy) -> !busy && id != keep }?.first
 
     private fun need(context: Context, id: String): NovelPlugin { ensureLoaded(context); return plugin(id) ?: error("This novel source isn't installed") }
 

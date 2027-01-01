@@ -246,8 +246,12 @@ object JsSources {
     internal fun appContext(): Context = app
 
     internal fun engine(e: Entry): JsEngine = synchronized(engines) {
-        engines.getOrPut(e.id) { JsEngine(app, e.id, e.raw.toString(), File(dir(app), "${e.id}.js").readText()) }
+        engines.getOrPut(e.id) { JsEngine(app, e.id, e.raw.toString(), File(dir(app), "${e.id}.js").readText()) { current(e.id) } }
     }
+
+    /** BUG-021: the source's engine now, for a call that found its engine closed (updated or removed); null = gone. */
+    private fun current(id: String): JsEngine? =
+        _state.value.installed.firstOrNull { it.id == id }?.let { runCatching { engine(it) }.getOrNull() }
 
     private fun save(context: Context) {
         dev.asfakul.yumeiro.data.SafeJsonFile.write(File(dir(context), "repos.json"), JsonArray((_state.value.repos + (otherRepos - _state.value.repos.toSet())).map(::JsonPrimitive)).toString())
