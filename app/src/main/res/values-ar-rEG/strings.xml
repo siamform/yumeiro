@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Arabic as used in Egypt (ar-EG). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_description">استكمل آخر ما كنت تشاهده</string>
-    <string name="widget_empty_title">لا توجد متابعات حاليًا</string>
-    <string name="widget_empty_body">افتح Yumeiro وابدأ في المشاهدة</string>
     <string name="check_for_updates">التحقق من وجود تحديثات</string>
     <string name="check_automatically">التحقق تلقائيًا</string>
     <string name="look_for_new_versions_each_time">التحقق من وجود إصدارات جديدة عند فتح التطبيق</string>

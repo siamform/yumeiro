@@ -21,6 +21,7 @@ import dev.asfakul.yumeiro.online.OnlineHistory
 import dev.asfakul.yumeiro.online.OnlineKind
 import dev.asfakul.yumeiro.security.Privacy
 import dev.asfakul.yumeiro.widget.ContinueWidget
+import dev.asfakul.yumeiro.widget.R
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

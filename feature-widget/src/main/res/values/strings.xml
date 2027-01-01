@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values). Moved from app/src/main/res as they were; edit them here. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="widget_description">Jump back into the last thing you watched</string>
+    <string name="widget_overline">CONTINUE WATCHING</string>
+    <string name="widget_empty_title">Nothing to continue yet</string>
+    <string name="widget_empty_body">Open Yumeiro and start something</string>
+    <string name="widget_hidden">Hidden while incognito or app lock is on</string>
+</resources>

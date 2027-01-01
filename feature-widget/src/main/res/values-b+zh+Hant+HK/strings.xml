@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-b+zh+Hant+HK). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_empty_body">開啟 Yumeiro 並開始觀看</string>
+</resources>

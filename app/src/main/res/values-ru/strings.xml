@@ -2,11 +2,6 @@
 <!-- R28-24: Russian (ru). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_description">Вернитесь к тому, что смотрели в последний раз</string>
-    <string name="widget_overline">ПРОДОЛЖИТЬ ПРОСМОТР</string>
-    <string name="widget_empty_title">Пока нечего продолжать</string>
-    <string name="widget_empty_body">Откройте Yumeiro и включите что-нибудь</string>
-    <string name="widget_hidden">Скрыто в режиме инкогнито или при включённой блокировке приложения</string>
     <string name="version">Версия %1$s</string>
     <string name="processor_installed_build">Процессор: %1$s · сборка: %2$s</string>
     <string name="check_for_updates">Проверить обновления</string>

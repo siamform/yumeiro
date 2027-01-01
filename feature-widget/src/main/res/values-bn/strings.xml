@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-bn). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">শেষ যা দেখছিলেন সেখানে ফিরে যান</string>
+    <string name="widget_overline">দেখা চালিয়ে যান</string>
+    <string name="widget_empty_title">চালিয়ে যাওয়ার মতো এখনও কিছু নেই</string>
+    <string name="widget_empty_body">Yumeiro খুলে কিছু শুরু করুন</string>
+    <string name="widget_hidden">ইনকগনিটো বা অ্যাপ লক চালু থাকলে লুকানো থাকে</string>
+</resources>

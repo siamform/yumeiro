@@ -2,11 +2,6 @@
 <!-- R28-24: Italian (it). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_description">Riprendi da dove avevi interrotto</string>
-    <string name="widget_overline">CONTINUA A GUARDARE</string>
-    <string name="widget_empty_title">Niente da continuare</string>
-    <string name="widget_empty_body">Apri Yumeiro e inizia a guardare qualcosa</string>
-    <string name="widget_hidden">Nascosto in modalità Incognito o con il blocco app attivo</string>
     <string name="version">Versione %1$s</string>
     <string name="processor_installed_build">Processore %1$s · build installata: %2$s</string>
     <string name="check_for_updates">Controlla aggiornamenti</string>

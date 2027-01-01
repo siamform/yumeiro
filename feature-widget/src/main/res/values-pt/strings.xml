@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-pt). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Retome de onde parou</string>
+    <string name="widget_overline">CONTINUAR ASSISTINDO</string>
+    <string name="widget_empty_title">Nada para continuar ainda</string>
+    <string name="widget_empty_body">Abra o Yumeiro e comece algo</string>
+    <string name="widget_hidden">Oculto no modo anônimo ou com o bloqueio do app ativado</string>
+</resources>

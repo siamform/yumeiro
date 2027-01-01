@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Traditional Chinese as used in Hong Kong (zh-Hant-HK). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_empty_body">開啟 Yumeiro 並開始觀看</string>
     <string name="youll_get_a_notification_when_its">準備好安裝時，你會收到通知。</string>
     <string name="android_will_ask_you_to_allow">Android 將要求你允許 Yumeiro 安裝更新。此操作只需執行一次。</string>
     <string name="ads_and_pop_ups_are_blocked">已為你封鎖廣告與彈出式視窗。</string>

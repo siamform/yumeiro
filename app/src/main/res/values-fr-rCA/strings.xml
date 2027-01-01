@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Canadian French (Quebec) (fr-CA). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_description">Reprenez là où vous en étiez</string>
-    <string name="widget_overline">POURSUIVRE LE VISIONNEMENT</string>
-    <string name="widget_empty_title">Rien à poursuivre pour le moment</string>
-    <string name="widget_empty_body">Ouvrez Yumeiro et lancez une lecture</string>
     <string name="processor_installed_build">Processeur %1$s · version installée : %2$s</string>
     <string name="update_didnt_finish">La mise à jour n\'a pas pu se terminer</string>
     <string name="bug_fixes_and_improvements">Correction de bogues et améliorations.</string>

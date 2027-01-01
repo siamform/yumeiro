@@ -433,6 +433,8 @@ dependencies {
   implementation(project(":core-android-network"))
   // Restructure P2-10b: WindowRoots (WebViewQuiet) and ExitReasons (CrashLog), same package.
   implementation(project(":core-android-diagnostics"))
+  // Restructure P2-11c-3: the home-screen widget (the shell binds its contracts in di/AppGraph).
+  implementation(project(":feature-widget"))
   // Restructure P2-8: SafeJsonFile (same package); :app sets its logger hook in MTApplication.
   implementation(project(":core-storage"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).

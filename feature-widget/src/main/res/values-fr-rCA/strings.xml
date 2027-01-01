@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-fr-rCA). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Reprenez là où vous en étiez</string>
+    <string name="widget_overline">POURSUIVRE LE VISIONNEMENT</string>
+    <string name="widget_empty_title">Rien à poursuivre pour le moment</string>
+    <string name="widget_empty_body">Ouvrez Yumeiro et lancez une lecture</string>
+</resources>

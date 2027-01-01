@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-b+zh+Hant). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">快速回到上次觀看的內容</string>
+    <string name="widget_overline">繼續觀看</string>
+    <string name="widget_empty_title">目前沒有可繼續觀看的內容</string>
+    <string name="widget_empty_body">開啟 Yumeiro 並開始觀看內容</string>
+    <string name="widget_hidden">無痕模式或應用程式鎖定開啟時隱藏</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-hi). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">पिछली देखी गई चीज़ पर तुरंत वापस जाएं</string>
+    <string name="widget_overline">देखना जारी रखें</string>
+    <string name="widget_empty_title">जारी रखने के लिए अभी कुछ नहीं है</string>
+    <string name="widget_empty_body">Yumeiro खोलें और कुछ देखना शुरू करें</string>
+    <string name="widget_hidden">इंकोग्निटो या ऐप लॉक चालू होने पर छिपा रहता है</string>
+</resources>

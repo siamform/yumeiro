@@ -13,7 +13,6 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
-import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.continuewatching.ContinueEntry
 import dev.asfakul.yumeiro.continuewatching.ContinueStateChanged
 import dev.asfakul.yumeiro.continuewatching.OpenTitle

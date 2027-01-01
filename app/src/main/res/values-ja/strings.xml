@@ -2,11 +2,6 @@
 <!-- R28-24: Japanese (ja). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_description">前回視聴していたコンテンツの続きを再生します</string>
-    <string name="widget_overline">続きから見る</string>
-    <string name="widget_empty_title">まだ履歴がありません</string>
-    <string name="widget_empty_body">Yumeiroを開いて何か視聴しましょう</string>
-    <string name="widget_hidden">シークレットモードまたはアプリロックがオンの間は非表示</string>
     <string name="version">バージョン %1$s</string>
     <string name="processor_installed_build">プロセッサ %1$s · インストール済みビルド: %2$s</string>
     <string name="check_for_updates">アップデートを確認</string>

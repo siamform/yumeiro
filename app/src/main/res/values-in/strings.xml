@@ -2,11 +2,6 @@
 <!-- R28-24: Indonesian (id). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
     <string name="app_name">Yumeiro</string>
-    <string name="widget_description">Lanjutkan hal terakhir yang Anda tonton</string>
-    <string name="widget_overline">LANJUTKAN MENONTON</string>
-    <string name="widget_empty_title">Belum ada yang dilanjutkan</string>
-    <string name="widget_empty_body">Buka Yumeiro dan mulai sesuatu</string>
-    <string name="widget_hidden">Disembunyikan saat mode penyamaran atau kunci aplikasi aktif</string>
     <string name="version">Versi %1$s</string>
     <string name="processor_installed_build">Prosesor %1$s · build terpasang: %2$s</string>
     <string name="check_for_updates">Periksa pembaruan</string>

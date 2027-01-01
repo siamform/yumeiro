@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Arabic as used in Morocco and the Maghreb (ar-MA). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_description">أكمل ما كنت تشاهده</string>
-    <string name="widget_empty_body">افتح Yumeiro وابدأ بالمشاهدة</string>
     <string name="look_for_new_versions_each_time">البحث عن تحديثات عند فتح التطبيق</string>
     <string name="view_all_versions_and_what_changed">عرض جميع الإصدارات وسجل التغييرات</string>
     <string name="reset_to_flat">إعادة إلى الوضع المسطح</string>

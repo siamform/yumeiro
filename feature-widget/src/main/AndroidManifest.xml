@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: moved from the app's manifest unchanged. The full class name keeps the receiver the same, so
+     widgets already placed on a home screen keep working. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Home-screen widget: continue watching -->
+        <receiver
+            android:name="dev.asfakul.yumeiro.widget.ContinueWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_continue_info" />
+        </receiver>
+    </application>
+</manifest>

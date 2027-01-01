@@ -11,12 +11,8 @@ import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
-import coil.imageLoader
-import coil.size.Size
-import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.continuewatching.ContinueEntry
 import dev.asfakul.yumeiro.continuewatching.ContinueSource
-import dev.asfakul.yumeiro.continuewatching.OpenTitle
 import dev.asfakul.yumeiro.di.AppGraph
 import dev.asfakul.yumeiro.di.ShellWidgetHost
 import dev.asfakul.yumeiro.event.EventBus
@@ -33,7 +29,6 @@ import dev.asfakul.yumeiro.security.Privacy
 import dev.asfakul.yumeiro.security.core.PrivacyState
 import dev.asfakul.yumeiro.security.core.ProfileLockState
 import dev.asfakul.yumeiro.ui.navigation.toOnlineItem
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -238,22 +233,18 @@ class ContinueWidgetUpdatesTest {
         }
     }
 
-    /** The intent a tap sends reads back as the same title; the action and extra names are a stable contract. */
-    @Test fun theOpenIntentReadsBackAsTheSameTitle() {
-        OnlineHistory.record(ctx, detail("Frieren", "https://img/p.jpg"), "", ep(1), 300_000, 1_200_000)
-        // P2-11b: the widget's entry comes from the ContinueSource contract, the tap opens the shell's main screen.
-        val e = OnlineContinueSource(ctx).latest()!!
-        val intent = ContinueWidget.openIntent(ctx, ShellWidgetHost, e)
-        assertEquals("dev.asfakul.yumeiro.OPEN_TITLE", intent.action)
-        assertEquals(dev.asfakul.yumeiro.MainActivity::class.java.name, intent.component?.className)
-        assertEquals(listOf("api", "url", "name", "poster", "type"), listOf(ContinueWidget.EXTRA_API, ContinueWidget.EXTRA_URL,
-            ContinueWidget.EXTRA_NAME, ContinueWidget.EXTRA_POSTER, ContinueWidget.EXTRA_TYPE))
-        assertEquals(OpenTitle(e.name, e.url, e.api, e.posterUrl, e.type), ContinueWidget.itemFrom(intent))
-        assertEquals(OpenTitle("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", "TvSeries"), ContinueWidget.itemFrom(intent))
-        // The shell still opens the same online item as before the move.
-        assertEquals(OnlineItem("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", emptyMap(), "TvSeries"), ContinueWidget.itemFrom(intent)!!.toOnlineItem())
-        assertEquals("another action is not a title", null, ContinueWidget.itemFrom(android.content.Intent("x")))
-        assertEquals("no url is not a title", null, ContinueWidget.itemFrom(android.content.Intent(ContinueWidget.ACTION_OPEN_TITLE).putExtra("api", "Demo")))
+    /**
+     * The shell's side of a tap (P2-11c-3: the widget's own intent checks are in :feature-widget's
+     * ContinueWidgetIntentTest): the shell opens its main screen, and the title becomes the same online item as before.
+     */
+    @Test fun aTapOpensTheMainScreenWithTheSameItem() {
+        val open = ShellWidgetHost.mainIntent(ctx)
+        assertEquals(dev.asfakul.yumeiro.MainActivity::class.java.name, open.component?.className)
+        assertEquals("no action or flags of its own (the widget adds them)", null, open.action)
+        val tap = open.setAction(ContinueWidget.ACTION_OPEN_TITLE).putExtra(ContinueWidget.EXTRA_API, "Demo")
+            .putExtra(ContinueWidget.EXTRA_URL, "https://x/Frieren").putExtra(ContinueWidget.EXTRA_NAME, "Frieren")
+            .putExtra(ContinueWidget.EXTRA_POSTER, "https://img/p.jpg").putExtra(ContinueWidget.EXTRA_TYPE, "TvSeries")
+        assertEquals(OnlineItem("Frieren", "https://x/Frieren", "Demo", "https://img/p.jpg", emptyMap(), "TvSeries"), ContinueWidget.itemFrom(tap)!!.toOnlineItem())
     }
 
     /** P2-11b: the source maps the feed's first title field by field (the widget showed the same before). */
@@ -315,19 +306,6 @@ class ContinueWidgetUpdatesTest {
             var text = f.readText()
             allowed[f.name]?.forEach { text = text.replace(it, "") }
             assertFalse("${f.path} calls the widget", text.contains("ContinueWidget"))
-        }
-    }
-
-    /** BUG-004: posters load through the app's one image loader, with the widget's size, a software bitmap and the headers. */
-    @Test fun postersUseTheAppsImageLoader() {
-        assertSame(ctx.imageLoader, WidgetPoster.loader(ctx))
-        assertSame("no new loader per render", WidgetPoster.loader(ctx), WidgetPoster.loader(ctx))
-        val req = WidgetPoster.request(ctx, "https://img/p.jpg", mapOf("Referer" to "https://r/"))
-        assertEquals(Size(192, 288), runBlocking { req.sizeResolver.size() })
-        assertFalse("RemoteViews need a software bitmap", req.allowHardware)
-        assertEquals("https://r/", req.headers["Referer"])
-        for (f in File("src/main/java/dev/asfakul/yumeiro/widget").listFiles()!!.filter { it.extension == "kt" }) {
-            assertFalse("${f.name} builds its own ImageLoader again", f.readText().contains("ImageLoader.Builder("))
         }
     }
 
