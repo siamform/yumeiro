@@ -21,14 +21,31 @@ Restructure P2-9a (moved unchanged from `:app`, package `dev.asfakul.yumeiro.net
   session never reaches script sources (r55 SEC, r56 SEC3).
 - `InputStream.readAtMost(limit)` (`BoundedRead.kt`): `readNBytes` without API 33.
 
-Still in `:app/network`, moving in P2-9b/c: `SmartDns`, `DnsMessage`, `AutoBypassInterceptor`, `NetworkSettings` (DNS
-types with translated labels), `TmdbKey`, `NetworkParity`, `NetworkClient`, `AppProxy`, `Connectivity`, `ModernTls`;
-`YuWireGuard` goes to its own feature module.
+Restructure P2-9b (same package; only the app calls below became hooks):
+- `DnsProvider`, `DnsTransport`, `DnsMode`, `DnsConfig` (`DnsTypes.kt`, from `NetworkSettings.kt`). The saved names
+  and values are unchanged. The shown text (`label`, `description`, `summary`) comes from `DnsText.active`: English
+  (`englishLabel`, `englishDescription`) until the app sets its translations at start-up (`:app`'s `DnsTextTr`).
+- `SmartDns`: the app's DNS (system, automatic bypass, NBUG-6 fallback chain, DoH / DoT / plain). `DnsMessage` and
+  `DnsWireClient`: the RFC 1035 wire format for plain DNS and DNS-over-TLS.
+- `AutoBypassInterceptor`: retries once over encrypted DNS when a system-resolved host looks blocked.
+- `DnsEnvironment`: what those need from the app, set by the app object that owns it the first time it is used:
+  `ensureLoaded`, `settings`, `fallbackAllowed`, `saveBypass` (NetworkSettings), `online` (Connectivity), `log`
+  (start-up). The defaults are what those objects gave before then.
+- Public test seams (the app's Robolectric and device tests set them from another module): `SmartDns.system`,
+  `alternativeOverride`, `now`, `online`, `dohFactory`, `dohEndpoint`, `dohV4Factory`, `resetEnginesForTests`,
+  `AUTO_PROVIDERS`, `FALLBACK_ATTEMPT_MS`, `PARTIAL_ANSWER_MS`, `fallbackAttempts`, `fallbackMaxConcurrent`,
+  `sessionResolver` (read only), `isBogon`, `isIpLiteral`; `AutoBypassInterceptor.looksLikeBlocking`; `DnsMessage`.
+
+Still in `:app/network`, moving in P2-9c: `NetworkSettings` (saved prefs), `TmdbKey`, `NetworkParity`, `NetworkClient`,
+`AppProxy`, `Connectivity`, `ModernTls`; `YuWireGuard` goes to its own feature module.
 
 Rules: pure Kotlin/JVM, no Android calls, no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
-Dependencies: OkHttp (api, the interceptors' public types). Tests (JUnit 4 + MockWebServer, real calls on loopback):
-`CookieSafetyTest`, `RequestSafetyTest`, `SessionCookiesTest`, `BoundedReadTest`. `AddressRules` is also tested by
-`app/src/test/.../r74/R74CoreNetworkTest.kt`; the shared client's order is pinned by `NetworkClientOrderTest` in `:app`.
+Dependencies: OkHttp (api, the interceptors' public types), okhttp-dnsoverhttps (implementation). Tests (JUnit 4 +
+MockWebServer, real calls on loopback): `CookieSafetyTest`, `RequestSafetyTest`, `SessionCookiesTest`, `BoundedReadTest`,
+`DnsTypesTest`, `DnsEnvironmentTest`, `DnsWireClientTest`, `r34/FirewallRetryTest`, `r74/R74CoreNetworkTest` (the last
+three moved from `:app` with their code). The DNS behaviour tests that need the saved settings (`SmartDnsTest`,
+`Nbug6FallbackTest` and others) stay in `:app` with Robolectric; `DnsAppHooksTest` and `NetworkClientOrderTest` pin the
+app side.
 
 Next update: the rest of the client set-up (above); then the `ui/image/ImageHttp.kt` exception in
 `scripts/ci/layer_rules.sh` goes away.

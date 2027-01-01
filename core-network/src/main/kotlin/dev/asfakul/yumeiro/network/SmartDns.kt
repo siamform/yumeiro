@@ -23,7 +23,7 @@ private val RX_SMARTDNS_HOT_1 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
 enum class DnsSource { SYSTEM, ALTERNATIVE }
 
 /**
- * OkHttp [Dns] that follows [NetworkSettings.dns]:
+ * OkHttp [Dns] that follows the DNS settings ([DnsEnvironment.settings], the app's Settings → Network):
  *  - System DNS (default): system lookups. With [DnsConfig.auto] (default on) a host the network
  *    blocks (no answer, a sinkhole address, or connections reset after a system lookup) is
  *    resolved over DNS-over-HTTPS instead, rotating Cloudflare → Quad9 → Google, and remembered.
@@ -40,11 +40,11 @@ object SmartDns : Dns {
     private val lastSource = ConcurrentHashMap<String, DnsSource>()
     private val dohClients = ConcurrentHashMap<DnsProvider, Dns>()
 
-    /** Replaceable for tests. */
-    @Volatile internal var system: Dns = Dns.SYSTEM
-    @Volatile internal var alternativeOverride: ((String, DnsConfig) -> List<InetAddress>)? = null
-    @Volatile internal var now: () -> Long = System::currentTimeMillis
-    @Volatile internal var online: () -> Boolean = { Connectivity.online.value }
+    /** Replaceable for tests (public since restructure P2-9b: the app's tests set them from another module). */
+    @Volatile var system: Dns = Dns.SYSTEM
+    @Volatile var alternativeOverride: ((String, DnsConfig) -> List<InetAddress>)? = null
+    @Volatile var now: () -> Long = System::currentTimeMillis
+    @Volatile var online: () -> Boolean = { DnsEnvironment.online() }
 
     fun clearCache() { cache.clear(); systemFailures.clear(); lastSource.clear(); bypass.clear(); preferred = 0; resolverDownUntil.clear(); sessionResolver = null }
 
@@ -63,12 +63,12 @@ object SmartDns : Dns {
 
     override fun lookup(hostname: String): List<InetAddress> {
         val host = hostname.lowercase()
-        NetworkSettings.ensureLoaded()
-        val config = NetworkSettings.dns.value
+        DnsEnvironment.ensureLoaded()
+        val config = DnsEnvironment.settings()
         if (isIpLiteral(host)) return systemLookup(host)
         if (!config.usesAlternative) return when {
             isLocalName(host) -> systemLookup(host)
-            config.fallback && NetworkSettings.fallbackAllowed() -> fallbackLookup(host, config)
+            config.fallback && DnsEnvironment.fallbackAllowed() -> fallbackLookup(host, config)
             config.auto -> autoLookup(host)
             else -> systemLookup(host)
         }
@@ -99,7 +99,7 @@ object SmartDns : Dns {
     // region automatic bypass (System DNS + auto)
 
     /** Resolvers tried, in order, when the network's DNS blocks a host. */
-    internal val AUTO_PROVIDERS = listOf(DnsProvider.CLOUDFLARE, DnsProvider.QUAD9, DnsProvider.GOOGLE)
+    val AUTO_PROVIDERS = listOf(DnsProvider.CLOUDFLARE, DnsProvider.QUAD9, DnsProvider.GOOGLE)
     private const val BYPASS_MEMORY_MS = 12 * 60 * 60_000L
     private const val MAX_BYPASS_HOSTS = 200
     private val bypass = ConcurrentHashMap<String, Long>()
@@ -119,7 +119,7 @@ object SmartDns : Dns {
         bypass[h] = now()
         if (bypass.size > MAX_BYPASS_HOSTS) bypass.entries.sortedBy { it.value }.take(bypass.size - MAX_BYPASS_HOSTS).forEach { bypass.remove(it.key) }
         cache.remove(h)
-        runCatching { NetworkSettings.saveBypass(bypass.keys) }
+        runCatching { DnsEnvironment.saveBypass(bypass.keys) }
         return true
     }
 
@@ -163,7 +163,7 @@ object SmartDns : Dns {
         addresses.isNotEmpty() && !isLocalName(host) && addresses.all { isBogon(it) }
 
     // 22-Dec item 74: the rule lives in :core-network (AddressRules); same answers.
-    internal fun isBogon(a: InetAddress): Boolean = dev.asfakul.yumeiro.netrules.AddressRules.isBogon(a)
+    fun isBogon(a: InetAddress): Boolean = dev.asfakul.yumeiro.netrules.AddressRules.isBogon(a)
 
     /** LAN names (media servers, routers) legitimately resolve to private addresses. */
     internal fun isLocalName(host: String): Boolean = dev.asfakul.yumeiro.netrules.AddressRules.isLocalName(host)
@@ -178,15 +178,15 @@ object SmartDns : Dns {
      */
     internal val FALLBACK_CHAIN = listOf(DnsProvider.CLOUDFLARE, DnsProvider.QUAD9)
     /** Per attempt: connect, read and whole call, so one dead resolver costs at most this. */
-    internal const val FALLBACK_ATTEMPT_MS = 3_500L
+    const val FALLBACK_ATTEMPT_MS = 3_500L
 
     /** The resolver that answered after system DNS failed; used first until the network changes. */
-    @Volatile internal var sessionResolver: DnsProvider? = null
+    @Volatile var sessionResolver: DnsProvider? = null
         private set
     private val chainLock = Any()
     /** Test evidence: attempts made while walking the chain and the most that ever ran at once (must stay 1). */
-    internal val fallbackAttempts = java.util.concurrent.atomic.AtomicInteger()
-    internal val fallbackMaxConcurrent = java.util.concurrent.atomic.AtomicInteger()
+    val fallbackAttempts = java.util.concurrent.atomic.AtomicInteger()
+    val fallbackMaxConcurrent = java.util.concurrent.atomic.AtomicInteger()
     private val fallbackRunning = java.util.concurrent.atomic.AtomicInteger()
 
     /**
@@ -338,10 +338,10 @@ object SmartDns : Dns {
     }
 
     /** Test hook: replaces the real DNS-over-HTTPS clients. */
-    @Volatile internal var dohFactory: ((DnsProvider) -> Dns)? = null
+    @Volatile var dohFactory: ((DnsProvider) -> Dns)? = null
 
     /** Test hook (NBUG-6 blackhole test): the DoH URL and bootstrap IP literals of a provider. */
-    @Volatile internal var dohEndpoint: (DnsProvider) -> Pair<String, List<String>> = { it.dohUrl!! to it.bootstrap }
+    @Volatile var dohEndpoint: (DnsProvider) -> Pair<String, List<String>> = { it.dohUrl!! to it.bootstrap }
     private val bootstrapClients = ConcurrentHashMap<DnsProvider, OkHttpClient>()
     private val fallbackClients = ConcurrentHashMap<DnsProvider, Dns>()
 
@@ -378,10 +378,10 @@ object SmartDns : Dns {
     }
 
     /** LIVE-DNS-1 test hook: replaces the A-only DNS-over-HTTPS client. */
-    @Volatile internal var dohV4Factory: ((DnsProvider) -> Dns)? = null
+    @Volatile var dohV4Factory: ((DnsProvider) -> Dns)? = null
     private val v4Clients = ConcurrentHashMap<Pair<DnsProvider, Boolean>, Dns>()
     /** How long an answer with IPv6 only (its IPv4 request failed) is kept: short, so the next lookup asks again. */
-    internal const val PARTIAL_ANSWER_MS = 10_000L
+    const val PARTIAL_ANSWER_MS = 10_000L
 
     /** LIVE-DNS-1: A records only, on the same engine (shared dispatcher and pool, like [fallbackDoh]). */
     private fun v4Doh(provider: DnsProvider, quick: Boolean): Dns = dohV4Factory?.invoke(provider) ?: v4Clients.getOrPut(provider to quick) {
@@ -393,13 +393,13 @@ object SmartDns : Dns {
     }
 
     /** Tests: drop the built engines so a changed [dohEndpoint] takes effect. */
-    internal fun resetEnginesForTests() { dohClients.clear(); fallbackClients.clear(); bootstrapClients.clear(); v4Clients.clear() }
+    fun resetEnginesForTests() { dohClients.clear(); fallbackClients.clear(); bootstrapClients.clear(); v4Clients.clear() }
 
     private fun failure(host: String, config: DnsConfig, cause: Exception) =
         UnknownHostException("Unable to resolve host \"$host\" with system DNS or ${config.provider.label} (${config.transport.label}): ${cause.message}")
             .apply { initCause(cause) }
 
-    internal fun isIpLiteral(host: String): Boolean =
+    fun isIpLiteral(host: String): Boolean =
         host.matches(RX_SMARTDNS_HOT_1) || (host.contains(':') && host.all { it.isLetterOrDigit() || it == ':' || it == '.' || it == '[' || it == ']' || it == '%' })
 
     /** Resolves [host] with [config] right now, for the Settings "Test" button. */

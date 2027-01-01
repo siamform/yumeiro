@@ -45,6 +45,10 @@ class MTApplication : Application(), ImageLoaderFactory {
         dev.asfakul.yumeiro.l10n.AppLanguage.restarter = dev.asfakul.yumeiro.backup.Restart::now
         // F19: text made outside screens (messages, labels, notifications) in the picked language from the start.
         dev.asfakul.yumeiro.l10n.Tr.startProcess(dev.asfakul.yumeiro.l10n.AppLanguage.wrap(this), dev.asfakul.yumeiro.l10n.AppLanguage.saved(this))
+        // Restructure P2-9b: :core-network's DNS choices show the app's translations, made once like the labels before,
+        // and its bypass note goes to the system log as before.
+        dev.asfakul.yumeiro.network.DnsText.active = dev.asfakul.yumeiro.network.DnsTextTr
+        dev.asfakul.yumeiro.network.DnsEnvironment.log = { tag, line -> android.util.Log.i(tag, line) }
         // FF-LOAD: flags read without a context load the saved file (not the defaults); no disk read here.
         FeatureFlags.attach(this)
         // r44 N9: streamed Telegram video a closed or killed app left behind is deleted before Telegram opens.

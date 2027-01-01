@@ -29,15 +29,15 @@ object AutoBypassInterceptor : Interceptor {
             chain.proceed(request)
         } catch (e: IOException) {
             val host = request.url.host
-            val config = NetworkSettings.dns.value
+            val config = DnsEnvironment.settings()
             // NBUG-6: the automatic DNS fallback also reacts to a connection failure (its other trigger).
-            val eligible = (config.auto || config.fallback && NetworkSettings.fallbackAllowed()) && !config.usesAlternative &&
+            val eligible = (config.auto || (config.fallback && DnsEnvironment.fallbackAllowed())) && !config.usesAlternative &&
                 canRetry(request.method, e) &&
                 SmartDns.lastSourceFor(host) == DnsSource.SYSTEM &&
-                Connectivity.online.value &&
+                DnsEnvironment.online() &&
                 !chain.call().isCanceled()
             if (!eligible || !SmartDns.markBlocked(host)) throw e
-            android.util.Log.i("AutoBypass", "${e.javaClass.simpleName} on a system-resolved host: retrying over encrypted DNS")
+            DnsEnvironment.log("AutoBypass", "${e.javaClass.simpleName} on a system-resolved host: retrying over encrypted DNS")
             try { chain.proceed(request) } catch (retry: IOException) {
                 if (retry !== e) { retry.addSuppressed(e) }
                 throw retry
@@ -62,7 +62,7 @@ object AutoBypassInterceptor : Interceptor {
     }
 
     /** Failure shapes typical of DNS / SNI filtering (not plain timeouts on slow servers). */
-    internal fun looksLikeBlocking(e: IOException): Boolean {
+    fun looksLikeBlocking(e: IOException): Boolean {
         val chain = generateSequence<Throwable>(e) { it.cause }.take(6).toList()
         return chain.any { t ->
             t is ConnectException || t is NoRouteToHostException || t is SSLException ||

@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 object Connectivity {
     private val _online = MutableStateFlow(true)
     val online: StateFlow<Boolean> = _online.asStateFlow()
+
+    // Restructure P2-9b: :core-network's SmartDns and AutoBypassInterceptor read the signal through DnsEnvironment.
+    init { DnsEnvironment.online = { _online.value } }
     @Volatile private var started = false
 
     fun isOnline(c: Context): Boolean = runCatching {

@@ -22,8 +22,9 @@ import kotlin.random.Random
 /**
  * Minimal RFC 1035 DNS message encoder/decoder (A and AAAA only), used for plain DNS (UDP/TCP 53)
  * and DNS-over-TLS (RFC 7858). DNS-over-HTTPS uses OkHttp's own implementation.
+ * Public since restructure P2-9b: the app's SmartDns tests build and read messages with it from another module.
  */
-internal object DnsMessage {
+object DnsMessage {
     const val TYPE_A = 1
     const val TYPE_AAAA = 28
     private const val RCODE_NXDOMAIN = 3
