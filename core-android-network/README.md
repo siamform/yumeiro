@@ -35,9 +35,10 @@ loader). The Android behaviour stays tested in `:app` under Robolectric (`Connec
 `DefaultDnsBudgetTest`, the screen tests that set `overrideForTests`; the flag tests also check the start-up wiring)
 and on devices (`R58ModernTlsDeviceTest`).
 
-Still in `:app/network`, next slices of P2-9c: `AppProxy`
-(translated messages, `SecretBox`, `FeatureFlags`, `OnlineErrors`), `NetworkClient` (`DeviceClass`, `DiagNetwork`,
-`TmdbKey`), `TmdbKey`, `NetworkParity`; `YuWireGuard` goes to its own feature module.
+Still in `:app/network`, next slice (P2-9d): `AppProxy`
+(translated messages, `SecretBox`, `FeatureFlags`, `OnlineErrors`), `NetworkClient` (`DeviceClass`, `TmdbKey`;
+`DiagNetwork` is in `:core-android-diagnostics` since P2-10e), `TmdbKey`, `NetworkParity`; `YuWireGuard` goes to its
+own feature module.
 
 Rules: Android library; may use Android APIs; must not import app UI; depends on core modules only; no dependency on
 `:app` or any feature; no `"dev.asfakul.yumeiro.…"` strings in main sources (scripts/ci/module_rules.sh).
