@@ -67,3 +67,4 @@ include(":core-android-network")
 include(":core-android-diagnostics")
 // Restructure P2-11c-3: the first feature module (ADR-0001): the home-screen Continue Watching widget.
 include(":feature-widget")
+include(":feature-wireguard")

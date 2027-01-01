@@ -31,6 +31,14 @@ class SourceGuardTest {
         assertTrue(sources().any { rel(it) == "core-android-diagnostics/dev/asfakul/yumeiro/diagnostics/DiagLog.kt" })
     }
 
+    /** P2-9e (BUG-009 lesson): the feature modules are read too, with their module first in the path. */
+    @Test fun theFeatureModulesAreChecked() {
+        val names = SourceTree.feature.keys
+        for (m in listOf("feature-widget", "feature-wireguard")) assertTrue("$m is checked: $names", m in names)
+        assertTrue(sources().any { rel(it) == "feature-wireguard/dev/asfakul/yumeiro/network/YuWireGuard.kt" })
+        assertTrue(sources().any { rel(it) == "feature-widget/dev/asfakul/yumeiro/widget/ContinueWidget.kt" })
+    }
+
     @Test fun noEmptyCatchBlocks() {
         assertTrue("sources not found from ${File(".").absolutePath}", sources().size > 100)
         // Kotlin form only (`catch (e: Type) {}`): JavaScript kept in strings has no type and is not app code.

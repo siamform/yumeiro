@@ -435,6 +435,7 @@ dependencies {
   implementation(project(":core-android-diagnostics"))
   // Restructure P2-11c-3: the home-screen widget (the shell binds its contracts in di/AppGraph).
   implementation(project(":feature-widget"))
+  implementation(project(":feature-wireguard")) // P2-9e: YuWireGuard, WgConfig (the tunnel library comes with it)
   // Restructure P2-8: SafeJsonFile (same package); :app sets its logger hook in MTApplication.
   implementation(project(":core-storage"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
@@ -512,9 +513,9 @@ dependencies {
   implementation(libs.okhttp.dnsoverhttps)
   implementation(libs.okhttp.brotli)
   implementation(libs.okhttp.zstd)
-  // r58 item 33: Conscrypt (TLS 1.3 and current ciphers on Android 7–9) and the user's own WireGuard config.
+  // r58 item 33: Conscrypt (TLS 1.3 and current ciphers on Android 7–9). The user's own WireGuard config moved to
+  // :feature-wireguard (P2-9e), which brings the tunnel library.
   implementation(libs.conscrypt.android)
-  implementation(libs.wireguard.tunnel)
 
   // Online: runs CloudStream-compatible extensions (MainAPI providers / extractors).
   implementation(libs.cloudstream.library)
