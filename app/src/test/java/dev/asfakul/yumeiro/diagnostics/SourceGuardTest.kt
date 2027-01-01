@@ -10,15 +10,36 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Item 70 (spec D): two code rules, checked over the app's own Kotlin sources.
+ * Item 70 (spec D): two code rules, checked over the app's own Kotlin sources and, since restructure P2-10d, the
+ * core modules' sources too (code moved out of :app in P2-1…P2-10 had left both checks).
  *  1. No empty catch block: a caught error is recorded (DiagLog) or the block says why nothing is needed.
  *  2. runBlocking only where an API forces a blocking call and the thread is known (the list below, with the reason);
  *     anything new goes through [OffMain.block], which names a main-thread wait in DiagLog.
  */
 class SourceGuardTest {
     private val root = File("src/main/java")
-    private fun sources() = root.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
-    private fun rel(f: File) = f.relativeTo(root).path.replace('\\', '/')
+
+    /** Restructure P2-10d: every core-* / core-android-* module's main sources (Gradle runs :app's tests in app/). */
+    private val coreRoots: Map<String, File> = File("..").listFiles { f -> f.isDirectory && f.name.startsWith("core-") }.orEmpty()
+        .sortedBy { it.name }.associate { it.name to File(it, "src/main/kotlin") }.filterValues { it.isDirectory }
+
+    private fun sources() = (listOf(root) + coreRoots.values).flatMap { r -> r.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }
+
+    /** App files as before (`dev/…`); core files with their module first (`core-network/dev/…`), so keys never clash. */
+    private fun rel(f: File): String {
+        val core = coreRoots.entries.firstOrNull { f.startsWith(it.value) }
+        val path = if (core != null) core.key + "/" + f.relativeTo(core.value).path else f.relativeTo(root).path
+        return path.replace('\\', '/')
+    }
+
+    @Test fun theCoreModulesAreChecked() {
+        val names = coreRoots.keys
+        assertTrue("core modules not found from ${File(".").absolutePath}: $names", names.size >= 14)
+        for (m in listOf("core-network", "core-android-network", "core-android-diagnostics", "core-common")) {
+            assertTrue("$m is checked", m in names)
+        }
+        assertTrue(sources().any { rel(it) == "core-android-diagnostics/dev/asfakul/yumeiro/diagnostics/DiagLog.kt" })
+    }
 
     @Test fun noEmptyCatchBlocks() {
         assertTrue("sources not found from ${File(".").absolutePath}", sources().size > 100)
@@ -30,7 +51,7 @@ class SourceGuardTest {
 
     @Test fun runBlockingOnlyWhereAllowed() {
         val call = Regex("""(?<![\w.])(kotlinx\.coroutines\.)?runBlocking\s*[({]""")
-        val counts = sources().filter { rel(it) != "dev/asfakul/yumeiro/diagnostics/OffMain.kt" }.associate { f ->
+        val counts = sources().filter { !rel(it).endsWith("dev/asfakul/yumeiro/diagnostics/OffMain.kt") }.associate { f ->
             rel(f) to f.readLines().filterNot { l -> l.trimStart().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("import") } }
                 .sumOf { l -> call.findAll(l).count() }
         }.filterValues { it > 0 }
