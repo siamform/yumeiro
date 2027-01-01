@@ -98,16 +98,22 @@ class L10nGuardTest {
 
     private fun placeholders(s: String) = Regex("%(\\d+)\\$[sd]").findAll(s).map { it.value }.toSortedSet()
 
+    /** P2-11c-1: in every module that ships strings, each translated file is checked against that module's English file. */
     @Test fun translationsKeepKeysAndPlaceholders() {
-        val en = strings(File(res, "values/strings.xml"))
-        val dirs = res.listFiles()!!.filter { it.name.startsWith("values-") && File(it, "strings.xml").exists() }
-        assertTrue("translated languages exist", dirs.isNotEmpty())
         val bad = ArrayList<String>()
-        for (d in dirs) for ((k, v) in strings(File(d, "strings.xml"))) {
-            val e = en[k]
-            if (e == null) bad += "${d.name}: $k is not in the English file"
-            else if (placeholders(e) != placeholders(v)) bad += "${d.name}: $k placeholders ${placeholders(v)} ≠ ${placeholders(e)}"
+        var translated = 0
+        for (root in ResRoots.all) {
+            if (!File(root, "values/strings.xml").isFile) continue
+            val en = strings(File(root, "values/strings.xml"))
+            val dirs = root.listFiles().orEmpty().filter { it.name.startsWith("values-") && File(it, "strings.xml").exists() }
+            translated += dirs.size
+            for (d in dirs) for ((k, v) in strings(File(d, "strings.xml"))) {
+                val e = en[k]
+                if (e == null) bad += "${root.path}/${d.name}: $k is not in the English file"
+                else if (placeholders(e) != placeholders(v)) bad += "${root.path}/${d.name}: $k placeholders ${placeholders(v)} ≠ ${placeholders(e)}"
+            }
         }
+        assertTrue("translated languages exist", translated > 0)
         assertEquals(bad.take(20).joinToString("\n"), 0, bad.size)
     }
 
