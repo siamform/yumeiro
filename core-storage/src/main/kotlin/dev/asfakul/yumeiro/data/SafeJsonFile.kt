@@ -22,9 +22,13 @@ import java.io.FileOutputStream
  * [read] now tries the file, then a leftover `.tmp`, and keeps an unreadable file as `<name>.bad`
  * before the store starts over. [write] goes through a synced temp file and never deletes the old
  * copy before the new one is in place.
+ *
+ * Restructure P2-8: moved unchanged from `:app` into `:core-storage` (pure Kotlin). The two log calls it made
+ * (Android's log and the app's diagnostics log) are now one [logger] hook, set by `:app` in `MTApplication.onCreate`.
  */
 object SafeJsonFile {
-    private const val TAG = "SafeJsonFile"
+    /** Where the notes go (recovered file, kept bad copy). Null: dropped, as before when both logs failed. */
+    @Volatile var logger: ((String) -> Unit)? = null
 
     /** What [read] found; [recoveredFrom] names the file used when it wasn't the main one. */
     data class Result<T>(val value: T?, val recoveredFrom: String? = null, val keptBadCopy: Boolean = false)
@@ -69,7 +73,6 @@ object SafeJsonFile {
     }
 
     private fun log(line: String) {
-        runCatching { android.util.Log.w(TAG, line) }
-        runCatching { dev.asfakul.yumeiro.diagnostics.DiagLog.log(dev.asfakul.yumeiro.diagnostics.DiagLog.Cat.STORAGE, "saved file", line, key = line.take(60)) }
+        runCatching { logger?.invoke(line) }
     }
 }

@@ -50,6 +50,8 @@ include(":core-error")
 include(":core-circuit-breaker")
 include(":core-diagnostics")
 include(":core-network")
+// Restructure P2-8: pure file storage (SafeJsonFile: personal-data JSON files, read with recovery, written atomically).
+include(":core-storage")
 // Restructure Phase 1 (owner prompt 006): new, empty foundation modules.
 include(":core-feature-flag")
 include(":core-android-performance")

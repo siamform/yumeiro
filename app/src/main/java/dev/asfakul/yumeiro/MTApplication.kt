@@ -29,6 +29,9 @@ class MTApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         // The helper process that restarts the app after a restore does nothing else.
         if (dev.asfakul.yumeiro.backup.Restart.isRestartProcess(this)) return
+        // Restructure P2-8: SafeJsonFile is in :core-storage (pure Kotlin); its notes go to both logs, as before, set
+        // before the restore below or any store reads a file.
+        dev.asfakul.yumeiro.data.SafeJsonFile.logger = dev.asfakul.yumeiro.data.SafeJsonFileLog::write
         // Round 12: a staged restore / reset is applied before anything reads a setting or file.
         // Restructure P2-2: the RESTORE phase of the start-up registry (startup/AppStartup.kt), first of all.
         dev.asfakul.yumeiro.startup.AppStartup.restore(this)
