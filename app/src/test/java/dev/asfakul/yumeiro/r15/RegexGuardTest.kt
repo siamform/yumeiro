@@ -79,10 +79,10 @@ class RegexGuardTest {
         val listed = dev.asfakul.yumeiro.text.RegexWarmup.CLASSES.toSet()
         val holders = patternHolders()
         val missing = holders.filterKeys { it !in listed }
-        assertTrue("Add these to RegexWarmup.CLASSES:\n" + missing.entries.joinToString("\n") { "\"${it.key}\", // ${it.value}" }, missing.isEmpty())
+        assertTrue("Add these to the owning package's <Package>PatternHolders list and a -keepnames line to app/proguard-pattern-holders.pro (P2-3, BUG-008):\n" + missing.entries.joinToString("\n") { "\"${it.key}\", // ${it.value}" }, missing.isEmpty())
         // Every listed name must be a real class, or the warm-up silently skips it.
         val bad = listed.filter { runCatching { Class.forName(it, false, javaClass.classLoader) }.isFailure }
-        assertTrue("RegexWarmup.CLASSES names that do not exist: $bad", bad.isEmpty())
+        assertTrue("PatternHolders names that do not exist: $bad", bad.isEmpty())
     }
 
     private val typeName = Regex("""\b(?:object|class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)""")
