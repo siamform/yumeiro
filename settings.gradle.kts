@@ -69,6 +69,9 @@ include(":core-android-diagnostics")
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).
 include(":feature-adchain")
+// Restructure P2-17: live scores and fixtures (SportsScores, SportsPicks; same package as before; the screens stay in
+// :app).
+include(":feature-sports")
 // Restructure P2-12: the profile statistics (ActivityLog, StatsMath; same package as before).
 include(":feature-stats")
 // Restructure P2-15: the phone-to-TV sync protocol (TvSync; same package as before; TvSyncLink stays in :app).

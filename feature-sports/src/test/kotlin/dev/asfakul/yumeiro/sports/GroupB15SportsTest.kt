@@ -3,9 +3,8 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
-package dev.asfakul.yumeiro.groups
+package dev.asfakul.yumeiro.sports
 
-import dev.asfakul.yumeiro.sports.SportsScores
 import dev.asfakul.yumeiro.sports.SportsScores.Sport
 import dev.asfakul.yumeiro.sports.SportsScores.State
 import org.junit.Assert.assertEquals
@@ -21,7 +20,7 @@ import java.time.LocalDate
 
 /**
  * B15: the Sports page reads real answers saved from ESPN and TheSportsDB on 2026-11-27/28
- * (app/src/test/resources/sports). Nothing here is made up: every expected value was read from those files.
+ * (src/test/resources/sports; moved with the code from :app in restructure P2-17). Nothing here is made up: every expected value was read from those files.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -126,16 +125,5 @@ class GroupB15SportsTest {
         assertNull(SportsScores.refreshEveryMs(null, day))
         assertTrue(SportsScores.espnUrl(Sport.CRICKET, day).contains("sport=cricket&dates=20261127"))
         assertTrue(SportsScores.sportsDbUrl(Sport.HOCKEY, day).endsWith("d=2026-11-27&s=Ice%20Hockey"))
-    }
-
-    @Test fun sportsHasItsOwnRouteAndLightsItsOwnShortcut() {
-        val nav = dev.asfakul.yumeiro.ui.navigation.NavActive
-        val route = dev.asfakul.yumeiro.ui.navigation.Screen.Sports.route
-        val st = dev.asfakul.yumeiro.ui.navigation.NavActive.State(route, "live", "device")
-        assertTrue(nav.matches("shortcut:sports", st))
-        assertFalse("Live TV is not lit on Sports", nav.matches("shortcut:live", st))
-        assertEquals("shortcut:sports", nav.active(st, null, "videos", listOf("home", "videos", "shortcut:live", "shortcut:sports")))
-        assertEquals(dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.SPORTS, dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut.of("sports"))
-        assertFalse(nav.isImmersive(route))
     }
 }

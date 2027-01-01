@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">Máy chủ đẩy đã phản hồi HTTP %1$s</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Hiển thị nhanh trong khi Yumeiro kiểm tra các tập mới</string>
     <string name="checking_for_new_episodes">Đang kiểm tra các tập mới</string>
-    <string name="american_football">Bóng bầu dục Mỹ</string>
-    <string name="ice_hockey">Húc côn cầu trên băng</string>
     <string name="cast">Truyền phát</string>
     <string name="keep_honorifics_san_senpai">Giữ nguyên kính ngữ (-san, senpai…)</string>
     <string name="sources">%1$s nguồn</string>

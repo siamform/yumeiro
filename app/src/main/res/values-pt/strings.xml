@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">O servidor de notificações respondeu HTTP %1$s</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Exibido brevemente enquanto o Yumeiro verifica novos episódios</string>
     <string name="checking_for_new_episodes">Verificando novos episódios</string>
-    <string name="american_football">Futebol Americano</string>
-    <string name="ice_hockey">Hóquei no Gelo</string>
     <string name="cast">Transmitir</string>
     <string name="keep_honorifics_san_senpai">Manter honoríficos (-san, senpai…)</string>
     <string name="sources">%1$s fontes</string>

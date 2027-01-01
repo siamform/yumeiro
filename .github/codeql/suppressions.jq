@@ -101,6 +101,9 @@ def suppressed:
     # Restructure P2-16: item 13's file moved to :feature-watch-together (same reasoning; the old path stays above).
     or (($r == "java/android/missing-certificate-pinning")
       and ($u == "feature-watch-together/src/main/kotlin/dev/asfakul/yumeiro/watch/WatchTogether.kt"))
+    # Restructure P2-17: item 11's sports/SportsScores.kt moved to :feature-sports (same reasoning; the old path stays above).
+    or (($r == "java/android/missing-certificate-pinning")
+      and ($u == "feature-sports/src/main/kotlin/dev/asfakul/yumeiro/sports/SportsScores.kt"))
     or (($r == "java/android/websettings-javascript-enabled")
       and (($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/settings/YouTubeAccountScreen.kt")
         or ($u == "app/src/main/java/dev/asfakul/yumeiro/ui/screens/online/BrowserCheckHost.kt")

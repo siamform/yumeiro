@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">পুশ সার্ভার HTTP %1$s উত্তর দিয়েছে</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Yumeiro নতুন এপিসোড খোঁজার সময় অল্পক্ষণ দেখানো হয়</string>
     <string name="checking_for_new_episodes">নতুন এপিসোড খোঁজা হচ্ছে</string>
-    <string name="american_football">আমেরিকান ফুটবল</string>
-    <string name="ice_hockey">আইস হকি</string>
     <string name="cast">কাস্ট</string>
     <string name="keep_honorifics_san_senpai">সম্মানসূচক শব্দ রাখুন (-san, senpai…)</string>
     <string name="sources">%1$sটি সোর্স</string>

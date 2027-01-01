@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">Der Push-Server hat mit HTTP %1$s geantwortet</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Wird kurz angezeigt, während Yumeiro nach neuen Folgen sucht</string>
     <string name="checking_for_new_episodes">Suche nach neuen Folgen</string>
-    <string name="american_football">American Football</string>
-    <string name="ice_hockey">Eishockey</string>
     <string name="cast">Übertragen</string>
     <string name="keep_honorifics_san_senpai">Höflichkeitssuffixe beibehalten (-san, senpai…)</string>
     <string name="sources">%1$s Quellen</string>

@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">推送服务器返回 HTTP %1$s</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Yumeiro 检查新剧集时简短显示</string>
     <string name="checking_for_new_episodes">正在检查新剧集</string>
-    <string name="american_football">美式橄榄球</string>
-    <string name="ice_hockey">冰球</string>
     <string name="cast">投屏</string>
     <string name="keep_honorifics_san_senpai">保留尊称（-san、senpai 等）</string>
     <string name="sources">%1$s 个来源</string>

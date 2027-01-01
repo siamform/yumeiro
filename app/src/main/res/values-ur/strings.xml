@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">پش سرور نے HTTP %1$s کا جواب دیا</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Yumeiro نئی اقساط چیک کرتے وقت مختصر طور پر دکھایا جاتا ہے</string>
     <string name="checking_for_new_episodes">نئی اقساط چیک کی جا رہی ہیں</string>
-    <string name="american_football">امریکن فٹ بال</string>
-    <string name="ice_hockey">آئس ہاکی</string>
     <string name="cast">کاسٹ</string>
     <string name="keep_honorifics_san_senpai">عزت افزایی نام رکھیں (-san, senpai…)</string>
     <string name="sources">%1$s سورسز</string>

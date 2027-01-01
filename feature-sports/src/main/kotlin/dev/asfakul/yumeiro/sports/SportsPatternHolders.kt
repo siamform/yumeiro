@@ -10,9 +10,10 @@ import dev.asfakul.yumeiro.text.PatternHolders
 /**
  * Restructure P2-3: the classes of the `sports` package whose static initialiser compiles patterns, warmed off the main
  * thread by [dev.asfakul.yumeiro.text.RegexWarmup]. RegexGuardTest keeps the app-wide set complete, and each name needs
- * a `-keepnames` line in app/proguard-pattern-holders.pro (BUG-008, PatternHoldersTest checks both).
+ * a `-keepnames` line in app/proguard-pattern-holders.pro (BUG-008, PatternHoldersTest checks both). Public since P2-17
+ * (the module move): RegexWarmup in :app lists it.
  */
-internal object SportsPatternHolders : PatternHolders {
+object SportsPatternHolders : PatternHolders {
     override val owner = "sports"
 
     override val classNames = listOf(

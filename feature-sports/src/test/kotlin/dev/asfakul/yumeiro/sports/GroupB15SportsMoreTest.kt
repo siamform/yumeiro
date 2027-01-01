@@ -3,14 +3,11 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
-package dev.asfakul.yumeiro.groups
+package dev.asfakul.yumeiro.sports
 
 import androidx.test.core.app.ApplicationProvider
-import dev.asfakul.yumeiro.sports.SportsScores
 import dev.asfakul.yumeiro.sports.SportsScores.Sport
 import dev.asfakul.yumeiro.sports.SportsScores.State
-import dev.asfakul.yumeiro.stream.LiveChannelFeed
-import dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -29,8 +26,8 @@ import java.time.LocalDate
 
 /**
  * B15 second pass: volleyball and handball, the match page (score by period, statistics, key moments, each
- * team's last games), the polite cache / rate-limit rules and Sports → Watch. Every expected value was read from
- * real ESPN / TheSportsDB answers saved on 2026-11-28 (app/src/test/resources/sports; the espn_summary_* files
+ * team's last games), the polite cache / rate-limit rules. (Sports → Watch needs the app: it stays in :app as GroupB15SportsWatchTest.) Every expected value was read from
+ * real ESPN / TheSportsDB answers saved on 2026-11-28 (src/test/resources/sports, moved from :app in restructure P2-17; the espn_summary_* files
  * keep only the keys the app reads).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -200,16 +197,5 @@ class GroupB15SportsMoreTest {
         server.enqueue(ok(res("sportsdb_soccer.json")))
         val b = SportsScores.load(ctx, Sport.FOOTBALL, day.plusDays(1), today = day).getOrThrow()
         assertTrue(b.fallback); assertEquals(SportsScores.Source.SPORTSDB, b.source)
-    }
-
-    @Test fun watchSports_picksTheUsersOwnSportsChannels() {
-        fun ch(name: String, group: String?, genre: String? = null) = dev.asfakul.yumeiro.stream.StreamRequest(url = "https://x/$name.m3u8", title = name, group = group, genre = genre)
-        val withGroup = LiveChannelFeed.build(listOf("p"), mapOf("p" to listOf(ch("a", "News"), ch("b", "Sports"), ch("c", "Sports"))))
-        assertEquals(StreamLaunch.SportsPick(group = "Sports"), StreamLaunch.sportsFilter(withGroup, genreChips = false))
-        val withGenre = LiveChannelFeed.build(listOf("p"), mapOf("p" to listOf(ch("a", "US", "News"), ch("b", "UK", "Sport"))))
-        assertEquals(StreamLaunch.SportsPick(genre = "Sport"), StreamLaunch.sportsFilter(withGenre, genreChips = true))
-        val none = LiveChannelFeed.build(listOf("p"), mapOf("p" to listOf(ch("a", "News"))))
-        assertEquals(StreamLaunch.SportsPick(query = "sport"), StreamLaunch.sportsFilter(none, genreChips = false))
-        StreamLaunch.watchSports(); assertTrue(StreamLaunch.takeSports()); assertFalse(StreamLaunch.takeSports())
     }
 }

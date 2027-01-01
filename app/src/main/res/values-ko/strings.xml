@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">푸시 서버가 HTTP %1$s(으)로 응답했습니다</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Yumeiro에서 새 에피소드를 확인하는 동안 잠시 표시됩니다</string>
     <string name="checking_for_new_episodes">새 에피소드 확인 중</string>
-    <string name="american_football">미식축구</string>
-    <string name="ice_hockey">아이스하키</string>
     <string name="cast">캐스트</string>
     <string name="keep_honorifics_san_senpai">호칭 유지(-상, 선배 등)</string>
     <string name="sources">%1$s개의 소스</string>

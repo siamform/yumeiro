@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">เซิร์ฟเวอร์พุชตอบกลับด้วย HTTP %1$s</string>
     <string name="shown_briefly_while_yumeiro_checks_for">แสดงชั่วครู่ในขณะที่ Yumeiro ตรวจสอบตอนใหม่</string>
     <string name="checking_for_new_episodes">กำลังตรวจสอบตอนใหม่</string>
-    <string name="american_football">อเมริกันฟุตบอล</string>
-    <string name="ice_hockey">ฮอกกี้น้ำแข็ง</string>
     <string name="cast">แคสต์</string>
     <string name="keep_honorifics_san_senpai">คงคำลงท้าย (เช่น -ซัง, เซมไพ…)</string>
     <string name="sources">%1$s แหล่งที่มา</string>

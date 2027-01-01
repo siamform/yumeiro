@@ -15,7 +15,6 @@ import dev.asfakul.yumeiro.sports.SportsScores
 import dev.asfakul.yumeiro.ui.screens.stream.SportsMatchSheet
 import dev.asfakul.yumeiro.ui.screens.stream.StreamLaunch
 import dev.asfakul.yumeiro.ui.theme.MTPlayerTheme
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -27,24 +26,13 @@ import org.robolectric.annotation.Config
 
 /**
  * r36 C1 (Form 1): Sports › Where to watch lists each country's broadcasters (ESPN geoBroadcasts and the match page),
- * every name opens Live TV on a channel search for it, and the share text carries the full list.
+ * every name opens Live TV on a channel search for it, and the share text carries the full list. The parsing test
+ * (geoBroadcasts and the match page) moved to :feature-sports as SportsBroadcastsTest in restructure P2-17.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class SportsWhereToWatchTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
-
-    @Test fun geoBroadcastsAndTheMatchPageAreRead() {
-        val e = JSONObject("""{"broadcasts":[{"type":"TV","name":"USA Net"}],
-            "geoBroadcasts":[{"type":{"shortName":"TV"},"media":{"shortName":"Sky Sports"}},{"type":{"shortName":"Streaming"},"media":{"shortName":"Peacock"}},{"type":{"shortName":"TV"},"media":{"shortName":"usa net"}}]}""")
-        assertEquals(listOf(SportsScores.Broadcast("USA Net", false), SportsScores.Broadcast("Sky Sports", false), SportsScores.Broadcast("Peacock", true)),
-            SportsScores.broadcasts(e))
-        val summary = """{"header":{"competitions":[{"broadcasts":[{"names":["NBC","Telemundo"]}]}]},
-            "broadcasts":[{"type":{"shortName":"TV"},"media":{"shortName":"beIN SPORTS"}}]}"""
-        val d = SportsScores.parseDetail(summary, "1", 0L)
-        assertEquals(listOf("beIN SPORTS", "NBC", "Telemundo"), d.watch.map { it.name })
-        assertEquals(listOf("USA Net", "beIN SPORTS"), SportsScores.merge(listOf(SportsScores.Broadcast("USA Net", false)), d.watch.take(1) + SportsScores.Broadcast("usa net", false)).map { it.name })
-    }
 
     @Test fun aBroadcasterBecomesAChannelSearch() {
         assertEquals("ESPN", SportsScores.channelQuery("ESPN+"))

@@ -3496,8 +3496,6 @@
     <string name="the_push_server_answered_http">The push server answered HTTP %1$s</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Shown briefly while Yumeiro checks for new episodes</string>
     <string name="checking_for_new_episodes">Checking for new episodes</string>
-    <string name="american_football">American Football</string>
-    <string name="ice_hockey">Ice Hockey</string>
     <string name="cast">Cast</string>
     <string name="keep_honorifics_san_senpai">Keep honorifics (-san, senpai…)</string>
     <string name="sources">%1$s sources</string>

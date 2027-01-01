@@ -3,12 +3,9 @@
  * Licensed under the GNU General Public License v3.0 or later. See LICENSE and TRADEMARKS.md.
  * Do not remove or alter this notice.
  */
-package dev.asfakul.yumeiro.r34
+package dev.asfakul.yumeiro.sports
 
-import dev.asfakul.yumeiro.sports.SportsPicks
-import dev.asfakul.yumeiro.sports.SportsScores
 import dev.asfakul.yumeiro.sports.SportsScores.Sport
-import dev.asfakul.yumeiro.sports.SportsShare
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

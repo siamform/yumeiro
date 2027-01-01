@@ -3497,8 +3497,6 @@
     <string name="the_push_server_answered_http">Pelayan tolak menjawab HTTP %1$s</string>
     <string name="shown_briefly_while_yumeiro_checks_for">Dipaparkan sebentar semasa Yumeiro menyemak episod baharu</string>
     <string name="checking_for_new_episodes">Menyemak episod baharu</string>
-    <string name="american_football">Bola Sepak Amerika</string>
-    <string name="ice_hockey">Hoki Ais</string>
     <string name="cast">Cast</string>
     <string name="keep_honorifics_san_senpai">Kekalkan gelaran kehormat (-san, senpai…)</string>
     <string name="sources">%1$s sumber</string>
