@@ -19,6 +19,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
+/** r31c (`4c3d40cf`) moved the Settings gear into the dock with the description "Settings"; builds before it say "Open Settings". */
+private val SETTINGS_GEAR: java.util.regex.Pattern = java.util.regex.Pattern.compile("Open Settings|Settings")
+
 /**
  * NAV-2 (owner list 2) on a real device: "a Settings sub-page shows the old page for about 2 s".
  *
@@ -65,15 +68,15 @@ class Nav2PageSwapDeviceTest {
         inst.targetContext.startActivity(i)
         device.wait(Until.hasObject(By.pkg(pkg).depth(0)), 60_000)
         // A fresh install opens on the welcome guide (several pages); one-time prompts may follow. Tap past them
-        // the way a user does until the Home top bar (its Settings button) is there.
+        // the way a user does until the Settings gear (in the dock since r31c) is there.
         val end = SystemClock.uptimeMillis() + 120_000
-        while (SystemClock.uptimeMillis() < end && device.findObject(By.desc("Open Settings")) == null) {
+        while (SystemClock.uptimeMillis() < end && device.findObject(By.desc(SETTINGS_GEAR)) == null) {
             val o = PAST.firstNotNullOfOrNull { device.findObject(By.text(it)) }
             if (o != null) runCatching { o.click() } else device.pressBack().also { SystemClock.sleep(400) }
             SystemClock.sleep(1_500)
             if (device.currentPackageName != pkg) inst.targetContext.startActivity(i)
         }
-        if (device.findObject(By.desc("Open Settings")) == null) {
+        if (device.findObject(By.desc(SETTINGS_GEAR)) == null) {
             val out = java.io.ByteArrayOutputStream(); runCatching { device.dumpWindowHierarchy(out) }
             log("no Settings button; screen: " + out.toString().take(3_000))
         }
@@ -88,7 +91,7 @@ class Nav2PageSwapDeviceTest {
         val end = SystemClock.uptimeMillis() + 90_000
         while (SystemClock.uptimeMillis() < end) {
             if (device.hasObject(By.text("Look & feel"))) return true
-            val gear = device.findObject(By.desc("Open Settings"))
+            val gear = device.findObject(By.desc(SETTINGS_GEAR))
             if (gear != null) {
                 runCatching { gear.click() }
                 if (device.wait(Until.hasObject(By.text("Look & feel")), 6_000) == true) return true

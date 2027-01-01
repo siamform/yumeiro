@@ -10,6 +10,9 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 
+/** r31c (`4c3d40cf`) moved the Settings gear into the dock with the description "Settings"; builds before it say "Open Settings". */
+private val SETTINGS_GEAR: java.util.regex.Pattern = java.util.regex.Pattern.compile("Open Settings|Settings")
+
 /** User paths shared by the benchmark and the profile generator (no test tags in release builds). */
 internal object Journeys {
     /**
@@ -113,11 +116,11 @@ internal object Journeys {
         "Sources", "Source status", "Telegram", "Websites", "Tracking", "Watch together", "Notifications",
         "Background & battery")
 
-    /** Opens Settings home from Home (gear, description "Open Settings"), closing a late prompt first. */
+    /** Opens Settings home from Home (gear, description "Settings" — "Open Settings" before r31c), closing a late prompt first. */
     fun openSettings(device: UiDevice): Boolean {
         repeat(20) {
             if (device.hasObject(By.text("Look & feel"))) return true
-            device.findObject(By.desc("Open Settings"))?.let { g ->
+            device.findObject(By.desc(SETTINGS_GEAR))?.let { g ->
                 runCatching { g.click() }
                 if (device.wait(Until.hasObject(By.text("Look & feel")), 6_000) == true) return true
             }
