@@ -29,6 +29,10 @@ class MTApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         // The helper process that restarts the app after a restore does nothing else.
         if (dev.asfakul.yumeiro.backup.Restart.isRestartProcess(this)) return
+        // Restructure P2-10c: DiagLog is in :core-android-diagnostics; a logged error still counts against its feature's
+        // health (22-Dec item 72 B). First of all, so errors of the restore below count; earlier ones waited in DiagLog.
+        // A lambda, not FeatureContainment::noteError, so FeatureContainment still starts on its first error, as before.
+        dev.asfakul.yumeiro.diagnostics.DiagLog.setErrorSink { where, error, at -> dev.asfakul.yumeiro.diagnostics.FeatureContainment.noteError(where, error, at) }
         // Restructure P2-8: SafeJsonFile is in :core-storage (pure Kotlin); its notes go to both logs, as before, set
         // before the restore below or any store reads a file.
         dev.asfakul.yumeiro.data.SafeJsonFile.logger = dev.asfakul.yumeiro.data.SafeJsonFileLog::write

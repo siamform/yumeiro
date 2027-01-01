@@ -7,6 +7,8 @@ package dev.asfakul.yumeiro.diagnostics
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
+import dev.asfakul.yumeiro.security.core.Redaction
 import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
@@ -42,6 +44,10 @@ object DiagLog {
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "yu-diag").apply { priority = Thread.MIN_PRIORITY; isDaemon = true } }
     @Volatile private var file: File? = null
     private val pendingWrites = java.util.concurrent.atomic.AtomicInteger(0)
+    /** Errors logged before [setErrorSink] kept at most (start-up only; a normal start logs none). */
+    const val MAX_PENDING = 100
+    @Volatile private var errorSink: ((String, Throwable, Long) -> Unit)? = null
+    private val pendingErrors = ArrayList<PendingError>()
 
     /**
      * Application.onCreate, after CrashLog.install: reads what earlier runs left (background thread).
@@ -64,8 +70,8 @@ object DiagLog {
     }
 
     /** Tests only: Robolectric keeps the same files dir (and this object) across tests, so a test can install again. */
-    @androidx.annotation.VisibleForTesting
-    internal fun forgetInstall() = synchronized(ring) { file = null }
+    @VisibleForTesting
+    fun forgetInstall() = synchronized(ring) { file = null }
 
     private fun mergeOnDisk(f: File, before: List<Event>) {
         run {
@@ -80,7 +86,8 @@ object DiagLog {
     }
 
     /** Pure: what the file holds after the merge: the old file, then the events logged before install. */
-    internal fun merged(old: List<Event>, before: List<Event>): List<Event> = (old + before).takeLast(KEEP)
+    @VisibleForTesting
+    fun merged(old: List<Event>, before: List<Event>): List<Event> = (old + before).takeLast(KEEP)
 
     /**
      * Records one event. [key] throttles repeats (the same key at most once per 30 s, e.g. one host failing on
@@ -108,9 +115,40 @@ object DiagLog {
 
     fun error(where: String, error: Throwable, cat: Cat = Cat.ERROR) {
         log(cat, where, error.javaClass.simpleName + (error.message?.let { ": $it" } ?: ""), key = where + "|" + error.javaClass.name)
-        // 22-Dec item 72 B: the error counts against its own feature's health only.
-        FeatureContainment.noteError(where, error)
+        // 22-Dec item 72 B: the error counts against its own feature's health only (FeatureContainment, through the sink).
+        val sink = errorSink ?: synchronized(pendingErrors) {
+            errorSink ?: run {
+                if (pendingErrors.size < MAX_PENDING) pendingErrors.add(PendingError(where, error, System.currentTimeMillis()))
+                null
+            }
+        }
+        sink?.invoke(where, error, System.currentTimeMillis())
     }
+
+    /**
+     * Restructure P2-10c: DiagLog moved to :core-android-diagnostics, and FeatureContainment (the feature health)
+     * stays in :app, so [error] reaches it through this sink: `(where, error, at)`. :app sets it first thing in
+     * MTApplication.onCreate. An error logged before that (a provider, the restore) waits here, at most
+     * [MAX_PENDING], and is handed over with its own time when the sink is set, so it still counts, as before.
+     * Set once; a second call replaces the sink.
+     */
+    fun setErrorSink(sink: (String, Throwable, Long) -> Unit) {
+        val waiting = synchronized(pendingErrors) {
+            errorSink = sink
+            pendingErrors.toList().also { pendingErrors.clear() }
+        }
+        waiting.forEach { p -> runCatching { sink(p.where, p.error, p.at) } }
+    }
+
+    /** Tests only: no sink and nothing waiting, as in a fresh process. */
+    @VisibleForTesting
+    fun resetErrorSinkForTests() = synchronized(pendingErrors) { errorSink = null; pendingErrors.clear() }
+
+    /** Tests only: how many errors wait for the sink. */
+    @VisibleForTesting
+    fun pendingErrorCount(): Int = synchronized(pendingErrors) { pendingErrors.size }
+
+    private class PendingError(val where: String, val error: Throwable, val at: Long)
 
     /** Newest last. */
     fun events(): List<Event> = synchronized(ring) { ring.toList() }
@@ -175,8 +213,9 @@ object DiagLog {
         }
     }
 
-    /** Pure: scrubbed (CrashLog rules), on one line, at most [max] characters. */
-    internal fun clean(s: String, max: Int): String = CrashLog.scrub(s.replace('\n', ' ').replace('\r', ' ').trim()).take(max)
+    /** Pure: scrubbed (CrashLog rules, :core-android-security `Redaction`), on one line, at most [max] characters. */
+    @VisibleForTesting
+    fun clean(s: String, max: Int): String = Redaction.scrub(s.replace('\n', ' ').replace('\r', ' ').trim()).take(max)
 
     /** Pure: the part of a URL worth keeping (scheme + host + the first path segment), never the query. */
     fun shortUrl(url: String): String {
@@ -188,9 +227,11 @@ object DiagLog {
         return (if (scheme.isNotEmpty()) "$scheme://" else "") + host + if (first.isNotEmpty()) "/$first…" else ""
     }
 
-    internal fun encode(e: Event): String = JSONObject().put("t", e.at).put("c", e.cat.name).put("w", e.where).put("m", e.msg).toString()
+    @VisibleForTesting
+    fun encode(e: Event): String = JSONObject().put("t", e.at).put("c", e.cat.name).put("w", e.where).put("m", e.msg).toString()
 
-    internal fun decode(line: String): Event? = runCatching {
+    @VisibleForTesting
+    fun decode(line: String): Event? = runCatching {
         val o = JSONObject(line)
         Event(o.getLong("t"), Cat.valueOf(o.getString("c")), o.optString("w"), o.optString("m"))
     }.getOrNull()

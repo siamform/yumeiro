@@ -18,5 +18,5 @@ API: `TombstoneText.*`, `DrawCounter.hit(key)`, `DrawCounter.drain()`, `DrawCoun
 `CrashStreak.next(crashedStarts, safeAfter)`.
 
 Rules: pure Kotlin/JVM, no Android calls, no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
-The Android-bound diagnostics go to `:core-android-diagnostics` (restructure P2-10b: `WindowRoots`, `ExitReasons`);
-the crash handler, diagnostics log, memory watch and feature containment stay in `:app` for the next P2-10 slices.
+The Android-bound diagnostics go to `:core-android-diagnostics` (restructure P2-10b: `WindowRoots`, `ExitReasons`; P2-10c: `DiagLog`);
+the crash handler, memory watch and feature containment stay in `:app` for the next P2-10 slices.
