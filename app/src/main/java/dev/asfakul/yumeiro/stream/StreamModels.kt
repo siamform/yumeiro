@@ -22,7 +22,7 @@ enum class StreamFormat(val label: String, val mimeType: String?) {
     PROGRESSIVE(tr(R.string.progressive_mp4_ts_mkv, "Progressive (mp4, ts, mkv…)"), null),
 }
 
-enum class DrmScheme(val label: String) { NONE("None"), WIDEVINE("Widevine"), CLEARKEY("ClearKey") }
+// Restructure P2-24b: DrmScheme is in :core-streams-model (same package).
 
 /** User-agent presets; many stream hosts reject the default ExoPlayer UA. */
 enum class UserAgentPreset(val label: String, val value: String?) {

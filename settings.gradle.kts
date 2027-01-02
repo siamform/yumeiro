@@ -52,6 +52,8 @@ include(":core-diagnostics")
 include(":core-network")
 // Restructure P2-8: pure file storage (SafeJsonFile: personal-data JSON files, read with recovery, written atomically).
 include(":core-storage")
+// Restructure P2-24b: the pure stream model (DrmScheme first; the rest with the stream slice; same package as before).
+include(":core-streams-model")
 // Restructure Phase 1 (owner prompt 006): new, empty foundation modules.
 include(":core-feature-flag")
 include(":core-android-performance")

@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 source scripts/lint/tools.sh
 JAR=$(detekt_jar)
-INPUTS="app/src/main/java/dev/asfakul,benchmark/src,build-logic/src,core-common/src,core-error/src,core-circuit-breaker/src,core-diagnostics/src,core-network/src,core-storage/src,core-feature-flag/src,core-android-performance/src,core-android-security/src,core-android-design-system/src,core-android-l10n/src,core-android-storage/src,core-android-network/src,core-android-diagnostics/src,core-android-image/src,feature-adchain/src,feature-cast/src,feature-discord/src,feature-scrobble/src,feature-sports/src,feature-stats/src,feature-tvsync/src,feature-watch-together/src,feature-widget/src,feature-wireguard/src"
+INPUTS="app/src/main/java/dev/asfakul,benchmark/src,build-logic/src,core-common/src,core-error/src,core-circuit-breaker/src,core-diagnostics/src,core-network/src,core-storage/src,core-streams-model/src,core-feature-flag/src,core-android-performance/src,core-android-security/src,core-android-design-system/src,core-android-l10n/src,core-android-storage/src,core-android-network/src,core-android-diagnostics/src,core-android-image/src,feature-adchain/src,feature-cast/src,feature-discord/src,feature-scrobble/src,feature-sports/src,feature-stats/src,feature-tvsync/src,feature-watch-together/src,feature-widget/src,feature-wireguard/src"
 mkdir -p build/lint
 ARGS=(--input "$INPUTS" --excludes '**/build/**' --config config/detekt/detekt.yml --build-upon-default-config
       --baseline config/detekt/baseline.xml --parallel)
