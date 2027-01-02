@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.BuildConfig
 import dev.asfakul.yumeiro.tracking.TrackerLists.Status
@@ -134,9 +136,9 @@ object MangaBakaApi {
         val cur = entry(context, client, seriesId)
         val patch = MangaBakaRules.autoPatch(cur, unit)
         when {
-            cur == null -> "not in your MangaBaka library, not sent"
-            patch == null -> "MangaBaka entry left as it is (${cur.state ?: "no state"})"
-            else -> { write(context, client, seriesId, patch, create = false); "MangaBaka chapter $unit" }
+            cur == null -> tr(R.string.tk_not_in_mangabaka, "not in your MangaBaka library, not sent")
+            patch == null -> tr(R.string.tk_mangabaka_left, "MangaBaka entry left as it is (%1\$s)", cur.state ?: tr(R.string.tk_no_state, "no state"))
+            else -> { write(context, client, seriesId, patch, create = false); tr(R.string.tk_service_chapter, "%1\$s chapter %2\$s", "MangaBaka", unit) }
         }
     }
 }

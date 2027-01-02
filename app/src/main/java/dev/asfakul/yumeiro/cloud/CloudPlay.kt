@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.online.telegram.td.TdClient
 import dev.asfakul.yumeiro.online.telegram.td.TdFileSource
@@ -22,9 +24,9 @@ import java.io.IOException
  * keep one file published at a time, like the Telegram tab.
  */
 object CloudPlay {
-    class WrongPassphrase : IOException("Wrong passphrase")
+    class WrongPassphrase : IOException(tr(R.string.cloud_wrong_passphrase, "Wrong passphrase"))
     /** The file sits in another of the person's Telegram accounts: make that one the default first. */
-    class OtherAccount : IOException("Saved with another Telegram account")
+    class OtherAccount : IOException(tr(R.string.cl_saved_other_account, "Saved with another Telegram account"))
 
     private class Live(val url: String, val parts: List<TdFileSource>)
     private var live: Live? = null
@@ -42,7 +44,7 @@ object CloudPlay {
         val client = client(context)
         val td = CloudTd(client)
         val parts = e.parts.map { p ->
-            val f = td.fileOf(e.chatId, p.messageId) ?: throw IOException("A part of this file is gone from Telegram")
+            val f = td.fileOf(e.chatId, p.messageId) ?: throw IOException(tr(R.string.cl_part_gone, "A part of this file is gone from Telegram"))
             client.remember(f)
             TdFileSource(client, f.int("id"), f.long("size"), e.mime, refresh = { td.fileOf(e.chatId, p.messageId) }, window = window)
         }

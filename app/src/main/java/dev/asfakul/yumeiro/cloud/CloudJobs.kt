@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.profiles.Profiles
 import dev.asfakul.yumeiro.security.SecretBox
@@ -30,7 +32,7 @@ internal object CloudJobs {
 
     /** The TDENC2 header and key of an encrypted upload. */
     fun seal(job: CloudUpload.Job, pass: CharArray): CloudStream.Seal {
-        val header = CloudCrypt.readHeader(android.util.Base64.decode(job.header, android.util.Base64.NO_WRAP)) ?: throw java.io.IOException("The upload record is damaged: delete it and save it again")
+        val header = CloudCrypt.readHeader(android.util.Base64.decode(job.header, android.util.Base64.NO_WRAP)) ?: throw java.io.IOException(tr(R.string.cl_record_damaged, "The upload record is damaged: delete it and save it again"))
         return CloudStream.Seal(header, CloudCrypt.key(pass, header), job.total)
     }
 }

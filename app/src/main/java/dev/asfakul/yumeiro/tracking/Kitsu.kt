@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.online.OnlineSettings
 import okhttp3.FormBody
@@ -41,10 +43,10 @@ object Kitsu {
 
     /** Signs in with e-mail + password. The password is sent to Kitsu once and never stored. */
     fun login(context: Context, client: OkHttpClient, email: String, password: String): Result<String> = runCatching {
-        check(configured) { "Kitsu sign-in is not set up in this build" }
+        check(configured) { tr(R.string.tk_kitsu_not_set_up, "Kitsu sign-in is not set up in this build") }
         val body = loginBody(email, password, userClient())
         val tok = client.newCall(Request.Builder().url(LOGIN).post(body).build()).execute().use { r ->
-            if (!r.isSuccessful) error(if (r.code == 400 || r.code == 401) "Wrong e-mail or password" else "Kitsu answered HTTP ${r.code}")
+            if (!r.isSuccessful) error(if (r.code == 400 || r.code == 401) tr(R.string.tk_wrong_email_password, "Wrong e-mail or password") else tr(R.string.tk_answered_http_2, "Kitsu answered HTTP %1\$s", r.code))
             JSONObject(r.body.string())
         }
         val access = tok.getString("access_token")

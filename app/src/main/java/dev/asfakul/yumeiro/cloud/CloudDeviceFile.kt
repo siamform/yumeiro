@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -55,7 +57,7 @@ object CloudDeviceFile {
         val len = range.last - range.first + 1
         val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
         if (pfd != null && pfd.use { seekCopy(it, range.first, out, len) }) return out
-        val input = context.contentResolver.openInputStream(uri) ?: throw IOException("The file can't be read any more")
+        val input = context.contentResolver.openInputStream(uri) ?: throw IOException(tr(R.string.cl_file_unreadable, "The file can't be read any more"))
         input.use { skipExactly(it, range.first); copy(it, out, len) }
         return out
     }
@@ -76,7 +78,7 @@ object CloudDeviceFile {
             if (s > 0) { left -= s; continue }
             // skip() may return 0 without the end; read to move on.
             val r = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-            if (r < 0) throw IOException("The file is shorter than it was")
+            if (r < 0) throw IOException(tr(R.string.cl_file_shorter, "The file is shorter than it was"))
             left -= r
         }
     }
@@ -87,7 +89,7 @@ object CloudDeviceFile {
             var left = len
             while (left > 0) {
                 val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-                if (n < 0) throw IOException("The file is shorter than it was")
+                if (n < 0) throw IOException(tr(R.string.cl_file_shorter, "The file is shorter than it was"))
                 dst.write(buf, 0, n); left -= n
             }
         }

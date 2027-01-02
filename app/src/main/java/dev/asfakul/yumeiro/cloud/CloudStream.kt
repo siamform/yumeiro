@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.stream.local.ByteSource
 import java.io.File
 import java.io.IOException
@@ -34,7 +36,7 @@ object CloudStream {
     }
 
     /** r62: a TDENC2 chunk that failed its check (wrong key, or the part was changed, moved or cut). */
-    class BadChunk(cause: java.security.GeneralSecurityException) : IOException("YTG Cloud part doesn't open", cause)
+    class BadChunk(cause: java.security.GeneralSecurityException) : IOException(tr(R.string.cl_part_doesnt_open, "YTG Cloud part doesn't open"), cause)
 
     /** A TDENC2 file ([enc]) read as its plain bytes. One chunk is kept, so reads in a row cost one decrypt. */
     class Decrypt(private val enc: ByteSource, private val key: ByteArray, private val header: CloudCrypt.Header, override val mimeType: String) : ByteSource {
@@ -62,7 +64,7 @@ object CloudStream {
             var got = 0
             while (got < size) {
                 val n = enc.read(at + got, sealed, got, size - got)
-                if (n <= 0) throw IOException("YTG Cloud part ended early")
+                if (n <= 0) throw IOException(tr(R.string.cl_part_ended_early, "YTG Cloud part ended early"))
                 got += n
             }
             // r62 crash: a chunk that doesn't open (wrong key, a changed or mixed-up part) threw a GeneralSecurityException

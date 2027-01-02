@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.tracking.v2
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import androidx.work.Constraints
@@ -217,12 +219,12 @@ object TrackV2 {
             val m = matchCache[item.key] ?: TrackMatch.search(client, item.kind, item.title, item.year).also { matchCache[item.key] = it ?: NO_MATCH }
             if (m != null && m !== NO_MATCH) { al = al ?: m.aniListId; mal = mal ?: m.malId; total = total ?: m.total }
         }
-        fun noMatch(): String = "no confident match, not sent"
+        fun noMatch(): String = tr(R.string.tk_no_match, "no confident match, not sent")
         return when (tracker) {
             "anilist" -> {
                 val id = al ?: return noMatch()
                 if (item.kind.reading) TrackReading.aniList(client, id, item.unit, total) else AniList.watched(client, id, item.unit, total)
-                "AniList ${if (item.kind.reading) "chapter" else "episode"} ${item.unit}"
+                if (item.kind.reading) tr(R.string.tk_service_chapter, "%1\$s chapter %2\$s", "AniList", item.unit) else tr(R.string.tk_service_episode, "%1\$s episode %2\$s", "AniList", item.unit)
             }
             "mal" -> {
                 // r39 item 32: the series' own MAL link (by hand, id:, or an earlier match) comes first.
@@ -234,15 +236,15 @@ object TrackV2 {
                 r.getOrThrow()
                 "MyAnimeList ${item.unit}"
             }
-            "kitsu" -> { val id = mal ?: return noMatch(); Kitsu.watched(app, client, id, item.unit, total); "Kitsu episode ${item.unit}" }
+            "kitsu" -> { val id = mal ?: return noMatch(); Kitsu.watched(app, client, id, item.unit, total); tr(R.string.tk_service_episode, "%1\$s episode %2\$s", "Kitsu", item.unit) }
             "trakt" -> {
                 val ep = if (item.kind == TrackKind.MOVIE) null else item.unit
                 when (Trakt.watched(app, client, item.title, item.year, item.season, ep, tmdb = item.tmdbId, imdb = item.imdbId)) {
-                    Trakt.Sent.ADDED -> "Trakt ${ep?.let { "episode $it" } ?: "movie"}"
-                    Trakt.Sent.NOT_FOUND -> "not found on Trakt, not sent"
+                    Trakt.Sent.ADDED -> ep?.let { tr(R.string.tk_service_episode, "%1\$s episode %2\$s", "Trakt", it) } ?: tr(R.string.tk_service_movie, "%1\$s movie", "Trakt")
+                    Trakt.Sent.NOT_FOUND -> tr(R.string.tk_not_found_on_2, "not found on Trakt, not sent")
                     // B18: these were logged as sent. Throwing keeps the item queued for after a new sign-in.
-                    Trakt.Sent.SIGNED_OUT -> throw IllegalStateException("Trakt sign-in expired. Sign in again in Tracking")
-                    Trakt.Sent.REJECTED -> throw IllegalStateException("Trakt didn't accept it")
+                    Trakt.Sent.SIGNED_OUT -> throw IllegalStateException(tr(R.string.tk_trakt_expired, "Trakt sign-in expired. Sign in again in Tracking"))
+                    Trakt.Sent.REJECTED -> throw IllegalStateException(tr(R.string.tk_didnt_accept_2, "Trakt didn't accept it"))
                 }
             }
             "refract" -> {
@@ -260,8 +262,8 @@ object TrackV2 {
             "simkl" -> {
                 val ep = if (item.kind == TrackKind.MOVIE) null else item.unit
                 // B18 pattern fix: a false answer (Simkl didn't find it) was logged as sent too.
-                if (Simkl.watched(app, client, Simkl.Match(item.title, item.year, mal, al, item.imdbId, item.tmdbId), item.season, ep)) "Simkl ${ep ?: "movie"}"
-                else "not found on Simkl, not sent"
+                if (Simkl.watched(app, client, Simkl.Match(item.title, item.year, mal, al, item.imdbId, item.tmdbId), item.season, ep)) (ep?.let { tr(R.string.tk_service_episode, "%1\$s episode %2\$s", "Simkl", it) } ?: tr(R.string.tk_service_movie, "%1\$s movie", "Simkl"))
+                else tr(R.string.tk_not_found_on_3, "not found on Simkl, not sent")
             }
             else -> "unknown tracker"
         }

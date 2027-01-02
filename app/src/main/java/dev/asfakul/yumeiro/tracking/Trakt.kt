@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.BuildConfig
 import dev.asfakul.yumeiro.online.OnlineSettings
@@ -137,7 +139,7 @@ object Trakt {
     fun deviceCode(client: OkHttpClient): DeviceCode {
         val body = JSONObject().put("client_id", clientId()).toString().toRequestBody(JSON)
         val o = client.newCall(auth("/oauth/device/code").post(body).build()).execute().use { r ->
-            if (!r.isSuccessful) error("Trakt answered HTTP ${r.code}. Check the client ID.")
+            if (!r.isSuccessful) error(tr(R.string.tk_trakt_check_client, "Trakt answered HTTP %1\$s. Check the client ID.", r.code))
             JSONObject(r.body.string())
         }
         return DeviceCode(o.getString("device_code"), o.getString("user_code"), o.optString("verification_url", "https://trakt.tv/activate"),
@@ -171,14 +173,14 @@ object Trakt {
                 }
                 400 -> Unit // still pending
                 429 -> wait += 1000
-                404 -> error("Invalid device code")
-                409 -> error("This code was already used")
-                410 -> error("The code expired. Try again.")
-                418 -> error("You denied access on Trakt")
-                else -> error("Trakt answered HTTP $status")
+                404 -> error(tr(R.string.tk_invalid_device_code, "Invalid device code"))
+                409 -> error(tr(R.string.tk_code_used, "This code was already used"))
+                410 -> error(tr(R.string.tk_code_expired, "The code expired. Try again."))
+                418 -> error(tr(R.string.tk_trakt_denied, "You denied access on Trakt"))
+                else -> error(tr(R.string.tk_answered_http, "Trakt answered HTTP %1\$s", status))
             }
         }
-        error("The code expired. Try again.")
+        error(tr(R.string.tk_code_expired, "The code expired. Try again."))
     }
 
     fun signOut(context: Context) = listOf("trakt_token", "trakt_refresh", "trakt_expires", "trakt_user").forEach { OnlineSettings.setSecret(context, it, null) }
