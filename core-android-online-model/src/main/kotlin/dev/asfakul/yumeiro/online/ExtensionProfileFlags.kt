@@ -13,8 +13,10 @@ import org.json.JSONObject
  * [dev.asfakul.yumeiro.profiles.ProfileScope]'s); the main profile's switches stay in that list (nothing moves on
  * update) and every other profile's switches are kept under `flagsBy.<profile id>.<key>`. A profile without its own
  * entry for an extension sees the main profile's switches (the clone it was made from).
+ *
+ * Restructure P2-24d: in :core-android-online-model (same package), public (was internal; :app's ExtensionManager uses it).
  */
-internal object ExtensionProfileFlags {
+object ExtensionProfileFlags {
     /** Switches of one extension: on/off, auto-update. */
     data class Flags(val enabled: Boolean, val autoUpdate: Boolean)
 

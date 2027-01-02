@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.sources.drama
 
 import dev.asfakul.yumeiro.l10n.tr
+import dev.asfakul.yumeiro.online.ShortDramaWords
 import dev.asfakul.yumeiro.R
 import android.content.Context
 import com.lagradost.cloudstream3.HomePageResponse
@@ -91,13 +92,10 @@ object YumeiroDrama {
 
     private const val BRIDGE = "drama"
 
-    /** Words that mark a short-drama source or title (market shelf and category). */
-    val SHORT_DRAMA = Regex(
-        "(?i)\\b(dramabox|drama ?box|reelshort|reel ?short|shortmax|short ?max|netshort|goodshort|flextv|flex ?tv|dramawave|drama ?wave|" +
-            "freereels|free ?reels|flickreels|moboreels|topshort|stardust ?tv|shorttv|short ?tv|minidrama|mini ?drama|short ?drama[s]?|micro ?drama|vertical ?drama|dracin|onshort|melolo|dramabite|kalostv|sereal\\+?)\\b",
-    )
+    /** Words that mark a short-drama source or title (market shelf and category). Restructure P2-24d: in [ShortDramaWords]. */
+    val SHORT_DRAMA: Regex get() = ShortDramaWords.SHORT_DRAMA
 
-    fun isShortDrama(vararg text: String?): Boolean = text.any { !it.isNullOrBlank() && SHORT_DRAMA.containsMatchIn(it) }
+    fun isShortDrama(vararg text: String?): Boolean = ShortDramaWords.isShortDrama(*text)
 }
 
 /** CloudStream-compatible face of [YumeiroDrama]; ids are `drama:<catalog>|<series url>[|<episode>]`. */

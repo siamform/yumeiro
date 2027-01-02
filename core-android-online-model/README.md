@@ -11,11 +11,17 @@ P2-24c, online contract step 1 (the rebuild's features/online.md), moved unchang
   `acrossExtensions`, `exploreCandidates`, `Cache`.
 - `ReleaseTags`: the poster tags (language, release source, resolution, kind) and their 2 labels (`hc_hdrip`,
   `dual_audio`, in this module's res, every language they had in `:app`).
+- `ExtensionModels.kt` (P2-24d): `ExtensionRepo`, `RemoteExtension`, `InstalledExtension`, `ExtensionFormats` (repository
+  parsing), `normalizeRepoUrl`, and the JSON helpers `strings()` and `optStringOrNull` (the platform's `org.json`).
+- `ExtensionProfileFlags` (P2-24d): each profile's on/off and auto-update switches for installed extensions.
+- `ShortDramaWords` (P2-24d): the short-drama words (`SHORT_DRAMA`, `isShortDrama`), moved unchanged from
+  `sources.drama.YumeiroDrama`, which keeps both names as delegates; `ExtensionFormats.withShortDrama` reads them here.
 
 Made public in the move (they were `internal`, and `:app` uses them): `OnlineItem.titleKey`, `OnlineLink.rank`,
-`TitleDedupe.compute`.
+`TitleDedupe.compute`; P2-24d: `ExtensionProfileFlags`, `strings()`, `optStringOrNull`.
 
 Dependencies: `:core-streams-model` (api: `OnlineDrm.scheme` is a `DrmScheme`), `:core-android-l10n` (`tr`), and the
 CloudStream library compile-only without its dependencies (`OnlineLink.raw` is an `ExtractorLink`; `:app` brings the
-library and its resolution rules). The pattern holders (`OnlineModelsKt`, `TitleDedupe`, `ReleaseTags`) stay listed in
-`:app`'s `OnlinePatternHolders`, with their `-keepnames` rules. Their tests stay in `:app`.
+library and its resolution rules). The pattern holders (`OnlineModelsKt`, `TitleDedupe`, `ReleaseTags`; since P2-24d
+also `ExtensionFormats`, `ExtensionModelsKt`, `ShortDramaWords`) stay listed in `:app`'s `OnlinePatternHolders`, with
+their `-keepnames` rules. Their tests stay in `:app`.

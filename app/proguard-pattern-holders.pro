@@ -69,6 +69,7 @@
 -keepnames class dev.asfakul.yumeiro.online.ReleaseTags
 -keepnames class dev.asfakul.yumeiro.online.SearchRankerKt
 -keepnames class dev.asfakul.yumeiro.online.ServerMemory
+-keepnames class dev.asfakul.yumeiro.online.ShortDramaWords
 -keepnames class dev.asfakul.yumeiro.online.SourceDetails
 -keepnames class dev.asfakul.yumeiro.online.SourceFacts
 -keepnames class dev.asfakul.yumeiro.online.TitleDedupe
@@ -123,7 +124,6 @@
 -keepnames class dev.asfakul.yumeiro.sources.drama.DramaHealth
 -keepnames class dev.asfakul.yumeiro.sources.drama.DramaHealthKt
 -keepnames class dev.asfakul.yumeiro.sources.drama.OnShortCatalogKt
--keepnames class dev.asfakul.yumeiro.sources.drama.YumeiroDrama
 -keepnames class dev.asfakul.yumeiro.sources.ecosystem.HikariRepoParser
 -keepnames class dev.asfakul.yumeiro.sources.ecosystem.MiruCrypto
 -keepnames class dev.asfakul.yumeiro.sources.ecosystem.MiruHost

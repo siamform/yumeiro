@@ -42,7 +42,6 @@ internal object SourcesPatternHolders : PatternHolders {
         "dev.asfakul.yumeiro.sources.drama.DramaHealth",
         "dev.asfakul.yumeiro.sources.drama.DramaHealthKt",
         "dev.asfakul.yumeiro.sources.drama.OnShortCatalogKt",
-        "dev.asfakul.yumeiro.sources.drama.YumeiroDrama",
         "dev.asfakul.yumeiro.sources.classics.YumeiroClassicsProvider", // OWN-9 adult words, ids, query cleaning
         "dev.asfakul.yumeiro.sources.anime.YumeiroAnimeProvider", // ANIME-1 series / adult / title filters
         "dev.asfakul.yumeiro.sources.wwe.WweRules", // 22-Dec item 39 shelves / ids

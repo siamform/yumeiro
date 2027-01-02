@@ -48,6 +48,7 @@ internal object OnlinePatternHolders : PatternHolders {
         "dev.asfakul.yumeiro.online.ExtensionManagerKt",
         "dev.asfakul.yumeiro.online.ExtensionMarketKt",
         "dev.asfakul.yumeiro.online.ExtensionModelsKt",
+        "dev.asfakul.yumeiro.online.ShortDramaWords", // P2-24d: short-drama words (were in sources.drama.YumeiroDrama)
         "dev.asfakul.yumeiro.online.ExtensionScanner",
         "dev.asfakul.yumeiro.online.ExtensionScannerKt",
         "dev.asfakul.yumeiro.online.OnlinePlaybackKt",

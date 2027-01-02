@@ -8,6 +8,9 @@ package dev.asfakul.yumeiro.online
 import org.json.JSONArray
 import org.json.JSONObject
 
+// Restructure P2-24d: moved from :app to :core-android-online-model (same package). withShortDrama reads the words from
+// ShortDramaWords (here), not from sources.drama.YumeiroDrama; strings() and optStringOrNull are public (:app uses them).
+
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_EXTENSIONMODELS_1 = Regex("[0-9a-f]{64}")
 private val RX_EXTENSIONMODELS_2 = Regex("^(cloudstreamrepo://|https://cs\\.repo/\\??)")
@@ -169,7 +172,7 @@ object ExtensionFormats {
 
     /** Adds "Short drama" for vertical-drama sources (DramaBox, ReelShort, ShortMax…), found by name. */
     fun withShortDrama(categories: List<String>, vararg text: String?): List<String> =
-        if ("Short drama" !in categories && dev.asfakul.yumeiro.sources.drama.YumeiroDrama.isShortDrama(*text)) (categories - "Other") + "Short drama" else categories
+        if ("Short drama" !in categories && ShortDramaWords.isShortDrama(*text)) (categories - "Other") + "Short drama" else categories
 
     /** Parses `repo.json`. Throws when the file isn't a repository manifest. */
     fun parseRepo(url: String, text: String): ExtensionRepo {
@@ -261,8 +264,8 @@ fun normalizeRepoUrl(input: String): String {
     return s
 }
 
-internal fun JSONArray?.strings(): List<String> =
+fun JSONArray?.strings(): List<String> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { optString(it).trim().ifBlank { null } }
 
-internal fun JSONObject.optStringOrNull(key: String): String? =
+fun JSONObject.optStringOrNull(key: String): String? =
     if (!has(key) || isNull(key)) null else optString(key).trim().ifBlank { null }
