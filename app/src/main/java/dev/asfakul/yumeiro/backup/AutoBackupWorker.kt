@@ -60,7 +60,7 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
                 else runCatching { f.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val r = i.read(b); if (r < 0) break; md.update(b, 0, r) } } }
             }
             Backup.collect(c, sections).sortedBy { it.first }.forEach { (n, f) -> add(n, f) }
-            Backup.prefsDir(c).listFiles()?.filter { it.extension == "xml" && Backup.prefIncluded(it.nameWithoutExtension) }?.sortedBy { it.name }
+            Backup.prefsDir(c).listFiles()?.filter { it.extension == "xml" && Backup.prefExported(c, it.nameWithoutExtension) }?.sortedBy { it.name }
                 ?.forEach { add("prefs/" + it.name, it) }
             return md.digest().joinToString("") { "%02x".format(it) }
         }

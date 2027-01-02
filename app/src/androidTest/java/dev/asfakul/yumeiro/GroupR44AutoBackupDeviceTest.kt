@@ -29,7 +29,7 @@ class GroupR44AutoBackupDeviceTest {
     @After fun clean() = runBlocking {
         BackupStore.list(ctx).filter { it.kind != "manual" }.forEach { BackupStore.delete(ctx, it) }
         made.forEach { BackupStore.delete(ctx, it) }
-        ctx.getSharedPreferences("yu_r44_bk_probe", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences(PROBE, Context.MODE_PRIVATE).edit().remove(KEY).commit()
         Unit
     }
 
@@ -54,13 +54,13 @@ class GroupR44AutoBackupDeviceTest {
 
     /** c: settings written again with the same values are not a change, so no new automatic backup. */
     @Test fun c_sameSettingsRewrittenIsNotAChange() {
-        val p = ctx.getSharedPreferences("yu_r44_bk_probe", Context.MODE_PRIVATE)
-        p.edit().putString("k", "v").commit()
+        val p = ctx.getSharedPreferences(PROBE, Context.MODE_PRIVATE)
+        p.edit().putString(KEY, "v").commit()
         val before = AutoBackupWorker.fingerprint(ctx, sections)
         Thread.sleep(1500)
-        p.edit().putString("k", "x").commit(); p.edit().putString("k", "v").commit() // same content, newer file time
+        p.edit().putString(KEY, "x").commit(); p.edit().putString(KEY, "v").commit() // same content, newer file time
         val same = AutoBackupWorker.fingerprint(ctx, sections)
-        p.edit().putString("k", "changed").commit()
+        p.edit().putString(KEY, "changed").commit()
         val changed = AutoBackupWorker.fingerprint(ctx, sections)
         Log.i("YuR44Bk", "GR44_BK_C same=${before == same} changed=${before != changed}")
         assertEquals("GR44_BK_C rewrite counted as a change", before, same)
@@ -80,5 +80,11 @@ class GroupR44AutoBackupDeviceTest {
         assertEquals(0, left)
         assertEquals(1, count("auto"))
         Log.i("YuR44Bk", "GR44_BK_D_RESULT PASS")
+    }
+
+    private companion object {
+        // BUG-001 (prompt 031): a backup carries registered files only (BackupRegistry), so the probe is a key in one.
+        const val PROBE = "mt_player"
+        const val KEY = "yu_r44_bk_probe"
     }
 }

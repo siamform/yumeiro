@@ -99,7 +99,7 @@ object PendingRestore {
         File(d, Backup.PREFS_JSON).takeIf { it.isFile }?.let { f ->
             val all = runCatching { JSONObject(f.readText()) }.getOrNull() ?: JSONObject()
             all.keys().forEach { name ->
-                if (!Backup.prefIncluded(name)) return@forEach
+                if (!Backup.prefRestorable(name)) return@forEach
                 val ok = runCatching {
                     // R17 (G9): only the restored sections' values are replaced (a plan from before
                     // sections existed restores everything it holds).

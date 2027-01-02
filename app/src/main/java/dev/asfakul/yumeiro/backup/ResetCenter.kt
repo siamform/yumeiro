@@ -100,7 +100,7 @@ object ResetCenter {
         val current = runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(context) }.getOrDefault(dev.asfakul.yumeiro.profiles.Profiles.DEFAULT)
         // r62 item 7: only the open profile's files and the device-wide ones (before: every profile's).
         val prefNames = Backup.prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }
-            ?.filter { Backup.prefIncluded(it) && !prefOfOther(it, current) { n -> dev.asfakul.yumeiro.profiles.ProfilePrefs.isMainOwnFile(context, n) } }.orEmpty()
+            ?.filter { Backup.prefRestorable(it) && !prefOfOther(it, current) { n -> dev.asfakul.yumeiro.profiles.ProfilePrefs.isMainOwnFile(context, n) } }.orEmpty()
         if ("history" in ids) {
             // B9: with the .tmp / .bad copies (a leftover .tmp was read back at the next start). r62: the open profile's.
             HistoryWipe.deleteFiles(context, current)

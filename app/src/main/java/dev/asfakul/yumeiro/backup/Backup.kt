@@ -57,25 +57,25 @@ object Backup {
         SECRETS(tr(R.string.keys_and_sign_ins, "Keys and sign-ins"), tr(R.string.api_keys_yumeiro_ai_subtitles_tracker, "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password")),
     }
 
-    /** Shared preferences that must stay on this device. */
-    internal val excludedPrefs = setOf(
-        "mt_updater", "online_secrets", "privacy", "WebViewChromiumPrefs", "fcm_push", "push_wake",
-        "mt_oauth_guard", "yt_account", "site_logins", "telegram_account", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS,
-        // r58 item 33: the WireGuard config holds a private key; it stays on this device.
-        dev.asfakul.yumeiro.network.YuWireGuard.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
-    )
-    // r55 item 27: sealed Telegram / YTG Cloud secrets (api hash, TDLib database keys, cloud passphrases). They only open
-    // with this phone's Keystore key, and the TDLib database itself is never backed up, so they have no place in a zip.
-    private val excludedPrefPrefixes = listOf(
-        "com.google.", "androidx.", "WebView", "org.chromium", "_",
-        "telegram_keys", "telegram_account@", dev.asfakul.yumeiro.cloud.CloudSettings.SECRET_PREFS,
-    )
-    internal fun prefIncluded(name: String) = name !in excludedPrefs && excludedPrefPrefixes.none { name.startsWith(it) }
+    /**
+     * BUG-001 (prompt 031): a backup carries a preference file only when [BackupRegistry] names it (an allowlist);
+     * before, everything not on a strip list went in. Pure: extension files are added by [prefExported].
+     */
+    internal fun prefIncluded(name: String) = !BackupRegistry.deviceOnly(name) && BackupRegistry.registered(name)
+
+    /** [prefIncluded], plus the files extension code opened under names of its own (recorded as they are opened). */
+    internal fun prefExported(context: Context, name: String) = prefIncluded(name) ||
+        (!BackupRegistry.deviceOnly(name) && dev.asfakul.yumeiro.profiles.ExtensionPrefNames.known(context, BackupRegistry.base(name)))
+
+    /**
+     * What a restore writes back and a settings reset clears: everything but the device-only files. Decision (agent,
+     * prompt 031): wider than [prefIncluded] on purpose; an older backup, or another phone's extension files, must
+     * still restore, and only export can leak.
+     */
+    internal fun prefRestorable(name: String) = !BackupRegistry.deviceOnly(name)
 
     // R17 (G9): which section a preference belongs to is decided per value by [PrefSections].
 
-    /** Top-level files that are device-specific. */
-    private val excludedFiles = setOf("online_downloads.json", dev.asfakul.yumeiro.player.LastPlayed.QUEUE_FILE) // G6-QP: device URIs, refills on play
     /** Folders under filesDir that hold user data. */
     internal val dataDirs = listOf("streams", "servers", "manga", "novel", "stremio", "js", "lyrics", "extensions", "tachiyomi", "profiles", "scripts", "intel",
         "reading", "local_covers", "websites")
@@ -94,7 +94,7 @@ object Backup {
         // R16 (G5): SafeJsonFile's temp files and kept unreadable copies are not user data.
         if (rel.endsWith(".tmp") || rel.endsWith(".bad")) return null
         if (rel == PHOTO) return Section.APPEARANCE
-        if ('/' !in rel) return if (rel.endsWith(".json") && rel !in excludedFiles) Section.LIBRARY else null
+        if ('/' !in rel) return if (BackupRegistry.fileKept(rel)) Section.LIBRARY else null // BUG-001: allowlist
         val top = rel.substringBefore('/')
         return when {
             isCode(name) -> Section.EXTENSION_FILES
@@ -166,7 +166,7 @@ object Backup {
     }
 
     private fun prefNames(context: Context): List<String> =
-        prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }?.filter(::prefIncluded).orEmpty().sorted()
+        prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }?.filter { prefExported(context, it) }.orEmpty().sorted()
 
     /**
      * Writes a backup to [out]. [kind] is "manual", "auto" or "safety" (made before a restore or
@@ -443,7 +443,7 @@ object Backup {
     internal fun filterPrefs(all: JSONObject, sections: Set<Section>): JSONObject {
         val out = JSONObject()
         all.keys().forEach { name ->
-            if (!prefIncluded(name) || name.contains('/') || name.contains("..")) return@forEach
+            if (!prefRestorable(name) || name.contains('/') || name.contains("..")) return@forEach
             val src = all.optJSONObject(name) ?: return@forEach
             val kept = JSONObject()
             src.keys().forEach { k -> if (PrefSections.sectionOf(name, k) in sections) kept.put(k, src.get(k)) }
@@ -459,7 +459,7 @@ object Backup {
         if (name.startsWith("files/")) {
             val rel = name.removePrefix("files/")
             val top = rel.substringBefore('/')
-            val ok = if ('/' !in rel) (rel.endsWith(".json") && rel !in excludedFiles) || rel == PHOTO else top in dataDirs
+            val ok = if ('/' !in rel) (rel.endsWith(".json") && rel !in BackupRegistry.DEVICE_ONLY_FILES) || rel == PHOTO else top in dataDirs
             if (!ok) return null
         } else if (name.removePrefix("prefs/").let { '/' in it || !it.endsWith(".xml") }) return null
         val f = File(root, name)
