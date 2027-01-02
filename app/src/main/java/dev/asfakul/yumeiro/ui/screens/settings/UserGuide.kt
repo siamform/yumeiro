@@ -259,7 +259,7 @@ private fun AppMapCard() {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(p.textPrimary.copy(alpha = 0.08f)).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(R.string.library, "Library")).forEach { (i, l) ->
+                listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library")).forEach { (i, l) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(i, null, tint = p.accent, modifier = Modifier.size(18.dp))
                         Text(l, color = p.textPrimary, fontSize = 9.sp)

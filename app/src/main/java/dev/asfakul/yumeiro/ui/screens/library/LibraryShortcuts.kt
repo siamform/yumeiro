@@ -149,7 +149,7 @@ internal fun libraryShortcuts(
     LibraryShortcut(tr(R.string.new_playlist, "New playlist"), Icons.Default.Add, Color(0xFFFFA41B), Color(0xFFFFD43B), "add_playlist_button", onClick = onNewPlaylist),
     LibraryShortcut(tr(R.string.rescan, "Rescan"), Icons.Default.Refresh, Color(0xFF2D7BFF), Color(0xFF5CC8FF), "banner_rescan_button", busy = scanning, onClick = onRescan),
     LibraryShortcut(tr(R.string.history, "History"), Icons.Default.History, Color(0xFFFF3D8B), Color(0xFFFF7EB6), "lib_sc_history", onClick = onHistory),
-    LibraryShortcut(tr(R.string.downloads, "Downloads"), Icons.Default.CloudDownload, Color(0xFF4F46E5), Color(0xFF7C8CFF), "lib_sc_downloads", onClick = onDownloads),
+    LibraryShortcut(tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), Icons.Default.CloudDownload, Color(0xFF4F46E5), Color(0xFF7C8CFF), "lib_sc_downloads", onClick = onDownloads),
     LibraryShortcut(tr(R.string.together, "Together"), Icons.Default.Groups, Color(0xFF22B455), Color(0xFF9BE15D), "lib_sc_together", onClick = onTogether),
     // r33 item 23: the signed-in trackers' lists (AniList, MyAnimeList, Simkl, Trakt, Kitsu).
     LibraryShortcut(tr(R.string.tracking, "Tracking"), Icons.Default.Sync, Color(0xFF0EA5E9), Color(0xFF67E8F9), "lib_sc_tracking", onClick = onTracking),

@@ -116,7 +116,7 @@ object SettingsCatalog {
                 "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless", "cache", "offline songs", "queue", "swipe", "play next"),
             settings = listOf(tr(R.string.audio_quality, "Audio quality"), tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), tr(R.string.find_lyrics_online, "Find lyrics online"), tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"), tr(R.string.ym_cache_toggle, "Cache played songs for offline"), tr(R.string.fb_swipe_left, "Swipe left on a queued song"), tr(R.string.fb_swipe_right, "Swipe right on a queued song"))),
 
-        DOWNLOADS(Group.DOWNLOADS, tr(R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
+        DOWNLOADS(Group.DOWNLOADS, tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
             listOf("offline", "storage", "quality", "delete", "save", "1dm", "adm", "download manager", "external", "private", "vault", "hidden downloads", "speed", "connections", "segments", "fast"),
             settings = listOf(tr(R.string.ask_before_each_download, "Ask before each download"), tr(R.string.permanent_by_default, "Permanent by default"), tr(R.string.save_youtube_and_link_downloads_to, "Save YouTube and link downloads to phone"), tr(R.string.show_tips_on_the_downloads_page, "Show tips on the Downloads page"),
                 tr(R.string.hide_the_private_entry, "Hide the Private entry"), tr(R.string.download_connections, "Connections per download"),

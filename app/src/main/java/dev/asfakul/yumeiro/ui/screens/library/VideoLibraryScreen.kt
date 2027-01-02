@@ -160,7 +160,7 @@ fun VideoLibraryContent(
                 { MyListOrderPrefs.set(context, order.copy(descending = !order.descending)) }, testTag = "library_mylist_sort_dir",
             )
         }
-        if (downloadedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(R.string.downloads, "Downloads"), "library_mylist_dl_group") {
+        if (downloadedBy.isNotEmpty()) dev.asfakul.yumeiro.ui.components.FilterGroup(tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), "library_mylist_dl_group") {
             dev.asfakul.yumeiro.ui.components.FilterPill(tr(R.string.lib_shelf_downloaded, "Downloaded"), downloadedOnly, { downloadedOnly = !downloadedOnly },
                 testTag = "library_mylist_downloaded")
         }
@@ -195,7 +195,7 @@ fun VideoLibraryContent(
             val split = remember(downloads) { dev.asfakul.yumeiro.online.download.DownloadGroups.split(downloads) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    LibHeader(tr(R.string.downloads, "Downloads"), subtitle = if (downloads.isEmpty()) tr(R.string.watch_and_listen_without_internet, "Watch and listen without internet")
+                    LibHeader(tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), subtitle = if (downloads.isEmpty()) tr(R.string.watch_and_listen_without_internet, "Watch and listen without internet")
                         else listOfNotNull("${split.permanentCount} permanent", "${split.offlineCount} offline", if (split.active.isNotEmpty()) "${split.active.size} in progress" else null).joinToString(" · "))
                 }
                 if (onOpenDownloads != null) androidx.compose.material3.TextButton(onClick = onOpenDownloads, modifier = Modifier.testTag("library_downloads_manage")) {

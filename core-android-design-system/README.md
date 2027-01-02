@@ -56,6 +56,9 @@ setter). The components that need app resources, settings or features stay in th
 - P2-23b-1: `BrandMarks`, `ToolLook` and `ErrorHelp` followed with their resources: the 17 brand marks
   (`res/drawable/ic_brand_*`, `res/drawable-nodpi/brand_*`; the app's Discord / GitHub / Reddit / Telegram links name
   `dev.asfakul.yumeiro.designsystem.R.drawable`) and ErrorHelp's 46 tips in every language (`res/values*/strings.xml`).
+- P2-23b-2: `OfflineNotice`, `YuEditorial` and `YuLoader` with their 8 words (`youre_offline`,
+  `needs_the_internet_these_still_work`, `device_videos`, and `device_music`, `downloads`, `library`, `new_2`, `loading`,
+  which the app's screens also show through `dev.asfakul.yumeiro.designsystem.R.string`).
 
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`

@@ -21,4 +21,8 @@
     <string name="update_the_extension_in_yumix_installed">حدّث الإضافة من Yumix ← المُثبّتة</string>
     <string name="free_some_storage_space_and_retry">وفّر بعض مساحة التخزين وأعد المحاولة</string>
     <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (اضغط «التحقق من وجود تحديث»)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="youre_offline">مفيش اتصال بالإنترنت</string>
+    <string name="needs_the_internet_these_still_work">يحتاج %1$s إلى إنترنت. لكن لا يزال بإمكانك استخدام الآتي:</string>
+    <string name="downloads">التحميلات</string>
 </resources>

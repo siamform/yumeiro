@@ -5,7 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background

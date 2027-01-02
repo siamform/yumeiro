@@ -429,7 +429,7 @@ internal fun YtMusicBrowse(onPlay: (YtItem, List<YtItem>) -> Unit, onBasic: () -
                 item("c_home") { YtChip("Home", chip == CHIP_HOME, modifier = Modifier.testTag("ytmusic_chip_home")) { chip = CHIP_HOME } }
                 item("c_explore") { YtChip("Explore", chip == CHIP_EXPLORE, modifier = Modifier.testTag("ytmusic_chip_explore")) { chip = CHIP_EXPLORE } }
                 if (account.signedIn || chip == CHIP_LIBRARY) item("c_library") {
-                    YtChip(stringResource(R.string.library), chip == CHIP_LIBRARY, modifier = Modifier.testTag("ytmusic_chip_library")) { chip = CHIP_LIBRARY }
+                    YtChip(stringResource(dev.asfakul.yumeiro.designsystem.R.string.library), chip == CHIP_LIBRARY, modifier = Modifier.testTag("ytmusic_chip_library")) { chip = CHIP_LIBRARY }
                 }
                 itemsIndexed(chips, key = { i, c -> "c$i${c.title}" }) { _, c ->
                     YtChip(c.title, chip == c.browse.params) { chip = c.browse.params ?: CHIP_HOME }

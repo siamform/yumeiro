@@ -16,7 +16,7 @@ import java.io.File
  * that exactly they are there, that none is left in `:app`, and that none names `:app` code: the only project code they
  * import is the theme, the motion package, the components themselves and the two core modules the design system uses.
  * P2-23b-1: BrandMarks, ToolLook and ErrorHelp followed with their drawables and strings; they name the module's own
- * `dev.asfakul.yumeiro.designsystem.R`, never the app's.
+ * `dev.asfakul.yumeiro.designsystem.R`, never the app's. P2-23b-2: OfflineNotice, YuEditorial and YuLoader too.
  */
 class ComponentsWiringTest {
     private val app = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
@@ -29,6 +29,8 @@ class ComponentsWiringTest {
         "YuIcon", "YuMark", "YuTabs", "YumixLogo",
         // P2-23b-1
         "BrandMarks", "ErrorHelp", "ToolLook",
+        // P2-23b-2
+        "OfflineNotice", "YuEditorial", "YuLoader",
     ).map { "$it.kt" }
 
     @Test fun theModuleHoldsExactlyTheMovedFiles() {

@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">Controlla la connessione e disattiva VPN / risparmio dati</string>
     <string name="try_another_source_or_server">Prova un\'altra sorgente o server</string>
     <string name="check_for_an_update_in_yumix">Controlla se ci sono aggiornamenti in Yumix → Installate (tocca Verifica aggiornamenti)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">Nuovo</string>
+    <string name="youre_offline">Sei offline</string>
+    <string name="needs_the_internet_these_still_work">%1$s richiede internet. Queste funzioni continuano a funzionare:</string>
+    <string name="library">Libreria</string>
+    <string name="device_music">Musica sul dispositivo</string>
+    <string name="device_videos">Video sul dispositivo</string>
+    <string name="downloads">Download</string>
+    <string name="loading">Caricamento</string>
 </resources>

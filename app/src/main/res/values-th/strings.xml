@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">เปิดบัญชี Telegram ของฉัน</string>
     <string name="older_posts">โพสต์เก่ากว่า</string>
     <string name="subscribers">ผู้ติดตาม %1$s คน</string>
-    <string name="new_2">ใหม่</string>
     <string name="manage_ads">จัดการโฆษณา</string>
     <string name="ads_and_pop_ups_are_blocked_2">โฆษณาและป๊อปอัปถูกบล็อกทุกไซต์ตามการตั้งค่า ส่วนประกอบที่คุณซ่อนเองจะแสดงอยู่ที่นี่</string>
     <string name="nothing_hidden_yet_in_a_page">ยังไม่มีส่วนที่ถูกซ่อน ในหน้าเว็บ ให้เปิดเมนูแล้วเลือก \'ซ่อนองค์ประกอบ\'</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">คุณออฟไลน์อยู่ · กำลังแสดงเนื้อหาที่บันทึกไว้</string>
     <string name="fill_search_box">เติมคำในช่องค้นหา</string>
-    <string name="youre_offline">คุณออฟไลน์อยู่</string>
-    <string name="needs_the_internet_these_still_work">%1$s ต้องใช้อินเทอร์เน็ต แต่สิ่งเหล่านี้ยังใช้งานได้:</string>
     <string name="search_songs_videos_artists">ค้นหาเพลง วิดีโอ ศิลปิน</string>
     <string name="offline">ออฟไลน์</string>
     <string name="l10n_language">ภาษา</string>
@@ -1560,7 +1557,6 @@
     <string name="home">หน้าแรก</string>
     <string name="music">เพลง</string>
     <string name="videos">วิดีโอ</string>
-    <string name="library">คลัง</string>
     <string name="couldnt_load_more">ไม่สามารถโหลดเพิ่มได้</string>
     <string name="music_access">การเข้าถึงเพลง</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">กำลังหาเพลงแนะนำออนไลน์…</string>
     <string name="add_songs_to_this_phone_or">เพิ่มเพลงลงในโทรศัพท์เครื่องนี้หรือเล่นบางอย่างบน YouTube Music</string>
     <string name="connect_to_the_internet_for_online">เชื่อมต่ออินเทอร์เน็ตเพื่อรับเพลงแนะนำออนไลน์ หรือเพิ่มเพลงลงในโทรศัพท์เครื่องนี้</string>
-    <string name="device_music">เพลงในอุปกรณ์</string>
     <string name="online_music">เพลงออนไลน์</string>
     <string name="because_you_play">เนื่องจากคุณเล่น %1$s</string>
     <string name="on_youtube_music">บน YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">อัลบั้ม</string>
     <string name="plays_2">การเล่น</string>
     <string name="couldnt_add_this_link">ไม่สามารถเพิ่มลิงก์นี้ได้</string>
-    <string name="device_videos">วิดีโอในอุปกรณ์</string>
     <string name="good_morning">สวัสดียามเช้า</string>
     <string name="good_afternoon">สวัสดียามบ่าย</string>
     <string name="good_evening">สวัสดียามเย็น</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">ถามตอนเริ่ม</string>
     <string name="yumix_open_ask_detail">แสดงรายการแหล่งเมื่อ Yumeiro เริ่มทำงาน เพื่อให้คุณเลือกว่าจะเริ่มที่ไหน</string>
     <string name="history_count">เล่นแล้ว %1$d รายการ</string>
-    <string name="downloads">ดาวน์โหลด</string>
     <string name="together">ร่วมกัน</string>
     <string name="everything_you_watched">ทุกสิ่งที่คุณดู</string>
     <string name="offline_permanent">ออฟไลน์ &amp; ถาวร</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">สร้างเพิ่ม</string>
     <string name="translate">แปล</string>
     <string name="notifications_new">การแจ้งเตือน, ใหม่ %1$s รายการ</string>
-    <string name="loading">กำลังโหลด</string>
     <string name="adding">กำลังเพิ่ม…</string>
     <string name="unfavorite">เลิกเป็นรายการโปรด</string>
     <string name="favorite">รายการโปรด</string>

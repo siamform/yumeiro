@@ -409,7 +409,7 @@ fun HomeScreen(
             Feature("quick_card_manga", tr(R.string.manga, "Manga"), if (mangaCount > 0) "$mangaCount sources" else tr(R.string.add_sources, "Add sources"), Icons.AutoMirrored.Filled.MenuBook, "読", SpaceHues.Wakatake, onOpenManga),
             Feature("quick_card_live", tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_links, "IPTV · links"), Icons.Default.LiveTv, "生", SpaceHues.Sora, onOpenLive),
             Feature("quick_card_sources", tr(R.string.as_sources, "Sources"), tr(R.string.nx_all_sources, "All sources"), Icons.Default.Hub, "源", SpaceHues.Ai, onOpenSources),
-            Feature("quick_card_downloads", tr(R.string.downloads, "Downloads"), if (activeDownloads > 0) "$activeDownloads active" else tr(R.string.offline, "Offline"), Icons.Default.DownloadForOffline, "保", SpaceHues.Seiji, onOpenDownloads,
+            Feature("quick_card_downloads", tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), if (activeDownloads > 0) "$activeDownloads active" else tr(R.string.offline, "Offline"), Icons.Default.DownloadForOffline, "保", SpaceHues.Seiji, onOpenDownloads,
                 badge = activeDownloads.takeIf { it > 0 }?.toString()),
         )
     }

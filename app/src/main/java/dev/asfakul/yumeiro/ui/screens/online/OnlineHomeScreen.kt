@@ -115,7 +115,7 @@ private sealed interface ProviderHome {
  */
 /** One line about every extension's section state, for logs and device tests. */
 internal fun yumixDebugSummary(): String = YumixMemory.homes.entries.joinToString(", ") { (k, v) ->
-    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> tr(R.string.loading, "Loading"); ProviderHome.NeedsSetup -> "NeedsSetup" }
+    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> tr(dev.asfakul.yumeiro.designsystem.R.string.loading, "Loading"); ProviderHome.NeedsSetup -> "NeedsSetup" }
 }.ifEmpty { "(no sections)" } + " · explore ${YumixMemory.exploreShown.size}"
 
 /** H-5: the extensions the mixed feed ("All") uses right now, for device tests. */

@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">Periksa koneksi Anda dan nonaktifkan VPN / penghemat data</string>
     <string name="try_another_source_or_server">Coba Sumber atau server lain</string>
     <string name="check_for_an_update_in_yumix">Periksa pembaruan di Yumix → Terpasang (ketuk Periksa pembaruan)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">Baru</string>
+    <string name="youre_offline">Anda luring</string>
+    <string name="needs_the_internet_these_still_work">%1$s memerlukan internet. Fitur ini tetap berfungsi:</string>
+    <string name="library">Pustaka</string>
+    <string name="device_music">Musik perangkat</string>
+    <string name="device_videos">Video perangkat</string>
+    <string name="downloads">Unduhan</string>
+    <string name="loading">Memuat</string>
 </resources>

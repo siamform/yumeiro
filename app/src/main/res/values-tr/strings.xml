@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Telegram hesabımı aç</string>
     <string name="older_posts">Eski gönderiler</string>
     <string name="subscribers">%1$s abone</string>
-    <string name="new_2">Yeni</string>
     <string name="manage_ads">Reklamları yönet</string>
     <string name="ads_and_pop_ups_are_blocked_2">Reklamlar ve açılır pencereler, ayarlardaki anahtar ile tüm siteler için engellenir. Kendi gizlediğiniz bölümler burada listelenir.</string>
     <string name="nothing_hidden_yet_in_a_page">Henüz gizlenen bir şey yok. Bir sayfadayken menüyü açıp \'Bir ögeyi gizle\'yi seçin.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">Çevrimdışısınız · kaydedilen içerik gösteriliyor</string>
     <string name="fill_search_box">Arama kutusunu doldurun</string>
-    <string name="youre_offline">Çevrimdışısınız</string>
-    <string name="needs_the_internet_these_still_work">%1$s internet bağlantısı gerektirir. Bunlar hâlâ çalışır:</string>
     <string name="search_songs_videos_artists">Şarkı, video, sanatçı ara</string>
     <string name="offline">Çevrimdışı</string>
     <string name="l10n_language">Dil</string>
@@ -1560,7 +1557,6 @@
     <string name="home">Ana Sayfa</string>
     <string name="music">Müzik</string>
     <string name="videos">Videolar</string>
-    <string name="library">Kitaplık</string>
     <string name="couldnt_load_more">Daha fazlası yüklenemedi</string>
     <string name="music_access">Müzik erişimi</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">Çevrimiçi seçimler bulunuyor…</string>
     <string name="add_songs_to_this_phone_or">Bu telefona şarkı ekleyin veya YouTube Music üzerinden bir şeyler çalın.</string>
     <string name="connect_to_the_internet_for_online">Çevrimiçi seçimler için internete bağlanın veya bu telefona şarkı ekleyin.</string>
-    <string name="device_music">Cihaz müziği</string>
     <string name="online_music">Çevrimiçi müzik</string>
     <string name="because_you_play">%1$s dinlediğiniz için</string>
     <string name="on_youtube_music">YouTube Music üzerinde</string>
@@ -3092,7 +3087,6 @@
     <string name="album">Albüm</string>
     <string name="plays_2">Oynatma</string>
     <string name="couldnt_add_this_link">Bu bağlantı eklenemedi.</string>
-    <string name="device_videos">Cihaz videoları</string>
     <string name="good_morning">Günaydın</string>
     <string name="good_afternoon">İyi günler</string>
     <string name="good_evening">İyi akşamlar</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">Başlangıçta sor</string>
     <string name="yumix_open_ask_detail">Yumeiro başlarken kaynak listesini gösterir, nereden başlayacağını sen seçersin</string>
     <string name="history_count">%1$d oynatıldı</string>
-    <string name="downloads">İndirilenler</string>
     <string name="together">Birlikte</string>
     <string name="everything_you_watched">İzlediğiniz her şey</string>
     <string name="offline_permanent">Çevrimdışı ve kalıcı</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">Başka bir tane oluştur</string>
     <string name="translate">Çevir</string>
     <string name="notifications_new">Bildirimler, %1$s yeni</string>
-    <string name="loading">Yükleniyor</string>
     <string name="adding">Ekleniyor…</string>
     <string name="unfavorite">Favorilerden çıkar</string>
     <string name="favorite">Favorilere ekle</string>

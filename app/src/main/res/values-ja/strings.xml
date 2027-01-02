@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Telegramアカウントを開く</string>
     <string name="older_posts">過去の投稿</string>
     <string name="subscribers">登録者 %1$s人</string>
-    <string name="new_2">新着</string>
     <string name="manage_ads">広告の管理</string>
     <string name="ads_and_pop_ups_are_blocked_2">設定のスイッチにより、すべてのサイトで広告とポップアップがブロックされます。自分で非表示にしたパーツはここにリストされます。</string>
     <string name="nothing_hidden_yet_in_a_page">非表示のアイテムはありません。ページ内のメニューから「要素を隠す」を選択してください。</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">オフラインです · 保存済みのコンテンツを表示中</string>
     <string name="fill_search_box">検索ボックスに入力してください</string>
-    <string name="youre_offline">オフラインです</string>
-    <string name="needs_the_internet_these_still_work">%1$sにはインターネット接続が必要です。以下の機能はオフラインでも動作します:</string>
     <string name="search_songs_videos_artists">曲、動画、アーティストを検索</string>
     <string name="offline">オフライン</string>
     <string name="l10n_language">言語</string>
@@ -1560,7 +1557,6 @@
     <string name="home">ホーム</string>
     <string name="music">音楽</string>
     <string name="videos">動画</string>
-    <string name="library">ライブラリ</string>
     <string name="couldnt_load_more">これ以上読み込めませんでした</string>
     <string name="music_access">音楽へのアクセス</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">オンラインのおすすめを検索中…</string>
     <string name="add_songs_to_this_phone_or">このスマホに曲を追加するか、YouTube Musicで音楽を再生してください。</string>
     <string name="connect_to_the_internet_for_online">オンラインのおすすめを表示するにはインターネットに接続するか、このスマートフォンに曲を追加してください。</string>
-    <string name="device_music">デバイスの音楽</string>
     <string name="online_music">オンラインの音楽</string>
     <string name="because_you_play">%1$sの再生に基づくおすすめ</string>
     <string name="on_youtube_music">YouTube Music上</string>
@@ -3092,7 +3087,6 @@
     <string name="album">アルバム</string>
     <string name="plays_2">再生回数</string>
     <string name="couldnt_add_this_link">このリンクを追加できませんでした。</string>
-    <string name="device_videos">デバイスの動画</string>
     <string name="good_morning">おはようございます</string>
     <string name="good_afternoon">こんにちは</string>
     <string name="good_evening">こんばんは</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">起動時に確認</string>
     <string name="yumix_open_ask_detail">Yumeiro の起動時にソース一覧を表示し、どこから始めるか選べます</string>
     <string name="history_count">再生済み %1$d 件</string>
-    <string name="downloads">ダウンロード</string>
     <string name="together">一緒に観る</string>
     <string name="everything_you_watched">視聴したすべての履歴</string>
     <string name="offline_permanent">オフライン &amp; 永続</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">別作成</string>
     <string name="translate">翻訳</string>
     <string name="notifications_new">通知、%1$s件の新着</string>
-    <string name="loading">読み込み中</string>
     <string name="adding">追加中...</string>
     <string name="unfavorite">お気に入り解除</string>
     <string name="favorite">お気に入り</string>

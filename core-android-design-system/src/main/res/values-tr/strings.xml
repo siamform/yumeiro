@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">Bağlantınızı kontrol edin ve VPN / veri tasarrufunu kapatın</string>
     <string name="try_another_source_or_server">Başka bir kaynak veya sunucu deneyin</string>
     <string name="check_for_an_update_in_yumix">Yumix → Yüklü kısmından güncelleme kontrol edin (Güncellemeleri kontrol et öğesine dokunun)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">Yeni</string>
+    <string name="youre_offline">Çevrimdışısınız</string>
+    <string name="needs_the_internet_these_still_work">%1$s internet bağlantısı gerektirir. Bunlar hâlâ çalışır:</string>
+    <string name="library">Kitaplık</string>
+    <string name="device_music">Cihaz müziği</string>
+    <string name="device_videos">Cihaz videoları</string>
+    <string name="downloads">İndirilenler</string>
+    <string name="loading">Yükleniyor</string>
 </resources>

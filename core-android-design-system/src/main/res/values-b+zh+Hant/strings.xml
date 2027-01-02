@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">請檢查連線並關閉 VPN / 數據省用模式</string>
     <string name="try_another_source_or_server">嘗試其他來源或伺服器</string>
     <string name="check_for_an_update_in_yumix">在 Yumix → 已安裝中檢查更新（點擊「檢查更新」）</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">新增</string>
+    <string name="youre_offline">您目前處於離線狀態</string>
+    <string name="needs_the_internet_these_still_work">%1$s 需要網際網路連線。以下功能仍可使用：</string>
+    <string name="library">媒體庫</string>
+    <string name="device_music">裝置音樂</string>
+    <string name="device_videos">裝置影片</string>
+    <string name="downloads">下載內容</string>
+    <string name="loading">載入中</string>
 </resources>

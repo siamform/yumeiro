@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">연결 상태를 확인하고 VPN / 데이터 절약 모드를 꺼주세요.</string>
     <string name="try_another_source_or_server">다른 소스나 서버를 시도해 주세요.</string>
     <string name="check_for_an_update_in_yumix">Yumix → 설치됨에서 업데이트를 확인하세요 (업데이트 확인 탭)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">신규</string>
+    <string name="youre_offline">오프라인 상태입니다</string>
+    <string name="needs_the_internet_these_still_work">%1$s에는 인터넷이 필요합니다. 다음 기능은 계속 작동합니다:</string>
+    <string name="library">라이브러리</string>
+    <string name="device_music">기기 음악</string>
+    <string name="device_videos">기기 동영상</string>
+    <string name="downloads">다운로드</string>
+    <string name="loading">불러오는 중</string>
 </resources>

@@ -332,7 +332,7 @@ private fun TelegramPostTile(post: TelegramPublic.VideoPost, isNew: Boolean, sig
             dev.asfakul.yumeiro.ui.components.Icon(Icons.Default.PlayArrow, null, tint = p.textTertiary, modifier = Modifier.size(34.dp))
             post.thumbUrl?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             if (isNew) Text(
-                stringResource(R.string.new_2), color = p.onAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                stringResource(dev.asfakul.yumeiro.designsystem.R.string.new_2), color = p.onAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(p.accent).padding(horizontal = 6.dp, vertical = 2.dp).testTag("tg_new_${post.id}"),
             )
             (post.duration ?: post.size)?.let {

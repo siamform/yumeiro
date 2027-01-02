@@ -201,7 +201,6 @@
     <string name="add_to_playlist_2">زيد لبلاي ليست…</string>
     <string name="create_new_playlist">صاوب بلاي ليست جديدة</string>
     <string name="couldnt_add_this_link">ما قدرناش نزيدو هاد الرابط.</string>
-    <string name="device_videos">فيديوهات الجهاز</string>
     <string name="native_crash">عطل في النظام</string>
     <string name="commute_or_kitchen_quiet_parts_come">أثناء التنقل أو في المطبخ: يتم رفع مستوى الأجزاء الهادئة تلقائياً</string>
     <string name="scaled_by_yumeiro_uses_less_gpu">تم تغيير الحجم بواسطة Yumeiro (استهلاك أقل لـ GPU، بنفس البيانات)</string>

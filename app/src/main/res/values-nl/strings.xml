@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Mijn Telegram-account openen</string>
     <string name="older_posts">Oudere berichten</string>
     <string name="subscribers">%1$s abonnees</string>
-    <string name="new_2">Nieuw</string>
     <string name="manage_ads">Advertenties beheren</string>
     <string name="ads_and_pop_ups_are_blocked_2">Advertenties en pop-ups worden voor elke site geblokkeerd via de instellingen. Onderdelen die je zelf hebt verborgen, staan hier vermeld.</string>
     <string name="nothing_hidden_yet_in_a_page">Nog niets verborgen. Open op een pagina het menu en kies \'Een element verbergen\'.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">Je bent offline · opgeslagen inhoud wordt getoond</string>
     <string name="fill_search_box">Zoekvak invullen</string>
-    <string name="youre_offline">Je bent offline</string>
-    <string name="needs_the_internet_these_still_work">%1$s heeft internet nodig. Dit werkt nog wel:</string>
     <string name="search_songs_videos_artists">Zoek nummers, video\'s, artiesten</string>
     <string name="offline">Offline</string>
     <string name="l10n_language">Taal</string>
@@ -1560,7 +1557,6 @@
     <string name="home">Home</string>
     <string name="music">Muziek</string>
     <string name="videos">Video\'s</string>
-    <string name="library">Bibliotheek</string>
     <string name="couldnt_load_more">Laden mislukt</string>
     <string name="music_access">Toegang tot muziek</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">Online aanbevelingen zoeken…</string>
     <string name="add_songs_to_this_phone_or">Voeg nummers toe aan deze telefoon of speel iets af op YouTube Music.</string>
     <string name="connect_to_the_internet_for_online">Maak verbinding met internet voor online aanbevelingen, of voeg nummers toe aan deze telefoon.</string>
-    <string name="device_music">Apparaatmuziek</string>
     <string name="online_music">Onlinemuziek</string>
     <string name="because_you_play">Omdat je %1$s afspeelt</string>
     <string name="on_youtube_music">Op YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">Album</string>
     <string name="plays_2">Weergaven</string>
     <string name="couldnt_add_this_link">Kon deze link niet toevoegen.</string>
-    <string name="device_videos">Apparaatvideo\'s</string>
     <string name="good_morning">Goedemorgen</string>
     <string name="good_afternoon">Goedemiddag</string>
     <string name="good_evening">Goedenavond</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">Vragen bij het starten</string>
     <string name="yumix_open_ask_detail">Toont de bronnenlijst bij het starten van Yumeiro, zodat je kiest waar je begint</string>
     <string name="history_count">%1$d afgespeeld</string>
-    <string name="downloads">Downloads</string>
     <string name="together">Samen</string>
     <string name="everything_you_watched">Alles wat je hebt bekeken</string>
     <string name="offline_permanent">Offline en permanent</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">Nog een maken</string>
     <string name="translate">Vertalen</string>
     <string name="notifications_new">Meldingen, %1$s nieuw</string>
-    <string name="loading">Laden</string>
     <string name="adding">Toevoegen…</string>
     <string name="unfavorite">Uit favorieten</string>
     <string name="favorite">Favoriet</string>

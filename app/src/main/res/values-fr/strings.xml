@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Ouvrir mon compte Telegram</string>
     <string name="older_posts">Publications plus anciennes</string>
     <string name="subscribers">%1$s abonnés</string>
-    <string name="new_2">Nouveau</string>
     <string name="manage_ads">Gérer les annonces</string>
     <string name="ads_and_pop_ups_are_blocked_2">Les publicités et pop-ups sont bloqués pour tous les sites via l\'interrupteur dans les paramètres. Les éléments masqués par vos soins sont listés ici.</string>
     <string name="nothing_hidden_yet_in_a_page">Rien n\'a encore été masqué. Sur une page, ouvrez le menu et sélectionnez Masquer un élément.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">Hors connexion · affichage du contenu enregistré</string>
     <string name="fill_search_box">Remplissez le champ de recherche</string>
-    <string name="youre_offline">Vous êtes hors connexion</string>
-    <string name="needs_the_internet_these_still_work">%1$s a besoin d\'internet. Ceux-ci fonctionnent toujours :</string>
     <string name="search_songs_videos_artists">Rechercher des morceaux, vidéos, artistes</string>
     <string name="offline">Hors connexion</string>
     <string name="l10n_language">Langue</string>
@@ -1560,7 +1557,6 @@
     <string name="home">Accueil</string>
     <string name="music">Musique</string>
     <string name="videos">Vidéos</string>
-    <string name="library">Bibliothèque</string>
     <string name="couldnt_load_more">Impossible de charger plus de contenu</string>
     <string name="music_access">Accès à la musique</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">Recherche de sélections en ligne…</string>
     <string name="add_songs_to_this_phone_or">Ajoutez des chansons à ce téléphone ou lisez quelque chose sur YouTube Music.</string>
     <string name="connect_to_the_internet_for_online">Connectez-vous à Internet pour des sélections en ligne, ou ajoutez des chansons à cet appareil.</string>
-    <string name="device_music">Musique de l\'appareil</string>
     <string name="online_music">Musique en ligne</string>
     <string name="because_you_play">Parce que vous écoutez %1$s</string>
     <string name="on_youtube_music">Sur YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">Album</string>
     <string name="plays_2">Lectures</string>
     <string name="couldnt_add_this_link">Impossible d\'ajouter ce lien.</string>
-    <string name="device_videos">Vidéos de l\'appareil</string>
     <string name="good_morning">Bonjour</string>
     <string name="good_afternoon">Bon après-midi</string>
     <string name="good_evening">Bonsoir</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">Demander au démarrage</string>
     <string name="yumix_open_ask_detail">Affiche la liste des sources au démarrage de Yumeiro pour choisir où commencer</string>
     <string name="history_count">%1$d lus</string>
-    <string name="downloads">Téléchargements</string>
     <string name="together">Ensemble</string>
     <string name="everything_you_watched">Tout ce que vous avez regardé</string>
     <string name="offline_permanent">Hors connexion et permanent</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">En créer un autre</string>
     <string name="translate">Traduire</string>
     <string name="notifications_new">Notifications, %1$s nouvelle(s)</string>
-    <string name="loading">Chargement</string>
     <string name="adding">Ajout en cours…</string>
     <string name="unfavorite">Retirer des favoris</string>
     <string name="favorite">Favori</string>

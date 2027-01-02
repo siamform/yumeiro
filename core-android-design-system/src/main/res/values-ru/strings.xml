@@ -105,4 +105,13 @@
     <string name="check_your_connection_and_turn_off_2">Проверьте соединение и отключите VPN / экономию трафика</string>
     <string name="try_another_source_or_server">Попробуйте другой источник или сервер</string>
     <string name="check_for_an_update_in_yumix">Проверьте наличие обновлений в Yumix → Установленные (нажмите «Проверить обновления»)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">Новые</string>
+    <string name="youre_offline">Вы офлайн</string>
+    <string name="needs_the_internet_these_still_work">%1$s требует интернет. Это все еще работает:</string>
+    <string name="library">Библиотека</string>
+    <string name="device_music">Музыка на устройстве</string>
+    <string name="device_videos">Видео на устройстве</string>
+    <string name="downloads">Загрузки</string>
+    <string name="loading">Загрузка</string>
 </resources>

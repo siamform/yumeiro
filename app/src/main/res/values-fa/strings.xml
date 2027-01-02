@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">باز کردن حساب Telegram من</string>
     <string name="older_posts">پست‌های قدیمی‌تر</string>
     <string name="subscribers">%1$s مشترک</string>
-    <string name="new_2">جدید</string>
     <string name="manage_ads">مدیریت تبلیغات</string>
     <string name="ads_and_pop_ups_are_blocked_2">تبلیغات و پاپ‌آپ‌ها برای همه سایت‌ها توسط سوئیچ در تنظیمات مسدود شده‌اند. بخش‌هایی که خودتان مخفی کرده‌اید در اینجا فهرست شده‌اند.</string>
     <string name="nothing_hidden_yet_in_a_page">هنوز چیزی مخفی نشده است. در یک صفحه، منو را باز کرده و «مخفی کردن یک عنصر» را انتخاب کنید.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">شما آفلاین هستید · نمایش محتوای ذخیره‌شده</string>
     <string name="fill_search_box">کادر جستجو را پر کنید</string>
-    <string name="youre_offline">شما آفلاین هستید</string>
-    <string name="needs_the_internet_these_still_work">%1$s نیاز به اینترنت دارد. این موارد همچنان کار می‌کنند:</string>
     <string name="search_songs_videos_artists">جستجوی آهنگ‌ها، ویدیوها، هنرمندان</string>
     <string name="offline">آفلاین</string>
     <string name="l10n_language">زبان</string>
@@ -1560,7 +1557,6 @@
     <string name="home">خانه</string>
     <string name="music">موسیقی</string>
     <string name="videos">ویدیوها</string>
-    <string name="library">کتابخانه</string>
     <string name="couldnt_load_more">بارگیری بیشتر ممکن نیست</string>
     <string name="music_access">دسترسی به موسیقی</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">در حال یافتن موارد آنلاین…</string>
     <string name="add_songs_to_this_phone_or">آهنگ‌ها را به این گوشی اضافه کنید یا چیزی در YouTube Music پخش کنید.</string>
     <string name="connect_to_the_internet_for_online">برای موارد آنلاین به اینترنت متصل شوید، یا آهنگ‌ها را به این گوشی اضافه کنید.</string>
-    <string name="device_music">موسیقی دستگاه</string>
     <string name="online_music">موسیقی آنلاین</string>
     <string name="because_you_play">چون %1$s را پخش می‌کنید</string>
     <string name="on_youtube_music">در YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">آلبوم</string>
     <string name="plays_2">تعداد پخش</string>
     <string name="couldnt_add_this_link">امکان افزودن این لینک وجود نداشت.</string>
-    <string name="device_videos">ویدیوهای دستگاه</string>
     <string name="good_morning">صبح بخیر</string>
     <string name="good_afternoon">بعدازظهر بخیر</string>
     <string name="good_evening">عصر بخیر</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">پرسیدن هنگام شروع</string>
     <string name="yumix_open_ask_detail">هنگام شروع Yumeiro فهرست منابع را نشان می‌دهد تا انتخاب کنید از کجا شروع کنید</string>
     <string name="history_count">%1$d پخش‌شده</string>
-    <string name="downloads">دانلودها</string>
     <string name="together">با هم</string>
     <string name="everything_you_watched">همه چیزهایی که تماشا کردید</string>
     <string name="offline_permanent">آفلاین و دائمی</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">ساختن مورد دیگر</string>
     <string name="translate">ترجمه</string>
     <string name="notifications_new">اعلان‌ها، %1$s جدید</string>
-    <string name="loading">در حال بارگذاری</string>
     <string name="adding">در حال افزودن…</string>
     <string name="unfavorite">حذف از علاقه‌مندی‌ها</string>
     <string name="favorite">علاقه‌مندی</string>

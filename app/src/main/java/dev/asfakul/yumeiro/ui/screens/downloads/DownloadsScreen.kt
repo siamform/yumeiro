@@ -193,7 +193,7 @@ private fun DownloadsPage(
     if (filterSheet) DownloadFilterSheet(filter, all.size, split, onPick = { filter = it }) { filterSheet = false }
     Column(Modifier.fillMaxSize().testTag("downloads_screen")) {
         SubPageHeader(
-            if (gallery != null) tr(R.string.r71_offline_gallery, "Offline gallery") else tr(R.string.downloads, "Downloads"), onBack,
+            if (gallery != null) tr(R.string.r71_offline_gallery, "Offline gallery") else tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), onBack,
             subtitle = listOfNotNull(
                 "${split.permanentCount} permanent", "${split.offlineCount} offline",
                 if (split.active.isNotEmpty()) "${split.active.size} in progress" else null,
@@ -526,7 +526,7 @@ private fun DownloadFilterSheet(filter: DownloadFilter, total: Int, split: Downl
 private fun openDownload(d: OnlineDownloads.Item, uri: String, onPlayVideo: (VideoItem) -> Unit, playSong: ((dev.asfakul.yumeiro.data.model.AudioTrack) -> Unit)?) {
     val song = dev.asfakul.yumeiro.online.download.OfflineKinds.of(d) == dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.SONG
     if (playSong != null && song) playSong(dev.asfakul.yumeiro.online.download.OfflineKinds.track(d, uri))
-    else onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
+    else onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
 }
 
 /** G8 D8 (R17): finding the file (mkdirs + exists) ran on the main thread on every tap. */

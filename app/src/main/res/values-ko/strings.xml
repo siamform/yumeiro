@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">내 Telegram 계정 열기</string>
     <string name="older_posts">이전 게시물</string>
     <string name="subscribers">구독자 %1$s명</string>
-    <string name="new_2">신규</string>
     <string name="manage_ads">광고 관리</string>
     <string name="ads_and_pop_ups_are_blocked_2">설정의 스위치를 통해 모든 사이트의 광고와 팝업이 차단됩니다. 직접 숨긴 요소들은 여기에 나열됩니다.</string>
     <string name="nothing_hidden_yet_in_a_page">아직 숨겨진 항목이 없습니다. 페이지에서 메뉴를 열고 \'요소 숨기기\'를 선택하세요.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">오프라인 상태입니다 · 저장된 콘텐츠 표시 중</string>
     <string name="fill_search_box">검색창 채우기</string>
-    <string name="youre_offline">오프라인 상태입니다</string>
-    <string name="needs_the_internet_these_still_work">%1$s에는 인터넷이 필요합니다. 다음 기능은 계속 작동합니다:</string>
     <string name="search_songs_videos_artists">노래, 동영상, 아티스트 검색</string>
     <string name="offline">오프라인</string>
     <string name="l10n_language">언어</string>
@@ -1560,7 +1557,6 @@
     <string name="home">홈</string>
     <string name="music">음악</string>
     <string name="videos">동영상</string>
-    <string name="library">라이브러리</string>
     <string name="couldnt_load_more">더 이상 불러올 수 없습니다</string>
     <string name="music_access">음악 액세스</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">온라인 추천 항목 찾는 중…</string>
     <string name="add_songs_to_this_phone_or">이 휴대전화에 노래를 추가하거나 YouTube Music에서 재생하세요.</string>
     <string name="connect_to_the_internet_for_online">온라인 추천을 받으려면 인터넷에 연결하거나 휴대전화에 노래를 추가하세요.</string>
-    <string name="device_music">기기 음악</string>
     <string name="online_music">온라인 음악</string>
     <string name="because_you_play">%1$s 재생을 기반으로 함</string>
     <string name="on_youtube_music">YouTube Music에서</string>
@@ -3092,7 +3087,6 @@
     <string name="album">앨범</string>
     <string name="plays_2">재생 횟수</string>
     <string name="couldnt_add_this_link">이 링크를 추가할 수 없습니다.</string>
-    <string name="device_videos">기기 동영상</string>
     <string name="good_morning">좋은 아침이에요</string>
     <string name="good_afternoon">좋은 오후예요</string>
     <string name="good_evening">좋은 저녁이에요</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">시작할 때 묻기</string>
     <string name="yumix_open_ask_detail">Yumeiro를 시작할 때 소스 목록을 보여 주어 시작할 곳을 고를 수 있습니다</string>
     <string name="history_count">%1$d개 재생함</string>
-    <string name="downloads">다운로드</string>
     <string name="together">함께</string>
     <string name="everything_you_watched">시청한 모든 항목</string>
     <string name="offline_permanent">오프라인 및 영구 저장</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">새로 만들기</string>
     <string name="translate">번역</string>
     <string name="notifications_new">알림, 새로운 항목 %1$s개</string>
-    <string name="loading">불러오는 중</string>
     <string name="adding">추가 중…</string>
     <string name="unfavorite">즐겨찾기 해제</string>
     <string name="favorite">즐겨찾기</string>

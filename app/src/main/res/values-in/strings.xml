@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Buka akun Telegram saya</string>
     <string name="older_posts">Kiriman lebih lama</string>
     <string name="subscribers">%1$s pelanggan</string>
-    <string name="new_2">Baru</string>
     <string name="manage_ads">Kelola iklan</string>
     <string name="ads_and_pop_ups_are_blocked_2">Iklan dan pop-up diblokir untuk setiap situs melalui tombol di pengaturan. Bagian yang Anda sembunyikan sendiri tercantum di sini.</string>
     <string name="nothing_hidden_yet_in_a_page">Belum ada yang disembunyikan. Di halaman, buka menu dan pilih Sembunyikan elemen.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">Anda luring · menampilkan konten tersimpan</string>
     <string name="fill_search_box">Isi kotak pencarian</string>
-    <string name="youre_offline">Anda luring</string>
-    <string name="needs_the_internet_these_still_work">%1$s memerlukan internet. Fitur ini tetap berfungsi:</string>
     <string name="search_songs_videos_artists">Cari lagu, video, artis</string>
     <string name="offline">Luring</string>
     <string name="l10n_language">Bahasa</string>
@@ -1560,7 +1557,6 @@
     <string name="home">Beranda</string>
     <string name="music">Musik</string>
     <string name="videos">Video</string>
-    <string name="library">Pustaka</string>
     <string name="couldnt_load_more">Tidak dapat memuat lebih banyak</string>
     <string name="music_access">Akses musik</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">Mencari pilihan daring…</string>
     <string name="add_songs_to_this_phone_or">Tambahkan lagu ke ponsel ini atau putar sesuatu di YouTube Music.</string>
     <string name="connect_to_the_internet_for_online">Sambungkan ke internet untuk pilihan daring, atau tambahkan lagu ke ponsel ini.</string>
-    <string name="device_music">Musik perangkat</string>
     <string name="online_music">Musik daring</string>
     <string name="because_you_play">Karena Anda memutar %1$s</string>
     <string name="on_youtube_music">Di YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">Album</string>
     <string name="plays_2">Pemutaran</string>
     <string name="couldnt_add_this_link">Tidak dapat menambahkan tautan ini.</string>
-    <string name="device_videos">Video perangkat</string>
     <string name="good_morning">Selamat pagi</string>
     <string name="good_afternoon">Selamat siang</string>
     <string name="good_evening">Selamat sore</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">Tanya saat mulai</string>
     <string name="yumix_open_ask_detail">Menampilkan daftar sumber saat Yumeiro dimulai, jadi kamu memilih mulai dari mana</string>
     <string name="history_count">%1$d diputar</string>
-    <string name="downloads">Unduhan</string>
     <string name="together">Bersama</string>
     <string name="everything_you_watched">Semua yang Anda tonton</string>
     <string name="offline_permanent">Luring &amp; permanen</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">Buat yang lain</string>
     <string name="translate">Terjemahkan</string>
     <string name="notifications_new">Notifikasi, %1$s baru</string>
-    <string name="loading">Memuat</string>
     <string name="adding">Menambahkan…</string>
     <string name="unfavorite">Hapus dari favorit</string>
     <string name="favorite">Favorit</string>

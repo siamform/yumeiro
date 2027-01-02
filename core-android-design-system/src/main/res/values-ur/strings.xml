@@ -105,4 +105,13 @@
     <string name="check_your_connection_and_turn_off_2">اپنا کنکشن چیک کریں اور VPN / ڈیٹا سیور بند کریں</string>
     <string name="try_another_source_or_server">کوئی دوسرا سورس یا سرور آزمائیں</string>
     <string name="check_for_an_update_in_yumix">Yumix › Installed میں اپ ڈیٹ چیک کریں (Check for update پر ٹیپ کریں)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">نیا</string>
+    <string name="youre_offline">آپ آف لائن ہیں</string>
+    <string name="needs_the_internet_these_still_work">%1$s کو انٹرنیٹ کی ضرورت ہے۔ یہ اب بھی کام کرتے ہیں:</string>
+    <string name="library">لائبریری</string>
+    <string name="device_music">ڈیوائس میوزک</string>
+    <string name="device_videos">ڈیوائس کی ویڈیوز</string>
+    <string name="downloads">ڈاؤن لوڈز</string>
+    <string name="loading">لوڈ ہو رہا ہے</string>
 </resources>

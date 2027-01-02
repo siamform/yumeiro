@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Відкрити мій обліковий запис Telegram</string>
     <string name="older_posts">Старіші публікації</string>
     <string name="subscribers">%1$s підписників</string>
-    <string name="new_2">Нове</string>
     <string name="manage_ads">Керування рекламою</string>
     <string name="ads_and_pop_ups_are_blocked_2">Реклама та спливаючі вікна заблоковані для всіх сайтів за допомогою перемикача в налаштуваннях. Елементи, які ви приховали самостійно, перелічені тут.</string>
     <string name="nothing_hidden_yet_in_a_page">Ще нічого не приховано. На сторінці відкрийте меню та виберіть «Приховати елемент».</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">Ви офлайн · показуємо збережений контент</string>
     <string name="fill_search_box">Заповніть поле пошуку</string>
-    <string name="youre_offline">Ви офлайн</string>
-    <string name="needs_the_internet_these_still_work">%1$s потребує інтернету. Це все ще працює:</string>
     <string name="search_songs_videos_artists">Пошук пісень, відео, виконавців</string>
     <string name="offline">Офлайн</string>
     <string name="l10n_language">Мова</string>
@@ -1560,7 +1557,6 @@
     <string name="home">Головна</string>
     <string name="music">Музика</string>
     <string name="videos">Відео</string>
-    <string name="library">Бібліотека</string>
     <string name="couldnt_load_more">Не вдалося завантажити більше</string>
     <string name="music_access">Доступ до музики</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">Пошук онлайн-добірок…</string>
     <string name="add_songs_to_this_phone_or">Додайте пісні на цей телефон або увімкніть щось у YouTube Music.</string>
     <string name="connect_to_the_internet_for_online">Підключіться до інтернету для онлайн-добірок або додайте пісні на цей телефон.</string>
-    <string name="device_music">Музика на пристрої</string>
     <string name="online_music">Онлайн-музика</string>
     <string name="because_you_play">Оскільки ви слухаєте %1$s</string>
     <string name="on_youtube_music">У YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">Альбом</string>
     <string name="plays_2">Відтворень</string>
     <string name="couldnt_add_this_link">Не вдалося додати це посилання.</string>
-    <string name="device_videos">Відео на пристрої</string>
     <string name="good_morning">Доброго ранку</string>
     <string name="good_afternoon">Доброго дня</string>
     <string name="good_evening">Доброго вечора</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">Питати під час запуску</string>
     <string name="yumix_open_ask_detail">Показує список джерел під час запуску Yumeiro, щоб ви обрали, з чого почати</string>
     <string name="history_count">Відтворено: %1$d</string>
-    <string name="downloads">Завантаження</string>
     <string name="together">Разом</string>
     <string name="everything_you_watched">Все, що ви переглянули</string>
     <string name="offline_permanent">Офлайн та назавжди</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">Створити ще</string>
     <string name="translate">Перекласти</string>
     <string name="notifications_new">Сповіщення, нових: %1$s</string>
-    <string name="loading">Завантаження</string>
     <string name="adding">Додавання…</string>
     <string name="unfavorite">Прибрати з вибраного</string>
     <string name="favorite">Додати у вибране</string>

@@ -105,4 +105,13 @@
     <string name="check_your_connection_and_turn_off_2">Überprüfe deine Verbindung und schalte VPN / Datensparmodus aus</string>
     <string name="try_another_source_or_server">Probiere eine andere Quelle oder einen anderen Server</string>
     <string name="check_for_an_update_in_yumix">Suche nach Updates in Yumix → Installiert (tippe auf Auf Update prüfen)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">Neu</string>
+    <string name="youre_offline">Du bist offline</string>
+    <string name="needs_the_internet_these_still_work">%1$s benötigt das Internet. Folgendes funktioniert weiterhin:</string>
+    <string name="library">Mediathek</string>
+    <string name="device_music">Gerätemusik</string>
+    <string name="device_videos">Geräte-Videos</string>
+    <string name="downloads">Downloads</string>
+    <string name="loading">Wird geladen</string>
 </resources>

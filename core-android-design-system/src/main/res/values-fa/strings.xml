@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">اتصال خود را بررسی کرده و VPN / ذخیره‌ساز داده را خاموش کنید</string>
     <string name="try_another_source_or_server">منبع یا سرور دیگری را امتحان کنید</string>
     <string name="check_for_an_update_in_yumix">در Yumix → Installed به‌روزرسانی را بررسی کنید (روی Check for update ضربه بزنید)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">جدید</string>
+    <string name="youre_offline">شما آفلاین هستید</string>
+    <string name="needs_the_internet_these_still_work">%1$s نیاز به اینترنت دارد. این موارد همچنان کار می‌کنند:</string>
+    <string name="library">کتابخانه</string>
+    <string name="device_music">موسیقی دستگاه</string>
+    <string name="device_videos">ویدیوهای دستگاه</string>
+    <string name="downloads">دانلودها</string>
+    <string name="loading">در حال بارگذاری</string>
 </resources>

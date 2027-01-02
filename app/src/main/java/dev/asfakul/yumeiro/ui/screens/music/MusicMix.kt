@@ -276,7 +276,7 @@ fun MusicMixScreen(
         // r31 §6: the one Music page always reaches the full device library and YouTube Music from here.
         item("links") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
+                MixLink(tr(dev.asfakul.yumeiro.designsystem.R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
                 MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
             }
         }

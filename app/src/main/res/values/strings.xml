@@ -503,7 +503,6 @@
     <string name="open_my_telegram_account">Open my Telegram account</string>
     <string name="older_posts">Older posts</string>
     <string name="subscribers">%1$s subscribers</string>
-    <string name="new_2">New</string>
     <string name="manage_ads">Manage ads</string>
     <string name="ads_and_pop_ups_are_blocked_2">Ads and pop-ups are blocked for every site by the switch in settings. Parts you hid yourself are listed here.</string>
     <string name="nothing_hidden_yet_in_a_page">Nothing hidden yet. In a page, open the menu and pick Hide an element.</string>
@@ -828,8 +827,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">You\'re offline · showing saved content</string>
     <string name="fill_search_box">Fill search box</string>
-    <string name="youre_offline">You\'re offline</string>
-    <string name="needs_the_internet_these_still_work">%1$s needs the internet. These still work:</string>
     <string name="search_songs_videos_artists">Search songs, videos, artists</string>
     <string name="offline">Offline</string>
     <string name="l10n_language">Language</string>
@@ -1559,7 +1556,6 @@
     <string name="home">Home</string>
     <string name="music">Music</string>
     <string name="videos">Videos</string>
-    <string name="library">Library</string>
     <string name="couldnt_load_more">Couldn\'t load more</string>
     <string name="music_access">Music access</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2272,7 +2268,6 @@
     <string name="finding_online_picks">Finding online picks…</string>
     <string name="add_songs_to_this_phone_or">Add songs to this phone or play something on YouTube Music.</string>
     <string name="connect_to_the_internet_for_online">Connect to the internet for online picks, or add songs to this phone.</string>
-    <string name="device_music">Device music</string>
     <string name="online_music">Online music</string>
     <string name="because_you_play">Because you play %1$s</string>
     <string name="on_youtube_music">On YouTube Music</string>
@@ -3091,7 +3086,6 @@
     <string name="album">Album</string>
     <string name="plays_2">Plays</string>
     <string name="couldnt_add_this_link">Couldn\'t add this link.</string>
-    <string name="device_videos">Device videos</string>
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
@@ -3797,7 +3791,6 @@
     <string name="yumix_open_ask">Ask at start</string>
     <string name="yumix_open_ask_detail">Shows the source list when Yumeiro starts, so you pick where to begin</string>
     <string name="history_count">%1$d played</string>
-    <string name="downloads">Downloads</string>
     <string name="together">Together</string>
     <string name="everything_you_watched">Everything you watched</string>
     <string name="offline_permanent">Offline &amp; permanent</string>
@@ -3917,7 +3910,6 @@
     <string name="make_another">Make another</string>
     <string name="translate">Translate</string>
     <string name="notifications_new">Notifications, %1$s new</string>
-    <string name="loading">Loading</string>
     <string name="adding">Adding…</string>
     <string name="unfavorite">Unfavorite</string>
     <string name="favorite">Favorite</string>

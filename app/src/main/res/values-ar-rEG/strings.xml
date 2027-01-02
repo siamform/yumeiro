@@ -338,8 +338,6 @@
     <string name="queue_selected">إضافة المحدد للتالي</string>
     <string name="youre_offline_showing_saved_content">مفيش اتصال بالإنترنت · بيتعرض المحتوى المحفوظ</string>
     <string name="fill_search_box">كتابة في مربع البحث</string>
-    <string name="youre_offline">مفيش اتصال بالإنترنت</string>
-    <string name="needs_the_internet_these_still_work">يحتاج %1$s إلى إنترنت. لكن لا يزال بإمكانك استخدام الآتي:</string>
     <string name="search_songs_videos_artists">البحث عن أغاني، فيديوهات، فنانين</string>
     <string name="offline">غير متصل بالإنترنت</string>
     <string name="lang_page_summary">اللغة المستخدمة في Yumeiro، مع اللهجات المختلفة، أو التوافق مع لغة الجهاز</string>
@@ -1300,7 +1298,6 @@
     <string name="rescan">إعادة مسح</string>
     <string name="history">سجل المشاهدة</string>
     <string name="history_count">اشتغل %1$d</string>
-    <string name="downloads">التحميلات</string>
     <string name="offline_permanent">بدون إنترنت ودائم</string>
     <string name="your_reading_list_and_manga_sources">قائمة قراءتك ومصادر المانجا</string>
     <string name="everything_saved_for_offline">كل المحفوظات بدون إنترنت</string>

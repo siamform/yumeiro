@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">मेरा Telegram अकाउंट खोलें</string>
     <string name="older_posts">पुरानी पोस्ट</string>
     <string name="subscribers">%1$s सब्सक्राइबर</string>
-    <string name="new_2">नया</string>
     <string name="manage_ads">विज्ञापनों मैनेज करें</string>
     <string name="ads_and_pop_ups_are_blocked_2">सेटिंग में दिए गए स्विच से हर साइट के लिए विज्ञापन और पॉप-अप ब्लॉक किए जाते हैं। जो हिस्से आपने खुद छिपाए हैं, वे यहां सूचीबद्ध हैं।</string>
     <string name="nothing_hidden_yet_in_a_page">अभी कुछ नहीं छिपाया गया है। किसी पेज में, मेनू खोलें और Hide an element चुनें।</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">आप ऑफ़लाइन हैं · सेव किया गया कंटेंट दिखाया जा रहा है</string>
     <string name="fill_search_box">खोज बॉक्स भरें</string>
-    <string name="youre_offline">आप ऑफ़लाइन हैं</string>
-    <string name="needs_the_internet_these_still_work">%1$s के लिए इंटरनेट की आवश्यकता है। ये अभी भी काम करते हैं:</string>
     <string name="search_songs_videos_artists">गाने, वीडियो, कलाकार खोजें</string>
     <string name="offline">ऑफ़लाइन</string>
     <string name="l10n_language">भाषा</string>
@@ -1560,7 +1557,6 @@
     <string name="home">होम</string>
     <string name="music">म्यूज़िक</string>
     <string name="videos">वीडियो</string>
-    <string name="library">लाइब्रेरी</string>
     <string name="couldnt_load_more">और लोड नहीं हो सका</string>
     <string name="music_access">म्यूज़िक एक्सेस</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">ऑनलाइन पसंद ढूंढी जा रही हैं…</string>
     <string name="add_songs_to_this_phone_or">इस फ़ोन में गाने जोड़ें या YouTube Music पर कुछ चलाएं।</string>
     <string name="connect_to_the_internet_for_online">ऑनलाइन पसंद के लिए इंटरनेट से कनेक्ट करें, या इस फ़ोन में गाने जोड़ें।</string>
-    <string name="device_music">डिवाइस म्यूज़िक</string>
     <string name="online_music">ऑनलाइन म्यूज़िक</string>
     <string name="because_you_play">क्योंकि आप %1$s चलाते हैं</string>
     <string name="on_youtube_music">YouTube Music पर</string>
@@ -3092,7 +3087,6 @@
     <string name="album">ऐल्बम</string>
     <string name="plays_2">बार देखा गया</string>
     <string name="couldnt_add_this_link">यह लिंक नहीं जोड़ा जा सका।</string>
-    <string name="device_videos">डिवाइस के वीडियो</string>
     <string name="good_morning">सुप्रभात</string>
     <string name="good_afternoon">नमस्कार</string>
     <string name="good_evening">शुभ संध्या</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">शुरू में पूछें</string>
     <string name="yumix_open_ask_detail">Yumeiro शुरू होने पर सोर्स की सूची दिखाता है, ताकि आप चुनें कहाँ से शुरू करना है</string>
     <string name="history_count">%1$d चलाए गए</string>
-    <string name="downloads">डाउनलोड</string>
     <string name="together">एक साथ</string>
     <string name="everything_you_watched">जो कुछ भी आपने देखा</string>
     <string name="offline_permanent">ऑफ़लाइन और हमेशा के लिए</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">दूसरा बनाएं</string>
     <string name="translate">अनुवाद करें</string>
     <string name="notifications_new">नोटिफिकेशन, %1$s नए</string>
-    <string name="loading">लोड हो रहा है</string>
     <string name="adding">जोड़ा जा रहा है...</string>
     <string name="unfavorite">पसंदीदा से हटाएं</string>
     <string name="favorite">पसंदीदा</string>

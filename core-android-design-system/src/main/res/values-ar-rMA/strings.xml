@@ -25,4 +25,6 @@
     <string name="try_another_source_while_the_site">جرب مصدر واحد اخر ريثما يرتاح الموقع</string>
     <string name="this_content_is_limited_to_some">هاد المحتوى محدود فشي بلدان — اختار مصدر أو سيرفر واحد اخر</string>
     <string name="yumeiro_doesnt_bypass_region_locks">Yumeiro ما كتجاوزش القيود الجغرافية</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="device_videos">فيديوهات الجهاز</string>
 </resources>

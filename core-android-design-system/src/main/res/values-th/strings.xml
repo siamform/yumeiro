@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">ตรวจสอบการเชื่อมต่อของคุณและปิด VPN / ตัวประหยัดข้อมูล</string>
     <string name="try_another_source_or_server">ลองแหล่งที่มาหรือเซิร์ฟเวอร์อื่น</string>
     <string name="check_for_an_update_in_yumix">ตรวจสอบการอัปเดตใน Yumix → ที่ติดตั้งแล้ว (แตะ ตรวจสอบการอัปเดต)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">ใหม่</string>
+    <string name="youre_offline">คุณออฟไลน์อยู่</string>
+    <string name="needs_the_internet_these_still_work">%1$s ต้องใช้อินเทอร์เน็ต แต่สิ่งเหล่านี้ยังใช้งานได้:</string>
+    <string name="library">คลัง</string>
+    <string name="device_music">เพลงในอุปกรณ์</string>
+    <string name="device_videos">วิดีโอในอุปกรณ์</string>
+    <string name="downloads">ดาวน์โหลด</string>
+    <string name="loading">กำลังโหลด</string>
 </resources>

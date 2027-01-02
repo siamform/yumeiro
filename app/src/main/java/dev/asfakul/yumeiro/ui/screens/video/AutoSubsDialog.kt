@@ -97,7 +97,7 @@ internal fun AutoSubsDialog(
                 EngineChooser(engine, aiReady) { e -> engine = e; lang = if (e == AutoSubs.Engine.AI) AUTO else null }
                 val spokenName = spokenOptions.firstOrNull { it.first == lang }?.second ?: tr(R.string.auto_subs_choose, "Choose")
                 PickRow(tr(R.string.auto_subs_spoken, "Spoken"), Pick(spokenName, spokenOptions, lang), "auto_subs_lang", enabled = !busy) { lang = it }
-                if (engine == AutoSubs.Engine.DEVICE && models == null) Text(tr(R.string.loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
+                if (engine == AutoSubs.Engine.DEVICE && models == null) Text(tr(dev.asfakul.yumeiro.designsystem.R.string.loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
                 val targetName = target?.let { WorldLanguages.name(it) } ?: tr(R.string.off, "Off")
                 PickRow(DialogText.target(dub), Pick(targetName, listOf(OFF to tr(R.string.off, "Off")) + world, target ?: OFF),
                     "auto_subs_target", enabled = !busy) { target = it.takeIf { c -> c != OFF } }

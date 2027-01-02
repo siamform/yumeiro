@@ -669,7 +669,7 @@ fun MTPlayerApp(
         Screen.Home.route -> tr(R.string.app_name, "Yumeiro")
         Screen.Music.route -> tr(R.string.music, "Music")
         Screen.Videos.route -> tr(R.string.yumix, "Yumix")
-        Screen.Library.route -> tr(R.string.library, "Library")
+        Screen.Library.route -> tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library")
         Screen.Stream.route -> tr(R.string.stream, "Stream")
         Screen.Settings.route -> tr(R.string.settings, "Settings")
         Screen.Equalizer.route -> tr(R.string.equalizer, "Equalizer")

@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">Mở tài khoản Telegram của tôi</string>
     <string name="older_posts">Bài viết cũ hơn</string>
     <string name="subscribers">%1$s người đăng ký</string>
-    <string name="new_2">Mới</string>
     <string name="manage_ads">Quản lý quảng cáo</string>
     <string name="ads_and_pop_ups_are_blocked_2">Quảng cáo và cửa sổ bật lên bị chặn cho mọi trang web bằng công tắc trong phần cài đặt. Các phần bạn tự ẩn được liệt kê ở đây.</string>
     <string name="nothing_hidden_yet_in_a_page">Chưa ẩn gì. Trên trang, hãy mở menu và chọn Ẩn phần tử.</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">Bạn đang ngoại tuyến · hiển thị nội dung đã lưu</string>
     <string name="fill_search_box">Điền vào ô tìm kiếm</string>
-    <string name="youre_offline">Bạn đang ngoại tuyến</string>
-    <string name="needs_the_internet_these_still_work">%1$s cần có internet. Các tính năng sau vẫn hoạt động:</string>
     <string name="search_songs_videos_artists">Tìm kiếm bài hát, video, nghệ sĩ</string>
     <string name="offline">Ngoại tuyến</string>
     <string name="l10n_language">Ngôn ngữ</string>
@@ -1560,7 +1557,6 @@
     <string name="home">Trang chủ</string>
     <string name="music">Nhạc</string>
     <string name="videos">Video</string>
-    <string name="library">Thư viện</string>
     <string name="couldnt_load_more">Không thể tải thêm</string>
     <string name="music_access">Quyền truy cập nhạc</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">Đang tìm gợi ý trực tuyến…</string>
     <string name="add_songs_to_this_phone_or">Thêm bài hát vào điện thoại này hoặc phát nội dung trên YouTube Music.</string>
     <string name="connect_to_the_internet_for_online">Kết nối Internet để xem gợi ý trực tuyến, hoặc thêm bài hát vào điện thoại.</string>
-    <string name="device_music">Nhạc trên thiết bị</string>
     <string name="online_music">Nhạc trực tuyến</string>
     <string name="because_you_play">Vì bạn đã phát %1$s</string>
     <string name="on_youtube_music">Trên YouTube Music</string>
@@ -3092,7 +3087,6 @@
     <string name="album">Album</string>
     <string name="plays_2">Lượt phát</string>
     <string name="couldnt_add_this_link">Không thể thêm liên kết này.</string>
-    <string name="device_videos">Video trên thiết bị</string>
     <string name="good_morning">Chào buổi sáng</string>
     <string name="good_afternoon">Chào buổi chiều</string>
     <string name="good_evening">Chào buổi tối</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">Hỏi khi khởi động</string>
     <string name="yumix_open_ask_detail">Hiện danh sách nguồn khi Yumeiro khởi động để bạn chọn nơi bắt đầu</string>
     <string name="history_count">Đã phát %1$d</string>
-    <string name="downloads">Tải xuống</string>
     <string name="together">Cùng nhau</string>
     <string name="everything_you_watched">Mọi thứ bạn đã xem</string>
     <string name="offline_permanent">Ngoại tuyến &amp; vĩnh viễn</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">Tạo cái khác</string>
     <string name="translate">Dịch</string>
     <string name="notifications_new">Thông báo, mới %1$s</string>
-    <string name="loading">Đang tải</string>
     <string name="adding">Đang thêm…</string>
     <string name="unfavorite">Bỏ yêu thích</string>
     <string name="favorite">Yêu thích</string>

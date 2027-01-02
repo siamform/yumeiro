@@ -102,7 +102,7 @@ internal fun LibrarySectionHeader(title: String, subtitle: String? = null, actio
         else -> null
     }
     dev.asfakul.yumeiro.ui.components.YuSection(
-        kana = kana, label = subtitle ?: when (title) { "Saved" -> tr(R.string.your_shelf, "Your shelf"); "Continue reading" -> tr(R.string.pick_up_again, "Pick up again"); else -> tr(R.string.library, "Library") },
+        kana = kana, label = subtitle ?: when (title) { "Saved" -> tr(R.string.your_shelf, "Your shelf"); "Continue reading" -> tr(R.string.pick_up_again, "Pick up again"); else -> tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library") },
         // The section ids above stay English; what is shown is in the app's language.
         title = when (title) {
             "Jump back in" -> tr(R.string.jump_back_in, "Jump back in"); "Playlists" -> tr(R.string.playlists, "Playlists")
@@ -262,7 +262,7 @@ internal fun LazyListScope.musicOverview(
     // listed in a "Liked" section below (device, YouTube Music and Telegram songs, the same list as Music > Favorites).
     item(key = "hero") {
         LibraryHero(
-            overline = tr(R.string.library, "Library"), title = tr(R.string.your_music, "Your music"),
+            overline = tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library"), title = tr(R.string.your_music, "Your music"),
             subtitle = songsLabel(stats.audioCount + favorites.count { f -> allTracks.none { it.id == f.id } }, allTracks.sumOf { it.durationMs }),
             glyph = "夢", testTag = "lib_music_card", onClick = onOpenMusic,
             bottom = {
@@ -385,7 +385,7 @@ internal fun VideoLibraryHero(historyCount: Int, savedCount: Int, downloadCount:
             })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LibraryTile(tr(R.string.history, "History"), tr(R.string.everything_you_watched, "Everything you watched"), Icons.Default.History, Modifier.weight(1f), "lib_tile_history", onHistory)
-            LibraryTile(tr(R.string.downloads, "Downloads"), tr(R.string.offline_permanent, "Offline & permanent"), Icons.Default.CloudDownload, Modifier.weight(1f), "lib_tile_downloads", onDownloads)
+            LibraryTile(tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), tr(R.string.offline_permanent, "Offline & permanent"), Icons.Default.CloudDownload, Modifier.weight(1f), "lib_tile_downloads", onDownloads)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LibraryTile(tr(R.string.watch_together, "Watch together"), tr(R.string.same_wi_fi_room, "Same Wi-Fi room"), Icons.Default.Groups, Modifier.weight(1f), "lib_tile_together", onTogether)

@@ -24,4 +24,7 @@
     <string name="try_another_source_server_or_quality">অন্য সোর্স, সার্ভার বা কোয়ালিটি দিয়ে দেখুন</string>
     <string name="check_your_connection_and_turn_off_2">সংযোগ চেক করুন এবং VPN / ডেটা সেভার বন্ধ করুন</string>
     <string name="check_for_an_update_in_yumix">Yumix → ইনস্টল করা-তে আপডেট আছে কিনা দেখুন (\"আপডেট দেখুন\" ট্যাপ করুন)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="youre_offline">আপনি অফলাইনে আছেন</string>
+    <string name="needs_the_internet_these_still_work">%1$s-এর জন্য ইন্টারনেট প্রয়োজন। এগুলো এখনও কাজ করবে:</string>
 </resources>

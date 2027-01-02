@@ -175,7 +175,7 @@ val bottomNavItems = listOf(
     ),
     BottomNavItem(
         route = Screen.Library.route,
-        label = tr(R.string.library, "Library"),
+        label = tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library"),
         selectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.LibraryDuo,
         unselectedIcon = dev.asfakul.yumeiro.ui.icons.HugeIcons.Library,
         testTag = "nav_tab_library"

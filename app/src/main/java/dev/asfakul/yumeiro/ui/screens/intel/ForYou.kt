@@ -181,7 +181,7 @@ private fun RecCard(r: Discovery.Rec, onClick: () -> Unit, onMore: () -> Unit, w
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip14()) {
             PosterImage(r.cover, emptyMap(), Modifier.fillMaxSize())
-            val label = when { r.gem -> tr(R.string.hidden_gem, "Hidden gem"); r.new -> tr(R.string.new_2, "New"); else -> null }
+            val label = when { r.gem -> tr(R.string.hidden_gem, "Hidden gem"); r.new -> tr(dev.asfakul.yumeiro.designsystem.R.string.new_2, "New"); else -> null }
             if (label != null) Row(
                 Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.66f)).padding(horizontal = 5.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,

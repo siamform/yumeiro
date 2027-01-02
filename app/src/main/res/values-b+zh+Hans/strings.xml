@@ -504,7 +504,6 @@
     <string name="open_my_telegram_account">打开我的 Telegram 账号</string>
     <string name="older_posts">更早的消息</string>
     <string name="subscribers">%1$s 位订阅者</string>
-    <string name="new_2">新建</string>
     <string name="manage_ads">管理广告</string>
     <string name="ads_and_pop_ups_are_blocked_2">设置中的开关已为所有网站拦截广告和弹窗。您手动隐藏的部分会列在此处。</string>
     <string name="nothing_hidden_yet_in_a_page">暂无隐藏内容。在页面中打开菜单并选择“隐藏元素”即可。</string>
@@ -829,8 +828,6 @@
     <string name="yumeiro_3">YUMEIRO</string>
     <string name="youre_offline_showing_saved_content">您处于离线状态 · 正在显示已保存的内容</string>
     <string name="fill_search_box">填充搜索框</string>
-    <string name="youre_offline">您已离线</string>
-    <string name="needs_the_internet_these_still_work">%1$s 需要互联网连接。以下功能仍可使用：</string>
     <string name="search_songs_videos_artists">搜索歌曲、视频、艺人</string>
     <string name="offline">离线</string>
     <string name="l10n_language">语言</string>
@@ -1560,7 +1557,6 @@
     <string name="home">首页</string>
     <string name="music">音乐</string>
     <string name="videos">视频</string>
-    <string name="library">媒体库</string>
     <string name="couldnt_load_more">无法加载更多</string>
     <string name="music_access">音乐访问权限</string>
     <string name="yumeiro_4">YUMEIRO</string>
@@ -2273,7 +2269,6 @@
     <string name="finding_online_picks">正在寻找在线精选…</string>
     <string name="add_songs_to_this_phone_or">向此手机添加歌曲，或在 YouTube Music 上播放。</string>
     <string name="connect_to_the_internet_for_online">连接互联网以获取在线精选，或向此手机添加歌曲。</string>
-    <string name="device_music">设备音乐</string>
     <string name="online_music">在线音乐</string>
     <string name="because_you_play">因为你播放过 %1$s</string>
     <string name="on_youtube_music">在 YouTube Music 上</string>
@@ -3092,7 +3087,6 @@
     <string name="album">专辑</string>
     <string name="plays_2">播放次数</string>
     <string name="couldnt_add_this_link">无法添加此链接。</string>
-    <string name="device_videos">设备视频</string>
     <string name="good_morning">早上好</string>
     <string name="good_afternoon">下午好</string>
     <string name="good_evening">晚上好</string>
@@ -3798,7 +3792,6 @@
     <string name="yumix_open_ask">启动时询问</string>
     <string name="yumix_open_ask_detail">Yumeiro 启动时显示来源列表，由你选择从哪里开始</string>
     <string name="history_count">已播放 %1$d 个</string>
-    <string name="downloads">下载</string>
     <string name="together">一起</string>
     <string name="everything_you_watched">你观看过的一切</string>
     <string name="offline_permanent">离线且永久</string>
@@ -3918,7 +3911,6 @@
     <string name="make_another">制作另一个</string>
     <string name="translate">翻译</string>
     <string name="notifications_new">通知，%1$s 条新通知</string>
-    <string name="loading">加载中</string>
     <string name="adding">添加中…</string>
     <string name="unfavorite">取消收藏</string>
     <string name="favorite">收藏</string>

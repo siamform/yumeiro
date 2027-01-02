@@ -106,4 +106,13 @@
     <string name="check_your_connection_and_turn_off_2">Controleer je verbinding en schakel VPN / databesparing uit</string>
     <string name="try_another_source_or_server">Probeer een andere bron of server</string>
     <string name="check_for_an_update_in_yumix">Controleer op een update in Yumix → Geïnstalleerd (tik op Controleer op update)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="new_2">Nieuw</string>
+    <string name="youre_offline">Je bent offline</string>
+    <string name="needs_the_internet_these_still_work">%1$s heeft internet nodig. Dit werkt nog wel:</string>
+    <string name="library">Bibliotheek</string>
+    <string name="device_music">Apparaatmuziek</string>
+    <string name="device_videos">Apparaatvideo\'s</string>
+    <string name="downloads">Downloads</string>
+    <string name="loading">Laden</string>
 </resources>
