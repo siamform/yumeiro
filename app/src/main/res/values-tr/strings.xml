@@ -4874,12 +4874,6 @@
     <string name="app_apk">Uygulama (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Yumeiro\'nun uygulama yüklemesine izin verin, ardından tekrar Yükle\'ye dokunun</string>
     <string name="no_app_opens_this_file">Bu cihazda bu dosyayı açan bir uygulama yok. Dosya İndirilenler\'de.</string>
-    <string name="mark_as_read">Okundu olarak işaretle</string>
-    <string name="mark_as_watched">İzlendi olarak işaretle</string>
-    <string name="mark_as_unread">Okunmadı olarak işaretle</string>
-    <string name="mark_as_unwatched">İzlenmedi olarak işaretle</string>
-    <string name="mark_read_up_to_here">Buraya kadar okundu olarak işaretle</string>
-    <string name="mark_watched_up_to_here">Buraya kadar izlendi olarak işaretle</string>
     <string name="newest_first">Önce en yeni</string>
     <string name="oldest_first">Önce en eski</string>
     <string name="music_history_clear_ask">Bu liste temizlensin mi? Şarkılarınız ve çalma listeleriniz kalır.</string>

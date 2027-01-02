@@ -137,4 +137,11 @@
     <string name="lp_by_country">Theo quốc gia</string>
     <string name="lp_no_match">Không có ngôn ngữ nào khớp với “%1$s”</string>
     <string name="lp_search_country">Tìm quốc gia</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">Đánh dấu đã đọc</string>
+    <string name="mark_as_watched">Đánh dấu đã xem</string>
+    <string name="mark_as_unread">Đánh dấu chưa đọc</string>
+    <string name="mark_as_unwatched">Đánh dấu chưa xem</string>
+    <string name="mark_read_up_to_here">Đánh dấu đã đọc đến đây</string>
+    <string name="mark_watched_up_to_here">Đánh dấu đã xem đến đây</string>
 </resources>

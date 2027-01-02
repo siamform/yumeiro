@@ -4874,12 +4874,6 @@
     <string name="app_apk">Aplikasi (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Izinkan Yumeiro menginstal aplikasi, lalu ketuk Instal lagi</string>
     <string name="no_app_opens_this_file">Tidak ada aplikasi di perangkat ini yang dapat membuka file ini. File ada di Download.</string>
-    <string name="mark_as_read">Tandai sudah dibaca</string>
-    <string name="mark_as_watched">Tandai sudah ditonton</string>
-    <string name="mark_as_unread">Tandai belum dibaca</string>
-    <string name="mark_as_unwatched">Tandai belum ditonton</string>
-    <string name="mark_read_up_to_here">Tandai sudah dibaca sampai sini</string>
-    <string name="mark_watched_up_to_here">Tandai sudah ditonton sampai sini</string>
     <string name="newest_first">Terbaru dulu</string>
     <string name="oldest_first">Terlama dulu</string>
     <string name="music_history_clear_ask">Hapus daftar ini? Lagu dan playlist Anda tetap ada.</string>

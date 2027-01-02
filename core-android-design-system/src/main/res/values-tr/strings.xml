@@ -137,4 +137,11 @@
     <string name="lp_by_country">Ülkeye göre</string>
     <string name="lp_no_match">“%1$s” ile eşleşen dil yok</string>
     <string name="lp_search_country">Ülke ara</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">Okundu olarak işaretle</string>
+    <string name="mark_as_watched">İzlendi olarak işaretle</string>
+    <string name="mark_as_unread">Okunmadı olarak işaretle</string>
+    <string name="mark_as_unwatched">İzlenmedi olarak işaretle</string>
+    <string name="mark_read_up_to_here">Buraya kadar okundu olarak işaretle</string>
+    <string name="mark_watched_up_to_here">Buraya kadar izlendi olarak işaretle</string>
 </resources>

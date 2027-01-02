@@ -4866,12 +4866,6 @@
     <string name="app_apk">App (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Permita que o Yumeiro instale apps e toque em Instalar de novo</string>
     <string name="no_app_opens_this_file">Nenhum app deste dispositivo abre este arquivo. Ele está em Downloads.</string>
-    <string name="mark_as_read">Marcar como lido</string>
-    <string name="mark_as_watched">Marcar como assistido</string>
-    <string name="mark_as_unread">Marcar como não lido</string>
-    <string name="mark_as_unwatched">Marcar como não assistido</string>
-    <string name="mark_read_up_to_here">Marcar como lido até aqui</string>
-    <string name="mark_watched_up_to_here">Marcar como assistido até aqui</string>
     <string name="newest_first">Mais recentes primeiro</string>
     <string name="oldest_first">Mais antigos primeiro</string>
     <string name="music_history_clear_ask">Limpar esta lista? Suas músicas e playlists ficam.</string>

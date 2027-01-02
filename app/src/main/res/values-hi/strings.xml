@@ -4874,12 +4874,6 @@
     <string name="app_apk">ऐप (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Yumeiro को ऐप इंस्टॉल करने की अनुमति दें, फिर इंस्टॉल पर दोबारा टैप करें</string>
     <string name="no_app_opens_this_file">इस डिवाइस पर कोई ऐप यह फ़ाइल नहीं खोलता। यह डाउनलोड्स में है।</string>
-    <string name="mark_as_read">पढ़ा हुआ मार्क करें</string>
-    <string name="mark_as_watched">देखा हुआ मार्क करें</string>
-    <string name="mark_as_unread">बिना पढ़ा मार्क करें</string>
-    <string name="mark_as_unwatched">बिना देखा मार्क करें</string>
-    <string name="mark_read_up_to_here">यहाँ तक पढ़ा हुआ मार्क करें</string>
-    <string name="mark_watched_up_to_here">यहाँ तक देखा हुआ मार्क करें</string>
     <string name="newest_first">नए पहले</string>
     <string name="oldest_first">पुराने पहले</string>
     <string name="music_history_clear_ask">यह सूची साफ़ करें? आपके गाने और प्लेलिस्ट बने रहेंगे।</string>

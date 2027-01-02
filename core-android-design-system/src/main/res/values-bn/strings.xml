@@ -137,4 +137,11 @@
     <string name="lp_by_country">দেশ অনুযায়ী</string>
     <string name="lp_no_match">“%1$s”-এর সাথে কোনো ভাষা মেলেনি</string>
     <string name="lp_search_country">দেশ খুঁজুন</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">পড়া হয়েছে হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_as_watched">দেখা হয়েছে হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_as_unread">পড়া হয়নি হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_as_unwatched">দেখা হয়নি হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_read_up_to_here">এখান পর্যন্ত পড়া হয়েছে চিহ্নিত করুন</string>
+    <string name="mark_watched_up_to_here">এখান পর্যন্ত দেখা হয়েছে চিহ্নিত করুন</string>
 </resources>

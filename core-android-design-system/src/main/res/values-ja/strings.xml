@@ -136,4 +136,11 @@
     <string name="lp_by_country">国別</string>
     <string name="lp_no_match">「%1$s」に一致する言語はありません</string>
     <string name="lp_search_country">国を検索</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">既読にする</string>
+    <string name="mark_as_watched">視聴済みにする</string>
+    <string name="mark_as_unread">未読にする</string>
+    <string name="mark_as_unwatched">未視聴にする</string>
+    <string name="mark_read_up_to_here">ここまで既読にする</string>
+    <string name="mark_watched_up_to_here">ここまで視聴済みにする</string>
 </resources>

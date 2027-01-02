@@ -4874,12 +4874,6 @@
     <string name="app_apk">アプリ (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Yumeiro にアプリのインストールを許可してから、もう一度［インストール］をタップしてください</string>
     <string name="no_app_opens_this_file">このデバイスにはこのファイルを開けるアプリがありません。ファイルはダウンロードにあります。</string>
-    <string name="mark_as_read">既読にする</string>
-    <string name="mark_as_watched">視聴済みにする</string>
-    <string name="mark_as_unread">未読にする</string>
-    <string name="mark_as_unwatched">未視聴にする</string>
-    <string name="mark_read_up_to_here">ここまで既読にする</string>
-    <string name="mark_watched_up_to_here">ここまで視聴済みにする</string>
     <string name="newest_first">新しい順</string>
     <string name="oldest_first">古い順</string>
     <string name="music_history_clear_ask">このリストを消去しますか？曲とプレイリストは残ります。</string>

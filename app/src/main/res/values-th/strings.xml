@@ -4874,12 +4874,6 @@
     <string name="app_apk">แอป (APK)</string>
     <string name="allow_yumeiro_to_install_apps">อนุญาตให้ Yumeiro ติดตั้งแอป แล้วแตะติดตั้งอีกครั้ง</string>
     <string name="no_app_opens_this_file">ไม่มีแอปในอุปกรณ์นี้ที่เปิดไฟล์นี้ได้ ไฟล์อยู่ในดาวน์โหลด</string>
-    <string name="mark_as_read">ทำเครื่องหมายว่าอ่านแล้ว</string>
-    <string name="mark_as_watched">ทำเครื่องหมายว่าดูแล้ว</string>
-    <string name="mark_as_unread">ทำเครื่องหมายว่ายังไม่อ่าน</string>
-    <string name="mark_as_unwatched">ทำเครื่องหมายว่ายังไม่ดู</string>
-    <string name="mark_read_up_to_here">ทำเครื่องหมายว่าอ่านแล้วถึงตรงนี้</string>
-    <string name="mark_watched_up_to_here">ทำเครื่องหมายว่าดูแล้วถึงตรงนี้</string>
     <string name="newest_first">ใหม่สุดก่อน</string>
     <string name="oldest_first">เก่าสุดก่อน</string>
     <string name="music_history_clear_ask">ล้างรายการนี้ไหม เพลงและเพลย์ลิสต์ของคุณยังอยู่</string>

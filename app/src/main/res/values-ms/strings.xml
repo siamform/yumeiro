@@ -4874,12 +4874,6 @@
     <string name="app_apk">Apl (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Benarkan Yumeiro memasang apl, kemudian ketik Pasang sekali lagi</string>
     <string name="no_app_opens_this_file">Tiada apl pada peranti ini yang membuka fail ini. Fail ada dalam Muat Turun.</string>
-    <string name="mark_as_read">Tandakan sudah dibaca</string>
-    <string name="mark_as_watched">Tandakan sudah ditonton</string>
-    <string name="mark_as_unread">Tandakan belum dibaca</string>
-    <string name="mark_as_unwatched">Tandakan belum ditonton</string>
-    <string name="mark_read_up_to_here">Tandakan sudah dibaca hingga sini</string>
-    <string name="mark_watched_up_to_here">Tandakan sudah ditonton hingga sini</string>
     <string name="newest_first">Terbaharu dahulu</string>
     <string name="oldest_first">Terlama dahulu</string>
     <string name="music_history_clear_ask">Kosongkan senarai ini? Lagu dan senarai main anda kekal.</string>

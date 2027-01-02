@@ -4874,12 +4874,6 @@
     <string name="app_apk">App (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Sta Yumeiro toe apps te installeren en tik daarna opnieuw op Installeren</string>
     <string name="no_app_opens_this_file">Geen app op dit apparaat opent dit bestand. Het staat in Downloads.</string>
-    <string name="mark_as_read">Markeren als gelezen</string>
-    <string name="mark_as_watched">Markeren als bekeken</string>
-    <string name="mark_as_unread">Markeren als ongelezen</string>
-    <string name="mark_as_unwatched">Markeren als niet bekeken</string>
-    <string name="mark_read_up_to_here">Tot hier markeren als gelezen</string>
-    <string name="mark_watched_up_to_here">Tot hier markeren als bekeken</string>
     <string name="newest_first">Nieuwste eerst</string>
     <string name="oldest_first">Oudste eerst</string>
     <string name="music_history_clear_ask">Deze lijst wissen? Je nummers en playlists blijven.</string>

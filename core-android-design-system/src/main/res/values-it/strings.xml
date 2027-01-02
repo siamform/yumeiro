@@ -137,4 +137,11 @@
     <string name="lp_by_country">Per paese</string>
     <string name="lp_no_match">Nessuna lingua corrispondente a \"%1$s\"</string>
     <string name="lp_search_country">Cerca paesi</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">Segna come letto</string>
+    <string name="mark_as_watched">Segna come visto</string>
+    <string name="mark_as_unread">Segna come non letto</string>
+    <string name="mark_as_unwatched">Segna come non visto</string>
+    <string name="mark_read_up_to_here">Segna come letto fino a qui</string>
+    <string name="mark_watched_up_to_here">Segna come visto fino a qui</string>
 </resources>

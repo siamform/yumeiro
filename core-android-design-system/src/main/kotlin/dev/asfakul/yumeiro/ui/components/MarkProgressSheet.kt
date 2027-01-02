@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.l10n.tr
 
 /**

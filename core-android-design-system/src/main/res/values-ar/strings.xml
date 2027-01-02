@@ -137,4 +137,11 @@
     <string name="lp_by_country">حسب البلد</string>
     <string name="lp_no_match">لا توجد لغة تطابق \"%1$s\"</string>
     <string name="lp_search_country">البحث عن البلدان</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">وضع علامة كمقروء</string>
+    <string name="mark_as_watched">وضع علامة كمُشاهَد</string>
+    <string name="mark_as_unread">وضع علامة كغير مقروء</string>
+    <string name="mark_as_unwatched">وضع علامة كغير مُشاهَد</string>
+    <string name="mark_read_up_to_here">وضع علامة كمقروء حتى هنا</string>
+    <string name="mark_watched_up_to_here">وضع علامة كمُشاهَد حتى هنا</string>
 </resources>

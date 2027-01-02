@@ -4874,12 +4874,6 @@
     <string name="app_apk">Приложение (APK)</string>
     <string name="allow_yumeiro_to_install_apps">Разрешите Yumeiro устанавливать приложения, затем снова нажмите «Установить»</string>
     <string name="no_app_opens_this_file">На этом устройстве нет приложения, которое открывает этот файл. Он в «Загрузках».</string>
-    <string name="mark_as_read">Отметить как прочитанное</string>
-    <string name="mark_as_watched">Отметить как просмотренное</string>
-    <string name="mark_as_unread">Отметить как непрочитанное</string>
-    <string name="mark_as_unwatched">Отметить как непросмотренное</string>
-    <string name="mark_read_up_to_here">Отметить прочитанным до этого места</string>
-    <string name="mark_watched_up_to_here">Отметить просмотренным до этого места</string>
     <string name="newest_first">Сначала новые</string>
     <string name="oldest_first">Сначала старые</string>
     <string name="music_history_clear_ask">Очистить этот список? Ваши песни и плейлисты останутся.</string>

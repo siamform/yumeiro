@@ -136,4 +136,11 @@
     <string name="lp_by_country">ملک کے لحاظ سے</string>
     <string name="lp_no_match">“%1$s” سے کوئی زبان نہیں ملتی</string>
     <string name="lp_search_country">ممالک تلاش کریں</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">پڑھا ہوا نشان زد کریں</string>
+    <string name="mark_as_watched">دیکھا ہوا نشان زد کریں</string>
+    <string name="mark_as_unread">نہ پڑھا ہوا نشان زد کریں</string>
+    <string name="mark_as_unwatched">نہ دیکھا ہوا نشان زد کریں</string>
+    <string name="mark_read_up_to_here">یہاں تک پڑھا ہوا نشان زد کریں</string>
+    <string name="mark_watched_up_to_here">یہاں تک دیکھا ہوا نشان زد کریں</string>
 </resources>

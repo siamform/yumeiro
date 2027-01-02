@@ -137,4 +137,11 @@
     <string name="lp_by_country">국가별</string>
     <string name="lp_no_match">“%1$s”와(과) 일치하는 언어가 없습니다</string>
     <string name="lp_search_country">국가 검색</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">읽음으로 표시</string>
+    <string name="mark_as_watched">시청함으로 표시</string>
+    <string name="mark_as_unread">읽지 않음으로 표시</string>
+    <string name="mark_as_unwatched">시청 안 함으로 표시</string>
+    <string name="mark_read_up_to_here">여기까지 읽음으로 표시</string>
+    <string name="mark_watched_up_to_here">여기까지 시청함으로 표시</string>
 </resources>

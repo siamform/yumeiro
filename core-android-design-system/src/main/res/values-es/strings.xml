@@ -137,4 +137,11 @@
     <string name="lp_by_country">Por país</string>
     <string name="lp_no_match">No hay coincidencias para «%1$s»</string>
     <string name="lp_search_country">Buscar países</string>
+    <!-- Restructure P2-23d-1: MarkProgressSheet words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="mark_as_read">Marcar como leído</string>
+    <string name="mark_as_watched">Marcar como visto</string>
+    <string name="mark_as_unread">Marcar como no leído</string>
+    <string name="mark_as_unwatched">Marcar como no visto</string>
+    <string name="mark_read_up_to_here">Marcar como leído hasta aquí</string>
+    <string name="mark_watched_up_to_here">Marcar como visto hasta aquí</string>
 </resources>
