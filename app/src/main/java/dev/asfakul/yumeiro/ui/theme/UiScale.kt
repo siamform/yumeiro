@@ -34,7 +34,7 @@ object UiScale {
     const val MAX_SYSTEM_SCALE = 1.15f
 
     /** Snapshot state, so inline [yuRound] shapes redraw when the switch moves. */
-    var compact by mutableStateOf(defaultCompact(dev.asfakul.yumeiro.Edition.isTv))
+    var compact by mutableStateOf(defaultCompact(ThemeHooks.isTvEdition()))
         private set
     @Volatile private var loaded = false
 
@@ -43,7 +43,7 @@ object UiScale {
     fun init(context: Context) {
         if (loaded) return
         compact = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY, defaultCompact(dev.asfakul.yumeiro.Edition.isTv))
+            .getBoolean(KEY, defaultCompact(ThemeHooks.isTvEdition()))
         loaded = true
     }
 

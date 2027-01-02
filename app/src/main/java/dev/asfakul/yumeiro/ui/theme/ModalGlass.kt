@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.asImageBitmap
  * AnymeX (MIT, studied, not copied) blurs inside the app too (Flutter BackdropFilter under its dialogs and sheets).
  *
  * A sheet is its own window (a dialog), so a blur source in the app's window cannot be read from it (device run
- * 47995203213: the sheet drew a flat tint, no page at all). Each [dev.asfakul.yumeiro.ui.components.YuSheet] therefore
+ * 47995203213: the sheet drew a flat tint, no page at all). Each `YuSheet` (ui/components) therefore
  * takes a small copy of the app's window as it opens ([snapshot], PixelCopy at a quarter size: no per-frame cost) and
  * draws it blurred (RenderEffect) under its glass, lined up with the page behind it as the sheet slides.
  * [LocalModalFrost] (MainActivity) only says whether real blur may run here. Where no real blur can run the sheet keeps its dense fill, never the
