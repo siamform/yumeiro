@@ -70,8 +70,10 @@ object ResetCenter {
         freed
     }
 
-    fun clearCookies() {
+    fun clearCookies(context: Context) {
         NetworkClient.cookies.clear()
+        // ST-02 (prompt 031): and the site cookies and sign-in headers kept with Play Link and Live TV history.
+        runCatching { dev.asfakul.yumeiro.stream.StreamRepository.dropCookies(context) }
         // WebView's cookie store wants the main thread on some Android versions.
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             runCatching { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush() }
@@ -86,7 +88,7 @@ object ResetCenter {
 
     /** Stages the data resets for the next launch. The caller makes a safety backup first, then restarts. */
     fun stage(context: Context, scopes: Set<Scope>) {
-        scopes.filter { !it.needsRestart }.forEach { s -> if (s == Scope.COOKIES) clearCookies() }
+        scopes.filter { !it.needsRestart }.forEach { s -> if (s == Scope.COOKIES) clearCookies(context) }
         val staged = scopes.filter { it.needsRestart }.map { it.id }.toSet()
         if (staged.isNotEmpty()) PendingRestore.writePlan(context, PendingRestore.Plan(reset = staged))
     }

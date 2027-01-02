@@ -159,7 +159,10 @@ object Backup {
         val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
         prefNames(context).filterNot { ProfileBackup.prefHidden(it, me) }.forEach { name ->
             val all = runCatching { dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name).all }.getOrNull() ?: return@forEach
-            val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }
+            // ST-02 (prompt 031): without the keys-and-sign-ins section (no password), stream history goes without cookies.
+            val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }.mapValues { (k, v) ->
+                if (Section.SECRETS !in sections && v is String && StreamHistoryScrub.applies(name, k)) StreamHistoryScrub.scrub(v) else v
+            }
             if (chosen.isNotEmpty()) root.put(name, PrefCodec.encode(chosen))
         }
         return root

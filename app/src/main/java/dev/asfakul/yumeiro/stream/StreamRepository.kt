@@ -111,6 +111,15 @@ object StreamRepository {
 
     fun clearLive(context: Context) { init(context); _liveHistory.value = emptyList(); saveLive(context) }
 
+    /** ST-02 (prompt 031): "Clear cookies" also drops the cookie and sign-in headers kept with each recent stream. */
+    fun dropCookies(context: Context) {
+        init(context)
+        val drop = setOf("cookie", "authorization", "proxy-authorization")
+        fun clean(r: StreamRequest) = r.copy(cookie = null, headers = r.headers.filterKeys { it.lowercase() !in drop })
+        _history.value = _history.value.map(::clean); save(context)
+        _liveHistory.value = _liveHistory.value.map(::clean); saveLive(context)
+    }
+
     /**
      * Moves [request] to the front of whichever recents list already holds its URL, without adding it to
      * the other one (used when the watch panel switches back to a stream's own link).

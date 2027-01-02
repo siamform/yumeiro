@@ -359,7 +359,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     }
                 }
                 SettingsActionRow(ResetCenter.Scope.COOKIES.label, ResetCenter.Scope.COOKIES.hint, "reset_cookies") {
-                    ResetCenter.clearCookies(); AppMessages.success(context, tr(R.string.cookies_cleared, "Cookies cleared"))
+                    ResetCenter.clearCookies(context); AppMessages.success(context, tr(R.string.cookies_cleared, "Cookies cleared"))
                 }
             }
 
