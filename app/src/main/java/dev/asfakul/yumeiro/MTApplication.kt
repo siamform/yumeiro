@@ -303,6 +303,7 @@ class MTApplication : Application(), ImageLoaderFactory {
             dev.asfakul.yumeiro.ui.image.ImageDecoders.factories().forEach { add(it) }
             add(dev.asfakul.yumeiro.ui.image.YtThumbs.Upgrade()) // r37 item 11: full-resolution YouTube thumbnails
             add(dev.asfakul.yumeiro.music.server.MusicServer.ArtMapper(this@MTApplication)) // r50 item 41: music-server covers
+            add(dev.asfakul.yumeiro.sources.servers.HomeServerArt.Mapper()) // SO-16: home-server posters get their token here
             add(VideoThumbnailFetcher.Keyer())
             add(VideoThumbnailFetcher.Factory(this@MTApplication))
         }

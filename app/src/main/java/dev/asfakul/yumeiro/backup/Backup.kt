@@ -157,11 +157,19 @@ object Backup {
     internal fun prefsSnapshot(context: Context, sections: Set<Section>): JSONObject {
         val root = JSONObject()
         val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
+        // SO-16: without the keys-and-sign-ins section, home-server tokens leave saved links.
+        val servers = if (Section.SECRETS in sections) emptyList()
+        else runCatching { dev.asfakul.yumeiro.sources.servers.HomeServerArt.savedUrls(context) }.getOrDefault(emptyList())
         prefNames(context).filterNot { ProfileBackup.prefHidden(it, me) }.forEach { name ->
             val all = runCatching { dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name).all }.getOrNull() ?: return@forEach
             // ST-02 (prompt 031): without the keys-and-sign-ins section (no password), stream history goes without cookies.
             val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }.mapValues { (k, v) ->
-                if (Section.SECRETS !in sections && v is String && StreamHistoryScrub.applies(name, k)) StreamHistoryScrub.scrub(v) else v
+                when {
+                    Section.SECRETS in sections || v !is String -> v
+                    StreamHistoryScrub.applies(name, k) -> UrlTokenScrub.scrub(StreamHistoryScrub.scrub(v), servers)
+                    // SO-16: home-server tokens in saved poster and stream addresses.
+                    else -> UrlTokenScrub.scrub(v, servers)
+                }
             }
             if (chosen.isNotEmpty()) root.put(name, PrefCodec.encode(chosen))
         }

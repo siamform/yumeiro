@@ -171,7 +171,8 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         return true
     }
 
-    private fun img(path: String?) = path?.let { "${server.url}/photo/:/transcode?width=400&height=600&minSize=1&url=${URLEncoder.encode(it, "UTF-8")}&X-Plex-Token=$token" }
+    // SO-16: no token in poster addresses (they are saved and backed up); HomeServerArt.Mapper adds it when the picture loads.
+    private fun img(path: String?) = path?.let { "${server.url}/photo/:/transcode?width=400&height=600&minSize=1&url=${URLEncoder.encode(it, "UTF-8")}" }
 
     private fun JsonObject.toResult(): SearchResponse {
         if (s("key")?.startsWith("/library/sections") == false && s("ratingKey") == null && s("type") in setOf("movie", "show")) {

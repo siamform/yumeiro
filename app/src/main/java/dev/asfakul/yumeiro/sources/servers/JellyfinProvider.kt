@@ -281,7 +281,8 @@ class JellyfinProvider(val server: HomeServers.Server, displayName: String) : Ma
         }
     }
 
-    private fun image(id: String, kind: String = "Primary") = "${server.url}/Items/$id/Images/$kind?maxHeight=600&quality=85&$tokenQuery"
+    // SO-16: no token in poster addresses (they are saved and backed up); HomeServerArt.Mapper adds it when the picture loads.
+    private fun image(id: String, kind: String = "Primary") = "${server.url}/Items/$id/Images/$kind?maxHeight=600&quality=85"
 
     private fun JsonObject.toResult(): SearchResponse = with(JellyfinClient) {
         val id = s("Id").orEmpty()
