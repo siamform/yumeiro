@@ -531,7 +531,7 @@ fun StreamScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(stringResource(R.string.network_stream), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(stringResource(dev.asfakul.yumeiro.stream.model.R.string.network_stream), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             Text(stringResource(R.string.hls_dash_mp4_m3u_youtube_drive), color = TextSecondary, fontSize = 12.sp)
                         }
                     }

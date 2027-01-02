@@ -529,7 +529,6 @@
     <string name="minimize_streams">Свернуть потоки</string>
     <string name="show_streams">Показать потоки</string>
     <string name="close_streams">Закрыть потоки</string>
-    <string name="network_stream">Сетевой поток</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Торрент</string>
     <string name="stream_or_playlist_url">URL-адрес потока или плейлиста</string>
     <string name="https_example_com_live_index_m3u8">https://example.com/live/index.m3u8</string>
@@ -1704,7 +1703,6 @@
     <string name="this_source_needs_special_request_headers">Этому источнику требуются специальные заголовки запроса; если на ТВ не воспроизводится, выберите другой источник и запустите трансляцию снова</string>
     <string name="using_yumeiros_downloader_instead">%1$s. Используется загрузчик Yumeiro</string>
     <string name="current_source">Текущий источник</string>
-    <string name="hls_stream">HLS-поток</string>
     <string name="dash_stream">DASH-поток</string>
     <string name="video_file">Видеофайл</string>
     <string name="couldnt_refresh">Не удалось обновить</string>
@@ -3117,13 +3115,6 @@
     <string name="bangladesh_tv">Бангладешское ТВ</string>
     <string name="bdix_iptv_channels_bangladesh">IPTV-каналы BDIX (Бангладеш)</string>
     <string name="my_playlist">Мой плейлист</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">Smooth Streaming</string>
-    <string name="progressive_mp4_ts_mkv">Прогрессивное (mp4, ts, mkv…)</string>
-    <string name="chrome_android">Chrome (Android)</string>
-    <string name="chrome_desktop">Chrome (Desktop)</string>
-    <string name="safari_iphone">Safari (iPhone)</string>
     <string name="this_is_a_short_link_open">"Это короткая ссылка. Откройте ее в браузере: Yumeiro переходит по ней "</string>
     <string name="this_is_a_short_link">Это короткая ссылка</string>
     <string name="the_site_asks_for_a_check">Сайт требует проверки</string>
@@ -3143,11 +3134,6 @@
     <string name="offline_showing_saved_catalog">Офлайн — показан сохраненный каталог (%1$s)</string>
     <string name="the_market_catalog_is_damaged">Каталог маркета поврежден</string>
     <string name="could_not_load_the_market">Не удалось загрузить маркет</string>
-    <string name="mpeg_dash_stream">Поток MPEG-DASH</string>
-    <string name="iptv_channel_list">Список IPTV-каналов</string>
-    <string name="video_file_stream">Видеофайл / поток</string>
-    <string name="audio_file_stream">Аудиофайл / поток</string>
-    <string name="web_page">Веб-страница</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"Этот сайт проверяет посетителей перед показом страницы. Откройте ее в браузере: "</string>
     <string name="torrent_cant_play">Не удалось воспроизвести торрент</string>

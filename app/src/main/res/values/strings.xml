@@ -528,7 +528,6 @@
     <string name="minimize_streams">Minimize streams</string>
     <string name="show_streams">Show streams</string>
     <string name="close_streams">Close streams</string>
-    <string name="network_stream">Network stream</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent</string>
     <string name="stream_or_playlist_url">Stream or playlist URL</string>
     <string name="https_example_com_live_index_m3u8">https://example.com/live/index.m3u8</string>
@@ -1703,7 +1702,6 @@
     <string name="this_source_needs_special_request_headers">This source needs special request headers; if the TV can\'t play it, pick another source and cast again</string>
     <string name="using_yumeiros_downloader_instead">%1$s. Using Yumeiro\'s downloader instead</string>
     <string name="current_source">Current source</string>
-    <string name="hls_stream">HLS stream</string>
     <string name="dash_stream">DASH stream</string>
     <string name="video_file">Video file</string>
     <string name="couldnt_refresh">Couldn\'t refresh</string>
@@ -3116,13 +3114,6 @@
     <string name="bangladesh_tv">Bangladesh TV</string>
     <string name="bdix_iptv_channels_bangladesh">BDIX IPTV channels (Bangladesh)</string>
     <string name="my_playlist">My playlist</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">Smooth Streaming</string>
-    <string name="progressive_mp4_ts_mkv">Progressive (mp4, ts, mkv…)</string>
-    <string name="chrome_android">Chrome (Android)</string>
-    <string name="chrome_desktop">Chrome (Desktop)</string>
-    <string name="safari_iphone">Safari (iPhone)</string>
     <string name="this_is_a_short_link_open">"This is a short link. Open it in the page browser: Yumeiro goes through its "</string>
     <string name="this_is_a_short_link">This is a short link</string>
     <string name="the_site_asks_for_a_check">The site asks for a check</string>
@@ -3142,11 +3133,6 @@
     <string name="offline_showing_saved_catalog">Offline — showing saved catalog (%1$s)</string>
     <string name="the_market_catalog_is_damaged">The market catalog is damaged</string>
     <string name="could_not_load_the_market">Could not load the market</string>
-    <string name="mpeg_dash_stream">MPEG-DASH stream</string>
-    <string name="iptv_channel_list">IPTV channel list</string>
-    <string name="video_file_stream">Video file / stream</string>
-    <string name="audio_file_stream">Audio file / stream</string>
-    <string name="web_page">Web page</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"This site checks visitors before it shows the page. Open it in the page browser: "</string>
     <string name="torrent_cant_play">Torrent can\'t play</string>

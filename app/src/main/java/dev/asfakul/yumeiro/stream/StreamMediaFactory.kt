@@ -154,10 +154,11 @@ object StreamMediaFactory {
         return DrmSessionManagerProvider { item ->
             val request = StreamRepository.requestFor(uriNow())
             if (request != null && request.drmScheme == DrmScheme.CLEARKEY && !request.clearKeys.isNullOrBlank()) {
+                // P2-25c: StreamRequest lives in :core-android-streams-model, so clearKeys has no smart cast; the if made it non-blank.
                 DefaultDrmSessionManager.Builder()
                     .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
                     .setKeyRequestParameters(request.drmKeyRequestParameters.takeIf { it.isNotEmpty() })
-                    .build(LocalMediaDrmCallback(clearKeyJson(request.clearKeys).toByteArray()))
+                    .build(LocalMediaDrmCallback(clearKeyJson(request.clearKeys.orEmpty()).toByteArray()))
             } else if (request != null && request.licenseWithKeyParams()) {
                 // Q1 (r52): a source that asks for key-request parameters (CloudStream keyRequestParameters) gets them.
                 val uuid = if (request.drmScheme == DrmScheme.WIDEVINE) C.WIDEVINE_UUID else C.CLEARKEY_UUID

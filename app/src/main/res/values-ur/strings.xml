@@ -529,7 +529,6 @@
     <string name="minimize_streams">اسٹریمز کو کم سے کم کریں</string>
     <string name="show_streams">اسٹریمز دکھائیں</string>
     <string name="close_streams">اسٹریمز بند کریں</string>
-    <string name="network_stream">نیٹ ورک اسٹریم</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent</string>
     <string name="stream_or_playlist_url">اسٹریم یا پلے لسٹ کا URL</string>
     <string name="https_example_com_live_index_m3u8">https://example.com/live/index.m3u8</string>
@@ -1704,7 +1703,6 @@
     <string name="this_source_needs_special_request_headers">اس سورس کو خصوصی ریکوئسٹ ہیڈرز کی ضرورت ہے؛ اگر TV اسے نہیں چلا سکتا، تو کوئی دوسرا سورس منتخب کریں اور دوبارہ کاسٹ کریں</string>
     <string name="using_yumeiros_downloader_instead">%1$s۔ اس کے بجائے Yumeiro کا ڈاؤنلوڈر استعمال کیا جا رہا ہے</string>
     <string name="current_source">موجودہ سورس</string>
-    <string name="hls_stream">HLS سٹریم</string>
     <string name="dash_stream">DASH سٹریم</string>
     <string name="video_file">ویڈیو فائل</string>
     <string name="couldnt_refresh">ریفریش نہیں ہو سکا</string>
@@ -3117,13 +3115,6 @@
     <string name="bangladesh_tv">بنگلہ دیش ٹی وی</string>
     <string name="bdix_iptv_channels_bangladesh">BDIX IPTV چینلز (بنگلہ دیش)</string>
     <string name="my_playlist">میری پلے لسٹ</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">سموتھ اسٹریمنگ</string>
-    <string name="progressive_mp4_ts_mkv">پراگریسو (mp4, ts, mkv…)</string>
-    <string name="chrome_android">کروم (Android)</string>
-    <string name="chrome_desktop">کروم (ڈیسک ٹاپ)</string>
-    <string name="safari_iphone">سفاری (آئی فون)</string>
     <string name="this_is_a_short_link_open">"یہ ایک شارٹ لنک ہے۔ اسے براؤزر میں کھولیں: Yumeiro اس کے ذریعے جاتا ہے "</string>
     <string name="this_is_a_short_link">یہ ایک شارٹ لنک ہے</string>
     <string name="the_site_asks_for_a_check">سائٹ چیک کرنے کا کہتی ہے</string>
@@ -3143,11 +3134,6 @@
     <string name="offline_showing_saved_catalog">آف لائن — محفوظ کردہ کیٹلاگ دکھایا جا رہا ہے (%1$s)</string>
     <string name="the_market_catalog_is_damaged">مارکیٹ کا کیٹلاگ خراب ہو گیا ہے</string>
     <string name="could_not_load_the_market">مارکیٹ لوڈ نہیں ہو سکی</string>
-    <string name="mpeg_dash_stream">MPEG-DASH اسٹریم</string>
-    <string name="iptv_channel_list">IPTV چینل کی فہرست</string>
-    <string name="video_file_stream">ویڈیو فائل / اسٹریم</string>
-    <string name="audio_file_stream">آڈیو فائل / اسٹریم</string>
-    <string name="web_page">ویب صفحہ</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"یہ سائٹ صفحہ دکھانے سے پہلے زائرین کو چیک کرتی ہے۔ اسے براؤزر میں کھولें: "</string>
     <string name="torrent_cant_play">ٹورینٹ نہیں چل سکتا</string>

@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.stream
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.stream.model.R
 import android.net.Uri
 import androidx.media3.common.MimeTypes
 import org.json.JSONArray
@@ -185,8 +185,9 @@ fun guessTitle(url: String): String {
 /**
  * MAG-TITLE-1: the name a magnet link carries in its `dn` field ("Sintel"), or null. A magnet URI has no path
  * or host, so [guessTitle] used to fall back to "Network stream" for every shared torrent.
+ * Public since P2-25c: MagnetTitleTest in :app reads it from this module.
  */
-internal fun magnetName(url: String): String? {
+fun magnetName(url: String): String? {
     if (!url.trimStart().startsWith("magnet:", ignoreCase = true)) return null
     val query = url.substringAfter('?', "")
     val raw = query.split('&').firstOrNull { it.startsWith("dn=", ignoreCase = true) }?.substring(3) ?: return null

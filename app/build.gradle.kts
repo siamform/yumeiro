@@ -452,6 +452,8 @@ dependencies {
   implementation(project(":core-streams-model"))
   // Restructure P2-24c: the online models (same package, online); online contract step 1.
   implementation(project(":core-android-online-model"))
+  // Restructure P2-25c: the stream models (same package, stream); stream contract step 1.
+  implementation(project(":core-android-streams-model"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
   implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)

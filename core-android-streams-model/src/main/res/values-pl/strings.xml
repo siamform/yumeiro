@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-25c: the stream labels of StreamModels.kt and SniffModels.kt (values-pl). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="network_stream">Strumień sieciowy</string>
+    <string name="hls_stream">Strumień HLS</string>
+    <string name="hls_m3u8">HLS (m3u8)</string>
+    <string name="dash_mpd">DASH (mpd)</string>
+    <string name="smooth_streaming">Smooth Streaming</string>
+    <string name="progressive_mp4_ts_mkv">Progresywne (mp4, ts, mkv…)</string>
+    <string name="chrome_android">Chrome (Android)</string>
+    <string name="chrome_desktop">Chrome (Desktop)</string>
+    <string name="safari_iphone">Safari (iPhone)</string>
+    <string name="mpeg_dash_stream">Strumień MPEG-DASH</string>
+    <string name="iptv_channel_list">Lista kanałów IPTV</string>
+    <string name="video_file_stream">Plik wideo / strumień</string>
+    <string name="audio_file_stream">Plik audio / strumień</string>
+    <string name="web_page">Strona internetowa</string>
+</resources>

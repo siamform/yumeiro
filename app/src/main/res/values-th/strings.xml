@@ -529,7 +529,6 @@
     <string name="minimize_streams">ย่อหน้าต่างสตรีม</string>
     <string name="show_streams">แสดงสตรีม</string>
     <string name="close_streams">ปิดสตรีม</string>
-    <string name="network_stream">สตรีมเครือข่าย</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent</string>
     <string name="stream_or_playlist_url">URL ของสตรีมหรือเพลย์ลิสต์</string>
     <string name="https_example_com_live_index_m3u8">https://example.com/live/index.m3u8</string>
@@ -1704,7 +1703,6 @@
     <string name="this_source_needs_special_request_headers">แหล่งข้อมูลนี้ต้องการส่วนหัวคำขอพิเศษ หากทีวีไม่สามารถเล่นได้ ให้เลือกแหล่งข้อมูลอื่นแล้วแคสต์ใหม่อีกครั้ง</string>
     <string name="using_yumeiros_downloader_instead">%1$s กำลังใช้ตัวดาวน์โหลดของ Yumeiro แทน</string>
     <string name="current_source">แหล่งข้อมูลปัจจุบัน</string>
-    <string name="hls_stream">สตรีม HLS</string>
     <string name="dash_stream">สตรีม DASH</string>
     <string name="video_file">ไฟล์วิดีโอ</string>
     <string name="couldnt_refresh">ไม่สามารถรีเฟรชได้</string>
@@ -3117,13 +3115,6 @@
     <string name="bangladesh_tv">บังกลาเทศทีวี</string>
     <string name="bdix_iptv_channels_bangladesh">ช่อง IPTV BDIX (บังกลาเทศ)</string>
     <string name="my_playlist">เพลย์ลิสต์ของฉัน</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">Smooth Streaming</string>
-    <string name="progressive_mp4_ts_mkv">Progressive (mp4, ts, mkv…)</string>
-    <string name="chrome_android">Chrome (Android)</string>
-    <string name="chrome_desktop">Chrome (Desktop)</string>
-    <string name="safari_iphone">Safari (iPhone)</string>
     <string name="this_is_a_short_link_open">"นี่คือลิงก์ย่อ เปิดในเบราว์เซอร์หน้า: Yumeiro จะผ่าน "</string>
     <string name="this_is_a_short_link">นี่คือลิงก์ย่อ</string>
     <string name="the_site_asks_for_a_check">เว็บไซต์ขอการตรวจสอบ</string>
@@ -3143,11 +3134,6 @@
     <string name="offline_showing_saved_catalog">ออฟไลน์ — แสดงแคตตาล็อกที่บันทึกไว้ (%1$s)</string>
     <string name="the_market_catalog_is_damaged">แคตตาล็อกตลาดเสียหาย</string>
     <string name="could_not_load_the_market">ไม่สามารถโหลดตลาดได้</string>
-    <string name="mpeg_dash_stream">สตรีม MPEG-DASH</string>
-    <string name="iptv_channel_list">รายการช่อง IPTV</string>
-    <string name="video_file_stream">ไฟล์วิดีโอ / สตรีม</string>
-    <string name="audio_file_stream">ไฟล์เสียง / สตรีม</string>
-    <string name="web_page">หน้าเว็บ</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"เว็บไซต์นี้ตรวจสอบผู้เยี่ยมชมก่อนแสดงหน้าเว็บ เปิดในเบราว์เซอร์หน้า: "</string>
     <string name="torrent_cant_play">ไม่สามารถเล่นทอเรนต์ได้</string>

@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.stream
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.stream.model.R
 
 /** What a URL actually returns, decided from content first, then MIME type, then the URL. */
 enum class MediaKind(val label: String) {

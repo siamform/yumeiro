@@ -529,7 +529,6 @@
     <string name="minimize_streams">Yayınları küçült</string>
     <string name="show_streams">Yayınları göster</string>
     <string name="close_streams">Yayınları kapat</string>
-    <string name="network_stream">Ağ yayını</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent</string>
     <string name="stream_or_playlist_url">Yayın veya oynatma listesi URL\'si</string>
     <string name="https_example_com_live_index_m3u8">https://ornek.com/canli/index.m3u8</string>
@@ -1704,7 +1703,6 @@
     <string name="this_source_needs_special_request_headers">Bu kaynak özel istek başlıkları gerektirir; TV oynatamazsa başka bir kaynak seçip tekrar yayınlayın</string>
     <string name="using_yumeiros_downloader_instead">%1$s. Bunun yerine Yumeiro indiricisi kullanılıyor</string>
     <string name="current_source">Mevcut kaynak</string>
-    <string name="hls_stream">HLS yayını</string>
     <string name="dash_stream">DASH yayını</string>
     <string name="video_file">Video dosyası</string>
     <string name="couldnt_refresh">Yenilenemedi</string>
@@ -3117,13 +3115,6 @@
     <string name="bangladesh_tv">Bangladeş TV</string>
     <string name="bdix_iptv_channels_bangladesh">BDIX IPTV kanalları (Bangladeş)</string>
     <string name="my_playlist">Oynatma listem</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">Smooth Streaming</string>
-    <string name="progressive_mp4_ts_mkv">Aşamalı (mp4, ts, mkv…)</string>
-    <string name="chrome_android">Chrome (Android)</string>
-    <string name="chrome_desktop">Chrome (Masaüstü)</string>
-    <string name="safari_iphone">Safari (iPhone)</string>
     <string name="this_is_a_short_link_open">"Bu kısa bir bağlantı. Sayfa tarayıcısında açın: Yumeiro şuradan geçer: "</string>
     <string name="this_is_a_short_link">Bu kısa bir bağlantı</string>
     <string name="the_site_asks_for_a_check">Site bir kontrol istiyor</string>
@@ -3143,11 +3134,6 @@
     <string name="offline_showing_saved_catalog">Çevrimdışı — kaydedilen katalog gösteriliyor (%1$s)</string>
     <string name="the_market_catalog_is_damaged">Market kataloğu hasarlı</string>
     <string name="could_not_load_the_market">Market yüklenemedi</string>
-    <string name="mpeg_dash_stream">MPEG-DASH akışı</string>
-    <string name="iptv_channel_list">IPTV kanal listesi</string>
-    <string name="video_file_stream">Video dosyası / akışı</string>
-    <string name="audio_file_stream">Ses dosyası / akışı</string>
-    <string name="web_page">İnternet sayfası</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"Bu site sayfayı göstermeden önce ziyaretçileri kontrol eder. Sayfa tarayıcısında açın: "</string>
     <string name="torrent_cant_play">Torrent oynatılamıyor</string>

@@ -72,6 +72,8 @@ include(":core-android-diagnostics")
 include(":core-android-image")
 // Restructure P2-24c: the online models (OnlineItem … LinkEvent, TitleDedupe, ReleaseTags; same package as before).
 include(":core-android-online-model")
+// Restructure P2-25c: the stream models (StreamRequest, StreamFormat, Sniff, Resolution …; same package as before).
+include(":core-android-streams-model")
 // Restructure P2-13: Chromecast (CastSupport, the Cast subtitle server, SrtToVtt; same package as before).
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).

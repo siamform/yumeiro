@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-25c: the stream labels of StreamModels.kt and SniffModels.kt (values-tr). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="network_stream">Ağ yayını</string>
+    <string name="hls_stream">HLS yayını</string>
+    <string name="hls_m3u8">HLS (m3u8)</string>
+    <string name="dash_mpd">DASH (mpd)</string>
+    <string name="smooth_streaming">Smooth Streaming</string>
+    <string name="progressive_mp4_ts_mkv">Aşamalı (mp4, ts, mkv…)</string>
+    <string name="chrome_android">Chrome (Android)</string>
+    <string name="chrome_desktop">Chrome (Masaüstü)</string>
+    <string name="safari_iphone">Safari (iPhone)</string>
+    <string name="mpeg_dash_stream">MPEG-DASH akışı</string>
+    <string name="iptv_channel_list">IPTV kanal listesi</string>
+    <string name="video_file_stream">Video dosyası / akışı</string>
+    <string name="audio_file_stream">Ses dosyası / akışı</string>
+    <string name="web_page">İnternet sayfası</string>
+</resources>

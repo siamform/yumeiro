@@ -1683,7 +1683,7 @@ internal fun askDownloadCurrent(context: android.content.Context, state: OnlineS
 /** OWN-18: the chips the download popup shows for an online title: Sub / Dub, format, source. Pure. */
 internal fun downloadFacts(version: String?, link: dev.asfakul.yumeiro.online.OnlineLink?): List<String> = listOfNotNull(
     version?.trim()?.takeIf { it.isNotEmpty() && !it.equals("default", true) },
-    link?.let { if (it.isHls) tr(R.string.hls_stream, "HLS stream") else if (it.isDash) tr(R.string.dash_stream, "DASH stream") else tr(R.string.video_file, "Video file") },
+    link?.let { if (it.isHls) tr(dev.asfakul.yumeiro.stream.model.R.string.hls_stream, "HLS stream") else if (it.isDash) tr(R.string.dash_stream, "DASH stream") else tr(R.string.video_file, "Video file") },
     link?.audioTracks?.size?.takeIf { it > 0 }?.let { "+ $it audio ${if (it == 1) "track" else "tracks"}" },
     link?.source?.trim()?.takeIf { it.isNotEmpty() }?.let { tr(R.string.source_4, "Source: %1\$s", it) },
 )

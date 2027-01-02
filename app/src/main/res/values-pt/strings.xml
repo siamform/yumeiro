@@ -529,7 +529,6 @@
     <string name="minimize_streams">Minimizar fluxos</string>
     <string name="show_streams">Mostrar fluxos</string>
     <string name="close_streams">Fechar fluxos</string>
-    <string name="network_stream">Fluxo de rede</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent</string>
     <string name="stream_or_playlist_url">URL do fluxo ou playlist</string>
     <string name="https_example_com_live_index_m3u8">https://exemplo.com/live/index.m3u8</string>
@@ -1704,7 +1703,6 @@
     <string name="this_source_needs_special_request_headers">Esta fonte requer cabeçalhos especiais; se a TV não reproduzir, escolha outra fonte e transmita novamente</string>
     <string name="using_yumeiros_downloader_instead">%1$s. Usando o gerenciador de downloads do Yumeiro</string>
     <string name="current_source">Fonte atual</string>
-    <string name="hls_stream">Stream HLS</string>
     <string name="dash_stream">Stream DASH</string>
     <string name="video_file">Arquivo de vídeo</string>
     <string name="couldnt_refresh">Não foi possível atualizar</string>
@@ -3117,13 +3115,6 @@
     <string name="bangladesh_tv">Bangladesh TV</string>
     <string name="bdix_iptv_channels_bangladesh">Canais IPTV BDIX (Bangladesh)</string>
     <string name="my_playlist">Minha playlist</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">Smooth Streaming</string>
-    <string name="progressive_mp4_ts_mkv">Progressivo (mp4, ts, mkv…)</string>
-    <string name="chrome_android">Chrome (Android)</string>
-    <string name="chrome_desktop">Chrome (Desktop)</string>
-    <string name="safari_iphone">Safari (iPhone)</string>
     <string name="this_is_a_short_link_open">"Este é um link encurtado. Abra-o no navegador da página: o Yumeiro passa pelo seu "</string>
     <string name="this_is_a_short_link">Este é um link encurtado</string>
     <string name="the_site_asks_for_a_check">O site solicita uma verificação</string>
@@ -3143,11 +3134,6 @@
     <string name="offline_showing_saved_catalog">Offline — exibindo catálogo salvo (%1$s)</string>
     <string name="the_market_catalog_is_damaged">O catálogo da loja está danificado</string>
     <string name="could_not_load_the_market">Não foi possível carregar a loja</string>
-    <string name="mpeg_dash_stream">Transmissão MPEG-DASH</string>
-    <string name="iptv_channel_list">Lista de canais IPTV</string>
-    <string name="video_file_stream">Arquivo de vídeo / transmissão</string>
-    <string name="audio_file_stream">Arquivo de áudio / transmissão</string>
-    <string name="web_page">Página da web</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"Este site verifica os visitantes antes de exibir a página. Abra-o no navegador da página: "</string>
     <string name="torrent_cant_play">Não é possível reproduzir o torrent</string>

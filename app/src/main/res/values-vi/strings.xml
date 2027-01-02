@@ -529,7 +529,6 @@
     <string name="minimize_streams">Thu nhỏ luồng</string>
     <string name="show_streams">Hiển thị luồng</string>
     <string name="close_streams">Đóng luồng</string>
-    <string name="network_stream">Luồng mạng</string>
     <string name="hls_dash_mp4_m3u_youtube_drive">HLS · DASH · MP4 · M3U · YouTube · Drive · TeraBox · Torrent</string>
     <string name="stream_or_playlist_url">URL luồng hoặc danh sách phát</string>
     <string name="https_example_com_live_index_m3u8">https://example.com/live/index.m3u8</string>
@@ -1704,7 +1703,6 @@
     <string name="this_source_needs_special_request_headers">Nguồn này yêu cầu tiêu đề yêu cầu đặc biệt; nếu TV không thể phát, hãy chọn nguồn khác và truyền phát lại</string>
     <string name="using_yumeiros_downloader_instead">%1$s. Đang sử dụng trình tải xuống của Yumeiro để thay thế</string>
     <string name="current_source">Nguồn hiện tại</string>
-    <string name="hls_stream">Luồng HLS</string>
     <string name="dash_stream">Luồng DASH</string>
     <string name="video_file">Tệp video</string>
     <string name="couldnt_refresh">Không thể làm mới</string>
@@ -3117,13 +3115,6 @@
     <string name="bangladesh_tv">TV Bangladesh</string>
     <string name="bdix_iptv_channels_bangladesh">Kênh IPTV BDIX (Bangladesh)</string>
     <string name="my_playlist">Danh sách phát của tôi</string>
-    <string name="hls_m3u8">HLS (m3u8)</string>
-    <string name="dash_mpd">DASH (mpd)</string>
-    <string name="smooth_streaming">Smooth Streaming</string>
-    <string name="progressive_mp4_ts_mkv">Tiến trình (mp4, ts, mkv…)</string>
-    <string name="chrome_android">Chrome (Android)</string>
-    <string name="chrome_desktop">Chrome (Máy tính)</string>
-    <string name="safari_iphone">Safari (iPhone)</string>
     <string name="this_is_a_short_link_open">"Đây là liên kết ngắn. Mở trong trình duyệt trang: Yumeiro chuyển qua "</string>
     <string name="this_is_a_short_link">Đây là liên kết ngắn</string>
     <string name="the_site_asks_for_a_check">Trang web yêu cầu kiểm tra</string>
@@ -3143,11 +3134,6 @@
     <string name="offline_showing_saved_catalog">Ngoại tuyến — đang hiển thị danh mục đã lưu (%1$s)</string>
     <string name="the_market_catalog_is_damaged">Danh mục chợ bị hỏng</string>
     <string name="could_not_load_the_market">Không thể tải chợ</string>
-    <string name="mpeg_dash_stream">Luồng MPEG-DASH</string>
-    <string name="iptv_channel_list">Danh sách kênh IPTV</string>
-    <string name="video_file_stream">Tệp video / luồng</string>
-    <string name="audio_file_stream">Tệp âm thanh / luồng</string>
-    <string name="web_page">Trang web</string>
     <string name="aac_adts">AAC (ADTS)</string>
     <string name="this_site_checks_visitors_before_it">"Trang web này kiểm tra khách truy cập trước khi hiển thị trang. Mở trong trình duyệt trang: "</string>
     <string name="torrent_cant_play">Không thể phát Torrent</string>

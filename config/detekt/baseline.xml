@@ -2203,7 +2203,7 @@
     <ID>ReturnCount:StreamLookup.kt$StreamLookup$suspend fun imdbForTmdb(tmdb: Int, tv: Boolean): String?</ID>
     <ID>ReturnCount:StreamLookup.kt$StreamLookup$suspend fun tmdbForImdb(imdb: String, tv: Boolean): Int?</ID>
     <ID>ReturnCount:StreamLookup.kt$StreamLookupProvider$override suspend fun search(query: String, page: Int): SearchResponseList</ID>
-    <ID>ReturnCount:StreamModels.kt$internal fun magnetName(url: String): String?</ID>
+    <ID>ReturnCount:StreamModels.kt$fun magnetName(url: String): String?</ID>
     <ID>ReturnCount:StreamProbe.kt$StreamProbe$fun classify(e: Throwable): NetworkFailure</ID>
     <ID>ReturnCount:StreamRecovery.kt$PlaybackRecovery$fun decide(f: ErrorFacts, canRefresh: Boolean, autoFormat: Boolean): RecoveryAction</ID>
     <ID>ReturnCount:StreamRecovery.kt$StreamLoadErrorPolicy$override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long</ID>
