@@ -6411,4 +6411,24 @@
     <string name="chapter_no_pages">This chapter has no pages</string>
     <string name="chapter_save_failed">Couldn\'t save the chapter</string>
     <string name="page_not_image">This page isn\'t an image</string>
+    <string name="tk_novel_repo_here">This is a novel extension repository: add it in Novels → Novel sources</string>
+    <string name="tk_no_extensions">That link has no extensions</string>
+    <string name="tk_no_novel_extensions">That repository has no novel extensions</string>
+    <string name="repo_answered_http_2">Repo answered HTTP %1$s</string>
+    <string name="tk_repo_empty">That repo is empty</string>
+    <string name="tk_repo_moved">This repo moved to a newer index Yumeiro couldn\'t find</string>
+    <string name="tk_no_index">No extension index found at that link</string>
+    <string name="tk_not_extension">This APK isn\'t an Aniyomi, Mihon or Tsundoku extension</string>
+    <string name="tk_wrong_kind">This is a %1$s extension, not %2$s</string>
+    <string name="tk_signature">Signature doesn\'t match the installed version</string>
+    <string name="tk_no_earlier">No earlier version is kept for this extension</string>
+    <string name="tk_unreadable_apk">Unreadable APK</string>
+    <string name="tk_no_metadata">Missing extension metadata</string>
+    <string name="tk_no_classes">Extension declares no source classes</string>
+    <string name="tk_unknown_class">Unknown source class %1$s</string>
+    <string name="tk_needs_android">This extension needs Android %1$s or newer; this device has Android %2$s</string>
+    <string name="tk_adult_off">18+ — turn on adult content to load it</string>
+    <string name="tk_not_valid_apk">Not a valid APK</string>
+    <string name="tk_trust_to_read">Trust this extension to read it</string>
+    <string name="tk_no_sources">This extension has no sources</string>
 </resources>

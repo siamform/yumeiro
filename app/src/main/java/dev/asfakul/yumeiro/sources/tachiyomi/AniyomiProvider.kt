@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.tachiyomi
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import com.lagradost.cloudstream3.DubStatus
 import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.LoadResponse
@@ -57,7 +59,8 @@ class AniyomiProvider(val source: AnimeCatalogueSource, displayName: String) : M
     private val http get() = source as? AnimeHttpSource
     private val posterHeaders get() = http?.headers?.toMap().orEmpty()
 
-    override val mainPage = if (source.supportsLatest) mainPageOf("popular" to "Popular", "latest" to "Latest") else mainPageOf("popular" to "Popular")
+    // Built on read so the row names follow a language change (SO-22).
+    override val mainPage get() = if (source.supportsLatest) mainPageOf("popular" to tr(R.string.bs9_sort_popular, "Popular"), "latest" to tr(R.string.latest, "Latest")) else mainPageOf("popular" to tr(R.string.bs9_sort_popular, "Popular"))
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse = io {
         val res = if (request.data == "latest") source.getLatestUpdates(page) else source.getPopularAnime(page)

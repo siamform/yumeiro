@@ -126,7 +126,7 @@ object TsundokuNovels {
             val base = NovelPlugin(idOf(ext.pkg), ext.name, "", "", ext.versionName, "", ext.iconUrl.orEmpty(), NovelBackends.TSUNDOKU,
                 JsonObject(mapOf("pkg" to JsonPrimitive(ext.pkg))))
             if (sources.isEmpty()) {
-                val why = ext.error ?: if (!ext.trusted) "Trust this extension to read it" else "This extension has no sources"
+                val why = ext.error ?: if (!ext.trusted) tr(R.string.tk_trust_to_read, "Trust this extension to read it") else tr(R.string.tk_no_sources, "This extension has no sources")
                 out += base to Unavailable(why)
                 continue
             }

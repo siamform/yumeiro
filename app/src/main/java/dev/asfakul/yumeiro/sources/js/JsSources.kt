@@ -167,7 +167,7 @@ object JsSources {
 
     suspend fun fetchIndex(context: Context, url: String): List<Entry> = withContext(Dispatchers.IO) {
         val body = NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
-            if (!r.isSuccessful) error("Repo answered HTTP ${r.code}")
+            if (!r.isSuccessful) error(tr(R.string.repo_answered_http_2, "Repo answered HTTP %1\$s", r.code))
             r.body.stringAtMost()
         }
         (JsJson.json.parseToJsonElement(body) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::Entry) }

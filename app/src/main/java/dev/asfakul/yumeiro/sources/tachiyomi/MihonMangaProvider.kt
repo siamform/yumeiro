@@ -150,10 +150,10 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
         private const val CHAPTER_CACHE_MS = 60_000L
 
         fun statusLabel(status: Int): String? = when (status) {
-            SManga.ONGOING -> "Ongoing"
-            SManga.COMPLETED -> "Completed"
-            SManga.PUBLISHING_FINISHED -> "Finished"
-            SManga.CANCELLED -> "Cancelled"
+            SManga.ONGOING -> tr(R.string.dt_ongoing, "Ongoing")
+            SManga.COMPLETED -> tr(R.string.dt_completed, "Completed")
+            SManga.PUBLISHING_FINISHED -> tr(R.string.bs9_s_finished, "Finished")
+            SManga.CANCELLED -> tr(R.string.sf_status_cancelled, "Cancelled")
             SManga.ON_HIATUS -> tr(R.string.bs9_s_hiatus, "On hiatus")
             else -> null
         }
