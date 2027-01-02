@@ -60,7 +60,9 @@ object ResetCenter {
         // r48 item 15: the song cache is open while the app runs; it is emptied through its index.
         val songs = File(c.cacheDir, "ym_song_cache")
         freed += runCatching { val before = sizeOf(songs); dev.asfakul.yumeiro.youtube.music.SongCache.clear(c); before - sizeOf(songs) }.getOrDefault(0L)
-        listOfNotNull(c.cacheDir, c.externalCacheDir, c.codeCacheDir.takeIf { false }).forEach { root ->
+        // BK-03 (prompt 031): codeCacheDir is left alone on purpose (compiled code and WebView caches the running app
+        // uses); the dead `codeCacheDir.takeIf { false }` that said so is gone.
+        listOfNotNull(c.cacheDir, c.externalCacheDir).forEach { root ->
             root.listFiles()?.forEach { f -> if ((tgOpen != null && f == tg) || f == songs) return@forEach; freed += sizeOf(f); f.deleteRecursively() }
         }
         runCatching { dev.asfakul.yumeiro.cache.DataCache.clearMemory() }

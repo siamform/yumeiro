@@ -172,15 +172,17 @@ object BackupMeta {
     /** Pure: a note is needed when tracker data is on the phone and no tracker is signed in. */
     internal fun needsTrackerSignIn(hasTrackerData: Boolean, anySignedIn: Boolean) = hasTrackerData && !anySignedIn
 
+    // BK-02 (prompt 031): the open profile's tracker data and sign-ins. Before, the two files and the token names were
+    // the main profile's, so a restore in another profile said the wrong thing. title_track_v1 is routed by ProfilePrefs.
     internal fun trackerDataOnDevice(c: Context): Boolean =
         c.applicationContext.getSharedPreferences("title_track_v1", Context.MODE_PRIVATE).all.isNotEmpty() ||
-            java.io.File(c.filesDir, "mal_links.json").let { it.isFile && it.length() > 2 } ||
-            java.io.File(c.filesDir, "tracking_v2.json").let { it.isFile && it.length() > 2 }
+            listOf("mal_links.json", "tracking_v2.json").any { n -> dev.asfakul.yumeiro.profiles.Profiles.file(c, n).let { it.isFile && it.length() > 2 } }
 
-    /** Whether any tracker token is stored (names only; nothing is opened or read out). */
+    /** Whether the open profile has any tracker token stored (names only; nothing is opened or read out). */
     internal fun trackerSignedIn(c: Context): Boolean {
         val p = c.applicationContext.getSharedPreferences("online_secrets", Context.MODE_PRIVATE)
-        return TRACKER_TOKENS.any { p.contains("secret:$it") }
+        val id = runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(c) }.getOrNull()
+        return TRACKER_TOKENS.any { p.contains(dev.asfakul.yumeiro.online.OnlineSettings.secretNameFor(it, id)) }
     }
 
     fun recordReset(c: Context, scopes: Set<String>) {
