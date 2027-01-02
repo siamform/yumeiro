@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import com.lagradost.cloudstream3.MainAPI
 import dev.asfakul.yumeiro.online.ExtensionManager
 import dev.asfakul.yumeiro.sources.manga.MangaProvider
@@ -25,7 +27,7 @@ import kotlinx.coroutines.flow.update
  */
 object SourceHub {
     /** Which ecosystem a source comes from. Shown as a small badge. */
-    enum class Ecosystem(val label: String) {
+    enum class Ecosystem(private val brand: String) {
         CLOUDSTREAM("CloudStream"), ANIYOMI("Aniyomi"), MIHON("Mihon"), STREMIO("Stremio"),
         JAVASCRIPT("JavaScript"), JELLYFIN("Jellyfin"), EMBY("Emby"), PLEX("Plex"), DLNA("DLNA"),
         SMB("SMB share"), WEBDAV("WebDAV"), YUMEIRO("Yumeiro"),
@@ -43,6 +45,14 @@ object SourceHub {
         SEANIME("Seanime"),
         // r54 item 33: websites added as sources (sources/websites, one engine for every site).
         WEBSITE("Website"),
+        ;
+
+        /** SO-02: brand names stay; the two words are read in the current language each time. */
+        val label: String get() = when (this) {
+            SMB -> tr(R.string.smb_share, "SMB share")
+            WEBSITE -> tr(R.string.ua_kind_website, "Website")
+            else -> brand
+        }
     }
 
     data class State(

@@ -6299,4 +6299,14 @@
     <string name="backdrop_updated">Backdrop updated</string>
     <string name="cache_cleared_freed">Cache cleared · %1$s freed</string>
     <string name="picture_updated_for">Picture updated for %1$s</string>
+    <string name="market_sort_most">Most extensions</string>
+    <string name="market_load_failed">Couldn\'t load the market. Check your connection and try again.</string>
+    <string name="ago_unknown">unknown</string>
+    <string name="ago_today">today</string>
+    <string name="ago_yesterday">yesterday</string>
+    <string name="ago_months">%1$s mo ago</string>
+    <string name="ago_years">%1$s yr ago</string>
+    <string name="ua_server_sign_in">%1$s server found. Sign in to add it</string>
+    <string name="ua_novel_ext_installed">%1$s novel extension installed. It is in Novels → Novel sources</string>
+    <string name="ua_ext_installed">%1$s extension installed</string>
 </resources>
