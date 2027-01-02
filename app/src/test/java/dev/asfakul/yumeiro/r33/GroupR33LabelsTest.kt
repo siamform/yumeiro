@@ -34,7 +34,8 @@ class GroupR33LabelsTest {
 
     @Test fun codeShowsNoPairedLiteral() {
         // Restructure P2-21b: the theme (its labels) is in :core-android-design-system now; both are read.
-        val bad = (File("src/main/java").walkTopDown() + File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }).walkTopDown()).filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+        val ds = listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }
+        val bad = (File("src/main/java").walkTopDown() + ds.walkTopDown()).filter { it.isFile && it.extension == "kt" }.flatMap { f ->
             f.readLines().withIndex().filter { (_, l) ->
                 val t = l.trim()
                 !t.startsWith("//") && !t.startsWith("*") && !t.startsWith("/*") && Regex("\"[^\"]*\"").findAll(l.substringBefore("//")).any { paired.containsMatchIn(it.value) }
