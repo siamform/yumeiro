@@ -306,7 +306,7 @@ private fun ForgotPinDialog(activity: Activity, profile: Profiles.Profile, allow
                     Profiles.resetForgotten(context, profile.id)
                     dev.asfakul.yumeiro.backup.Restart.now(activity) // every store reloads without the old data
                 }
-            }, modifier = Modifier.testTag("pin_forgot_confirm")) { Text(if (device) "Use screen lock" else if (profile.id == Profiles.DEFAULT) "Clear and unlock" else "Delete ${profile.name}") }
+            }, modifier = Modifier.testTag("pin_forgot_confirm")) { Text(if (device) tr(R.string.pin_use_screen_lock, "Use screen lock") else if (profile.id == Profiles.DEFAULT) tr(R.string.pin_clear_unlock, "Clear and unlock") else tr(R.string.drc_delete_saved, "Delete %1\$s", profile.name)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )

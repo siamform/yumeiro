@@ -22,16 +22,21 @@ import java.io.File
  * backup first.
  */
 object ResetCenter {
-    enum class Scope(val id: String, val label: String, val hint: String, val needsRestart: Boolean) {
-        CACHE("cache", tr(R.string.clear_cache, "Clear cache"), tr(R.string.saved_pages_posters_and_temporary_files, "Saved pages, posters and temporary files. Everything loads fresh once"), false),
-        COOKIES("cookies", tr(R.string.clear_cookies, "Clear cookies"), tr(R.string.website_sign_ins_and_cloudflare_checks, "Website sign-ins and Cloudflare checks. Some sources may ask for a check again"), false),
-        HISTORY("history", tr(R.string.clear_watch_and_search_history, "Clear watch and search history"), "Continue watching, recent searches, play counts", true),
-        SETTINGS("settings", tr(R.string.reset_settings, "Reset settings"), "Every switch back to default. Your library, sources and extensions stay", true),
-        EXTENSIONS("extensions", tr(R.string.remove_all_extensions_and_sources, "Remove all extensions and sources"), "Extensions, repositories, playlists, servers, add-ons", true),
+    /** BK-01: label and hint are read when shown, so they follow a language change. */
+    enum class Scope(val id: String, private val labelText: () -> String, private val hintText: () -> String, val needsRestart: Boolean) {
+        CACHE("cache", { tr(R.string.clear_cache, "Clear cache") }, { tr(R.string.saved_pages_posters_and_temporary_files, "Saved pages, posters and temporary files. Everything loads fresh once") }, false),
+        COOKIES("cookies", { tr(R.string.clear_cookies, "Clear cookies") }, { tr(R.string.website_sign_ins_and_cloudflare_checks, "Website sign-ins and Cloudflare checks. Some sources may ask for a check again") }, false),
+        HISTORY("history", { tr(R.string.clear_watch_and_search_history, "Clear watch and search history") }, { tr(R.string.rc_history_hint, "Continue watching, recent searches, play counts") }, true),
+        SETTINGS("settings", { tr(R.string.reset_settings, "Reset settings") }, { tr(R.string.rc_settings_hint, "Every switch back to default. Your library, sources and extensions stay") }, true),
+        EXTENSIONS("extensions", { tr(R.string.remove_all_extensions_and_sources, "Remove all extensions and sources") }, { tr(R.string.rc_extensions_hint, "Extensions, repositories, playlists, servers, add-ons") }, true),
+        ;
+
+        val label: String get() = labelText()
+        val hint: String get() = hintText()
     }
 
     fun labelOf(id: String) = Scope.entries.firstOrNull { it.id == id }?.label?.lowercase()
-        ?: dev.asfakul.yumeiro.profiles.ProfileReset.idsIn(listOf(id)).firstOrNull()?.let { "profile" } ?: id
+        ?: dev.asfakul.yumeiro.profiles.ProfileReset.idsIn(listOf(id)).firstOrNull()?.let { tr(R.string.rc_profile_word, "profile") } ?: id
 
     /**
      * r62 item 7 ("no shared data between profiles, ever"): a reset from the Reset centre is the open profile's.

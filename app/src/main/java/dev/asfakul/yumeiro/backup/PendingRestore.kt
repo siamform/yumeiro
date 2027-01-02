@@ -153,10 +153,10 @@ object BackupMeta {
 
     fun recordRestore(c: Context, plan: PendingRestore.Plan, r: PendingRestore.Report) {
         val text = buildString {
-            append("Restored ${r.prefs} setting groups and ${r.files} files")
-            if (r.secrets > 0) append(", ${r.secrets} keys and sign-ins")
-            if (plan.from.isNotBlank()) append(" from Yumeiro ${plan.from}")
-            if (r.failed > 0) append(" · ${r.failed} couldn't be written")
+            append(tr(R.string.bk_restored_n, "Restored %1\$d setting groups and %2\$d files", r.prefs, r.files))
+            if (r.secrets > 0) append(tr(R.string.bk_restored_secrets, ", %1\$d keys and sign-ins", r.secrets))
+            if (plan.from.isNotBlank()) append(tr(R.string.bk_restored_from, " from Yumeiro %1\$s", plan.from))
+            if (r.failed > 0) append(tr(R.string.bk_restored_failed, " · %1\$d couldn't be written", r.failed))
             append('.')
             if (plan.redownload) append(tr(R.string.extensions_are_downloading_again_from_their_2, " Extensions are downloading again from their sources."))
             if (r.secrets > 0) append(tr(R.string.a_sign_in_that_has_expired, " A sign-in that has expired since the backup needs signing in again."))
@@ -186,7 +186,7 @@ object BackupMeta {
     }
 
     fun recordReset(c: Context, scopes: Set<String>) {
-        p(c).edit().putLong("last_reset_at", System.currentTimeMillis()).putString("last_restore_text", "Reset done: " + scopes.joinToString(", ") { ResetCenter.labelOf(it) } + ".")
+        p(c).edit().putLong("last_reset_at", System.currentTimeMillis()).putString("last_restore_text", tr(R.string.bk_reset_done, "Reset done: %1\$s.", scopes.joinToString(", ") { ResetCenter.labelOf(it) }))
             .putBoolean("show_restore_note", true).commit()
     }
 

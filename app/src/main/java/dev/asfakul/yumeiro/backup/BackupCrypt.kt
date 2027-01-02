@@ -44,9 +44,9 @@ object BackupCrypt {
     const val MIN_PASSWORD = 8
     const val EXTENSION = ".ymbk"
 
-    class NeedsPassword : IllegalStateException("This backup is locked with a password")
-    class WrongPassword : IllegalStateException("That password doesn't open this backup")
-    class Damaged(why: String) : IllegalStateException("This backup is damaged or incomplete ($why)")
+    class NeedsPassword : IllegalStateException(tr(R.string.bk_needs_password, "This backup is locked with a password"))
+    class WrongPassword : IllegalStateException(tr(R.string.bk_wrong_password, "That password doesn't open this backup"))
+    class Damaged(why: String) : IllegalStateException(tr(R.string.bk_damaged, "This backup is damaged or incomplete (%1\$s)", why))
 
     /** True when [head] (the first bytes of a file) starts a locked backup. */
     fun isLocked(head: ByteArray): Boolean = head.size >= MAGIC.size && (MAGIC.indices).all { head[it] == MAGIC[it] }

@@ -48,13 +48,18 @@ object Backup {
     internal const val PREFS_JSON = "prefs.json"
 
     /** What a backup can carry; each can be ticked on or off when making or restoring one. */
-    enum class Section(val label: String, val hint: String) {
-        SETTINGS("Settings", "Player, appearance, network, notifications and every other switch"),
-        LIBRARY(tr(R.string.library_and_history, "Library and history"), tr(R.string.continue_watching_my_list_playlists_and, "Continue watching, My List, playlists and favourites, play counts, manga progress, saved lyrics")),
-        SOURCES("Sources", "Extension list, repositories, playlists, home servers, Stremio add-ons"),
-        EXTENSION_FILES(tr(R.string.extension_files, "Extension files"), tr(R.string.the_extensions_themselves_so_they_work, "The extensions themselves, so they work offline right after restoring")),
-        APPEARANCE(tr(R.string.background_photo, "Background photo"), tr(R.string.your_own_photo_behind_the_app, "Your own photo behind the app")),
-        SECRETS(tr(R.string.keys_and_sign_ins, "Keys and sign-ins"), tr(R.string.api_keys_yumeiro_ai_subtitles_tracker, "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password")),
+    /** BK-01: label and hint are read when shown, so they follow a language change. */
+    enum class Section(private val labelText: () -> String, private val hintText: () -> String) {
+        SETTINGS({ tr(R.string.settings, "Settings") }, { tr(R.string.bk_settings_hint, "Player, appearance, network, notifications and every other switch") }),
+        LIBRARY({ tr(R.string.library_and_history, "Library and history") }, { tr(R.string.continue_watching_my_list_playlists_and, "Continue watching, My List, playlists and favourites, play counts, manga progress, saved lyrics") }),
+        SOURCES({ tr(R.string.as_sources, "Sources") }, { tr(R.string.bk_sources_hint, "Extension list, repositories, playlists, home servers, Stremio add-ons") }),
+        EXTENSION_FILES({ tr(R.string.extension_files, "Extension files") }, { tr(R.string.the_extensions_themselves_so_they_work, "The extensions themselves, so they work offline right after restoring") }),
+        APPEARANCE({ tr(R.string.background_photo, "Background photo") }, { tr(R.string.your_own_photo_behind_the_app, "Your own photo behind the app") }),
+        SECRETS({ tr(R.string.keys_and_sign_ins, "Keys and sign-ins") }, { tr(R.string.api_keys_yumeiro_ai_subtitles_tracker, "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password") }),
+        ;
+
+        val label: String get() = labelText()
+        val hint: String get() = hintText()
     }
 
     /**
@@ -234,7 +239,7 @@ object Backup {
 
     /** Old entry point (a picked document). */
     suspend fun export(context: Context, target: Uri, includeExtensions: Boolean): Summary {
-        val out = context.contentResolver.openOutputStream(target, "wt") ?: error("Couldn't write to that location")
+        val out = context.contentResolver.openOutputStream(target, "wt") ?: error(tr(R.string.bk_write_location, "Couldn't write to that location"))
         val sections = Section.entries.toSet() - if (includeExtensions) emptySet() else setOf(Section.EXTENSION_FILES)
         return export(context, out, sections)
     }
@@ -357,14 +362,14 @@ object Backup {
     private fun drain(s: InputStream) { val buf = ByteArray(64 * 1024); while (s.read(buf) >= 0) Unit }
 
     suspend fun inspect(open: () -> InputStream?, password: CharArray? = null): Info = withContext(Dispatchers.IO) {
-        val (input, locked) = plain(open() ?: error("Couldn't open that file"), password)
+        val (input, locked) = plain(open() ?: error(tr(R.string.bk_open_file, "Couldn't open that file")), password)
         var manifest: JSONObject? = null
         var hasCode = false
         var entries = 0
         val found = HashSet<Section>()
         ZipInputStream(input.buffered()).use { zip ->
-            generateSequence { runCatching { zip.nextEntry }.getOrElse { if (it is BackupCrypt.Damaged) throw it; throw IllegalStateException("This file is damaged or isn't a Yumeiro backup") } }.forEach { e ->
-                if (++entries > MAX_RESTORE_ENTRIES) error("This backup has too many files")
+            generateSequence { runCatching { zip.nextEntry }.getOrElse { if (it is BackupCrypt.Damaged) throw it; throw IllegalStateException(tr(R.string.bk_file_damaged, "This file is damaged or isn't a Yumeiro backup")) } }.forEach { e ->
+                if (++entries > MAX_RESTORE_ENTRIES) error(tr(R.string.bk_too_many_files, "This backup has too many files"))
                 if (e.name == MANIFEST) manifest = runCatching { JSONObject(readCapped(zip, 512 * 1024).decodeToString()) }.getOrNull()
                 else {
                     sectionOf(e.name)?.let { found += it }
@@ -375,8 +380,8 @@ object Backup {
         }
         // Keys only count from a locked backup (a plain zip with a secrets file is not trusted with them).
         if (!locked) found -= Section.SECRETS
-        val m = manifest ?: error("This isn't a Yumeiro backup")
-        if (m.optString("app").isNotBlank() && !m.optString("app").startsWith("dev.asfakul.yumeiro")) error("This backup is from another app")
+        val m = manifest ?: error(tr(R.string.bk_not_backup, "This isn't a Yumeiro backup"))
+        if (m.optString("app").isNotBlank() && !m.optString("app").startsWith("dev.asfakul.yumeiro")) error(tr(R.string.bk_other_app, "This backup is from another app"))
         // A backup without extension files still restores the list; extensions download again.
         if (m.optJSONArray("extensions")?.length() ?: 0 > 0) found += Section.SOURCES
         infoOf(m, found, hasCode, locked)
@@ -404,7 +409,7 @@ object Backup {
         var count = 0
         var total = 0L
         try {
-            val (input, locked) = plain(open() ?: error("Couldn't open that file"), password)
+            val (input, locked) = plain(open() ?: error(tr(R.string.bk_open_file, "Couldn't open that file")), password)
             val legacyPrefs = JSONObject()
             // r44 N3: a profile's backup goes into the profile that is open now (older backups restore as before).
             val from = info.manifest.optString("profile").ifBlank { null }
@@ -450,7 +455,7 @@ object Backup {
                         while (true) {
                             val n = zip.read(buf); if (n < 0) break
                             total += n
-                            if (total > MAX_RESTORE_BYTES) error("This backup is too large to restore")
+                            if (total > MAX_RESTORE_BYTES) error(tr(R.string.bk_too_large, "This backup is too large to restore"))
                             out.write(buf, 0, n)
                         }
                     }
