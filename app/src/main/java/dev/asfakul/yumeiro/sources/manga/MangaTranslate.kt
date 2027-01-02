@@ -13,7 +13,10 @@ import android.util.Log
 import android.util.LruCache
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -283,11 +286,22 @@ object MangaTranslate {
         if (reread) ocrMem.evictAll()
     }
 
-    /** Reader closed or the phone is short of memory: models leave RAM (cached results stay). */
+    /**
+     * Reader closed or the phone is short of memory: models leave RAM (cached results stay). SO-32: the engine is
+     * closed only when no page or text call holds [lock] (it used to be closed under a running call, which then failed
+     * and could make recognizers on the dropped engine that were never closed). New calls get a fresh engine at once.
+     */
     fun release() {
-        val e = synchronized(this) { engine.also { engine = null } }
-        runCatching { e?.close() }
+        val e = synchronized(this) { engine.also { engine = null } } ?: return
+        if (lock.tryLock()) {
+            try { runCatching { e.close() } } finally { lock.unlock() }
+        } else {
+            closer.launch { lock.withLock { runCatching { e.close() } } }
+        }
     }
+
+    /** SO-32: closes a released engine after the running call ends (process lifetime, like the other closers). */
+    private val closer = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun clear(c: Context) {
         mem.evictAll(); ocrMem.evictAll()
