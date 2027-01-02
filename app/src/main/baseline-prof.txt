@@ -28910,6 +28910,8 @@ PLdev/asfakul/yumeiro/online/OnlinePage;->getHasNext()Z
 PLdev/asfakul/yumeiro/online/OnlinePage;->getItems()Ljava/util/List;
 Ldev/asfakul/yumeiro/online/OnlinePlaybackKt;
 SPLdev/asfakul/yumeiro/online/OnlinePlaybackKt;-><clinit>()V
+Ldev/asfakul/yumeiro/online/OnlineModelsKt;
+SPLdev/asfakul/yumeiro/online/OnlineModelsKt;-><clinit>()V
 Ldev/asfakul/yumeiro/online/OnlineRepository;
 SPLdev/asfakul/yumeiro/online/OnlineRepository;-><clinit>()V
 SPLdev/asfakul/yumeiro/online/OnlineRepository;-><init>()V

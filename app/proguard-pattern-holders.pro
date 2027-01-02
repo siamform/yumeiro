@@ -59,6 +59,7 @@
 -keepnames class dev.asfakul.yumeiro.online.ExtensionScanner
 -keepnames class dev.asfakul.yumeiro.online.ExtensionScannerKt
 -keepnames class dev.asfakul.yumeiro.online.OnlineErrors
+-keepnames class dev.asfakul.yumeiro.online.OnlineModelsKt
 -keepnames class dev.asfakul.yumeiro.online.OnlinePlaybackKt
 -keepnames class dev.asfakul.yumeiro.online.OnlineRepositoryKt
 -keepnames class dev.asfakul.yumeiro.online.OnlineSessionKt

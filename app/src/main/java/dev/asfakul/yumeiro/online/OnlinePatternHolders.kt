@@ -53,6 +53,7 @@ internal object OnlinePatternHolders : PatternHolders {
         "dev.asfakul.yumeiro.online.OnlinePlaybackKt",
         "dev.asfakul.yumeiro.online.OnlineSessionKt",
         "dev.asfakul.yumeiro.online.OnlineRepositoryKt",
+        "dev.asfakul.yumeiro.online.OnlineModelsKt", // P2-24a: OnlineLink.audioOnly name pattern (split from OnlineRepositoryKt)
         "dev.asfakul.yumeiro.online.ReleaseTags",
         "dev.asfakul.yumeiro.online.SearchRankerKt",
         "dev.asfakul.yumeiro.online.SourceFacts",
