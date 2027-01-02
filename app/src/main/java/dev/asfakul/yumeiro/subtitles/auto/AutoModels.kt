@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.subtitles.auto
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.network.NetworkClient
 import kotlinx.coroutines.Dispatchers
@@ -91,7 +93,7 @@ object AutoModels {
                 }
             }
             val sum = md.digest().joinToString("") { "%02x".format(it) }
-            check(m.md5.isBlank() || sum.equals(m.md5, true)) { "The speech model download was damaged. Try again." }
+            check(m.md5.isBlank() || sum.equals(m.md5, true)) { tr(R.string.sb_model_damaged, "The speech model download was damaged. Try again.") }
             unzip(zip, root(c), m.name)
             File(root(c), m.name).also { File(it, ".ready").writeText(m.url) }
         } finally {

@@ -35,7 +35,7 @@ object Coverage {
         "it" to 94,
         "ru" to 86,
         "uk" to 94,
-        "pl" to 93,
+        "pl" to 92,
         "nl" to 94,
         "tr" to 94,
         "fa" to 94,

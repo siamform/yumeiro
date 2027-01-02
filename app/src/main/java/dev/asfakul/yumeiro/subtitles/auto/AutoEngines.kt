@@ -7,6 +7,8 @@
 
 package dev.asfakul.yumeiro.subtitles.auto
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.intel.ai.AiError
 import dev.asfakul.yumeiro.intel.ai.AiHttp
@@ -130,7 +132,8 @@ internal class WhisperRecogniser(context: Context, private val lang: String?, pr
         internal const val SOFT_BYTES = 10L * 60 * AutoAudio.RATE * 2
         internal const val HARD_BYTES = 11L * 60 * AutoAudio.RATE * 2
         private const val QUIET_RMS = 300.0
-        const val NOT_SUPPORTED = "This AI provider has no speech-to-text. Use Groq (free), OpenAI, Mistral or your own server in Settings › Yumeiro AI."
+        /** Read on each use so it follows the app language (SB-01). */
+        val NOT_SUPPORTED: String get() = tr(R.string.sb_no_speech_to_text, "This AI provider has no speech-to-text. Use Groq (free), OpenAI, Mistral or your own server in Settings › Yumeiro AI.")
 
         /** The provider's Whisper-style model, or null when it has no `/audio/transcriptions`. */
         fun modelFor(p: AiPreset): String? = when (p) {

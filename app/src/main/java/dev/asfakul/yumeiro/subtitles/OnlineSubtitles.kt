@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.subtitles
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.MimeTypes
@@ -105,7 +107,7 @@ class OpenSubtitlesProvider internal constructor(
             setRequestProperty("Accept", "application/json")
         }
         try {
-            if (conn.responseCode !in 200..299) error("Subtitle search failed (HTTP ${conn.responseCode})")
+            if (conn.responseCode !in 200..299) error(tr(R.string.sb_search_failed_http, "Subtitle search failed (HTTP %1\$s)", conn.responseCode))
             val arr = JSONArray(conn.inputStream.use { it.readLimited(4 * 1024 * 1024).decodeToString() })
             return (0 until arr.length()).mapNotNull { i ->
                 val o = arr.getJSONObject(i)
@@ -137,7 +139,7 @@ class OpenSubtitlesProvider internal constructor(
             setRequestProperty("User-Agent", ua)
         }
         val bytes = try {
-            if (conn.responseCode !in 200..299) error("Download failed (HTTP ${conn.responseCode})")
+            if (conn.responseCode !in 200..299) error(tr(R.string.download_failed_http, "Download failed (HTTP %1\$s)", conn.responseCode))
             val raw = conn.inputStream.use { it.readLimited(8 * 1024 * 1024) }
             if (raw.size > 2 && raw[0] == 0x1f.toByte() && raw[1] == 0x8b.toByte()) {
                 GZIPInputStream(raw.inputStream()).use { it.readLimited(16 * 1024 * 1024) }

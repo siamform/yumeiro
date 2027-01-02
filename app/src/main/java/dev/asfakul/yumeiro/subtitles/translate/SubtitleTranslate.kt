@@ -60,19 +60,23 @@ object SubtitleTranslate {
     /** AutoSubs' folder in filesDir: the one constant AutoSubs' `ROOT` uses too (AutoSubs needs Media3's UnstableApi opt-in, so it is not referenced). */
     internal const val AUTO_SUBS_DIR = dev.asfakul.yumeiro.profiles.ProfileData.AUTO_SUBS
 
-    enum class Mode(val code: String, val label: String) {
-        NATIVE("native", "Translated"), LATIN("latin", "Romanised"), BOTH("both", "Both lines");
+    /** [label] is read on each use so a language change shows at once (SB-01). */
+    enum class Mode(val code: String, private val labelText: () -> String) {
+        NATIVE("native", { tr(R.string.sb_mode_translated, "Translated") }), LATIN("latin", { tr(R.string.sb_mode_romanised, "Romanised") }), BOTH("both", { tr(R.string.sb_mode_both, "Both lines") });
+        val label: String get() = labelText()
         companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } ?: NATIVE }
     }
 
     /** Longest wait for an on-device language pack before Yumeiro AI takes over (or a clear message). */
     internal const val PACK_MS = 120_000L
 
-    enum class Engine(val code: String, val label: String) {
-        DEVICE("device", tr(R.string.on_this_phone, "On this phone")),
+    /** [label] is read on each use so a language change shows at once (SB-01). */
+    enum class Engine(val code: String, private val labelText: () -> String) {
+        DEVICE("device", { tr(R.string.on_this_phone, "On this phone") }),
         /** #109 item 1: Google Translate (online, no key), the same engine the manga and novel readers offer. */
-        GOOGLE("google", tr(R.string.mtl_engine_google, "Google Translate (online)")),
-        AI("ai", tr(R.string.yumeiro_ai, "Yumeiro AI"));
+        GOOGLE("google", { tr(R.string.mtl_engine_google, "Google Translate (online)") }),
+        AI("ai", { tr(R.string.yumeiro_ai, "Yumeiro AI") });
+        val label: String get() = labelText()
         companion object { fun of(c: String?) = entries.firstOrNull { it.code == c } }
     }
 
@@ -388,7 +392,7 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         _status.value = Status.Finding(tr(R.string.finding_an_english_subtitle, "Finding an English subtitle"))
         val (text, sourceLabel) = source(app, state, dir)
         val cues = SubCues.parse(text)
-        if (cues.isEmpty()) throw IllegalStateException("The English subtitle has no lines Yumeiro can read")
+        if (cues.isEmpty()) throw IllegalStateException(tr(R.string.sb_no_readable_lines, "The English subtitle has no lines Yumeiro can read"))
         val units = SubCues.units(cues)
         val styleTag = if (s.everyday) ".everyday" else ""
         var store = File(dir, "lines.${s.target}${if (engine == Engine.AI) styleTag else ""}.${engine.code}.${sha(text)}.json")
@@ -429,7 +433,7 @@ that meaning. Keep native words where people use them. Short, easy to read at su
             store.writeText(JSONObject().apply { done.forEach { (k, v) -> put(k.toString(), v) } }.toString())
             _status.value = Status.Translating(done.size, units.size, engine, sourceLabel)
         }
-        if (done.isEmpty()) throw IllegalStateException("No line could be translated")
+        if (done.isEmpty()) throw IllegalStateException(tr(R.string.sb_no_line_translated, "No line could be translated"))
         if (failures > units.size / 4) Log.w(TAG, "$failures of ${units.size} lines kept in English")
         val translated = units.indices.map { done[it] }
         val name = nameOf(s.target)
@@ -492,15 +496,15 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         }
         val client = NetworkClient.get(app)
         val (bytes, from) = if (own != null) {
-            read(app, own.url, own.headers) to "${own.language} · from the source"
+            read(app, own.url, own.headers) to tr(R.string.sb_from_the_source, "%1\$s · from the source", own.language)
         } else {
             // R28 item 51: keyless sites are always searched, so no key is needed to find the English file.
-            _status.value = Status.Finding("Searching ${SubtitleHub.all().joinToString(", ")}")
+            _status.value = Status.Finding(tr(R.string.sb_searching, "Searching %1\$s", SubtitleHub.all().joinToString(", ")))
             val outcome = SubtitleHub.search(client, state.title, state.imdbId, state.season, state.episode, "en",
                 tmdbId = state.tmdbId, year = state.year)
             val hit = outcome.hits.filter { it.language == "en" || it.language.startsWith("en") }.maxByOrNull { score(it, state.linkName) }
-                ?: throw IllegalStateException("No English subtitle found for this episode")
-            _status.value = Status.Finding("Downloading from ${hit.provider}")
+                ?: throw IllegalStateException(tr(R.string.sb_no_english_found, "No English subtitle found for this episode"))
+            _status.value = Status.Finding(tr(R.string.sb_downloading_from, "Downloading from %1\$s", hit.provider))
             val url = SubtitleHub.resolve(app, client, hit, state.season, state.episode)
             read(app, url, emptyMap()) to "English · ${hit.provider}"
         }
@@ -519,9 +523,9 @@ that meaning. Keep native words where people use them. Short, easy to read at su
         if (uri.scheme == "content") {
             // R28 item 6: a subtitle file the person picked for this video (Storage Access Framework).
             return app.contentResolver.openInputStream(uri)?.use { SubtitleNet.readCapped(it, MAX_SOURCE) }
-                ?: throw IllegalStateException("This subtitle can't be read")
+                ?: throw IllegalStateException(tr(R.string.sb_cant_be_read, "This subtitle can't be read"))
         }
-        if (uri.scheme != "https" && uri.scheme != "http") throw IllegalStateException("This subtitle can't be read")
+        if (uri.scheme != "https" && uri.scheme != "http") throw IllegalStateException(tr(R.string.sb_cant_be_read, "This subtitle can't be read"))
         val req = Request.Builder().url(url).apply { headers.forEach { (k, v) -> runCatching { header(k, v) } } }.build()
         return NetworkClient.get(app).newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
@@ -534,10 +538,10 @@ that meaning. Keep native words where people use them. Short, easy to read at su
      * them under filesDir/auto-subs, BUG-015) may be read this way.
      */
     private fun readFile(app: Context, uri: Uri): ByteArray {
-        val f = File(uri.path ?: error("Bad subtitle file"))
+        val f = File(uri.path ?: error(tr(R.string.sb_bad_file, "Bad subtitle file")))
         val path = f.canonicalPath
         val made = File(app.filesDir, AUTO_SUBS_DIR).canonicalPath + File.separator
-        check(path.startsWith(app.cacheDir.canonicalPath) || path.startsWith(made)) { "Bad subtitle file" }
+        check(path.startsWith(app.cacheDir.canonicalPath) || path.startsWith(made)) { tr(R.string.sb_bad_file, "Bad subtitle file") }
         check(f.length() <= MAX_SOURCE) { "The subtitle file is too large" }
         return f.readBytes()
     }

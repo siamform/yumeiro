@@ -6672,4 +6672,18 @@
     <string name="as_underrated_tagged">Well rated but little known, tagged %1$s on AniList</string>
     <string name="as_tagged_on_anilist">tagged %1$s on AniList</string>
     <string name="as_asking_web">Asking %1$s (with web search)…</string>
+    <string name="sb_mode_translated">Translated</string>
+    <string name="sb_mode_romanised">Romanised</string>
+    <string name="sb_mode_both">Both lines</string>
+    <string name="sb_no_readable_lines">The English subtitle has no lines Yumeiro can read</string>
+    <string name="sb_no_line_translated">No line could be translated</string>
+    <string name="sb_from_the_source">%1$s · from the source</string>
+    <string name="sb_searching">Searching %1$s</string>
+    <string name="sb_no_english_found">No English subtitle found for this episode</string>
+    <string name="sb_downloading_from">Downloading from %1$s</string>
+    <string name="sb_cant_be_read">This subtitle can\'t be read</string>
+    <string name="sb_bad_file">Bad subtitle file</string>
+    <string name="sb_no_speech_to_text">This AI provider has no speech-to-text. Use Groq (free), OpenAI, Mistral or your own server in Settings › Yumeiro AI.</string>
+    <string name="sb_model_damaged">The speech model download was damaged. Try again.</string>
+    <string name="sb_search_failed_http">Subtitle search failed (HTTP %1$s)</string>
 </resources>

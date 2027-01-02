@@ -5,8 +5,6 @@
  */
 package dev.asfakul.yumeiro.subtitles.translate
 
-import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import android.os.Build
 
 /**
