@@ -45,7 +45,7 @@ object CloudSettings {
     @Volatile private var prefs: SharedPreferences? = null
 
     @Volatile private var prefsName: String? = null
-    /** r55: passphrases live in their own file, which the in-app Backup leaves out (Backup.excludedPrefPrefixes). */
+    /** r55: passphrases live in their own file, which the in-app Backup leaves out (BackupRegistry.DEVICE_ONLY_PREF_PREFIXES). */
     @Volatile private var secret: SharedPreferences? = null
     const val SECRET_PREFS = "ytg_cloud_secret"
 
