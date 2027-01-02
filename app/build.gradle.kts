@@ -450,6 +450,8 @@ dependencies {
   implementation(project(":core-storage"))
   // Restructure P2-24b: DrmScheme (same package, stream); the online models need it in a core module.
   implementation(project(":core-streams-model"))
+  // Restructure P2-24c: the online models (same package, online); online contract step 1.
+  implementation(project(":core-android-online-model"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
   implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)

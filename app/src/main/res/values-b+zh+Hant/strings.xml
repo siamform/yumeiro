@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">正在以媒體播放器身分重試</string>
     <string name="retrying_as_vlc">正在以 VLC 身分重試</string>
     <string name="retrying_like_the_hosts_own_web">正在模擬主機的原生網頁播放器重試</string>
-    <string name="hc_hdrip">硬字幕 HDRip</string>
-    <string name="dual_audio">雙語音訊</string>
     <string name="from_extension">來自擴充功能：%1$s</string>
     <string name="an_extension">某個擴充功能</string>
     <string name="blocks_this_network">%1$s 封鎖了此網路</string>

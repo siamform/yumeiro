@@ -70,6 +70,8 @@ include(":core-android-diagnostics")
 // Restructure P2-20: image loading (ImageHttp, ImageThreads, ImageDecoders, VideoThumbnailFetcher, YtThumbs; same
 // package dev.asfakul.yumeiro.ui.image as before).
 include(":core-android-image")
+// Restructure P2-24c: the online models (OnlineItem … LinkEvent, TitleDedupe, ReleaseTags; same package as before).
+include(":core-android-online-model")
 // Restructure P2-13: Chromecast (CastSupport, the Cast subtitle server, SrtToVtt; same package as before).
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).

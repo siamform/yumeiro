@@ -34,7 +34,8 @@ object TitleDedupe {
 
     fun key(item: OnlineItem): Key = item.titleKey
 
-    internal fun compute(name: String, type: String?): Key {
+    // Restructure P2-24c: public (was internal); :app's OpenFlow and OtherSources match names with it.
+    fun compute(name: String, type: String?): Key {
         val year = YEAR.findAll(name).lastOrNull()?.value?.toIntOrNull()
         var s = BRACKETS.replace(name, " ")
         s = YEAR.replace(s, " ")

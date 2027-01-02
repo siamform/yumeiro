@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Nouvelle tentative en tant que lecteur multimédia</string>
     <string name="retrying_as_vlc">Nouvelle tentative en tant que VLC</string>
     <string name="retrying_like_the_hosts_own_web">Nouvelle tentative comme le lecteur web de l\'hôte</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Double audio</string>
     <string name="from_extension">Depuis l\'extension : %1$s</string>
     <string name="an_extension">Une extension</string>
     <string name="blocks_this_network">%1$s bloque ce réseau</string>

@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Ponawianie jako odtwarzacz multimedialny</string>
     <string name="retrying_as_vlc">Ponawianie jako VLC</string>
     <string name="retrying_like_the_hosts_own_web">Ponawianie jak odtwarzacz internetowy hosta</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Dual Audio</string>
     <string name="from_extension">Z rozszerzenia: %1$s</string>
     <string name="an_extension">Rozszerzenie</string>
     <string name="blocks_this_network">%1$s blokuje tę sieć</string>

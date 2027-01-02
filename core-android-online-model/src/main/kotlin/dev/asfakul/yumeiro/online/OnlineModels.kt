@@ -8,7 +8,7 @@ package dev.asfakul.yumeiro.online
 import com.lagradost.cloudstream3.utils.ExtractorLink
 
 // Restructure P2-24a: the online models, split out of OnlineRepository.kt unchanged (online contract step 1, "split out
-// first"), so the later move to their own module carries this one file.
+// first"). P2-24c: moved to :core-android-online-model (same package), with TitleDedupe and ReleaseTags.
 
 // region UI models (app-owned; screens never touch extension objects directly)
 
@@ -32,8 +32,11 @@ data class OnlineItem(
     val key: String get() = "$api|$url"
     /** Poster tags (language, release source, resolution, kind) — see [ReleaseTags]. */
     val tags: List<ReleaseTags.Tag> by lazy(LazyThreadSafetyMode.PUBLICATION) { ReleaseTags.parse(name, quality, type, dub) }
-    /** DEDUP-1: the title's identity across extensions, worked out once per card (the feed re-checks on each update). */
-    internal val titleKey: TitleDedupe.Key by lazy(LazyThreadSafetyMode.PUBLICATION) { TitleDedupe.compute(name, type) }
+    /**
+     * DEDUP-1: the title's identity across extensions, worked out once per card (the feed re-checks on each update).
+     * Restructure P2-24c: public (was internal); :app's feeds read it through TitleDedupe.key.
+     */
+    val titleKey: TitleDedupe.Key by lazy(LazyThreadSafetyMode.PUBLICATION) { TitleDedupe.compute(name, type) }
 }
 
 data class OnlineRow(
@@ -164,8 +167,8 @@ data class OnlineLink(
     val container: String? get() = url.substringBefore('?').substringBefore('#').substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 }
     /** Plain audio files (no picture). Never preferred over a video. */
     val audioOnly: Boolean get() = !isHls && !isDash && (container in AUDIO_EXT || AUDIO_NAME_RX.containsMatchIn(name))
-    /** Comparable quality: "unknown" ranks like a typical 720p source. */
-    internal val rank: Int get() = when { quality in 1..4320 && quality != 400 -> quality; else -> 720 }
+    /** Comparable quality: "unknown" ranks like a typical 720p source. P2-24c: public (was internal); :app sorts by it. */
+    val rank: Int get() = when { quality in 1..4320 && quality != 400 -> quality; else -> 720 }
 }
 
 // R15: was compiled on every `audioOnly` read (sorting, filters and list items called it per link).

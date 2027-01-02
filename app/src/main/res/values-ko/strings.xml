@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">미디어 플레이어로 위장하여 재시도 중</string>
     <string name="retrying_as_vlc">VLC로 위장하여 재시도 중</string>
     <string name="retrying_like_the_hosts_own_web">호스트 자체 웹 플레이어처럼 재시도 중</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">듀얼 오디오</string>
     <string name="from_extension">확장 프로그램 출처: %1$s</string>
     <string name="an_extension">확장 프로그램</string>
     <string name="blocks_this_network">%1$s에서 이 네트워크를 차단했습니다.</string>

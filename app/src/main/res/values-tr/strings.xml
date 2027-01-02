@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Medya oynatıcı olarak tekrar deneniyor</string>
     <string name="retrying_as_vlc">VLC olarak tekrar deneniyor</string>
     <string name="retrying_like_the_hosts_own_web">Hostun kendi web oynatıcısı gibi tekrar deneniyor</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Çift Ses</string>
     <string name="from_extension">Eklentiden: %1$s</string>
     <string name="an_extension">Bir eklenti</string>
     <string name="blocks_this_network">%1$s bu ağı engelliyor</string>

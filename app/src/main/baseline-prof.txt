@@ -49903,7 +49903,7 @@ SPLdev/asfakul/yumeiro/online/OnlineBookmarks$$ExternalSyntheticLambda6;-><init>
 Ldev/asfakul/yumeiro/online/OnlineBookmarks$Bookmark;
 Ldev/asfakul/yumeiro/online/OnlineBookmarks$Mark;
 SPLdev/asfakul/yumeiro/online/OnlineItem;->$r8$lambda$AlypOPdQ8aVuCQW_74J_hNSZNqY(Ldev/asfakul/yumeiro/online/OnlineItem;)Ldev/asfakul/yumeiro/online/TitleDedupe$Key;
-SPLdev/asfakul/yumeiro/online/OnlineItem;->getTitleKey$app()Ldev/asfakul/yumeiro/online/TitleDedupe$Key;
+SPLdev/asfakul/yumeiro/online/OnlineItem;->getTitleKey()Ldev/asfakul/yumeiro/online/TitleDedupe$Key;
 Ldev/asfakul/yumeiro/online/OnlineItem$$ExternalSyntheticLambda1;
 SPLdev/asfakul/yumeiro/online/OnlineItem$$ExternalSyntheticLambda1;-><init>(Ldev/asfakul/yumeiro/online/OnlineItem;)V
 SPLdev/asfakul/yumeiro/online/OnlineItem$$ExternalSyntheticLambda1;->invoke()Ljava/lang/Object;
@@ -49999,7 +49999,7 @@ Ldev/asfakul/yumeiro/online/TitleDedupe;
 SPLdev/asfakul/yumeiro/online/TitleDedupe;-><clinit>()V
 SPLdev/asfakul/yumeiro/online/TitleDedupe;-><init>()V
 SPLdev/asfakul/yumeiro/online/TitleDedupe;->acrossExtensions(Ljava/util/List;)Ljava/util/List;
-SPLdev/asfakul/yumeiro/online/TitleDedupe;->compute$app(Ljava/lang/String;Ljava/lang/String;)Ldev/asfakul/yumeiro/online/TitleDedupe$Key;
+SPLdev/asfakul/yumeiro/online/TitleDedupe;->compute(Ljava/lang/String;Ljava/lang/String;)Ldev/asfakul/yumeiro/online/TitleDedupe$Key;
 SPLdev/asfakul/yumeiro/online/TitleDedupe;->exploreCandidates(Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
 SPLdev/asfakul/yumeiro/online/TitleDedupe;->key(Ldev/asfakul/yumeiro/online/OnlineItem;)Ldev/asfakul/yumeiro/online/TitleDedupe$Key;
 SPLdev/asfakul/yumeiro/online/TitleDedupe;->seriesOf(Ljava/lang/String;)Ljava/lang/Boolean;

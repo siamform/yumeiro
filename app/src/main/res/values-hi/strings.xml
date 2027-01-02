@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">मीडिया प्लेयर के रूप में फिर कोशिश की जा रही है</string>
     <string name="retrying_as_vlc">VLC के रूप में फिर कोशिश की जा रही है</string>
     <string name="retrying_like_the_hosts_own_web">होस्ट के अपने वेब प्लेयर की तरह फिर कोशिश की जा रही है</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">डुअल ऑडियो</string>
     <string name="from_extension">एक्सटेंशन से: %1$s</string>
     <string name="an_extension">एक एक्सटेंशन</string>
     <string name="blocks_this_network">%1$s इस नेटवर्क को ब्लॉक करता है</string>

@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Opnieuw proberen als mediaspeler</string>
     <string name="retrying_as_vlc">Opnieuw proberen als VLC</string>
     <string name="retrying_like_the_hosts_own_web">Opnieuw proberen als de eigen webplayer van de host</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Dual Audio</string>
     <string name="from_extension">Van extensie: %1$s</string>
     <string name="an_extension">Een extensie</string>
     <string name="blocks_this_network">%1$s blokkeert dit netwerk</string>

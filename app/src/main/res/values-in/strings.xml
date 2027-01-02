@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Mencoba ulang sebagai pemutar media</string>
     <string name="retrying_as_vlc">Mencoba ulang sebagai VLC</string>
     <string name="retrying_like_the_hosts_own_web">Mencoba ulang seperti pemutar web milik host sendiri</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Audio Ganda</string>
     <string name="from_extension">Dari ekstensi: %1$s</string>
     <string name="an_extension">Sebuah ekstensi</string>
     <string name="blocks_this_network">%1$s memblokir jaringan ini</string>

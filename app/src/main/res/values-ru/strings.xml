@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Повтор как медиаплеер</string>
     <string name="retrying_as_vlc">Повтор как VLC</string>
     <string name="retrying_like_the_hosts_own_web">Повтор как веб-плеер хоста</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Двухканальное аудио</string>
     <string name="from_extension">Из расширения: %1$s</string>
     <string name="an_extension">Расширение</string>
     <string name="blocks_this_network">%1$s блокирует эту сеть</string>

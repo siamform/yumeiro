@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">إعادة المحاولة كمشغل وسائط</string>
     <string name="retrying_as_vlc">إعادة المحاولة كـ VLC</string>
     <string name="retrying_like_the_hosts_own_web">إعادة المحاولة كمشغل الويب الخاص بالمضيف</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">صوت مزدوج</string>
     <string name="from_extension">من الإضافة: %1$s</string>
     <string name="an_extension">إضافة</string>
     <string name="blocks_this_network">يحظر %1$s هذه الشبكة</string>

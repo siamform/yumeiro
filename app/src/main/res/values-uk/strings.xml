@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Повторна спроба як медіаплеєр</string>
     <string name="retrying_as_vlc">Повторна спроба як VLC</string>
     <string name="retrying_like_the_hosts_own_web">Повторна спроба як вебплеєр хоста</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Dual Audio</string>
     <string name="from_extension">З розширення: %1$s</string>
     <string name="an_extension">Розширення</string>
     <string name="blocks_this_network">%1$s блокує цю мережу</string>

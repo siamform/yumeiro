@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">تلاش مجدد به عنوان پخش‌کننده رسانه</string>
     <string name="retrying_as_vlc">تلاش مجدد به عنوان VLC</string>
     <string name="retrying_like_the_hosts_own_web">تلاش مجدد مانند پخش‌کننده وب خود میزبان</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">دو زبانه</string>
     <string name="from_extension">از افزونه: %1$s</string>
     <string name="an_extension">یک افزونه</string>
     <string name="blocks_this_network">%1$s این شبکه را مسدود می‌کند</string>

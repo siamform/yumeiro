@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.online
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.online.model.R
 
 /**
  * Poster tags (language, release source, resolution, kind) read from what an extension gives us:

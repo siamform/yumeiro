@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Đang thử lại dưới dạng trình phát đa phương tiện</string>
     <string name="retrying_as_vlc">Đang thử lại dưới dạng VLC</string>
     <string name="retrying_like_the_hosts_own_web">Đang thử lại dưới dạng trình phát web của máy chủ</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Âm thanh kép</string>
     <string name="from_extension">Từ tiện ích mở rộng: %1$s</string>
     <string name="an_extension">Một tiện ích mở rộng</string>
     <string name="blocks_this_network">%1$s chặn mạng này</string>

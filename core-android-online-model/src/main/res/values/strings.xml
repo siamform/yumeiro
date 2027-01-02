@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-24c: the release-tag labels of ReleaseTags (values). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="hc_hdrip">HC HDRip</string>
+    <string name="dual_audio">Dual Audio</string>
+</resources>

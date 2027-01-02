@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">Cuba semula sebagai pemain media</string>
     <string name="retrying_as_vlc">Cuba semula sebagai VLC</string>
     <string name="retrying_like_the_hosts_own_web">Cuba semula seperti pemain web hos sendiri</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">Dwi Audio</string>
     <string name="from_extension">Dari sambungan: %1$s</string>
     <string name="an_extension">Satu sambungan</string>
     <string name="blocks_this_network">%1$s menyekat rangkaian ini</string>

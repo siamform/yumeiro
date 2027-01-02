@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">กำลังลองใหม่ด้วยโหมดเครื่องเล่นสื่อ</string>
     <string name="retrying_as_vlc">กำลังลองใหม่ด้วยโหมด VLC</string>
     <string name="retrying_like_the_hosts_own_web">กำลังลองใหม่ด้วยโหมดเครื่องเล่นเว็บของโฮสต์</string>
-    <string name="hc_hdrip">HC HDRip</string>
-    <string name="dual_audio">สองภาษา</string>
     <string name="from_extension">จากส่วนขยาย: %1$s</string>
     <string name="an_extension">ส่วนขยาย</string>
     <string name="blocks_this_network">%1$s บล็อกเครือข่ายนี้</string>

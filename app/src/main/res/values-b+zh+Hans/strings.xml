@@ -1176,8 +1176,6 @@
     <string name="retrying_as_a_media_player">正在模拟媒体播放器重试</string>
     <string name="retrying_as_vlc">正在模拟 VLC 重试</string>
     <string name="retrying_like_the_hosts_own_web">正在模拟站点的网页播放器重试</string>
-    <string name="hc_hdrip">硬字幕 HDRip</string>
-    <string name="dual_audio">双语/双声道音频</string>
     <string name="from_extension">来自扩展：%1$s</string>
     <string name="an_extension">某个扩展</string>
     <string name="blocks_this_network">%1$s 屏蔽了此网络</string>

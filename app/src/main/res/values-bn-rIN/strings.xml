@@ -689,7 +689,6 @@
     <string name="retrying_as_a_media_player">মিডিয়া প্লেয়ার হিসেবে পুনরায় চেষ্টা করা হচ্ছে</string>
     <string name="retrying_as_vlc">VLC হিসেবে পুনরায় চেষ্টা করা হচ্ছে</string>
     <string name="retrying_like_the_hosts_own_web">হোস্টের নিজস্ব ওয়েব প্লেয়ারের মতো করে পুনরায় চেষ্টা করা হচ্ছে</string>
-    <string name="dual_audio">দ্বৈত অডিও</string>
     <string name="blocks_this_network">%1$s এই নেটওয়ার্ক ব্লক করেছে</string>
     <string name="is_paused_after_the_user_closed">ব্যবহারকারী ভেরিফিকেশন বন্ধ করে দেওয়ায় %1$s পজ করা আছে</string>
     <string name="is_on_hold">%1$s হোল্ডে রাখা হয়েছে</string>

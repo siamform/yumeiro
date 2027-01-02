@@ -28,7 +28,8 @@ class RegexGuardTest {
     /** Small helpers that only build a constant's pattern (called from property initialisers). */
     private val allowed = setOf(
         "dev/asfakul/yumeiro/online/AudioLanguages.kt:private fun word(",
-        "dev/asfakul/yumeiro/online/ReleaseTags.kt:private fun r(",
+        // P2-24c: ReleaseTags is in :core-android-online-model.
+        "core-android-online-model/dev/asfakul/yumeiro/online/ReleaseTags.kt:private fun r(",
     )
 
     @Test fun noRegexIsCompiledPerCall() {
