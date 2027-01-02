@@ -88,7 +88,7 @@ object EpisodeStills {
         } ?: if (d.kind != OnlineKind.ANIME) get("https://api.tvmaze.com/singlesearch/shows?q=" + android.net.Uri.encode(d.name))?.let { body ->
             val o = JSONObject(body)
             val premiered = o.optString("premiered").take(4).toIntOrNull()
-            o.optInt("id").takeIf { it > 0 && (d.year == null || premiered == null || kotlin.math.abs(premiered - d.year) <= 1) }
+            o.optInt("id").takeIf { it > 0 && d.year.let { y -> y == null || premiered == null || kotlin.math.abs(premiered - y) <= 1 } }
         } else null
         if (showId == null) return emptyMap()
         return get("https://api.tvmaze.com/shows/$showId/episodes")?.let { parseTvMaze(it) }.orEmpty()

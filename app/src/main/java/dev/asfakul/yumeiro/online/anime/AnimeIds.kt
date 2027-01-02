@@ -39,7 +39,7 @@ object AnimeIds {
         // Before, it was caught here and the episode was silently skipped. Only "no such anime" is null.
         // When the extension already gave the MAL id, MAL and Kitsu still go ahead (not cached).
         val found = try {
-            if (d.aniListId != null) byAniListId(client, d.aniListId) else search(client, cleanTitle(d.name), d.year)
+            d.aniListId.let { a -> if (a != null) byAniListId(client, a) else search(client, cleanTitle(d.name), d.year) }
         } catch (e: Exception) {
             if (d.malId != null) return Ids(null, d.malId, null)
             throw e
