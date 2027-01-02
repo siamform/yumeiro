@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.ecosystem
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.sources.js.JsBridge
@@ -50,8 +52,8 @@ internal class ScriptHost(
         if (channel == "http_async" || channel == "http_take") startOrTake(channel, raw)
         else if (channel.startsWith("http_")) {
             requests++
-            if (requests > MAX_REQUESTS) error("This source made too many requests in one call")
-            if (System.currentTimeMillis() >= deadline) error("This call ran out of time")
+            if (requests > MAX_REQUESTS) error(tr(R.string.script_too_many_requests, "This source made too many requests in one call"))
+            if (System.currentTimeMillis() >= deadline) error(tr(R.string.script_out_of_time, "This call ran out of time"))
             bridge.handle(channel, raw)
         } else {
             val a = RepoFormats.json.parseToJsonElement(raw).let { it as? JsonArray ?: JsonArray(listOf(it)) }
@@ -90,8 +92,8 @@ internal class ScriptHost(
     private fun start(id: Int, ch: String, args: String) {
         inFlight++
         val refused = when {
-            ++requests > MAX_REQUESTS -> "This source made too many requests in one call"
-            System.currentTimeMillis() >= deadline -> "This call ran out of time"
+            ++requests > MAX_REQUESTS -> tr(R.string.script_too_many_requests, "This source made too many requests in one call")
+            System.currentTimeMillis() >= deadline -> tr(R.string.script_out_of_time, "This call ran out of time")
             else -> null
         }
         if (refused != null) {
@@ -175,7 +177,7 @@ internal class ScriptHost(
         val left = deadline - System.currentTimeMillis() - 1_000
         val why = when {
             webUrl(url) == null -> dev.asfakul.yumeiro.network.PublicOnly.MESSAGE
-            left <= 5_000 -> "This call ran out of time"
+            left <= 5_000 -> tr(R.string.script_out_of_time, "This call ran out of time")
             else -> null
         }
         val answer = if (why != null) dev.asfakul.yumeiro.online.web.CaptchaTokens.Answer()
@@ -184,7 +186,7 @@ internal class ScriptHost(
         return buildJsonObject {
             put("statusCode", 200)
             put("body", answer.token.orEmpty())
-            if (answer.token == null) put("error", why ?: answer.fail?.message ?: "The check did not pass")
+            if (answer.token == null) put("error", why ?: answer.fail?.message ?: tr(R.string.script_check_failed, "The check did not pass"))
         }.toString()
     }
 
@@ -199,10 +201,10 @@ internal class ScriptHost(
 
     private fun webCheck(url: String): String {
         requests++
-        if (requests > MAX_REQUESTS) error("This source made too many requests in one call")
+        if (requests > MAX_REQUESTS) error(tr(R.string.script_too_many_requests, "This source made too many requests in one call"))
         webUrl(url) ?: error(dev.asfakul.yumeiro.network.PublicOnly.MESSAGE)
         val left = deadline - System.currentTimeMillis() - 1_000
-        if (left <= 0) error("This call ran out of time")
+        if (left <= 0) error(tr(R.string.script_out_of_time, "This call ran out of time"))
         val c = checker(url, minOf(left, CHECK_MS)) ?: return ""
         val cookie = c.cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
         return buildJsonObject {
@@ -225,12 +227,12 @@ internal class ScriptHost(
      */
     private fun extract(url: String, referer: String): String {
         requests++
-        if (requests > MAX_REQUESTS) error("This source made too many requests in one call")
-        require(url.startsWith("https://") || url.startsWith("http://")) { "Only web links can be resolved" }
-        val hostName = runCatching { java.net.URI(url).host }.getOrNull() ?: error("Bad link")
+        if (requests > MAX_REQUESTS) error(tr(R.string.script_too_many_requests, "This source made too many requests in one call"))
+        require(url.startsWith("https://") || url.startsWith("http://")) { tr(R.string.only_web_links_resolved, "Only web links can be resolved") }
+        val hostName = runCatching { java.net.URI(url).host }.getOrNull() ?: error(tr(R.string.bad_link, "Bad link"))
         require(java.net.InetAddress.getAllByName(hostName).none(dev.asfakul.yumeiro.network.PublicOnly::isPrivate)) { dev.asfakul.yumeiro.network.PublicOnly.MESSAGE }
         val left = deadline - System.currentTimeMillis() - 1_000
-        if (left <= 0) error("This call ran out of time")
+        if (left <= 0) error(tr(R.string.script_out_of_time, "This call ran out of time"))
         val out = java.util.Collections.synchronizedList(mutableListOf<JsonObject>())
         val subs = java.util.Collections.synchronizedList(mutableListOf<JsonObject>())
         kotlinx.coroutines.runBlocking {
@@ -283,7 +285,7 @@ internal class ScriptHost(
         fun get(k: String): String? = p.getString(k, null)
         fun set(k: String, v: String) {
             val size = p.all.entries.sumOf { (key, value) -> if (key == k) 0 else key.length + value.toString().length } + k.length + v.length
-            if (size > MAX_KV_BYTES) error("This source's storage is full")
+            if (size > MAX_KV_BYTES) error(tr(R.string.script_storage_full, "This source's storage is full"))
             p.edit().putString(k, v).apply()
         }
         fun delete(k: String): Boolean = p.contains(k).also { p.edit().remove(k).apply() }
