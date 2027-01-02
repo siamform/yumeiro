@@ -815,8 +815,6 @@
     <string name="add_to_playlist">プレイリストに追加</string>
     <string name="favorite_selected">選択項目をお気に入りに追加</string>
     <string name="help">ヘルプ: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">オフラインです · 保存済みのコンテンツを表示中</string>
     <string name="fill_search_box">検索ボックスに入力してください</string>
     <string name="search_songs_videos_artists">曲、動画、アーティストを検索</string>
     <string name="offline">オフライン</string>

@@ -815,8 +815,6 @@
     <string name="add_to_playlist">प्लेलिस्ट में जोड़ें</string>
     <string name="favorite_selected">चुने गए पसंदीदा बनाएं</string>
     <string name="help">सहायता: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">आप ऑफ़लाइन हैं · सेव किया गया कंटेंट दिखाया जा रहा है</string>
     <string name="fill_search_box">खोज बॉक्स भरें</string>
     <string name="search_songs_videos_artists">गाने, वीडियो, कलाकार खोजें</string>
     <string name="offline">ऑफ़लाइन</string>

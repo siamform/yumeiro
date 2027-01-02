@@ -148,4 +148,7 @@
     <string name="rd_rot_follow">端末に合わせる</string>
     <string name="rd_rot_portrait">縦向き</string>
     <string name="rd_rot_landscape">横向き</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">オフラインです · 保存済みのコンテンツを表示中</string>
 </resources>

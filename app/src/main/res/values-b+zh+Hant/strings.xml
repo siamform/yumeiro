@@ -815,8 +815,6 @@
     <string name="add_to_playlist">加入播放清單</string>
     <string name="favorite_selected">將所選項目加入最愛</string>
     <string name="help">說明：%1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">您目前處於離線狀態 · 僅顯示已儲存內容</string>
     <string name="fill_search_box">填入搜尋框</string>
     <string name="search_songs_videos_artists">搜尋歌曲、影片、藝人</string>
     <string name="offline">離線</string>

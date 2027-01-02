@@ -60,7 +60,7 @@ class GroupR31SheetRuleTest {
     }
 
     @Test fun e_oneToast() {
-        val toast = offenders(Regex("""Toast\.makeText\("""), setOf("dev/asfakul/yumeiro/ui/components/StateViews.kt"))
+        val toast = offenders(Regex("""Toast\.makeText\("""), setOf("core-android-design-system/dev/asfakul/yumeiro/ui/components/StateViews.kt"))
         assertTrue("system toast outside the app-message fallback: $toast", toast.isEmpty())
         val snack = offenders(Regex("""(?<![A-Za-z.])(Snackbar|SnackbarHost)\("""), emptySet())
         assertTrue("Snackbar in: $snack (use AppMessages)", snack.isEmpty())

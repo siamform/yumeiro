@@ -148,4 +148,7 @@
     <string name="rd_rot_follow">فون کے مطابق</string>
     <string name="rd_rot_portrait">عمودی</string>
     <string name="rd_rot_landscape">افقی</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">آپ آف لائن ہیں · محفوظ کردہ کنٹینٹ دکھایا جا رہا ہے</string>
 </resources>

@@ -815,8 +815,6 @@
     <string name="add_to_playlist">재생목록에 추가</string>
     <string name="favorite_selected">선택한 항목 즐겨찾기</string>
     <string name="help">도움말: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">오프라인 상태입니다 · 저장된 콘텐츠 표시 중</string>
     <string name="fill_search_box">검색창 채우기</string>
     <string name="search_songs_videos_artists">노래, 동영상, 아티스트 검색</string>
     <string name="offline">오프라인</string>

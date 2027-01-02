@@ -815,8 +815,6 @@
     <string name="add_to_playlist">إضافة إلى قائمة تشغيل</string>
     <string name="favorite_selected">إضافة المحدد إلى المفضلة</string>
     <string name="help">مساعدة: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">أنت غير متصل · يُعرض المحتوى المحفوظ</string>
     <string name="fill_search_box">تعبئة مربع البحث</string>
     <string name="search_songs_videos_artists">ابحث عن أغانٍ وفيديوهات وفنانين</string>
     <string name="offline">دون اتصال</string>

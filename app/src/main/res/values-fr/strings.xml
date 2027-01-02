@@ -815,8 +815,6 @@
     <string name="add_to_playlist">Ajouter à la playlist</string>
     <string name="favorite_selected">Ajouter aux favoris</string>
     <string name="help">Aide : %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">Hors connexion · affichage du contenu enregistré</string>
     <string name="fill_search_box">Remplissez le champ de recherche</string>
     <string name="search_songs_videos_artists">Rechercher des morceaux, vidéos, artistes</string>
     <string name="offline">Hors connexion</string>

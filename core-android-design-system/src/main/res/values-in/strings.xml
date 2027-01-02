@@ -149,4 +149,7 @@
     <string name="rd_rot_follow">Ikuti ponsel</string>
     <string name="rd_rot_portrait">Potret</string>
     <string name="rd_rot_landscape">Lanskap</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">Anda luring · menampilkan konten tersimpan</string>
 </resources>

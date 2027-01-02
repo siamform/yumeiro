@@ -815,8 +815,6 @@
     <string name="add_to_playlist">Thêm vào danh sách phát</string>
     <string name="favorite_selected">Thêm vào yêu thích</string>
     <string name="help">Trợ giúp: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">Bạn đang ngoại tuyến · hiển thị nội dung đã lưu</string>
     <string name="fill_search_box">Điền vào ô tìm kiếm</string>
     <string name="search_songs_videos_artists">Tìm kiếm bài hát, video, nghệ sĩ</string>
     <string name="offline">Ngoại tuyến</string>

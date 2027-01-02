@@ -148,4 +148,7 @@
     <string name="rd_rot_follow">Wie das Handy</string>
     <string name="rd_rot_portrait">Hochformat</string>
     <string name="rd_rot_landscape">Querformat</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">Du bist offline · gespeicherte Inhalte werden angezeigt</string>
 </resources>

@@ -335,7 +335,6 @@
     <string name="selected_2">تم تحديد %1$s</string>
     <string name="resume_video">متابعة الفيديو</string>
     <string name="queue_selected">إضافة المحدد للتالي</string>
-    <string name="youre_offline_showing_saved_content">مفيش اتصال بالإنترنت · بيتعرض المحتوى المحفوظ</string>
     <string name="fill_search_box">كتابة في مربع البحث</string>
     <string name="search_songs_videos_artists">البحث عن أغاني، فيديوهات، فنانين</string>
     <string name="offline">غير متصل بالإنترنت</string>

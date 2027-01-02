@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.ui.components
 
 import androidx.compose.ui.res.stringResource
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import androidx.compose.material.icons.outlined.Lightbulb
 import android.os.Handler
 import android.os.Looper
@@ -602,7 +602,9 @@ object SubPageHeaderLayout {
 @Composable
 fun YumeiroMark(modifier: Modifier = Modifier, light: Boolean = false) {
     Text(
-        stringResource(R.string.app_name),
+        // Restructure P2-23d-3: the app's name string stays in :app (the manifest labels use it). The design system's
+        // own brand word reads "Yumeiro" in every language, the same as app_name, so the mark is unchanged.
+        stringResource(R.string.backdrop_scene_yumeiro),
         color = if (light) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f) else dev.asfakul.yumeiro.ui.theme.SpotifyGreen,
         fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.6.sp, maxLines = 1,
         modifier = modifier.testTag("yumeiro_mark"),

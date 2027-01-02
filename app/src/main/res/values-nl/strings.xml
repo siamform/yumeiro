@@ -815,8 +815,6 @@
     <string name="add_to_playlist">Toevoegen aan afspeellijst</string>
     <string name="favorite_selected">Selectie als favoriet</string>
     <string name="help">Hulp: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">Je bent offline · opgeslagen inhoud wordt getoond</string>
     <string name="fill_search_box">Zoekvak invullen</string>
     <string name="search_songs_videos_artists">Zoek nummers, video\'s, artiesten</string>
     <string name="offline">Offline</string>

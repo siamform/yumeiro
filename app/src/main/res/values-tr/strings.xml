@@ -815,8 +815,6 @@
     <string name="add_to_playlist">Oynatma listesine ekle</string>
     <string name="favorite_selected">Seçilenleri Favorilere Ekle</string>
     <string name="help">Yardım: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">Çevrimdışısınız · kaydedilen içerik gösteriliyor</string>
     <string name="fill_search_box">Arama kutusunu doldurun</string>
     <string name="search_songs_videos_artists">Şarkı, video, sanatçı ara</string>
     <string name="offline">Çevrimdışı</string>

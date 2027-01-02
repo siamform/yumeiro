@@ -479,7 +479,6 @@
     <string name="play_selected">সিলেক্ট করাগুলো প্লে করুন</string>
     <string name="queue_selected">সিলেক্ট করাগুলো কিউ-তে রাখুন</string>
     <string name="favorite_selected">সিলেক্ট করাগুলো ফেভারিট করুন</string>
-    <string name="youre_offline_showing_saved_content">আপনি অফলাইনে আছেন · সেভ করা কন্টেন্ট দেখানো হচ্ছে</string>
     <string name="fill_search_box">সার্চ বক্সে বসান</string>
     <string name="search_songs_videos_artists">গান, ভিডিও বা শিল্পী খুঁজুন</string>
     <string name="lang_page_summary">Yumeiro-র ভাষা, আঞ্চলিক রূপসহ, অথবা ডিভাইসের ভাষা অনুযায়ী</string>

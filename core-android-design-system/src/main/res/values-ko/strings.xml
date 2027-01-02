@@ -149,4 +149,7 @@
     <string name="rd_rot_follow">휴대전화 설정 따름</string>
     <string name="rd_rot_portrait">세로</string>
     <string name="rd_rot_landscape">가로</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">오프라인 상태입니다 · 저장된 콘텐츠 표시 중</string>
 </resources>

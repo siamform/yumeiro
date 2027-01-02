@@ -149,4 +149,7 @@
     <string name="rd_rot_follow">Як на телефоні</string>
     <string name="rd_rot_portrait">Книжкова</string>
     <string name="rd_rot_landscape">Альбомна</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">Ви офлайн · показуємо збережений контент</string>
 </resources>

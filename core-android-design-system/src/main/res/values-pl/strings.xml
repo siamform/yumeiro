@@ -149,4 +149,7 @@
     <string name="rd_rot_follow">Jak telefon</string>
     <string name="rd_rot_portrait">Pionowo</string>
     <string name="rd_rot_landscape">Poziomo</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">Jesteś offline · wyświetlam zapisaną zawartość</string>
 </resources>

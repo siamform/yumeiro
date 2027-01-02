@@ -149,4 +149,7 @@
     <string name="rd_rot_follow">फ़ोन के अनुसार</string>
     <string name="rd_rot_portrait">पोर्ट्रेट</string>
     <string name="rd_rot_landscape">लैंडस्केप</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_3">YUMEIRO</string>
+    <string name="youre_offline_showing_saved_content">आप ऑफ़लाइन हैं · सेव किया गया कंटेंट दिखाया जा रहा है</string>
 </resources>

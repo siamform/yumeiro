@@ -815,8 +815,6 @@
     <string name="add_to_playlist">افزودن به لیست پخش</string>
     <string name="favorite_selected">افزودن به علاقه‌مندی‌ها</string>
     <string name="help">راهنما: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">شما آفلاین هستید · نمایش محتوای ذخیره‌شده</string>
     <string name="fill_search_box">کادر جستجو را پر کنید</string>
     <string name="search_songs_videos_artists">جستجوی آهنگ‌ها، ویدیوها، هنرمندان</string>
     <string name="offline">آفلاین</string>

@@ -815,8 +815,6 @@
     <string name="add_to_playlist">Добавить в плейлист</string>
     <string name="favorite_selected">В избранное</string>
     <string name="help">Помощь: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">Вы офлайн · показываем сохраненный контент</string>
     <string name="fill_search_box">Введите запрос в поиск</string>
     <string name="search_songs_videos_artists">Поиск песен, видео, артистов</string>
     <string name="offline">Офлайн</string>

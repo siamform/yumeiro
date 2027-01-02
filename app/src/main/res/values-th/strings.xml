@@ -815,8 +815,6 @@
     <string name="add_to_playlist">เพิ่มลงในเพลย์ลิสต์</string>
     <string name="favorite_selected">เพิ่มรายการที่เลือกลงรายการโปรด</string>
     <string name="help">ความช่วยเหลือ: %1$s</string>
-    <string name="yumeiro_3">YUMEIRO</string>
-    <string name="youre_offline_showing_saved_content">คุณออฟไลน์อยู่ · กำลังแสดงเนื้อหาที่บันทึกไว้</string>
     <string name="fill_search_box">เติมคำในช่องค้นหา</string>
     <string name="search_songs_videos_artists">ค้นหาเพลง วิดีโอ ศิลปิน</string>
     <string name="offline">ออฟไลน์</string>

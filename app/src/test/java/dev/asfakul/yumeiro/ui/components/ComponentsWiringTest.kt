@@ -20,6 +20,7 @@ import java.io.File
  * P2-23c-2: YuSheet (with its SheetHooks), YumeKit and TsukiDialog, with their 7 words. P2-23c-3: YuSearch,
  * SourceSelector and LanguagePicker, with their 13. P2-23d-1: SpaceKit, and MarkProgressSheet with its 6. P2-23d-2:
  * ReaderRotation (the TV edition through ThemeHooks) with its 4, and ScrollMemory (debug builds through MotionHooks).
+ * P2-23d-3: StateViews with its 2 words; it logs error messages to `:core-android-diagnostics` (DiagLog).
  */
 class ComponentsWiringTest {
     private val app = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
@@ -42,6 +43,8 @@ class ComponentsWiringTest {
         "MarkProgressSheet", "SpaceKit",
         // P2-23d-2
         "ReaderRotation", "ScrollMemory",
+        // P2-23d-3
+        "StateViews",
     ).map { "$it.kt" }
 
     @Test fun theModuleHoldsExactlyTheMovedFiles() {
@@ -71,6 +74,7 @@ class ComponentsWiringTest {
     /**
      * P2-23c-2: the sheet's, the kit's and the dialog's words live only in the module (every language folder).
      * P2-23c-3: the search field's, the source picker's and the language picker's too. P2-23d-1: MarkProgressSheet's. P2-23d-2: ReaderRotation's.
+     * P2-23d-3: StateViews'.
      */
     @Test fun theSheetWordsMovedWithTheirCode() {
         val appRes = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
@@ -80,7 +84,8 @@ class ComponentsWiringTest {
             "lp_by_country", "lp_languages", "lp_no_match", "lp_search", "lp_search_country",
         ) + listOf(
             "mark_as_read", "mark_as_unread", "mark_as_watched", "mark_as_unwatched", "mark_read_up_to_here", "mark_watched_up_to_here",
-        ) + listOf("rd_rotation", "rd_rot_follow", "rd_rot_portrait", "rd_rot_landscape")
+        ) + listOf("rd_rotation", "rd_rot_follow", "rd_rot_portrait", "rd_rot_landscape") +
+            listOf("yumeiro_3", "youre_offline_showing_saved_content")
         val base = File(dsRes, "values/strings.xml").readText()
         for (k in keys) assertTrue("$k is in the module", base.contains("<string name=\"$k\">"))
         val appFiles = appRes.listFiles { f -> f.name.startsWith("values") }.orEmpty().map { File(it, "strings.xml") }.filter { it.isFile }
@@ -95,6 +100,8 @@ class ComponentsWiringTest {
         val allowed = listOf(
             "dev.asfakul.yumeiro.ui.theme.", "dev.asfakul.yumeiro.ui.motion.", "dev.asfakul.yumeiro.ui.components.",
             "dev.asfakul.yumeiro.performance.", "dev.asfakul.yumeiro.l10n.", "dev.asfakul.yumeiro.designsystem.R",
+            // P2-23d-3: StateViews' DiagLog.
+            "dev.asfakul.yumeiro.diagnostics.",
         )
         val projectImport = Regex("""^import (dev\.asfakul\.yumeiro\.\S+)""", RegexOption.MULTILINE)
         for (name in pure) {

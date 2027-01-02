@@ -71,6 +71,9 @@ setter). The components that need app resources, settings or features stay in th
 - P2-23d-2: `ReaderRotation` (the TV edition through `ThemeHooks.isTvEdition`) with its 4 `rd_rot*` words, and
   `ScrollMemory` (its debug logcat trace through `MotionHooks.isDebugBuild`; `keptCount` / `hold` are public for the
   app's ScrollKeptLeakTest).
+- P2-23d-3: `StateViews` (AppMessages, skeletons, empty / error states, sub-page header, YumeiroMark, offline pill)
+  with its 2 words; it logs error messages to `DiagLog` (`:core-android-diagnostics`, new dependency). YumeiroMark
+  reads the module's `backdrop_scene_yumeiro` ("Yumeiro" in every language, like `:app`'s `app_name`).
 
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`

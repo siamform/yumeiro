@@ -64,5 +64,8 @@ dependencies {
   // LiquidGlass picks its tier from DeviceClass.lowEnd; ThemeSettings / DreamBackdrop / AccentTone label with tr().
   implementation(project(":core-android-performance"))
   implementation(project(":core-android-l10n"))
+  // Restructure P2-23d-3: AppMessages (StateViews) logs every error message the user sees to DiagLog.
+  // :core-android-diagnostics depends only on :core-android-security, so there is no cycle.
+  implementation(project(":core-android-diagnostics"))
   testImplementation(libs.junit)
 }
