@@ -11,7 +11,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.util.UUID
 
 /**
  * r53 item 10: Refract (getrefract.app, films / shows / anime tracker) alongside Trakt. The user creates a personal
@@ -98,7 +97,7 @@ object Refract {
         val code = when {
             // One key per film and day: a retry of the same play is not logged twice.
             movie -> RefractApi.call(client, RefractApi.req("/v1/history/movies", key)
-                .header("Idempotency-Key", UUID.nameUUIDFromBytes("${target.id}|${java.time.LocalDate.now()}".toByteArray()).toString())
+                .header("Idempotency-Key", RefractApi.movieLogKey(target.id))
                 .post(JSONObject().put("movie_id", target.id).toString().toRequestBody(JSON)).build()).first
             s == null || n == null -> 404
             else -> RefractApi.call(client, RefractApi.req("/v1/history/episodes/${target.id}/$s/$n", key).put("{}".toRequestBody(JSON)).build()).first
