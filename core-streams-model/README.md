@@ -12,6 +12,9 @@ this, not on the stream feature).
   Telegram file, a torrent's pieces, a cloud file's parts) for the local stream server: `length`, `mimeType`, `read`,
   `release`, `begin`. Implemented in `:app` by `TdFileSource`, `TorrentSource` and `CloudStream`'s `Parts`, `Decrypt` and
   `Local`.
+- `RetryAfter` (P2-27b, package `dev.asfakul.yumeiro.stream`, unchanged; P2-27a split it out of `StreamProbe.kt`): the
+  `Retry-After` header as a delay in seconds (seconds or an HTTP date, RFC 9110 §10.2.3). `StreamProbe` and the player's
+  `ErrorFacts` read it, so the player engine module (player contract step 1) can use it without `:app`.
 
 The rest of the stream model (`StreamRequest`, `Resolution`, `Sniff`, `MediaKind`, `StreamFormat`) uses Android's `Uri`,
 `org.json`, media3 and strings, so it goes to `:core-android-streams-model` (rebuild features/stream.md, plan of
