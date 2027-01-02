@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.tachiyomi
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.sources.novel.NovelBackend
 import dev.asfakul.yumeiro.sources.novel.NovelBackends
@@ -187,7 +189,7 @@ internal class TsundokuNovelBackend(private val pluginId: String, private val so
     override suspend fun chapterHtml(path: String): String = withContext(Dispatchers.IO) {
         val m = text ?: error("${source.name} doesn't give chapter text (it isn't a novel source)")
         val pages = manga.pages(path)
-        require(pages.isNotEmpty()) { "This chapter has no pages" }
+        require(pages.isNotEmpty()) { tr(R.string.chapter_no_pages, "This chapter has no pages") }
         val parts = ArrayList<String>(pages.size)
         for (p in pages.sortedBy { it.index }) parts += TsundokuNovels.callText(m, source, Page(p.index, p.url, p.imageUrl))
         parts.joinToString("\n")

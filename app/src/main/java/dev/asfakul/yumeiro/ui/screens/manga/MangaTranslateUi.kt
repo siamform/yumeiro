@@ -119,13 +119,13 @@ internal fun TranslateSheet(s: MangaTranslate.Settings, sourceLang: String?, sty
 private fun TlLanguageSection(s: MangaTranslate.Settings, sourceLang: String?, onChange: (MangaTranslate.Settings) -> Unit) {
     TlLabel(tr(R.string.from, "From"))
     FlowRow {
-        for ((code, label) in MangaTlPlan.FROM) {
-            val shown = if (code == MangaTlPlan.AUTO) sourceLang?.let { "Auto · ${MangaTlPlan.FROM[it]}" } ?: tr(R.string.auto_from_the_page, "Auto · from the page") else label
+        for (code in MangaTlPlan.FROM.keys) {
+            val shown = if (code == MangaTlPlan.AUTO) sourceLang?.let { tr(R.string.tl_auto_lang, "Auto · %1\$s", MangaTlPlan.shown(it)) } ?: tr(R.string.auto_from_the_page, "Auto · from the page") else MangaTlPlan.shown(code)
             TlChip(shown, s.from == code, "tl_src_$code") { onChange(s.copy(from = code)) }
         }
     }
     TlLabel(tr(R.string.to_2, "To"))
-    FlowRow { for ((code, label) in MangaTlPlan.TARGETS) TlChip(label, s.dst == code, "tl_dst_$code") { onChange(s.copy(dst = code)) } }
+    FlowRow { for (code in MangaTlPlan.TARGETS.keys) TlChip(MangaTlPlan.shown(code), s.dst == code, "tl_dst_$code") { onChange(s.copy(dst = code)) } }
 }
 
 /** r62 item 10 (3): OCR speed / accuracy and reading order. */
@@ -177,7 +177,7 @@ private fun TlPacksSection(s: MangaTranslate.Settings, onChange: (MangaTranslate
             packsTry++
         }
     }, modifier = Modifier.testTag("tl_pack_get")) {
-        Text(tr(R.string.mtl_pack_get, "Download %1\$s → %2\$s for offline use", MangaTlPlan.FROM[pair] ?: pair, MangaTlPlan.TARGETS[s.dst] ?: s.dst))
+        Text(tr(R.string.mtl_pack_get, "Download %1\$s → %2\$s for offline use", MangaTlPlan.shown(pair), MangaTlPlan.shown(s.dst)))
     }
     packNote?.let { TlNote(it, "tl_pack_note") }
     TlNote(tr(R.string.mtl_models_more, "Larger offline models (NLLB, Opus-MT) are not included: they need 300 MB to 1.2 GB and too much memory."))
@@ -187,7 +187,7 @@ private fun TlPacksSection(s: MangaTranslate.Settings, onChange: (MangaTranslate
 private fun TlPackRow(code: String, onDelete: () -> Unit) {
     Row(Modifier.fillMaxWidth().testTag("tl_pack_$code"), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(MangaTlPlan.TARGETS[code] ?: MangaTlPlan.FROM[code] ?: java.util.Locale.forLanguageTag(code).displayLanguage, color = TextPrimary, fontSize = 13.sp)
+            Text(MangaTlPlan.shown(code), color = TextPrimary, fontSize = 13.sp)
             Text("ML Kit · ≈ 30 MB", color = TextTertiary, fontSize = 11.sp)
         }
         TextButton(onClick = onDelete, modifier = Modifier.testTag("tl_pack_delete_$code")) { Text(tr(R.string.remove_2, "Remove")) }

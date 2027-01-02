@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.manga
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -539,6 +541,12 @@ object MangaTlPlan {
     )
 
     fun defaultTarget(deviceLang: String): String = deviceLang.takeIf { it in TARGETS } ?: "en"
+
+    /**
+     * SO-35: the name a screen shows for [code], in the app language. [FROM] / [TARGETS] stay English: they are told to
+     * AI engines and matched against spoken words.
+     */
+    fun shown(code: String): String = if (code == AUTO) tr(R.string.auto, "Auto") else dev.asfakul.yumeiro.l10n.WorldLanguages.name(code)
 
     /** [lines]: lines (or vertical columns) OCR found in the block, for the letter size ([MangaTlOrder.letter]). */
     data class Box(val l: Int, val t: Int, val r: Int, val b: Int, val text: String, val lines: Int = 1, val area: MangaTlBubble.Area? = null)

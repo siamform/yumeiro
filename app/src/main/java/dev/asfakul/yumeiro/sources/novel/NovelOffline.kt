@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.novel
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -151,7 +153,7 @@ object NovelOffline {
     internal suspend fun save(c: Context, d: NovelDetails, chapter: NovelChapter, fetch: suspend () -> String) = withContext(Dispatchers.IO) {
         val dir = bookDir(c, d.pluginId, d.path)
         dir.mkdirs()
-        if (dir.usableSpace in 1 until MIN_FREE_BYTES) error("Not enough free space on this device")
+        if (dir.usableSpace in 1 until MIN_FREE_BYTES) error(tr(R.string.not_enough_free_space, "Not enough free space on this device"))
         // The chapter list is refreshed with every save (new chapters show offline too).
         writeBook(dir, d)
         val out = chapterFile(dir, chapter.path)
@@ -164,7 +166,7 @@ object NovelOffline {
         if (NovelText.paragraphs(text).isEmpty()) error("This chapter has no text")
         val part = File(out.path + ".part")
         part.writeText(text)
-        if (!part.renameTo(out)) { part.delete(); error("Couldn't save the chapter") }
+        if (!part.renameTo(out)) { part.delete(); error(tr(R.string.chapter_save_failed, "Couldn't save the chapter")) }
         dir.setLastModified(System.currentTimeMillis())
         // r73 item 52: a copy in the picked download folder (Novels/<title>/<chapter>.html); never fails the save.
         runCatching { dev.asfakul.yumeiro.online.download.ReadingCopies.novel(c, d, chapter, out) }

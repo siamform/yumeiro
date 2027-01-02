@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.manga
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -103,12 +105,12 @@ object MangaOffline {
         val dir = folder(c, provider.id, chapter.url)
         read(dir)?.let { return@withContext it }
         root(c).mkdirs()
-        if (root(c).usableSpace in 1 until MIN_FREE_BYTES) error("Not enough free space on this device")
+        if (root(c).usableSpace in 1 until MIN_FREE_BYTES) error(tr(R.string.not_enough_free_space, "Not enough free space on this device"))
         val part = File(dir.path + ".part")
         part.deleteRecursively(); part.mkdirs()
         try {
             val refs = provider.pages(chapter.url)
-            if (refs.isEmpty()) error("This chapter has no pages")
+            if (refs.isEmpty()) error(tr(R.string.chapter_no_pages, "This chapter has no pages"))
             var bytes = 0L
             refs.forEachIndexed { i, ref ->
                 ensureActive()
@@ -123,7 +125,7 @@ object MangaOffline {
                 .put("title", saved.mangaTitle).put("chapter", saved.chapterUrl).put("name", saved.chapterName)
                 .put("pages", saved.pages).put("bytes", saved.bytes).put("at", saved.savedAt).put("number", saved.number.toDouble()).toString())
             dir.deleteRecursively()
-            if (!part.renameTo(dir)) error("Couldn't save the chapter")
+            if (!part.renameTo(dir)) error(tr(R.string.chapter_save_failed, "Couldn't save the chapter"))
             _changes.value++
             // r73 item 52: a copy in the picked download folder (Manga/<title>/<chapter>.cbz); never fails the save.
             runCatching { dev.asfakul.yumeiro.online.download.ReadingCopies.manga(c, saved) }

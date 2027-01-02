@@ -930,7 +930,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
         else dev.asfakul.yumeiro.sources.manga.MangaImage(dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(bytesKey) { provider.image(page).bytes }, null)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("This page isn't an image")
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error(tr(R.string.page_not_image, "This page isn't an image"))
     val plan = dev.asfakul.yumeiro.sources.manga.MangaPagePlan.plan(bounds.outWidth, bounds.outHeight,
         if (lowRam) dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET_LOW_RAM else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET,
         if (original) Int.MAX_VALUE else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.MAX_WIDTH)
@@ -944,7 +944,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
 
 /** A page's bitmaps: one, or one per band of a tall page (a format that can't be split stays one bitmap). */
 private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul.yumeiro.sources.manga.MangaPagePlan.Plan, opts: BitmapFactory.Options): List<Bitmap> {
-    fun whole() = listOf(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: error("This page isn't an image"))
+    fun whole() = listOf(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: error(tr(R.string.page_not_image, "This page isn't an image")))
     dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteDecoded() // r62: tests check retranslating decodes nothing
     if (plan.bands.size == 1) return whole()
     @Suppress("DEPRECATION")
@@ -953,7 +953,7 @@ private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul
     return if (dec == null) whole() else try {
         plan.bands.map { b ->
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            dec.decodeRegion(android.graphics.Rect(0, b.top, width, b.bottom), opts) ?: error("This page isn't an image")
+            dec.decodeRegion(android.graphics.Rect(0, b.top, width, b.bottom), opts) ?: error(tr(R.string.page_not_image, "This page isn't an image"))
         }
     } finally { dec.recycle() }
 }
@@ -1054,13 +1054,13 @@ private fun MangaReaderChapter(
     LaunchedEffect(tlAllowed, tlEff, tlTry) {
         tlReady = false
         if (!tlAllowed || !tlEff.on) { tlStatus = null; return@LaunchedEffect }
-        val toName = MangaTlPlan.TARGETS[tlEff.dst] ?: tlEff.dst
+        val toName = MangaTlPlan.shown(tlEff.dst)
         if (tlEff.from == tlEff.dst) {
             // The first version did nothing here (an English chapter on an English phone): say why.
             tlStatus = tr(R.string.this_chapter_is_already_in_tap, "This chapter is already in %1\$s. Tap to pick another language.", toName)
             return@LaunchedEffect
         }
-        val pair = "${MangaTlPlan.FROM[tlEff.from] ?: tlEff.from} → $toName"
+        val pair = "${MangaTlPlan.shown(tlEff.from)} → $toName"
         tlStatus = if (MangaTranslate.ready(context, tlEff)) null else tr(R.string.getting_the_language_pack, "Getting the %1\$s language pack…", pair)
         MangaTranslate.prepare(context, tlEff)
             .onSuccess { tlReady = true; tlStatus = null }
@@ -1715,9 +1715,13 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
         value = TlPage.Working
         value = try {
             TlPage.Done(MangaTranslate.page(context, tlPageId(provider, page), loaded.strips, tl, view.pagedRtl))
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: MangaTranslate.SameLanguage) { TlPage.Same(MangaTlPlan.TARGETS[e.lang] ?: e.lang) }
-        catch (e: Throwable) { TlPage.Failed }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: MangaTranslate.SameLanguage) {
+            TlPage.Same(MangaTlPlan.shown(e.lang))
+        } catch (e: Throwable) {
+            TlPage.Failed
+        }
     }
     val bubbles = (tlState as? TlPage.Done)?.bubbles?.takeIf { !view.original }
     when {

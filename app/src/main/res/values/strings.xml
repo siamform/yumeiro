@@ -6404,4 +6404,11 @@
     <string name="legado_js_links">JavaScript in its links</string>
     <string name="legado_js_rules">JavaScript rules</string>
     <string name="legado_regex_lists">regular-expression lists</string>
+    <string name="tl_auto_lang">Auto · %1$s</string>
+    <string name="tl_font_system">System</string>
+    <string name="tl_font_mono">Monospace</string>
+    <string name="not_enough_free_space">Not enough free space on this device</string>
+    <string name="chapter_no_pages">This chapter has no pages</string>
+    <string name="chapter_save_failed">Couldn\'t save the chapter</string>
+    <string name="page_not_image">This page isn\'t an image</string>
 </resources>
