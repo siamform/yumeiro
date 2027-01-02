@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBox solo ofrece el vídeo a su propio reproductor web. Yumeiro abre el contenido compartido, inicia ese reproductor y reproduce su transmisión aquí. "</string>
     <string name="if_terabox_asks_you_to_sign">Si TeraBox te pide que inicies sesión o resuelvas una comprobación, aparecerá la página para que puedas hacerlo una vez.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala solo reproduce sus archivos dentro de la aplicación DiskWala; Yumeiro comprueba el enlace y lo abre allí.</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffee solo está disponible en Bangladés). Abre la página en el navegador interno de Yumeiro e inicia sesión si Toffee te lo pide, "</string>
-    <string name="drm_protected_channels_and_anything_outside">Los canales protegidos por DRM y cualquier contenido fuera de tu región seguirán no estando disponibles.</string>
     <string name="content_is_drm_protected_and_licensed">El contenido de %1$s está protegido por DRM y licenciado exclusivamente para las aplicaciones y el sitio web propios de %2$s, por lo que Yumeiro no puede reproducirlo.</string>
     <string name="youtube_videos_can_only_be_played">Los vídeos de YouTube solo se pueden reproducir a través del propio reproductor de YouTube (sus condiciones no permiten que otros reproductores obtengan las transmisiones). Ábrelo en la aplicación de YouTube en su lugar.</string>
     <string name="protected_video_cant_be_saved_you">Vídeo protegido, no se puede guardar. Aún puedes reproducirlo.</string>

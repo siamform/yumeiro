@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBox শুধু নিজের ওয়েব প্লেয়ারকে ভিডিও দেয়। Yumeiro শেয়ারটি খোলে, সেই প্লেয়ার চালু করে এবং এর স্ট্রিম এখানে চালায়। "</string>
     <string name="if_terabox_asks_you_to_sign">TeraBox সাইন ইন বা যাচাই চাইলে পেজটি দেখা যাবে, যাতে আপনি একবার তা করে নিতে পারেন।</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala তার ফাইল শুধু DiskWala অ্যাপের ভেতরেই চালায়; Yumeiro লিংকটি যাচাই করে সেখানে খোলে।</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffee শুধু বাংলাদেশে পাওয়া যায়)। Yumeiro-র পেজ ব্রাউজারে পেজটি খুলুন, Toffee চাইলে সাইন ইন করুন, "</string>
-    <string name="drm_protected_channels_and_anything_outside">DRM-সুরক্ষিত চ্যানেল ও আপনার অঞ্চলের বাইরের সবকিছু অনুপলব্ধ থাকে।</string>
     <string name="content_is_drm_protected_and_licensed">%1$s-এর কনটেন্ট DRM-সুরক্ষিত এবং শুধু %2$s-এর নিজস্ব অ্যাপ ও ওয়েবসাইটের জন্য লাইসেন্সপ্রাপ্ত, তাই Yumeiro এটি চালাতে পারে না।</string>
     <string name="youtube_videos_can_only_be_played">YouTube ভিডিও শুধু YouTube-এর নিজস্ব প্লেয়ারে চালানো যায় (এর শর্ত অনুযায়ী অন্য প্লেয়ার স্ট্রিম আনতে পারে না)। বদলে YouTube অ্যাপে খুলুন।</string>
     <string name="protected_video_cant_be_saved_you">সুরক্ষিত ভিডিও, সংরক্ষণ করা যাবে না। তবে চালাতে পারবেন।</string>

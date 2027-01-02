@@ -30,7 +30,7 @@ object StreamDownload {
 
     /** Pure parts, unit-tested: the title a saved link gets. */
     fun titleFor(req: StreamRequest, sourceUrl: String): String =
-        req.title.ifBlank { runCatching { Uri.parse(req.url).lastPathSegment?.substringBeforeLast('.') }.getOrNull()?.ifBlank { null } ?: PlatformRules.hostOf(sourceUrl) ?: "Video" }
+        req.title.ifBlank { runCatching { Uri.parse(req.url).lastPathSegment?.substringBeforeLast('.') }.getOrNull()?.ifBlank { null } ?: PlatformRules.hostOf(sourceUrl) ?: tr(R.string.video, "Video") }
 
     /** Why [req] can't be saved, or null when it can. Pure (unit-tested). */
     fun refusal(req: StreamRequest): String? = when {

@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBox hanya memberikan video kepada pemain webnya sendiri. Yumeiro membuka perkongsian, memulakan pemain tersebut dan memainkan strimnya di sini. "</string>
     <string name="if_terabox_asks_you_to_sign">Jika TeraBox meminta anda log masuk atau menyelesaikan semakan, halaman akan muncul supaya anda boleh melakukannya sekali.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala hanya memainkan failnya di dalam apl DiskWala; Yumeiro menyemak pautan dan membukanya di sana.</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffee hanya tersedia di Bangladesh). Buka halaman dalam pelayar halaman Yumeiro, log masuk jika Toffee meminta, "</string>
-    <string name="drm_protected_channels_and_anything_outside">Saluran dilindungi DRM dan apa sahaja di luar rantau anda kekal tidak tersedia.</string>
     <string name="content_is_drm_protected_and_licensed">Kandungan %1$s dilindungi DRM dan berlesen hanya untuk apl dan tapak web %2$s sendiri, jadi Yumeiro tidak boleh memainkannya.</string>
     <string name="youtube_videos_can_only_be_played">Video YouTube hanya boleh dimainkan melalui pemain YouTube sendiri (terma mereka tidak membenarkan pemain lain mengambil strim). Buka dalam apl YouTube sebagai gantinya.</string>
     <string name="protected_video_cant_be_saved_you">Video dilindungi, tidak boleh disimpan. Anda masih boleh memainkannya.</string>

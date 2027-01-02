@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.stream
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.OptIn
@@ -65,7 +67,7 @@ class AdFilterDataSource(private val upstream: DataSource, private val owner: Fa
             val n = upstream.read(chunk, 0, chunk.size)
             if (n == C.RESULT_END_OF_INPUT) break
             out.write(chunk, 0, n)
-            if (out.size() > MAX_BYTES) throw java.io.IOException("Playlist too large")
+            if (out.size() > MAX_BYTES) throw java.io.IOException(tr(R.string.playlist_too_large, "Playlist too large"))
         }
         return out.toByteArray()
     }

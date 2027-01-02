@@ -139,7 +139,7 @@ object PlaylistMarket {
             try {
                 val text = TrustedSources.fetchCatalogText(INDEX_URL, MAX_INDEX_BYTES)
                 val cat = parse(text)
-                require(cat.entries.isNotEmpty()) { "The market is empty right now" }
+                require(cat.entries.isNotEmpty()) { tr(R.string.pl_market_empty, "The market is empty right now") }
                 val tmp = File(file.parentFile, file.name + ".tmp")
                 tmp.writeText(text)
                 if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }

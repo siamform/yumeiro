@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBox는 자체 웹 플레이어에만 동영상을 제공합니다. Yumeiro가 공유를 열고 해당 플레이어를 실행하여 여기서 스트림을 재생합니다. "</string>
     <string name="if_terabox_asks_you_to_sign">TeraBox에서 로그인이나 보안문자 확인을 요청하는 경우, 한 번 완료할 수 있도록 페이지가 표시됩니다.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala는 파일의 재생을 DiskWala 앱 내부에서만 지원합니다. Yumeiro가 링크를 확인하고 해당 앱에서 엽니다.</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffee는 방글라데시에서만 이용할 수 있습니다). Yumeiro의 페이지 브라우저에서 페이지를 열고, Toffee에서 요구하는 경우 로그인하세요."</string>
-    <string name="drm_protected_channels_and_anything_outside">DRM 보호 채널 및 지역 외의 모든 콘텐츠는 계속 이용할 수 없습니다.</string>
     <string name="content_is_drm_protected_and_licensed">%1$s 콘텐츠는 DRM으로 보호되며 %2$s의 자체 앱 및 웹사이트에만 라이선스가 부여되어 있으므로 Yumeiro에서 재생할 수 없습니다.</string>
     <string name="youtube_videos_can_only_be_played">YouTube 동영상은 YouTube 자체 플레이어를 통해서만 재생할 수 있습니다(정책상 다른 플레이어는 스트림을 가져올 수 없음). 대신 YouTube 앱에서 여세요.</string>
     <string name="protected_video_cant_be_saved_you">보호된 동영상은 저장할 수 없습니다. 계속 재생할 수는 있습니다.</string>

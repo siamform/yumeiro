@@ -46,11 +46,9 @@ object PlatformRules {
         "sonyliv.com" to "SonyLIV",
     )
 
-    private val WEB_SESSION = mapOf(
-        "toffeelive.com" to ("Toffee" to "Toffee's web player loads each channel's stream after it checks your session and region " +
-            tr(R.string.toffee_is_available_in_bangladesh_only, "(Toffee is available in Bangladesh only). Open the page in Yumeiro's page browser, sign in if Toffee asks, ") +
-            "and start the channel there — the authorised stream it plays is picked up with its cookies and headers. " +
-            tr(R.string.drm_protected_channels_and_anything_outside, "DRM-protected channels and anything outside your region stay unavailable.")),
+    // ST-06: one sentence in one language, read when shown (a getter, so it follows a language change).
+    private val WEB_SESSION: Map<String, Pair<String, String>> get() = mapOf(
+        "toffeelive.com" to ("Toffee" to tr(R.string.toffee_web_session_note, "Toffee's web player loads each channel's stream after it checks your session and region (Toffee is available in Bangladesh only). Open the page in Yumeiro's page browser, sign in if Toffee asks, and start the channel there — the authorised stream it plays is picked up with its cookies and headers. DRM-protected channels and anything outside your region stay unavailable.")),
     )
 
     fun hostOf(url: String): String? = runCatching { URI(url.trim()).host?.lowercase()?.removePrefix("www.")?.removePrefix("m.") }.getOrNull()

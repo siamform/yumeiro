@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">「TeraBox 僅將影片提供給其自己的網路播放器。Yumeiro 會開啟分享、啟動該播放器並在此處播放其串流。」</string>
     <string name="if_terabox_asks_you_to_sign">如果 TeraBox 要求您登入或通過驗證，畫面將會顯示以便您完成一次。</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala 僅在其應用程式內部播放檔案；Yumeiro 會檢查連結並在該處開啟。</string>
-    <string name="toffee_is_available_in_bangladesh_only">（Toffee 僅在孟加拉提供）。請在 Yumeiro 的頁面瀏覽器中開啟頁面，若 Toffee 要求請登入，</string>
-    <string name="drm_protected_channels_and_anything_outside">DRM 保護的頻道以及您地區以外的任何內容將無法使用。</string>
     <string name="content_is_drm_protected_and_licensed">%1$s 的內容受到 DRM 保護，且僅授權給 %2$s 自己的應用程式與網站，因此 Yumeiro 無法播放。</string>
     <string name="youtube_videos_can_only_be_played">YouTube 影片只能透過 YouTube 自己的播放器播放（其服務條款不允許其他播放器擷取串流）。請改在 YouTube 應用程式中開啟。</string>
     <string name="protected_video_cant_be_saved_you">受保護的影片，無法儲存。您仍然可以播放它。</string>

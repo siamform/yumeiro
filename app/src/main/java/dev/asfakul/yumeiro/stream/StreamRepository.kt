@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.stream
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
@@ -145,12 +147,12 @@ object StreamRepository {
         withContext(Dispatchers.IO) {
             val text = if (source.startsWith("content://") || source.startsWith("file://")) {
                 context.contentResolver.openInputStream(Uri.parse(source))?.use { it.readBytes().decodeToString() }
-                    ?: error("Cannot open playlist")
+                    ?: error(tr(R.string.pl_cannot_open, "Cannot open playlist"))
             } else {
                 fetchText(source, base)
             }
-            require(!M3uParser.isHlsPlaylist(text)) { "This is a single HLS stream, not a channel list" }
-            M3uParser.parse(text, base, baseUrl = source.takeIf { it.startsWith("http") }).also { require(it.isNotEmpty()) { "No channels found in playlist" } }
+            require(!M3uParser.isHlsPlaylist(text)) { tr(R.string.pl_single_hls, "This is a single HLS stream, not a channel list") }
+            M3uParser.parse(text, base, baseUrl = source.takeIf { it.startsWith("http") }).also { require(it.isNotEmpty()) { tr(R.string.pl_no_channels, "No channels found in playlist") } }
         }
 
     private fun fetchText(url: String, base: StreamRequest?): String {
@@ -159,7 +161,7 @@ object StreamRepository {
         NetworkClient.get().newCall(b.build()).execute().use { response ->
             if (response.code !in 200..299) error("HTTP ${response.code}")
             val source = response.body.source()
-            require(!source.request(30L * 1024 * 1024)) { "Playlist too large" }
+            require(!source.request(30L * 1024 * 1024)) { tr(R.string.playlist_too_large, "Playlist too large") }
             return source.buffer.readUtf8()
         }
     }

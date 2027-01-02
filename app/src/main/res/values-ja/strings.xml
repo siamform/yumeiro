@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBoxは動画を自社のウェブプレイヤーにのみ提供します。Yumeiroは共有を開き、そのプレイヤーを起動してここでストリームを再生します。"</string>
     <string name="if_terabox_asks_you_to_sign">TeraBoxへのログインや確認を求められた場合は、画面の指示に従って一度だけ実行してください。</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWalaはファイルをDiskWalaアプリ内でのみ再生します。Yumeiroはリンクを確認し、アプリを開きます。</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffeeはバングラデシュでのみ利用可能です)。Yumeiroのページブラウザでページを開き、Toffeeから求められた場合はログインしてください。"</string>
-    <string name="drm_protected_channels_and_anything_outside">DRM保護されたチャンネルおよび地域外のコンテンツは利用できません。</string>
     <string name="content_is_drm_protected_and_licensed">%1$s のコンテンツはDRM保護されており、%2$s の公式アプリおよびウェブサイトでのみライセンスされているため、Yumeiroでは再生できません。</string>
     <string name="youtube_videos_can_only_be_played">YouTube動画はYouTube公式プレイヤーでのみ再生できます（利用規約により、他のプレイヤーでのストリーム取得が許可されていないため）。代わりにYouTubeアプリで開いてください。</string>
     <string name="protected_video_cant_be_saved_you">保護された動画のため保存できませんが、再生は可能です。</string>

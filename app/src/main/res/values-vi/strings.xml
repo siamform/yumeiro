@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBox chỉ cung cấp video cho trình phát web của riêng họ. Yumeiro sẽ mở chia sẻ, khởi động trình phát đó và phát luồng tại đây. "</string>
     <string name="if_terabox_asks_you_to_sign">Nếu TeraBox yêu cầu bạn đăng nhập hoặc giải Captcha, trang web sẽ hiển thị để bạn thực hiện một lần.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala chỉ phát các tệp của mình bên trong ứng dụng DiskWala; Yumeiro sẽ kiểm tra liên kết và mở ứng dụng ở đó.</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffee chỉ khả dụng tại Bangladesh). Mở trang trong trình duyệt của Yumeiro, đăng nhập nếu Toffee yêu cầu, "</string>
-    <string name="drm_protected_channels_and_anything_outside">Các kênh được bảo vệ bằng DRM và bất kỳ nội dung nào ngoài khu vực của bạn sẽ không khả dụng.</string>
     <string name="content_is_drm_protected_and_licensed">Nội dung %1$s được bảo vệ bằng DRM và chỉ được cấp phép cho ứng dụng và trang web riêng của %2$s, vì vậy Yumeiro không thể phát nội dung này.</string>
     <string name="youtube_videos_can_only_be_played">Video trên YouTube chỉ có thể phát thông qua trình phát của YouTube (điều khoản của họ không cho phép các trình phát khác lấy luồng). Thay vào đó, hãy mở trong ứng dụng YouTube.</string>
     <string name="protected_video_cant_be_saved_you">Video được bảo vệ, không thể lưu. Bạn vẫn có thể phát video này.</string>

@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">TeraBox ویدیو را فقط به پخش‌کننده وب خود می‌دهد. Yumeiro اشتراک‌گذاری را باز می‌کند، آن پخش‌کننده را اجرا می‌کند و استریم آن را اینجا پخش می‌کند.</string>
     <string name="if_terabox_asks_you_to_sign">اگر TeraBox از شما خواست وارد شوید یا یک بررسی امنیتی را حل کنید، صفحه ظاهر می‌شود تا بتوانید یک بار آن را انجام دهید.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala فایل‌های خود را فقط در داخل برنامه DiskWala پخش می‌کند؛ Yumeiro لینک را بررسی کرده و آن را در آنجا باز می‌کند.</string>
-    <string name="toffee_is_available_in_bangladesh_only">(Toffee فقط در بنگلادش در دسترس است). صفحه را در مرورگر صفحه Yumeiro باز کنید، اگر Toffee درخواست کرد وارد شوید،</string>
-    <string name="drm_protected_channels_and_anything_outside">کانال‌های دارای محافظت DRM و هر چیزی خارج از منطقه شما در دسترس نیستند.</string>
     <string name="content_is_drm_protected_and_licensed">محتوای %1$s دارای محافظت DRM است و فقط برای برنامه‌ها و وب‌سایت خود %2$s مجوز دارد، بنابراین Yumeiro نمی‌تواند آن را پخش کند.</string>
     <string name="youtube_videos_can_only_be_played">ویدیوهای YouTube فقط از طریق پخش‌کننده خود YouTube قابل پخش هستند (شرایط آن اجازه نمی‌دهد پخش‌کننده‌های دیگر استریم‌ها را دریافت کنند). در عوض آن را در برنامه YouTube باز کنید.</string>
     <string name="protected_video_cant_be_saved_you">ویدیوی محافظت‌شده، قابل ذخیره نیست. همچنان می‌توانید آن را پخش کنید.</string>

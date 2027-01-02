@@ -3177,8 +3177,6 @@
     <string name="terabox_only_gives_the_video_to">"TeraBox videoyu yalnızca kendi web oynatıcısına verir. Yumeiro paylaşımı açar, bu oynatıcıyı başlatır ve akışını burada oynatır. "</string>
     <string name="if_terabox_asks_you_to_sign">TeraBox sizden oturum açmanızı veya bir kontrolü çözmenizi isterse, bunu bir kez yapabilmeniz için sayfa görünür.</string>
     <string name="diskwala_only_plays_its_files_inside">DiskWala dosyalarını yalnızca DiskWala uygulamasında oynatır; Yumeiro bağlantıyı kontrol eder ve orada açar.</string>
-    <string name="toffee_is_available_in_bangladesh_only">"(Toffee yalnızca Bangladeş\'te kullanılabilir). Sayfayı Yumeiro\'nun sayfa tarayıcısında açın, Toffee isterse oturum açın, "</string>
-    <string name="drm_protected_channels_and_anything_outside">DRM korumalı kanallar ve bölgenizin dışındaki her şey kullanılamaz durumda kalır.</string>
     <string name="content_is_drm_protected_and_licensed">%1$s içeriği DRM korumalıdır ve yalnızca %2$s\'in kendi uygulamalarına ve web sitesine lisanslanmıştır, bu nedenle Yumeiro bunu oynatamaz.</string>
     <string name="youtube_videos_can_only_be_played">YouTube videoları yalnızca YouTube\'un kendi oynatıcısı üzerinden oynatılabilir (şartları diğer oynatıcıların akışları getirmesine izin vermez). Bunun yerine YouTube uygulamasında açın.</string>
     <string name="protected_video_cant_be_saved_you">Korumalı video, kaydedilemiyor. Yine de oynatabilirsiniz.</string>
