@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-21b: the theme's words (ui/theme), moved from app/src/main/res as they were (values-ar-rEG); edit them here. -->
+<resources>
+    <string name="that_picture_is_over_60_mb">حجم الصورة أكبر من 60 ميجابايت. اختار صورة أصغر.</string>
+    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة الصورة. لو كانت على السحابة بس، نزّلها على الموبايل الأول.</string>
+    <string name="that_picture_is_too_large_to">الصورة دي كبيرة جدًا ومينفعش تتفتح على الموبايل ده. اختار صورة أصغر.</string>
+    <string name="a_picture_of_yours_softly_blurred">صورتك الشخصية، مموهة بلطف</string>
+    <string name="try_a_jpeg_or_png">جرب استخدام JPEG أو PNG.</string>
+    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح / الداكن في الجهاز</string>
+    <string name="warm_ember_accent_on_deep_black">لمسة دافئة بلون الجمر على خلفية سوداء داكنة</string>
+</resources>

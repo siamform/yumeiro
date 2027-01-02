@@ -5,8 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.theme
 
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

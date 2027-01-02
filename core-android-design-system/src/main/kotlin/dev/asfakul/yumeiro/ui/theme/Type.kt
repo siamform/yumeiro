@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.designsystem.TypeScale
 import dev.asfakul.yumeiro.designsystem.TypeToken
 

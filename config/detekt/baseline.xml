@@ -284,7 +284,7 @@
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$fun LazyGridScope.downloadSections( split: DownloadGroups.Split, filter: DownloadFilter, days: Int, open: SnapshotStateList&lt;String&gt;, onPlayVideo: (VideoItem) -&gt; Unit, limitFolders: Int = Int.MAX_VALUE, )</ID>
     <ID>CyclomaticComplexMethod:DramaHealth.kt$DramaHealth$private suspend fun probe(c: DramaCatalog, platform: DramaPlatform, shows: List&lt;DramaShow&gt;): State</ID>
-    <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
+    <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
     <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$suspend fun importPhoto(context: Context, uri: Uri): String?</ID>
     <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings.PictureEnd$private fun jpeg(s: java.io.InputStream): Boolean</ID>
     <ID>CyclomaticComplexMethod:EcosystemRegistry.kt$EcosystemRegistry$suspend fun install(context: Context, repo: Repo, entry: PluginEntry): Result&lt;Installed&gt;</ID>
@@ -1851,7 +1851,7 @@
     <ID>ReturnCount:DownloadWorker.kt$RangeResume$fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action</ID>
     <ID>ReturnCount:DramaHealth.kt$DramaHealth$fun isDown(c: DramaCatalog, platform: String?): Boolean</ID>
     <ID>ReturnCount:DramaHealth.kt$DramaHealth$suspend fun check(c: DramaCatalog, platform: DramaPlatform, shows: List&lt;DramaShow&gt;, waitMs: Long = 12_000L): State</ID>
-    <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
+    <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings.PictureEnd$fun complete(input: java.io.InputStream): Boolean</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings.PictureEnd$private fun jpeg(s: java.io.InputStream): Boolean</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings.PictureEnd$private fun png(s: java.io.InputStream): Boolean</ID>
@@ -2458,7 +2458,7 @@
     <ID>ThrowsCount:DnsMessage.kt$DnsMessage$fun parse(data: ByteArray, expectedId: Int, host: String): Answer</ID>
     <ID>ThrowsCount:DownloadWorker.kt$DownloadWorker$private suspend fun forced(client: OkHttpClient, item: OnlineDownloads.Item, part: File, progress: (Long, Long) -&gt; Unit, onContainer: (String) -&gt; Unit): Long</ID>
     <ID>ThrowsCount:DownloadWorker.kt$DownloadWorker$private suspend fun resolveEpisode(item: OnlineDownloads.Item): OnlineDownloads.Item</ID>
-    <ID>ThrowsCount:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
+    <ID>ThrowsCount:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
     <ID>ThrowsCount:ExtensionManager.kt$ExtensionManager$private fun downloadFirst(urls: List&lt;String&gt;): ByteArray</ID>
     <ID>ThrowsCount:ExtensionManager.kt$ExtensionManager$private fun installBytes(context: Context, ext: InstalledExtension, bytes: ByteArray, previous: InstalledExtension?): InstalledExtension</ID>
     <ID>ThrowsCount:ExtensionManager.kt$ExtensionManager$private suspend fun gate( mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray, context: Context? = null, previous: InstalledExtension? = null, key: String? = null, )</ID>

@@ -1,7 +1,7 @@
 package dev.asfakul.yumeiro.ui.theme
 
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import androidx.compose.ui.graphics.Color
 
 /**

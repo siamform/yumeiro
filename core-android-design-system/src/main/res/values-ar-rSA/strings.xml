@@ -3,4 +3,8 @@
 <resources>
     <string name="widget_name">أكمل المشاهدة</string>
     <string name="widget_resume">متابعة</string>
+    <!-- Restructure P2-21b: the theme's words (ui/theme), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة هذه الصورة. إذا كانت مخزنة في السحابة فقط، يرجى تنزيلها على الهاتف أولاً.</string>
+    <string name="that_picture_is_too_large_to">حجم هذه الصورة كبير جدًا ولا يمكن فتحها على هذا الهاتف. اختر صورة أصغر.</string>
+    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح/الداكن للجهاز</string>
 </resources>

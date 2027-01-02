@@ -660,9 +660,6 @@
     <string name="the_update_server_didnt_answer_properly">لم يستجب خادم التحديث بشكل صحيح. يرجى المحاولة بعد دقائق.</string>
     <string name="the_update_file_couldnt_be_saved">تعذّر حفظ ملف التحديث. فضّي شوية مساحة وجرّب تاني.</string>
     <string name="the_download_didnt_finish_check_your">لم يكتمل التنزيل. تحقق من اتصالك واضغط على «إعادة المحاولة».</string>
-    <string name="that_picture_is_over_60_mb">حجم الصورة أكبر من 60 ميجابايت. اختار صورة أصغر.</string>
-    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة الصورة. لو كانت على السحابة بس، نزّلها على الموبايل الأول.</string>
-    <string name="that_picture_is_too_large_to">الصورة دي كبيرة جدًا ومينفعش تتفتح على الموبايل ده. اختار صورة أصغر.</string>
     <string name="bass_boost">تضخيم الباس</string>
     <string name="more_low_end_punch">صوت بيز أقوى وأوضح</string>
     <string name="look_for_sign_up_register_or">دوّر على «تسجيل» أو «إنشاء حساب» في %1$s (غالباً في القائمة فوق أو ☰).</string>
@@ -1196,8 +1193,6 @@
     <string name="same_wi_fi_room">نفس شبكة Wi-Fi</string>
     <string name="your_shelf">رفّك الخاص</string>
     <string name="manga_comics">المانجا والقصص المصورة</string>
-    <string name="a_picture_of_yours_softly_blurred">صورتك الشخصية، مموهة بلطف</string>
-    <string name="try_a_jpeg_or_png">جرب استخدام JPEG أو PNG.</string>
     <string name="good_to_know">معلومة مفيدة</string>
     <string name="cant_be_undone">لا يمكن التراجع عن هذا الإجراء</string>
     <string name="open_settings_apps_yumeiro_mobile_data">افتح الإعدادات ‹ التطبيقات ‹ Yumeiro ‹ بيانات الجوال وWi-Fi، واسمح باستخدام بيانات الخلفية وبيانات الجوال</string>
@@ -1335,8 +1330,6 @@
     <string name="servers_with_self_signed_https_certificates">\n\nالخوادم ذات شهادات HTTPS الموقّعة ذاتيًا غير مدعومة بعد؛ استخدم HTTP العادي على شبكتك المنزلية أو شهادة موثوقة.</string>
     <string name="this_phone_cant_decode_this_videos">هذا الهاتف لا يدعم فك ترميز تنسيق هذا الفيديو. قد يعمل في تطبيق آخر أو بعد تحويله إلى MP4.</string>
     <string name="notifications_new">الإشعارات، %1$s إشعار جديد</string>
-    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح / الداكن في الجهاز</string>
-    <string name="warm_ember_accent_on_deep_black">لمسة دافئة بلون الجمر على خلفية سوداء داكنة</string>
     <string name="phone_tablet">الموبايل والتابلت</string>
     <string name="sleep">مؤقت النوم</string>
     <string name="free_key_sign_up_at_opensubtitles">مفتاح مجاني: اعمل حساب على opensubtitles.com، وافتح Consumers واعمل واحد وانسخ مفتاح API بتاعه. بيُستخدم بس للبحث عن الترجمات.</string>

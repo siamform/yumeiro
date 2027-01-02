@@ -891,10 +891,7 @@
     <string name="the_update_file_couldnt_be_saved">আপডেট ফাইলটি সেভ করা যায়নি। কিছুটা স্পেস খালি করে আবার চেষ্টা করুন।</string>
     <string name="the_download_didnt_finish_check_your">ডাউনলোড সম্পূর্ণ হয়নি। ইন্টারনেট সংযোগ দেখে নিয়ে \"পুনরায় চেষ্টা করুন\"-এ ট্যাপ করুন।</string>
     <string name="update_available">আপডেট উপলব্ধ রয়েছে</string>
-    <string name="thats_a_video_pick_a_photo">ওটা একটা ভিডিও। বদলে কোনো ছবি বাছুন।</string>
-    <string name="that_picture_is_over_60_mb">ছবিটি 60 MB-র বেশি। ছোট একটি বেছে নিন।</string>
     <string name="that_picture_is_too_small_use">ছবিটি বড্ড ছোট। অন্তত 64 × 64 px মাপের ছবি ব্যবহার করুন।</string>
-    <string name="that_picture_couldnt_be_opened_the">ছবিটি খোলা যায়নি: ফাইলটি নষ্ট বা অসম্পূর্ণ। অন্য কপি দিয়ে চেষ্টা করুন।</string>
     <string name="couldnt_load_more">আরও লোড করা সম্ভব হয়নি</string>
     <string name="music_access">মিউজিক অ্যাক্সেস</string>
     <string name="search_every_extension">সব এক্সটেনশনে সার্চ করুন</string>
@@ -1528,8 +1525,6 @@
     <string name="add_to_favorites_3">♡ পছন্দের তালিকায় যোগ করুন</string>
     <string name="see_all_n">%1$d-টি সব দেখুন</string>
     <string name="liked_count_n">%1$d-টি পছন্দ হয়েছে</string>
-    <string name="always_light_warm_paper_with_a">সবসময় হালকা — উষ্ণ কাগজের রঙে গাঢ় অ্যাম্বারের ছোঁয়া</string>
-    <string name="always_dark_sumi_ink_with_a">সবসময় গাঢ় — সুমি কালির রঙে চাঁদের আলোর সোনালি আভা</string>
     <string name="file_size">ফাইলের সাইজ</string>
     <string name="play_next">এর পরে বাজান</string>
     <string name="song_details">গানের খুঁটিনাটি</string>
@@ -1740,7 +1735,6 @@
     <string name="add_a_repository_first_its_sources">আগে একটি রিপোজিটরি যোগ করুন; এর সোর্সগুলি এখানে দেখাবে।</string>
     <string name="mangayomi_format_repositories_only_javascript_so">Mangayomi-ফরম্যাটের রিপোজিটরি। শুধু JavaScript সোর্স ব্যবহৃত হয়।</string>
     <string name="connect">কানেক্ট করুন</string>
-    <string name="warm_ember_accent_on_deep_black">গাঢ় কালোর ওপর উষ্ণ আভার ছোঁয়া</string>
     <string name="your_mixes_live_here">আপনার মিক্সগুলি এখানে থাকে</string>
     <string name="free_key_sign_in_at_subdl">ফ্রি কি: subdl.com-এ সাইন ইন করুন, অ্যাকাউন্ট প্যানেল খুলে API কি কপি করুন। শুধু সাবটাইটেল খোঁজা ও ডাউনলোড করতে ব্যবহার হয়।</string>
     <string name="free_key_sign_in_at_subsource">ফ্রি কি: subsource.net-এ সাইন ইন করুন, প্রোফাইল খুলে একটি API কি তৈরি করুন। শুধু সাবটাইটেল খোঁজা ও ডাউনলোড করতে ব্যবহার হয়।</string>

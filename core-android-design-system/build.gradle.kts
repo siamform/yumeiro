@@ -3,6 +3,8 @@
 // scripts/ci/module_rules.sh enforces both rules. AGP 9 compiles Kotlin itself (no Kotlin Android plugin).
 plugins {
   alias(libs.plugins.android.library)
+  // Restructure P2-21b: the theme (ui/theme, @Composable code) lives here now, so the module compiles Compose.
+  alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -15,6 +17,7 @@ android {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
   }
+  buildFeatures { compose = true }
 }
 
 // Restructure P1-4: tokens are Compose values (Dp, FontWeight, spring specs). No @Composable code here, so no Compose
@@ -27,5 +30,24 @@ dependencies {
   api(libs.androidx.compose.ui.unit)
   api(libs.androidx.compose.ui.text)
   api(libs.androidx.compose.animation.core)
+  // Restructure P2-21b (rebuild features/ui.md P2-21): the theme moved here from :app in the same packages
+  // (dev.asfakul.yumeiro.ui.theme, ui.tv.LocalTvMode). Its public API is Compose types (MtPalette colours, Shapes,
+  // TextStyle, Modifier, CompositionLocals, HazeState), so those libraries are `api`; all are the artifacts and BOM
+  // versions :app already ships, so nothing new reaches the APK.
+  api(libs.androidx.compose.ui)
+  api(libs.androidx.compose.ui.graphics)
+  api(libs.androidx.compose.material3)
+  api(libs.haze)
+  // ThemeSettings / DreamBackdrop expose StateFlows.
+  api(libs.kotlinx.coroutines.core)
+  // Ambient turns the poster drawable into a bitmap (toBitmap).
+  implementation(libs.androidx.core.ktx)
+  // rememberMtPalette collects ThemeSettings' flows with the lifecycle (collectAsStateWithLifecycle).
+  implementation(libs.androidx.lifecycle.runtime.compose)
+  // Ambient reads poster colours through the app's Coil loader (context.imageLoader); coil core, the same artifact.
+  implementation(libs.coil.core)
+  // LiquidGlass picks its tier from DeviceClass.lowEnd; ThemeSettings / DreamBackdrop / AccentTone label with tr().
+  implementation(project(":core-android-performance"))
+  implementation(project(":core-android-l10n"))
   testImplementation(libs.junit)
 }

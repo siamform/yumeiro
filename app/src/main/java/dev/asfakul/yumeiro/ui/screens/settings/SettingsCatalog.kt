@@ -61,7 +61,7 @@ object SettingsCatalog {
             listOf("stats", "streak", "activity", "totals", "milestones", "insights", "wrapped", "top artists"), route = "stats"),
         APPEARANCE(Group.PROFILE, tr(R.string.look_feel, "Look & feel"), tr(R.string.theme_accent_colour_time_of_day, "Theme, accent colour, time-of-day colours, pure black, backdrop"),
             listOf("theme", "dark", "light", "amoled", "colour", "color", "accent", "ambient", "appearance", "logo", "provider logo", "icon", "seasonal", "christmas", "winter", "snow", "holiday"),
-            settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"),
+            settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(dev.asfakul.yumeiro.designsystem.R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"),
                 // r41 items 62 / 64 / 61: glass, poster colours, smoothness.
                 tr(R.string.r41_poster_colours, "Poster colours"), tr(R.string.r41_glass, "Glass"), tr(R.string.r41_smoothness, "Smoothness"), tr(R.string.r41_jank_detector, "Jank detector"),
                 tr(R.string.r72_raw_titles, "Show raw title names as given"),

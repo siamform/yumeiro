@@ -150,7 +150,8 @@ class GroupR31cGlassTest {
     @Test fun i_sizesAtTheBenchmarkAverage() {
         // Restructure P1-4: the numbers moved unchanged from Type.kt to :core-android-design-system's TypeScale, and
         // Type.kt maps each Material slot to the token of the same name. Same sizes and face (Manrope) as before.
-        val type = src("ui/theme/Type.kt")
+        // Restructure P2-21b: Type.kt moved to :core-android-design-system (same package).
+        val type = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/theme/Type.kt").readText()
         for ((slot, token, sizeLine) in listOf(
             Triple("titleLarge", TypeScale.titleLarge, 17 to 23),
             Triple("titleMedium", TypeScale.titleMedium, 14 to 20),

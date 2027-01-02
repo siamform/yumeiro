@@ -5,8 +5,8 @@
  */
 package dev.asfakul.yumeiro.ui.theme
 
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -45,10 +45,10 @@ import java.io.File
 enum class DreamScene { TSUKI, WASHI, AFTERGLOW, MORNING, NOON, AFTERNOON, EVENING, MIDNIGHT, YOU }
 
 enum class BackdropStyle(val label: String, val detail: String) {
-    SCENE(tr(R.string.app_name, "Yumeiro"), tr(R.string.the_original_gradient_and_glow, "The original gradient and glow")),
+    SCENE(tr(R.string.backdrop_scene_yumeiro, "Yumeiro"), tr(R.string.the_original_gradient_and_glow, "The original gradient and glow")),
     PHOTO(tr(R.string.your_photo, "Your photo"), tr(R.string.a_picture_of_yours_softly_blurred, "A picture of yours, softly blurred")),
     /** Older saved value; treated as [SCENE]. Not shown in settings. */
-    CALM(tr(R.string.app_name, "Yumeiro"), tr(R.string.the_original_gradient_and_glow, "The original gradient and glow")),
+    CALM(tr(R.string.backdrop_scene_yumeiro, "Yumeiro"), tr(R.string.the_original_gradient_and_glow, "The original gradient and glow")),
 }
 
 /** Persisted backdrop choice (shares the appearance preferences file). */
@@ -147,7 +147,7 @@ object BackdropSettings {
      * FF D9 there is the real end. Thumbnails in EXIF end before the first scan, so they do not count.
      * PNG: the chunk list reaches IEND. Any other format: true (not checked here).
      */
-    internal object PictureEnd {
+    object PictureEnd {
         fun complete(input: java.io.InputStream): Boolean {
             val s = java.io.BufferedInputStream(input, 64 * 1024)
             val a = s.read(); val b = s.read()
@@ -211,10 +211,10 @@ object BackdropSettings {
     }
 
     /** The file is cut off or damaged (ImageDecoder said so); not retried with BitmapFactory. */
-    internal class BrokenPicture(cause: Throwable) : java.io.IOException("damaged or incomplete picture", cause)
+    class BrokenPicture(cause: Throwable) : java.io.IOException("damaged or incomplete picture", cause)
 
     /** Decodes [uri] with its shorter side near [target] px, upright, as a software bitmap. */
-    internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap? {
+    fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap? {
         val cr = context.contentResolver
         if (useDecoder && android.os.Build.VERSION.SDK_INT >= 28) {
             val viaDecoder = runCatching {
@@ -264,7 +264,7 @@ object BackdropSettings {
 
 /** The photo as a very small bitmap: drawn scaled up it reads as a soft blur on every API level. */
 @Composable
-internal fun rememberBackdropPhoto(): State<ImageBitmap?> {
+fun rememberBackdropPhoto(): State<ImageBitmap?> {
     val context = LocalContext.current
     BackdropSettings.init(context)
     val version by BackdropSettings.photoVersion.collectAsState()
@@ -298,7 +298,7 @@ private object PhotoCache {
 }
 
 /** One prepared scene: shapes are built once; [draw] only issues draw calls. */
-internal class SceneLayer(private val ops: List<DrawScope.(Float) -> Unit>) {
+class SceneLayer(private val ops: List<DrawScope.(Float) -> Unit>) {
     fun draw(scope: DrawScope, top: Float) { ops.forEach { scope.it(top) } }
 }
 
@@ -309,13 +309,13 @@ internal class SceneLayer(private val ops: List<DrawScope.(Float) -> Unit>) {
  * dark themes, exactly as on main.
  */
 @Suppress("UNUSED_PARAMETER")
-internal fun buildScene(p: MtPalette, w: Float, windowH: Float, k: Float): SceneLayer = SceneLayer(emptyList())
+fun buildScene(p: MtPalette, w: Float, windowH: Float, k: Float): SceneLayer = SceneLayer(emptyList())
 
 /** Scrim alpha over the backdrop photo for Settings › Backdrop › Intensity [k] (0.3–1.6): more intensity, less scrim. Pure. */
-internal fun backdropScrim(isDark: Boolean, k: Float): Float = ((if (isDark) 0.60f else 0.66f) - (k - 1f) * 0.18f).coerceIn(0.42f, 0.84f)
+fun backdropScrim(isDark: Boolean, k: Float): Float = ((if (isDark) 0.60f else 0.66f) - (k - 1f) * 0.18f).coerceIn(0.42f, 0.84f)
 
 /** Glow alpha of the gradient backdrop for intensity [k]. Pure. */
-internal fun backdropGlow(isDark: Boolean, k: Float): Float = (if (isDark) 0.20f else 0.14f) * k.coerceIn(0.5f, 1.3f)
+fun backdropGlow(isDark: Boolean, k: Float): Float = (if (isDark) 0.20f else 0.14f) * k.coerceIn(0.5f, 1.3f)
 
 /** Draws the user's photo cover-cropped over the window, then a theme scrim for contrast. */
 internal fun DrawScope.drawBackdropPhoto(img: ImageBitmap, p: MtPalette, top: Float, windowH: Float, k: Float) {

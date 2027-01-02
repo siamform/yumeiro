@@ -33287,7 +33287,7 @@ SPLdev/asfakul/yumeiro/ui/theme/BackdropSettings;->getIntensity()Lkotlinx/corout
 SPLdev/asfakul/yumeiro/ui/theme/BackdropSettings;->getPhotoVersion()Lkotlinx/coroutines/flow/StateFlow;
 SPLdev/asfakul/yumeiro/ui/theme/BackdropSettings;->getStyle()Lkotlinx/coroutines/flow/StateFlow;
 SPLdev/asfakul/yumeiro/ui/theme/BackdropSettings;->init(Landroid/content/Context;)V
-SPLdev/asfakul/yumeiro/ui/theme/BackdropSettings;->photoFile$app(Landroid/content/Context;)Ljava/io/File;
+SPLdev/asfakul/yumeiro/ui/theme/BackdropSettings;->photoFile$core_android_design_system_release(Landroid/content/Context;)Ljava/io/File;
 Ldev/asfakul/yumeiro/ui/theme/BackdropStyle;
 SPLdev/asfakul/yumeiro/ui/theme/BackdropStyle;->$values()[Ldev/asfakul/yumeiro/ui/theme/BackdropStyle;
 SPLdev/asfakul/yumeiro/ui/theme/BackdropStyle;-><clinit>()V
@@ -54100,7 +54100,7 @@ SPLdev/asfakul/yumeiro/ui/theme/AccentTone;-><init>(Ljava/lang/String;ILjava/lan
 SPLdev/asfakul/yumeiro/ui/theme/AccentTone;->getEntries()Lkotlin/enums/EnumEntries;
 PLdev/asfakul/yumeiro/ui/theme/AccentTone;->getKana()Ljava/lang/String;
 PLdev/asfakul/yumeiro/ui/theme/AccentTone;->getLabel()Ljava/lang/String;
-SPLdev/asfakul/yumeiro/ui/theme/AccentTone;->getLight$app()Ldev/asfakul/yumeiro/ui/theme/AccentTone$Tone;
+SPLdev/asfakul/yumeiro/ui/theme/AccentTone;->getLight$core_android_design_system_release()Ldev/asfakul/yumeiro/ui/theme/AccentTone$Tone;
 PLdev/asfakul/yumeiro/ui/theme/AccentTone;->getSwatch-0d7_KjU()J
 Ldev/asfakul/yumeiro/ui/theme/AccentTone$Companion;
 SPLdev/asfakul/yumeiro/ui/theme/AccentTone$Companion;-><init>()V
@@ -64146,7 +64146,7 @@ SPLdev/asfakul/yumeiro/ui/theme/UiScale;->defaultCompact(Z)Z
 SPLdev/asfakul/yumeiro/ui/theme/UiScale;->getCompact()Z
 SPLdev/asfakul/yumeiro/ui/theme/UiScale;->init(Landroid/content/Context;)V
 SPLdev/asfakul/yumeiro/ui/theme/UiScale;->setCompact(Z)V
-SPLdev/asfakul/yumeiro/ui/theme/UiScale;->shape$app(I)Landroidx/compose/foundation/shape/RoundedCornerShape;
+SPLdev/asfakul/yumeiro/ui/theme/UiScale;->shape$core_android_design_system_release(I)Landroidx/compose/foundation/shape/RoundedCornerShape;
 SPLdev/asfakul/yumeiro/ui/theme/UiScale;->textFactor(FZ)F
 SPLdev/asfakul/yumeiro/ui/theme/UiScale;->wrap(Landroid/content/Context;)Landroid/content/Context;
 Ldev/asfakul/yumeiro/ui/theme/UiScaleKt;

@@ -22,17 +22,27 @@ Resources (restructure P2-11c-2, moved unchanged from `app/src/main/res`, same n
   (translators' keys); code names them `dev.asfakul.yumeiro.designsystem.R` (non-transitive R classes). The app's
   localisation checks read this folder too (`ResRoots`, `tools/l10n/resroots.py`).
 
-Stays in the app for Phase 1 (not tokens, or tied to app resources / user settings):
-- Colours: `MtPalette` / palettes (616 references in 142 files; they also drive the DreamScene backdrop).
-- Fonts (`R.font`), the `UiScale` user setting, `LiquidGlass` / `GlassStyle` / `ModalGlass`, `DreamBackdrop`,
-  `yuRound(n)` (889 references in 187 files).
+The theme (restructure P2-21b, rebuild features/ui.md P2-21), moved from `app/ui/theme` with `git mv` in the same
+packages, so no caller changed an import and the baseline profile keeps its class names:
+- `dev.asfakul.yumeiro.ui.theme`: `MtPalette` / palettes (`Color.kt`, `Yumekage`, `AccentTone`, `ThemeSettings`,
+  `PosterTheme`, `Ambient`), `MTPlayerTheme` / `rememberMtPalette` (`Theme.kt`), `Typography` and the fonts (`Type.kt`,
+  `res/font`: Manrope, Unbounded), `UiScale` / `yuRound`, `LiquidGlass` / `GlassStyle` / `ModalGlass`, `DreamBackdrop`
+  (`BackdropSettings`), `PressIndication`, `DesignSystem`, `Tokens`, and `ThemeHooks`.
+- `dev.asfakul.yumeiro.ui.tv.LocalTvMode` (the theme's focus lift reads it; `TvMode`'s detection stays in the app).
+- `ThemeHooks` is what the theme needs from the app, set first in `MTApplication.onCreate` (P2-21a):
+  `onPaletteInit` (the provider-logo settings), `isTvEdition` (`Edition.isTv`), `nonFatal` (`CrashLog.nonFatal`).
+- The theme's words (54 keys) are in `res/values*/strings.xml` with all their translations; seven of them the app also
+  shows (`system`, `your_photo` and five picture-import messages, used by `ProfilePhotos` / Settings through
+  `dev.asfakul.yumeiro.designsystem.R`). `backdrop_scene_yumeiro` is the backdrop's "Yumeiro" label (same text as the
+  app's `app_name`, which stays with the app's manifest).
+- `LaunchLook` stays in the app (window and start-up code: launch styles, splash gate, profile logo).
 
-Hard-coded value baseline outside `ui/theme` at P1-4 (for the ADR-0005 lint rule, measured on this commit):
+Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`
 200 in 49 files (`ui/motion` excluded). Counts are matches (`rg -o`), not lines, in `app/src/main/java`. The lint rule that blocks new hard-coded values (ADR-0005 decision 3) is not added yet.
 
 Tests: `./gradlew :core-android-design-system:testDebugUnitTest` (token values) and the app's `DesignTokenParityTest`
 (old literal values = new token values); `GroupQTest` and `GroupR33SizesTest` also cover the corner rule and type sizes.
 
-Rules: Android library; may use Android APIs; must not import app UI; depends on core modules only; no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
+Rules: Android library with the Compose compiler (P2-21b); may use Android APIs; must not import app UI; depends on core modules only; no dependency on `:app` or any feature (scripts/ci/module_rules.sh).
 Plan: `siamform/yumeiro-rebuild` → `phases/phase-1-foundation/plan.md`.

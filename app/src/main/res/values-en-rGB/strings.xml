@@ -35,7 +35,6 @@
     <string name="add_to_favorites_2">Add to favourites</string>
     <string name="remove_from_favorites_3">♥ Remove from Favourites</string>
     <string name="add_to_favorites_3">♡ Add to Favourites</string>
-    <string name="colors_from_your_wallpaper_android_12">Colours from your wallpaper (Android 12+)</string>
     <string name="offline_showing_saved_catalog">Offline — showing saved catalogue (%1$s)</string>
     <string name="the_market_catalog_is_damaged">The market catalogue is damaged</string>
     <string name="the_server_asked_for_authorization_add">The server asked for authorisation. Add the Cookie or Authorisation header the provider gave you under Stream → Headers &amp; DRM.</string>

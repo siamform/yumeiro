@@ -5,19 +5,22 @@
  */
 package dev.asfakul.yumeiro.ui.theme
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 /**
- * Restructure P2-21a: the theme reaches the app only through [ThemeHooks]. This checks the app sets all three, first
- * in `MTApplication.onCreate` (before the restore and any activity), and that no theme file names `:app` code that
- * is not moving with it (so P2-21b can move the package).
+ * Restructure P2-21a / P2-21b: the theme reaches the app only through [ThemeHooks]. This checks the app sets all three,
+ * first in `MTApplication.onCreate` (before the restore and any activity), that no theme file in
+ * `:core-android-design-system` names `:app` code, and that only `LaunchLook` (app-root window code) stays in `:app`.
  */
 class ThemeWiringTest {
     private val app = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
-    private val theme = File(app, "dev/asfakul/yumeiro/ui/theme")
+    // Restructure P2-21b: the theme is in :core-android-design-system (same packages); only LaunchLook stays here.
+    private val ds = listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }
+    private val theme = File(ds, "dev/asfakul/yumeiro/ui/theme")
 
     @Test fun theAppSetsEveryHookFirst() {
         val src = File(app, "dev/asfakul/yumeiro/MTApplication.kt").readText()
@@ -38,14 +41,21 @@ class ThemeWiringTest {
     @Test fun noThemeFileNamesTheAppsCode() {
         val gone = listOf(
             "ui.components.ProviderLogoSettings", "ui.components.YuSheet", "dev.asfakul.yumeiro.Edition",
-            "diagnostics.CrashLog",
+            "diagnostics.CrashLog", "import dev.asfakul.yumeiro.R\n", "ui.screens.", "ui.tv.TvMode",
         )
-        theme.listFiles { f -> f.name.endsWith(".kt") && f.name != "ThemeHooks.kt" && f.name != "LaunchLook.kt" }!!.forEach { f ->
+        val files = theme.listFiles { f -> f.name.endsWith(".kt") }!!.filter { it.name != "ThemeHooks.kt" }
+        assertTrue("the theme moved", files.size >= 16)
+        files.forEach { f ->
             val t = f.readText()
             for (g in gone) assertFalse("${f.name} names $g", t.contains(g))
         }
-        val tv = File(app, "dev/asfakul/yumeiro/ui/tv")
-        assertTrue(File(tv, "LocalTvMode.kt").readText().contains("val LocalTvMode = staticCompositionLocalOf { false }"))
-        assertFalse(File(tv, "TvMode.kt").readText().contains("val LocalTvMode"))
+        assertTrue(File(ds, "dev/asfakul/yumeiro/ui/tv/LocalTvMode.kt").readText().contains("val LocalTvMode = staticCompositionLocalOf { false }"))
+        assertFalse(File(app, "dev/asfakul/yumeiro/ui/tv/TvMode.kt").readText().contains("val LocalTvMode"))
+    }
+
+    @Test fun onlyTheLaunchLookStaysInTheApp() {
+        val left = File(app, "dev/asfakul/yumeiro/ui/theme").list()!!.sorted()
+        assertEquals(listOf("LaunchLook.kt"), left)
+        assertFalse(File(app, "dev/asfakul/yumeiro/ui/tv/LocalTvMode.kt").exists())
     }
 }
