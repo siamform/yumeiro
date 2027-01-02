@@ -38,6 +38,10 @@ class MTApplication : Application(), ImageLoaderFactory {
         // Restructure P2-22a: motion's two app hooks (ui/motion/MotionHooks.kt), with the theme's.
         dev.asfakul.yumeiro.ui.motion.MotionHooks.isHot = { dev.asfakul.yumeiro.player.HeatGuard.level.value != dev.asfakul.yumeiro.player.HeatGuard.Level.COOL }
         dev.asfakul.yumeiro.ui.motion.MotionHooks.isDebugBuild = { dev.asfakul.yumeiro.BuildConfig.DEBUG }
+        // Restructure P2-23c-1: the sheet's two app hooks (ui/components/SheetHooks.kt): r48's extension cards wait
+        // while a sheet is open.
+        dev.asfakul.yumeiro.ui.components.SheetHooks.onOpened = { dev.asfakul.yumeiro.online.ExtensionPopups.sheetOpened() }
+        dev.asfakul.yumeiro.ui.components.SheetHooks.onClosed = { dev.asfakul.yumeiro.online.ExtensionPopups.sheetClosed() }
         // Restructure P2-10c: DiagLog is in :core-android-diagnostics; a logged error still counts against its feature's
         // health (22-Dec item 72 B). First of all, so errors of the restore below count; earlier ones waited in DiagLog.
         // A lambda, not FeatureContainment::noteError, so FeatureContainment still starts on its first error, as before.

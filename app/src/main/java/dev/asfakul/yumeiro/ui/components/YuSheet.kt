@@ -108,9 +108,10 @@ fun YuSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // r48: extension message cards wait while a sheet is open (they drew over "Show videos from" and took its taps).
+    // Restructure P2-23c-1: through SheetHooks (the app sets them to ExtensionPopups.sheetOpened / sheetClosed).
     androidx.compose.runtime.DisposableEffect(Unit) {
-        dev.asfakul.yumeiro.online.ExtensionPopups.sheetOpened()
-        onDispose { dev.asfakul.yumeiro.online.ExtensionPopups.sheetClosed() }
+        SheetHooks.onOpened()
+        onDispose { SheetHooks.onClosed() }
     }
     CompositionLocalProvider(LocalMtPalette provides palette) {
         // r42: frosted glass for every modal, blurred in the app like the dock (see ModalGlass): the sheet draws a
