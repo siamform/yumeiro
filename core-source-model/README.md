@@ -12,6 +12,16 @@ Responsibility: the pure-Kotlin model of reading sources (no Android). Restructu
 - `MangaChapterNav`: the previous / next chapter and the chapters after the current one.
 - `MangaPagePlan`: how a page image is sampled and cut into bands within a memory budget.
 
-Next (P2-26d): the novel set (`NovelModels`, `NovelBackend`) and `MiniYaml`, with kotlinx-serialization-json.
+- `NovelModels.kt` (P2-26d, package `dev.asfakul.yumeiro.sources.novel`): `NovelPlugin` (saved in `plugins.json` with
+  `toJson` / `from`, so its keys never change), `NovelItem`, `NovelChapter`, `NovelDetails`, and `NovelParse` (LNReader
+  answers to the models, reading order).
+- `NovelBackend.kt` (P2-26d): the `NovelBackend` interface every non-LNReader novel format implements in `:app`, and
+  `NovelBackends` (the format names saved with each plugin, and `asHtml`). It compiles a pattern when it loads, so it
+  stays in `SourcesPatternHolders` with its `-keepnames` line.
+- `MiniYaml.kt` (P2-26a split it out of `MiruIndex.kt`, P2-26d moved it; package `dev.asfakul.yumeiro.sources.ecosystem`):
+  the small YAML reader for MiruTime repo indexes, answering kotlinx-serialization-json elements.
 
-Dependencies: none (Kotlin stdlib). Tests: JUnit 4 (`MangaChapterNavTest`, `MangaPagePlanTest`, moved from `:app`).
+Not here (they name `:app` types; rebuild features/sources.md): the `MangaProvider` interface, `DiscoverFilter`,
+`RepoFormats`, `MiruIndexParser`, `HistoryRules`, the manga reader controls and the `MangaTl*` group.
+
+Dependencies: kotlinx-serialization-json (api, P2-26d). Tests: JUnit 4 (`MangaChapterNavTest`, `MangaPagePlanTest`, moved from `:app`).
