@@ -2,7 +2,7 @@
 
 The app's own folder first, then each feature-* and core-android-* module's src/main/res (sorted), because the APK
 merges them all: a string that moved into a module (the widget's, P2-11c) still counts for coverage and the checks.
-Tools that write strings (add_strings, build_translations, ai_translate, extract_*, english_variants) still write only
+Tools that write strings (add_strings, ai_translate, extract_*, english_variants) still write only
 the app's folder; a module's strings are edited in the module.
 """
 from pathlib import Path
