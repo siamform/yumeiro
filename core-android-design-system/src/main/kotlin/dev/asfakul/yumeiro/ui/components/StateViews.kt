@@ -123,7 +123,8 @@ object AppMessages {
     private val seq = AtomicLong()
     private val _current = MutableStateFlow<Message?>(null)
     val current: StateFlow<Message?> = _current.asStateFlow()
-    @Volatile internal var hosts = 0
+    // Restructure P2-23d-3 (ERR-012): public (was internal); :app's AppMessages tests set it.
+    @Volatile var hosts = 0
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
     /** G10 ER-29: a [quiet] message waiting for the one on screen to close (latest only). */
@@ -247,9 +248,12 @@ fun BoxScope.AppMessageHost(
     }
 }
 
-/** Enter and exit of every in-app message (r31 §2: one toast style, one motion). */
-internal val AppMessageEnter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)) { it / 2 }
-internal val AppMessageExit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 2 }
+/**
+ * Enter and exit of every in-app message (r31 §2: one toast style, one motion). Restructure P2-23d-3
+ * (ERR-012): public (was internal); :app's player screens (OnlinePlayerUi, VideoPlayerHUD) use the same motion.
+ */
+val AppMessageEnter = fadeIn(tween(160)) + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)) { it / 2 }
+val AppMessageExit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 2 }
 
 /**
  * r31 §2: the one Yumeiro toast. [AppMessageHost] shows it for app-wide messages and the video player's
