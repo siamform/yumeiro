@@ -54,6 +54,8 @@ include(":core-network")
 include(":core-storage")
 // Restructure P2-24b: the pure stream model (DrmScheme first; the rest with the stream slice; same package as before).
 include(":core-streams-model")
+// Restructure P2-26c: the pure sources model (the manga set first; same package as before).
+include(":core-source-model")
 // Restructure Phase 1 (owner prompt 006): new, empty foundation modules.
 include(":core-feature-flag")
 include(":core-android-performance")

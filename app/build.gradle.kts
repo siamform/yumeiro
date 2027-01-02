@@ -450,6 +450,8 @@ dependencies {
   implementation(project(":core-storage"))
   // Restructure P2-24b: DrmScheme (same package, stream); the online models need it in a core module.
   implementation(project(":core-streams-model"))
+  // Restructure P2-26c: the manga models, chapter order / nav and page plan (same package, sources.manga).
+  implementation(project(":core-source-model"))
   // Restructure P2-24c: the online models (same package, online); online contract step 1.
   implementation(project(":core-android-online-model"))
   // Restructure P2-25c: the stream models (same package, stream); stream contract step 1.
