@@ -32,6 +32,7 @@ object StreamInterceptors {
         }
     }
 
+    /** A plain check: it does not count as use, so it never changes which stream goes first. */
     fun has(url: String?): Boolean = url != null && synchronized(byUrl) { byUrl.containsKey(url) }
 
     /** Client for [url]: the app client plus the stream's interceptors, or [base] when none. */

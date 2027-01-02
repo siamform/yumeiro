@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.stream
 
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,10 +37,14 @@ class StreamMapsBoundTest {
         StreamInterceptors.clear()
         val playing = "https://cdn.example/st05-playing.m3u8"
         StreamInterceptors.register(playing, listOf(pass))
+        val base = OkHttpClient()
         repeat(StreamInterceptors.MAX * 2) {
             StreamInterceptors.register("https://cdn.example/st05-other-$it.m3u8", listOf(pass))
-            assertTrue(StreamInterceptors.has(playing))
+            // The player asks for its stream's client (StreamMediaFactory, StreamResolver); that lookup is the use
+            // that keeps it fresh. has() is a plain check and does not count as use.
+            assertTrue(StreamInterceptors.clientFor(playing, base) !== base)
         }
+        assertTrue(StreamInterceptors.has(playing))
     }
 
     @Test fun theStreamMapIsBoundedAndKeepsThePlayingStream() {

@@ -135,12 +135,18 @@ jobs:
       # CI 45041431667: 194 Robolectric classes failed only because the android-all jar download
       # from Maven Central broke (IOException in MavenArtifactFetcher). Robolectric keeps those jars
       # in ~/.m2, so cache them; a network blip then cannot fail the unit tests again.
-      - name: Cache Robolectric Android jars
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # ERR-019 (prompt 031): actions/cache saves only when the whole job is green, so a branch whose first run is
+      # red never got the jars, and CI 53299911042 lost 429 classes to the same download break. Restore here; the
+      # save step below runs even when tests fail, keyed by the jar set, so it only saves when new jars came in.
+      - name: Restore Robolectric Android jars
+        id: robolectric-jars
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: robolectric-
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}-none
+          restore-keys: |
+            robolectric-${{ hashFiles('gradle/libs.versions.toml') }}-
+            robolectric-
 
       - name: Unit tests (phone app, all shared code)
         run: ./gradlew testMobileDebugUnitTest
@@ -150,6 +156,21 @@ jobs:
 
       - name: Unit tests (TV app, TV-only behaviour)
         run: ./gradlew testTvDebugUnitTest --tests 'dev.asfakul.yumeiro.EditionTest' --tests 'dev.asfakul.yumeiro.update.*' --tests 'dev.asfakul.yumeiro.compat.*'
+
+      - name: List Robolectric Android jars
+        id: robolectric-set
+        if: always()
+        run: |
+          d=~/.m2/repository/org/robolectric
+          if [ -d "$d" ] && [ -n "$(find "$d" -name '*.jar' -size +0 -print -quit)" ]; then
+            echo "set=$(cd "$d" && find . -name '*.jar' -size +0 | sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save Robolectric Android jars
+        if: always() && steps.robolectric-set.outputs.set != '' && steps.robolectric-jars.outputs.cache-matched-key != format('robolectric-{0}-{1}', hashFiles('gradle/libs.versions.toml'), steps.robolectric-set.outputs.set)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}-${{ steps.robolectric-set.outputs.set }}
 
       - name: Upload test reports
         if: always()
