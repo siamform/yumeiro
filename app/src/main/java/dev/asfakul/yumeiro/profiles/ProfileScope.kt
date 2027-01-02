@@ -57,6 +57,9 @@ object ProfileScope {
     const val NOVEL_PLUGINS = "novel_ext"
     // Item 33 (r54): websites added as sources, same rules.
     const val WEBSITES = "web_src"
+    // BUG-019 (prompt 031): home servers (Jellyfin, Emby, Plex, DLNA, WebDAV, SMB), same rules. The servers saved
+    // before it went to the main profile only (first load, [Table.owned]); another profile sees what it adds.
+    const val SERVERS = "servers"
     internal const val FILE = "profile_scope.json"
 
     /** Pure ownership table of one store. Owners per key; [init] = the first-use seed has run. */

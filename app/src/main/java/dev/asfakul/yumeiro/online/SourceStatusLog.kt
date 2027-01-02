@@ -41,7 +41,10 @@ object SourceStatusLog {
 
     const val MAX = 20
     const val DAY_MS = 24 * 3_600_000L
+    /** The attempts log: facts about the sources on this device, one file for every profile. */
     private const val PREFS = "yu_source_status"
+    /** BUG-022: "tell me when this source works again" is the profile's own choice (in ProfilePrefs.LATE_SETTINGS). */
+    internal const val NOTIFY_PREFS = "yu_source_notify"
 
     // region store
 
@@ -61,7 +64,7 @@ object SourceStatusLog {
         ctx = c
         runCatching {
             val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            _notify.value = p.getStringSet("notify", emptySet()).orEmpty().toSet()
+            _notify.value = loadNotifyMarks(c, p)
             val o = JSONObject(p.getString("log", null) ?: return@runCatching)
             o.keys().forEach { k -> log[k] = SourceHealthRules.fromJson(o.optJSONArray(k) ?: JSONArray()) }
         }
@@ -86,7 +89,7 @@ object SourceStatusLog {
     fun setNotify(context: Context, name: String, on: Boolean) {
         init(context)
         _notify.value = if (on) _notify.value + name else _notify.value - name
-        runCatching { context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet("notify", _notify.value).apply() }
+        runCatching { context.applicationContext.getSharedPreferences(NOTIFY_PREFS, Context.MODE_PRIVATE).edit().putStringSet("notify", _notify.value).apply() }
     }
 
     /**
@@ -178,4 +181,18 @@ object SourceHealthRules {
     fun fromJson(a: JSONArray): List<SourceStatusLog.Attempt> = (0 until a.length()).mapNotNull { i ->
         a.optJSONObject(i)?.let { SourceStatusLog.Attempt(it.optLong("t"), it.optBoolean("ok"), it.optLong("ms"), it.optString("e").ifBlank { null }) }
     }.takeLast(SourceStatusLog.MAX)
+}
+
+/**
+ * BUG-022: the marks used to sit next to the log in the one device-wide file. The old set moves once to the main
+ * profile's [SourceStatusLog.NOTIFY_PREFS] (its plain file, not redirected); a profile that existed before gets one
+ * copy of that (ProfilePrefs.LATE_SETTINGS), a profile made later starts with none.
+ */
+private fun loadNotifyMarks(c: Context, shared: android.content.SharedPreferences): Set<String> {
+    if (shared.contains("notify")) {
+        val main = dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(c, SourceStatusLog.NOTIFY_PREFS)
+        if (!main.contains("notify")) main.edit().putStringSet("notify", shared.getStringSet("notify", emptySet()).orEmpty().toSet()).commit()
+        shared.edit().remove("notify").commit()
+    }
+    return c.getSharedPreferences(SourceStatusLog.NOTIFY_PREFS, Context.MODE_PRIVATE).getStringSet("notify", emptySet()).orEmpty().toSet()
 }

@@ -57,8 +57,8 @@ object SubtitleTranslate {
     private const val PREFS = "sub_tl"
     const val BATCH = 40
     private const val MAX_SOURCE = 4L * 1024 * 1024
-    /** AutoSubs' folder in filesDir (its `ROOT`; AutoSubs needs Media3's UnstableApi opt-in, so it is not referenced). */
-    internal const val AUTO_SUBS_DIR = "auto-subs"
+    /** AutoSubs' folder in filesDir: the one constant AutoSubs' `ROOT` uses too (AutoSubs needs Media3's UnstableApi opt-in, so it is not referenced). */
+    internal const val AUTO_SUBS_DIR = dev.asfakul.yumeiro.profiles.ProfileData.AUTO_SUBS
 
     enum class Mode(val code: String, val label: String) {
         NATIVE("native", "Translated"), LATIN("latin", "Romanised"), BOTH("both", "Both lines");

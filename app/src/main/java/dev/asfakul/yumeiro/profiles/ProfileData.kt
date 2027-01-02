@@ -45,6 +45,19 @@ object ProfileData {
         "moments.json",
     ).distinct()
 
+    /**
+     * BUG-016 (prompt 031): per-profile folders kept outside `profiles/<id>/`, as `<root>/<name>/<id>/` for every
+     * profile, the main one included: the subtitles made from a video's speech (AutoSubs, under filesDir) and the
+     * subtitle translation's temporary files (SubtitleTemp, under cacheDir). They stayed after "delete profile".
+     */
+    internal const val AUTO_SUBS = "auto-subs"
+    internal const val SUB_TL = "sub-tl"
+
+    /** [id]'s folders in the [AUTO_SUBS] and [SUB_TL] roots. */
+    internal fun keyedDirs(context: Context, id: String): List<File> = keyedRoots(context).map { File(it, id) }
+    private fun keyedRoots(context: Context): List<File> =
+        context.applicationContext.let { listOf(File(it.filesDir, AUTO_SUBS), File(it.cacheDir, SUB_TL)) }
+
     /** Pure: [rel] (a path under `filesDir`) is one of the main profile's own files, or inside one of its folders. */
     fun ownTopLevel(rel: String): Boolean {
         val r = rel.trimStart('/')
@@ -57,6 +70,7 @@ object ProfileData {
     /** The files of [id] on disk: its folder for a profile, the [OWN_FILES] for the main one. */
     fun wipeFiles(context: Context, id: String) {
         val files = context.applicationContext.filesDir
+        keyedDirs(context, id).forEach { runCatching { it.deleteRecursively() } }
         if (id != Profiles.DEFAULT) { File(Profiles.root(context), id).deleteRecursively(); return }
         OWN_FILES.forEach { o ->
             val f = File(files, o.trimEnd('/'))
@@ -155,6 +169,7 @@ object ProfileData {
             Log.i(TAG, "removing the files of a profile that is gone")
             it.deleteRecursively()
         }
+        keyedRoots(app).forEach { r -> r.listFiles()?.filter { it.isDirectory && it.name !in known }?.forEach { runCatching { it.deleteRecursively() } } }
         val dir = File(app.applicationInfo.dataDir, "shared_prefs")
         val gone = dir.listFiles()?.mapNotNull { f ->
             val n = f.name.removeSuffix(".xml")

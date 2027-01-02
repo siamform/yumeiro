@@ -223,9 +223,8 @@ object JsSources {
 
     /** R28 item 44: forgets what the source saved for itself (its preferences). The code stays. */
     fun clearData(context: Context, id: String) {
-        val name = "js_source_$id"
-        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
-        runCatching { context.deleteSharedPreferences(name) }
+        // BUG-020: the open profile's copy, not the main profile's file.
+        dev.asfakul.yumeiro.profiles.ProfilePrefs.delete(context, "js_source_$id")
         synchronized(engines) { engines.remove(id)?.close() }
     }
 

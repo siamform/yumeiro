@@ -22,6 +22,19 @@ import android.content.SharedPreferences
  * Backup, restore and reset work on the real file names ([raw]); they must not be redirected.
  */
 object ProfilePrefs {
+    /**
+     * BUG-017 / BUG-022 (prompt 031): personal settings that were one file for the whole device until now: the
+     * Yumeiro WWE switch, Popup Manager rules, site check rules, "Search other extensions", the "tell me when this
+     * source works again" marks, the tap shield, the page browser switches, Web safety lists and the BlackSource
+     * opt-in. Declared before [SETTINGS], which includes it. A profile that already existed used the shared file (the
+     * main profile's plain one), so it gets one copy of it even if it was made fresh ([ProfileSeed.existedBefore]); a profile made
+     * from now on starts at the defaults.
+     */
+    val LATE_SETTINGS: Set<String> = setOf(
+        "yumeiro_wwe", "yu_ext_popup_rules", "yu_site_rules", "yu_other_sources", "yu_source_notify",
+        "yu_browse_shield", "yu_browser_filters", "yu_web_safety", "blacksource",
+    )
+
     /** Personal settings files that are kept per profile. Device-wide ones (network, notifications, app lock, TV
      *  mode, updates, downloads folder) stay shared. r62: extension settings are the profile's own too. */
     val SETTINGS: Set<String> = setOf(
@@ -54,13 +67,16 @@ object ProfilePrefs {
         // overrides, clone sites, element-blocker rules and extension update / popup choices.
         "yumeiro_catalog", "yumeiro_anime", "yumeiro_classics", "yumeiro_drama", "home_servers",
         "provider_overrides", "site_clones", "yu_web_block", "extension_popups", "yu_ext_update_never", "yu_ext_update_quiet",
+        // BUG-019: the Jellyfin / Emby Home rows, keyed by server id; each profile has its own servers now.
+        "yu_jf_layout",
         // CloudStream extensions' own settings (com.lagradost DataStore).
         "rebuild_preference",
         // Download quality, auto-delete, parallel downloads, downloader (r62, library and cloud lanes).
         "download_settings",
         // 22-Dec item 30: Streaming (source pick, switch on failure, recap skipping, quality badges).
         "yu_streaming",
-    )
+    ) + LATE_SETTINGS
+
 
     /**
      * r62 item 7: a profile's own data files that were still shared (tracker links per title, scrobble queue,
@@ -70,10 +86,17 @@ object ProfilePrefs {
      */
     val DATA: Set<String> = setOf(
         "title_track_v1", "scrobble", "manga_scanlators_v1", "song_edits", "new_episodes",
+        // BUG-017: which source and page played a catalog title (viewing data, like history).
+        "yu_find2",
     )
 
-    /** r62 item 7: per-extension settings files (Mihon/Aniyomi "source_<id>", JS and script sources). */
-    private val EXT_PATTERNS = listOf(Regex("source_-?\\d+"), Regex("js_source_.+"), Regex("script_kv_.+"))
+    /**
+     * r62 item 7: per-extension settings files (Mihon/Aniyomi "source_<id>", JS and script sources). BUG-017: MiruTime
+     * and Seanime plugins' own settings too (opened by app code for the plugin, so [ExtensionPrefNames] can't see them).
+     */
+    private val EXT_PATTERNS = listOf(
+        Regex("source_-?\\d+"), Regex("js_source_.+"), Regex("script_kv_.+"), Regex("mirutime_.+"), Regex("sea_prefs_.+"),
+    )
 
     /** True for a file name that is a profile's own (settings or data); [name] without the "@p<id>" suffix. */
     fun isOwn(context: Context, name: String): Boolean =
@@ -84,8 +107,17 @@ object ProfilePrefs {
     fun ownPattern(name: String): Boolean = EXT_PATTERNS.any { it.matches(name) } || DEFAULT_PREFS.matches(name)
     private val DEFAULT_PREFS = Regex("dev\\.asfakul\\.yumeiro[a-z.]*_preferences")
 
-    /** Files opened under the profile's name ([Profiles.prefsName]) that are not in [Profiles.SCOPED_PREFS]. */
-    val PER_PROFILE_TOO: Set<String> = setOf("yumix_defaults", "auto_download")
+    /**
+     * Files opened under the profile's name ([Profiles.prefsName]) that are not in [Profiles.SCOPED_PREFS]. BUG-013:
+     * audio stories, the music queue swipe, music taste, raw titles, the Telegram mini app consent and the YouTube
+     * Music speed dial were opened that way but were in no list, so a main-profile reset kept them, a backup made
+     * from another profile carried the main profile's copy, and a restore into another profile did not move them.
+     * `ProfileDataGoesWithItTest` resolves every `prefsName(…)` in every module against this list and SCOPED_PREFS.
+     */
+    val PER_PROFILE_TOO: Set<String> = setOf(
+        "yumix_defaults", "auto_download",
+        "audio_stories", "music_queue_swipe", "music_taste", "raw_titles", "telegram_miniapp", "ym_speed_dial",
+    )
 
     /** r62: [routed] once per name (it runs on every preference lookup, the main thread included). */
     private val routeCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
@@ -135,12 +167,13 @@ object ProfilePrefs {
         // they never reach here. A routed name copies the main profile's values once (see [markNew] for data).
         val mine = base(target, mode)
         val seeded = base(SEEDED, Context.MODE_PRIVATE)
-        val fresh = seeded.getBoolean(FRESH + target!!.substring(target.lastIndexOf("@p")), false)
+        val suffix = target!!.substring(target.lastIndexOf("@p"))
+        val fresh = seeded.getBoolean(FRESH + suffix, false) && !(ProfileSeed.late(name) && ProfileSeed.existedBefore(context, seeded, suffix))
         if (!fresh && !seeded.getBoolean(target, false)) synchronized(this) {
             if (!seeded.getBoolean(target, false)) {
                 val main = base(name, mode).all
                 val e = mine.edit()
-                main.forEach { (k, v) -> if (!mine.contains(k)) put(e, k, v) }
+                main.forEach { (k, v) -> if (!mine.contains(k)) ProfileSeed.put(e, k, v) }
                 e.commit()
                 seeded.edit().putBoolean(target, true).commit()
             }
@@ -148,16 +181,20 @@ object ProfilePrefs {
         return mine
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun put(e: SharedPreferences.Editor, k: String, v: Any?) {
-        when (v) {
-            is Boolean -> e.putBoolean(k, v)
-            is Int -> e.putInt(k, v)
-            is Long -> e.putLong(k, v)
-            is Float -> e.putFloat(k, v)
-            is String -> e.putString(k, v)
-            is Set<*> -> e.putStringSet(k, v as Set<String>)
-        }
+    /** [LATE]"@p<id>" in [SEEDED]: profile <id> existed before [LATE_SETTINGS] became per profile. */
+    internal const val LATE = "late1"
+
+    /**
+     * BUG-020: empties and deletes the open profile's copy of [name] (the file [route] picks). The platform's
+     * `deleteSharedPreferences` is not redirected (MTApplication overrides only `getSharedPreferences`), so an
+     * extension's "Clear data" in another profile deleted the main profile's file. The seed mark stays, so the
+     * cleared file is not copied again from the main profile's the next time it is opened.
+     */
+    fun delete(context: Context, name: String) {
+        val app = context.applicationContext
+        val target = route(app, name) ?: return
+        runCatching { raw(app, target).edit().clear().commit() }
+        runCatching { app.deleteSharedPreferences(target) }
     }
 
     /** The file called exactly [name] (backup, restore, reset), never redirected to the current profile. */

@@ -37,7 +37,8 @@ import java.io.File
 @UnstableApi
 object AutoSubs {
     private const val TAG = "AutoSubs"
-    private const val ROOT = "auto-subs"
+    /** BUG-016: one folder per profile under it, which ProfileData.wipe removes with the profile. */
+    private const val ROOT = dev.asfakul.yumeiro.profiles.ProfileData.AUTO_SUBS
     /** Videos whose generated subtitles are kept (the oldest go first). */
     const val MAX_KEPT = 200
 

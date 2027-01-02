@@ -418,9 +418,8 @@ object TachiyomiExtensions {
         val ext = _state.value.installed.firstOrNull { it.pkg == pkg } ?: return 0
         var n = 0
         for (id in ext.sourceIds) {
-            val name = "source_$id"
-            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
-            runCatching { context.deleteSharedPreferences(name) }
+            // BUG-020: the open profile's copy, not the main profile's file.
+            dev.asfakul.yumeiro.profiles.ProfilePrefs.delete(context, "source_$id")
             if (File(context.filesDir, "tachiyomi/memo/$id.json").delete()) n++
             n++
         }

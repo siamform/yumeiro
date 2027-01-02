@@ -441,9 +441,8 @@ object EcosystemRegistry {
     /** R28 item 44: forgets what the plugin saved for itself (its key-value store). The code stays. */
     fun clearData(context: Context, key: String): Boolean {
         val p = _state.value.installed.firstOrNull { it.key == key } ?: return false
-        val name = "script_kv_${p.storeName}"
-        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
-        runCatching { context.deleteSharedPreferences(name) }
+        // BUG-020: the open profile's copy, not the main profile's file.
+        dev.asfakul.yumeiro.profiles.ProfilePrefs.delete(context, "script_kv_${p.storeName}")
         publish(context)
         return true
     }
