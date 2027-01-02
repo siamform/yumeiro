@@ -115,14 +115,14 @@ class ProfilePrefListsGuardTest {
         /** Names built by a helper (the helper's shape). */
         val COMPUTED = mapOf(
             "SeanimeAdapter.prefsName(p)" to "sea_prefs_x", // "sea_prefs_" + store
-            "prefsName(p)" to "sea_prefs_x",                // same helper, inside SeanimeAdapter
+            "prefsName(p)" to "sea_prefs_x", // same helper, inside SeanimeAdapter
         )
 
         /** Calls that open a name chosen by the caller's caller (checked where it is chosen). */
         val PASS_THROUGH = setOf(
-            "dev/asfakul/yumeiro/sources/hub/YumeiroHub.kt:it",                     // PART_PREFS: the three built-in sources (SETTINGS)
-            "dev/asfakul/yumeiro/online/meta/TitlePagePrefs.kt:name",                // Profiles.prefsName(context, FILE)
-            "dev/asfakul/yumeiro/online/upcoming/ReleaseReminders.kt:prefsName(c)",  // Profiles.prefsName(c, "release_reminders")
+            "dev/asfakul/yumeiro/sources/hub/YumeiroHub.kt:it", // PART_PREFS: the three built-in sources (SETTINGS)
+            "dev/asfakul/yumeiro/online/meta/TitlePagePrefs.kt:name", // Profiles.prefsName(context, FILE)
+            "dev/asfakul/yumeiro/online/upcoming/ReleaseReminders.kt:prefsName(c)", // Profiles.prefsName(c, "release_reminders")
         )
 
         /**
@@ -131,12 +131,12 @@ class ProfilePrefListsGuardTest {
          */
         val DEVICE_WIDE = setOf(
             "yu_ext_bgload", "yu_ext_speed", "yumeiro_server_memory", "access_ladder", "yu_ext_heldback_told",
-            "yu_source_status",        // the attempts log (the notify marks moved to yu_source_notify)
+            "yu_source_status", // the attempts log (the notify marks moved to yu_source_notify)
             "verification_center", "browser_check", "web_files", "telegram_channel_avatars", "mt_oauth_guard",
             "telegram_account_hint", "telegram_me_hint", // keyed by profile id inside
-            "telegram_keys",           // BUG-022 Decision (agent): the app client's keys, not an account
-            "online_secrets",          // sealed secrets, each keyed by its own per-profile name
-            "yumeiro_drama.health",    // health record of the built-in source
+            "telegram_keys", // BUG-022 Decision (agent): the app client's keys, not an account
+            "online_secrets", // sealed secrets, each keyed by its own per-profile name
+            "yumeiro_drama.health", // health record of the built-in source
             // Decision (agent, prompt 031): extension repositories and the Keystore-sealed trusted signers; a
             // settings reset keeps them on purpose (SettingsResetTest), backup files them under Sources.
             "tachiyomi_bridge",
