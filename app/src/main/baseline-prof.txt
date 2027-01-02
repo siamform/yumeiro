@@ -59658,7 +59658,7 @@ SPLdev/asfakul/yumeiro/player/PictureLook$Intensity;->getEntries()Lkotlin/enums/
 Ldev/asfakul/yumeiro/player/PictureLook$Interp;
 SPLdev/asfakul/yumeiro/player/PictureLook$Interp;->$values()[Ldev/asfakul/yumeiro/player/PictureLook$Interp;
 SPLdev/asfakul/yumeiro/player/PictureLook$Interp;-><clinit>()V
-SPLdev/asfakul/yumeiro/player/PictureLook$Interp;-><init>(Ljava/lang/String;ILjava/lang/String;)V
+SPLdev/asfakul/yumeiro/player/PictureLook$Interp;-><init>(Ljava/lang/String;ILjava/lang/String;Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Smoothing;)V
 SPLdev/asfakul/yumeiro/player/PictureLook$Interp;->getEntries()Lkotlin/enums/EnumEntries;
 PLdev/asfakul/yumeiro/player/PictureLook$Interp;->values()[Ldev/asfakul/yumeiro/player/PictureLook$Interp;
 Ldev/asfakul/yumeiro/player/PictureLook$Live;
@@ -61420,7 +61420,7 @@ SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;-><init>()V
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->apply()V
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->attach(Landroid/app/Activity;)V
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->attachJank(Landroid/view/Window;)V
-SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->decide(Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Refresh;Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Screen;Ldev/asfakul/yumeiro/player/HeatGuard$Level;ZZLjava/lang/Float;)Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Decision;
+SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->decide(Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Refresh;Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Screen;ZZZLjava/lang/Float;)Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Decision;
 PLdev/asfakul/yumeiro/ui/motion/FluidMotion;->getLowEndDevice()Z
 PLdev/asfakul/yumeiro/ui/motion/FluidMotion;->getScreen()Lkotlinx/coroutines/flow/StateFlow;
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->load(Landroid/content/Context;)V
@@ -61430,7 +61430,7 @@ SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->reducedMotion(Landroid/content/Co
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->refresh(Landroid/app/Activity;)V
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion;->screenOf(FLjava/util/List;IIZ)Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Screen;
 PLdev/asfakul/yumeiro/ui/motion/FluidMotion;->setVideoTarget(Ljava/lang/Float;)V
-PLdev/asfakul/yumeiro/ui/motion/FluidMotion;->videoTarget(Ldev/asfakul/yumeiro/player/PictureLook$Interp;Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Screen;Ldev/asfakul/yumeiro/player/HeatGuard$Level;Z)Ljava/lang/Float;
+PLdev/asfakul/yumeiro/ui/motion/FluidMotion;->videoTarget(Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Smoothing;Ldev/asfakul/yumeiro/ui/motion/FluidMotion$Screen;ZZ)Ljava/lang/Float;
 Ldev/asfakul/yumeiro/ui/motion/FluidMotion$$ExternalSyntheticLambda0;
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion$$ExternalSyntheticLambda0;-><init>()V
 SPLdev/asfakul/yumeiro/ui/motion/FluidMotion$$ExternalSyntheticLambda0;->onFrameMetricsAvailable(Landroid/view/Window;Landroid/view/FrameMetrics;I)V

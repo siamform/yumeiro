@@ -183,7 +183,7 @@ object PictureChain {
     /** r41 item 61: the interpolation pass for [p] on this screen now, or null (off, capped, or nothing to gain). */
     fun motionEffect(p: PictureLook.Profile): FrameBlend? {
         val m = dev.asfakul.yumeiro.ui.motion.FluidMotion
-        val hz = m.videoTarget(p.interp, m.screen.value, HeatGuard.level.value, m.lowEndDevice)
+        val hz = m.videoTarget(p.interp.smoothing, m.screen.value, HeatGuard.level.value != HeatGuard.Level.COOL, m.lowEndDevice)
         lastMotionHz = hz
         return hz?.let { FrameBlend(it, maxFactor = 5, strength = p.intensity.strength) }
     }

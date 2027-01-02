@@ -1,7 +1,6 @@
 package dev.asfakul.yumeiro.r41
 
 import dev.asfakul.yumeiro.player.FrameBlend
-import dev.asfakul.yumeiro.player.HeatGuard
 import dev.asfakul.yumeiro.player.PictureLook.Interp
 import dev.asfakul.yumeiro.ui.motion.FluidMotion
 import dev.asfakul.yumeiro.ui.motion.FluidMotion.Cap
@@ -19,7 +18,9 @@ class FluidMotionTest {
     private val ltpo = Screen(120f, listOf(1f, 10f, 60f, 120f), adaptive = true)
     private val s144 = Screen(144f, listOf(60f, 120f, 144f))
     private val s60 = Screen(60f, listOf(60f))
-    private val cool = HeatGuard.Level.COOL
+    // Restructure P2-22a: decide / videoTarget take hot = (heat level is not COOL).
+    private val cool = false
+    private val hot = true
 
     @Test fun screenOfKeepsOnlyTheCurrentResolution() {
         val modes = listOf(Triple(1080, 2400, 60f), Triple(1080, 2400, 120f), Triple(720, 1600, 90f), Triple(1080, 2400, 90.000001f))
@@ -37,8 +38,8 @@ class FluidMotionTest {
     }
 
     @Test fun batteryHeatLowEndAndReducedMotionCapAt60() {
-        assertEquals(Cap.BATTERY_OR_HEAT, FluidMotion.decide(Refresh.MAX, s120, HeatGuard.Level.WARM, false, false, null).cap)
-        assertEquals(60f, FluidMotion.decide(Refresh.MAX, s120, HeatGuard.Level.HOT, false, false, null).hz)
+        assertEquals(Cap.BATTERY_OR_HEAT, FluidMotion.decide(Refresh.MAX, s120, hot, false, false, null).cap)
+        assertEquals(60f, FluidMotion.decide(Refresh.MAX, s120, hot, false, false, null).hz)
         assertEquals(Cap.LOW_END, FluidMotion.decide(Refresh.MAX, s120, cool, true, false, null).cap)
         assertEquals(Cap.REDUCED_MOTION, FluidMotion.decide(Refresh.AUTO, s120, cool, false, true, null).cap)
         assertEquals(60f, FluidMotion.decide(Refresh.AUTO, s120, cool, false, true, 120f).hz)
@@ -51,14 +52,19 @@ class FluidMotionTest {
     }
 
     @Test fun videoTarget() {
-        assertNull(FluidMotion.videoTarget(Interp.OFF, s120, cool, false))
-        assertEquals(120f, FluidMotion.videoTarget(Interp.AUTO, s120, cool, false))
-        assertEquals("r46: Auto smooths to 60 on a 60 Hz screen", 60f, FluidMotion.videoTarget(Interp.AUTO, s60, cool, false))
-        assertEquals(60f, FluidMotion.videoTarget(Interp.FPS60, s120, cool, false))
-        assertEquals(60f, FluidMotion.videoTarget(Interp.FPS120, s60, cool, false))
-        assertEquals(120f, FluidMotion.videoTarget(Interp.FPS120, s144, cool, false))
-        assertNull(FluidMotion.videoTarget(Interp.FPS120, s120, HeatGuard.Level.WARM, false))
-        assertNull(FluidMotion.videoTarget(Interp.FPS120, s120, cool, true))
+        assertNull(FluidMotion.videoTarget(Interp.OFF.smoothing, s120, cool, false))
+        assertEquals(120f, FluidMotion.videoTarget(Interp.AUTO.smoothing, s120, cool, false))
+        assertEquals("r46: Auto smooths to 60 on a 60 Hz screen", 60f, FluidMotion.videoTarget(Interp.AUTO.smoothing, s60, cool, false))
+        assertEquals(60f, FluidMotion.videoTarget(Interp.FPS60.smoothing, s120, cool, false))
+        assertEquals(60f, FluidMotion.videoTarget(Interp.FPS120.smoothing, s60, cool, false))
+        assertEquals(120f, FluidMotion.videoTarget(Interp.FPS120.smoothing, s144, cool, false))
+        assertNull(FluidMotion.videoTarget(Interp.FPS120.smoothing, s120, hot, false))
+        assertNull(FluidMotion.videoTarget(Interp.FPS120.smoothing, s120, cool, true))
+    }
+
+    @Test fun eachInterpHasItsOwnSmoothing() {
+        assertEquals(Interp.entries.map { it.name }, Interp.entries.map { it.smoothing.name })
+        assertEquals(FluidMotion.Smoothing.entries.toSet(), Interp.entries.map { it.smoothing }.toSet())
     }
 
     @Test fun blendFactorsAndTimestamps() {

@@ -11,7 +11,6 @@ import android.provider.Settings
 import android.view.Display
 import android.view.FrameMetrics
 import android.view.Window
-import dev.asfakul.yumeiro.player.HeatGuard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,10 +60,13 @@ object FluidMotion {
         val cap: Cap,
     )
 
-    /** Pure: what the window asks for. */
-    fun decide(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision {
+    /** The motion-smoothing choice of the player's picture profile (each `Interp` names one; restructure P2-22a). */
+    enum class Smoothing { OFF, AUTO, FPS60, FPS120 }
+
+    /** Pure: what the window asks for. [hot]: heat or battery saver (the heat level is not COOL). */
+    fun decide(pref: Refresh, screen: Screen, hot: Boolean, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision {
         val cap = when {
-            heat != HeatGuard.Level.COOL -> Cap.BATTERY_OR_HEAT
+            hot -> Cap.BATTERY_OR_HEAT
             lowEnd -> Cap.LOW_END
             reducedMotion -> Cap.REDUCED_MOTION
             else -> Cap.NONE
@@ -78,16 +80,16 @@ object FluidMotion {
     /**
      * Pure (item 61): the output rate for the player's interpolation, or null for none. Auto on 59 Hz+ screens
      * (r46: output sits on the screen's grid, so 24 fps → 60 Hz is even too); battery saver, heat and low-RAM devices
-     * turn it off.
+     * turn it off ([hot]: the heat level is not COOL).
      */
-    fun videoTarget(interp: dev.asfakul.yumeiro.player.PictureLook.Interp, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean): Float? {
-        if (heat != HeatGuard.Level.COOL || lowEnd) return null
-        return when (interp) {
-            dev.asfakul.yumeiro.player.PictureLook.Interp.OFF -> null
+    fun videoTarget(smoothing: Smoothing, screen: Screen, hot: Boolean, lowEnd: Boolean): Float? {
+        if (hot || lowEnd) return null
+        return when (smoothing) {
+            Smoothing.OFF -> null
             // r46: Auto also smooths on 60 Hz screens (24 / 25 / 30 fps to 60); r41 left them untouched, so most phones saw no change.
-            dev.asfakul.yumeiro.player.PictureLook.Interp.AUTO -> screen.maxHz.takeIf { it >= 59f }
-            dev.asfakul.yumeiro.player.PictureLook.Interp.FPS60 -> minOf(60f, screen.maxHz)
-            dev.asfakul.yumeiro.player.PictureLook.Interp.FPS120 -> minOf(120f, screen.maxHz)
+            Smoothing.AUTO -> screen.maxHz.takeIf { it >= 59f }
+            Smoothing.FPS60 -> minOf(60f, screen.maxHz)
+            Smoothing.FPS120 -> minOf(120f, screen.maxHz)
         }
     }
 
@@ -175,7 +177,7 @@ object FluidMotion {
 
     private fun apply() {
         val w = window ?: return
-        val dec = decide(_pref.value, _screen.value, HeatGuard.level.value, lowEnd, reducedMotion(w.context), _videoHz.value)
+        val dec = decide(_pref.value, _screen.value, MotionHooks.isHot(), lowEnd, reducedMotion(w.context), _videoHz.value)
         _decision.value = dec
         // A window's context is not always a visual one (it can throw), so try the decor view first and never crash.
         val d: Display = runCatching { w.decorView.display }.getOrNull()

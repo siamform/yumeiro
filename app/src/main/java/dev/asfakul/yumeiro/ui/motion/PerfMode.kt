@@ -44,8 +44,8 @@ object PerfMode {
     private val _on = MutableStateFlow(false)
     val on: StateFlow<Boolean> = _on.asStateFlow()
 
-    /** Release builds ignore it. */
-    fun set(on: Boolean) { _on.value = on && dev.asfakul.yumeiro.BuildConfig.DEBUG }
+    /** Release builds ignore it ([MotionHooks.isDebugBuild], restructure P2-22a). */
+    fun set(on: Boolean) { _on.value = on && MotionHooks.isDebugBuild() }
 
     /** Pure: the overlay's text, so a unit test pins the format. */
     fun line(fps: Int, jankPercent: Float, heapMb: Long, pssMb: Long): String =

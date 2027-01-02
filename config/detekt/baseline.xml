@@ -1183,7 +1183,7 @@
     <ID>LongParameterList:FcmPush.kt$FcmPlan$( fid: String, topics: Set&lt;String&gt;, want: Set&lt;String&gt;, version: Int, channel: String, follows: List&lt;Int&gt; = emptyList(), airing: List&lt;Pair&lt;Int, Long&gt;&gt; = emptyList(), )</ID>
     <ID>LongParameterList:FeedWarm.kt$FeedWarm$( items: List&lt;T&gt;, name: (T) -&gt; String, pins: List&lt;String&gt;, stat: (String) -&gt; ExtensionSpeed.Stat?, ageMs: (T) -&gt; Long?, now: Long, max: Int, )</ID>
     <ID>LongParameterList:FloatingSnap.kt$FloatingSnap$(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float)</ID>
-    <ID>LongParameterList:FluidMotion.kt$FluidMotion$(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?)</ID>
+    <ID>LongParameterList:FluidMotion.kt$FluidMotion$(pref: Refresh, screen: Screen, hot: Boolean, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?)</ID>
     <ID>LongParameterList:ForYou.kt$(r: Discovery.Rec, onClick: () -&gt; Unit, onMore: () -&gt; Unit, width: Dp = 112.dp, similar: Boolean = false, category: MediaCategory? = null)</ID>
     <ID>LongParameterList:ForceGrab.kt$Segmented$(url: String, headers: Map&lt;String, String&gt;, p: Piece, out: File, pace: Boolean, after: Double, gate: PaceGate, trip: StringBuilder? = null, read: (Long) -&gt; Unit)</ID>
     <ID>LongParameterList:FrozenClockWatch.kt$FrozenClockWatch$( private val nudgeAfterMs: Long = 4_000L, private val retryAfterMs: Long = 6_000L, private val rotateAfterMs: Long = 8_000L, private val minAheadMs: Long = 4_500L, private val epsilonMs: Long = 250L, private val tickMs: Long = 1_000L, private val recoveredAfterTicks: Int = 3, )</ID>
@@ -1908,7 +1908,7 @@
     <ID>ReturnCount:FcmPush.kt$FcmPush$internal fun handle(c: Context, data: Map&lt;String, String&gt;, fallbackTitle: String?, fallbackBody: String?, sentMs: Long)</ID>
     <ID>ReturnCount:FcmPush.kt$FcmPush$private fun registerWithCloud(c: Context, fid: String, topics: Set&lt;String&gt;, wanted: Set&lt;String&gt;): Boolean</ID>
     <ID>ReturnCount:FloatingSnap.kt$FloatingSnap$fun settle(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float): Settle</ID>
-    <ID>ReturnCount:FluidMotion.kt$FluidMotion$fun decide(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision</ID>
+    <ID>ReturnCount:FluidMotion.kt$FluidMotion$fun decide(pref: Refresh, screen: Screen, hot: Boolean, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision</ID>
     <ID>ReturnCount:ForceGrab.kt$RequestPace$fun slowed(n: Long, nowNs: Long, waitedNs: Long = -1L): Boolean</ID>
     <ID>ReturnCount:ForceGrab.kt$Segmented$private fun fetchPiece(url: String, headers: Map&lt;String, String&gt;, p: Piece, out: File, pace: Boolean, after: Double, gate: PaceGate, trip: StringBuilder? = null, read: (Long) -&gt; Unit): Pair&lt;Double, StringBuilder?&gt;</ID>
     <ID>ReturnCount:ForceGrab.kt$Segmented$private fun probe(url: String, headers: Map&lt;String, String&gt;): Probe</ID>
