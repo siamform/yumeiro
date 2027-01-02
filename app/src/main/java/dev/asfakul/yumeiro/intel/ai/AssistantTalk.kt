@@ -114,14 +114,14 @@ object AssistantTalk {
         val liked = inCat.filter { it.favorite || it.feedback == dev.asfakul.yumeiro.intel.TasteSignals.Feedback.LOVED || it.feedback == dev.asfakul.yumeiro.intel.TasteSignals.Feedback.LIKED }
             .sortedByDescending { maxOf(it.feedbackAt, it.lastAt) }
         val finished = inCat.filter { it.completions > 0 && it.feedback == null }.maxByOrNull { it.completedAt }
-        val noun = when (cat) { null -> "titles"; MediaCategory.MUSIC -> "artists"; MediaCategory.YOUTUBE -> "channels"; else -> cat.label.lowercase() }
+        val noun = when (cat) { null -> tr(R.string.as_noun_titles, "titles"); MediaCategory.MUSIC -> tr(R.string.as_noun_artists, "artists"); MediaCategory.YOUTUBE -> tr(R.string.as_noun_channels, "channels"); else -> cat.label.lowercase() }
         val out = LinkedHashSet<String>()
-        liked.getOrNull(0)?.let { out += "Recommend $noun similar to ${it.title}" }
-        finished?.let { out += "What should I try after finishing ${it.title}?" }
-        liked.getOrNull(1)?.let { out += "Hidden gems for fans of ${it.title}" }
+        liked.getOrNull(0)?.let { out += tr(R.string.as_start_similar, "Recommend %1\$s similar to %2\$s", noun, it.title) }
+        finished?.let { out += tr(R.string.as_start_after, "What should I try after finishing %1\$s?", it.title) }
+        liked.getOrNull(1)?.let { out += tr(R.string.as_start_gems, "Hidden gems for fans of %1\$s", it.title) }
         val tag = liked.take(20).flatMap { e -> e.tags.filter { !it.spoiler } }.groupBy { it.name }
             .maxByOrNull { (_, l) -> l.sumOf { it.weight.toDouble() } }?.key
-        tag?.let { out += "Underrated $noun with ${it.lowercase()}" }
+        tag?.let { out += tr(R.string.as_start_underrated, "Underrated %1\$s with %2\$s", noun, it.lowercase()) }
         fallback.forEach { if (out.size < max) out += it }
         return out.take(max)
     }
@@ -162,7 +162,7 @@ object AssistantTalk {
             })
             "instructions" -> localAnswer(
                 if (p.instructions.isBlank()) tr(R.string.you_havent_written_any_instructions_yet, "You haven't written any instructions yet. Add them in Settings → Yumeiro AI → Personalization (for example: \"Answer in Banglish\").")
-                else "Your instructions:\n\n${p.instructions}\n\nChange them in Settings → Yumeiro AI → Personalization.",
+                else tr(R.string.as_your_instructions, "Your instructions:\n\n%1\$s\n\nChange them in Settings → Yumeiro AI → Personalization.", p.instructions),
             )
             "remember" -> localAnswer(
                 when {
@@ -172,7 +172,7 @@ object AssistantTalk {
                     else -> tr(R.string.that_note_is_too_short_to, "That note is too short to remember.")
                 },
             )
-            "forget" -> AiPersonal.forget(c, cmd.args).let { n -> localAnswer(if (n == 0) "There was nothing like that to forget." else "Forgot $n note${if (n == 1) "" else "s"}.") }
+            "forget" -> AiPersonal.forget(c, cmd.args).let { n -> localAnswer(if (n == 0) tr(R.string.as_nothing_to_forget, "There was nothing like that to forget.") else if (n == 1) tr(R.string.as_forgot_one, "Forgot 1 note.") else tr(R.string.as_forgot_n, "Forgot %1\$s notes.", n)) }
             "glossary" -> glossary(c, cmd.args)
             else -> null
         }
@@ -185,10 +185,10 @@ object AssistantTalk {
         val lower = a.lowercase()
         return when {
             a.isBlank() || lower == "list" -> AiPersonal.get(c).glossary.let { g ->
-                localAnswer(if (g.isEmpty()) "Your glossary is empty. Add a term: /glossary add nakama = friend" else "Your glossary (${g.size}):\n" + g.joinToString("\n") { "• ${it.source} → ${it.target}" })
+                localAnswer(if (g.isEmpty()) tr(R.string.as_glossary_empty, "Your glossary is empty. Add a term: /glossary add nakama = friend") else tr(R.string.as_glossary_list, "Your glossary (%1\$s):\n", g.size) + g.joinToString("\n") { "• ${it.source} → ${it.target}" })
             }
             lower.startsWith("remove ") || lower.startsWith("delete ") -> a.substringAfter(' ').trim().let { w ->
-                localAnswer(if (AiPersonal.removeTerm(c, w)) tr(R.string.removed_from_your_glossary, "Removed \"%1\$s\" from your glossary.", w) else "\"$w\" isn't in your glossary.")
+                localAnswer(if (AiPersonal.removeTerm(c, w)) tr(R.string.removed_from_your_glossary, "Removed \"%1\$s\" from your glossary.", w) else tr(R.string.as_not_in_glossary, "\"%1\$s\" isn't in your glossary.", w))
             }
             else -> {
                 val body = if (lower.startsWith("add ")) a.drop(4).trim() else a
@@ -207,10 +207,10 @@ object AssistantTalk {
         val personal = AiPersonal.get(c)
         val system = chatRules(c) +
             (if (profile.isNotBlank()) "\n\nPROFILE (this person's library and taste; use it, never recite it):\n$profile" else "") +
-            "\n\nACTIVE CATEGORY: " + (category?.label ?: "any") +
+            "\n\nACTIVE CATEGORY: " + (category?.aiName ?: "any") +
             (if (isCorrection(q)) "\n\nThe person is correcting a translation: put the corrected term in \"glossary\"." else "") +
             AiPersonal.block(personal, AiPersonal.Purpose.CHAT, if (translate) q else null)
-        onStep("Asking ${cfg.preset?.label}…")
+        onStep(tr(R.string.as_asking, "Asking %1\$s…", cfg.preset?.label))
         val earlier = fit(history.takeLast(12), system.length + q.length, budget(AiSettings.contextTokens(c)))
         val request = AiRequest("", system, earlier + AiMessage(true, q.take(4_000)), json = true, maxTokens = 2048, temperature = if (translate) 0.2 else 0.7)
         val reply = try { AiSettings.chat(c, request) } catch (e: AiError.TooLong) {

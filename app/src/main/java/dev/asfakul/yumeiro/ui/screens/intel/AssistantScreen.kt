@@ -328,7 +328,7 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
                 }
             }
             androidx.compose.material3.TextField(input, onInput, Modifier.weight(1f).testTag("assistant_input"), maxLines = 5,
-                placeholder = { Text(if (cat == null) tr(R.string.ask_anything_or_type, "Ask anything, or type /") else "Ask about ${cat.label.lowercase()}, or type /", color = TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text(if (cat == null) tr(R.string.ask_anything_or_type, "Ask anything, or type /") else tr(R.string.as_ask_about, "Ask about %1\$s, or type /", cat.label.lowercase()), color = TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                     focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { onSend() }))

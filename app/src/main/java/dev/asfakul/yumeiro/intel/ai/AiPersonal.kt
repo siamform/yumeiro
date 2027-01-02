@@ -38,11 +38,15 @@ object AiPersonal {
     const val MEMORY_MAX = 40
     private const val NOTE_MAX = 200
 
-    enum class Style(val code: String, val label: String, val hint: String) {
-        NATURAL("natural", "Natural", "Sounds like real speech in the target language; meaning over word order."),
-        FAITHFUL("faithful", tr(R.string.close_to_the_original, "Close to the original"), tr(R.string.keeps_the_original_wording_and_order, "Keeps the original wording and order where the language allows.")),
-        CASUAL("casual", "Casual", "Everyday, relaxed wording; slang where the original uses it."),
-        FORMAL("formal", "Formal", "Polite, standard wording.");
+    /** [aiLabel]/[aiHint] are the fixed English words the AI reads; [label]/[hint] are shown, read on each use (IN-01). */
+    enum class Style(val code: String, val aiLabel: String, val aiHint: String, private val labelText: () -> String, private val hintText: () -> String) {
+        NATURAL("natural", "Natural", "Sounds like real speech in the target language; meaning over word order.", { tr(R.string.ai_style_natural, "Natural") }, { tr(R.string.ai_style_natural_hint, "Sounds like real speech in the target language; meaning over word order.") }),
+        FAITHFUL("faithful", "Close to the original", "Keeps the original wording and order where the language allows.", { tr(R.string.close_to_the_original, "Close to the original") }, { tr(R.string.keeps_the_original_wording_and_order, "Keeps the original wording and order where the language allows.") }),
+        CASUAL("casual", "Casual", "Everyday, relaxed wording; slang where the original uses it.", { tr(R.string.sub_font_casual, "Casual") }, { tr(R.string.ai_style_casual_hint, "Everyday, relaxed wording; slang where the original uses it.") }),
+        FORMAL("formal", "Formal", "Polite, standard wording.", { tr(R.string.ai_style_formal, "Formal") }, { tr(R.string.ai_style_formal_hint, "Polite, standard wording.") });
+
+        val label: String get() = labelText()
+        val hint: String get() = hintText()
 
         companion object { fun of(code: String?) = entries.firstOrNull { it.code == code } ?: NATURAL }
     }
@@ -159,7 +163,7 @@ object AiPersonal {
         if (p.instructions.isNotBlank()) lines += "Instructions from the person:\n" + p.instructions.take(INSTRUCTIONS_MAX)
         if (p.memory.isNotEmpty() && purpose != Purpose.TRANSLATE) lines += "Things they asked you to remember:\n" + p.memory.joinToString("\n") { "- $it" }
         if (purpose != Purpose.RECOMMEND) {
-            lines += "Translation style: ${p.style.label.lowercase()} (${p.style.hint})" +
+            lines += "Translation style: ${p.style.aiLabel.lowercase()} (${p.style.aiHint})" +
                 if (p.keepHonorifics) " Keep Japanese and Korean honorifics such as -san, -kun, -chan, senpai, oppa as they are." else " Translate or drop honorifics naturally."
             val terms = termsFor(p, text)
             if (terms.isNotEmpty()) lines += "Glossary (always translate these exactly so):\n" + terms.joinToString("\n") { t ->
