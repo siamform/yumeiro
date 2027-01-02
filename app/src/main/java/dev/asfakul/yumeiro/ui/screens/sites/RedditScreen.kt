@@ -231,7 +231,7 @@ private fun AddSubSheet(onDismiss: () -> Unit, onAdded: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("reddit_add_input"),
             )
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr(R.string.close, "Close")) }
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.close, "Close")) }
                 Button(
                     onClick = { add() }, colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("reddit_add_ok"),

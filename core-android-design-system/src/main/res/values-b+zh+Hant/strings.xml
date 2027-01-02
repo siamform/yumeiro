@@ -115,4 +115,12 @@
     <string name="device_videos">裝置影片</string>
     <string name="downloads">下載內容</string>
     <string name="loading">載入中</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">關閉</string>
+    <string name="see_all">查看全部</string>
+    <string name="done">完成</string>
+    <string name="good_to_know">實用小貼士</string>
+    <string name="heads_up">請注意</string>
+    <string name="cant_be_undone">此操作無法復原</string>
+    <string name="important">重要</string>
 </resources>

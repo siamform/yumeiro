@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">AndroidからYumeiroによるアップデートのインストール許可を求められます。これは初回のみ必要です。</string>
     <string name="later">後で</string>
     <string name="update_didnt_finish">アップデートを完了できませんでした</string>
-    <string name="close">閉じる</string>
     <string name="retry">再試行</string>
     <string name="bug_fixes_and_improvements">バグ修正とパフォーマンスの向上。</string>
     <string name="downloaded">ダウンロード済み</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">リポジトリページ</string>
     <string name="update">アップデート</string>
     <string name="manage">管理</string>
-    <string name="see_all">すべて見る</string>
     <string name="search_all_sources">すべてのソースを検索</string>
     <string name="browse_everything_on">%1$sのすべてのコンテンツを見る</string>
     <string name="youre_all_caught_up_on">%1$sの最新話に追いつきました</string>
-    <string name="done">完了</string>
     <string name="the_page_stopped_responding_close_this">ページの応答が停止しました。閉じてからもう一度お試しください。</string>
     <string name="opening">%1$sを開いています…</string>
     <string name="ads_and_pop_ups_are_blocked">広告とポップアップはブロックされています。</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">マイシェルフ</string>
     <string name="manga_comics">マンガとコミック</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Mihon、Aniyomi、およびJavaScriptソースから読む</string>
-    <string name="good_to_know">知っておくと便利な情報</string>
-    <string name="heads_up">注意</string>
-    <string name="cant_be_undone">元に戻すことはできません</string>
     <string name="open_player">プレーヤーを開く</string>
     <string name="stop_and_close_player">プレーヤーを停止して閉じる</string>
     <string name="tracks">トラック</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">はい ★</string>
     <string name="reading_2">読み込み中...</string>
     <string name="refine">絞り込み</string>
-    <string name="important">重要</string>
     <string name="automatic">自動</string>
     <string name="phone_tablet">スマートフォン &amp; タブレット</string>
     <string name="your_mixes_live_here">あなたのミックスはこちら</string>

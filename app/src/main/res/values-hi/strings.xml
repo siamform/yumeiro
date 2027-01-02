@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android आपसे Yumeiro को अपडेट इंस्टॉल करने की अनुमति देने के लिए कहेगा। इसकी ज़रूरत केवल एक बार होती है।</string>
     <string name="later">बाद में</string>
     <string name="update_didnt_finish">अपडेट पूरा नहीं हुआ</string>
-    <string name="close">बंद करें</string>
     <string name="retry">फिर कोशिश करें</string>
     <string name="bug_fixes_and_improvements">बग फिक्स और सुधार।</string>
     <string name="downloaded">डाउनलोड किया गया</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">रिपॉजिटरी पेज</string>
     <string name="update">अपडेट करें</string>
     <string name="manage">मैनेज करें</string>
-    <string name="see_all">सभी देखें</string>
     <string name="search_all_sources">सभी सोर्स में खोजें</string>
     <string name="browse_everything_on">%1$s पर सब कुछ ब्राउज़ करें</string>
     <string name="youre_all_caught_up_on">आप %1$s पर सब कुछ देख चुके हैं</string>
-    <string name="done">हो गया</string>
     <string name="the_page_stopped_responding_close_this">पेज काम नहीं कर रहा है। इसे बंद करें और फिर कोशिश करें।</string>
     <string name="opening">%1$s खोला जा रहा है…</string>
     <string name="ads_and_pop_ups_are_blocked">विज्ञापन और पॉप-अप आपके लिए ब्लॉक कर दिए गए हैं।</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">आपकी शेल्फ़</string>
     <string name="manga_comics">मांगा और कॉमिक्स</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Mihon, Aniyomi और JavaScript सोर्स से पढ़ें</string>
-    <string name="good_to_know">जानना अच्छा है</string>
-    <string name="heads_up">सावधान</string>
-    <string name="cant_be_undone">पूर्ववत् नहीं किया जा सकता</string>
     <string name="open_player">प्लेयर खोलें</string>
     <string name="stop_and_close_player">प्लेयर रोकें और बंद करें</string>
     <string name="tracks">ट्रैक</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">हाँ ★</string>
     <string name="reading_2">पढ़ा जा रहा है...</string>
     <string name="refine">सुधारें</string>
-    <string name="important">महत्वपूर्ण</string>
     <string name="automatic">स्वचालित</string>
     <string name="phone_tablet">फ़ोन और टैबलेट</string>
     <string name="your_mixes_live_here">आपके मिक्स यहाँ रहते हैं</string>

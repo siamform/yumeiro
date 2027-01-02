@@ -115,4 +115,12 @@
     <string name="device_videos">기기 동영상</string>
     <string name="downloads">다운로드</string>
     <string name="loading">불러오는 중</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">닫기</string>
+    <string name="see_all">모두 보기</string>
+    <string name="done">완료</string>
+    <string name="good_to_know">알아두면 좋은 정보</string>
+    <string name="heads_up">참고</string>
+    <string name="cant_be_undone">취소할 수 없습니다</string>
+    <string name="important">중요</string>
 </resources>

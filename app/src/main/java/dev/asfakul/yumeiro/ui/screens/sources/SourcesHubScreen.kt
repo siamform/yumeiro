@@ -690,7 +690,7 @@ private fun ServersTab(nav: SourcesPageNav) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { found = null }) { Text(stringResource(R.string.close)) } },
+            confirmButton = { TextButton(onClick = { found = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
         )
     }
 }

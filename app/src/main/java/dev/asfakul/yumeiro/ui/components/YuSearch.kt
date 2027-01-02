@@ -207,7 +207,7 @@ fun FilterSheet(
                 colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                 shape = yuRound(24),
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp).testTag(tag + "_done"),
-            ) { Text(if (resultCount != null) "Show $resultCount result${if (resultCount == 1) "" else "s"}" else tr(R.string.done, "Done"), fontWeight = FontWeight.Bold) }
+            ) { Text(if (resultCount != null) "Show $resultCount result${if (resultCount == 1) "" else "s"}" else tr(dev.asfakul.yumeiro.designsystem.R.string.done, "Done"), fontWeight = FontWeight.Bold) }
         }
     }
 }

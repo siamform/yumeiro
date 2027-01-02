@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">O Android pedirá permissão para o Yumeiro instalar atualizações. Isso é necessário apenas uma vez.</string>
     <string name="later">Mais tarde</string>
     <string name="update_didnt_finish">A atualização não foi concluída</string>
-    <string name="close">Fechar</string>
     <string name="retry">Tentar novamente</string>
     <string name="bug_fixes_and_improvements">Correções de bugs e melhorias.</string>
     <string name="downloaded">baixado</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Página do repositório</string>
     <string name="update">Atualizar</string>
     <string name="manage">Gerenciar</string>
-    <string name="see_all">Ver tudo</string>
     <string name="search_all_sources">Pesquisar em todas as fontes</string>
     <string name="browse_everything_on">Navegar por tudo em %1$s</string>
     <string name="youre_all_caught_up_on">Você está em dia com %1$s</string>
-    <string name="done">Concluído</string>
     <string name="the_page_stopped_responding_close_this">A página parou de responder. Feche-a e tente novamente.</string>
     <string name="opening">Abrindo %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Anúncios e pop-ups estão bloqueados para você.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Sua prateleira</string>
     <string name="manga_comics">Mangás e quadrinhos</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Leia de fontes do Mihon, Aniyomi e JavaScript</string>
-    <string name="good_to_know">Bom saber</string>
-    <string name="heads_up">Aviso</string>
-    <string name="cant_be_undone">Não pode ser desfeito</string>
     <string name="open_player">Abrir player</string>
     <string name="stop_and_close_player">Parar e fechar player</string>
     <string name="tracks">Faixas</string>
@@ -3916,7 +3910,6 @@
     <string name="yes">Sim ★</string>
     <string name="reading_2">Lendo…</string>
     <string name="refine">Refinar</string>
-    <string name="important">Importante</string>
     <string name="automatic">Automático</string>
     <string name="phone_tablet">Celular e tablet</string>
     <string name="your_mixes_live_here">Seus mixes ficam aqui</string>

@@ -307,7 +307,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     }
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { historyOpen = false }) { Text(stringResource(R.string.close)) } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { historyOpen = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
             dismissButton = if (all.isEmpty()) null else ({
                 androidx.compose.material3.TextButton(onClick = { dev.asfakul.yumeiro.online.web.SiteHistory.clear(context) }, modifier = Modifier.testTag("recent_clear")) { Text(stringResource(R.string.clear)) }
             }),

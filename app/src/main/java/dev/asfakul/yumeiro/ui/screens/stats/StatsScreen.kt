@@ -260,7 +260,7 @@ fun StatsEntryCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
             Text(stringResource(R.string.your_activity), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Text(stringResource(R.string.streak_this_week, dayCount(streak), StatsMath.duration(week)), color = TextSecondary, fontSize = 12.sp, maxLines = 1)
         }
-        Text(stringResource(R.string.see_all), color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.see_all), color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 

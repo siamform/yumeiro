@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android akan meminta anda membenarkan Yumeiro memasang kemas kini. Ini hanya diperlukan sekali sahaja.</string>
     <string name="later">Kelak</string>
     <string name="update_didnt_finish">Kemas kini tidak selesai</string>
-    <string name="close">Tutup</string>
     <string name="retry">Cuba lagi</string>
     <string name="bug_fixes_and_improvements">Betulan pepijat dan penambahbaikan.</string>
     <string name="downloaded">dimuat turun</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Halaman repositori</string>
     <string name="update">Kemas kini</string>
     <string name="manage">Urus</string>
-    <string name="see_all">Lihat semua</string>
     <string name="search_all_sources">Cari semua sumber</string>
     <string name="browse_everything_on">Semak imbas segala-galanya pada %1$s</string>
     <string name="youre_all_caught_up_on">Anda sudah membaca/menonton semuanya pada %1$s</string>
-    <string name="done">Selesai</string>
     <string name="the_page_stopped_responding_close_this">Halaman berhenti bertindak balas. Tutup ini dan cuba lagi.</string>
     <string name="opening">Membuka %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Iklan dan pop timbul disekat untuk anda.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Rak anda</string>
     <string name="manga_comics">Manga &amp; komik</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Baca daripada sumber Mihon, Aniyomi dan JavaScript</string>
-    <string name="good_to_know">Baik untuk diketahui</string>
-    <string name="heads_up">Perhatian</string>
-    <string name="cant_be_undone">Tidak boleh diuduh</string>
     <string name="open_player">Buka pemain</string>
     <string name="stop_and_close_player">Henti dan tutup pemain</string>
     <string name="tracks">Trek</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Ya ★</string>
     <string name="reading_2">Membaca…</string>
     <string name="refine">Perhalusi</string>
-    <string name="important">Penting</string>
     <string name="automatic">Automatik</string>
     <string name="phone_tablet">Telefon &amp; tablet</string>
     <string name="your_mixes_live_here">Campuran anda di sini</string>

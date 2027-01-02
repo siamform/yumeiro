@@ -59,6 +59,11 @@ setter). The components that need app resources, settings or features stay in th
 - P2-23b-2: `OfflineNotice`, `YuEditorial` and `YuLoader` with their 8 words (`youre_offline`,
   `needs_the_internet_these_still_work`, `device_videos`, and `device_music`, `downloads`, `library`, `new_2`, `loading`,
   which the app's screens also show through `dev.asfakul.yumeiro.designsystem.R.string`).
+- P2-23c-1 / P2-23c-2: `YuSheet` (the one bottom sheet, with `YuMenu`), `YumeKit` and `TsukiDialog` (it renders inside
+  the sheet). `SheetHooks` is what the sheet needs from the app, set in `MTApplication.onCreate` after `MotionHooks`:
+  `onOpened` / `onClosed` (r48: extension message cards wait while a sheet is open). Their 7 words in every language
+  (`close`, `see_all`, `done`, `cant_be_undone`, `good_to_know`, `heads_up`, `important`); the app's screens show the
+  first three through `dev.asfakul.yumeiro.designsystem.R.string`.
 
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`

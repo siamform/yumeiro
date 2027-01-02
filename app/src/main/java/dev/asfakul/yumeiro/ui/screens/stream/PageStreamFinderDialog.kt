@@ -1147,7 +1147,7 @@ fun PageStreamFinderDialog(
                     onGo = { url -> editing = false; webViewRef?.let { dev.asfakul.yumeiro.online.web.SafeWebView.loadUrl(it, url, emptyMap()) } },
                     onCancel = { editing = false },
                 ) else Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("page_finder_close")) { Icon(Icons.Default.Close, stringResource(R.string.close), tint = TextPrimary) }
+                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("page_finder_close")) { Icon(Icons.Default.Close, stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), tint = TextPrimary) }
                     // B9: in the browser the title and address are Chrome's address bar: a tap lets you type a link or a search.
                     Column(
                         Modifier.weight(1f).then(

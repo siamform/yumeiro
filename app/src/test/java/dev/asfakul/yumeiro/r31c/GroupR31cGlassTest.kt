@@ -29,6 +29,7 @@ class GroupR31cGlassTest {
     private val all = listOf(Palettes.Dark, Palettes.Light, Palettes.Afterglow, Palettes.Morning, Palettes.Noon, Palettes.Afternoon, Palettes.Evening, Palettes.Midnight)
     private val main = File("src/main/java/dev/asfakul/yumeiro")
     private fun src(path: String) = File(main, path).readText()
+    private fun dsSrc(path: String) = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/$path").readText()
 
     private fun contrast(a: Color, b: Color): Float {
         val la = a.luminance() + 0.05f; val lb = b.luminance() + 0.05f
@@ -90,9 +91,10 @@ class GroupR31cGlassTest {
 
     /** One modal style: no ambient wash in dialogs, YuSheet fills from the one glass token with the rim. */
     @Test fun e_oneModalStyle() {
-        val dialog = src("ui/components/TsukiDialog.kt")
+        // Restructure P2-23c-2: TsukiDialog and YuSheet are in :core-android-design-system (same package).
+        val dialog = dsSrc("ui/components/TsukiDialog.kt")
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
-        val sheet = src("ui/components/YuSheet.kt")
+        val sheet = dsSrc("ui/components/YuSheet.kt")
         assertTrue(sheet.contains("val fill = YuSheetDefaults.container(palette, frosted, ambient)"))
         // r42: the blur is the app's own (a blurred copy of the page, like the dock), never the window manager's.
         assertTrue(sheet.contains(".frostBackdrop(backdrop"))

@@ -99,7 +99,7 @@ fun BrowserCheckHost() {
                     )
                 }
                 if (p.manual) androidx.compose.material3.TextButton(onClick = { BrowserCheck.finish() }, modifier = Modifier.testTag("browser_check_done")) {
-                    Text(stringResource(R.string.done), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }
                 IconButton(onClick = { BrowserCheck.cancel() }, modifier = Modifier.testTag("browser_check_cancel")) { Icon(Icons.Default.Close, stringResource(R.string.cancel), tint = TextPrimary) }
             }

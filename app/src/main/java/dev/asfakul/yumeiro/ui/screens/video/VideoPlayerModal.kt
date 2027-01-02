@@ -3462,7 +3462,7 @@ private fun BoxScope.FloatingPlayerChrome(
             Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) tr(R.string.pause, "Pause") else tr(R.string.play, "Play"), tint = Color.White)
         }
         IconButton(onClick = onClose, modifier = Modifier.size(34.dp).testTag("floating_close")) {
-            Icon(Icons.Default.Close, stringResource(R.string.close), tint = Color.White)
+            Icon(Icons.Default.Close, stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), tint = Color.White)
         }
     }
     Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {

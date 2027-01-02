@@ -189,9 +189,6 @@
     <string name="your_shelf">الرف ديالك</string>
     <string name="manga_comics">مانغا وشرائط مصورة</string>
     <string name="read_from_mihon_aniyomi_and_javascript">قرأ من مصادر Mihon و Aniyomi و JavaScript</string>
-    <string name="good_to_know">معلومة مفيدة</string>
-    <string name="heads_up">رد البال</string>
-    <string name="cant_be_undone">ما يمكنش ترجع فالقرار</string>
     <string name="open_player">حل المشغل</string>
     <string name="stop_and_close_player">حبس وسد المشغل</string>
     <string name="resolution">الجودة</string>

@@ -115,4 +115,12 @@
     <string name="device_videos">Відео на пристрої</string>
     <string name="downloads">Завантаження</string>
     <string name="loading">Завантаження</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">Закрити</string>
+    <string name="see_all">Переглянути все</string>
+    <string name="done">Готово</string>
+    <string name="good_to_know">Корисно знати</string>
+    <string name="heads_up">Увага</string>
+    <string name="cant_be_undone">Це неможливо скасувати</string>
+    <string name="important">Важливо</string>
 </resources>

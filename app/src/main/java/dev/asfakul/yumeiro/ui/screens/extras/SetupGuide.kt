@@ -383,7 +383,7 @@ fun SetupStepRow(step: SetupStep, done: Boolean, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(10.dp))
         Text(
-            if (done) tr(R.string.done, "Done") else step.action,
+            if (done) tr(dev.asfakul.yumeiro.designsystem.R.string.done, "Done") else step.action,
             color = if (done) p.textTertiary else p.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1,
         )
     }

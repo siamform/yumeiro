@@ -235,7 +235,7 @@ fun BoxScope.WatchScreenError(message: String, onRetry: () -> Unit, onClose: () 
         if (tip != null) Text(stringResource(R.string.tip, tip), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("error_tip"))
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close), color = Color.White) }
+            OutlinedButton(onClick = onClose) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = Color.White) }
             Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(stringResource(R.string.try_again)) }
         }
     }

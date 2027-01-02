@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android ti chiederà di autorizzare Yumeiro a installare aggiornamenti. È necessario solo una volta.</string>
     <string name="later">Più tardi</string>
     <string name="update_didnt_finish">Aggiornamento non completato</string>
-    <string name="close">Chiudi</string>
     <string name="retry">Riprova</string>
     <string name="bug_fixes_and_improvements">Risoluzione bug e miglioramenti.</string>
     <string name="downloaded">scaricato</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Pagina repository</string>
     <string name="update">Aggiorna</string>
     <string name="manage">Gestisci</string>
-    <string name="see_all">Vedi tutto</string>
     <string name="search_all_sources">Cerca in tutte le sorgenti</string>
     <string name="browse_everything_on">Esplora tutto su %1$s</string>
     <string name="youre_all_caught_up_on">Sei in pari su %1$s</string>
-    <string name="done">Fine</string>
     <string name="the_page_stopped_responding_close_this">La pagina non risponde. Chiudi e riprova.</string>
     <string name="opening">Apertura di %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Annunci e pop-up sono bloccati.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">La tua libreria</string>
     <string name="manga_comics">Manga e fumetti</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Leggi da sorgenti Mihon, Aniyomi e JavaScript</string>
-    <string name="good_to_know">Buono a sapersi</string>
-    <string name="heads_up">Attenzione</string>
-    <string name="cant_be_undone">Non può essere annullato</string>
     <string name="open_player">Apri player</string>
     <string name="stop_and_close_player">Ferma e chiudi player</string>
     <string name="tracks">Tracce</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Sì ★</string>
     <string name="reading_2">Lettura…</string>
     <string name="refine">Affina</string>
-    <string name="important">Importante</string>
     <string name="automatic">Automatico</string>
     <string name="phone_tablet">Telefono &amp; tablet</string>
     <string name="your_mixes_live_here">I tuoi mix sono qui</string>

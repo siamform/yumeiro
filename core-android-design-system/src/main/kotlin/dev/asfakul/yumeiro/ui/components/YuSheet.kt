@@ -143,7 +143,7 @@ fun YuSheet(
             android.util.Log.i("YuSheetFrost", "copy of the page ${backdrop.value?.let { "${it.width}x${it.height}" } ?: "unavailable"} host=${host.value}")
         }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
-        val closeLabel = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)
+        val closeLabel = androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             // r31c items 2 + 11: the one modal style, liquid glass (see-through sheet fill and the glass rim).

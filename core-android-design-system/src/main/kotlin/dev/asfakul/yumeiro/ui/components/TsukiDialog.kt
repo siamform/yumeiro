@@ -8,7 +8,7 @@
 package dev.asfakul.yumeiro.ui.components
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

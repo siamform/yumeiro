@@ -250,7 +250,7 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
                             } else {
                                 TextButton(onClick = { openInTelegram(post) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_open_app")) { Text(stringResource(R.string.open_in_telegram)) }
                             }
-                            TextButton(onClick = { appOnly = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_app_only_close")) { Text(stringResource(R.string.close)) }
+                            TextButton(onClick = { appOnly = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_app_only_close")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) }
                         }
                     }
                 }

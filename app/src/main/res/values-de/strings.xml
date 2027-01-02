@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android wird dich bitten, Yumeiro die Installation von Updates zu erlauben. Dies ist nur einmal nötig.</string>
     <string name="later">Später</string>
     <string name="update_didnt_finish">Update nicht abgeschlossen</string>
-    <string name="close">Schließen</string>
     <string name="retry">Wiederholen</string>
     <string name="bug_fixes_and_improvements">Fehlerbehebungen und Verbesserungen.</string>
     <string name="downloaded">heruntergeladen</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Repository-Seite</string>
     <string name="update">Aktualisieren</string>
     <string name="manage">Verwalten</string>
-    <string name="see_all">Alle ansehen</string>
     <string name="search_all_sources">Alle Quellen durchsuchen</string>
     <string name="browse_everything_on">Alles auf %1$s durchsuchen</string>
     <string name="youre_all_caught_up_on">Du bist auf dem neuesten Stand bei %1$s</string>
-    <string name="done">Fertig</string>
     <string name="the_page_stopped_responding_close_this">Die Seite reagiert nicht mehr. Schließe sie und versuche es erneut.</string>
     <string name="opening">%1$s wird geöffnet…</string>
     <string name="ads_and_pop_ups_are_blocked">Anzeigen und Pop-ups werden blockiert.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Dein Regal</string>
     <string name="manga_comics">Manga &amp; Comics</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Aus Mihon-, Aniyomi- und JavaScript-Quellen lesen</string>
-    <string name="good_to_know">Gut zu wissen</string>
-    <string name="heads_up">Hinweis</string>
-    <string name="cant_be_undone">Kann nicht rückgängig gemacht werden</string>
     <string name="open_player">Player öffnen</string>
     <string name="stop_and_close_player">Player stoppen und schließen</string>
     <string name="tracks">Spuren</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Ja ★</string>
     <string name="reading_2">Wird gelesen…</string>
     <string name="refine">Verfeinern</string>
-    <string name="important">Wichtig</string>
     <string name="automatic">Automatisch</string>
     <string name="phone_tablet">Smartphone &amp; Tablet</string>
     <string name="your_mixes_live_here">Deine Mixe sind hier zu Hause</string>

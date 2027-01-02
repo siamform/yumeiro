@@ -670,7 +670,7 @@ internal fun LanguageRow() {
                     }
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
         )
     }
 }

@@ -115,4 +115,12 @@
     <string name="device_videos">Cihaz videoları</string>
     <string name="downloads">İndirilenler</string>
     <string name="loading">Yükleniyor</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">Kapat</string>
+    <string name="see_all">Tümünü gör</string>
+    <string name="done">Bitti</string>
+    <string name="good_to_know">Bunu bildiğiniz iyi olur</string>
+    <string name="heads_up">Dikkat</string>
+    <string name="cant_be_undone">Geri alınamaz</string>
+    <string name="important">Önemli</string>
 </resources>

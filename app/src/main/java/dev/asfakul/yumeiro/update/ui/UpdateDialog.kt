@@ -405,7 +405,7 @@ private fun FailedContent(s: UpdateState.Failed, onRetry: () -> Unit, onClose: (
                 modifier = Modifier.weight(1f).height(48.dp),
                 border = BorderStroke(1.dp, DarkOutline),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-            ) { Text(stringResource(R.string.close)) }
+            ) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) }
             if (s.release != null) {
                 Button(
                     onClick = onRetry,

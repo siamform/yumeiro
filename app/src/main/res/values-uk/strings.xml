@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android запитає дозвіл для Yumeiro на встановлення оновлень. Це потрібно лише один раз.</string>
     <string name="later">Пізніше</string>
     <string name="update_didnt_finish">Оновлення не завершено</string>
-    <string name="close">Закрити</string>
     <string name="retry">Повторити</string>
     <string name="bug_fixes_and_improvements">Виправлення помилок та покращення.</string>
     <string name="downloaded">завантажено</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Сторінка репозиторію</string>
     <string name="update">Оновити</string>
     <string name="manage">Керувати</string>
-    <string name="see_all">Переглянути все</string>
     <string name="search_all_sources">Пошук у всіх джерелах</string>
     <string name="browse_everything_on">Перегляд всього на %1$s</string>
     <string name="youre_all_caught_up_on">Ви переглянули все на %1$s</string>
-    <string name="done">Готово</string>
     <string name="the_page_stopped_responding_close_this">Сторінка перестала відповідати. Закрийте її та спробуйте ще раз.</string>
     <string name="opening">Відкриття %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Рекламу та спливаючі вікна заблоковано.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Ваша полиця</string>
     <string name="manga_comics">Манґа та комікси</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Читайте з джерел Mihon, Aniyomi та JavaScript</string>
-    <string name="good_to_know">Корисно знати</string>
-    <string name="heads_up">Увага</string>
-    <string name="cant_be_undone">Це неможливо скасувати</string>
     <string name="open_player">Відкрити плеєр</string>
     <string name="stop_and_close_player">Зупинити та закрити плеєр</string>
     <string name="tracks">Доріжки</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Так ★</string>
     <string name="reading_2">Читання…</string>
     <string name="refine">Уточнити</string>
-    <string name="important">Важливо</string>
     <string name="automatic">Автоматично</string>
     <string name="phone_tablet">Телефон та планшет</string>
     <string name="your_mixes_live_here">Ваші мікси тут</string>

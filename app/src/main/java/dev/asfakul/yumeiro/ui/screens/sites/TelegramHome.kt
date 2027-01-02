@@ -413,7 +413,7 @@ fun TelegramHome(onBack: () -> Unit) {
                                 items(SavedSites.ordered(sites).take(4), key = { "h_" + it.url }) { site ->
                                     SiteRow(site, onOpen = { openUrl = site.url }, onRename = { renaming = site }, onRemove = { SavedSites.remove(context, site.url) }, onPin = { SavedSites.setPinned(context, site.url, !site.pinned) }, onMove = null)
                                 }
-                                if (sites.size > 4) item("ch_all") { TextButton(onClick = { tab = 2 }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_all_channels")) { Text(tr(R.string.see_all, "See all")) } }
+                                if (sites.size > 4) item("ch_all") { TextButton(onClick = { tab = 2 }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_all_channels")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all")) } }
                             }
                         }
                     }

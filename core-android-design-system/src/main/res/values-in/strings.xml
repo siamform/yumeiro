@@ -115,4 +115,12 @@
     <string name="device_videos">Video perangkat</string>
     <string name="downloads">Unduhan</string>
     <string name="loading">Memuat</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">Tutup</string>
+    <string name="see_all">Lihat semua</string>
+    <string name="done">Selesai</string>
+    <string name="good_to_know">Bagus untuk diketahui</string>
+    <string name="heads_up">Perhatian</string>
+    <string name="cant_be_undone">Tidak dapat dibatalkan</string>
+    <string name="important">Penting</string>
 </resources>

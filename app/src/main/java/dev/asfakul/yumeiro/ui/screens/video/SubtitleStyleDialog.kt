@@ -69,7 +69,7 @@ import dev.asfakul.yumeiro.ui.theme.yuRound
 fun SubtitleStyleDialog(onDismiss: () -> Unit) {
     TsukiDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("subtitle_style_done")) { Text(stringResource(R.string.done), color = SpotifyGreen) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("subtitle_style_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), color = SpotifyGreen) } },
         title = { Text(stringResource(R.string.subtitle_style), style = MaterialTheme.typography.titleLarge, color = TextPrimary, fontWeight = FontWeight.Bold) },
         text = { SubtitleStyleEditor() },
     )

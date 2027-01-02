@@ -114,4 +114,12 @@
     <string name="device_videos">デバイスの動画</string>
     <string name="downloads">ダウンロード</string>
     <string name="loading">読み込み中</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">閉じる</string>
+    <string name="see_all">すべて見る</string>
+    <string name="done">完了</string>
+    <string name="good_to_know">知っておくと便利な情報</string>
+    <string name="heads_up">注意</string>
+    <string name="cant_be_undone">元に戻すことはできません</string>
+    <string name="important">重要</string>
 </resources>

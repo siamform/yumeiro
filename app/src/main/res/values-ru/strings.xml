@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android попросит разрешить Yumeiro установку обновлений. Это нужно сделать только один раз.</string>
     <string name="later">Позже</string>
     <string name="update_didnt_finish">Не удалось завершить обновление</string>
-    <string name="close">Закрыть</string>
     <string name="retry">Повторить</string>
     <string name="bug_fixes_and_improvements">Исправление ошибок и улучшения.</string>
     <string name="downloaded">скачано</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Страница репозитория</string>
     <string name="update">Обновить</string>
     <string name="manage">Управление</string>
-    <string name="see_all">Смотреть все</string>
     <string name="search_all_sources">Поиск по всем источникам</string>
     <string name="browse_everything_on">Просмотр всего на %1$s</string>
     <string name="youre_all_caught_up_on">Вы посмотрели всё на %1$s</string>
-    <string name="done">Готово</string>
     <string name="the_page_stopped_responding_close_this">Страница не отвечает. Закройте её и попробуйте снова.</string>
     <string name="opening">Открытие %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Реклама и всплывающие окна заблокированы.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Ваша полка</string>
     <string name="manga_comics">Манга и комиксы</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Чтение из источников Mihon, Aniyomi и JavaScript</string>
-    <string name="good_to_know">Полезно знать</string>
-    <string name="heads_up">Внимание</string>
-    <string name="cant_be_undone">Это действие нельзя отменить</string>
     <string name="open_player">Открыть плеер</string>
     <string name="stop_and_close_player">Остановить и закрыть плеер</string>
     <string name="tracks">Дорожки</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Да ★</string>
     <string name="reading_2">Чтение…</string>
     <string name="refine">Уточнить</string>
-    <string name="important">Важно</string>
     <string name="automatic">Автоматически</string>
     <string name="phone_tablet">Телефон и планшет</string>
     <string name="your_mixes_live_here">Ваши миксы здесь</string>

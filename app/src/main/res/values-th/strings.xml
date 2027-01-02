@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android จะขอให้คุณอนุญาตให้ Yumeiro ติดตั้งการอัปเดต ซึ่งจำเป็นต้องทำเพียงครั้งเดียวเท่านั้น</string>
     <string name="later">ภายหลัง</string>
     <string name="update_didnt_finish">การอัปเดตไม่เสร็จสมบูรณ์</string>
-    <string name="close">ปิด</string>
     <string name="retry">ลองอีกครั้ง</string>
     <string name="bug_fixes_and_improvements">แก้ไขข้อผิดพลาดและปรับปรุงประสิทธิภาพ</string>
     <string name="downloaded">ดาวน์โหลดแล้ว</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">หน้าของที่เก็บข้อมูล</string>
     <string name="update">อัปเดต</string>
     <string name="manage">จัดการ</string>
-    <string name="see_all">ดูทั้งหมด</string>
     <string name="search_all_sources">ค้นหาจากทุกแหล่งที่มา</string>
     <string name="browse_everything_on">เรียกดูทุกอย่างใน %1$s</string>
     <string name="youre_all_caught_up_on">คุณดูครบทุกรายการใน %1$s แล้ว</string>
-    <string name="done">เสร็จสิ้น</string>
     <string name="the_page_stopped_responding_close_this">หน้าเว็บหยุดตอบสนอง โปรดปิดและลองอีกครั้ง</string>
     <string name="opening">กำลังเปิด %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">บล็อกโฆษณาและป๊อปอัปให้คุณแล้ว</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">ชั้นวางของคุณ</string>
     <string name="manga_comics">มังงะและคอมมิค</string>
     <string name="read_from_mihon_aniyomi_and_javascript">อ่านจากแหล่งข้อมูล Mihon, Aniyomi และ JavaScript</string>
-    <string name="good_to_know">น่ารู้</string>
-    <string name="heads_up">ข้อควรทราบ</string>
-    <string name="cant_be_undone">ไม่สามารถเลิกทำได้</string>
     <string name="open_player">เปิดเครื่องเล่น</string>
     <string name="stop_and_close_player">หยุดและปิดเครื่องเล่น</string>
     <string name="tracks">แทร็ก</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">ใช่ ★</string>
     <string name="reading_2">กำลังอ่าน…</string>
     <string name="refine">ปรับแต่ง</string>
-    <string name="important">สำคัญ</string>
     <string name="automatic">อัตโนมัติ</string>
     <string name="phone_tablet">โทรศัพท์และแท็บเล็ต</string>
     <string name="your_mixes_live_here">มิกซ์ของคุณอยู่ที่นี่</string>

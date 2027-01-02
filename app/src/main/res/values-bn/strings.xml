@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android আপনাকে Yumeiro-কে আপডেট ইনস্টল করার অনুমতি দিতে বলবে। এটা শুধু একবারই লাগে।</string>
     <string name="later">পরে</string>
     <string name="update_didnt_finish">আপডেট শেষ হয়নি</string>
-    <string name="close">বন্ধ করুন</string>
     <string name="retry">আবার চেষ্টা করুন</string>
     <string name="bug_fixes_and_improvements">বাগ ঠিক করা ও উন্নতি।</string>
     <string name="downloaded">ডাউনলোড হয়েছে</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">রিপোজিটরির পাতা</string>
     <string name="update">আপডেট</string>
     <string name="manage">পরিচালনা</string>
-    <string name="see_all">সব দেখুন</string>
     <string name="search_all_sources">সব সোর্সে খুঁজুন</string>
     <string name="browse_everything_on">%1$s-এ সবকিছু দেখুন</string>
     <string name="youre_all_caught_up_on">%1$s-এ আপনি সব দেখে ফেলেছেন</string>
-    <string name="done">হয়ে গেছে</string>
     <string name="the_page_stopped_responding_close_this">পাতাটি সাড়া দিচ্ছে না। এটি বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="opening">%1$s খোলা হচ্ছে…</string>
     <string name="ads_and_pop_ups_are_blocked">আপনার জন্য বিজ্ঞাপন ও পপ-আপ আটকানো হয়েছে।</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">আপনার তাক</string>
     <string name="manga_comics">মাঙ্গা ও কমিক</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Mihon, Aniyomi ও JavaScript সোর্স থেকে পড়ুন</string>
-    <string name="good_to_know">জেনে রাখা ভালো</string>
-    <string name="heads_up">সতর্ক থাকুন</string>
-    <string name="cant_be_undone">আর ফেরানো যাবে না</string>
     <string name="open_player">প্লেয়ার খুলুন</string>
     <string name="stop_and_close_player">থামিয়ে প্লেয়ার বন্ধ করুন</string>
     <string name="tracks">ট্র্যাক</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">হ্যাঁ ★</string>
     <string name="reading_2">পড়া হচ্ছে…</string>
     <string name="refine">আরও নির্দিষ্ট করুন</string>
-    <string name="important">গুরুত্বপূর্ণ</string>
     <string name="automatic">স্বয়ংক্রিয়</string>
     <string name="phone_tablet">ফোন ও ট্যাবলেট</string>
     <string name="your_mixes_live_here">আপনার মিক্সগুলো এখানে থাকে</string>

@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android sẽ yêu cầu bạn cho phép Yumeiro cài đặt bản cập nhật. Chỉ cần làm điều này một lần.</string>
     <string name="later">Để sau</string>
     <string name="update_didnt_finish">Cập nhật không thành công</string>
-    <string name="close">Đóng</string>
     <string name="retry">Thử lại</string>
     <string name="bug_fixes_and_improvements">Sửa lỗi và cải thiện.</string>
     <string name="downloaded">đã tải xuống</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Trang kho lưu trữ</string>
     <string name="update">Cập nhật</string>
     <string name="manage">Quản lý</string>
-    <string name="see_all">Xem tất cả</string>
     <string name="search_all_sources">Tìm kiếm tất cả nguồn</string>
     <string name="browse_everything_on">Duyệt mọi thứ trên %1$s</string>
     <string name="youre_all_caught_up_on">Bạn đã xem hết nội dung mới trên %1$s</string>
-    <string name="done">Xong</string>
     <string name="the_page_stopped_responding_close_this">Trang không phản hồi. Hãy đóng trang này và thử lại.</string>
     <string name="opening">Đang mở %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Đã chặn quảng cáo và cửa sổポップアップ bật lên cho bạn.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Kệ sách của bạn</string>
     <string name="manga_comics">Manga &amp; truyện tranh</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Đọc từ các nguồn Mihon, Aniyomi và JavaScript</string>
-    <string name="good_to_know">Đáng để biết</string>
-    <string name="heads_up">Lưu ý</string>
-    <string name="cant_be_undone">Không thể hoàn tác</string>
     <string name="open_player">Mở trình phát</string>
     <string name="stop_and_close_player">Dừng và đóng trình phát</string>
     <string name="tracks">Bài hát</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Có ★</string>
     <string name="reading_2">Đang đọc…</string>
     <string name="refine">Tinh chỉnh</string>
-    <string name="important">Quan trọng</string>
     <string name="automatic">Tự động</string>
     <string name="phone_tablet">Điện thoại &amp; máy tính bảng</string>
     <string name="your_mixes_live_here">Bản mix của bạn ở đây</string>

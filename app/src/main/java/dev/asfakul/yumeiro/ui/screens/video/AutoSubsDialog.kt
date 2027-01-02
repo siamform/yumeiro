@@ -114,7 +114,7 @@ internal fun AutoSubsDialog(
                 AutoSubs.start(context, AutoSubs.Request(key, uri, engine, lang?.takeIf { it != AUTO }, target, dub = dub), deliver)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("auto_subs_close")) { Text(stringResource(R.string.close), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("auto_subs_close")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = TextSecondary) } },
     )
 }
 

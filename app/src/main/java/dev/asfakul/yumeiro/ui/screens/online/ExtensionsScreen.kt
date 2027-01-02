@@ -743,7 +743,7 @@ private fun SelectionBar(
                 )
                 Text(if (count == 0) tr(R.string.hx_select_all, "Select all") else "$count selected", color = TextPrimary, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f).testTag("extensions_selected_count"))
-                TextButton(onClick = onCancel, modifier = Modifier.testTag("extensions_bulk_cancel")) { Text(stringResource(R.string.done), color = TextSecondary) }
+                TextButton(onClick = onCancel, modifier = Modifier.testTag("extensions_bulk_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), color = TextSecondary) }
             }
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(start = 6.dp, bottom = 2.dp)) {
                 val on = count > 0 && !busy

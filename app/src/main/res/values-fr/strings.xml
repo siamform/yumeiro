@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android vous demandera d\'autoriser Yumeiro à installer des mises à jour. Cela n\'est nécessaire qu\'une seule fois.</string>
     <string name="later">Plus tard</string>
     <string name="update_didnt_finish">La mise à jour a échoué</string>
-    <string name="close">Fermer</string>
     <string name="retry">Réessayer</string>
     <string name="bug_fixes_and_improvements">Corrections de bugs et améliorations.</string>
     <string name="downloaded">téléchargé</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Page du dépôt</string>
     <string name="update">Mettre à jour</string>
     <string name="manage">Gérer</string>
-    <string name="see_all">Tout voir</string>
     <string name="search_all_sources">Rechercher dans toutes les sources</string>
     <string name="browse_everything_on">Parcourir tout sur %1$s</string>
     <string name="youre_all_caught_up_on">Vous êtes à jour sur %1$s</string>
-    <string name="done">Terminé</string>
     <string name="the_page_stopped_responding_close_this">La page ne répond plus. Fermez-la et réessayez.</string>
     <string name="opening">Ouverture de %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Les publicités et les pop-ups sont bloqués.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Votre étagère</string>
     <string name="manga_comics">Manga et bandes dessinées</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Lire depuis des sources Mihon, Aniyomi et JavaScript</string>
-    <string name="good_to_know">Bon à savoir</string>
-    <string name="heads_up">Attention</string>
-    <string name="cant_be_undone">Cette action est irréversible</string>
     <string name="open_player">Ouvrir le lecteur</string>
     <string name="stop_and_close_player">Arrêter et fermer le lecteur</string>
     <string name="tracks">Pistes</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Oui ★</string>
     <string name="reading_2">Lecture en cours…</string>
     <string name="refine">Affiner</string>
-    <string name="important">Important</string>
     <string name="automatic">Automatique</string>
     <string name="phone_tablet">Téléphone et tablette</string>
     <string name="your_mixes_live_here">Vos mixes sont ici</string>

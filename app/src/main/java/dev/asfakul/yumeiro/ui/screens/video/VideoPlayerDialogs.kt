@@ -203,7 +203,7 @@ fun PlaybackSpeedDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text(stringResource(R.string.close))
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close))
             }
         },
         containerColor = DarkSurface,
@@ -306,7 +306,7 @@ fun AspectRatioDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text(stringResource(R.string.close))
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close))
             }
         },
         containerColor = DarkSurface,
@@ -383,7 +383,7 @@ fun AudioTrackDialog(
           }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("audio_track_done")) { Text(stringResource(R.string.done), fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("audio_track_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), fontWeight = FontWeight.Bold) }
         },
     )
 }
@@ -759,7 +759,7 @@ fun SubtitleOptionsDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text(stringResource(R.string.done))
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done))
             }
         },
         containerColor = DarkSurface,
@@ -847,7 +847,7 @@ fun VideoInfoDialog(
                 onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)
             ) {
-                Text(stringResource(R.string.close))
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close))
             }
         },
         containerColor = DarkSurface,
@@ -1031,7 +1031,7 @@ fun PlaybackErrorOverlay(
                             .then(if (retryInRow || actionInRow) Modifier else Modifier.focusRequester(primaryFocus))
                             .testTag("error_close_btn")
                     ) {
-                        Text(stringResource(R.string.close), color = TextPrimary, maxLines = 1)
+                        Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = TextPrimary, maxLines = 1)
                     }
                     if (actionInRow && showRetry) androidx.compose.material3.IconButton(
                         onClick = onRetry,
@@ -1135,7 +1135,7 @@ fun QualityDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text(stringResource(R.string.close)) }
+            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) }
         },
         containerColor = DarkSurface,
         tonalElevation = 6.dp,

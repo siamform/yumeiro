@@ -188,7 +188,7 @@ internal fun ManageAdsDialog(onDismiss: () -> Unit, onChanged: () -> Unit = {}) 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("manage_ads_done")) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("manage_ads_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
     )
 }
 

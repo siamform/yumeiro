@@ -20,4 +20,6 @@
     <string name="open_it_in_an_external_player">افتحه باستخدام مشغل خارجي من القائمة ⋮</string>
     <string name="retry_many_problems_are_temporary">أعد المحاولة — معظم المشكلات مؤقتة</string>
     <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (انقر «البحث عن تحديث»)</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="see_all">الكل</string>
 </resources>

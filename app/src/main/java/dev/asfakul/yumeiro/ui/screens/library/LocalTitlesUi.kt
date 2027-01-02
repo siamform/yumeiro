@@ -566,7 +566,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.myTitlesSection(onOp
         Column(Modifier.fillMaxWidth().testTag("lib_my_titles")) {
             LibrarySectionHeader(
                 tr(R.string.my_titles, "My titles"), episodesCount(titles.size),
-                action = tr(R.string.see_all, "See all"), onAction = onSeeAll, testTag = "lib_my_titles_all",
+                action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onSeeAll, testTag = "lib_my_titles_all",
             )
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 4.dp)) {
                 items(titles, key = { "mt_" + it.id }) { t ->

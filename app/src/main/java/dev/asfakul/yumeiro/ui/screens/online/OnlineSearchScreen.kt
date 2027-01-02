@@ -621,7 +621,7 @@ private fun GroupedResults(
         items(plan.groups, key = { "g_" + it.name }, contentType = { "group" }) { g ->
             Column(Modifier.testTag("online_search_group_${g.name}")) {
                 SectionHeader(g.name, subtitle = "${g.items.size} result${if (g.items.size == 1) "" else "s"}") {
-                    TextButton(onClick = { onFilter(g.name) }, modifier = Modifier.testTag("online_search_group_all_${g.name}")) { Text(stringResource(R.string.see_all), color = SpotifyGreen, fontSize = 13.sp) }
+                    TextButton(onClick = { onFilter(g.name) }, modifier = Modifier.testTag("online_search_group_all_${g.name}")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.see_all), color = SpotifyGreen, fontSize = 13.sp) }
                 }
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(g.items.take(GROUP_ROW_MAX), key = { it.key }) { item ->

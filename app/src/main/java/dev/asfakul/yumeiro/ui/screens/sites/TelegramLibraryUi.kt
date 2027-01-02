@@ -478,7 +478,7 @@ internal fun LazyListScope.telegramHomeSignedIn(
         else -> chatRows.forEach { row ->
             item("chat_head_${row.chatId}") {
                 dev.asfakul.yumeiro.ui.components.YuSectionHeader(chatTitle(row.chatId).ifBlank { tr(R.string.telegram, "Telegram") }, modifier = Modifier.padding(top = 8.dp)) {
-                    TextButton(onClick = { onOpenChat(row.chatId) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_chat_row_all_${row.chatId}")) { Text(tr(R.string.see_all, "See all")) }
+                    TextButton(onClick = { onOpenChat(row.chatId) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_chat_row_all_${row.chatId}")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all")) }
                 }
             }
             item("chat_row_${row.chatId}") { TgVideoRow(context, s, library, row.videos, chatTitle, Modifier.testTag("tg_chat_row_${row.chatId}")) }

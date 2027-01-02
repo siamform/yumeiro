@@ -425,7 +425,7 @@ fun VideoScreen(
                                                 color = TextPrimary
                                             )
                                             TextButton(onClick = { onTabChange(2) }) {
-                                                Text(stringResource(R.string.see_all), color = SpotifyGreen, style = MaterialTheme.typography.labelLarge)
+                                                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.see_all), color = SpotifyGreen, style = MaterialTheme.typography.labelLarge)
                                             }
                                         }
                                         LazyRow(

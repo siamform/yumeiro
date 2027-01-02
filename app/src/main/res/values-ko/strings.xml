@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android에서 Yumeiro의 업데이트 설치 허용을 요청합니다. 이 작업은 한 번만 필요합니다.</string>
     <string name="later">나중에</string>
     <string name="update_didnt_finish">업데이트를 완료하지 못했습니다</string>
-    <string name="close">닫기</string>
     <string name="retry">다시 시도</string>
     <string name="bug_fixes_and_improvements">버그 수정 및 성능 향상.</string>
     <string name="downloaded">다운로드됨</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">저장소 페이지</string>
     <string name="update">업데이트</string>
     <string name="manage">관리</string>
-    <string name="see_all">모두 보기</string>
     <string name="search_all_sources">모든 소스 검색</string>
     <string name="browse_everything_on">%1$s의 모든 콘텐츠 탐색</string>
     <string name="youre_all_caught_up_on">%1$s의 최신 콘텐츠를 모두 확인했습니다</string>
-    <string name="done">완료</string>
     <string name="the_page_stopped_responding_close_this">페이지 응답이 중지되었습니다. 닫고 다시 시도하세요.</string>
     <string name="opening">%1$s 열는 중…</string>
     <string name="ads_and_pop_ups_are_blocked">광고 및 팝업이 차단되었습니다.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">내 보관함</string>
     <string name="manga_comics">만화 및 코믹스</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Mihon, Aniyomi 및 JavaScript 소스에서 읽기</string>
-    <string name="good_to_know">알아두면 좋은 정보</string>
-    <string name="heads_up">참고</string>
-    <string name="cant_be_undone">취소할 수 없습니다</string>
     <string name="open_player">플레이어 열기</string>
     <string name="stop_and_close_player">플레이어 중지 및 닫기</string>
     <string name="tracks">트랙</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">예 ★</string>
     <string name="reading_2">읽는 중…</string>
     <string name="refine">다듬기</string>
-    <string name="important">중요</string>
     <string name="automatic">자동</string>
     <string name="phone_tablet">휴대전화 및 태블릿</string>
     <string name="your_mixes_live_here">내 믹스 모음</string>

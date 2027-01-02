@@ -118,7 +118,7 @@ internal fun UpcomingBanner(onOpenUpcoming: () -> Unit, onSearch: (String) -> Un
                     .padding(horizontal = 8.dp, vertical = 12.dp).testTag("upcoming_banner_all"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.see_all), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.see_all), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = p.accent, modifier = Modifier.size(18.dp))
             }
         }

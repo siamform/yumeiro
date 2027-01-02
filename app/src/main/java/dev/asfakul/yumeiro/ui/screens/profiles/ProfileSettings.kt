@@ -187,7 +187,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 if (p.id != Profiles.DEFAULT) ActionRow(tr(R.string.delete_profile, "Delete profile"), "profile_delete", danger = true) { confirmDelete = true }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
     )
     if (questions) SecurityQuestionsDialog(p) { questions = false }
     if (rename) NameAndColourDialog(tr(R.string.rename, "Rename"), p.name, null, onDismiss = { rename = false }) { name, _ -> rename = false; Profiles.rename(context, p.id, name) }

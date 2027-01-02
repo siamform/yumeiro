@@ -629,7 +629,7 @@ fun HomeScreen(
                             latest -> tr(R.string.just_released, "Just released")
                             else -> tr(R.string.new_episodes, "New episodes")
                         },
-                        action = if (episodeCards.isNotEmpty() || latest) tr(R.string.see_all, "See all") else null, onAction = onOpenHues,
+                        action = if (episodeCards.isNotEmpty() || latest) tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all") else null, onAction = onOpenHues,
                     )
                 }
                 item(key = "episodes", contentType = "episodes") {
@@ -694,7 +694,7 @@ fun HomeScreen(
             // ---- 新作 New arrivals (from extensions) -------------------------------------------------
             if ("new" !in hidden && arrivals.isNotEmpty()) {
                 item(key = "new_header", contentType = "header") {
-                    YuSection("新作", tr(R.string.new_arrivals, "New arrivals"), tr(R.string.fresh_from_your_extensions, "Fresh from your extensions"), action = tr(R.string.see_all, "See all"), onAction = onOpenHues)
+                    YuSection("新作", tr(R.string.new_arrivals, "New arrivals"), tr(R.string.fresh_from_your_extensions, "Fresh from your extensions"), action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onOpenHues)
                 }
                 item(key = "new_row", contentType = "row") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(RowGap), modifier = Modifier.fillMaxWidth().testTag("home_new_arrivals")) {
@@ -723,7 +723,7 @@ fun HomeScreen(
             // ---- 人気 Most played --------------------------------------------------------------------
             if ("most" !in hidden && played.isNotEmpty()) {
                 item(key = "most_header", contentType = "header") {
-                    YuSection("人気", tr(R.string.most_played, "Most played"), tr(R.string.your_top_songs_and_videos, "Your top songs and videos"), action = tr(R.string.see_all, "See all"), onAction = onNavigateToLibrary)
+                    YuSection("人気", tr(R.string.most_played, "Most played"), tr(R.string.your_top_songs_and_videos, "Your top songs and videos"), action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onNavigateToLibrary)
                 }
                 item(key = "most_row", contentType = "row") {
                     val songs = played.filterIsInstance<Played.Song>().map { it.track }
@@ -761,7 +761,7 @@ fun HomeScreen(
             // ---- YouTube for you -------------------------------------------------------------------
             if ("yt" !in hidden && ytRelated.isNotEmpty()) {
                 item(key = "yt_header", contentType = "header") {
-                    YuSection("映像", tr(R.string.on_youtube, "On YouTube"), tr(R.string.because_of_what_you_watched, "Because of what you watched"), action = tr(R.string.see_all, "See all"), onAction = onOpenYouTube)
+                    YuSection("映像", tr(R.string.on_youtube, "On YouTube"), tr(R.string.because_of_what_you_watched, "Because of what you watched"), action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onOpenYouTube)
                 }
                 item(key = "yt_row", contentType = "row") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(RowGap), modifier = Modifier.fillMaxWidth()) {
@@ -1352,7 +1352,7 @@ internal fun YtCard(item: YtItem, square: Boolean, onClick: () -> Unit) {
 /** Kept public for other callers: a plain section header with an optional "See all". */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
-    YuSection(androidx.compose.runtime.remember(title) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(title) }, title, title, modifier, action = if (onSeeAll != null) tr(R.string.see_all, "See all") else null, onAction = onSeeAll)
+    YuSection(androidx.compose.runtime.remember(title) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(title) }, title, title, modifier, action = if (onSeeAll != null) tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all") else null, onAction = onSeeAll)
 }
 
 /** Kept for callers/tests that referenced the old Home helpers. */

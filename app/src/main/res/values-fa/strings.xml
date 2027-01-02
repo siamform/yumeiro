@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android از شما می‌خواهد اجازه نصب به‌روزرسانی‌ها را به Yumeiro بدهید. این کار فقط یک بار لازم است.</string>
     <string name="later">بعداً</string>
     <string name="update_didnt_finish">به‌روزرسانی کامل نشد</string>
-    <string name="close">بستن</string>
     <string name="retry">تلاش مجدد</string>
     <string name="bug_fixes_and_improvements">رفع اشکالات و بهبودها.</string>
     <string name="downloaded">دانلود شد</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">صفحه مخزن</string>
     <string name="update">به‌روزرسانی</string>
     <string name="manage">مدیریت</string>
-    <string name="see_all">مشاهده همه</string>
     <string name="search_all_sources">جستجو در همه منابع</string>
     <string name="browse_everything_on">مرور همه چیز در %1$s</string>
     <string name="youre_all_caught_up_on">شما همه چیز را در %1$s دیده‌اید</string>
-    <string name="done">انجام شد</string>
     <string name="the_page_stopped_responding_close_this">صفحه پاسخ نمی‌دهد. آن را ببندید و دوباره تلاش کنید.</string>
     <string name="opening">در حال باز کردن %1$s...</string>
     <string name="ads_and_pop_ups_are_blocked">تبلیغات و پنجره‌های بازشو برای شما مسدود شده‌اند.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">قفسه شما</string>
     <string name="manga_comics">مانگا و کمیک‌ها</string>
     <string name="read_from_mihon_aniyomi_and_javascript">خواندن از منابع Mihon، Aniyomi و JavaScript</string>
-    <string name="good_to_know">خوب است بدانید</string>
-    <string name="heads_up">توجه</string>
-    <string name="cant_be_undone">قابل بازگشت نیست</string>
     <string name="open_player">باز کردن پخش‌کننده</string>
     <string name="stop_and_close_player">توقف و بستن پخش‌کننده</string>
     <string name="tracks">آهنگ‌ها</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">بله ★</string>
     <string name="reading_2">در حال خواندن…</string>
     <string name="refine">تصفیه</string>
-    <string name="important">مهم</string>
     <string name="automatic">خودکار</string>
     <string name="phone_tablet">گوشی و تبلت</string>
     <string name="your_mixes_live_here">میکس‌های شما اینجا هستند</string>

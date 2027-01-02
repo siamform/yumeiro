@@ -21,7 +21,6 @@
     <string name="android_will_ask_you_to_allow">Android will ask you to allow Yumeiro to install updates. This is needed only once.</string>
     <string name="later">Later</string>
     <string name="update_didnt_finish">Update didn\'t finish</string>
-    <string name="close">Close</string>
     <string name="retry">Retry</string>
     <string name="bug_fixes_and_improvements">Bug fixes and improvements.</string>
     <string name="downloaded">downloaded</string>
@@ -34,11 +33,9 @@
     <string name="repository_page">Repository page</string>
     <string name="update">Update</string>
     <string name="manage">Manage</string>
-    <string name="see_all">See all</string>
     <string name="search_all_sources">Search all sources</string>
     <string name="browse_everything_on">Browse everything on %1$s</string>
     <string name="youre_all_caught_up_on">You\'re all caught up on %1$s</string>
-    <string name="done">Done</string>
     <string name="the_page_stopped_responding_close_this">The page stopped responding. Close this and try again.</string>
     <string name="opening">Opening %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Ads and pop-ups are blocked for you.</string>
@@ -3065,9 +3062,6 @@
     <string name="your_shelf">Your shelf</string>
     <string name="manga_comics">Manga &amp; comics</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Read from Mihon, Aniyomi and JavaScript sources</string>
-    <string name="good_to_know">Good to know</string>
-    <string name="heads_up">Heads up</string>
-    <string name="cant_be_undone">Can\'t be undone</string>
     <string name="open_player">Open player</string>
     <string name="stop_and_close_player">Stop and close player</string>
     <string name="tracks">Tracks</string>
@@ -3917,7 +3911,6 @@
     <string name="yes">Yes ★</string>
     <string name="reading_2">Reading…</string>
     <string name="refine">Refine</string>
-    <string name="important">Important</string>
     <string name="automatic">Automatic</string>
     <string name="phone_tablet">Phone &amp; tablet</string>
     <string name="your_mixes_live_here">Your mixes live here</string>

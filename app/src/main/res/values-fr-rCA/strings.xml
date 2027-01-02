@@ -130,8 +130,6 @@
     <string name="tap_yes_allow_access_on_last">Touchez « Oui, autoriser l\'accès » sur Last.fm, puis revenez. Cette étape se terminera automatiquement.</string>
     <string name="your_starting_point_it_remembers_what">Votre point de départ. Il se souvient de ce que vous avez écouté en dernier et continue de faire des suggestions.</string>
     <string name="tap_the_song_or_video_card">Touchez la carte de chanson ou de vidéo sous Continuer pour reprendre là où vous en étiez.</string>
-    <string name="heads_up">À surveiller</string>
-    <string name="cant_be_undone">Cette action ne peut pas être annulée</string>
     <string name="watch_progress">Progression du visionnement</string>
     <string name="add_to_playlist_2">Ajouter à la liste de lecture…</string>
     <string name="create_new_playlist">Créer une nouvelle liste de lecture</string>

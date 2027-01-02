@@ -245,7 +245,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.trackingSection(
         Column(Modifier.fillMaxWidth().testTag("lib_tracking")) {
             LibrarySectionHeader(
                 tr(R.string.tracking, "Tracking"), service.label,
-                action = tr(R.string.see_all, "See all"), onAction = onSeeAll, testTag = "lib_tracking_all",
+                action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onSeeAll, testTag = "lib_tracking_all",
             )
             val chipRow = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp)
             if (services.size > 1) Row(chipRow, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

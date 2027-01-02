@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android 将请求允许 Yumeiro 安装更新。此操作仅需执行一次。</string>
     <string name="later">稍后</string>
     <string name="update_didnt_finish">更新未完成</string>
-    <string name="close">关闭</string>
     <string name="retry">重试</string>
     <string name="bug_fixes_and_improvements">修复已知问题并提升性能。</string>
     <string name="downloaded">已下载</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">存储库页面</string>
     <string name="update">更新</string>
     <string name="manage">管理</string>
-    <string name="see_all">查看全部</string>
     <string name="search_all_sources">搜索所有来源</string>
     <string name="browse_everything_on">浏览 %1$s 上的所有内容</string>
     <string name="youre_all_caught_up_on">您已看完 %1$s 的所有内容</string>
-    <string name="done">完成</string>
     <string name="the_page_stopped_responding_close_this">页面无响应。请关闭并重试。</string>
     <string name="opening">正在打开 %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">已为您拦截广告和弹窗。</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">您的书架</string>
     <string name="manga_comics">漫画与绘本</string>
     <string name="read_from_mihon_aniyomi_and_javascript">阅读来自 Mihon、Aniyomi 和 JavaScript 来源的内容</string>
-    <string name="good_to_know">小贴士</string>
-    <string name="heads_up">提示</string>
-    <string name="cant_be_undone">此操作无法撤销</string>
     <string name="open_player">打开播放器</string>
     <string name="stop_and_close_player">停止并关闭播放器</string>
     <string name="tracks">音轨</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">是 ★</string>
     <string name="reading_2">读取中…</string>
     <string name="refine">精炼</string>
-    <string name="important">重要</string>
     <string name="automatic">自动</string>
     <string name="phone_tablet">手机和平板电脑</string>
     <string name="your_mixes_live_here">你的精选合辑在这里</string>

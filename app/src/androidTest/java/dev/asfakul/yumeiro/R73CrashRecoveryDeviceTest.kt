@@ -75,7 +75,7 @@ class R73CrashRecoveryDeviceTest {
             val title = ctx.getString(R.string.crash_recovery_title)
             assertTrue("b: recovery screen not shown", device.wait(Until.hasObject(By.text(title)), 15_000))
             assertTrue("b: Try again missing", device.hasObject(By.text(ctx.getString(R.string.try_again))))
-            assertTrue("b: Close missing", device.hasObject(By.text(ctx.getString(R.string.close))))
+            assertTrue("b: Close missing", device.hasObject(By.text(ctx.getString(dev.asfakul.yumeiro.designsystem.R.string.close))))
             assertTrue("b: the screen is not in the :restart process", restartProcessRunning())
             log("R73CR_RESULT b PASS")
 

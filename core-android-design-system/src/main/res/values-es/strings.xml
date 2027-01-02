@@ -115,4 +115,12 @@
     <string name="device_videos">Vídeos del dispositivo</string>
     <string name="downloads">Descargas</string>
     <string name="loading">Cargando</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">Cerrar</string>
+    <string name="see_all">Ver todo</string>
+    <string name="done">Hecho</string>
+    <string name="good_to_know">Bueno saberlo</string>
+    <string name="heads_up">Aviso</string>
+    <string name="cant_be_undone">No se puede deshacer</string>
+    <string name="important">Importante</string>
 </resources>

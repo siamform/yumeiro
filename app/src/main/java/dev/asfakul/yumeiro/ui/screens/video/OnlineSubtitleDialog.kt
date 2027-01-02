@@ -217,7 +217,7 @@ fun OnlineSubtitleDialog(
                     if (sites.isEmpty()) " (add free SubDL / SubSource keys in Settings for more)" else "", color = TextSecondary, fontSize = 11.sp)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close), color = SpotifyGreen) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen) } },
     )
 }
 

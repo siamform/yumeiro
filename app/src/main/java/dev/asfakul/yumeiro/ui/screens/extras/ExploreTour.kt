@@ -407,7 +407,7 @@ private fun TourCard(
                         .clickable(role = Role.Button, onClick = if (last) onDone else onNext)
                         .testTag(if (last) "tour_done" else "tour_next").padding(horizontal = 20.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(if (last) tr(R.string.done, "Done") else tr(R.string.next, "Next"), color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
+                ) { Text(if (last) tr(dev.asfakul.yumeiro.designsystem.R.string.done, "Done") else tr(R.string.next, "Next"), color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
             }
         }
         if (!pointerUp) Notch(false)

@@ -310,7 +310,7 @@ private fun DiscoverListsDialog(onDismiss: () -> Unit, onAdded: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("adblock_discover_done")) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("adblock_discover_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
     )
 }
 
@@ -383,7 +383,7 @@ internal fun UserAgentDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = { WebSafety.setAgent(context, mode, custom); onDismiss() }, enabled = mode != WebSafety.Agent.CUSTOM || custom.isNotBlank(), modifier = Modifier.testTag("ua_save")) {
-                Text(stringResource(R.string.done))
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

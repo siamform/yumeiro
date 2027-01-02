@@ -7,7 +7,7 @@ package dev.asfakul.yumeiro.ui.components
 
 import androidx.compose.material3.minimumInteractiveComponentSize
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

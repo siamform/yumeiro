@@ -178,7 +178,7 @@ private fun SortDialog(current: ProvidersPage.Sort, onPick: (ProvidersPage.Sort)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.close, "Close")) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.close, "Close")) } },
     )
 }
 
@@ -213,6 +213,6 @@ private fun BulkDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = { setAll(false) }, enabled = on > 0, modifier = Modifier.fillMaxWidth().testTag("prov_bulk_off")) { Text(tr(R.string.prov_bulk_all_off, "Turn all off")) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.close, "Close")) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.close, "Close")) } },
     )
 }

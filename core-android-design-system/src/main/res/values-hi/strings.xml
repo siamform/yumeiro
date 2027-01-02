@@ -115,4 +115,12 @@
     <string name="device_videos">डिवाइस के वीडियो</string>
     <string name="downloads">डाउनलोड</string>
     <string name="loading">लोड हो रहा है</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="close">बंद करें</string>
+    <string name="see_all">सभी देखें</string>
+    <string name="done">हो गया</string>
+    <string name="good_to_know">जानना अच्छा है</string>
+    <string name="heads_up">सावधान</string>
+    <string name="cant_be_undone">पूर्ववत् नहीं किया जा सकता</string>
+    <string name="important">महत्वपूर्ण</string>
 </resources>

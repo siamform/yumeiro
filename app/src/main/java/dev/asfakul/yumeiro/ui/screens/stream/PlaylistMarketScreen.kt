@@ -304,7 +304,7 @@ fun PlaylistMarketScreen(
                     if (installed != null) onOpenPlaylist(installed.id) else install(e)
                 }, modifier = Modifier.testTag("market_details_action")) { Text(if (installed != null) "Open" else "Install", color = SpotifyGreen, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { details = null }) { Text(stringResource(R.string.close), color = TextSecondary) } },
+            dismissButton = { TextButton(onClick = { details = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = TextSecondary) } },
         )
     }
 }

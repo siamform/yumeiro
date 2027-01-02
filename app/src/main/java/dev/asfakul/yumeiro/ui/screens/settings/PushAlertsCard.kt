@@ -146,7 +146,7 @@ fun PushAlertsCard() {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { pick = false }) { Text(stringResource(R.string.close)) } },
+        confirmButton = { TextButton(onClick = { pick = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
     )
 
     if (install) TsukiDialog(

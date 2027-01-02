@@ -1122,14 +1122,14 @@ fun ManageHiddenFoldersDialog(
                 }
             } else {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.close), color = SpotifyGreen)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen)
                 }
             }
         },
         dismissButton = {
             if (hiddenFolderPaths.isNotEmpty()) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.close), color = TextSecondary)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = TextSecondary)
                 }
             }
         },
@@ -1663,7 +1663,7 @@ fun SongDetailsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
         containerColor = DarkSurfaceContainerHigh

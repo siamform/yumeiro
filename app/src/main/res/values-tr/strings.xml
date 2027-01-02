@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android, Yumeiro\'nun güncellemeleri yüklemesine izin vermenizi isteyecek. Bu sadece bir kez gereklidir.</string>
     <string name="later">Sonra</string>
     <string name="update_didnt_finish">Güncelleme tamamlanamadı</string>
-    <string name="close">Kapat</string>
     <string name="retry">Tekrar dene</string>
     <string name="bug_fixes_and_improvements">Hata düzeltmeleri ve iyileştirmeler.</string>
     <string name="downloaded">indirildi</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Depo sayfası</string>
     <string name="update">Güncelle</string>
     <string name="manage">Yönet</string>
-    <string name="see_all">Tümünü gör</string>
     <string name="search_all_sources">Tüm kaynaklarda ara</string>
     <string name="browse_everything_on">%1$s üzerindeki her şeye göz at</string>
     <string name="youre_all_caught_up_on">%1$s içeriğinde günceldesiniz</string>
-    <string name="done">Bitti</string>
     <string name="the_page_stopped_responding_close_this">Sayfa yanıt vermeyi kesti. Kapatıp tekrar deneyin.</string>
     <string name="opening">%1$s açılıyor…</string>
     <string name="ads_and_pop_ups_are_blocked">Reklamlar ve açılır pencereler engellendi.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Rafınız</string>
     <string name="manga_comics">Manga ve çizgi romanlar</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Mihon, Aniyomi ve JavaScript kaynaklarından okuyun</string>
-    <string name="good_to_know">Bunu bildiğiniz iyi olur</string>
-    <string name="heads_up">Dikkat</string>
-    <string name="cant_be_undone">Geri alınamaz</string>
     <string name="open_player">Oynatıcıyı aç</string>
     <string name="stop_and_close_player">Oynatıcıyı durdur ve kapat</string>
     <string name="tracks">Parçalar</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Evet ★</string>
     <string name="reading_2">Okunuyor…</string>
     <string name="refine">Daralt</string>
-    <string name="important">Önemli</string>
     <string name="automatic">Otomatik</string>
     <string name="phone_tablet">Telefon ve tablet</string>
     <string name="your_mixes_live_here">Mix\'lerin burada</string>

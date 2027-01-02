@@ -12,4 +12,7 @@
     <string name="try_another_source_while_the_site">Essayez une autre source pendant que le site se refait une beauté</string>
     <string name="the_site_may_be_blocked_on">Ce site est peut-être bloqué sur ce réseau — activez ou désactivez un VPN, ou essayez un autre réseau</string>
     <string name="check_the_phones_date_time_are">Vérifiez que la date et l\'heure du téléphone sont exactes</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="heads_up">À surveiller</string>
+    <string name="cant_be_undone">Cette action ne peut pas être annulée</string>
 </resources>

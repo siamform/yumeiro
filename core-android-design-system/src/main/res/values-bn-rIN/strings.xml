@@ -27,4 +27,6 @@
     <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
     <string name="youre_offline">আপনি অফলাইনে আছেন</string>
     <string name="needs_the_internet_these_still_work">%1$s-এর জন্য ইন্টারনেট প্রয়োজন। এগুলো এখনও কাজ করবে:</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="done">হয়ে গেছে</string>
 </resources>

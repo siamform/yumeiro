@@ -85,7 +85,7 @@ internal fun TranslateSheet(s: MangaTranslate.Settings, sourceLang: String?, sty
     val onChange = act.onChange
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = act.onDismiss,
-        confirmButton = { TextButton(onClick = act.onDismiss, modifier = Modifier.testTag("tl_done")) { Text(tr(R.string.done, "Done")) } },
+        confirmButton = { TextButton(onClick = act.onDismiss, modifier = Modifier.testTag("tl_done")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.done, "Done")) } },
         title = { Text(tr(R.string.translate_pages, "Translate pages")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).testTag("tl_sheet")) {

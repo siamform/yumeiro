@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">Android zal vragen om Yumeiro toestemming te geven om updates te installeren. Dit is slechts eenmalig nodig.</string>
     <string name="later">Later</string>
     <string name="update_didnt_finish">Update niet voltooid</string>
-    <string name="close">Sluiten</string>
     <string name="retry">Opnieuw proberen</string>
     <string name="bug_fixes_and_improvements">Foutoplossingen en verbeteringen.</string>
     <string name="downloaded">gedownload</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">Repository-pagina</string>
     <string name="update">Updaten</string>
     <string name="manage">Beheren</string>
-    <string name="see_all">Alles weergeven</string>
     <string name="search_all_sources">Alle bronnen doorzoeken</string>
     <string name="browse_everything_on">Blader door alles op %1$s</string>
     <string name="youre_all_caught_up_on">Je bent helemaal bij met %1$s</string>
-    <string name="done">Gereed</string>
     <string name="the_page_stopped_responding_close_this">De pagina reageert niet meer. Sluit deze en probeer het opnieuw.</string>
     <string name="opening">Openen van %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Advertenties en pop-ups worden geblokkeerd.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">Jouw boekenplank</string>
     <string name="manga_comics">Manga &amp; strips</string>
     <string name="read_from_mihon_aniyomi_and_javascript">Lees van Mihon, Aniyomi en JavaScript-bronnen</string>
-    <string name="good_to_know">Goed om te weten</string>
-    <string name="heads_up">Let op</string>
-    <string name="cant_be_undone">Kan niet ongedaan worden gemaakt</string>
     <string name="open_player">Speler openen</string>
     <string name="stop_and_close_player">Speler stoppen en sluiten</string>
     <string name="tracks">Tracks</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">Ja ★</string>
     <string name="reading_2">Lezen…</string>
     <string name="refine">Verfijnen</string>
-    <string name="important">Belangrijk</string>
     <string name="automatic">Automatisch</string>
     <string name="phone_tablet">Telefoon &amp; tablet</string>
     <string name="your_mixes_live_here">Je mixen staan hier</string>

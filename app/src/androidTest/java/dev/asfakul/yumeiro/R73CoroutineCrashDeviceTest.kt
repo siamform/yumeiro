@@ -70,7 +70,7 @@ class R73CoroutineCrashDeviceTest {
             assertTrue("c: no crash report", report?.file?.readText().orEmpty().contains("r73 coroutine crash on purpose"))
             val title = ctx.getString(R.string.crash_recovery_title)
             assertTrue("c: recovery screen not shown", device.wait(Until.hasObject(By.text(title)), 15_000))
-            device.findObject(By.text(ctx.getString(R.string.close)))?.click()
+            device.findObject(By.text(ctx.getString(dev.asfakul.yumeiro.designsystem.R.string.close)))?.click()
             device.wait(Until.gone(By.text(title)), 10_000)
             log("RESULT PASS")
         }

@@ -36,7 +36,8 @@ class GlassTierTest {
     }
 
     @Test fun sheetBlursItsCopyOnceNotEveryFrame() {
-        val src = File("src/main/java/dev/asfakul/yumeiro/ui/components/YuSheet.kt").readText()
+        // Restructure P2-23c-2: YuSheet is in :core-android-design-system (same package).
+        val src = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/components/YuSheet.kt").readText()
         val body = src.substring(src.indexOf("private fun Modifier.frostBackdrop("))
         // The last onDrawBehind is the per-frame draw (the first one is the plain fallback before a snapshot exists).
         val end = body.indexOf("drawRect(fill)")

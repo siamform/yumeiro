@@ -1563,7 +1563,7 @@ private fun MangaReaderSettingsSheet(
     }
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("reader_settings_done")) { Text(stringResource(R.string.done)) } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("reader_settings_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
         title = { Text(tr(R.string.reader_settings, "Reader settings")) },
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).testTag("reader_settings_sheet")) {

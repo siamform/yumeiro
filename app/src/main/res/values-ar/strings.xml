@@ -22,7 +22,6 @@
     <string name="android_will_ask_you_to_allow">سيطلب منك Android السماح لـ Yumeiro بتثبيت التحديثات. يلزم ذلك مرة واحدة فقط.</string>
     <string name="later">لاحقًا</string>
     <string name="update_didnt_finish">لم يكتمل التحديث</string>
-    <string name="close">إغلاق</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="bug_fixes_and_improvements">إصلاح أخطاء وتحسينات.</string>
     <string name="downloaded">تم التنزيل</string>
@@ -35,11 +34,9 @@
     <string name="repository_page">صفحة المستودع</string>
     <string name="update">تحديث</string>
     <string name="manage">إدارة</string>
-    <string name="see_all">عرض الكل</string>
     <string name="search_all_sources">البحث في كل المصادر</string>
     <string name="browse_everything_on">تصفّح كل شيء على %1$s</string>
     <string name="youre_all_caught_up_on">لقد شاهدت كل شيء على %1$s</string>
-    <string name="done">تم</string>
     <string name="the_page_stopped_responding_close_this">توقفت الصفحة عن الاستجابة. أغلقها وحاول مرة أخرى.</string>
     <string name="opening">جارٍ فتح %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">يتم حظر الإعلانات والنوافذ المنبثقة لك.</string>
@@ -3066,9 +3063,6 @@
     <string name="your_shelf">رفّك</string>
     <string name="manga_comics">المانغا والقصص المصورة</string>
     <string name="read_from_mihon_aniyomi_and_javascript">اقرأ من مصادر Mihon وAniyomi وJavaScript</string>
-    <string name="good_to_know">من المفيد معرفته</string>
-    <string name="heads_up">تنبيه</string>
-    <string name="cant_be_undone">لا يمكن التراجع عنه</string>
     <string name="open_player">فتح المشغل</string>
     <string name="stop_and_close_player">إيقاف المشغل وإغلاقه</string>
     <string name="tracks">المقاطع</string>
@@ -3918,7 +3912,6 @@
     <string name="yes">نعم ★</string>
     <string name="reading_2">جارٍ القراءة…</string>
     <string name="refine">تحسين النتائج</string>
-    <string name="important">مهم</string>
     <string name="automatic">تلقائي</string>
     <string name="phone_tablet">الهاتف والجهاز اللوحي</string>
     <string name="your_mixes_live_here">مزيجاتك موجودة هنا</string>
