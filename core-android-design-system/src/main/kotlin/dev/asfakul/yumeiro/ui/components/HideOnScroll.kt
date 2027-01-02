@@ -47,8 +47,8 @@ import kotlin.math.roundToInt
 @Stable
 class HideOnScrollState {
     /** Height of the bar in px (measured). */
+    // Restructure P2-23a: the setter and [consume] are public, :app's tests (GroupLShellTest, HideOnScrollKeyTest) use them.
     var heightPx by mutableIntStateOf(0)
-        internal set
     /** 0 = fully shown, -[heightPx] = fully hidden. */
     var offsetPx by mutableFloatStateOf(0f)
         internal set
@@ -91,7 +91,7 @@ class HideOnScrollState {
         if (newHeight > 0) offsetPx = -lastFraction * newHeight
     }
 
-    internal fun consume(dy: Float): Float {
+    fun consume(dy: Float): Float {
         val h = heightPx.toFloat()
         if (h <= 0f || dy == 0f) return 0f
         val old = offsetPx

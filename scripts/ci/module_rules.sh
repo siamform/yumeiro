@@ -44,7 +44,16 @@ for m in core-*; do
   fi
   case "$m" in
     core-android-*)
-      if hits=$(grep -rnE '^import dev\.asfakul\.yumeiro\.ui\.' "$m/src/main"); then
+      # Restructure P2-23a (rebuild features/ui.md P2-23): the design system holds ui.theme / ui.motion /
+      # ui.components itself, so an import of a ui.* package the module declares is its own code, not app UI.
+      # Only those exact packages are allowed; every other ui.* import still fails (and Gradle would not resolve
+      # an :app class of the same package anyway).
+      own=$(grep -rhoE '^package dev\.asfakul\.yumeiro\.ui(\.[a-z0-9_]+)+' "$m/src/main" 2>/dev/null | sed 's/^package //' | sort -u || true)
+      if hits=$(grep -rnE '^import dev\.asfakul\.yumeiro\.ui\.' "$m/src/main" | while IFS= read -r h; do
+          imp=${h#*:import }; imp=${imp%% *}; pkg=${imp%.*}
+          # A here-string, not a pipe: under pipefail, `grep -q` quitting early could fail printf (SIGPIPE).
+          grep -qxF "$pkg" <<<"$own" || printf '%s\n' "$h"
+        done | grep .); then
         echo "::error::$m must not import app UI:"; echo "$hits"; fail=1
       fi
       continue ;;

@@ -45,6 +45,15 @@ Motion (restructure P2-22b, rebuild features/ui.md P2-22), moved from `app/ui/mo
 - `MotionHooks` is what motion needs from the app, set in `MTApplication.onCreate` next to `ThemeHooks` (P2-22a):
   `isHot` (the heat level is not COOL) and `isDebugBuild` (`BuildConfig.DEBUG`).
 
+Components (restructure P2-23a, rebuild features/ui.md P2-23), the 28 pure files of `app/ui/components` moved with
+`git mv` in the same package `dev.asfakul.yumeiro.ui.components` (they use only the theme, motion, each other and the
+two core modules): `A11yLabel`, `AdaptiveLogo`, `AfterFirstFrame`, `Artwork`, `AtLeastColumns`, `ChapterSwipe`,
+`Entrance`, `FloatingPlayerArea`, `GlassButtons`, `HideOnScroll`, `Kana`, `LifecycleState`, `LogoUrls`,
+`ModeSwitcher`, `Motion`, `PageChrome`, `PageSwap`, `Pills`, `ShaderPrewarm`, `SpaceSeal`, `StagedList`, `TabItems`,
+`TabSearch`, `TabSwipe`, `YuIcon`, `YuMark`, `YuTabs`, `YumixLogo`. Four members the app uses became public
+(`drawVinylRings`, `Kana.containsWord`, `HideOnScrollState.consume` and its `heightPx` setter, the `ShaderPrewarm.stepsDrawn`
+setter). The components that need app resources, settings or features stay in the app for now.
+
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`
 200 in 49 files (`ui/motion` excluded). Counts are matches (`rg -o`), not lines, in `app/src/main/java`. The lint rule that blocks new hard-coded values (ADR-0005 decision 3) is not added yet.

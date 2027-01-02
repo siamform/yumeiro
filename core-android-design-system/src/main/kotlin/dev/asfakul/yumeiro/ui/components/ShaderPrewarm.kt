@@ -56,8 +56,8 @@ object ShaderPrewarm {
     const val TAG = "shader_prewarm"
 
     /** Steps drawn so far in this process (tests and logs). */
+    // Restructure P2-23a: the setter is public, ShaderPrewarmTest (in :app) resets it.
     @Volatile var stepsDrawn = 0
-        internal set
 
     internal fun DrawScope.drawStep(step: Int, image: ImageBitmap?) {
         val c = Color(0x08FFFFFF) // almost transparent: the colour is a uniform, the GPU program is the same

@@ -15,6 +15,8 @@ import java.io.File
 /** r43 size audit: one app icon at AnymeX / Zangetsu's 20 dp on compact phones, 24 dp on TV / standard. */
 class R43IconSizeTest {
     private val main = File("src/main/java/dev/asfakul/yumeiro").takeIf { it.exists() } ?: File("app/src/main/java/dev/asfakul/yumeiro")
+    // Restructure P2-23a: YuIcon.kt is in :core-android-design-system (same package); the walk reads every module.
+    private val components = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/components")
 
     @Test fun a_defaultGlyphMatchesBenchmarks() {
         assertEquals(20.dp, YuIconDefaults.size(compact = true))
@@ -23,7 +25,7 @@ class R43IconSizeTest {
 
     /** Every phone screen draws its icons through the app icon, never Material's 24 dp default directly. */
     @Test fun b_noScreenUsesMaterialIconDirectly() {
-        val offenders = main.walkTopDown().filter { it.isFile && it.extension == "kt" && it.name != "YuIcon.kt" }
+        val offenders = dev.asfakul.yumeiro.testing.SourceTree.kotlinFiles().filter { it.name != "YuIcon.kt" }
             .filter { f ->
                 val t = f.readText()
                 t.contains(Regex("^import androidx\\.compose\\.material3\\.Icon$", RegexOption.MULTILINE)) ||
@@ -34,7 +36,7 @@ class R43IconSizeTest {
 
     /** The default is appended after the caller's modifier, so a size the caller set still wins. */
     @Test fun c_callerSizeWins() {
-        val t = File(main, "ui/components/YuIcon.kt").readText()
+        val t = File(components, "YuIcon.kt").readText()
         assertTrue(t.contains("modifier.size(YuIconDefaults.size(UiScale.compact))"))
     }
 

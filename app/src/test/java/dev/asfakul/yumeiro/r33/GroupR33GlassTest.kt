@@ -20,6 +20,8 @@ import java.io.File
 class GroupR33GlassTest {
     private val themes = listOf(Palettes.Dark, Palettes.Light, Palettes.Afterglow, Palettes.Morning, Palettes.Noon, Palettes.Afternoon, Palettes.Evening, Palettes.Midnight)
     private val main = File("src/main/java/dev/asfakul/yumeiro")
+    // Restructure P2-23a: GlassButtons / YuTabs / Pills are in :core-android-design-system (same package).
+    private val components = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/components")
     private fun contrast(a: Color, b: Color): Float {
         val la = a.luminance() + 0.05f; val lb = b.luminance() + 0.05f
         return maxOf(la, lb) / minOf(la, lb)
@@ -38,12 +40,13 @@ class GroupR33GlassTest {
 
     @Test fun b_everyOutlinedButtonIsTheOneGlassButton() {
         val bare = Regex("(?<![\\w.])OutlinedButton\\(")
-        main.walkTopDown().filter { it.extension == "kt" && it.name != "GlassButtons.kt" }.forEach { f ->
+        // P2-23a: every module, not only :app (the moved components stay under the rule).
+        dev.asfakul.yumeiro.testing.SourceTree.kotlinFiles().filter { it.name != "GlassButtons.kt" }.forEach { f ->
             val s = f.readText()
             assertFalse("${f.name} calls Material's OutlinedButton directly", s.contains("androidx.compose.material3.OutlinedButton("))
             if (bare.containsMatchIn(s)) assertTrue("${f.name} must import the glass button", s.contains("import dev.asfakul.yumeiro.ui.components.GlassOutlinedButton as OutlinedButton"))
         }
-        val g = File(main, "ui/components/GlassButtons.kt").readText()
+        val g = File(components, "GlassButtons.kt").readText()
         assertTrue(g.contains("AccentGlass.fill(p)") && g.contains("AccentGlass.rim(p)"))
     }
 
@@ -56,8 +59,8 @@ class GroupR33GlassTest {
             assertTrue("$path uses the glass", s.contains(".glass(yuRound("))
         }
         // Tabs: the segmented track is glass and the selected pill is the accent.
-        val tabs = File(main, "ui/components/YuTabs.kt").readText()
+        val tabs = File(components, "YuTabs.kt").readText()
         assertTrue(tabs.contains("AccentGlass.fill(p)") && tabs.contains("background(p.accent)"))
-        assertTrue(File(main, "ui/components/Pills.kt").readText().contains("else dev.asfakul.yumeiro.ui.theme.AccentGlass.fill(p)"))
+        assertTrue(File(components, "Pills.kt").readText().contains("else dev.asfakul.yumeiro.ui.theme.AccentGlass.fill(p)"))
     }
 }

@@ -81,7 +81,8 @@ fun TrackArtwork(
 }
 
 /** Concentric vinyl grooves from the prototype's large artwork placeholder. */
-internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawVinylRings() {
+// Restructure P2-23a: public, NowPlayingScreen (in :app) draws it.
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawVinylRings() {
     val c = center
     val r = size.minDimension / 2f
     val stroke = Stroke(width = 1.dp.toPx())

@@ -14,7 +14,9 @@ import java.io.File
 
 /** OWN-14: a page closes the way it opened (same length and curve, reversed). */
 class Own14PageMotionTest {
-    private fun src(path: String) = File("src/main/java/dev/asfakul/yumeiro/$path").readText()
+    // Restructure P2-23a: PageSwap.kt is in :core-android-design-system (same package).
+    private val ds = listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }
+    private fun src(path: String) = File(ds, "dev/asfakul/yumeiro/$path").readText()
 
     @Test fun backIsThePushReversed() {
         assertTrue(PageMotion.isSymmetric())

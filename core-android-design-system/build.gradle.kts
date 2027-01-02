@@ -49,6 +49,11 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.compose)
   // Ambient reads poster colours through the app's Coil loader (context.imageLoader); coil core, the same artifact.
   implementation(libs.coil.core)
+  // Restructure P2-23a (features/ui.md P2-23): the 28 pure ui/components files moved here, same package.
+  // AdaptiveLogo / Artwork load images with coil-compose (AsyncImage); Artwork / ChapterSwipe use material
+  // icons (MusicNote, the auto-mirrored arrows). Both are the artifacts :app already ships, so nothing new reaches the APK.
+  implementation(libs.coil.compose)
+  implementation(libs.androidx.compose.material.icons.extended)
   // LiquidGlass picks its tier from DeviceClass.lowEnd; ThemeSettings / DreamBackdrop / AccentTone label with tr().
   implementation(project(":core-android-performance"))
   implementation(project(":core-android-l10n"))

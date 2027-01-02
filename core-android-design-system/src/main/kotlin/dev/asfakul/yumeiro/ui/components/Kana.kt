@@ -90,7 +90,8 @@ object Kana {
      * changes. Now a plain word-boundary scan (same semantics: the key must not touch an a–z letter)
      * plus a small LRU of results.
      */
-    internal fun containsWord(text: String, key: String): Boolean {
+    // Restructure P2-23a: public, KanaAndCachesTest (in :app) checks it.
+    fun containsWord(text: String, key: String): Boolean {
         var from = 0
         while (true) {
             val i = text.indexOf(key, from)
