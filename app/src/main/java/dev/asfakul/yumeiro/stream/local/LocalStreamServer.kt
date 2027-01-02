@@ -21,24 +21,6 @@ import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Bytes that are still arriving (a Telegram file TDLib downloads, a torrent's pieces). [read] blocks until bytes at
- * [position] exist, returns -1 at the end and throws [IOException] when they won't come (timeout, closed, removed).
- */
-interface ByteSource {
-    /** Total size in bytes; must be known (Telegram and torrents both know it up front). */
-    val length: Long
-    val mimeType: String
-    fun read(position: Long, buffer: ByteArray, offset: Int, count: Int): Int
-    /** The player left this position (seek, close): stop fetching for it. Optional. */
-    fun release(position: Long) {}
-    /**
-     * R28-05: a new connection starts at [start] on the calling thread. Sources that can fetch only one place at a
-     * time (TDLib) let the newest connection steer and stop older, abandoned ones from pulling the download back.
-     */
-    fun begin(start: Long) {}
-}
-
-/**
  * F-02 / ADR-052 (and B-31 later): a tiny HTTP/1.1 server on 127.0.0.1 that serves a [ByteSource] with Range
  * support, so Yumeiro's player, external players (F-07) and downloads all read a Telegram video like any
  * web file. Each source gets an unguessable path (`/s/<128-bit token>`), so other apps on the phone can't list or
