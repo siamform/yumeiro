@@ -2,8 +2,8 @@
 // same package dev.asfakul.yumeiro.online, so no caller changed an import and the baseline profile keeps its names:
 // OnlineModels.kt (OnlineKind … LinkEvent), TitleDedupe (a title's identity across extensions) and ReleaseTags (the
 // poster tags), with ReleaseTags' 2 labels. P2-24d: ExtensionModels.kt (the extension data model and repository
-// parsing), ExtensionProfileFlags and ShortDramaWords (from sources.drama.YumeiroDrama). The pure rule objects join it
-// in later slices.
+// parsing), ExtensionProfileFlags and ShortDramaWords (from sources.drama.YumeiroDrama). P2-24e: the pure rule objects
+// RepoOrderRules (from ExtensionSettingsStores.kt) and RangeResume (package online.download, from DownloadWorker.kt).
 // An Android-only core module (core-android-*): it may use Android APIs and depend on core-* / core-android-* modules
 // only; no pure core-* module may depend on it. scripts/ci/module_rules.sh enforces both rules. AGP 9 compiles Kotlin.
 plugins {

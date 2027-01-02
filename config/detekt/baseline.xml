@@ -43,7 +43,7 @@
     <ID>ComplexCondition:DownloadTracks.kt$DownloadTracks$code.substringBefore('-').length in 2..3 &amp;&amp; code.split('-').all { p -&gt; p.isNotEmpty() &amp;&amp; p.all { it.isLetterOrDigit() } } &amp;&amp; code.substringBefore('-').all { it.isLetter() }</ID>
     <ID>ComplexCondition:DownloadWorker.kt$DownloadWorker$!diskFull &amp;&amp; e is IOException &amp;&amp; e !is HttpStatus &amp;&amp; e !is NoLink &amp;&amp; runAttemptCount &lt; 3</ID>
     <ID>ComplexCondition:DownloadWorker.kt$DownloadWorker$item.kind == OnlineDownloads.Kind.EPISODE &amp;&amp; (item.url.isBlank() || item.fileName.isBlank() || runAttemptCount &gt; 0)</ID>
-    <ID>ComplexCondition:DownloadWorker.kt$RangeResume$knownTotal != null &amp;&amp; knownTotal &gt; 0 &amp;&amp; crTotal != null &amp;&amp; crTotal != knownTotal</ID>
+    <ID>ComplexCondition:RangeResume.kt$RangeResume$knownTotal != null &amp;&amp; knownTotal &gt; 0 &amp;&amp; crTotal != null &amp;&amp; crTotal != knownTotal</ID>
     <ID>ComplexCondition:DramaHealth.kt$DramaHealth$state == State.DOWN &amp;&amp; !refusedHard &amp;&amp; !hostGone &amp;&amp; !(hung &amp;&amp; !busy &amp;&amp; !local)</ID>
     <ID>ComplexCondition:ElementBlocker.kt$ElementBlocker$s.any { it == '{' || it == '}' || it == ';' || it == '&lt;' || it == '\\' || it == '\n' || it == '@' }</ID>
     <ID>ComplexCondition:EpgGuide.kt$EpgGuide$off.length == 5 &amp;&amp; (off[0] == '+' || off[0] == '-') &amp;&amp; off.substring(1).all { it.isDigit() }</ID>
@@ -1848,7 +1848,7 @@
     <ID>ReturnCount:DownloadTracks.kt$DownloadTracks$fun sameLanguage(label: String, want: String): Boolean</ID>
     <ID>ReturnCount:DownloadWorker.kt$DownloadWorker$private suspend fun indexForSeeking(id: String, part: File, bytes: Long, onExt: (String) -&gt; Unit): Long</ID>
     <ID>ReturnCount:DownloadWorker.kt$DownloadWorker$private suspend fun run(id: String): Result</ID>
-    <ID>ReturnCount:DownloadWorker.kt$RangeResume$fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action</ID>
+    <ID>ReturnCount:RangeResume.kt$RangeResume$fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action</ID>
     <ID>ReturnCount:DramaHealth.kt$DramaHealth$fun isDown(c: DramaCatalog, platform: String?): Boolean</ID>
     <ID>ReturnCount:DramaHealth.kt$DramaHealth$suspend fun check(c: DramaCatalog, platform: DramaPlatform, shows: List&lt;DramaShow&gt;, waitMs: Long = 12_000L): State</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>

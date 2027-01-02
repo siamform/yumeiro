@@ -2,7 +2,8 @@
 
 Responsibility: the online models the screens and the online engine share (no extension objects in screens). Restructure
 P2-24c, online contract step 1 (the rebuild's features/online.md), moved unchanged from `:app` in the same package
-`dev.asfakul.yumeiro.online`, so no caller changed an import.
+`dev.asfakul.yumeiro.online` (`RangeResume` in its own `dev.asfakul.yumeiro.online.download`), so no caller changed an
+import.
 
 - `OnlineModels.kt`: `OnlineKind`, `OnlineItem`, `OnlineRow`, `OnlinePage`, `OnlineEpisode`, `OnlineSeason`,
   `OnlineDetail`, `OnlineCast`, `OnlineNextAiring`, `OnlineLink`, `OnlineSubtitle`, `SkipKind`, `OnlineDrm`, `LinkEvent`
@@ -16,9 +17,12 @@ P2-24c, online contract step 1 (the rebuild's features/online.md), moved unchang
 - `ExtensionProfileFlags` (P2-24d): each profile's on/off and auto-update switches for installed extensions.
 - `ShortDramaWords` (P2-24d): the short-drama words (`SHORT_DRAMA`, `isShortDrama`), moved unchanged from
   `sources.drama.YumeiroDrama`, which keeps both names as delegates; `ExtensionFormats.withShortDrama` reads them here.
+- `RepoOrderRules` (P2-24e): the user's repository order (`ordered`, `moved`), from `ExtensionSettingsStores.kt`.
+- `download/RangeResume.kt` (P2-24e, package `dev.asfakul.yumeiro.online.download`): what to do with the answer to a
+  `Range: bytes=have-` request (`decide`, `Action`), from `download/DownloadWorker.kt`.
 
 Made public in the move (they were `internal`, and `:app` uses them): `OnlineItem.titleKey`, `OnlineLink.rank`,
-`TitleDedupe.compute`; P2-24d: `ExtensionProfileFlags`, `strings()`, `optStringOrNull`.
+`TitleDedupe.compute`; P2-24d: `ExtensionProfileFlags`, `strings()`, `optStringOrNull`; P2-24e: `RangeResume`.
 
 Dependencies: `:core-streams-model` (api: `OnlineDrm.scheme` is a `DrmScheme`), `:core-android-l10n` (`tr`), and the
 CloudStream library compile-only without its dependencies (`OnlineLink.raw` is an `ExtractorLink`; `:app` brings the
