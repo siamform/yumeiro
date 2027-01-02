@@ -12,14 +12,15 @@ package dev.asfakul.yumeiro.backup
  * BackupRegistryGuardTest fails the build when code opens a file that is in neither [PREFS] nor [DEVICE_ONLY_PREFS].
  *
  * Decision (agent, prompt 031): [PREFS] and [FILES] are exactly what backups held before the fix, so no backup loses
- * anything; moving a file between the lists is a separate, reviewed change. A restore still takes every file that
- * isn't device-only (an older backup, or another phone's extension files, must keep restoring).
+ * anything; moving a file between the lists is a separate, reviewed change (so far: "cloud_alerts", NT-02). A restore
+ * still takes every file that isn't device-only (an older backup, or another phone's extension files, must keep
+ * restoring).
  */
 internal object BackupRegistry {
     /** Preference files a backup carries (names without the "@p<id>" profile suffix). */
     val PREFS: Set<String> = setOf(
         "access_ladder", "activity_log", "app_feed", "audio_stories", "auto_download", "background_work", "blacksource",
-        "browser_check", "cloud_alerts", "data_cache", "discord_presence", "discovery_state", "download_settings",
+        "browser_check", "data_cache", "discord_presence", "discovery_state", "download_settings",
         "episode_seen", "ext_languages", "extension_order", "extension_popups", "feature_flags", "feature_switches",
         "genre_memory", "home_layout", "home_servers", "intel_ai", "library_order", "live_tv", "local_library",
         "lyrics_online", "manga_home", "manga_reader", "manga_scanlators_v1", "mt_appearance", "mt_language",
@@ -60,6 +61,10 @@ internal object BackupRegistry {
         "mt_oauth_guard", "yt_account", "site_logins", "telegram_account", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS,
         // r58 item 33: the WireGuard config holds a private key; it stays on this device.
         dev.asfakul.yumeiro.network.YuWireGuard.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
+        // NT-02 (prompt 031): this device's cloud-alert registration (fingerprint, sync time, retry timer) and its AniList
+        // id cache, keyed by the bookmark ("api|url") of every profile that was ever open. In a backup made from one
+        // profile it named the titles other profiles follow; it is rebuilt here a few lookups per run.
+        "cloud_alerts",
     )
 
     // r55 item 27: sealed Telegram / YTG Cloud secrets (api hash, TDLib database keys, cloud passphrases). They only open
