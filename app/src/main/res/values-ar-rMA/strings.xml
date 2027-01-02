@@ -199,7 +199,6 @@
     <string name="create_new_playlist">صاوب بلاي ليست جديدة</string>
     <string name="couldnt_add_this_link">ما قدرناش نزيدو هاد الرابط.</string>
     <string name="native_crash">عطل في النظام</string>
-    <string name="commute_or_kitchen_quiet_parts_come">أثناء التنقل أو في المطبخ: يتم رفع مستوى الأجزاء الهادئة تلقائياً</string>
     <string name="scaled_by_yumeiro_uses_less_gpu">تم تغيير الحجم بواسطة Yumeiro (استهلاك أقل لـ GPU، بنفس البيانات)</string>
     <string name="studio_master_lossless_files_play_bit">يتم تشغيل ملفات الاستوديو الأصلية (Lossless) بدقة بت ببت</string>
     <string name="settings_is_now_grouped_by_subject">"أصبحت الإعدادات مجمّعة حسب الموضوع: أنت، والفيديو، والموسيقى، والتنزيلات والمكتبة، والمصادر والحسابات، والنظام."</string>

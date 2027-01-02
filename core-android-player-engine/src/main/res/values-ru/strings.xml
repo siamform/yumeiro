@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-ru). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Ошибка воспроизведения</string>
+    <string name="cant_find_the_server">Не удается найти сервер</string>
+    <string name="connection_timed_out">Время ожидания соединения истекло</string>
+    <string name="sign_in_required_http_401">Требуется вход (HTTP 401)</string>
+    <string name="access_denied_http_403">Доступ запрещен (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Слишком много запросов (HTTP 429)</string>
+    <string name="noisy_place">Шумное место</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Поездка или кухня: тихие моменты станут слышнее</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Прямой эфир постоянно отстает</string>
+    <string name="the_connection_is_too_slow_to">Соединение слишком медленное для этого прямого эфира. Попробуйте снизить качество или использовать более быструю сеть.</string>
+    <string name="looking_up_the_server_again">Повторный поиск сервера</string>
+    <string name="the_streams_host_couldnt_be_resolved">Системный DNS не смог разрешить хост потока. Включите альтернативный DNS (Cloudflare 1.1.1.1, Quad9 или Google) в Настройки → Сеть — он используется только при сбоях системного DNS — затем повторите попытку.</string>
+    <string name="connection_timed_out_reconnecting">Время ожидания истекло — переподключение</string>
+    <string name="connection_lost_reconnecting">Соединение потеряно — переподключение</string>
+    <string name="connection_problem">Проблема с соединением</string>
+    <string name="the_stream_couldnt_be_reached_after">Не удалось подключиться к потоку после 3 попыток. Проверьте соединение; если поток работает в другом месте, возможно, сервер блокирует эту сеть.</string>
+    <string name="protected_stream_drm">Защищенный поток (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">Сервер лицензий отказал в воспроизведении, или устройство не может расшифровать поток. Потоки с DRM работают только при наличии URL лицензии или ключей ClearKey, на использование которых у вас есть разрешение; Yumeiro не обходит DRM.</string>
+    <string name="unsupported_stream_format">Неподдерживаемый формат потока</string>
+    <string name="audio_output_stopped_restarting">Вывод аудио остановлен — перезапуск</string>
+    <string name="audio_output_failed">Ошибка вывода аудио</string>
+    <string name="the_audio_couldnt_play_on_this">Не удалось воспроизвести аудио через динамики или наушники этого устройства. Переподключите наушники или переключите устройство вывода аудио, затем повторите попытку.%1$s</string>
+    <string name="file_or_stream_not_found">Файл или поток не найден</string>
+    <string name="the_file_was_moved_or_deleted_2">Файл был перемещен или удален, либо ссылка на поток больше не существует. Просканируйте файлы заново или получите новую ссылку.%1$s</string>
+    <string name="cant_open_this_file">Не удалось открыть файл</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">У Yumeiro нет разрешения на чтение этого файла. Выберите его снова в файловом менеджере или предоставьте доступ к папке.%1$s</string>
+    <string name="insecure_link_blocked">Небезопасная ссылка заблокирована</string>
+    <string name="this_stream_uses_plain_http_which">Этот поток использует обычный http, который не поддерживается этим устройством. Используйте https-ссылку, если она есть у провайдера.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Не удалось перемотать поток</string>
+    <string name="the_server_cant_jump_to_that">Сервер не может перейти к этой позиции. Попробуйте начать сначала или выберите другой источник.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">Плеер неожиданно остановился. Повторите попытку; если это повторяется, попробуйте другое качество или источник.%1$s</string>
+    <string name="unsupported_video_format">Неподдерживаемый видеоформат</string>
+    <string name="this_devices_hardware_decoders_could_not">Аппаратные декодеры этого устройства не смогли воспроизвести файл, или медиапоток поврежден.</string>
+    <string name="try_another_quality_or_source">Попробуйте другое качество или источник.</string>
+    <string name="the_server_asked_for_authorization_add">Сервер запросил авторизацию. Добавьте заголовок Cookie или Authorization, предоставленный провайдером, в разделе Поток → Заголовки и DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Доступ запрещен — получение новой ссылки</string>
+    <string name="stream_link_expired_refreshing">Ссылка на поток истекла — обновление</string>
+    <string name="the_server_refused_the_stream_the">Сервер отказал в доступе к потоку. Возможно, истек токен ссылки, хосту требуются свои заголовки Referer / Origin / User-Agent / Cookie, или поток ограничен для некоторых стран. Получите новую ссылку или добавьте заголовки в разделе Поток → Заголовки и DRM. Yumeiro не обходит географические блокировки или ограничения доступа.</string>
+    <string name="stream_not_found_http">Поток не найден (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">Поток офлайн или ссылка истекла. Получите новую ссылку или обновите плейлист.</string>
+    <string name="the_server_keeps_rate_limiting_this">Сервер ограничивает частоту запросов к этому потоку. Попробуйте через несколько минут.</string>
+    <string name="unavailable_in_your_region_http_451">Недоступно в вашем регионе (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">Провайдер блокирует этот контент здесь по юридическим или лицензионным причинам. Yumeiro не обходит региональные ограничения.</string>
+    <string name="server_error_retrying">Ошибка сервера %1$s — повтор</string>
+    <string name="server_error_http">Ошибка сервера (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">Сервер потока постоянно выдает ошибку. Попробуйте позже.</string>
+    <string name="the_server_answered_with_http_and">Сервер ответил HTTP %1$s, поток не может быть загружен.</string>
+    <string name="switching_to_the_software_decoder">Переключение на программный декодер</string>
+    <string name="set_video_decoder_to_software_in">Установите видеодекодер на «Программный» в Настройки › Качество видео и воспроизведение, или попробуйте другое качество или источник.</string>
+</resources>

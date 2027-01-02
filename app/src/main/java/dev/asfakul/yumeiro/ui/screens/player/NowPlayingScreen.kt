@@ -265,7 +265,7 @@ fun NowPlayingScreen(
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            playbackState.errorMessage ?: tr(R.string.playback_error, "Playback error"),
+                            playbackState.errorMessage ?: tr(dev.asfakul.yumeiro.player.engine.R.string.playback_error, "Playback error"),
                             style = MaterialTheme.typography.bodySmall, color = dev.asfakul.yumeiro.ui.theme.OnDangerContainerTone
                         )
                         val tip = remember(playbackState.errorMessage) {

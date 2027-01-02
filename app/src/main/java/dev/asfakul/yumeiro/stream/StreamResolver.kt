@@ -456,12 +456,12 @@ object StreamResolver {
             )
             return when (f) {
                 NetworkFailure.DNS -> Resolution.Failed(
-                    tr(R.string.cant_find_the_server, "Can't find the server"),
+                    tr(dev.asfakul.yumeiro.player.engine.R.string.cant_find_the_server, "Can't find the server"),
                     if (dns.usesAlternative) "$host couldn't be resolved by the system DNS or ${dns.provider.label}. Check the address and your connection."
                     else tr(R.string.couldnt_be_resolved_by_the_system, "%1\$s couldn't be resolved by the system DNS. Check the address, or turn on an alternative DNS (Cloudflare 1.1.1.1, Quad9 or Google) in Settings → Network, which is used only when the system DNS fails.", host),
                     suggestDns = !dns.usesAlternative,
                 )
-                NetworkFailure.TIMEOUT -> Resolution.Failed(tr(R.string.connection_timed_out, "Connection timed out"), tr(R.string.didnt_answer_in_time_the_server, "%1\$s didn't answer in time. The server may be overloaded or blocked on this network; try again later or on another network.", host))
+                NetworkFailure.TIMEOUT -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.connection_timed_out, "Connection timed out"), tr(R.string.didnt_answer_in_time_the_server, "%1\$s didn't answer in time. The server may be overloaded or blocked on this network; try again later or on another network.", host))
                 NetworkFailure.CONNECTION -> Resolution.Failed(tr(R.string.cant_connect, "Can't connect"), tr(R.string.the_connection_to_was_refused_or, "The connection to %1\$s was refused or unreachable. The stream may be offline, or the port may be blocked on this network.", host))
                 NetworkFailure.TLS -> Resolution.Failed(tr(R.string.secure_connection_failed, "Secure connection failed"), "The HTTPS certificate of $host couldn't be verified (${p.failureMessage}). Yumeiro only trusts valid system certificates.")
                 NetworkFailure.OTHER -> Resolution.Failed(tr(R.string.network_error, "Network error"), p.failureMessage ?: tr(R.string.the_link_couldnt_be_opened, "The link couldn't be opened."))
@@ -469,10 +469,10 @@ object StreamResolver {
         }
         return when (p.status) {
             in 200..299 -> null
-            401 -> Resolution.Failed(tr(R.string.sign_in_required_http_401, "Sign-in required (HTTP 401)"), "$host requires authorization${p.wwwAuthenticate?.let { " (${it.substringBefore(' ')})" }.orEmpty()}. Add the Cookie or Authorization header the provider gave you under Headers & DRM.")
-            403 -> Resolution.Failed(tr(R.string.access_denied_http_403, "Access denied (HTTP 403)"), forbiddenAdvice(request))
+            401 -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.sign_in_required_http_401, "Sign-in required (HTTP 401)"), "$host requires authorization${p.wwwAuthenticate?.let { " (${it.substringBefore(' ')})" }.orEmpty()}. Add the Cookie or Authorization header the provider gave you under Headers & DRM.")
+            403 -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.access_denied_http_403, "Access denied (HTTP 403)"), forbiddenAdvice(request))
             404, 410 -> Resolution.Failed("Stream not found (HTTP ${p.status})", tr(R.string.the_stream_is_offline_or_the, "The stream is offline or the link has expired. Get a fresh link from the provider or refresh the playlist."))
-            429 -> Resolution.Failed(tr(R.string.too_many_requests_http_429, "Too many requests (HTTP 429)"), "$host is rate-limiting requests${p.retryAfterSeconds?.let { "; it asks to wait ${it}s" }.orEmpty()}. Try again later.")
+            429 -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.too_many_requests_http_429, "Too many requests (HTTP 429)"), "$host is rate-limiting requests${p.retryAfterSeconds?.let { "; it asks to wait ${it}s" }.orEmpty()}. Try again later.")
             451 -> Resolution.Failed(tr(R.string.unavailable_here_http_451, "Unavailable here (HTTP 451)"), tr(R.string.the_provider_blocks_this_content_in, "The provider blocks this content in your region for legal or licensing reasons. Yumeiro doesn't bypass regional restrictions."))
             in 500..599 -> Resolution.Failed("Server error (HTTP ${p.status})", tr(R.string.had_an_internal_problem_try_again, "%1\$s had an internal problem. Try again in a moment.", host))
             else -> Resolution.Failed("HTTP ${p.status}", "$host answered with HTTP ${p.status}.")

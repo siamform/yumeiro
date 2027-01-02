@@ -27,7 +27,6 @@
     <string name="softer_contrast_lifted_shadows_gentle_colour">Softer contrast, lifted shadows, gentle color</string>
     <string name="bright_mid_tones_warm_and_lush">Bright mid-tones, warm and lush color</string>
     <string name="bold_colour_and_strong_contrast">Bold color and strong contrast</string>
-    <string name="the_licence_server_refused_playback_or">The license server refused playback or this device can\'t decrypt the stream. DRM streams play only with a license URL or ClearKey keys you\'re authorized to use; Yumeiro doesn\'t bypass DRM.</string>
     <string name="battery_usage_allow_background_activity_dont">Battery usage: allow background activity (Don\'t optimize)</string>
     <string name="battery_not_optimised">Battery not optimized</string>
     <string name="let_yumeiro_skip_battery_optimisation">Let Yumeiro skip battery optimization</string>

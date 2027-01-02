@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-in). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Kesalahan pemutaran</string>
+    <string name="cant_find_the_server">Tidak dapat menemukan server</string>
+    <string name="connection_timed_out">Koneksi habis waktu</string>
+    <string name="sign_in_required_http_401">Perlu masuk (HTTP 401)</string>
+    <string name="access_denied_http_403">Akses ditolak (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Terlalu banyak permintaan (HTTP 429)</string>
+    <string name="noisy_place">Tempat berisik</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Perjalanan atau dapur: bagian senyap akan diperjelas</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Siaran langsung terus tertinggal</string>
+    <string name="the_connection_is_too_slow_to">Koneksi terlalu lambat untuk mengikuti siaran langsung ini. Coba kualitas lebih rendah atau jaringan yang lebih cepat.</string>
+    <string name="looking_up_the_server_again">Mencari ulang server</string>
+    <string name="the_streams_host_couldnt_be_resolved">Host siaran tidak dapat diselesaikan oleh DNS sistem. Nyalakan DNS alternatif (Cloudflare 1.1.1.1, Quad9, atau Google) di Pengaturan → Jaringan — hanya digunakan saat DNS sistem gagal — lalu coba lagi.</string>
+    <string name="connection_timed_out_reconnecting">Koneksi habis waktu — menghubungkan ulang</string>
+    <string name="connection_lost_reconnecting">Koneksi terputus — menghubungkan ulang</string>
+    <string name="connection_problem">Masalah koneksi</string>
+    <string name="the_stream_couldnt_be_reached_after">Siaran tidak dapat dijangkau setelah 3 percobaan. Periksa koneksi Anda; jika siaran berfungsi di tempat lain, server mungkin memblokir jaringan ini.</string>
+    <string name="protected_stream_drm">Siaran dilindungi (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">Server lisensi menolak pemutaran atau perangkat ini tidak dapat mendekripsi siaran. Siaran DRM hanya dapat diputar dengan URL lisensi atau kunci ClearKey yang berhak Anda gunakan; Yumeiro tidak melewati DRM.</string>
+    <string name="unsupported_stream_format">Format siaran tidak didukung</string>
+    <string name="audio_output_stopped_restarting">Output audio berhenti — memulai ulang</string>
+    <string name="audio_output_failed">Output audio gagal</string>
+    <string name="the_audio_couldnt_play_on_this">Audio tidak dapat diputar di speaker atau headset perangkat ini. Sambungkan kembali headset atau alihkan output audio, lalu coba lagi.%1$s</string>
+    <string name="file_or_stream_not_found">File atau siaran tidak ditemukan</string>
+    <string name="the_file_was_moved_or_deleted_2">File dipindahkan atau dihapus, atau tautan siaran sudah tidak ada. Pindai ulang file Anda atau dapatkan tautan baru.%1$s</string>
+    <string name="cant_open_this_file">Tidak dapat membuka file ini</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro tidak diizinkan membaca file ini. Pilih ulang dari pemilih file, atau izinkan akses ke folder.%1$s</string>
+    <string name="insecure_link_blocked">Tautan tidak aman diblokir</string>
+    <string name="this_stream_uses_plain_http_which">Siaran ini menggunakan http biasa, yang tidak diizinkan oleh perangkat ini. Gunakan tautan https jika penyedia menyediakannya.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Tidak dapat mencari posisi di siaran ini</string>
+    <string name="the_server_cant_jump_to_that">Server tidak dapat melompat ke posisi tersebut. Coba lagi dari awal atau gunakan sumber lain.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">Pemutar berhenti secara tak terduga. Coba lagi; jika terus terjadi, coba kualitas atau sumber lain.%1$s</string>
+    <string name="unsupported_video_format">Format video tidak didukung</string>
+    <string name="this_devices_hardware_decoders_could_not">Dekoder perangkat ini tidak dapat memutar file ini, atau aliran media rusak.</string>
+    <string name="try_another_quality_or_source">Coba kualitas atau sumber lain.</string>
+    <string name="the_server_asked_for_authorization_add">Server meminta otorisasi. Tambahkan header Cookie atau Authorization yang diberikan penyedia di bawah Aliran → Header &amp; DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Akses ditolak — mengambil tautan baru</string>
+    <string name="stream_link_expired_refreshing">Tautan siaran kedaluwarsa — menyegarkan</string>
+    <string name="the_server_refused_the_stream_the">Server menolak siaran. Token tautan mungkin kedaluwarsa, host memerlukan header Referer / Origin / User-Agent / Cookie sendiri, atau siaran dibatasi di beberapa negara. Dapatkan tautan baru atau tambahkan header di bawah Aliran → Header &amp; DRM. Yumeiro tidak melewati pemblokiran geografis atau kontrol akses.</string>
+    <string name="stream_not_found_http">Siaran tidak ditemukan (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">Siaran sedang luring atau tautannya telah kedaluwarsa. Dapatkan tautan baru atau segarkan daftar putar.</string>
+    <string name="the_server_keeps_rate_limiting_this">Server terus membatasi laju siaran ini. Coba lagi dalam beberapa menit.</string>
+    <string name="unavailable_in_your_region_http_451">Tidak tersedia di wilayah Anda (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">Penyedia memblokir konten ini di sini karena alasan hukum atau lisensi. Yumeiro tidak melewati pembatasan regional.</string>
+    <string name="server_error_retrying">Kesalahan server %1$s — mencoba lagi</string>
+    <string name="server_error_http">Kesalahan server (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">Server siaran terus gagal. Coba lagi nanti.</string>
+    <string name="the_server_answered_with_http_and">Server merespons dengan HTTP %1$s dan siaran tidak dapat dimuat.</string>
+    <string name="switching_to_the_software_decoder">Beralih ke dekoder perangkat lunak</string>
+    <string name="set_video_decoder_to_software_in">Atur dekoder video ke Perangkat Lunak di Pengaturan › Kualitas video &amp; pemutaran, atau coba kualitas atau sumber lain.</string>
+</resources>

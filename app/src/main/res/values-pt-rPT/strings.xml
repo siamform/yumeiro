@@ -109,11 +109,6 @@
     <string name="wake_up_messages_carry_no_personal">As mensagens de sinal não carregam dados pessoais e o Yumeiro ignora o texto delas. A sua lista e histórico nunca saem do telemóvel.</string>
     <string name="save_loaded_pages_on_the_phone">Guardar páginas carregadas no telemóvel</string>
     <string name="never_in_a_backup_downloaded_videos">"Nunca incluídos no backup: vídeos descarregados, logins de contas (são restritos a este telemóvel) e o bloqueio do app."</string>
-    <string name="the_server_refused_the_stream_the">O servidor recusou a transmissão. O token do link pode ter expirado, o host pode exigir os seus próprios cabeçalhos Referer, Origin, User-Agent ou Cookie, ou a transmissão é limitada a alguns países. Obtenha um link novo ou adicione os cabeçalhos em Transmissão → Cabeçalhos e DRM. O Yumeiro não contorna bloqueios geográficos ou controlos de acesso.</string>
-    <string name="the_stream_is_offline_or_its">A transmissão está offline ou o link expirou. Obtenha um link novo ou atualize a lista de reprodução.</string>
-    <string name="the_server_keeps_rate_limiting_this">O servidor está a limitar os pedidos desta transmissão. Tente novamente daqui a alguns minutos.</string>
-    <string name="switching_to_the_software_decoder">A alternar para o descodificador de software</string>
-    <string name="set_video_decoder_to_software_in">Defina o descodificador de vídeo como Software em Definições › Qualidade de vídeo e reprodução, ou tente outra qualidade ou fonte.</string>
     <string name="floating_player">Leitor flutuante</string>
     <string name="shrink_into_a_small_player_over">Reduzir para um leitor pequeno sobre a aplicação para continuar a navegar (como no YouTube). Sair da aplicação ativa o picture-in-picture</string>
     <string name="atmos_tracks_e_ac_3_joc">As faixas Atmos (E-AC-3 JOC / AC-4) são reproduzidas com som espacial em telemóveis e auscultadores compatíveis</string>

@@ -76,6 +76,8 @@ include(":core-android-image")
 include(":core-android-online-model")
 // Restructure P2-25c: the stream models (StreamRequest, StreamFormat, Sniff, Resolution …; same package as before).
 include(":core-android-streams-model")
+// Restructure P2-27c: the player engine logic (ErrorFacts, RecoveryRouter, the compressor, DubMixer …; same packages as before).
+include(":core-android-player-engine")
 // Restructure P2-13: Chromecast (CastSupport, the Cast subtitle server, SrtToVtt; same package as before).
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).

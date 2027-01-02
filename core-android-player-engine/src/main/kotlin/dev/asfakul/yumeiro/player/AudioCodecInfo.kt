@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.player
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.player.engine.R
 import java.util.Locale
 
 /**

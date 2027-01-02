@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-ar). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">خطأ في التشغيل</string>
+    <string name="cant_find_the_server">تعذّر العثور على الخادم</string>
+    <string name="connection_timed_out">انتهت مهلة الاتصال</string>
+    <string name="sign_in_required_http_401">يلزم تسجيل الدخول (HTTP 401)</string>
+    <string name="access_denied_http_403">تم رفض الوصول (HTTP 403)</string>
+    <string name="too_many_requests_http_429">طلبات كثيرة جدًا (HTTP 429)</string>
+    <string name="noisy_place">مكان صاخب</string>
+    <string name="commute_or_kitchen_quiet_parts_come">في التنقل أو المطبخ: ترتفع الأجزاء الهادئة مباشرة</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">البث المباشر يتأخر باستمرار</string>
+    <string name="the_connection_is_too_slow_to">الاتصال بطيء جدًا لمواكبة هذا البث المباشر. جرّب جودة أقل أو شبكة أسرع.</string>
+    <string name="looking_up_the_server_again">البحث عن الخادم مجددًا</string>
+    <string name="the_streams_host_couldnt_be_resolved">تعذّر على DNS النظام تحليل مضيف البث. فعّل DNS بديلًا (Cloudflare 1.1.1.1 أو Quad9 أو Google) في الإعدادات ← الشبكة — ولا يُستخدم إلا عند فشل DNS النظام — ثم أعد المحاولة.</string>
+    <string name="connection_timed_out_reconnecting">انتهت مهلة الاتصال — جارٍ إعادة الاتصال</string>
+    <string name="connection_lost_reconnecting">انقطع الاتصال — جارٍ إعادة الاتصال</string>
+    <string name="connection_problem">مشكلة في الاتصال</string>
+    <string name="the_stream_couldnt_be_reached_after">تعذّر الوصول إلى البث بعد 3 محاولات. تحقق من اتصالك؛ إن كان البث يعمل في مكان آخر، فقد يكون الخادم يحظر هذه الشبكة.</string>
+    <string name="protected_stream_drm">بث محمي (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">رفض خادم الترخيص التشغيل أو أن هذا الجهاز لا يستطيع فك تشفير البث. لا تُشغَّل بثوث DRM إلا برابط ترخيص أو مفاتيح ClearKey مصرّح لك باستخدامها؛ لا يتجاوز Yumeiro تقنية DRM.</string>
+    <string name="unsupported_stream_format">تنسيق بث غير مدعوم</string>
+    <string name="audio_output_stopped_restarting">توقف إخراج الصوت — جارٍ إعادة التشغيل</string>
+    <string name="audio_output_failed">فشل إخراج الصوت</string>
+    <string name="the_audio_couldnt_play_on_this">تعذّر تشغيل الصوت على مكبر صوت هذا الجهاز أو سماعته. أعد توصيل السماعة أو بدّل مخرج الصوت، ثم أعد المحاولة.%1$s</string>
+    <string name="file_or_stream_not_found">لم يُعثر على الملف أو البث</string>
+    <string name="the_file_was_moved_or_deleted_2">نُقل الملف أو حُذف، أو لم يعد رابط البث موجودًا. أعد فحص ملفاتك أو احصل على رابط جديد.%1$s</string>
+    <string name="cant_open_this_file">تعذّر فتح هذا الملف</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">لا يُسمح لـ Yumeiro بقراءة هذا الملف. اختره مجددًا من منتقي الملفات، أو اسمح بالوصول إلى المجلد.%1$s</string>
+    <string name="insecure_link_blocked">حُظر رابط غير آمن</string>
+    <string name="this_stream_uses_plain_http_which">يستخدم هذا البث http عاديًا، ولا يسمح به هذا الجهاز. استخدم رابط https إن كان لدى المزوّد واحد.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">تعذّر التنقل في هذا البث</string>
+    <string name="the_server_cant_jump_to_that">لا يستطيع الخادم الانتقال إلى ذلك الموضع. أعد المحاولة من البداية أو جرّب مصدرًا آخر.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">توقف المشغل بشكل غير متوقع. أعد المحاولة؛ وإن تكرر ذلك، جرّب جودة أو مصدرًا آخر.%1$s</string>
+    <string name="unsupported_video_format">تنسيق فيديو غير مدعوم</string>
+    <string name="this_devices_hardware_decoders_could_not">"تعذّر على مفككات الترميز في عتاد هذا الجهاز تشغيل هذا الملف، أو أن بث الوسائط تالف. "</string>
+    <string name="try_another_quality_or_source">جرّب جودة أو مصدرًا آخر.</string>
+    <string name="the_server_asked_for_authorization_add">طلب الخادم تفويضًا. أضف ترويسة Cookie أو Authorization التي أعطاك إياها المزوّد ضمن البث ← الترويسات وDRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">رُفض الوصول — جارٍ جلب رابط جديد</string>
+    <string name="stream_link_expired_refreshing">انتهت صلاحية رابط البث — جارٍ التحديث</string>
+    <string name="the_server_refused_the_stream_the">رفض الخادم البث. ربما انتهت صلاحية رمز الرابط، أو قد يتطلب المضيف ترويسات Referer / Origin / User-Agent / Cookie الخاصة به، أو أن البث مقصور على بعض البلدان. احصل على رابط جديد أو أضف الترويسات ضمن البث ← الترويسات وDRM. لا يتجاوز Yumeiro الحظر الجغرافي أو ضوابط الوصول.</string>
+    <string name="stream_not_found_http">لم يُعثر على البث (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">البث متوقف أو انتهت صلاحية رابطه. احصل على رابط جديد أو حدّث قائمة التشغيل.</string>
+    <string name="the_server_keeps_rate_limiting_this">يواصل الخادم الحدّ من طلبات هذا البث. حاول مرة أخرى بعد بضع دقائق.</string>
+    <string name="unavailable_in_your_region_http_451">غير متاح في منطقتك (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">يحظر المزوّد هذا المحتوى هنا لأسباب قانونية أو تتعلق بالترخيص. لا يتجاوز Yumeiro القيود الإقليمية.</string>
+    <string name="server_error_retrying">خطأ في الخادم %1$s — جارٍ إعادة المحاولة</string>
+    <string name="server_error_http">خطأ في الخادم (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">يستمر خادم البث في الفشل. حاول لاحقًا.</string>
+    <string name="the_server_answered_with_http_and">استجاب الخادم بـ HTTP %1$s ولا يمكن تحميل البث.</string>
+    <string name="switching_to_the_software_decoder">التبديل إلى مفكك الترميز البرمجي</string>
+    <string name="set_video_decoder_to_software_in">اضبط مفكك ترميز الفيديو على «برمجي» في الإعدادات ‹ جودة الفيديو والتشغيل، أو جرّب جودة أو مصدرًا آخر.</string>
+</resources>

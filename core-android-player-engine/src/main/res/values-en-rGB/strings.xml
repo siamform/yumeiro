@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-en-rGB). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="the_server_asked_for_authorization_add">The server asked for authorisation. Add the Cookie or Authorisation header the provider gave you under Stream → Headers &amp; DRM.</string>
+</resources>

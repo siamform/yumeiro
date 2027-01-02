@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-uk). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Помилка відтворення</string>
+    <string name="cant_find_the_server">Не вдається знайти сервер</string>
+    <string name="connection_timed_out">Час очікування з\'єднання вичерпано</string>
+    <string name="sign_in_required_http_401">Потрібен вхід (HTTP 401)</string>
+    <string name="access_denied_http_403">Доступ заборонено (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Забагато запитів (HTTP 429)</string>
+    <string name="noisy_place">Галасливе місце</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Поїздки або кухня: тихі моменти стають чіткішими</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Пряма трансляція постійно відстає</string>
+    <string name="the_connection_is_too_slow_to">З\'єднання занадто повільне для цієї трансляції. Спробуйте нижчу якість або швидшу мережу.</string>
+    <string name="looking_up_the_server_again">Повторний пошук сервера</string>
+    <string name="the_streams_host_couldnt_be_resolved">Системний DNS не зміг знайти хост трансляції. Увімкніть альтернативний DNS (Cloudflare 1.1.1.1, Quad9 або Google) у Налаштування → Мережа — він використовується лише у разі збою системного DNS — а потім повторіть спробу.</string>
+    <string name="connection_timed_out_reconnecting">Час очікування вичерпано — перепідключення</string>
+    <string name="connection_lost_reconnecting">З\'єднання втрачено — перепідключення</string>
+    <string name="connection_problem">Проблема зі з\'єднанням</string>
+    <string name="the_stream_couldnt_be_reached_after">Не вдалося підключитися до трансляції після 3 спроб. Перевірте з\'єднання; якщо трансляція працює в іншому місці, можливо, сервер блокує цю мережу.</string>
+    <string name="protected_stream_drm">Захищена трансляція (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">Сервер ліцензій відмовив у відтворенні, або цей пристрій не може розшифрувати потік. DRM-трансляції працюють лише з URL-адресою ліцензії або ключами ClearKey, на які ви маєте дозвіл; Yumeiro не обходить DRM.</string>
+    <string name="unsupported_stream_format">Непідтримуваний формат трансляції</string>
+    <string name="audio_output_stopped_restarting">Відтворення аудіо зупинено — перезапуск</string>
+    <string name="audio_output_failed">Помилка виводу аудіо</string>
+    <string name="the_audio_couldnt_play_on_this">Не вдалося відтворити аудіо через динамік або гарнітуру цього пристрою. Перепідключіть гарнітуру або змініть вихід аудіо, а потім повторіть спробу.%1$s</string>
+    <string name="file_or_stream_not_found">Файл або трансляцію не знайдено</string>
+    <string name="the_file_was_moved_or_deleted_2">Файл було переміщено або видалено, або посилання на трансляцію більше не існує. Оновіть список файлів або отримайте нове посилання.%1$s</string>
+    <string name="cant_open_this_file">Не вдається відкрити цей файл</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro не має дозволу на читання цього файлу. Виберіть його знову через файловий менеджер або надайте доступ до папки.%1$s</string>
+    <string name="insecure_link_blocked">Небезпечне посилання заблоковано</string>
+    <string name="this_stream_uses_plain_http_which">Ця трансляція використовує звичайний http, який заборонено на цьому пристрої. Використовуйте посилання https, якщо воно є у провайдера.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Не вдалося перейти до потрібного моменту в цій трансляції</string>
+    <string name="the_server_cant_jump_to_that">Сервер не може перейти до цієї позиції. Повторіть спробу з початку або виберіть інше джерело.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">Плеєр несподівано зупинився. Повторіть спробу; якщо це повторюється, спробуйте іншу якість або джерело.%1$s</string>
+    <string name="unsupported_video_format">Непідтримуваний формат відео</string>
+    <string name="this_devices_hardware_decoders_could_not">Апаратні декодери цього пристрою не змогли відтворити цей файл, або медіапотік пошкоджено.</string>
+    <string name="try_another_quality_or_source">Спробуйте іншу якість або джерело.</string>
+    <string name="the_server_asked_for_authorization_add">Сервер вимагає авторизації. Додайте заголовок Cookie або Authorization, наданий провайдером, у розділі Потік → Заголовки та DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Доступ заборонено — отримання нового посилання</string>
+    <string name="stream_link_expired_refreshing">Посилання на трансляцію застаріло — оновлення</string>
+    <string name="the_server_refused_the_stream_the">Сервер відхилив трансляцію. Можливо, термін дії токена посилання минув, хост вимагає власні заголовки Referer / Origin / User-Agent / Cookie, або трансляція обмежена для певних країн. Отримайте нове посилання або додайте заголовки в розділі Потік → Заголовки та DRM. Yumeiro не обходить геообмеження чи засоби контролю доступу.</string>
+    <string name="stream_not_found_http">Трансляцію не знайдено (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">Трансляція офлайн або посилання застаріло. Отримайте нове посилання або оновіть плейлист.</string>
+    <string name="the_server_keeps_rate_limiting_this">Сервер постійно обмежує швидкість для цієї трансляції. Спробуйте ще раз через кілька хвилин.</string>
+    <string name="unavailable_in_your_region_http_451">Недоступно у вашому регіоні (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">Провайдер блокує цей контент тут з юридичних або ліцензійних причин. Yumeiro не обходить регіональні обмеження.</string>
+    <string name="server_error_retrying">Помилка сервера %1$s — повторна спроба</string>
+    <string name="server_error_http">Помилка сервера (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">Сервер трансляції постійно видає помилку. Спробуйте пізніше.</string>
+    <string name="the_server_answered_with_http_and">Сервер відповів HTTP %1$s, і трансляцію не вдалося завантажити.</string>
+    <string name="switching_to_the_software_decoder">Перемикання на програмний декодер</string>
+    <string name="set_video_decoder_to_software_in">Встановіть програмний декодер у Налаштування › Якість відео та відтворення, або спробуйте іншу якість чи джерело.</string>
+</resources>

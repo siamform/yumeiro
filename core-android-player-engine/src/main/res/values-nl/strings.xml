@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-nl). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Afspeelfout</string>
+    <string name="cant_find_the_server">Kan de server niet vinden</string>
+    <string name="connection_timed_out">Verbinding verstreken</string>
+    <string name="sign_in_required_http_401">Inloggen verplicht (HTTP 401)</string>
+    <string name="access_denied_http_403">Toegang geweigerd (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Te veel verzoeken (HTTP 429)</string>
+    <string name="noisy_place">Lawaaierige omgeving</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Onderweg of in de keuken: stille stukken komen zo dadelijk</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Livestream blijft achterlopen</string>
+    <string name="the_connection_is_too_slow_to">De verbinding is te traag om deze livestream bij te houden. Probeer een lagere kwaliteit of een sneller netwerk.</string>
+    <string name="looking_up_the_server_again">Server opnieuw opzoeken</string>
+    <string name="the_streams_host_couldnt_be_resolved">De host van de stream kon niet worden opgelost door de systeem-dns. Schakel een alternatieve dns (Cloudflare 1.1.1.1, Quad9 of Google) in via Instellingen → Netwerk — deze wordt alleen gebruikt als de systeem-dns faalt — en probeer het opnieuw.</string>
+    <string name="connection_timed_out_reconnecting">Verbinding verbroken — opnieuw verbinden</string>
+    <string name="connection_lost_reconnecting">Verbinding verbroken — opnieuw verbinden</string>
+    <string name="connection_problem">Verbindingsprobleem</string>
+    <string name="the_stream_couldnt_be_reached_after">De stream kon na 3 pogingen niet worden bereikt. Controleer je verbinding; als de stream elders wel werkt, blokkeert de server mogelijk dit netwerk.</string>
+    <string name="protected_stream_drm">Beveiligde stream (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">De licentieserver heeft het afspelen geweigerd of dit apparaat kan de stream niet ontsleutelen. DRM-streams worden alleen afgespeeld met een licentie-url of ClearKey-sleutels waarvoor je bevoegd bent; Yumeiro omzeilt geen DRM.</string>
+    <string name="unsupported_stream_format">Niet-ondersteund streamformaat</string>
+    <string name="audio_output_stopped_restarting">Audio-uitvoer gestopt — opnieuw starten</string>
+    <string name="audio_output_failed">Audio-uitvoer mislukt</string>
+    <string name="the_audio_couldnt_play_on_this">De audio kan niet worden afgespeeld op de luidspreker of hoofdtelefoon van dit apparaat. Sluit de hoofdtelefoon opnieuw aan of wissel van audio-uitvoer en probeer het opnieuw.%1$s</string>
+    <string name="file_or_stream_not_found">Bestand of stream niet gevonden</string>
+    <string name="the_file_was_moved_or_deleted_2">Het bestand is verplaatst of verwijderd, of de link van de stream bestaat niet meer. Scan je bestanden opnieuw of vraag een nieuwe link op.%1$s</string>
+    <string name="cant_open_this_file">Kan dit bestand niet openen</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro heeft geen toestemming om dit bestand te lezen. Kies het opnieuw in de kiezer of geef toegang tot de map.%1$s</string>
+    <string name="insecure_link_blocked">Onveilige link geblokkeerd</string>
+    <string name="this_stream_uses_plain_http_which">Deze stream gebruikt gewone http, wat dit apparaat niet toestaat. Gebruik de https-link als de provider die heeft.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Kan niet zoeken in deze stream</string>
+    <string name="the_server_cant_jump_to_that">De server kan niet naar dat positiepunt springen. Probeer het opnieuw vanaf het begin of probeer een andere bron.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">De speler is onverwacht gestopt. Probeer het opnieuw; als dit blijft gebeuren, probeer dan een andere kwaliteit of bron.%1$s</string>
+    <string name="unsupported_video_format">Niet-ondersteund videoformaat</string>
+    <string name="this_devices_hardware_decoders_could_not">"De hardware-decoders van dit apparaat konden dit bestand niet afspelen, of de mediabeek is beschadigd. "</string>
+    <string name="try_another_quality_or_source">Probeer een andere kwaliteit of bron.</string>
+    <string name="the_server_asked_for_authorization_add">De server vraagt om autorisatie. Voeg de cookie- of autorisatieheader toe die de provider heeft gegeven onder Stream → Headers &amp; DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Toegang geweigerd — nieuwe link ophalen</string>
+    <string name="stream_link_expired_refreshing">Streamlink verlopen — vernieuwen</string>
+    <string name="the_server_refused_the_stream_the">De server heeft de stream geweigerd. Het token van de link is mogelijk verlopen, de host vereist mogelijk eigen Referer-, Origin-, User-Agent- of Cookie-headers, of de stream is beperkt tot bepaalde landen. Haal een nieuwe link op of voeg de headers toe onder Stream → Headers &amp; DRM. Yumeiro omzeilt geen geoblokkering of toegangscontroles.</string>
+    <string name="stream_not_found_http">Stream niet gevonden (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">De stream is offline of de link is verlopen. Haal een nieuwe link op of vernieuw de afspeellijst.</string>
+    <string name="the_server_keeps_rate_limiting_this">De server blijft deze stream beperken qua frequentie. Probeer het over een paar minuten opnieuw.</string>
+    <string name="unavailable_in_your_region_http_451">Niet beschikbaar in jouw regio (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">De provider blokkeert deze inhoud hier om juridische of licentieredenen. Yumeiro omzeilt geen regionale beperkingen.</string>
+    <string name="server_error_retrying">Serverfout %1$s — opnieuw proberen</string>
+    <string name="server_error_http">Serverfout (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">De streamserver blijft falen. Probeer het later opnieuw.</string>
+    <string name="the_server_answered_with_http_and">De server antwoordde met HTTP %1$s en de stream kan niet worden geladen.</string>
+    <string name="switching_to_the_software_decoder">Overschakelen naar de software-decoder</string>
+    <string name="set_video_decoder_to_software_in">Stel Videodecoder in op Software in Instellingen › Videokwaliteit en afspelen, of probeer een andere kwaliteit of bron.</string>
+</resources>

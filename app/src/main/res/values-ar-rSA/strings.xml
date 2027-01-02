@@ -510,7 +510,6 @@
     <string name="do_teraboxs_check_on_this_page">أكمل فحص TeraBox في هذه الصفحة، ثم عد وشغّل الرابط مجددًا.</string>
     <string name="offline_showing_saved_catalog">أنت غير متصل — يتم عرض الفهرس المحفوظ (%1$s)</string>
     <string name="native_crash">عطل في النظام</string>
-    <string name="commute_or_kitchen_quiet_parts_come">أثناء التنقل أو في المطبخ: يتم رفع مستوى الأجزاء الهادئة تلقائيًا</string>
     <string name="scaled_by_yumeiro_uses_less_gpu">تغيير الحجم بواسطة Yumeiro (استهلاك أقل لـ GPU، نفس البيانات)</string>
     <string name="studio_master_lossless_files_play_bit">تُشغَّل ملفات الاستوديو الأصلية (Lossless) بدقة بت-لبت</string>
     <string name="brings_out_detail_and_texture_edges">يُبرز التفاصيل والملمس: تصبح الحواف أكثر حدة وتكتسب الدرجات المتوسطة قليلاً من التباين واللون. 0 يعني الفيديو كما هو.</string>

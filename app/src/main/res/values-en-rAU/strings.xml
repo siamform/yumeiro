@@ -37,7 +37,6 @@
     <string name="add_to_favorites_3">♡ Add to Favourites</string>
     <string name="offline_showing_saved_catalog">Offline — showing saved catalogue (%1$s)</string>
     <string name="the_market_catalog_is_damaged">The market catalogue is damaged</string>
-    <string name="the_server_asked_for_authorization_add">The server asked for authorisation. Add the Cookie or Authorisation header the provider gave you under Stream → Headers &amp; DRM.</string>
     <string name="reset_personalization">Reset personalisation</string>
     <string name="personalization">Personalisation</string>
     <string name="your_instructions_style_and_glossary_are">\nYour instructions, style and glossary are in Settings → Yumeiro AI → Personalisation.</string>

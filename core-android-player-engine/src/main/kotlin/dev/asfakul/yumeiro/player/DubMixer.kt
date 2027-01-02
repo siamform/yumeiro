@@ -48,9 +48,9 @@ object DubMixer {
         private set
     private val lock = Any()
 
-    /** Media position (µs) of the last block the mixer saw; [C.TIME_UNSET] before the first. */
+    /** Media position (µs) of the last block the mixer saw; [C.TIME_UNSET] before the first. Its setter is public since
+     *  P2-27c: SubtitleDub in :app resets it. */
     @Volatile var mediaUs: Long = C.TIME_UNSET
-        internal set
     /** System uptime (ms) of the last decoded block: old while the sound goes out undecoded (passthrough). */
     @Volatile var lastBlockAt: Long = 0L
         internal set

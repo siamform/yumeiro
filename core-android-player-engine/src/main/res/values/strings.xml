@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Playback error</string>
+    <string name="cant_find_the_server">Can\'t find the server</string>
+    <string name="connection_timed_out">Connection timed out</string>
+    <string name="sign_in_required_http_401">Sign-in required (HTTP 401)</string>
+    <string name="access_denied_http_403">Access denied (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Too many requests (HTTP 429)</string>
+    <string name="noisy_place">Noisy place</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Commute or kitchen: quiet parts come right up</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Live stream keeps falling behind</string>
+    <string name="the_connection_is_too_slow_to">The connection is too slow to keep up with this live stream. Try a lower quality or a faster network.</string>
+    <string name="looking_up_the_server_again">Looking up the server again</string>
+    <string name="the_streams_host_couldnt_be_resolved">The stream\'s host couldn\'t be resolved by the system DNS. Turn on an alternative DNS (Cloudflare 1.1.1.1, Quad9 or Google) in Settings → Network — it\'s used only when the system DNS fails — then retry.</string>
+    <string name="connection_timed_out_reconnecting">Connection timed out — reconnecting</string>
+    <string name="connection_lost_reconnecting">Connection lost — reconnecting</string>
+    <string name="connection_problem">Connection problem</string>
+    <string name="the_stream_couldnt_be_reached_after">The stream couldn\'t be reached after 3 attempts. Check your connection; if the stream works elsewhere, the server may be blocking this network.</string>
+    <string name="protected_stream_drm">Protected stream (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">The licence server refused playback or this device can\'t decrypt the stream. DRM streams play only with a licence URL or ClearKey keys you\'re authorised to use; Yumeiro doesn\'t bypass DRM.</string>
+    <string name="unsupported_stream_format">Unsupported stream format</string>
+    <string name="audio_output_stopped_restarting">Audio output stopped — restarting</string>
+    <string name="audio_output_failed">Audio output failed</string>
+    <string name="the_audio_couldnt_play_on_this">The audio couldn\'t play on this device\'s speaker or headset. Reconnect the headset or switch the audio output, then retry.%1$s</string>
+    <string name="file_or_stream_not_found">File or stream not found</string>
+    <string name="the_file_was_moved_or_deleted_2">The file was moved or deleted, or the stream\'s link no longer exists. Rescan your files or get a fresh link.%1$s</string>
+    <string name="cant_open_this_file">Can\'t open this file</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro isn\'t allowed to read this file. Pick it again from the file picker, or allow access to the folder.%1$s</string>
+    <string name="insecure_link_blocked">Insecure link blocked</string>
+    <string name="this_stream_uses_plain_http_which">This stream uses plain http, which this device doesn\'t allow. Use the https link if the provider has one.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Couldn\'t seek in this stream</string>
+    <string name="the_server_cant_jump_to_that">The server can\'t jump to that position. Retry from the start or try another source.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">The player stopped unexpectedly. Retry; if it keeps happening, try another quality or source.%1$s</string>
+    <string name="unsupported_video_format">Unsupported video format</string>
+    <string name="this_devices_hardware_decoders_could_not">"This device\'s hardware decoders could not play this file, or the media stream is corrupted. "</string>
+    <string name="try_another_quality_or_source">Try another quality or source.</string>
+    <string name="the_server_asked_for_authorization_add">The server asked for authorization. Add the Cookie or Authorization header the provider gave you under Stream → Headers &amp; DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Access refused — fetching a fresh link</string>
+    <string name="stream_link_expired_refreshing">Stream link expired — refreshing</string>
+    <string name="the_server_refused_the_stream_the">The server refused the stream. The link\'s token may have expired, the host may require its own Referer / Origin / User-Agent / Cookie headers, or the stream is limited to some countries. Get a fresh link or add the headers under Stream → Headers &amp; DRM. Yumeiro doesn\'t bypass geo-blocking or access controls.</string>
+    <string name="stream_not_found_http">Stream not found (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">The stream is offline or its link has expired. Get a fresh link or refresh the playlist.</string>
+    <string name="the_server_keeps_rate_limiting_this">The server keeps rate-limiting this stream. Try again in a few minutes.</string>
+    <string name="unavailable_in_your_region_http_451">Unavailable in your region (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">The provider blocks this content here for legal or licensing reasons. Yumeiro doesn\'t bypass regional restrictions.</string>
+    <string name="server_error_retrying">Server error %1$s — retrying</string>
+    <string name="server_error_http">Server error (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">The stream server keeps failing. Try again later.</string>
+    <string name="the_server_answered_with_http_and">The server answered with HTTP %1$s and the stream can\'t be loaded.</string>
+    <string name="switching_to_the_software_decoder">Switching to the software decoder</string>
+    <string name="set_video_decoder_to_software_in">Set Video decoder to Software in Settings › Video quality &amp; playback, or try another quality or source.</string>
+</resources>

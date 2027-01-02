@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-b+zh+Hans). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">播放错误</string>
+    <string name="cant_find_the_server">找不到服务器</string>
+    <string name="connection_timed_out">连接超时</string>
+    <string name="sign_in_required_http_401">需要登录 (HTTP 401)</string>
+    <string name="access_denied_http_403">访问被拒绝 (HTTP 403)</string>
+    <string name="too_many_requests_http_429">请求过多 (HTTP 429)</string>
+    <string name="noisy_place">嘈杂环境</string>
+    <string name="commute_or_kitchen_quiet_parts_come">通勤或厨房：静音部分较为明显</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">直播流持续落后</string>
+    <string name="the_connection_is_too_slow_to">连接速度太慢，无法跟上此直播流。请尝试较低的画质或更快的网络。</string>
+    <string name="looking_up_the_server_again">正在重新查找服务器</string>
+    <string name="the_streams_host_couldnt_be_resolved">系统 DNS 无法解析此流的主机。请在 设置 → 网络 中开启替代 DNS（Cloudflare 1.1.1.1、Quad9 或 Google，仅在系统 DNS 失败时使用），然后重试。</string>
+    <string name="connection_timed_out_reconnecting">连接超时 — 正在重新连接</string>
+    <string name="connection_lost_reconnecting">连接丢失 — 正在重新连接</string>
+    <string name="connection_problem">连接问题</string>
+    <string name="the_stream_couldnt_be_reached_after">尝试 3 次后仍无法连接到此流。请检查您的连接；如果流在其他地方可以正常播放，则可能是该服务器屏蔽了当前网络。</string>
+    <string name="protected_stream_drm">受保护的流 (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">许可证服务器拒绝播放或此设备无法解密此流。DRM 流仅在您有权使用的许可证 URL 或 ClearKey 密钥下播放；Yumeiro 不会绕过 DRM。</string>
+    <string name="unsupported_stream_format">不支持的流格式</string>
+    <string name="audio_output_stopped_restarting">音频输出已停止 — 正在重新启动</string>
+    <string name="audio_output_failed">音频输出失败</string>
+    <string name="the_audio_couldnt_play_on_this">音频无法在此设备的扬声器或耳机上播放。请重新连接耳机或切换音频输出，然后重试。%1$s</string>
+    <string name="file_or_stream_not_found">未找到文件或流</string>
+    <string name="the_file_was_moved_or_deleted_2">文件已被移动或删除，或者流链接已不存在。请重新扫描您的文件或获取新链接。%1$s</string>
+    <string name="cant_open_this_file">无法打开此文件</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro 没有权限读取此文件。请从文件选择器中重新选择，或允许访问该文件夹。%1$s</string>
+    <string name="insecure_link_blocked">已阻止不安全的链接</string>
+    <string name="this_stream_uses_plain_http_which">此流使用明文 http，此设备不允许这样做。如果提供商提供 https 链接，请使用它。%1$s</string>
+    <string name="couldnt_seek_in_this_stream">无法在此流中定位</string>
+    <string name="the_server_cant_jump_to_that">服务器无法跳转到该位置。请从头开始重试或尝试其他来源。%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">播放器意外停止。请重试；如果问题持续存在，请尝试其他画质或来源。%1$s</string>
+    <string name="unsupported_video_format">不支持的视频格式</string>
+    <string name="this_devices_hardware_decoders_could_not">"此设备的硬件解码器无法播放此文件，或者媒体流已损坏。"</string>
+    <string name="try_another_quality_or_source">请尝试其他画质或来源。</string>
+    <string name="the_server_asked_for_authorization_add">服务器要求授权。请在 流 → 请求头与 DRM 下添加提供商给您的 Cookie 或 Authorization 请求头。</string>
+    <string name="access_refused_fetching_a_fresh_link">拒绝访问 — 正在获取新链接</string>
+    <string name="stream_link_expired_refreshing">流链接已过期 — 正在刷新</string>
+    <string name="the_server_refused_the_stream_the">服务器拒绝了此流。链接令牌可能已过期，主机可能需要其自己的 Referer / Origin / User-Agent / Cookie 请求头，或者该流受地域限制。请获取新链接或在 流 → 请求头与 DRM 下添加请求头。Yumeiro 不会绕过地域限制或访问控制。</string>
+    <string name="stream_not_found_http">未找到流 (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">流已离线或其链接已过期。请获取新链接或刷新播放列表。</string>
+    <string name="the_server_keeps_rate_limiting_this">服务器持续对该流进行速率限制。请在几分钟后重试。</string>
+    <string name="unavailable_in_your_region_http_451">在你所在的地区不可用 (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">提供商出于法律或许可原因在此屏蔽了此内容。Yumeiro 不会绕过地域限制。</string>
+    <string name="server_error_retrying">服务器错误 %1$s — 正在重试</string>
+    <string name="server_error_http">服务器错误 (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">流服务器持续失败。请稍后重试。</string>
+    <string name="the_server_answered_with_http_and">服务器返回了 HTTP %1$s，无法加载此流。</string>
+    <string name="switching_to_the_software_decoder">正在切换到软件解码器</string>
+    <string name="set_video_decoder_to_software_in">在 设置 › 画质与播放 中将视频解码器设置为软件解码，或者尝试其他画质或来源。</string>
+</resources>

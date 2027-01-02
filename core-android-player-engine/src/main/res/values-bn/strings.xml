@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-bn). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">প্লেব্যাক ত্রুটি</string>
+    <string name="cant_find_the_server">সার্ভার খুঁজে পাওয়া যাচ্ছে না</string>
+    <string name="connection_timed_out">সংযোগের সময় শেষ</string>
+    <string name="sign_in_required_http_401">সাইন-ইন প্রয়োজন (HTTP 401)</string>
+    <string name="access_denied_http_403">প্রবেশ নিষেধ (HTTP 403)</string>
+    <string name="too_many_requests_http_429">অনেক বেশি অনুরোধ (HTTP 429)</string>
+    <string name="noisy_place">কোলাহলপূর্ণ জায়গা</string>
+    <string name="commute_or_kitchen_quiet_parts_come">যাতায়াত বা রান্নাঘর: নিচু অংশগুলো জোরে শোনা যায়</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">লাইভ স্ট্রিম বারবার পিছিয়ে পড়ছে</string>
+    <string name="the_connection_is_too_slow_to">এই লাইভ স্ট্রিমের সাথে তাল রাখতে সংযোগ খুব ধীর। কম মান বা দ্রুত নেটওয়ার্ক চেষ্টা করুন।</string>
+    <string name="looking_up_the_server_again">আবার সার্ভার খোঁজা হচ্ছে</string>
+    <string name="the_streams_host_couldnt_be_resolved">সিস্টেম DNS স্ট্রিমের হোস্ট খুঁজে পায়নি। সেটিংস → নেটওয়ার্কে একটি বিকল্প DNS (Cloudflare 1.1.1.1, Quad9 বা Google) চালু করুন — এটি শুধু সিস্টেম DNS ব্যর্থ হলে ব্যবহার হয় — তারপর আবার চেষ্টা করুন।</string>
+    <string name="connection_timed_out_reconnecting">সংযোগের সময় শেষ — আবার যুক্ত হচ্ছে</string>
+    <string name="connection_lost_reconnecting">সংযোগ বিচ্ছিন্ন — আবার যুক্ত হচ্ছে</string>
+    <string name="connection_problem">সংযোগে সমস্যা</string>
+    <string name="the_stream_couldnt_be_reached_after">৩ বার চেষ্টার পরেও স্ট্রিমে পৌঁছানো যায়নি। সংযোগ দেখুন; স্ট্রিমটি অন্য জায়গায় কাজ করলে সার্ভার হয়তো এই নেটওয়ার্ক ব্লক করছে।</string>
+    <string name="protected_stream_drm">সুরক্ষিত স্ট্রিম (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">লাইসেন্স সার্ভার প্লেব্যাক প্রত্যাখ্যান করেছে বা এই ডিভাইস স্ট্রিমটি ডিক্রিপ্ট করতে পারে না। DRM স্ট্রিম শুধু সেই লাইসেন্স URL বা ClearKey কী দিয়ে চলে যা ব্যবহারের অনুমতি আপনার আছে; Yumeiro DRM এড়ায় না।</string>
+    <string name="unsupported_stream_format">অসমর্থিত স্ট্রিম ফরম্যাট</string>
+    <string name="audio_output_stopped_restarting">অডিও আউটপুট থেমে গেছে — আবার চালু হচ্ছে</string>
+    <string name="audio_output_failed">অডিও আউটপুট ব্যর্থ</string>
+    <string name="the_audio_couldnt_play_on_this">এই ডিভাইসের স্পিকার বা হেডসেটে অডিও চালানো যায়নি। হেডসেট আবার যুক্ত করুন বা অডিও আউটপুট বদলান, তারপর আবার চেষ্টা করুন।%1$s</string>
+    <string name="file_or_stream_not_found">ফাইল বা স্ট্রিম পাওয়া যায়নি</string>
+    <string name="the_file_was_moved_or_deleted_2">ফাইলটি সরানো বা মুছে ফেলা হয়েছে, অথবা স্ট্রিমের লিংক আর নেই। আপনার ফাইল আবার স্ক্যান করুন বা নতুন লিংক নিন।%1$s</string>
+    <string name="cant_open_this_file">এই ফাইল খোলা যাচ্ছে না</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro-র এই ফাইল পড়ার অনুমতি নেই। ফাইল পিকার থেকে আবার বেছে নিন, বা ফোল্ডারে প্রবেশের অনুমতি দিন।%1$s</string>
+    <string name="insecure_link_blocked">অনিরাপদ লিংক ব্লক করা হয়েছে</string>
+    <string name="this_stream_uses_plain_http_which">এই স্ট্রিম সাধারণ http ব্যবহার করে, যা এই ডিভাইস অনুমতি দেয় না। প্রোভাইডারের https লিংক থাকলে সেটি ব্যবহার করুন।%1$s</string>
+    <string name="couldnt_seek_in_this_stream">এই স্ট্রিমে এগোনো-পেছানো যায়নি</string>
+    <string name="the_server_cant_jump_to_that">সার্ভার ওই অবস্থানে যেতে পারে না। শুরু থেকে আবার চেষ্টা করুন বা অন্য সোর্স চেষ্টা করুন।%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">প্লেয়ার হঠাৎ থেমে গেছে। আবার চেষ্টা করুন; বারবার হলে অন্য মান বা সোর্স চেষ্টা করুন।%1$s</string>
+    <string name="unsupported_video_format">অসমর্থিত ভিডিও ফরম্যাট</string>
+    <string name="this_devices_hardware_decoders_could_not">"এই ডিভাইসের হার্ডওয়্যার ডিকোডার ফাইলটি চালাতে পারেনি, অথবা মিডিয়া স্ট্রিমটি নষ্ট। "</string>
+    <string name="try_another_quality_or_source">অন্য মান বা সোর্স চেষ্টা করুন।</string>
+    <string name="the_server_asked_for_authorization_add">সার্ভার অনুমোদন চেয়েছে। প্রোভাইডারের দেওয়া Cookie বা Authorization হেডার স্ট্রিম → হেডার ও DRM-এ যোগ করুন।</string>
+    <string name="access_refused_fetching_a_fresh_link">প্রবেশ প্রত্যাখ্যাত — নতুন লিংক আনা হচ্ছে</string>
+    <string name="stream_link_expired_refreshing">স্ট্রিম লিংকের মেয়াদ শেষ — রিফ্রেশ হচ্ছে</string>
+    <string name="the_server_refused_the_stream_the">সার্ভার স্ট্রিমটি প্রত্যাখ্যান করেছে। হয়তো লিংকের টোকেনের মেয়াদ শেষ, হোস্টের নিজস্ব Referer / Origin / User-Agent / Cookie হেডার লাগে, অথবা স্ট্রিমটি কিছু দেশে সীমিত। নতুন লিংক নিন বা স্ট্রিম → হেডার ও DRM-এ হেডার যোগ করুন। Yumeiro ভৌগোলিক ব্লক বা প্রবেশ নিয়ন্ত্রণ এড়ায় না।</string>
+    <string name="stream_not_found_http">স্ট্রিম পাওয়া যায়নি (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">স্ট্রিমটি অফলাইনে বা এর লিংকের মেয়াদ শেষ। নতুন লিংক নিন বা প্লেলিস্ট রিফ্রেশ করুন।</string>
+    <string name="the_server_keeps_rate_limiting_this">সার্ভার এই স্ট্রিমের অনুরোধ বারবার সীমিত করছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।</string>
+    <string name="unavailable_in_your_region_http_451">আপনার অঞ্চলে পাওয়া যায় না (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">আইনি বা লাইসেন্সের কারণে প্রোভাইডার এখানে এই কনটেন্ট ব্লক করে। Yumeiro আঞ্চলিক সীমাবদ্ধতা এড়ায় না।</string>
+    <string name="server_error_retrying">সার্ভার ত্রুটি %1$s — আবার চেষ্টা হচ্ছে</string>
+    <string name="server_error_http">সার্ভার ত্রুটি (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">স্ট্রিম সার্ভার বারবার ব্যর্থ হচ্ছে। পরে আবার চেষ্টা করুন।</string>
+    <string name="the_server_answered_with_http_and">সার্ভার HTTP %1$s উত্তর দিয়েছে এবং স্ট্রিমটি লোড করা যাচ্ছে না।</string>
+    <string name="switching_to_the_software_decoder">সফটওয়্যার ডিকোডারে যাওয়া হচ্ছে</string>
+    <string name="set_video_decoder_to_software_in">সেটিংস › ভিডিওর মান ও প্লেব্যাক-এ ভিডিও ডিকোডার \"সফটওয়্যার\" করুন, বা অন্য মান বা সোর্স চেষ্টা করুন।</string>
+</resources>

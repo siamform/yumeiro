@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.player
 
 import dev.asfakul.yumeiro.l10n.tr
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.player.engine.R
 import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -185,7 +185,8 @@ object DynamicRangeCompressor {
     fun activeSaved(preset: Preset, custom: Settings, saved: List<UserPreset>): UserPreset? =
         if (preset == Preset.CUSTOM) saved.firstOrNull { it.settings == custom } else null
 
-    internal fun cleanName(name: String): String? =
+    /** Public since P2-27c: DrcControls and GroupYDrcPresetsTest in :app use it from this module. */
+    fun cleanName(name: String): String? =
         name.split(' ', '\t', '\n', '\r').filter { it.isNotEmpty() }.joinToString(" ").take(MAX_NAME).trim().takeIf { it.isNotEmpty() }
 
     private fun writeSaved(context: Context) {
@@ -200,8 +201,9 @@ object DynamicRangeCompressor {
         }
     }.toString()
 
-    /** Never throws: a damaged value gives no saved presets rather than a crash. */
-    internal fun decodeSaved(raw: String?): List<UserPreset> = runCatching {
+    /** Never throws: a damaged value gives no saved presets rather than a crash.
+     *  Public since P2-27c: GroupYDrcPresetsTest in :app uses it from this module. */
+    fun decodeSaved(raw: String?): List<UserPreset> = runCatching {
         if (raw.isNullOrBlank()) return emptyList()
         val a = org.json.JSONArray(raw)
         (0 until a.length()).mapNotNull { i ->
@@ -222,8 +224,8 @@ object DynamicRangeCompressor {
     /** The recommended values Reset returns to. */
     val DEFAULT: Settings get() = Preset.NIGHT.settings!!
 
-    /** For tests: read the saved choice again, as after an app restart. */
-    internal fun reloadForTest(context: Context) { loaded = false; load(context) }
+    /** For tests: read the saved choice again, as after an app restart. Public since P2-27c (:app's tests use it). */
+    fun reloadForTest(context: Context) { loaded = false; load(context) }
 
     private fun refresh() {
         active = when (val p = _preset.value) {

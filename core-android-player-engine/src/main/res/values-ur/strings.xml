@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-ur). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">پلے بیک کی خرابی</string>
+    <string name="cant_find_the_server">سرور نہیں مل سکا</string>
+    <string name="connection_timed_out">کنکشن کا وقت ختم ہو گیا</string>
+    <string name="sign_in_required_http_401">سائن ان درکار ہے (HTTP 401)</string>
+    <string name="access_denied_http_403">رسائی مسترد کر دی گئی (HTTP 403)</string>
+    <string name="too_many_requests_http_429">بہਤ زیادہ درخواستیں (HTTP 429)</string>
+    <string name="noisy_place">شور والی جگہ</string>
+    <string name="commute_or_kitchen_quiet_parts_come">سفر یا کچن: خاموش حصے بالکل سامنے آ جاتے ہیں</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">لائیو اسٹریم پیچھے رہتی جا رہی ہے</string>
+    <string name="the_connection_is_too_slow_to">کنکشن اس لائیو اسٹریم کے ساتھ چلنے کے لیے بہت سست ہے۔ کم کوالٹی یا تیز نیٹ ورک استعمال کریں۔</string>
+    <string name="looking_up_the_server_again">سرور کو دوبارہ تلاش کیا جا رہا ہے</string>
+    <string name="the_streams_host_couldnt_be_resolved">سسٹم DNS کے ذریعے اسٹریم کے ہوسٹ کا پتہ نہیں لگایا جا سکا۔ ترتیبات › نیٹ ورک میں متبادل DNS (Cloudflare 1.1.1.1، Quad9 یا Google) آن کریں — یہ صرف اس وقت استعمال ہوتا ہے جب سسٹم DNS ناکام ہو جاتا ہے — پھر دوبارہ کوشش کریں۔</string>
+    <string name="connection_timed_out_reconnecting">کنکشن کا وقت ختم ہو گیا — دوبارہ جڑ رہا ہے</string>
+    <string name="connection_lost_reconnecting">کنکشن منقطع ہو گیا — دوبارہ جڑ رہا ہے</string>
+    <string name="connection_problem">کنکشن کا مسئلہ</string>
+    <string name="the_stream_couldnt_be_reached_after">3 کوششوں کے بعد بھی اسٹریم تک رسائی نہیں ہو سکی۔ اپنا کنکشن چیک کریں؛ اگر اسٹریم دوسری جگہ کام کرتا ہے، تو سرور اس نیٹ ورک کو بلاک کر رہا ہو گا۔</string>
+    <string name="protected_stream_drm">محفوظ شدہ اسٹریم (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">لائسنس سرور نے پلے بیک سے انکار کر دیا ہے یا یہ ڈیوائس اسٹریم کو ڈিক्रिप्ट نہیں کر سکتی۔ DRM اسٹریمز صرف اس لائسنس URL یا ClearKey کے ساتھ چلتے ہیں جنہیں استعمال کرنے کی آپ کو اجازت ہے؛ Yumeiro DRM کو بائی پاس نہیں کرتا۔</string>
+    <string name="unsupported_stream_format">غیر تعاون یافتہ اسٹریم فارمیٹ</string>
+    <string name="audio_output_stopped_restarting">آڈیو آؤٹ پٹ رک گیا — دوبارہ شروع ہو رہا ہے</string>
+    <string name="audio_output_failed">آڈیو آؤٹ پٹ ناکام ہو گیا</string>
+    <string name="the_audio_couldnt_play_on_this">آڈیو اس ڈیوائس کے اسپیکر یا ہیڈسیٹ پر نہیں چل سکی۔ ہیڈسیٹ کو دوبارہ جوڑیں یا آڈیو آؤٹ پٹ تبدیل کریں، پھر دوبارہ کوشش کریں۔%1$s</string>
+    <string name="file_or_stream_not_found">فائل یا اسٹریم نہیں ملا</string>
+    <string name="the_file_was_moved_or_deleted_2">فائل منتقل یا حذف کر دی گئی تھی، یا اسٹریم کا لنک اب موجود نہیں ہے۔ اپنی فائلوں کو دوبارہ اسکین کریں یا نیا لنک حاصل کریں۔%1$s</string>
+    <string name="cant_open_this_file">اس فائل کو نہیں کھول سکتے</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro کو اس فائل کو پڑھنے کی اجازت نہیں ہے۔ فائل پِکر سے اسے دوبارہ منتخب کریں، یا فولڈر تک رسائی کی اجازت دیں۔%1$s</string>
+    <string name="insecure_link_blocked">غیر محفوظ لنک بلاک کر دیا گیا</string>
+    <string name="this_stream_uses_plain_http_which">یہ اسٹریم سادہ http استعمال کرتا ہے، جس کی یہ ڈیوائس اجازت نہیں دیتی۔ اگر فراہم کنندہ کے پاس ہے تو https لنک استعمال کریں۔%1$s</string>
+    <string name="couldnt_seek_in_this_stream">اس اسٹریم میں آگے پیچھے نہیں جا سکا</string>
+    <string name="the_server_cant_jump_to_that">سرور اس پوزیشن پر نہیں جا سکتا۔ شروع سے دوبارہ کوشش کریں یا کوئی دوسرا سورس استعمال کریں۔%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">پلیئر غیر متوقع طور پر رک گیا۔ دوبارہ کوشش کریں؛ اگر ایسا بار بار ہو تو کوئی دوسری کوالٹی یا سورس آزمائیں۔%1$s</string>
+    <string name="unsupported_video_format">غیر تعاون یافتہ ویڈیو فارمیٹ</string>
+    <string name="this_devices_hardware_decoders_could_not">"اس ڈیوائس کے ہارڈ ویئر ڈیکوڈر اس فائل کو نہیں چلا سکے، یا میڈیا اسٹریم خراب ہے۔"</string>
+    <string name="try_another_quality_or_source">کوئی دوسری کوالٹی یا سورس آزمائیں۔</string>
+    <string name="the_server_asked_for_authorization_add">سرور نے اجازت طلب کی ہے۔ Stream › Headers &amp; DRM کے تحت فراہم کردہ Cookie یا Authorization ہیڈر شامل کریں۔</string>
+    <string name="access_refused_fetching_a_fresh_link">رسائی سے انکار — نیا لنک حاصل کیا جا رہا ہے</string>
+    <string name="stream_link_expired_refreshing">اسٹریم لنک کی مدت ختم ہو گئی — ریفریش ہو رہا ہے</string>
+    <string name="the_server_refused_the_stream_the">سرور نے اسٹریم سے انکار کر دیا ہے۔ لنک کا ٹوکن ختم ہو گیا ہو گا، ہوسٹ کو اپنے Referer / Origin / User-Agent / Cookie ہیڈرز کی ضرورت ہو گی، یا اسٹریم کچھ ملکوں تک محدود ہے۔ نیا لنک حاصل کریں یا Stream › Headers &amp; DRM کے تحت ہیڈرز شامل کریں۔ Yumeiro علاقائی پابندیوں یا رسائی کے کنٹرولز کو بائی پاس نہیں کرتا۔</string>
+    <string name="stream_not_found_http">اسٹریم نہیں ملا (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">اسٹریم آف لائن ہے یا اس کے لنک کی مدت ختم ہو چکی ہے۔ نیا لنک حاصل کریں یا پلے لسٹ ریفریش کریں۔</string>
+    <string name="the_server_keeps_rate_limiting_this">سرور اس اسٹریم کی ریٹ لمیٹنگ جاری رکھے ہوئے ہے۔ کچھ منٹ بعد دوبارہ کوشش کریں۔</string>
+    <string name="unavailable_in_your_region_http_451">آپ کے علاقے میں دستیاب نہیں (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">فراہم کنندہ قانونی یا لائسنسنگ وجوہات کی بنا پر اس مواد کو یہاں مسدود کرتا ہے۔ Yumeiro علاقائی پابندیوں کو بائی پاس نہیں کرتا۔</string>
+    <string name="server_error_retrying">سرور کی خرابی %1$s — دوبارہ کوشش کی جا رہی ہے</string>
+    <string name="server_error_http">سرور کی خرابی (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">اسٹریم سرور بار بار ناکام ہو رہا ہے۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="the_server_answered_with_http_and">سرور نے HTTP %1$s کے ساتھ جواب دیا اور اسٹریم لوڈ نہیں ہو سکتا۔</string>
+    <string name="switching_to_the_software_decoder">سافٹ ویئر ڈیکوڈر پر تبدیل کیا جا رہا ہے</string>
+    <string name="set_video_decoder_to_software_in">ترتیبات › ویڈیو کوالٹی اور پلے بیک میں ویڈیو ڈیکوڈر کو سافٹ ویئر پر سیٹ کریں، یا کوئی دوسری کوالٹی یا سورس آزمائیں۔</string>
+</resources>

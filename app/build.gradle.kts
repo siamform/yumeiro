@@ -457,6 +457,8 @@ dependencies {
   implementation(project(":core-android-online-model"))
   // Restructure P2-25c: the stream models (same package, stream); stream contract step 1.
   implementation(project(":core-android-streams-model"))
+  // Restructure P2-27c: the player engine logic (same packages, player and player.mpv); player contract step 1.
+  implementation(project(":core-android-player-engine"))
   // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
   implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)

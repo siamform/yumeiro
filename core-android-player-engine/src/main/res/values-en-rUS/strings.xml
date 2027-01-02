@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-en-rUS). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="the_licence_server_refused_playback_or">The license server refused playback or this device can\'t decrypt the stream. DRM streams play only with a license URL or ClearKey keys you\'re authorized to use; Yumeiro doesn\'t bypass DRM.</string>
+</resources>

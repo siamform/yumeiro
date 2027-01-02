@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-pt-rPT). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="the_server_refused_the_stream_the">O servidor recusou a transmissão. O token do link pode ter expirado, o host pode exigir os seus próprios cabeçalhos Referer, Origin, User-Agent ou Cookie, ou a transmissão é limitada a alguns países. Obtenha um link novo ou adicione os cabeçalhos em Transmissão → Cabeçalhos e DRM. O Yumeiro não contorna bloqueios geográficos ou controlos de acesso.</string>
+    <string name="the_stream_is_offline_or_its">A transmissão está offline ou o link expirou. Obtenha um link novo ou atualize a lista de reprodução.</string>
+    <string name="the_server_keeps_rate_limiting_this">O servidor está a limitar os pedidos desta transmissão. Tente novamente daqui a alguns minutos.</string>
+    <string name="switching_to_the_software_decoder">A alternar para o descodificador de software</string>
+    <string name="set_video_decoder_to_software_in">Defina o descodificador de vídeo como Software em Definições › Qualidade de vídeo e reprodução, ou tente outra qualidade ou fonte.</string>
+</resources>
