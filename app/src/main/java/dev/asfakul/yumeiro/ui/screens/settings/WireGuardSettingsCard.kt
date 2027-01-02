@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.ui.screens.settings
 
+import dev.asfakul.yumeiro.network.readAtMost
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -187,7 +188,7 @@ private fun WgEditor(ui: WgUi, hasSaved: Boolean) {
         if (uri != null) {
             scope.launch {
                 ui.text = withContext(Dispatchers.IO) {
-                    runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().take(64 * 1024).toByteArray().decodeToString() } }.getOrNull().orEmpty()
+                    runCatching { context.contentResolver.openInputStream(uri)?.use { it.readAtMost(64 * 1024).decodeToString() } }.getOrNull().orEmpty()
                 }
                 ui.editing = true; ui.say(null)
             }
