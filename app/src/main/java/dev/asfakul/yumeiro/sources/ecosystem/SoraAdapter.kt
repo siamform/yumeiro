@@ -69,6 +69,14 @@ import java.net.URLEncoder
  * through [dev.asfakul.yumeiro.sources.lookup.StreamLookup.catalogPage] the way Nuvio scrapers do.
  */
 object SoraAdapter : ReaderAdapter {
+    /**
+     * The client for every link a module chooses (its pages and its manga images): the shared client plus the SRC-2
+     * [dev.asfakul.yumeiro.network.PublicOnly] guard, so a module cannot reach the person's home network. SO-37: the
+     * manga image fetch used the plain client.
+     */
+    internal fun scriptClient(context: Context): okhttp3.OkHttpClient =
+        NetworkClient.get(context).newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build()
+
     override val ecosystem = SourceHub.Ecosystem.SORA
     override val flag = FeatureFlags.Flag.SCRIPTS_SORA
     const val PRELUDE = "sora_runtime.js"
@@ -261,7 +269,7 @@ internal class SoraModule(private val context: Context, val plugin: EcosystemReg
 
     private suspend fun html(url: String): String = withContext(Dispatchers.IO) {
         require(url.startsWith("https://") || url.startsWith("http://")) { "Only web links can be opened" }
-        NetworkClient.get(context).newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build()
+        SoraAdapter.scriptClient(context)
             .newCall(Request.Builder().url(url).build()).execute().use { r ->
                 if (!r.isSuccessful) error("${plugin.name} answered HTTP ${r.code}")
                 r.body.string()
@@ -375,7 +383,7 @@ internal class SoraManga(private val context: Context, private val plugin: Ecosy
         val url = page.imageUrl ?: error("No image")
         val b = Request.Builder().url(url)
         coverHeaders().forEach { (k, v) -> b.header(k, v) }
-        NetworkClient.get(context).newCall(b.build()).execute().use { r ->
+        SoraAdapter.scriptClient(context).newCall(b.build()).execute().use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
             MangaImage(r.body.bytes(), r.body.contentType()?.toString())
         }
