@@ -276,7 +276,12 @@ class MTApplication : Application(), ImageLoaderFactory {
         // R15: posters share the app's HTTP client (same DNS, pool and request cap) instead of Coil
         // building its own; at most a few bitmaps decode at once (each decode is a memory spike).
         // NBUG-14 (NB14-2): the same client with a named User-Agent (Wikimedia refuses okhttp's).
-        .okHttpClient { dev.asfakul.yumeiro.ui.image.ImageHttp.client(this) }
+        // P2-20: ImageHttp is in :core-android-image; its User-Agent reads the app version from this hook, set right
+        // before the client is made (Coil calls this once, on the first picture).
+        .okHttpClient {
+            dev.asfakul.yumeiro.ui.image.ImageHttp.versionName = BuildConfig.VERSION_NAME
+            dev.asfakul.yumeiro.ui.image.ImageHttp.client(this)
+        }
         .fetcherDispatcher(kotlinx.coroutines.Dispatchers.IO.limitedParallelism(if (DeviceClass.lowEnd) 4 else 8))
         // Q8 (r52): decoding on its own threads below the UI in priority (ImageThreads).
         .decoderDispatcher(dev.asfakul.yumeiro.ui.image.ImageThreads.decoder(DeviceClass.lowEnd))

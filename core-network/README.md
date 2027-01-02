@@ -58,5 +58,5 @@ three moved from `:app` with their code). The DNS behaviour tests that need the 
 `Nbug6FallbackTest` and others) stay in `:app` with Robolectric; `DnsAppHooksTest` and `NetworkClientOrderTest` pin the
 app side.
 
-Next update: the rest of the client set-up (above); then the `ui/image/ImageHttp.kt` exception in
-`scripts/ci/layer_rules.sh` goes away.
+Next update: the rest of the client set-up (above). The `ui/image/ImageHttp.kt` exception in `scripts/ci/layer_rules.sh`
+is gone: P2-20 moved `ImageHttp` to `:core-android-image`.

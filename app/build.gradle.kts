@@ -433,6 +433,8 @@ dependencies {
   implementation(project(":core-android-network"))
   // Restructure P2-10b: WindowRoots (WebViewQuiet) and ExitReasons (CrashLog), same package.
   implementation(project(":core-android-diagnostics"))
+  // P2-20: image loading (the app's ImageLoader is built from it in MTApplication.newImageLoader).
+  implementation(project(":core-android-image"))
   implementation(project(":feature-adchain")) // P2-14: AdChainHttp, AdChainPages, AdChainDestinations
   implementation(project(":feature-discord")) // P2-18: DiscordPresence, DiscordGateway, PresenceRules, TokenRules
   implementation(project(":feature-scrobble")) // P2-19: LastFm, Scrobbler, ScrobbleRules, LastFmSignature
@@ -484,7 +486,6 @@ dependencies {
   // CloudStream extensions look up NavHostFragment; keep the class available to them.
   implementation(libs.androidx.navigation.fragment)
   implementation(libs.coil.compose)
-  implementation(libs.coil.svg) // NB14-OB1: SVG channel logos
   implementation(libs.zxing.core) // r31 §11: Telegram QR sign-in (Apache-2.0)
 
   // Media3
@@ -582,6 +583,8 @@ dependencies {
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
   testImplementation(libs.okhttp.mockwebserver)
+  // P2-20: coil-svg is :core-android-image's implementation; WsFBugBatch1Test checks ImageDecoders hands out SvgDecoder.
+  testImplementation(libs.coil.svg)
   // r62 ext: SkyStream runtime script (sky_runtime.js) checked on Rhino in unit tests.
   testImplementation(libs.rhino)
 

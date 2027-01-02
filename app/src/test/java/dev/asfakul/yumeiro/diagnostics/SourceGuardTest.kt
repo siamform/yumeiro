@@ -29,6 +29,8 @@ class SourceGuardTest {
             assertTrue("$m is checked", m in names)
         }
         assertTrue(sources().any { rel(it) == "core-android-diagnostics/dev/asfakul/yumeiro/diagnostics/DiagLog.kt" })
+        // P2-20: image loading moved out of :app; the guards still read it.
+        assertTrue(sources().any { rel(it) == "core-android-image/dev/asfakul/yumeiro/ui/image/ImageHttp.kt" })
     }
 
     /** P2-9e (BUG-009 lesson): the feature modules are read too, with their module first in the path. */

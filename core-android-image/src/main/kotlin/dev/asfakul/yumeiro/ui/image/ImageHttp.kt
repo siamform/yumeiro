@@ -6,7 +6,6 @@
 package dev.asfakul.yumeiro.ui.image
 
 import android.content.Context
-import dev.asfakul.yumeiro.BuildConfig
 import dev.asfakul.yumeiro.network.NetworkClient
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -20,7 +19,13 @@ import okhttp3.OkHttpClient
  * of IPTV channel logos live there). A request's own User-Agent (a channel's headers) still wins.
  */
 object ImageHttp {
-    fun userAgent(): String = "Yumeiro/${BuildConfig.VERSION_NAME} (https://github.com/siamform/yumeiro)"
+    /**
+     * Hook (restructure P2-20): the app version for [userAgent]. `MTApplication.newImageLoader` sets it to
+     * `BuildConfig.VERSION_NAME` in Coil's client factory, right before it calls [client] (the only caller).
+     */
+    @Volatile var versionName: String = ""
+
+    fun userAgent(): String = "Yumeiro/$versionName (https://github.com/siamform/yumeiro)"
 
     /** Adds [userAgent] when the request has no User-Agent of its own. */
     val namedAgent = Interceptor { chain ->

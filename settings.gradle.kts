@@ -65,6 +65,9 @@ include(":core-android-storage")
 include(":core-android-network")
 // Restructure P2-10b: diagnostics code that needs Android (WindowRoots, ExitReasons; same package as before).
 include(":core-android-diagnostics")
+// Restructure P2-20: image loading (ImageHttp, ImageThreads, ImageDecoders, VideoThumbnailFetcher, YtThumbs; same
+// package dev.asfakul.yumeiro.ui.image as before).
+include(":core-android-image")
 // Restructure P2-13: Chromecast (CastSupport, the Cast subtitle server, SrtToVtt; same package as before).
 include(":feature-cast")
 // Restructure P2-14: the link-shortener walk (AdChainHttp, AdChainPages, AdChainDestinations; same package as before).
