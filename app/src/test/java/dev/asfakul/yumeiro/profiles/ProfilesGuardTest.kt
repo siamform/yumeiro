@@ -125,6 +125,10 @@ class ProfilesGuardTest {
         val main = File(ctx.filesDir, "online_bookmarks.json").apply { writeText("{}") }
         assertTrue(Profiles.resetForgotten(ctx, Profiles.DEFAULT))
         assertFalse(Profiles.find(ctx, Profiles.DEFAULT)!!.locked)
+        // PF-03: staged like the Reset button; the wipe runs at the next start, before anything is loaded.
+        assertTrue("the reset is staged", dev.asfakul.yumeiro.backup.PendingRestore.hasPending(ctx))
+        ProfileReset.applyAtStart(ctx, Profiles.DEFAULT)
+        dev.asfakul.yumeiro.backup.PendingRestore.discard(ctx)
         assertFalse("the main profile's lists were kept after a forgotten-PIN reset", main.exists())
     }
 

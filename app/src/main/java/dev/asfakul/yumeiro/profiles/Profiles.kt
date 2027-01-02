@@ -394,7 +394,10 @@ object Profiles {
         find(context, id) == null -> false
         id != DEFAULT -> remove(context, id)
         // r62: everything of the default profile's own goes (the same as a reset), and its lock and picture too.
-        else -> reset(context, DEFAULT) && forgetMainLock(context)
+        // PF-03 (prompt 031): the data reset is staged for the next start, as the Reset button does (nothing of the
+        // profile is in memory then, so no store writes old data back); the caller restarts. The plan is written
+        // before the lock goes, so a crash in between still resets at the next start.
+        else -> ProfileReset.stage(context, DEFAULT) && forgetMainLock(context)
     }
 
     private fun forgetMainLock(context: Context): Boolean {
