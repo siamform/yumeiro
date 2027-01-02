@@ -16,6 +16,7 @@
 -keepnames class dev.asfakul.yumeiro.audiostory.AudiobookBanglaParse
 -keepnames class dev.asfakul.yumeiro.audiostory.FeedParse
 -keepnames class dev.asfakul.yumeiro.audiostory.Html
+-keepnames class dev.asfakul.yumeiro.backup.BackupRegistry
 -keepnames class dev.asfakul.yumeiro.cast.SrtToVtt
 -keepnames class dev.asfakul.yumeiro.cloud.CloudArchive
 -keepnames class dev.asfakul.yumeiro.cloud.CloudNaming
@@ -111,6 +112,7 @@
 -keepnames class dev.asfakul.yumeiro.player.VideoAgentKt
 -keepnames class dev.asfakul.yumeiro.player.mpv.MpvSupportKt
 -keepnames class dev.asfakul.yumeiro.profiles.ProfilePrefs
+-keepnames class dev.asfakul.yumeiro.profiles.ProfileSeed
 -keepnames class dev.asfakul.yumeiro.profiles.Profiles
 -keepnames class dev.asfakul.yumeiro.scrobble.ScrobbleRulesKt
 -keepnames class dev.asfakul.yumeiro.scrobble.TrackNames

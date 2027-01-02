@@ -18,5 +18,6 @@ internal object ProfilesPatternHolders : PatternHolders {
     override val classNames = listOf(
         "dev.asfakul.yumeiro.profiles.ProfilePrefs", // r62 item 7 extension settings file names
         "dev.asfakul.yumeiro.profiles.Profiles", // F-19 answer normalising
+        "dev.asfakul.yumeiro.profiles.ProfileSeed", // BUG-017/022 late-created per-profile file names (ERR-016)
     )
 }

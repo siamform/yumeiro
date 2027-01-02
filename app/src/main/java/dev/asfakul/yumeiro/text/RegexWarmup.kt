@@ -61,6 +61,7 @@ object RegexWarmup {
         dev.asfakul.yumeiro.scrobble.ScrobblePatternHolders,
         dev.asfakul.yumeiro.music.MusicPatternHolders,
         dev.asfakul.yumeiro.youtube.YoutubePatternHolders,
+        dev.asfakul.yumeiro.backup.BackupPatternHolders,
     )
 
     private val registry = PatternWarmup().apply { HOLDERS.forEach(::register) }
