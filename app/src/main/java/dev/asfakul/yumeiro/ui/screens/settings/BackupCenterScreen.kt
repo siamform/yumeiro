@@ -355,16 +355,16 @@ fun BackupScreen(onBack: () -> Unit) {
                     work(tr(R.string.clearing_cache, "Clearing cache")) {
                         val freed = ResetCenter.clearCache(context)
                         dev.asfakul.yumeiro.online.OnlineRepository.clearCaches()
-                        AppMessages.success(context, "Cache cleared · ${if (freed <= 0) "0 MB" else formatFileSize(freed)} freed")
+                        AppMessages.success(context, tr(R.string.cache_cleared_freed, "Cache cleared · %1\$s freed", if (freed <= 0) "0 MB" else formatFileSize(freed)))
                     }
                 }
                 SettingsActionRow(ResetCenter.Scope.COOKIES.label, ResetCenter.Scope.COOKIES.hint, "reset_cookies") {
-                    ResetCenter.clearCookies(); AppMessages.success(context, tr(R.string.cookies_cleared, "Cookies cleared"))
+                    ResetCenter.clearCookies(context); AppMessages.success(context, tr(R.string.cookies_cleared, "Cookies cleared"))
                 }
             }
 
             // Reset
-            Block(tr(R.string.reset, "Reset"), tr(R.string.a_backup_is_saved_first_then, "A backup is saved first, then Yumeiro restarts")) {
+            Block(tr(dev.asfakul.yumeiro.designsystem.R.string.reset, "Reset"), tr(R.string.a_backup_is_saved_first_then, "A backup is saved first, then Yumeiro restarts")) {
                 ResetCenter.Scope.entries.filter { it.needsRestart }.forEach { s ->
                     SettingsActionRow(s.label, s.hint, "reset_${s.id}", danger = true) { resetting = s }
                 }
@@ -417,7 +417,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     foreignDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.asfakul.yumeiro.backup.ForeignImport.apply(context, p) }
                 }
             }, modifier = Modifier.testTag("import_foreign_confirm")) { Text(tr(R.string.fi_import, "Import")) } },
-            dismissButton = { TextButton(onClick = { foreign = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { foreign = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     foreignDone?.let { r ->
@@ -445,10 +445,10 @@ fun BackupScreen(onBack: () -> Unit) {
             text = { Text(stringResource(R.string.is_removed_from_the_phone_this, item.name)) },
             confirmButton = { TextButton(onClick = {
                 deleting = null
-                if (BackupStore.delete(context, item)) AppMessages.success(context, "Backup deleted") else AppMessages.error(context, "Couldn't delete that file")
+                if (BackupStore.delete(context, item)) AppMessages.success(context, tr(R.string.backup_deleted, "Backup deleted")) else AppMessages.error(context, tr(R.string.couldnt_delete_that_file, "Couldn't delete that file"))
                 refresh++
             }, modifier = Modifier.testTag("backup_delete_confirm")) { Text(stringResource(R.string.delete)) } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     resetting?.let { s ->
@@ -465,7 +465,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     Restart.now(context)
                 }
             }, modifier = Modifier.testTag("reset_confirm")) { Text(stringResource(R.string.back_up_and_reset)) } },
-            dismissButton = { TextButton(onClick = { resetting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { resetting = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     if (erase) {
@@ -481,7 +481,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     ResetCenter.eraseEverything(context)
                 }
             }, modifier = Modifier.testTag("reset_erase_confirm")) { Text(stringResource(R.string.back_up_and_erase)) } },
-            dismissButton = { TextButton(onClick = { erase = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { erase = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 }
@@ -535,7 +535,7 @@ private fun RestoreDialog(info: Backup.Info, onDismiss: () -> Unit, onRestore: (
                 modifier = Modifier.testTag("restore_confirm"),
             ) { Text(stringResource(R.string.restore)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -567,7 +567,7 @@ private fun UnlockDialog(onDismiss: () -> Unit, onUnlock: (CharArray) -> Unit) {
         confirmButton = {
             TextButton(onClick = { onUnlock(typed.toCharArray()); typed = "" }, enabled = typed.isNotEmpty(), modifier = Modifier.testTag("restore_unlock")) { Text(stringResource(R.string.unlock)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

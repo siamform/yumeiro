@@ -27,6 +27,9 @@ updates:
       # The app supports Android 7 (minSdk 24); CloudStream only needs 2.13.
       - dependency-name: "com.fasterxml.jackson.module:jackson-module-kotlin"
         versions: ["[2.19,)"]
+      # ENG-1: the R8 pin stays on the 9.5 line of AGP 9.5.x (patch fixes only); 9.6 comes with the AGP 9.6 bump.
+      - dependency-name: "com.android.tools:r8"
+        versions: ["[9.6,)"]
       # Owner decision: the phone build stays on Jackson 2.18.11 (WsFBugBatch1Test pins it; PR #36
       # with 2.19.4 failed CI run 44694883991 and was closed 2026-11-20).
   # Server dev tools (wrangler pulls in miniflare → undici / sharp). Updating wrangler as a group fixes

@@ -32,11 +32,9 @@
     <string name="add_to_favorites_2">Add to favourites</string>
     <string name="remove_from_favorites_3">♥ Remove from Favourites</string>
     <string name="add_to_favorites_3">♡ Add to Favourites</string>
-    <string name="colors_from_your_wallpaper_android_12">Colours from your wallpaper (Android 12+)</string>
     <string name="offline_showing_saved_catalog">Offline — showing saved catalogue (%1$s)</string>
     <string name="the_market_catalog_is_damaged">The market catalogue is damaged</string>
     <string name="this_page_asks_you_to_sign">This page asks you to sign in before it shows its player. Open it in the page browser, sign in, and start playback there; the authorized stream will be picked up.</string>
-    <string name="the_licence_server_refused_playback_or">The licence server refused playback or this device can\'t decrypt the stream. DRM streams play only with a licence URL or ClearKey keys you\'re authorized to use; Yumeiro doesn\'t bypass DRM.</string>
     <string name="battery_usage_allow_background_activity_dont">Battery usage: allow background activity (Don\'t optimize)</string>
     <string name="battery_not_optimised">Battery not optimized</string>
     <string name="let_yumeiro_skip_battery_optimisation">Let Yumeiro skip battery optimization</string>

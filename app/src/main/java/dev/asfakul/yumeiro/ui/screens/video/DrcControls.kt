@@ -127,7 +127,7 @@ fun DrcCustomSliders(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.drc_save_as), color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
             }
             androidx.compose.material3.TextButton(onClick = { DynamicRangeCompressor.reset(ctx) }, modifier = Modifier.testTag("drc_reset")) {
-                Text(stringResource(R.string.reset), color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset), color = SpotifyGreen, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -155,7 +155,7 @@ private fun DrcSaveDialog(saved: List<DynamicRangeCompressor.UserPreset>, onDism
             }
         },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { error = onSave(name) }, modifier = Modifier.testTag("drc_save_confirm")) { Text(stringResource(R.string.save)) } },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

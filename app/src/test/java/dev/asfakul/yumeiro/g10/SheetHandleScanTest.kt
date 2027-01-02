@@ -23,7 +23,9 @@ class SheetHandleScanTest {
         val root = File(System.getProperty("user.dir"), "src/main/java").takeIf { it.isDirectory } ?: File("app/src/main/java")
         val calls = mutableListOf<String>()
         val bad = mutableListOf<String>()
-        root.walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+        // Restructure P2-23c-2: YuSheet is in :core-android-design-system, so the scan reads every module too.
+        (root.walkTopDown().filter { it.extension == "kt" }.toList() + dev.asfakul.yumeiro.testing.SourceTree.modules.values
+            .flatMap { m -> m.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }).forEach { f ->
             val src = f.readText()
             Regex("""(?<![\w.])(?:androidx\.compose\.material3\.)?ModalBottomSheet\(""").findAll(src).forEach { m ->
                 // The call's own arguments: up to the matching ')' of ModalBottomSheet(.

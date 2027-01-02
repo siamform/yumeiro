@@ -14,3 +14,14 @@ java {
 kotlin {
   compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
+
+dependencies {
+  // Restructure P2-9a: the interceptors and the cookie store have OkHttp types in their public API, so this is api.
+  api(libs.okhttp)
+  // Restructure P2-9b: SmartDns builds its DNS-over-HTTPS engines (used inside, not in the API).
+  implementation(libs.okhttp.dnsoverhttps)
+  // Restructure P2-9d-2b: TmdbKey.forScrapers quotes the key as JSON (JsonPrimitive), as in :app; same version.
+  implementation(libs.kotlinx.serialization.json)
+  testImplementation(libs.junit)
+  testImplementation(libs.okhttp.mockwebserver)
+}

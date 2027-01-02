@@ -222,17 +222,26 @@ object OnlineDownloads {
     /** The Sub / Dub version and episode label used by [savedEpisodeOf] when the exact data no longer matches. */
     data class EpisodeAlt(val version: String?, val label: String?)
 
+    /**
+     * Loads the list once. BUG-007: other callers wait until the list is read, and [loaded] is set only after the
+     * list is in memory, so a second thread never sees an empty list (like OnlineHistory / OnlineBookmarks / Inbox).
+     */
     fun ensureLoaded(context: Context) {
         if (loaded) return
-        loaded = true
-        owner = Profiles.currentId(context)
-        val f = File(context.applicationContext.filesDir, "online_downloads.json").also { file = it }
-        // R16 (G5): an unreadable file is kept as .bad and a leftover .tmp is used (SafeJsonFile).
-        val a = dev.asfakul.yumeiro.data.SafeJsonFile.read(f) { JSONObject(it).getJSONArray("items") }.value ?: return
-        _all.value = (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(::from) }
-            // A download that was running when the app died continues as queued.
-            .map { if (it.status == Status.RUNNING) it.copy(status = Status.QUEUED) else it }
-        publish()
+        synchronized(this) {
+            if (loaded) return
+            owner = Profiles.currentId(context)
+            val f = File(context.applicationContext.filesDir, "online_downloads.json").also { file = it }
+            // R16 (G5): an unreadable file is kept as .bad and a leftover .tmp is used (SafeJsonFile).
+            val a = dev.asfakul.yumeiro.data.SafeJsonFile.read(f) { JSONObject(it).getJSONArray("items") }.value
+            if (a != null) {
+                _all.value = (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(::from) }
+                    // A download that was running when the app died continues as queued.
+                    .map { if (it.status == Status.RUNNING) it.copy(status = Status.QUEUED) else it }
+                publish()
+            }
+            loaded = true
+        }
     }
 
     /** Tests / previews only: replaces the in-memory list without touching disk. */

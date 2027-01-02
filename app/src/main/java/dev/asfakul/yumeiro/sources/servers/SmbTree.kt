@@ -58,6 +58,7 @@ class SmbTree(override val server: HomeServers.Server) : MediaTree {
     private fun smbPath(path: String) = listOf(basePath, path.replace('/', '\\')).filter { it.isNotBlank() }.joinToString("\\")
 
     override suspend fun list(path: String): List<MediaTree.Entry> = withContext(Dispatchers.IO) {
+        require(SmbRange.safePath(path)) { "bad path" }
         share().list(smbPath(path)).filter { it.fileName != "." && it.fileName != ".." && !it.fileName.startsWith(".") }.map { f ->
             val dir = (f.fileAttributes and FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value) != 0L
             MediaTree.Entry(listOf(path, f.fileName).filter { it.isNotBlank() }.joinToString("/"), f.fileName, dir, size = f.endOfFile)
@@ -69,8 +70,8 @@ class SmbTree(override val server: HomeServers.Server) : MediaTree {
         return "http://127.0.0.1:$port/smb/${SmbProxy.token}/${server.id}?p=${URLEncoder.encode(path, "UTF-8")}" to emptyMap()
     }
 
-    /** Opens [path] for ranged reads. */
-    fun open(path: String) = share().openFile(
+    /** Opens [path] for ranged reads. SO-17: never a path with a `..` part. */
+    fun open(path: String) = run { require(SmbRange.safePath(path)) { "bad path" }; share() }.openFile(
         smbPath(path), EnumSet.of(AccessMask.GENERIC_READ), null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null,
     )
 
@@ -100,14 +101,26 @@ object SmbProxy {
         val srv = HomeServers.servers.value.firstOrNull { it.id == parts[2] && it.kind == HomeServers.Kind.SMB }
             ?: return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND, NanoHTTPD.MIME_PLAINTEXT, "no server")
         val path = session.parameters["p"]?.firstOrNull() ?: return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.BAD_REQUEST, NanoHTTPD.MIME_PLAINTEXT, "no path")
+        if (!SmbRange.safePath(path)) return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.FORBIDDEN, NanoHTTPD.MIME_PLAINTEXT, "forbidden")
         val tree = trees.getOrPut(srv.id) { SmbTree(srv) }
         val file = tree.open(path)
         val size = file.fileInformation.standardInformation.endOfFile
-        val range = session.headers["range"]?.removePrefix("bytes=")?.split("-")
-        val start = range?.getOrNull(0)?.toLongOrNull() ?: 0L
-        val end = range?.getOrNull(1)?.toLongOrNull()?.coerceAtMost(size - 1) ?: (size - 1)
-        val length = (end - start + 1).coerceAtLeast(0)
+        // SO-17 (prompt 031): SmbRange reads suffix ranges (bytes=-N) and answers 416 past the end.
+        val pick = SmbRange.parse(session.headers["range"], size)
+        if (pick == SmbRange.Pick.Unsatisfiable) {
+            runCatching { file.close() }
+            return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.RANGE_NOT_SATISFIABLE, NanoHTTPD.MIME_PLAINTEXT, "")
+                .apply { addHeader("Content-Range", "bytes */$size") }
+        }
         val mime = NanoHTTPD.getMimeTypeForFile(path).takeIf { it != "application/octet-stream" } ?: "video/*"
+        return send(file, size, pick as? SmbRange.Pick.Part, mime)
+    }
+
+    /** The file from [part] (the whole file when null) as a 200 / 206 answer. */
+    private fun send(file: com.hierynomus.smbj.share.File, size: Long, part: SmbRange.Pick.Part?, mime: String): NanoHTTPD.Response {
+        val start = part?.start ?: 0L
+        val end = part?.end ?: (size - 1)
+        val length = (end - start + 1).coerceAtLeast(0)
         val stream = object : InputStream() {
             var pos = start
             override fun read(): Int { val b = ByteArray(1); return if (read(b, 0, 1) <= 0) -1 else b[0].toInt() and 0xff }
@@ -120,10 +133,10 @@ object SmbProxy {
             }
             override fun close() { runCatching { file.close() } }
         }
-        val status = if (range != null) NanoHTTPD.Response.Status.PARTIAL_CONTENT else NanoHTTPD.Response.Status.OK
+        val status = if (part != null) NanoHTTPD.Response.Status.PARTIAL_CONTENT else NanoHTTPD.Response.Status.OK
         return NanoHTTPD.newFixedLengthResponse(status, mime, stream, length).apply {
             addHeader("Accept-Ranges", "bytes")
-            if (range != null) addHeader("Content-Range", "bytes $start-$end/$size")
+            if (part != null) addHeader("Content-Range", "bytes $start-$end/$size")
         }
     }
 

@@ -167,7 +167,7 @@ internal fun BrowserAddressField(url: String, onGo: (String) -> Unit, onCancel: 
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     fun go() { BrowserTools.target(value.text)?.let(onGo) }
     Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onCancel, modifier = Modifier.testTag("browser_address_cancel")) { Icon(Icons.Default.Close, stringResource(R.string.close), tint = TextPrimary) }
+        IconButton(onClick = onCancel, modifier = Modifier.testTag("browser_address_cancel")) { Icon(Icons.Default.Close, stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), tint = TextPrimary) }
         Row(
             Modifier.weight(1f).clip(yuRound(20)).background(TextPrimary.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -214,6 +214,6 @@ internal fun BrowserFindBar(
         }
         IconButton(onClick = onPrev, enabled = count > 0, modifier = Modifier.testTag("browser_find_prev")) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.previous), tint = if (count > 0) TextPrimary else TextTertiary) }
         IconButton(onClick = onNext, enabled = count > 0, modifier = Modifier.testTag("browser_find_next")) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.next), tint = if (count > 0) TextPrimary else TextTertiary) }
-        IconButton(onClick = onClose, modifier = Modifier.testTag("browser_find_close")) { Icon(Icons.Default.Close, stringResource(R.string.close), tint = TextPrimary) }
+        IconButton(onClick = onClose, modifier = Modifier.testTag("browser_find_close")) { Icon(Icons.Default.Close, stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), tint = TextPrimary) }
     }
 }

@@ -32,6 +32,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
+/** r31c (`4c3d40cf`) moved the Settings gear into the dock with the description "Settings"; builds before it say "Open Settings". */
+private val SETTINGS_GEAR: java.util.regex.Pattern = java.util.regex.Pattern.compile("Open Settings|Settings")
+
 /**
  * Group L (Beta chapter) in the real app on phones and TV.
  * B5: no support / star / follow card at launch, even for a long-time user who is due one
@@ -145,7 +148,7 @@ class GroupLSplashDeviceTest {
         launch(clear = true)
         device.wait(Until.hasObject(By.pkg(pkg).depth(0)), 60_000)
         val end = SystemClock.uptimeMillis() + 120_000
-        while (SystemClock.uptimeMillis() < end && device.findObject(By.desc("Open Settings")) == null) {
+        while (SystemClock.uptimeMillis() < end && device.findObject(By.desc(SETTINGS_GEAR)) == null) {
             val o = listOf("Skip", "Not now", "Later", "Close", "Allow", "OK").firstNotNullOfOrNull { device.findObject(By.text(it)) }
             if (o != null) runCatching { o.click() } else device.pressBack().also { SystemClock.sleep(400) }
             SystemClock.sleep(1_500)

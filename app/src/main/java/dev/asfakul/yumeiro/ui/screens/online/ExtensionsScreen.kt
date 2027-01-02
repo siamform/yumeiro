@@ -196,7 +196,7 @@ fun ExtensionsScreen(
     fun update(ext: InstalledExtension, remote: RemoteExtension, mode: dev.asfakul.yumeiro.online.ExtensionReview.Mode = dev.asfakul.yumeiro.online.ExtensionReview.Mode.ALWAYS): kotlinx.coroutines.Job = dev.asfakul.yumeiro.online.ExtensionJobs.launch {
         runCatching { if (ext.manual) ExtensionManager.applyUpdate(context, ext, remote) else ExtensionManager.install(context, remote, mode) }
             .onSuccess { AppMessages.success(context, "${it.name} updated to v${it.version}"); afterChange() }
-            .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { update(ext, remote) } }
+            .onFailure { if (it !is dev.asfakul.yumeiro.online.ExtensionReview.Declined && !dev.asfakul.yumeiro.online.ExtensionJobs.isCancel(it)) AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { update(ext, remote) } }
     }
     /** One at a time, one summary message (R16 Group 2: was one parallel job and one toast per extension). */
     suspend fun bulkUpdate(list: List<Pair<InstalledExtension, RemoteExtension>>) {
@@ -451,7 +451,7 @@ fun ExtensionsScreen(
             dev.asfakul.yumeiro.sources.UniversalAdd.addFromRepoDialog(context, text)
                 .onSuccess { (repo, other) ->
                     done(null); showRepoDialog = false
-                    if (repo != null) { AppMessages.success(context, "Added ${repo.name}"); check(true); onOpenMarket() }
+                    if (repo != null) { AppMessages.success(context, tr(R.string.added_2, "Added %1\$s", repo.name)); check(true); onOpenMarket() }
                     else { AppMessages.success(context, other?.message ?: tr(R.string.added, "Added")); afterChange() }
                 }
                 .onFailure { if (it is dev.asfakul.yumeiro.online.ExtensionReview.Declined) { done(null); showRepoDialog = false } else done(OnlineErrors.friendly(it)) }
@@ -498,7 +498,7 @@ fun ExtensionsScreen(
                     }
                 }, modifier = Modifier.testTag("extensions_confirm_delete")) { Text(stringResource(R.string.remove_2), color = ErrorColor) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     if (confirmBulkRemove) TsukiDialog(
@@ -510,7 +510,7 @@ fun ExtensionsScreen(
             TextButton(onClick = { confirmBulkRemove = false; val keys = selected; scope.launch { bulkRemove(keys) } },
                 modifier = Modifier.testTag("extensions_bulk_confirm_remove")) { Text(stringResource(R.string.remove_2), color = ErrorColor) }
         },
-        dismissButton = { TextButton(onClick = { confirmBulkRemove = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmBulkRemove = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -743,7 +743,7 @@ private fun SelectionBar(
                 )
                 Text(if (count == 0) tr(R.string.hx_select_all, "Select all") else "$count selected", color = TextPrimary, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f).testTag("extensions_selected_count"))
-                TextButton(onClick = onCancel, modifier = Modifier.testTag("extensions_bulk_cancel")) { Text(stringResource(R.string.done), color = TextSecondary) }
+                TextButton(onClick = onCancel, modifier = Modifier.testTag("extensions_bulk_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), color = TextSecondary) }
             }
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(start = 6.dp, bottom = 2.dp)) {
                 val on = count > 0 && !busy
@@ -785,7 +785,7 @@ internal fun InputDialog(
                 onConfirm(text.trim()) { err -> busy = false; error = err }
             }, modifier = Modifier.testTag("input_dialog_confirm")) { Text(confirm) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss, modifier = Modifier.testTag("input_dialog_cancel")) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss, modifier = Modifier.testTag("input_dialog_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

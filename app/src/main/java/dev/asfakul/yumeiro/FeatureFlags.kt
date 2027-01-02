@@ -6,6 +6,9 @@
 package dev.asfakul.yumeiro
 
 import android.content.Context
+import dev.asfakul.yumeiro.featureflag.FeatureFlagReader
+import dev.asfakul.yumeiro.featureflag.FlagKey
+import dev.asfakul.yumeiro.featureflag.FlagRules
 
 /**
  * Kill switches for features added in the 2026-11-19 program (PROGRAM-2026-11-19.md, completion standard 3.3).
@@ -13,8 +16,8 @@ import android.content.Context
  * Local prefs only (file `feature_flags`), no network, no UI except where a feature says so; a support build or
  * `adb shell` can flip one: `run-as dev.asfakul.yumeiro` and edit shared_prefs/feature_flags.xml.
  */
-object FeatureFlags {
-    enum class Flag(val key: String, val default: Boolean) {
+object FeatureFlags : FeatureFlagReader {
+    enum class Flag(override val key: String, override val default: Boolean) : FlagKey {
         /** F-09: Watch later / Favorite sheet on posters (long press, TV Menu key) and poster marks. */
         POSTER_ACTIONS("f09_poster_actions", true),
         /** F-16: Yumix sections filled from release tags (Web series, Dual Audio, Sub, Dub) and banner tags. */
@@ -296,23 +299,22 @@ object FeatureFlags {
         if (cache == null) cache = load(context)
     }
 
-    fun on(context: Context, flag: Flag): Boolean {
+    fun on(context: Context, flag: FlagKey): Boolean {
         val c = cache ?: load(context).also { cache = it }
         return c[flag.key] ?: flag.default
     }
 
     /** Without a context: the saved value (loaded on first use once [attach] ran), else the default. */
-    fun isOn(flag: Flag): Boolean {
-        cache?.let { return it[flag.key] ?: flag.default }
-        val c = app ?: return flag.default
-        return on(c, flag)
+    override fun isOn(flag: FlagKey): Boolean {
+        val c = cache ?: app?.let { a -> load(a).also { cache = it } }
+        return c?.get(flag.key) ?: flag.default
     }
 
     private fun load(context: Context): Map<String, Boolean> = runCatching {
         val p = context.applicationContext.getSharedPreferences("feature_flags", Context.MODE_PRIVATE)
         // 22-Dec item 72: a feature switched off in Settings > Diagnostics (or every switchable one in Safe Mode) reads off.
         val blocked = dev.asfakul.yumeiro.diagnostics.FeatureContainment.blockedFlagKeys(context)
-        Flag.entries.associate { it.key to (it.key !in blocked && p.getBoolean(it.key, it.default)) }
+        Flag.entries.associate { f -> f.key to FlagRules.resolve(f, if (p.contains(f.key)) p.getBoolean(f.key, f.default) else null, blocked) }
     }.getOrDefault(emptyMap())
 
     /** 22-Dec item 72: reads the flags again (a feature was switched off or on, Safe Mode ended). */

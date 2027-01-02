@@ -59,13 +59,17 @@ object FcmPush {
     private const val PREFS = "fcm_push"
     private const val SECRET = "fcm_device" // "<id>.<token>" from the Worker, Keystore-sealed
 
-    enum class Status(val label: String) {
-        OFF("Off"),
-        UNAVAILABLE(tr(R.string.not_available_in_this_build, "Not available in this build")),
-        NO_PLAY_SERVICES(tr(R.string.needs_google_play_services, "Needs Google Play services")),
-        CONNECTING("Connecting…"),
-        ON("On"),
-        ERROR(tr(R.string.couldnt_connect_will_retry, "Couldn't connect — will retry")),
+    enum class Status(private val text: () -> String) {
+        OFF({ tr(R.string.off, "Off") }),
+        UNAVAILABLE({ tr(R.string.not_available_in_this_build, "Not available in this build") }),
+        NO_PLAY_SERVICES({ tr(R.string.needs_google_play_services, "Needs Google Play services") }),
+        CONNECTING({ tr(R.string.connecting, "Connecting…") }),
+        ON({ tr(R.string.on, "On") }),
+        ERROR({ tr(R.string.couldnt_connect_will_retry, "Couldn't connect — will retry") }),
+        ;
+
+        /** NT-01: read in the current language each time (not fixed when the class loads). */
+        val label: String get() = text()
     }
 
     private val _status = MutableStateFlow(Status.OFF)

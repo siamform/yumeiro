@@ -11,11 +11,16 @@ package dev.asfakul.yumeiro.diagnostics
  * messages (item 76) and failure metrics (item 75) speak the same words.
  *
  * Pure: names only (class names along the cause chain and well-known message parts), no Android calls, so the
- * rules are unit tested against real exception types (YuErrorTest).
+ * rules are unit tested against real exception types (YuErrorTest in :app, YuErrorKindsTest here).
+ *
+ * Restructure P1-9 (rebuild ADR-0006, owner prompts 010-011): the 7 original kinds are unchanged; SECURITY (Keystore and
+ * crypto errors, which used to fall to UNKNOWN) and RATE_LIMIT (HTTP 429, which had no kind) are the only additions.
+ * Labels change only for those errors; crash logs already written are not re-labelled.
  */
 object YuError {
     enum class Kind(val label: String) {
         NETWORK("Network"), PARSE("Parse"), AUTH("Auth"), PLAYER("Player"), EXTENSION("Extension"), STORAGE("Storage"), UNKNOWN("Unknown"),
+        SECURITY("Security"), RATE_LIMIT("Rate limit"),
     }
 
     enum class Severity(val label: String) { INFO("info"), WARNING("warning"), ERROR("error"), FATAL("fatal") }
@@ -44,6 +49,21 @@ object YuError {
     )
     /** errno names Android puts in file I/O messages ("write failed: ENOSPC (No space left on device)"). */
     private val STORAGE_MESSAGES = listOf("ENOSPC", "EROFS", "EACCES", "EDQUOT", "No space left", "Read-only file system", "No such file or directory")
+    /**
+     * Keystore and crypto failures. GeneralSecurityException covers KeyStoreException, UnrecoverableKeyException,
+     * InvalidKeyException (with KeyPermanentlyInvalidatedException), AEADBadTagException and BadPaddingException.
+     * ProviderException is what AndroidKeyStore throws when an operation fails; android.security.KeyStoreException (API 33)
+     * is not a GeneralSecurityException, so it is named on its own.
+     */
+    private val SECURITY_CLASSES = setOf(
+        "java.security.GeneralSecurityException", "java.security.ProviderException", "android.security.KeyStoreException",
+    )
+
+    /** Certificate-path errors belong to TLS, which stays NETWORK (rebuild ADR-0006 decision 1). */
+    private const val CERT_PACKAGE = "java.security.cert."
+
+    /** HTTP 429 as the app's clients and OkHttp word it ("HTTP 429", "status=429", "code 429", "Too Many Requests"). */
+    private val RATE_LIMIT_MESSAGES = Regex("""\b(HTTP |status[ =:]?|code[ =:]?)429\b|\btoo many requests\b""", RegexOption.IGNORE_CASE)
     private val AUTH_MESSAGES = Regex("""\b(HTTP |status[ =:]?)(401|403)\b|\bunauthori[sz]ed\b|\binvalid[ _](token|grant|credentials?)\b""", RegexOption.IGNORE_CASE)
 
     /** The kind of [error], judged along its cause chain (the first decisive link wins). */
@@ -65,10 +85,13 @@ object YuError {
         val storage = names.any { it in STORAGE_CLASSES } ||
             ("java.io.IOException" in names && STORAGE_MESSAGES.any { msg.contains(it) })
         val parse = names.any { it in PARSE_CLASSES || isJsonError(it) }
+        val security = names.any { it in SECURITY_CLASSES } && names.none { it.startsWith(CERT_PACKAGE) }
         return when {
             "androidx.media3.common.PlaybackException" in names -> Kind.PLAYER
             names.any { it.startsWith("javax.net.ssl.") } -> Kind.NETWORK
+            security -> Kind.SECURITY
             AUTH_MESSAGES.containsMatchIn(msg) -> Kind.AUTH
+            RATE_LIMIT_MESSAGES.containsMatchIn(msg) -> Kind.RATE_LIMIT
             storage -> Kind.STORAGE
             names.any { it in NETWORK_CLASSES } -> Kind.NETWORK
             parse -> Kind.PARSE
@@ -81,7 +104,8 @@ object YuError {
 
     /**
      * How bad it is. [uncaught] = it reached a thread's uncaught handler (the app would die). Running out of memory is
-     * always fatal; a cancelled coroutine is normal flow; a network or parse failure that was caught is a warning.
+     * always fatal; a cancelled coroutine is normal flow; a network, parse, extension or rate-limit failure that was caught
+     * is a warning (a rate limit is transient; the breaker waits for Retry-After).
      */
     fun severity(error: Throwable, kind: Kind, uncaught: Boolean): Severity {
         val chain = generateSequence(error) { t -> t.cause?.takeIf { it !== t } }.take(MAX_DEPTH)
@@ -90,7 +114,7 @@ object YuError {
             uncaught -> Severity.FATAL
             error.javaClass.name == "kotlinx.coroutines.JobCancellationException" ||
                 generateSequence<Class<*>>(error.javaClass) { it.superclass }.any { it.name == "java.util.concurrent.CancellationException" } -> Severity.INFO
-            kind == Kind.NETWORK || kind == Kind.PARSE || kind == Kind.EXTENSION -> Severity.WARNING
+            kind == Kind.NETWORK || kind == Kind.PARSE || kind == Kind.EXTENSION || kind == Kind.RATE_LIMIT -> Severity.WARNING
             else -> Severity.ERROR
         }
     }

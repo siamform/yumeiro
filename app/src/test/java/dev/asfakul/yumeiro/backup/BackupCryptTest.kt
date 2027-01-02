@@ -184,14 +184,14 @@ class BackupCryptTest {
     }
 
     @Test fun lockedBackupRestoresLikeAPlainOne() = runBlocking {
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 175).commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 175).commit()
         File(ctx.filesDir, "online_history.json").writeText("""[{"a":1}]""")
         val locked = ByteArrayOutputStream().also { Backup.export(ctx, it, setOf(Backup.Section.SETTINGS, Backup.Section.LIBRARY), password = pw) }.toByteArray()
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().commit()
         File(ctx.filesDir, "online_history.json").delete()
         Backup.stage(ctx, { ByteArrayInputStream(locked) }, setOf(Backup.Section.SETTINGS, Backup.Section.LIBRARY), pw)
         assertTrue(PendingRestore.applyIfAny(ctx))
-        assertEquals(175, ctx.getSharedPreferences("player", Context.MODE_PRIVATE).getInt("speed", 0))
+        assertEquals(175, ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).getInt("speed", 0))
         assertEquals("""[{"a":1}]""", File(ctx.filesDir, "online_history.json").readText())
     }
 

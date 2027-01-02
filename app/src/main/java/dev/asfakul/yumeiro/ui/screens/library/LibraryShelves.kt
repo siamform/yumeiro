@@ -177,7 +177,7 @@ internal fun LibraryShelf(
 private fun ShelfHeader(title: String, count: Int, tag: String, onSeeAll: (() -> Unit)?) {
     dev.asfakul.yumeiro.ui.components.YuSection(
         kana = "棚", label = tr(R.string.lib_shelf_count, "%1\$s saved", count), title = title,
-        top = 6.dp, action = if (onSeeAll != null) tr(R.string.see_all, "See all") else null, onAction = onSeeAll, actionTag = tag + "_all",
+        top = 6.dp, action = if (onSeeAll != null) tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all") else null, onAction = onSeeAll, actionTag = tag + "_all",
     )
 }
 

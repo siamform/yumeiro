@@ -31,7 +31,8 @@ DRY = "--dry-run" in sys.argv
 REPORT = sys.argv[sys.argv.index("--report") + 1] if "--report" in sys.argv else None
 
 SKIP_DIRS = ("/widget",)
-SKIP_FILES = {"l10n/AppLanguage.kt", "l10n/Tr.kt",
+# Restructure P2-5: l10n/AppLanguage.kt and l10n/Tr.kt moved to :core-android-l10n (outside SRC), so no entry here.
+SKIP_FILES = {
               # Genre names are also the match keys for providers' genre text; display labels are translated in GenreLabels.
               "sources/hub/GenreCatalog.kt",
               # R28-24: instructions to the AI model and transliterator ids are protocol text, not UI text.

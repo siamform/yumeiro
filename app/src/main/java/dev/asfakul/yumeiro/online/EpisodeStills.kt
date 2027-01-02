@@ -19,6 +19,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Round 13: episode thumbnails for series whose extension doesn't send any.
@@ -74,7 +75,7 @@ object EpisodeStills {
         // next visit asks again; TVmaze asks clients to retry a 429, not treat it as permanent.
         fun get(url: String): String? = client.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
             when {
-                r.isSuccessful -> r.body?.string()
+                r.isSuccessful -> r.body?.stringAtMost()
                 r.code == 404 -> null
                 else -> throw java.io.IOException("HTTP ${r.code}")
             }
@@ -88,7 +89,7 @@ object EpisodeStills {
         } ?: if (d.kind != OnlineKind.ANIME) get("https://api.tvmaze.com/singlesearch/shows?q=" + android.net.Uri.encode(d.name))?.let { body ->
             val o = JSONObject(body)
             val premiered = o.optString("premiered").take(4).toIntOrNull()
-            o.optInt("id").takeIf { it > 0 && (d.year == null || premiered == null || kotlin.math.abs(premiered - d.year) <= 1) }
+            o.optInt("id").takeIf { it > 0 && d.year.let { y -> y == null || premiered == null || kotlin.math.abs(premiered - y) <= 1 } }
         } else null
         if (showId == null) return emptyMap()
         return get("https://api.tvmaze.com/shows/$showId/episodes")?.let { parseTvMaze(it) }.orEmpty()

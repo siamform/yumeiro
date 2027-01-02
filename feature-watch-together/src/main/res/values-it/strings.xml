@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-16: WatchTogether's text (values-it). Moved from app/src/main/res as it was; edit it here. watch_connecting is app's "connecting" (still used by WireGuard). -->
+<resources>
+    <string name="yumeiro_room">Stanza Yumeiro</string>
+    <string name="watch_connecting">Connessione in corso…</string>
+    <string name="cant_reach_the_room">Impossibile raggiungere la stanza</string>
+    <string name="the_room_closed">La stanza è chiusa</string>
+    <string name="install_to_follow_room">Installa \"%1$s\" per seguire questa stanza</string>
+    <string name="couldnt_open_title">Impossibile aprire %1$s</string>
+    <string name="couldnt_start_room">Impossibile avviare la stanza. Controlla la connessione e riprova.</string>
+    <string name="no_room_with_code">Nessuna stanza con questo codice. Controlla il codice o chiedine uno nuovo.</string>
+    <string name="room_full_or_busy">La stanza è piena (8 persone) o occupata. Riprova tra un minuto.</string>
+    <string name="you_name">%1$s (tu)</string>
+</resources>

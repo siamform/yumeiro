@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.groups
 
 import dev.asfakul.yumeiro.l10n.AppLanguage
+import dev.asfakul.yumeiro.l10n.ResRoots
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,10 +39,13 @@ class GroupSLocalizationTest {
         return (0 until n.length).map { n.item(it) as Element }
     }
 
-    private fun strings(dir: String) = elements(File(res, "$dir/strings.xml"), "string")
+    /** P2-11c-1: every module that ships strings (the APK merges them), the app's first. */
+    private val roots = ResRoots.all
+
+    private fun strings(dir: String) = roots.flatMap { elements(File(it, "$dir/strings.xml"), "string") }
         .filter { it.getAttribute("translatable") != "false" }.associate { it.getAttribute("name") to it.textContent }
 
-    private fun plurals(dir: String) = elements(File(res, "$dir/plurals.xml"), "plurals").associate { p ->
+    private fun plurals(dir: String) = roots.flatMap { elements(File(it, "$dir/plurals.xml"), "plurals") }.associate { p ->
         p.getAttribute("name") to (0 until p.getElementsByTagName("item").length)
             .map { (p.getElementsByTagName("item").item(it) as Element).getAttribute("quantity") }.toSet()
     }
@@ -183,8 +187,8 @@ class GroupSLocalizationTest {
 
     /** Run 46229309691 (TV rail showed `"  Yumeiro"`): a value wrapped in escaped quotes shows the quote marks. */
     @Test fun f2_noValueIsWrappedInEscapedQuotes() {
-        for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(res, "$it/strings.xml").isFile }) {
-            val raw = File(res, "$dir/strings.xml").readText()
+        for (root in roots) for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(root, "$it/strings.xml").isFile }) {
+            val raw = File(root, "$dir/strings.xml").readText()
             val bad = Regex("<string name=\"([^\"]+)\"[^>]*>\"\\\\\"[^<]*\\\\\"\"</string>").findAll(raw).map { it.groupValues[1] }.toList()
             assertTrue("$dir: values shown with quote marks: $bad", bad.isEmpty())
         }
@@ -192,8 +196,8 @@ class GroupSLocalizationTest {
 
     @Test fun f2_spacesAtTheEdgesAreQuotedSoAndroidKeepsThem() {
         // A regional variant with no folder of its own (bn-IN) uses its language's file, checked here already.
-        for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(res, "$it/strings.xml").isFile }) {
-            val raw = File(res, "$dir/strings.xml").readText()
+        for (root in roots) for (dir in (listOf("values") + translated.map { "values-$it" }).distinct().filter { File(root, "$it/strings.xml").isFile }) {
+            val raw = File(root, "$dir/strings.xml").readText()
             val bad = Regex("<string name=\"([^\"]+)\">([^\"<][^<]*)</string>").findAll(raw)
                 .filter { it.groupValues[2] != it.groupValues[2].trim() }.map { it.groupValues[1] }.toList()
             assertTrue("$dir: unquoted edge spaces in $bad", bad.isEmpty())
@@ -201,6 +205,24 @@ class GroupSLocalizationTest {
     }
 
     /** Guard: the remaining hard-coded Text literals (tracked in AUDIT_S) may shrink, never grow. */
+    /**
+     * P2-11c-1: a string is defined in one module only. Android merges the modules and the app's copy silently wins,
+     * so a key in two places would show one text while translators edit the other.
+     */
+    @Test fun noStringIsDefinedInTwoModules() {
+        val dirs = roots.flatMap { r -> r.listFiles().orEmpty().filter { it.name == "values" || it.name.startsWith("values-") }.map { it.name } }.toSortedSet()
+        val twice = ArrayList<String>()
+        for (dir in dirs) {
+            val seen = HashMap<String, File>()
+            for (root in roots) for (e in elements(File(root, "$dir/strings.xml"), "string") + elements(File(root, "$dir/plurals.xml"), "plurals")) {
+                val prev = seen.putIfAbsent(e.getAttribute("name"), root)
+                if (prev != null && prev != root) twice += "$dir/${e.getAttribute("name")}: $prev and $root"
+            }
+        }
+        assertTrue("the app's folder is read", roots.first() == ResRoots.app && ResRoots.app.isDirectory)
+        assertEquals(twice.take(20).joinToString("\n"), 0, twice.size)
+    }
+
     @Test fun f2_hardCodedTextLiteralsDoNotGrow() {
         val count = java.walkTopDown().filter { it.isFile && it.extension == "kt" && "/widget/" !in it.path.replace('\\', '/') }
             .sumOf { literalText.findAll(it.readText()).count() }

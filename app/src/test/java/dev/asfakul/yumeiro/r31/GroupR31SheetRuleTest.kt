@@ -15,10 +15,13 @@ import java.io.File
  */
 class GroupR31SheetRuleTest {
     private val root = File("src/main/java")
+    // Restructure P2-23c-2: the app's and every module's sources (SourceTree; a module file reads as
+    // `<module>/dev/…`), so the rule still covers YuSheet and TsukiDialog in :core-android-design-system.
     private val sources: List<Pair<String, String>> by lazy {
-        root.walkTopDown().filter { it.isFile && it.extension == "kt" }
-            .map { it.relativeTo(root).path.replace('\\', '/') to stripComments(it.readText()) }.toList()
+        dev.asfakul.yumeiro.testing.SourceTree.kotlinFiles()
+            .map { dev.asfakul.yumeiro.testing.SourceTree.rel(it) to stripComments(it.readText()) }
     }
+    private val ds = dev.asfakul.yumeiro.testing.SourceTree.modules.getValue("core-android-design-system")
 
     /** Full-screen windows (navigation, not popups) allowed to use a raw Dialog. */
     private val fullScreenDialogs = setOf(
@@ -28,7 +31,7 @@ class GroupR31SheetRuleTest {
         "dev/asfakul/yumeiro/ui/screens/online/HeroTrailers.kt", // r72 item 43 B: the trailer in full screen
         "dev/asfakul/yumeiro/ui/screens/settings/DiscordSettings.kt", // r76: the full-screen Discord sign-in page
     )
-    private val sheetHome = "dev/asfakul/yumeiro/ui/components/YuSheet.kt"
+    private val sheetHome = "core-android-design-system/dev/asfakul/yumeiro/ui/components/YuSheet.kt"
 
     private fun stripComments(s: String): String =
         s.replace(BLOCK_COMMENT, "").lines().joinToString("\n") { it.substringBefore("// ") }
@@ -57,7 +60,7 @@ class GroupR31SheetRuleTest {
     }
 
     @Test fun e_oneToast() {
-        val toast = offenders(Regex("""Toast\.makeText\("""), setOf("dev/asfakul/yumeiro/ui/components/StateViews.kt"))
+        val toast = offenders(Regex("""Toast\.makeText\("""), setOf("core-android-design-system/dev/asfakul/yumeiro/ui/components/StateViews.kt"))
         assertTrue("system toast outside the app-message fallback: $toast", toast.isEmpty())
         val snack = offenders(Regex("""(?<![A-Za-z.])(Snackbar|SnackbarHost)\("""), emptySet())
         assertTrue("Snackbar in: $snack (use AppMessages)", snack.isEmpty())
@@ -66,7 +69,7 @@ class GroupR31SheetRuleTest {
     }
 
     @Test fun f_tsukiDialogRendersInsideTheSheet() {
-        val d = File(root, "dev/asfakul/yumeiro/ui/components/TsukiDialog.kt").readText()
+        val d = File(ds, "dev/asfakul/yumeiro/ui/components/TsukiDialog.kt").readText()
         assertTrue("TsukiDialog must open YuSheet", d.contains("YuSheet("))
         assertTrue("TsukiDialog must not open its own Dialog window", !Regex("""(?<![A-Za-z.])Dialog\(""").containsMatchIn(stripComments(d)))
     }

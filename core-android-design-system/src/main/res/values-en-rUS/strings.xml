@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-23b-1: ErrorHelp's words (ui/components) (values-en-rUS). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="add_the_licence_url_clearkey_under">Add the license URL / ClearKey under Headers &amp; DRM</string>
+</resources>

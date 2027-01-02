@@ -116,8 +116,9 @@ object OnlineSettings {
         ready = true
     }
 
-    fun setAdult(context: Context, v: Boolean) { init(context); _adult.value = v; adultPrefs?.edit()?.putBoolean("adult", v)?.apply(); OnlineRepository.clearCaches() }
-    fun setAdultPrivate(context: Context, v: Boolean) { init(context); _adultPrivate.value = v; adultPrefs?.edit()?.putBoolean("adult_private", v)?.apply() }
+    /** BUG-005: both 18+ controls change what the widget may show (OnlineHistory.forFeed), so it re-renders. */
+    fun setAdult(context: Context, v: Boolean) { init(context); _adult.value = v; adultPrefs?.edit()?.putBoolean("adult", v)?.apply(); OnlineRepository.clearCaches(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) }
+    fun setAdultPrivate(context: Context, v: Boolean) { init(context); _adultPrivate.value = v; adultPrefs?.edit()?.putBoolean("adult_private", v)?.apply(); dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) }
     fun setSkipIntro(context: Context, v: Boolean) { init(context); _skipIntro.value = v; prefs?.edit()?.putBoolean("skip_intro", v)?.apply() }
     /** R28 item 1: turning automatic skipping on also turns on loading the skip times (without them nothing is skipped). */
     fun setAutoSkip(context: Context, v: Boolean) {
@@ -238,8 +239,13 @@ object OnlineSettings {
     @androidx.annotation.VisibleForTesting
     fun forgetOpenedForTests() { opened.clear(); secretsWarm = false; keystoreOpensOnMain = 0 }
 
+    /**
+     * Takes [init]'s lock: a reset made while the start-up warm-up is inside [initLocked] used to be undone by its
+     * `ready = true` (with [secrets] cleared), so the test's own init was skipped and [writeSecret] dropped every
+     * value (BackupCryptTest.keysOnlyGoIntoALockedBackup, CI 53177510445, red on both attempts).
+     */
     @androidx.annotation.VisibleForTesting
-    internal fun resetForTests() { ready = false; prefs = null; secrets = null; volatileSecrets.clear() }
+    internal fun resetForTests() = synchronized(this) { ready = false; prefs = null; secrets = null; volatileSecrets.clear() }
 
     /** Same name as in res/xml/backup_rules.xml and data_extraction_rules.xml. */
     private const val SECRETS_FILE = "online_secrets"

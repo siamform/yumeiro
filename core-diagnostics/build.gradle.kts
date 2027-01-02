@@ -15,3 +15,7 @@ kotlin {
   compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
+dependencies {
+  // Restructure P2-10a: the module's own tests (it had none; TombstoneText and DrawCounter tests moved from :app).
+  testImplementation(libs.junit)
+}

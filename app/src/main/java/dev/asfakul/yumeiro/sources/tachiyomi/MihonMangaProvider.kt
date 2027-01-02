@@ -27,6 +27,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * One Mihon / Tachiyomi manga source behind Yumeiro's [MangaProvider].
@@ -98,8 +100,8 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
         val p = Page(page.index, page.url, page.imageUrl)
         if (p.imageUrl == null) p.imageUrl = src.getImageUrl(p)
         src.getImage(p).use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 
@@ -148,10 +150,10 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
         private const val CHAPTER_CACHE_MS = 60_000L
 
         fun statusLabel(status: Int): String? = when (status) {
-            SManga.ONGOING -> "Ongoing"
-            SManga.COMPLETED -> "Completed"
-            SManga.PUBLISHING_FINISHED -> "Finished"
-            SManga.CANCELLED -> "Cancelled"
+            SManga.ONGOING -> tr(R.string.dt_ongoing, "Ongoing")
+            SManga.COMPLETED -> tr(R.string.dt_completed, "Completed")
+            SManga.PUBLISHING_FINISHED -> tr(R.string.bs9_s_finished, "Finished")
+            SManga.CANCELLED -> tr(R.string.sf_status_cancelled, "Cancelled")
             SManga.ON_HIATUS -> tr(R.string.bs9_s_hiatus, "On hiatus")
             else -> null
         }

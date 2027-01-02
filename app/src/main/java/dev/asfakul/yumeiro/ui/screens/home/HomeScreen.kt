@@ -409,7 +409,7 @@ fun HomeScreen(
             Feature("quick_card_manga", tr(R.string.manga, "Manga"), if (mangaCount > 0) "$mangaCount sources" else tr(R.string.add_sources, "Add sources"), Icons.AutoMirrored.Filled.MenuBook, "読", SpaceHues.Wakatake, onOpenManga),
             Feature("quick_card_live", tr(R.string.live_tv, "Live TV"), tr(R.string.iptv_links, "IPTV · links"), Icons.Default.LiveTv, "生", SpaceHues.Sora, onOpenLive),
             Feature("quick_card_sources", tr(R.string.as_sources, "Sources"), tr(R.string.nx_all_sources, "All sources"), Icons.Default.Hub, "源", SpaceHues.Ai, onOpenSources),
-            Feature("quick_card_downloads", tr(R.string.downloads, "Downloads"), if (activeDownloads > 0) "$activeDownloads active" else tr(R.string.offline, "Offline"), Icons.Default.DownloadForOffline, "保", SpaceHues.Seiji, onOpenDownloads,
+            Feature("quick_card_downloads", tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), if (activeDownloads > 0) "$activeDownloads active" else tr(R.string.offline, "Offline"), Icons.Default.DownloadForOffline, "保", SpaceHues.Seiji, onOpenDownloads,
                 badge = activeDownloads.takeIf { it > 0 }?.toString()),
         )
     }
@@ -430,7 +430,7 @@ fun HomeScreen(
             if (newer) Feature("quick_card_reading", tr(R.string.reading, "Reading"), tr(R.string.manga_you_read, "Manga you read"), Icons.Default.AutoStories, "頁", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.READING) }) else null,
             Feature("quick_card_novels", tr(R.string.novels, "Novels"), tr(R.string.web_novels, "Web novels"), Icons.Default.AutoStories, "文", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.NOVELS) }),
             if (newer) Feature("quick_card_inbox", tr(R.string.inbox, "Inbox"), tr(R.string.news_messages, "News · messages"), Icons.Default.Inbox, "便", SpaceHues.Seiji, onClick = { onOpenShortcut(HomeShortcut.INBOX) }) else null,
-            Feature("quick_card_search", tr(R.string.search, "Search"), tr(R.string.nx_all_sources, "All sources"), Icons.Default.Search, "探", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.SEARCH) }),
+            Feature("quick_card_search", tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"), tr(R.string.nx_all_sources, "All sources"), Icons.Default.Search, "探", SpaceHues.Sora, onClick = { onOpenShortcut(HomeShortcut.SEARCH) }),
             Feature("quick_card_mylist", tr(R.string.my_list, "My List"), tr(R.string.saved_titles, "Saved titles"), Icons.Default.Bookmarks, "栞", SpaceHues.Kobai, onClick = { onOpenShortcut(HomeShortcut.MY_LIST) }),
             Feature("quick_card_history", tr(R.string.history, "History"), tr(R.string.keep_watching, "Keep watching"), Icons.Default.History, "歴", SpaceHues.Fuji, onClick = { onOpenShortcut(HomeShortcut.HISTORY) }),
             Feature("quick_card_market", tr(R.string.market, "Market"), tr(R.string.new_extensions, "New extensions"), Icons.Default.Storefront, "市", SpaceHues.Yamabuki, onClick = { onOpenShortcut(HomeShortcut.MARKET) }),
@@ -604,7 +604,7 @@ fun HomeScreen(
                         onClick = resumeVideo?.onClick ?: onNavigateToVideos,
                         kanji = "映",
                         playIcon = if (resumeVideo == null) Icons.Default.VideoLibrary else Icons.Default.PlayArrow,
-                        playLabel = if (resumeVideo == null) tr(R.string.open_videos, "Open videos") else tr(R.string.widget_resume, "Resume"),
+                        playLabel = if (resumeVideo == null) tr(R.string.open_videos, "Open videos") else tr(dev.asfakul.yumeiro.designsystem.R.string.widget_resume, "Resume"),
                         playTag = "home_continue_video_play", onPlay = resumeVideo?.onClick ?: onNavigateToVideos,
                     ) {
                         val v = resumeVideo
@@ -629,7 +629,7 @@ fun HomeScreen(
                             latest -> tr(R.string.just_released, "Just released")
                             else -> tr(R.string.new_episodes, "New episodes")
                         },
-                        action = if (episodeCards.isNotEmpty() || latest) tr(R.string.see_all, "See all") else null, onAction = onOpenHues,
+                        action = if (episodeCards.isNotEmpty() || latest) tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all") else null, onAction = onOpenHues,
                     )
                 }
                 item(key = "episodes", contentType = "episodes") {
@@ -644,7 +644,7 @@ fun HomeScreen(
                             LaunchedEffect(fresh.map { it.key }, feed.loading) { if (held.isEmpty() || !feed.loading) held = fresh }
                             val picks = held.ifEmpty { fresh }
                             val slides = remember(picks) {
-                                picks.map { HeroSlide(it.key, it.name, it.posterUrl, it.posterHeaders, tr(R.string.latest, "Latest"), fresh = false, line = it.type, meta = it.api, cta = tr(R.string.widget_open, "Open")) }
+                                picks.map { HeroSlide(it.key, it.name, it.posterUrl, it.posterHeaders, tr(R.string.latest, "Latest"), fresh = false, line = it.type, meta = it.api, cta = tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open")) }
                             }
                             HeroCarousel(slides, tag = "home_next_episodes") { i -> onOpenOnlineTitle(picks[i]) }
                             Text(
@@ -694,7 +694,7 @@ fun HomeScreen(
             // ---- 新作 New arrivals (from extensions) -------------------------------------------------
             if ("new" !in hidden && arrivals.isNotEmpty()) {
                 item(key = "new_header", contentType = "header") {
-                    YuSection("新作", tr(R.string.new_arrivals, "New arrivals"), tr(R.string.fresh_from_your_extensions, "Fresh from your extensions"), action = tr(R.string.see_all, "See all"), onAction = onOpenHues)
+                    YuSection("新作", tr(R.string.new_arrivals, "New arrivals"), tr(R.string.fresh_from_your_extensions, "Fresh from your extensions"), action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onOpenHues)
                 }
                 item(key = "new_row", contentType = "row") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(RowGap), modifier = Modifier.fillMaxWidth().testTag("home_new_arrivals")) {
@@ -723,7 +723,7 @@ fun HomeScreen(
             // ---- 人気 Most played --------------------------------------------------------------------
             if ("most" !in hidden && played.isNotEmpty()) {
                 item(key = "most_header", contentType = "header") {
-                    YuSection("人気", tr(R.string.most_played, "Most played"), tr(R.string.your_top_songs_and_videos, "Your top songs and videos"), action = tr(R.string.see_all, "See all"), onAction = onNavigateToLibrary)
+                    YuSection("人気", tr(R.string.most_played, "Most played"), tr(R.string.your_top_songs_and_videos, "Your top songs and videos"), action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onNavigateToLibrary)
                 }
                 item(key = "most_row", contentType = "row") {
                     val songs = played.filterIsInstance<Played.Song>().map { it.track }
@@ -761,7 +761,7 @@ fun HomeScreen(
             // ---- YouTube for you -------------------------------------------------------------------
             if ("yt" !in hidden && ytRelated.isNotEmpty()) {
                 item(key = "yt_header", contentType = "header") {
-                    YuSection("映像", tr(R.string.on_youtube, "On YouTube"), tr(R.string.because_of_what_you_watched, "Because of what you watched"), action = tr(R.string.see_all, "See all"), onAction = onOpenYouTube)
+                    YuSection("映像", tr(R.string.on_youtube, "On YouTube"), tr(R.string.because_of_what_you_watched, "Because of what you watched"), action = tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all"), onAction = onOpenYouTube)
                 }
                 item(key = "yt_row", contentType = "row") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(RowGap), modifier = Modifier.fillMaxWidth()) {
@@ -1352,7 +1352,7 @@ internal fun YtCard(item: YtItem, square: Boolean, onClick: () -> Unit) {
 /** Kept public for other callers: a plain section header with an optional "See all". */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
-    YuSection(androidx.compose.runtime.remember(title) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(title) }, title, title, modifier, action = if (onSeeAll != null) tr(R.string.see_all, "See all") else null, onAction = onSeeAll)
+    YuSection(androidx.compose.runtime.remember(title) { dev.asfakul.yumeiro.ui.components.Kana.forTitle(title) }, title, title, modifier, action = if (onSeeAll != null) tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all") else null, onAction = onSeeAll)
 }
 
 /** Kept for callers/tests that referenced the old Home helpers. */

@@ -19,3 +19,7 @@ dependencies {
   // StateFlow is part of the public API (Breakers.states), so coroutines are an api dependency.
   api(libs.kotlinx.coroutines.core)
 }
+
+dependencies {
+  testImplementation(libs.junit)
+}

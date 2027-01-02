@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-2: shared interface words, used by the app's screens and the home-screen widget (values-pt-rPT). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_name">Continuar a ver</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="lp_search">Pesquisar idiomas ou países</string>
+    <string name="lp_languages">Idiomas</string>
+    <string name="lp_by_country">Por país</string>
+    <string name="lp_no_match">Nenhum idioma corresponde a “%1$s”</string>
+    <string name="lp_search_country">Pesquisar países</string>
+</resources>

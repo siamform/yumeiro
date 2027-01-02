@@ -165,7 +165,7 @@ internal fun SportsMatchSheet(
                     if (d.venue != null || d.notes.isNotEmpty()) item(key = "info") {
                         Column(Modifier.testTag("sports_detail_info"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             d.venue?.let { v ->
-                                val line = if (d.attendance != null) stringResource(R.string.sports_detail_venue_att, v, d.attendance) else v
+                                val line = d.attendance?.let { a -> stringResource(R.string.sports_detail_venue_att, v, a) } ?: v
                                 Text(line, color = TextSecondary, style = MaterialTheme.typography.labelMedium)
                             }
                             d.notes.forEach { Text(it, color = TextTertiary, style = MaterialTheme.typography.labelMedium) }

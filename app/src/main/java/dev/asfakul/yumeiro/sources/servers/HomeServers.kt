@@ -27,17 +27,30 @@ import java.util.UUID
  * Personal media servers on the user's own network or account: Jellyfin, Emby, Plex, DLNA / UPnP,
  * WebDAV and SMB shares. No Yumeiro server is involved; the phone talks to the user's server.
  * Passwords and tokens are sealed with the Android Keystore ([SecretBox]).
+ *
+ * BUG-019 (prompt 031): each profile has its own servers ([ProfileScope.SERVERS]). Before, the one list showed in
+ * every profile, a child or locked one included, and played with the first profile's sealed token or password.
+ * servers.json still holds every profile's servers; [servers] is the open profile's. The servers saved before this
+ * went to the main profile only (which profile added them was never recorded), so another profile starts without.
  */
 object HomeServers {
     private const val TAG = "HomeServers"
 
-    enum class Kind(val label: String, val ecosystem: SourceHub.Ecosystem) {
+    enum class Kind(private val brand: String, val ecosystem: SourceHub.Ecosystem) {
         JELLYFIN("Jellyfin", SourceHub.Ecosystem.JELLYFIN),
         EMBY("Emby", SourceHub.Ecosystem.EMBY),
         PLEX("Plex", SourceHub.Ecosystem.PLEX),
-        DLNA(tr(R.string.dlna_upnp, "DLNA / UPnP"), SourceHub.Ecosystem.DLNA),
+        DLNA("", SourceHub.Ecosystem.DLNA),
         WEBDAV("WebDAV", SourceHub.Ecosystem.WEBDAV),
-        SMB(tr(R.string.smb_share, "SMB share"), SourceHub.Ecosystem.SMB),
+        SMB("", SourceHub.Ecosystem.SMB),
+        ;
+
+        /** SO-18: brand names stay; DLNA and SMB are read in the current language each time (not fixed when the class loads). */
+        val label: String get() = when (this) {
+            DLNA -> tr(R.string.dlna_upnp, "DLNA / UPnP")
+            SMB -> tr(R.string.smb_share, "SMB share")
+            else -> brand
+        }
     }
 
     /** Saved connection. [secret] is sealed (password, access token or Plex token). */
@@ -56,14 +69,17 @@ object HomeServers {
     }
 
     private val _servers = MutableStateFlow<List<Server>>(emptyList())
+    /** The open profile's servers. */
     val servers: StateFlow<List<Server>> = _servers.asStateFlow()
+    /** BUG-019: every profile's saved servers (what servers.json holds). */
+    private var all: List<Server> = emptyList()
+    private val SCOPE = dev.asfakul.yumeiro.profiles.ProfileScope
 
     private val json = Json { ignoreUnknownKeys = true }
     @Volatile private var started = false
     lateinit var appContext: Context
         private set
 
-    private fun file(context: Context) = File(context.filesDir, "servers").apply { mkdirs() }.let { File(it, "servers.json") }
 
     fun deviceId(context: Context): String {
         val p = context.getSharedPreferences("home_servers", Context.MODE_PRIVATE)
@@ -81,16 +97,23 @@ object HomeServers {
     fun start(context: Context) = synchronized(lock) {
         if (started) return@synchronized
         appContext = context.applicationContext
-        val saved = dev.asfakul.yumeiro.data.SafeJsonFile.read(file(appContext)) {
+        val saved = dev.asfakul.yumeiro.data.SafeJsonFile.read(serversFile(appContext)) {
             json.decodeFromString(ListSerializer(Server.serializer()), it)
         }.value.orEmpty()
-        _servers.value = saved
+        // BUG-019: only this profile's servers; a removed (or reset) profile's are dropped with their sealed secrets.
+        val (mine, _, gone) = SCOPE.splitAll(appContext, SCOPE.SERVERS, saved) { it.id }
+        all = saved - gone.toSet()
+        if (gone.isNotEmpty()) {
+            save(appContext)
+            gone.forEach { runCatching { JellyfinLayout.forget(appContext, it.id) } }
+        }
+        _servers.value = mine
         started = true
         publish()
     }
 
     @androidx.annotation.VisibleForTesting
-    internal fun resetForTests() = synchronized(lock) { started = false; _servers.value = emptyList() }
+    internal fun resetForTests() = synchronized(lock) { started = false; all = emptyList(); _servers.value = emptyList() }
 
     /** Signs in / probes the server, then saves it. [password] is sealed before it is stored. */
     suspend fun add(context: Context, kind: Kind, name: String, url: String, user: String, password: String): Result<Server> =
@@ -108,17 +131,28 @@ object HomeServers {
                 val saved = probed.copy(name = name.ifBlank { probed.name.ifBlank { kind.label } })
                 // r72 item 47: the library, Collections, Playlists and Live TV rows show on the first Home load.
                 if (kind == Kind.JELLYFIN || kind == Kind.EMBY) runCatching { JellyfinProvider(saved, saved.name).primeLayout() }
-                synchronized(lock) {
-                    _servers.value = _servers.value.filterNot { it.id == saved.id } + saved
-                    save(context)
-                    publish()
-                }
+                keep(context, saved)
                 saved
             }
         }
 
+    /**
+     * Saves [saved] as the open profile's server. BUG-019: claimed first, so a server on disk always has an owner
+     * (one saved with no record would go to whichever profile opens next).
+     */
+    internal fun keep(context: Context, saved: Server) = synchronized(lock) {
+        if (!started) start(context)
+        SCOPE.claim(context, SCOPE.SERVERS, saved.id)
+        all = all.filterNot { it.id == saved.id } + saved
+        _servers.value = _servers.value.filterNot { it.id == saved.id } + saved
+        save(context)
+        publish()
+    }
+
     fun remove(context: Context, id: String) = synchronized(lock) {
         if (!started) start(context)
+        // BUG-019: the open profile's server; it leaves the file when no other profile has it.
+        if (!SCOPE.release(context, SCOPE.SERVERS, id)) all = all.filterNot { it.id == id }
         _servers.value = _servers.value.filterNot { it.id == id }
         runCatching { JellyfinLayout.forget(context, id) }
         save(context)
@@ -128,7 +162,7 @@ object HomeServers {
     fun seal(plain: String): String = if (plain.isBlank()) "" else SecretBox.seal(plain) ?: error("Secure storage is unavailable on this device")
 
     private fun save(context: Context) {
-        dev.asfakul.yumeiro.data.SafeJsonFile.write(file(context), json.encodeToString(ListSerializer(Server.serializer()), _servers.value))
+        dev.asfakul.yumeiro.data.SafeJsonFile.write(serversFile(context), json.encodeToString(ListSerializer(Server.serializer()), all))
     }
 
     private fun publish() {
@@ -156,3 +190,5 @@ object HomeServers {
         else -> null
     }
 }
+
+private fun serversFile(context: Context) = File(context.filesDir, "servers").apply { mkdirs() }.let { File(it, "servers.json") }

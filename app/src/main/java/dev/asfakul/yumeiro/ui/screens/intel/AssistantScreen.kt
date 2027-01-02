@@ -322,13 +322,13 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
                 dev.asfakul.yumeiro.ui.components.YuMenu(menu, { menu = false }, modifier = Modifier.testTag("assistant_cat_menu")) {
                     CHAT_CATEGORIES.forEach { c ->
                         dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(c?.label ?: tr(R.string.everything, "Everything"), fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
-                            onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
+                            onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) },
                             modifier = Modifier.testTag("assistant_cat_${c?.code ?: "all"}"))
                     }
                 }
             }
             androidx.compose.material3.TextField(input, onInput, Modifier.weight(1f).testTag("assistant_input"), maxLines = 5,
-                placeholder = { Text(if (cat == null) tr(R.string.ask_anything_or_type, "Ask anything, or type /") else "Ask about ${cat.label.lowercase()}, or type /", color = TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text(if (cat == null) tr(R.string.ask_anything_or_type, "Ask anything, or type /") else tr(R.string.as_ask_about, "Ask about %1\$s, or type /", cat.label.lowercase()), color = TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                     focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { onSend() }))

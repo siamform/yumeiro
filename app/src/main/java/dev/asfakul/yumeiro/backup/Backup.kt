@@ -48,34 +48,39 @@ object Backup {
     internal const val PREFS_JSON = "prefs.json"
 
     /** What a backup can carry; each can be ticked on or off when making or restoring one. */
-    enum class Section(val label: String, val hint: String) {
-        SETTINGS("Settings", "Player, appearance, network, notifications and every other switch"),
-        LIBRARY(tr(R.string.library_and_history, "Library and history"), tr(R.string.continue_watching_my_list_playlists_and, "Continue watching, My List, playlists and favourites, play counts, manga progress, saved lyrics")),
-        SOURCES("Sources", "Extension list, repositories, playlists, home servers, Stremio add-ons"),
-        EXTENSION_FILES(tr(R.string.extension_files, "Extension files"), tr(R.string.the_extensions_themselves_so_they_work, "The extensions themselves, so they work offline right after restoring")),
-        APPEARANCE(tr(R.string.background_photo, "Background photo"), tr(R.string.your_own_photo_behind_the_app, "Your own photo behind the app")),
-        SECRETS(tr(R.string.keys_and_sign_ins, "Keys and sign-ins"), tr(R.string.api_keys_yumeiro_ai_subtitles_tracker, "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password")),
+    /** BK-01: label and hint are read when shown, so they follow a language change. */
+    enum class Section(private val labelText: () -> String, private val hintText: () -> String) {
+        SETTINGS({ tr(R.string.settings, "Settings") }, { tr(R.string.bk_settings_hint, "Player, appearance, network, notifications and every other switch") }),
+        LIBRARY({ tr(R.string.library_and_history, "Library and history") }, { tr(R.string.continue_watching_my_list_playlists_and, "Continue watching, My List, playlists and favourites, play counts, manga progress, saved lyrics") }),
+        SOURCES({ tr(R.string.as_sources, "Sources") }, { tr(R.string.bk_sources_hint, "Extension list, repositories, playlists, home servers, Stremio add-ons") }),
+        EXTENSION_FILES({ tr(R.string.extension_files, "Extension files") }, { tr(R.string.the_extensions_themselves_so_they_work, "The extensions themselves, so they work offline right after restoring") }),
+        APPEARANCE({ tr(R.string.background_photo, "Background photo") }, { tr(R.string.your_own_photo_behind_the_app, "Your own photo behind the app") }),
+        SECRETS({ tr(R.string.keys_and_sign_ins, "Keys and sign-ins") }, { tr(R.string.api_keys_yumeiro_ai_subtitles_tracker, "API keys (Yumeiro AI, subtitles), tracker and Last.fm sign-ins, your YouTube sign-in. Only in a backup locked with a password") }),
+        ;
+
+        val label: String get() = labelText()
+        val hint: String get() = hintText()
     }
 
-    /** Shared preferences that must stay on this device. */
-    internal val excludedPrefs = setOf(
-        "mt_updater", "online_secrets", "privacy", "WebViewChromiumPrefs", "fcm_push", "push_wake",
-        "mt_oauth_guard", "yt_account", "site_logins", "telegram_account", dev.asfakul.yumeiro.network.AppProxy.SECRET_PREFS,
-        // r58 item 33: the WireGuard config holds a private key; it stays on this device.
-        dev.asfakul.yumeiro.network.YuWireGuard.SECRET_PREFS, "yumeiro_tv_mode", BackupMeta.PREFS,
-    )
-    // r55 item 27: sealed Telegram / YTG Cloud secrets (api hash, TDLib database keys, cloud passphrases). They only open
-    // with this phone's Keystore key, and the TDLib database itself is never backed up, so they have no place in a zip.
-    private val excludedPrefPrefixes = listOf(
-        "com.google.", "androidx.", "WebView", "org.chromium", "_",
-        "telegram_keys", "telegram_account@", dev.asfakul.yumeiro.cloud.CloudSettings.SECRET_PREFS,
-    )
-    internal fun prefIncluded(name: String) = name !in excludedPrefs && excludedPrefPrefixes.none { name.startsWith(it) }
+    /**
+     * BUG-001 (prompt 031): a backup carries a preference file only when [BackupRegistry] names it (an allowlist);
+     * before, everything not on a strip list went in. Pure: extension files are added by [prefExported].
+     */
+    internal fun prefIncluded(name: String) = !BackupRegistry.deviceOnly(name) && BackupRegistry.registered(name)
+
+    /** [prefIncluded], plus the files extension code opened under names of its own (recorded as they are opened). */
+    internal fun prefExported(context: Context, name: String) = prefIncluded(name) ||
+        (!BackupRegistry.deviceOnly(name) && dev.asfakul.yumeiro.profiles.ExtensionPrefNames.known(context, BackupRegistry.base(name)))
+
+    /**
+     * What a restore writes back and a settings reset clears: everything but the device-only files. Decision (agent,
+     * prompt 031): wider than [prefIncluded] on purpose; an older backup, or another phone's extension files, must
+     * still restore, and only export can leak.
+     */
+    internal fun prefRestorable(name: String) = !BackupRegistry.deviceOnly(name)
 
     // R17 (G9): which section a preference belongs to is decided per value by [PrefSections].
 
-    /** Top-level files that are device-specific. */
-    private val excludedFiles = setOf("online_downloads.json", dev.asfakul.yumeiro.player.LastPlayed.QUEUE_FILE) // G6-QP: device URIs, refills on play
     /** Folders under filesDir that hold user data. */
     internal val dataDirs = listOf("streams", "servers", "manga", "novel", "stremio", "js", "lyrics", "extensions", "tachiyomi", "profiles", "scripts", "intel",
         "reading", "local_covers", "websites")
@@ -94,7 +99,7 @@ object Backup {
         // R16 (G5): SafeJsonFile's temp files and kept unreadable copies are not user data.
         if (rel.endsWith(".tmp") || rel.endsWith(".bad")) return null
         if (rel == PHOTO) return Section.APPEARANCE
-        if ('/' !in rel) return if (rel.endsWith(".json") && rel !in excludedFiles) Section.LIBRARY else null
+        if ('/' !in rel) return if (BackupRegistry.fileKept(rel)) Section.LIBRARY else null // BUG-001: allowlist
         val top = rel.substringBefore('/')
         return when {
             isCode(name) -> Section.EXTENSION_FILES
@@ -157,16 +162,44 @@ object Backup {
     internal fun prefsSnapshot(context: Context, sections: Set<Section>): JSONObject {
         val root = JSONObject()
         val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
+        val servers = tokenBases(context, sections)
         prefNames(context).filterNot { ProfileBackup.prefHidden(it, me) }.forEach { name ->
             val all = runCatching { dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name).all }.getOrNull() ?: return@forEach
-            val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }
+            // ST-02 (prompt 031): without the keys-and-sign-ins section (no password), stream history goes without cookies.
+            val chosen = all.filterKeys { k -> PrefSections.sectionOf(name, k) in sections }.mapValues { (k, v) ->
+                when {
+                    Section.SECRETS in sections || v !is String -> v
+                    StreamHistoryScrub.applies(name, k) -> UrlTokenScrub.scrub(StreamHistoryScrub.scrub(v), servers)
+                    // SO-16: home-server tokens in saved poster and stream addresses.
+                    else -> UrlTokenScrub.scrub(v, servers)
+                }
+            }
             if (chosen.isNotEmpty()) root.put(name, PrefCodec.encode(chosen))
         }
         return root
     }
 
+    /** SO-16: without the keys-and-sign-ins section, home-server tokens leave saved links: the servers whose links are cleaned. */
+    private fun tokenBases(context: Context, sections: Set<Section>): List<String> =
+        if (Section.SECRETS in sections) emptyList()
+        else runCatching { dev.asfakul.yumeiro.sources.servers.HomeServerArt.savedUrls(context) }.getOrDefault(emptyList())
+
+    /**
+     * One data file into [zip]; returns the bytes written. SO-16: a JSON file (history, library, profile lists) goes
+     * without home-server tokens when [bases] is not empty; a file with none is copied as it is.
+     */
+    private fun putFile(zip: ZipOutputStream, name: String, f: File, bases: List<String>): Long {
+        zip.putNextEntry(ZipEntry(name).apply { time = f.lastModified() })
+        val text = if (bases.isNotEmpty() && name.endsWith(".json") && f.length() <= MAX_SCRUB) f.readText() else null
+        val clean = text?.let { UrlTokenScrub.scrub(it, bases) }
+        val written = if (clean != null && clean !== text) clean.toByteArray().also { zip.write(it) }.size.toLong()
+        else f.inputStream().use { it.copyTo(zip) }
+        zip.closeEntry()
+        return written
+    }
+
     private fun prefNames(context: Context): List<String> =
-        prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }?.filter(::prefIncluded).orEmpty().sorted()
+        prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }?.filter { prefExported(context, it) }.orEmpty().sorted()
 
     /**
      * Writes a backup to [out]. [kind] is "manual", "auto" or "safety" (made before a restore or
@@ -193,12 +226,11 @@ object Backup {
             zip.putNextEntry(ZipEntry(MANIFEST)); zip.write(manifest.toString(2).toByteArray()); zip.closeEntry()
             if (prefs.length() > 0) { zip.putNextEntry(ZipEntry(PREFS_JSON)); zip.write(prefs.toString().toByteArray()); zip.closeEntry(); count++ }
             secrets?.let { zip.putNextEntry(ZipEntry(SecretsBackup.ENTRY)); zip.write(it.toString().toByteArray()); zip.closeEntry(); count++ }
+            val bases = tokenBases(app, sections)
             files.forEach { (name, f) ->
                 runCatching {
-                    zip.putNextEntry(ZipEntry(name).apply { time = f.lastModified() })
-                    f.inputStream().use { it.copyTo(zip) }
-                    zip.closeEntry()
-                    count++; bytes += f.length()
+                    bytes += putFile(zip, name, f, bases)
+                    count++
                 }
             }
         }
@@ -207,7 +239,7 @@ object Backup {
 
     /** Old entry point (a picked document). */
     suspend fun export(context: Context, target: Uri, includeExtensions: Boolean): Summary {
-        val out = context.contentResolver.openOutputStream(target, "wt") ?: error("Couldn't write to that location")
+        val out = context.contentResolver.openOutputStream(target, "wt") ?: error(tr(R.string.bk_write_location, "Couldn't write to that location"))
         val sections = Section.entries.toSet() - if (includeExtensions) emptySet() else setOf(Section.EXTENSION_FILES)
         return export(context, out, sections)
     }
@@ -278,6 +310,8 @@ object Backup {
     const val MAX_RESTORE_BYTES = 768L * 1024 * 1024
     const val MAX_RESTORE_ENTRIES = 50_000
     private const val MAX_FILE = 64L * 1024 * 1024
+    /** SO-16: JSON files up to this size are cleaned of home-server tokens in memory (history and lists are far smaller). */
+    private const val MAX_SCRUB = 16L * 1024 * 1024
 
     internal fun readCapped(input: InputStream, max: Int): ByteArray {
         val out = java.io.ByteArrayOutputStream()
@@ -328,14 +362,14 @@ object Backup {
     private fun drain(s: InputStream) { val buf = ByteArray(64 * 1024); while (s.read(buf) >= 0) Unit }
 
     suspend fun inspect(open: () -> InputStream?, password: CharArray? = null): Info = withContext(Dispatchers.IO) {
-        val (input, locked) = plain(open() ?: error("Couldn't open that file"), password)
+        val (input, locked) = plain(open() ?: error(tr(R.string.bk_open_file, "Couldn't open that file")), password)
         var manifest: JSONObject? = null
         var hasCode = false
         var entries = 0
         val found = HashSet<Section>()
         ZipInputStream(input.buffered()).use { zip ->
-            generateSequence { runCatching { zip.nextEntry }.getOrElse { if (it is BackupCrypt.Damaged) throw it; throw IllegalStateException("This file is damaged or isn't a Yumeiro backup") } }.forEach { e ->
-                if (++entries > MAX_RESTORE_ENTRIES) error("This backup has too many files")
+            generateSequence { runCatching { zip.nextEntry }.getOrElse { if (it is BackupCrypt.Damaged) throw it; throw IllegalStateException(tr(R.string.bk_file_damaged, "This file is damaged or isn't a Yumeiro backup")) } }.forEach { e ->
+                if (++entries > MAX_RESTORE_ENTRIES) error(tr(R.string.bk_too_many_files, "This backup has too many files"))
                 if (e.name == MANIFEST) manifest = runCatching { JSONObject(readCapped(zip, 512 * 1024).decodeToString()) }.getOrNull()
                 else {
                     sectionOf(e.name)?.let { found += it }
@@ -346,8 +380,8 @@ object Backup {
         }
         // Keys only count from a locked backup (a plain zip with a secrets file is not trusted with them).
         if (!locked) found -= Section.SECRETS
-        val m = manifest ?: error("This isn't a Yumeiro backup")
-        if (m.optString("app").isNotBlank() && !m.optString("app").startsWith("dev.asfakul.yumeiro")) error("This backup is from another app")
+        val m = manifest ?: error(tr(R.string.bk_not_backup, "This isn't a Yumeiro backup"))
+        if (m.optString("app").isNotBlank() && !m.optString("app").startsWith("dev.asfakul.yumeiro")) error(tr(R.string.bk_other_app, "This backup is from another app"))
         // A backup without extension files still restores the list; extensions download again.
         if (m.optJSONArray("extensions")?.length() ?: 0 > 0) found += Section.SOURCES
         infoOf(m, found, hasCode, locked)
@@ -375,7 +409,7 @@ object Backup {
         var count = 0
         var total = 0L
         try {
-            val (input, locked) = plain(open() ?: error("Couldn't open that file"), password)
+            val (input, locked) = plain(open() ?: error(tr(R.string.bk_open_file, "Couldn't open that file")), password)
             val legacyPrefs = JSONObject()
             // r44 N3: a profile's backup goes into the profile that is open now (older backups restore as before).
             val from = info.manifest.optString("profile").ifBlank { null }
@@ -421,7 +455,7 @@ object Backup {
                         while (true) {
                             val n = zip.read(buf); if (n < 0) break
                             total += n
-                            if (total > MAX_RESTORE_BYTES) error("This backup is too large to restore")
+                            if (total > MAX_RESTORE_BYTES) error(tr(R.string.bk_too_large, "This backup is too large to restore"))
                             out.write(buf, 0, n)
                         }
                     }
@@ -443,7 +477,7 @@ object Backup {
     internal fun filterPrefs(all: JSONObject, sections: Set<Section>): JSONObject {
         val out = JSONObject()
         all.keys().forEach { name ->
-            if (!prefIncluded(name) || name.contains('/') || name.contains("..")) return@forEach
+            if (!prefRestorable(name) || name.contains('/') || name.contains("..")) return@forEach
             val src = all.optJSONObject(name) ?: return@forEach
             val kept = JSONObject()
             src.keys().forEach { k -> if (PrefSections.sectionOf(name, k) in sections) kept.put(k, src.get(k)) }
@@ -459,7 +493,7 @@ object Backup {
         if (name.startsWith("files/")) {
             val rel = name.removePrefix("files/")
             val top = rel.substringBefore('/')
-            val ok = if ('/' !in rel) (rel.endsWith(".json") && rel !in excludedFiles) || rel == PHOTO else top in dataDirs
+            val ok = if ('/' !in rel) (rel.endsWith(".json") && rel !in BackupRegistry.DEVICE_ONLY_FILES) || rel == PHOTO else top in dataDirs
             if (!ok) return null
         } else if (name.removePrefix("prefs/").let { '/' in it || !it.endsWith(".xml") }) return null
         val f = File(root, name)

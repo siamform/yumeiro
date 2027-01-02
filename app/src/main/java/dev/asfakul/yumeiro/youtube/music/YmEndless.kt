@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.youtube.music
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.youtube.YtItem
 
 /**
@@ -62,7 +64,7 @@ object YmEndless {
             .map { YmItem.Song(videoId = it.id, title = it.title, artists = listOf(YmRef(it.channel.removeSuffix(" - Topic"))), thumbnail = it.thumbnail, durationSec = it.durationSec) }
             .toList()
         if (songs.size < 3) return null
-        return YmShelf(title = "Similar to ${seed.title}", strapline = seed.artist.ifBlank { null }, items = songs, style = YmShelf.Style.LIST)
+        return YmShelf(title = tr(R.string.yt_similar_to, "Similar to %1\$s", seed.title), strapline = seed.artist.ifBlank { null }, items = songs, style = YmShelf.Style.LIST)
     }
 
     /** Song ids already on the page (so new shelves never repeat them). */

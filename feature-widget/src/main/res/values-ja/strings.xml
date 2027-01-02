@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-ja). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">前回視聴していたコンテンツの続きを再生します</string>
+    <string name="widget_overline">続きから見る</string>
+    <string name="widget_empty_title">まだ履歴がありません</string>
+    <string name="widget_empty_body">Yumeiroを開いて何か視聴しましょう</string>
+    <string name="widget_hidden">シークレットモードまたはアプリロックがオンの間は非表示</string>
+</resources>

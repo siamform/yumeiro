@@ -208,10 +208,10 @@ object Assistant {
             val g = tagsIn(q, genres)
             val under = wantsUnderrated(q)
             if (tags.isNotEmpty() || g.isNotEmpty() || under && seedNames.isEmpty()) {
-                onStep("Searching AniList for ${(tags + g).ifEmpty { listOf("lesser-known titles") }.joinToString(", ")}…")
+                onStep(tr(R.string.as_searching_anilist, "Searching AniList for %1\$s…", (tags + g).ifEmpty { listOf(tr(R.string.as_lesser_known, "lesser-known titles")) }.joinToString(", ")))
                 val tasteTags = if (tags.isEmpty() && g.isEmpty()) Discovery.tasteFor(entries, cat!!, System.currentTimeMillis())?.let { t -> t.top(3, Aspect.THEMES).map { t.names[it.first] ?: it.first } }.orEmpty() else emptyList()
                 aniSearch(cat!!, (tags + tasteTags).distinct(), g, under, known)?.also { aniOk = true }?.forEach { m ->
-                    add(recOf(m, cat), m.alt, (if (under) "Well rated but little known, " else "") + "tagged ${(tags + g).ifEmpty { tasteTags }.joinToString(", ")} on AniList", "AniList")
+                    add(recOf(m, cat), m.alt, (tags + g).ifEmpty { tasteTags }.joinToString(", ").let { t -> if (under) tr(R.string.as_underrated_tagged, "Well rated but little known, tagged %1\$s on AniList", t) else tr(R.string.as_tagged_on_anilist, "tagged %1\$s on AniList", t) }, "AniList")
                 }
                 tags = tags + g
             }
@@ -393,9 +393,9 @@ object Assistant {
             if (recentlySuggested.isNotEmpty()) json.put("recently_suggested_in_chat", JSONArray(recentlySuggested.take(30)))
             json
         }
-        onStep(if (web) "Asking ${cfg.preset?.label} (with web search)…" else "Asking ${cfg.preset?.label}…")
+        onStep(if (web) tr(R.string.as_asking_web, "Asking %1\$s (with web search)…", cfg.preset?.label) else tr(R.string.as_asking, "Asking %1\$s…", cfg.preset?.label))
         val message = buildString {
-            append("ACTIVE CATEGORY: ").append(cat?.label ?: "any").append('\n')
+            append("ACTIVE CATEGORY: ").append(cat?.aiName ?: "any").append('\n')
             append("PROFILE:\n").append(profile.toString()).append("\n\n")
             append("EVIDENCE:\n").append(evidenceJson(evidence).toString()).append("\n\n")
             append("REQUEST: ").append(q.take(1_000))

@@ -1,5 +1,7 @@
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.sources.manga.MangaOffline
 import dev.asfakul.yumeiro.sources.novel.NovelOffline
@@ -25,7 +27,7 @@ object CloudArchive {
     /** What to pack: a manga ([manga] = true, [source] = provider id) or a novel ([source] = plugin id). */
     data class Title(val manga: Boolean, val source: String, val url: String, val title: String)
 
-    class NothingSaved : java.io.IOException("No saved chapters")
+    class NothingSaved : java.io.IOException(tr(R.string.cl_no_saved_chapters, "No saved chapters"))
 
     /** Packs [t] and uploads it; [passphrase] for an "ask every time" encrypted upload. */
     suspend fun upload(context: Context, t: Title, passphrase: String?, onProgress: (Long, Long) -> Unit): CloudEntry {

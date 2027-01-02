@@ -259,7 +259,7 @@ private fun AppMapCard() {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp, 6.dp, 16.dp, 16.dp)).background(p.textPrimary.copy(alpha = 0.08f)).padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(R.string.library, "Library")).forEach { (i, l) ->
+                listOf(Icons.Default.Home to tr(R.string.home, "Home"), Icons.Default.MusicNote to tr(R.string.music, "Music"), Icons.Default.VideoLibrary to tr(R.string.videos, "Videos"), Icons.Default.LibraryMusic to tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library")).forEach { (i, l) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(i, null, tint = p.accent, modifier = Modifier.size(18.dp))
                         Text(l, color = p.textPrimary, fontSize = 9.sp)
@@ -467,7 +467,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.tap_a_video_to_open_its, "Tap a video to open its watch page with related videos below the player."),
             tr(R.string.songs_from_youtube_music_play_in, "Songs from YouTube Music play in the music player, so the sleep timer and lyrics work too."),
         ),
-    ) { Flow(tr(R.string.search, "Search") to Icons.Default.Search, tr(R.string.watch_page, "Watch page") to Icons.Default.SmartDisplay, tr(R.string.up_next, "Up next") to Icons.Default.PlayArrow) },
+    ) { Flow(tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search") to Icons.Default.Search, tr(R.string.watch_page, "Watch page") to Icons.Default.SmartDisplay, tr(R.string.up_next, "Up next") to Icons.Default.PlayArrow) },
     GuideChapter(
         "errors", Icons.Default.Shield, tr(R.string.when_something_goes_wrong, "When something goes wrong"),
         tr(R.string.every_error_shows_what_happened_and, "Every error shows what happened and a short \"Try this\" list with the fixes that usually work."),

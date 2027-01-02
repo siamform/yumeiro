@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.intel
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.online.OnlineDetail
 import dev.asfakul.yumeiro.online.OnlineKind
 
@@ -12,14 +14,20 @@ import dev.asfakul.yumeiro.online.OnlineKind
  * B20: the media a taste belongs to. Anime, movies, series, manga and novels each keep their own taste (an anime
  * habit never decides film picks on its own, see R27-B20-B22-PLAN "Cross-media").
  */
-enum class MediaCategory(val code: String, val label: String) {
-    ANIME("anime", "Anime"),
-    MOVIE("movie", "Movies"),
-    SERIES("series", "Series"),
-    MANGA("manga", "Manga"),
-    NOVEL("novel", "Novels"),
-    MUSIC("music", "Music"),
-    YOUTUBE("youtube", "YouTube");
+/**
+ * [aiName] is the fixed English name the AI reads (ACTIVE CATEGORY); [label] is the shown name, read on each use
+ * so a language change shows at once (IN-01).
+ */
+enum class MediaCategory(val code: String, val aiName: String, private val labelText: () -> String) {
+    ANIME("anime", "Anime", { tr(R.string.dw_kind_anime, "Anime") }),
+    MOVIE("movie", "Movies", { tr(R.string.dw_kind_movie, "Movies") }),
+    SERIES("series", "Series", { tr(R.string.dw_kind_tv, "Series") }),
+    MANGA("manga", "Manga", { tr(R.string.manga, "Manga") }),
+    NOVEL("novel", "Novels", { tr(R.string.novels, "Novels") }),
+    MUSIC("music", "Music", { tr(R.string.music, "Music") }),
+    YOUTUBE("youtube", "YouTube", { "YouTube" });
+
+    val label: String get() = labelText()
 
     companion object {
         fun of(code: String?): MediaCategory? = entries.firstOrNull { it.code == code }

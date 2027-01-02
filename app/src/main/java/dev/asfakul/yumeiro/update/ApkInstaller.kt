@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -40,36 +42,36 @@ internal object ApkInstaller {
     fun unknownSourcesSettingsIntent(context: Context): Intent = dev.asfakul.yumeiro.OsCompat.unknownSourcesIntent(context)
 
     suspend fun verify(context: Context, apk: File, expectedSha256: String?) = withContext(Dispatchers.IO) {
-        if (!apk.exists() || apk.length() == 0L) throw VerificationException("The downloaded file is missing.")
+        if (!apk.exists() || apk.length() == 0L) throw VerificationException(tr(R.string.up_file_missing, "The downloaded file is missing."))
 
         // Fail closed: never install an update whose SHA-256 was not published with the release.
         if (expectedSha256.isNullOrBlank()) {
-            throw VerificationException("No checksum was published for this update, so it can't be verified.")
+            throw VerificationException(tr(R.string.up_no_checksum, "No checksum was published for this update, so it can't be verified."))
         }
         val actual = sha256(apk)
         if (!actual.equals(expectedSha256, ignoreCase = true)) {
-            throw VerificationException("Checksum mismatch. The download may be corrupted.")
+            throw VerificationException(tr(R.string.up_checksum_mismatch, "Checksum mismatch. The download may be corrupted."))
         }
 
         val pm = context.packageManager
         val flags = dev.asfakul.yumeiro.OsCompat.SIGNING_FLAGS
         val archive: PackageInfo = pm.getPackageArchiveInfo(apk.absolutePath, flags)
-            ?: throw VerificationException("The downloaded file is not a valid APK.")
+            ?: throw VerificationException(tr(R.string.up_not_apk, "The downloaded file is not a valid APK."))
 
         if (archive.packageName != context.packageName) {
-            throw VerificationException("This update is for a different app (${archive.packageName}).")
+            throw VerificationException(tr(R.string.up_other_app, "This update is for a different app (%1\$s).", archive.packageName))
         }
 
         val installed = pm.getPackageInfo(context.packageName, flags)
         if (dev.asfakul.yumeiro.OsCompat.versionCode(archive) <= dev.asfakul.yumeiro.OsCompat.versionCode(installed)) {
-            throw VerificationException("The downloaded version is not newer than the installed one.")
+            throw VerificationException(tr(R.string.up_not_newer, "The downloaded version is not newer than the installed one."))
         }
 
         val newCerts = signerDigests(archive)
         val currentCerts = signerDigests(installed)
         // If the platform couldn't read archive signatures we let the system installer enforce it.
         if (newCerts.isNotEmpty() && currentCerts.isNotEmpty() && newCerts.intersect(currentCerts).isEmpty()) {
-            throw VerificationException("Signature mismatch: this APK was not signed with the official key.")
+            throw VerificationException(tr(R.string.up_signature_mismatch, "Signature mismatch: this APK was not signed with the official key."))
         }
     }
 

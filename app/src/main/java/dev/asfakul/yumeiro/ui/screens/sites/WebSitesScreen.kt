@@ -261,7 +261,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     })
                 }, enabled = text.isNotBlank(), modifier = Modifier.testTag("site_import_confirm")) { Text(stringResource(R.string.add)) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { importing = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { importing = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 
@@ -287,7 +287,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             title = { Text(stringResource(R.string.rename_website)) },
             text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("site_rename_field")) },
             confirmButton = { androidx.compose.material3.TextButton(onClick = { SavedSites.rename(context, site.url, name); renaming = null }) { Text(stringResource(R.string.save)) } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 
@@ -307,7 +307,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     }
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { historyOpen = false }) { Text(stringResource(R.string.close)) } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { historyOpen = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
             dismissButton = if (all.isEmpty()) null else ({
                 androidx.compose.material3.TextButton(onClick = { dev.asfakul.yumeiro.online.web.SiteHistory.clear(context) }, modifier = Modifier.testTag("recent_clear")) { Text(stringResource(R.string.clear)) }
             }),
@@ -329,7 +329,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         }
         if (toolsOpen) dev.asfakul.yumeiro.ui.screens.library.ToolsSheet(tr(R.string.website_tools, "Website tools"), "site_tools_sheet",
             listOf(
-                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(if (searchOpen) tr(R.string.close_search, "Close search") else tr(R.string.search, "Search"), Icons.Default.Search,
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(if (searchOpen) tr(dev.asfakul.yumeiro.designsystem.R.string.close_search, "Close search") else tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"), Icons.Default.Search,
                     androidx.compose.ui.graphics.Color(0xFF2D7BFF), androidx.compose.ui.graphics.Color(0xFF5CC8FF), "site_search_toggle") { searchOpen = !searchOpen; if (!searchOpen) query = "" },
                 dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.add, "Add"), Icons.Default.Add,
                     androidx.compose.ui.graphics.Color(0xFFFFA41B), androidx.compose.ui.graphics.Color(0xFFFFD43B), "site_add_open") { adding = !adding },
@@ -391,7 +391,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                             Text(if (allTabs.size > 1) tr(R.string.open_tabs, "%1\$s open tabs · %2\$s", allTabs.size, t.name) else tr(R.string.open_tab, "Open tab · %1\$s", t.name), color = p.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(t.keep.title.ifBlank { t.keep.address }, color = p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        androidx.compose.material3.TextButton(onClick = { WebsiteTab.resume() }, modifier = Modifier.testTag("website_tab_resume")) { Text(stringResource(R.string.widget_resume)) }
+                        androidx.compose.material3.TextButton(onClick = { WebsiteTab.resume() }, modifier = Modifier.testTag("website_tab_resume")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_resume)) }
                         IconButton(onClick = { if (allTabs.size > 1) WebsiteTab.closeAll() else WebsiteTab.close() }, modifier = Modifier.testTag("website_tab_close")) { Icon(Icons.Default.Close, if (allTabs.size > 1) "Close all tabs" else "Close tab", tint = p.textSecondary) }
                     }
                 }
@@ -423,7 +423,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         onClick = { account = true },
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                         modifier = Modifier.heightIn(min = 48.dp).testTag("tg_account_button"),
-                    ) { Text(if (signedIn) tr(R.string.widget_open, "Open") else tr(R.string.sign_in, "Sign in"), fontWeight = FontWeight.SemiBold) }
+                    ) { Text(if (signedIn) tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open") else tr(R.string.sign_in, "Sign in"), fontWeight = FontWeight.SemiBold) }
                 }
             } else if (telegramPage && accountUnavailable != null) item("tg_account_unavailable") {
                 Column(
@@ -453,7 +453,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                         val web = SiteGo.isSearch(url)
                         Row(
                             Modifier.fillMaxWidth().glass(yuRound(16))
-                                .combinedClickable(onClickLabel = if (web) tr(R.string.search_the_web, "Search the web") else tr(R.string.widget_open, "Open"), onClick = { openUnsaved(url, name) })
+                                .combinedClickable(onClickLabel = if (web) tr(R.string.search_the_web, "Search the web") else tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open"), onClick = { openUnsaved(url, name) })
                                 .padding(horizontal = 14.dp, vertical = 12.dp).testTag(if (web) "site_web_search" else "site_go"),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

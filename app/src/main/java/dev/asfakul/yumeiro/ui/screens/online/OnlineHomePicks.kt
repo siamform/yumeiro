@@ -73,7 +73,7 @@ fun OnlineHomePicks(
     if (resume.isEmpty() && (providers.isEmpty() || (visible != null && visible.isEmpty()))) return
     Column(modifier.fillMaxWidth().testTag("home_online_picks"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showResume && resume.isNotEmpty()) {
-            header(tr(R.string.widget_name, "Continue watching"), onSeeAll)
+            header(tr(dev.asfakul.yumeiro.designsystem.R.string.widget_name, "Continue watching"), onSeeAll)
             PosterGrid(resume.map { it.toItem() }, onClick = onOpenTitle, rows = 1, showSource = true, padding = 0.dp,
                 progress = { item -> resume.firstOrNull { it.url == item.url && it.api == item.api }?.fraction })
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-nl). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">Kan het wachtwoord niet veilig opslaan op dit apparaat.</string>
+    <string name="enter_the_proxys_address">Voer het adres van de proxy in.</string>
+    <string name="port_must_be_a_number_from">Poort moet een getal zijn van 1 tot 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Mislukt · de proxy vereist een login (of de login is onjuist).</string>
+</resources>

@@ -107,7 +107,7 @@ internal val TelegramBlue = Color(0xFF2AABEE)
 @Composable
 internal fun TelegramMark(size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(yuRound(size.value.toInt() / 2)).background(Color.White), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize())
+        Icon(painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize())
     }
 }
 
@@ -478,7 +478,7 @@ internal fun LazyListScope.telegramHomeSignedIn(
         else -> chatRows.forEach { row ->
             item("chat_head_${row.chatId}") {
                 dev.asfakul.yumeiro.ui.components.YuSectionHeader(chatTitle(row.chatId).ifBlank { tr(R.string.telegram, "Telegram") }, modifier = Modifier.padding(top = 8.dp)) {
-                    TextButton(onClick = { onOpenChat(row.chatId) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_chat_row_all_${row.chatId}")) { Text(tr(R.string.see_all, "See all")) }
+                    TextButton(onClick = { onOpenChat(row.chatId) }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_chat_row_all_${row.chatId}")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all")) }
                 }
             }
             item("chat_row_${row.chatId}") { TgVideoRow(context, s, library, row.videos, chatTitle, Modifier.testTag("tg_chat_row_${row.chatId}")) }
@@ -560,7 +560,7 @@ internal fun TelegramStorageCard(modifier: Modifier = Modifier) {
                 }
             }, modifier = Modifier.testTag("tg_storage_clear_confirm")) { Text(tr(R.string.clear, "Clear")) }
         },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
     Row(
         modifier.fillMaxWidth().glass(yuRound(18)).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp)

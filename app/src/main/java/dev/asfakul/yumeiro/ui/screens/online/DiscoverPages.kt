@@ -161,7 +161,7 @@ fun DiscoverScreen(initial: DiscoverFilter, onBack: () -> Unit, onOpenTitle: (On
 @Composable
 private fun FilterButton(count: Int, onClick: () -> Unit) {
     BadgedBox(badge = { if (count > 0) Badge(containerColor = SpotifyGreen) { Text(count.toString(), color = Color.Black) } }) {
-        val label = if (count > 0) stringResource(R.string.dw_filters_on, count) else stringResource(R.string.filters)
+        val label = if (count > 0) stringResource(R.string.dw_filters_on, count) else stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters)
         IconButton(onClick = onClick, modifier = Modifier.testTag("discover_filters").semantics { contentDescription = label }) {
             Icon(Icons.Default.Tune, contentDescription = null, tint = TextPrimary)
         }
@@ -267,7 +267,7 @@ private fun FilterSheet(current: DiscoverFilter, onDismiss: () -> Unit, onApply:
       // long list, out of reach on phones and several D-pad presses away on TV).
       Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 8.dp).testTag("discover_sheet_list")) {
-            Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             val genres = GenreCatalog.forKind(draft.kind)
             SheetGroup(stringResource(R.string.dw_genres), stringResource(R.string.dw_genres_hint, DiscoverFilter.MAX_GENRES)) {
                 genres.filter { it.group == GenreCatalog.Group.MAIN }.forEach { g -> GenreToggle(g, draft) { draft = it } }

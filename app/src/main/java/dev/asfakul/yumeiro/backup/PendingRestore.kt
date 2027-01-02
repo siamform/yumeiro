@@ -99,7 +99,7 @@ object PendingRestore {
         File(d, Backup.PREFS_JSON).takeIf { it.isFile }?.let { f ->
             val all = runCatching { JSONObject(f.readText()) }.getOrNull() ?: JSONObject()
             all.keys().forEach { name ->
-                if (!Backup.prefIncluded(name)) return@forEach
+                if (!Backup.prefRestorable(name)) return@forEach
                 val ok = runCatching {
                     // R17 (G9): only the restored sections' values are replaced (a plan from before
                     // sections existed restores everything it holds).
@@ -153,10 +153,10 @@ object BackupMeta {
 
     fun recordRestore(c: Context, plan: PendingRestore.Plan, r: PendingRestore.Report) {
         val text = buildString {
-            append("Restored ${r.prefs} setting groups and ${r.files} files")
-            if (r.secrets > 0) append(", ${r.secrets} keys and sign-ins")
-            if (plan.from.isNotBlank()) append(" from Yumeiro ${plan.from}")
-            if (r.failed > 0) append(" · ${r.failed} couldn't be written")
+            append(tr(R.string.bk_restored_n, "Restored %1\$d setting groups and %2\$d files", r.prefs, r.files))
+            if (r.secrets > 0) append(tr(R.string.bk_restored_secrets, ", %1\$d keys and sign-ins", r.secrets))
+            if (plan.from.isNotBlank()) append(tr(R.string.bk_restored_from, " from Yumeiro %1\$s", plan.from))
+            if (r.failed > 0) append(tr(R.string.bk_restored_failed, " · %1\$d couldn't be written", r.failed))
             append('.')
             if (plan.redownload) append(tr(R.string.extensions_are_downloading_again_from_their_2, " Extensions are downloading again from their sources."))
             if (r.secrets > 0) append(tr(R.string.a_sign_in_that_has_expired, " A sign-in that has expired since the backup needs signing in again."))
@@ -172,19 +172,21 @@ object BackupMeta {
     /** Pure: a note is needed when tracker data is on the phone and no tracker is signed in. */
     internal fun needsTrackerSignIn(hasTrackerData: Boolean, anySignedIn: Boolean) = hasTrackerData && !anySignedIn
 
+    // BK-02 (prompt 031): the open profile's tracker data and sign-ins. Before, the two files and the token names were
+    // the main profile's, so a restore in another profile said the wrong thing. title_track_v1 is routed by ProfilePrefs.
     internal fun trackerDataOnDevice(c: Context): Boolean =
         c.applicationContext.getSharedPreferences("title_track_v1", Context.MODE_PRIVATE).all.isNotEmpty() ||
-            java.io.File(c.filesDir, "mal_links.json").let { it.isFile && it.length() > 2 } ||
-            java.io.File(c.filesDir, "tracking_v2.json").let { it.isFile && it.length() > 2 }
+            listOf("mal_links.json", "tracking_v2.json").any { n -> dev.asfakul.yumeiro.profiles.Profiles.file(c, n).let { it.isFile && it.length() > 2 } }
 
-    /** Whether any tracker token is stored (names only; nothing is opened or read out). */
+    /** Whether the open profile has any tracker token stored (names only; nothing is opened or read out). */
     internal fun trackerSignedIn(c: Context): Boolean {
         val p = c.applicationContext.getSharedPreferences("online_secrets", Context.MODE_PRIVATE)
-        return TRACKER_TOKENS.any { p.contains("secret:$it") }
+        val id = runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(c) }.getOrNull()
+        return TRACKER_TOKENS.any { p.contains(dev.asfakul.yumeiro.online.OnlineSettings.secretNameFor(it, id)) }
     }
 
     fun recordReset(c: Context, scopes: Set<String>) {
-        p(c).edit().putLong("last_reset_at", System.currentTimeMillis()).putString("last_restore_text", "Reset done: " + scopes.joinToString(", ") { ResetCenter.labelOf(it) } + ".")
+        p(c).edit().putLong("last_reset_at", System.currentTimeMillis()).putString("last_restore_text", tr(R.string.bk_reset_done, "Reset done: %1\$s.", scopes.joinToString(", ") { ResetCenter.labelOf(it) }))
             .putBoolean("show_restore_note", true).commit()
     }
 

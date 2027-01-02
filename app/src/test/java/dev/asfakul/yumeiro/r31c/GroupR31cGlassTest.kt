@@ -8,6 +8,8 @@ package dev.asfakul.yumeiro.r31c
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import dev.asfakul.yumeiro.designsystem.TypeScale
+import dev.asfakul.yumeiro.designsystem.TypeToken
 import dev.asfakul.yumeiro.ui.components.YuSheetDefaults
 import dev.asfakul.yumeiro.ui.theme.LiquidGlass
 import dev.asfakul.yumeiro.ui.theme.MtPalette
@@ -27,6 +29,7 @@ class GroupR31cGlassTest {
     private val all = listOf(Palettes.Dark, Palettes.Light, Palettes.Afterglow, Palettes.Morning, Palettes.Noon, Palettes.Afternoon, Palettes.Evening, Palettes.Midnight)
     private val main = File("src/main/java/dev/asfakul/yumeiro")
     private fun src(path: String) = File(main, path).readText()
+    private fun dsSrc(path: String) = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/$path").readText()
 
     private fun contrast(a: Color, b: Color): Float {
         val la = a.luminance() + 0.05f; val lb = b.luminance() + 0.05f
@@ -88,9 +91,10 @@ class GroupR31cGlassTest {
 
     /** One modal style: no ambient wash in dialogs, YuSheet fills from the one glass token with the rim. */
     @Test fun e_oneModalStyle() {
-        val dialog = src("ui/components/TsukiDialog.kt")
+        // Restructure P2-23c-2: TsukiDialog and YuSheet are in :core-android-design-system (same package).
+        val dialog = dsSrc("ui/components/TsukiDialog.kt")
         assertFalse("dialog sheets must not paint their own wash", dialog.contains("sheetWash"))
-        val sheet = src("ui/components/YuSheet.kt")
+        val sheet = dsSrc("ui/components/YuSheet.kt")
         assertTrue(sheet.contains("val fill = YuSheetDefaults.container(palette, frosted, ambient)"))
         // r42: the blur is the app's own (a blurred copy of the page, like the dock), never the window manager's.
         assertTrue(sheet.contains(".frostBackdrop(backdrop"))
@@ -146,9 +150,21 @@ class GroupR31cGlassTest {
 
     /** Font / tab audit, moved one step down by r33 item 25 (owner: slightly smaller than AnymeX / Zangetsu). */
     @Test fun i_sizesAtTheBenchmarkAverage() {
-        val type = src("ui/theme/Type.kt")
-        for (t in listOf("titleLarge = d(17, 23,", "titleMedium = s(14, 20,", "bodyLarge = s(15, 21,", "bodyMedium = s(14, 20,", "labelLarge = s(13, 18,"))
-            assertTrue(t, type.contains(t))
+        // Restructure P1-4: the numbers moved unchanged from Type.kt to :core-android-design-system's TypeScale, and
+        // Type.kt maps each Material slot to the token of the same name. Same sizes and face (Manrope) as before.
+        // Restructure P2-21b: Type.kt moved to :core-android-design-system (same package).
+        val type = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/theme/Type.kt").readText()
+        for ((slot, token, sizeLine) in listOf(
+            Triple("titleLarge", TypeScale.titleLarge, 17 to 23),
+            Triple("titleMedium", TypeScale.titleMedium, 14 to 20),
+            Triple("bodyLarge", TypeScale.bodyLarge, 15 to 21),
+            Triple("bodyMedium", TypeScale.bodyMedium, 14 to 20),
+            Triple("labelLarge", TypeScale.labelLarge, 13 to 18),
+        )) {
+            assertEquals(slot, sizeLine, token.size to token.line)
+            assertEquals(slot, TypeToken.Face.BODY, token.face)
+            assertTrue(slot, type.contains("$slot = TypeScale.$slot.style()"))
+        }
         val bar = src("ui/components/MTBottomBar.kt")
         assertTrue(bar.contains("val Icon = 20.dp")); assertTrue(bar.contains("val LabelSize = 10.5.sp")) // r41 item 53: one more step down
     }

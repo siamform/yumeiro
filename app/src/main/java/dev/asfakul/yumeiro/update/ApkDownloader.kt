@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -90,7 +92,7 @@ internal class ApkDownloader(
                     onProgress(Progress(got, if (expectedSize > 0) expectedSize else got, meter.speed, 0, attempt))
                     return finish(part, target)
                 }
-                lastError = DownloadFailedException("The download ended early.")
+                lastError = DownloadFailedException(tr(R.string.up_ended_early, "The download ended early."))
             } catch (c: CancellationException) {
                 throw c
             } catch (s: HttpStatus) {
@@ -99,11 +101,11 @@ internal class ApkDownloader(
                     416 -> part.delete()                                 // our offset is wrong: start over
                     429, 503 -> waitMs = s.retryAfterMs
                     in 400..499 -> if (s.code !in setOf(403, 404, 408, 410)) throw DownloadFailedException(
-                        "The download was refused (HTTP ${s.code}).", s)  // 403/404/410: expired link → ask again
+                        tr(R.string.up_refused_http, "The download was refused (HTTP %1\$s).", s.code), s) // 403/404/410: expired link → ask again
                 }
                 if (s.retryAfterMs != null) waitMs = s.retryAfterMs
             } catch (e: SecurityException) {
-                throw DownloadFailedException(e.message ?: "Update stopped: the download didn't come from the official Yumeiro release.", e)
+                throw DownloadFailedException(e.message ?: tr(R.string.up_stop_download, "Update stopped: the download didn't come from the official Yumeiro release."), e)
             } catch (e: IOException) {
                 lastError = e                                            // dropped connection, timeout, DNS, …
             }
@@ -113,7 +115,7 @@ internal class ApkDownloader(
             } else {
                 stalled++; stalledOnUrl++
                 if (stalled >= maxStalledAttempts) throw DownloadFailedException(
-                    "The download keeps failing. Check your connection and try again.", lastError)
+                    tr(R.string.up_keeps_failing, "The download keeps failing. Check your connection and try again."), lastError)
                 if (stalledOnUrl >= 2 && urls.size > 1) { urlIndex = (urlIndex + 1) % urls.size; stalledOnUrl = 0 }
             }
             val pause = waitMs ?: (backoffMs / 2 + random.nextLong(backoffMs / 2 + 1)) // jitter: 50–100 %
@@ -141,7 +143,7 @@ internal class ApkDownloader(
     }
 
     private fun fetchOnce(url: String, part: File, expectedSize: Long, isCancelled: () -> Boolean, progress: (Long, Long) -> Unit) {
-        if (!hostAllowed(url)) throw SecurityException("Update stopped: the download link isn't from the official Yumeiro release.")
+        if (!hostAllowed(url)) throw SecurityException(tr(R.string.up_stop_link, "Update stopped: the download link isn't from the official Yumeiro release."))
         val have = part.length()
         requests++
         val conn = open(URL(url)).apply {
@@ -155,11 +157,11 @@ internal class ApkDownloader(
         }
         try {
             val code = conn.responseCode
-            if (!hostAllowed(conn.url.toString())) throw SecurityException("Update stopped: the download didn't come from the official Yumeiro release.")
+            if (!hostAllowed(conn.url.toString())) throw SecurityException(tr(R.string.up_stop_download, "Update stopped: the download didn't come from the official Yumeiro release."))
             val append = when (code) {
                 206 -> {
                     val start = CONTENT_RANGE.find(conn.getHeaderField("Content-Range").orEmpty())?.groupValues?.get(1)?.toLongOrNull()
-                    if (start != have) { part.delete(); throw IOException("The server resumed at the wrong place.") }
+                    if (start != have) { part.delete(); throw IOException(tr(R.string.up_resumed_wrong, "The server resumed at the wrong place.")) }
                     true
                 }
                 200 -> false                                            // no resume support here: start over
@@ -182,7 +184,7 @@ internal class ApkDownloader(
                         if (n < 0) break
                         out.write(buf, 0, n)
                         done += n
-                        if (expectedSize in 1 until done) throw IOException("The file is larger than the release says.")
+                        if (expectedSize in 1 until done) throw IOException(tr(R.string.up_file_larger, "The file is larger than the release says."))
                         progress(done, total)
                     }
                     out.flush(); out.fd.sync()

@@ -299,7 +299,7 @@ fun BoxScope.OnlinePlayerOverlay(controlsVisible: Boolean, player: dev.asfakul.y
                             modifier = Modifier.clip(yuRound(10)).clickable { panel = p }.padding(horizontal = 8.dp, vertical = 8.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, stringResource(R.string.close), tint = Color.White) }
+                    IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), tint = Color.White) }
                 }
                 when (panel) {
                     Panel.EPISODES -> EpisodesPanel(state) { i -> panel = null; OnlineSession.playEpisode(context, i) }
@@ -587,7 +587,7 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
                 )
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onClose) { Text(if (inPlayer) tr(R.string.back, "Back") else tr(R.string.close, "Close"), color = Color.White) }
+                    OutlinedButton(onClick = onClose) { Text(if (inPlayer) tr(R.string.back, "Back") else tr(dev.asfakul.yumeiro.designsystem.R.string.close, "Close"), color = Color.White) }
                     Button(onClick = { onRetry?.invoke() ?: OnlineSession.retry(context) }, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(stringResource(R.string.try_again)) }
                 }
             } else {
@@ -599,7 +599,7 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
                 )
                 if (!inPlayer) {
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = onClose, modifier = Modifier.testTag("online_resolve_cancel")) { Text(stringResource(R.string.cancel), color = Color.White) }
+                    OutlinedButton(onClick = onClose, modifier = Modifier.testTag("online_resolve_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = Color.White) }
                 }
             }
         }
@@ -696,7 +696,7 @@ private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> U
             if (tip != null) Text(stringResource(R.string.tip, tip), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close), color = Color.White) }
+                OutlinedButton(onClick = onClose) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = Color.White) }
                 Button(onClick = { OnlineSession.retry(context) }, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(stringResource(R.string.try_again)) }
             }
         } else {
@@ -715,7 +715,7 @@ private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> U
             )
             Text(state.title, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+            Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(horizontal = 12.dp, vertical = 4.dp).testTag("online_resolve_cancel"))
         }
     }
@@ -1527,7 +1527,7 @@ internal fun TranslateSubtitlesDialog(positionMs: () -> Long, subject: () -> dev
                 }
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("player_translate_close")) { Text(stringResource(R.string.close), color = SpotifyGreen) } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("player_translate_close")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen) } },
     )
 }
 
@@ -1570,7 +1570,7 @@ private fun PanelDropdown(label: String, value: String, options: List<Pair<Strin
                 dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(name, fontWeight = if (code == selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) },
                     onClick = { open = false; onPick(code) },
-                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
+                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) },
                     modifier = Modifier.testTag("${tag}_$code"),
                 )
             }
@@ -1683,7 +1683,7 @@ internal fun askDownloadCurrent(context: android.content.Context, state: OnlineS
 /** OWN-18: the chips the download popup shows for an online title: Sub / Dub, format, source. Pure. */
 internal fun downloadFacts(version: String?, link: dev.asfakul.yumeiro.online.OnlineLink?): List<String> = listOfNotNull(
     version?.trim()?.takeIf { it.isNotEmpty() && !it.equals("default", true) },
-    link?.let { if (it.isHls) tr(R.string.hls_stream, "HLS stream") else if (it.isDash) tr(R.string.dash_stream, "DASH stream") else tr(R.string.video_file, "Video file") },
+    link?.let { if (it.isHls) tr(dev.asfakul.yumeiro.stream.model.R.string.hls_stream, "HLS stream") else if (it.isDash) tr(R.string.dash_stream, "DASH stream") else tr(R.string.video_file, "Video file") },
     link?.audioTracks?.size?.takeIf { it > 0 }?.let { "+ $it audio ${if (it == 1) "track" else "tracks"}" },
     link?.source?.trim()?.takeIf { it.isNotEmpty() }?.let { tr(R.string.source_4, "Source: %1\$s", it) },
 )

@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.stream
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import dev.asfakul.yumeiro.network.NetworkClient
 import okhttp3.Request
-import java.util.concurrent.ConcurrentHashMap
 
 /** Stream history + playlist loading. Also remembers the request (headers/DRM) for each URL being played. */
 object StreamRepository {
@@ -31,7 +32,13 @@ object StreamRepository {
     private val _liveHistory = MutableStateFlow<List<StreamRequest>>(emptyList())
     /** Live TV "Recently played": channels played from Live TV lists (ADR-027). */
     val liveHistory: StateFlow<List<StreamRequest>> = _liveHistory.asStateFlow()
-    private val active = ConcurrentHashMap<String, StreamRequest>()
+    /** Streams the player was opened with, most recently used last. ST-08 (prompt 031): this map only grew (every
+     *  stream and home trailer stayed, URL, headers and DRM, for the life of the process); now the least recently used
+     *  go after [MAX_ACTIVE]. The player looks its stream up on every read, so the playing one is never the eldest. */
+    private val active = object : LinkedHashMap<String, StreamRequest>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, StreamRequest>?): Boolean = size > MAX_ACTIVE
+    }
+    internal const val MAX_ACTIVE = 64
     private val _playlist = MutableStateFlow<List<StreamRequest>>(emptyList())
     /** Channels of the currently opened M3U playlist (kept while the app runs). */
     val playlist: StateFlow<List<StreamRequest>> = _playlist.asStateFlow()
@@ -71,8 +78,8 @@ object StreamRepository {
         !request.group.isNullOrBlank() || !request.logoUrl.isNullOrBlank()
 
     /** Registers [request] so the player can find its headers / DRM by URL. */
-    fun register(request: StreamRequest) { active[request.url] = request }
-    fun requestFor(url: String): StreamRequest? = active[url]
+    fun register(request: StreamRequest) { synchronized(active) { active[request.url] = request } }
+    fun requestFor(url: String): StreamRequest? = synchronized(active) { active[url] }
 
     fun addToHistory(context: Context, request: StreamRequest) {
         // NB15D-OB1: incognito records nothing, as every other history does.
@@ -106,6 +113,15 @@ object StreamRepository {
 
     fun clearLive(context: Context) { init(context); _liveHistory.value = emptyList(); saveLive(context) }
 
+    /** ST-02 (prompt 031): "Clear cookies" also drops the cookie and sign-in headers kept with each recent stream. */
+    fun dropCookies(context: Context) {
+        init(context)
+        val drop = setOf("cookie", "authorization", "proxy-authorization")
+        fun clean(r: StreamRequest) = r.copy(cookie = null, headers = r.headers.filterKeys { it.lowercase() !in drop })
+        _history.value = _history.value.map(::clean); save(context)
+        _liveHistory.value = _liveHistory.value.map(::clean); saveLive(context)
+    }
+
     /**
      * Moves [request] to the front of whichever recents list already holds its URL, without adding it to
      * the other one (used when the watch panel switches back to a stream's own link).
@@ -131,12 +147,12 @@ object StreamRepository {
         withContext(Dispatchers.IO) {
             val text = if (source.startsWith("content://") || source.startsWith("file://")) {
                 context.contentResolver.openInputStream(Uri.parse(source))?.use { it.readBytes().decodeToString() }
-                    ?: error("Cannot open playlist")
+                    ?: error(tr(R.string.pl_cannot_open, "Cannot open playlist"))
             } else {
                 fetchText(source, base)
             }
-            require(!M3uParser.isHlsPlaylist(text)) { "This is a single HLS stream, not a channel list" }
-            M3uParser.parse(text, base, baseUrl = source.takeIf { it.startsWith("http") }).also { require(it.isNotEmpty()) { "No channels found in playlist" } }
+            require(!M3uParser.isHlsPlaylist(text)) { tr(R.string.pl_single_hls, "This is a single HLS stream, not a channel list") }
+            M3uParser.parse(text, base, baseUrl = source.takeIf { it.startsWith("http") }).also { require(it.isNotEmpty()) { tr(R.string.pl_no_channels, "No channels found in playlist") } }
         }
 
     private fun fetchText(url: String, base: StreamRequest?): String {
@@ -145,11 +161,11 @@ object StreamRepository {
         NetworkClient.get().newCall(b.build()).execute().use { response ->
             if (response.code !in 200..299) error("HTTP ${response.code}")
             val source = response.body.source()
-            require(!source.request(30L * 1024 * 1024)) { "Playlist too large" }
+            require(!source.request(30L * 1024 * 1024)) { tr(R.string.playlist_too_large, "Playlist too large") }
             return source.buffer.readUtf8()
         }
     }
 
     /** Remembers [request] under [key] (the URL the player was opened with) after it was resolved. */
-    fun register(key: String, request: StreamRequest) { active[key] = request }
+    fun register(key: String, request: StreamRequest) { synchronized(active) { active[key] = request } }
 }

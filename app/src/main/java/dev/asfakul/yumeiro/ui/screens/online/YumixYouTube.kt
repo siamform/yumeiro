@@ -79,7 +79,7 @@ fun YumixYouTubeRow(items: List<YtItem>, music: Boolean, onPlay: (YtItem, List<Y
             if (music) tr(R.string.on_youtube_music, "On YouTube Music") else tr(R.string.on_youtube, "On YouTube"),
             if (music) tr(R.string.because_of_what_you_played, "Because of what you played") else tr(R.string.because_of_what_you_watched, "Because of what you watched"),
             Modifier.padding(horizontal = 16.dp),
-            action = if (onSeeAll != null) tr(R.string.see_all, "See all") else null,
+            action = if (onSeeAll != null) tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all") else null,
             onAction = onSeeAll,
         )
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {

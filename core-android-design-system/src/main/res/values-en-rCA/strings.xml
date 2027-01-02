@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-21b: the theme's words (ui/theme), moved from app/src/main/res as they were (values-en-rCA); edit them here. -->
+<resources>
+    <string name="colors_from_your_wallpaper_android_12">Colours from your wallpaper (Android 12+)</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-ar-rEG). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="access_denied_http_403">تم رفض الإذن (HTTP 403)</string>
+    <string name="commute_or_kitchen_quiet_parts_come">في المواصلات أو المطبخ: الأجزاء الهادئة بتعلى تلقائياً</string>
+    <string name="looking_up_the_server_again">جاري البحث عن الخادم مجدداً</string>
+    <string name="the_streams_host_couldnt_be_resolved">تعذّر على DNS النظام التعرف على عنوان البث. فعّل DNS بديل (Cloudflare 1.1.1.1 أو Quad9 أو Google) من الإعدادات ← الشبكة — ولا يُستخدم إلا عند تعذّر DNS النظام — ثم حاول مرة ثانية.</string>
+    <string name="the_stream_couldnt_be_reached_after">تعذّر الوصول إلى البث بعد 3 محاولات. تأكد من اتصالك بالإنترنت؛ لو البث شغال في مكان تاني، ممكن يكون السيرفر حظر الشبكة دي.</string>
+    <string name="the_licence_server_refused_playback_or">رفض سيرفر الترخيص التشغيل أو الجهاز مش قادر يفك تشفير البث. بثوث DRM بتشتغل بس برابط ترخيص أو مفاتيح ClearKey مصرح لك باستخدامها؛ Yumeiro مش بيتخطى حماية DRM.</string>
+    <string name="the_audio_couldnt_play_on_this">تعذّر تشغيل الصوت على سماعات الجهاز. أعد توصيل السماعة أو غيّر مخرج الصوت، وحاول مرة ثانية.%1$s</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro معندوش إذن يقرأ الملف ده. اختاره تاني من متصفح الملفات، أو اسمح بالوصول إلى الفولدر.%1$s</string>
+    <string name="this_devices_hardware_decoders_could_not">"تعذّر على مشغلات الفيديو في جهازك تشغيل هذا الملف، أو أن البث تالف. "</string>
+    <string name="the_server_asked_for_authorization_add">السيرفر طلب تصريح. أضف ترويسة Cookie أو Authorization اللي وصلتك من المزود تحت البث ← الترويسات وDRM.</string>
+    <string name="the_stream_server_keeps_failing_try">خادم البث لا يستجيب. حاول مرة أخرى لاحقًا.</string>
+    <string name="switching_to_the_software_decoder">التبديل إلى المعالجة البرمجية</string>
+    <string name="set_video_decoder_to_software_in">اضبط معالجة الفيديو على «برمجية» في الإعدادات ‹ جودة الفيديو والتشغيل، أو جرّب جودة أو مصدرًا آخر.</string>
+</resources>

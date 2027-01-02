@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.js
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.network.NetworkClient
@@ -25,6 +27,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.Request
 import java.io.File
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Mangayomi-format JavaScript sources: a repo is an `index.json` list; each entry's
@@ -45,7 +48,11 @@ object JsSources {
         val itemType get() = raw.s("itemType")?.toIntOrNull() ?: if (raw.s("isManga") == "false") 1 else 0
         val nsfw get() = raw.s("isNsfw") == "true"
         val isJs get() = raw.s("sourceCodeLanguage") == "1"
-        val kindLabel get() = when (itemType) { 0 -> "Manga"; 1 -> "Anime / video"; else -> "Novel" }
+        val kindLabel get() = when (itemType) {
+            0 -> tr(R.string.manga, "Manga")
+            1 -> tr(R.string.kind_anime_video, "Anime / video")
+            else -> tr(R.string.novel, "Novel")
+        }
     }
 
     data class State(val repos: List<String> = emptyList(), val installed: List<Entry> = emptyList())
@@ -160,8 +167,8 @@ object JsSources {
 
     suspend fun fetchIndex(context: Context, url: String): List<Entry> = withContext(Dispatchers.IO) {
         val body = NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
-            if (!r.isSuccessful) error("Repo answered HTTP ${r.code}")
-            r.body.string()
+            if (!r.isSuccessful) error(tr(R.string.repo_answered_http_2, "Repo answered HTTP %1\$s", r.code))
+            r.body.stringAtMost()
         }
         (JsJson.json.parseToJsonElement(body) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::Entry) }
             .filter { it.isJs && it.itemType in 0..2 && it.codeUrl.isNotBlank() }
@@ -176,7 +183,7 @@ object JsSources {
         runCatching {
             val code = NetworkClient.get(context).newCall(Request.Builder().url(e.codeUrl).build()).execute().use { r ->
                 if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
-                r.body.string()
+                r.body.stringAtMost()
             }
             require("DefaultExtension" in code) { "This file isn't a Mangayomi JavaScript source" }
             // R28 item 44: the version being replaced is kept so it can be rolled back.
@@ -223,9 +230,8 @@ object JsSources {
 
     /** R28 item 44: forgets what the source saved for itself (its preferences). The code stays. */
     fun clearData(context: Context, id: String) {
-        val name = "js_source_$id"
-        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
-        runCatching { context.deleteSharedPreferences(name) }
+        // BUG-020: the open profile's copy, not the main profile's file.
+        dev.asfakul.yumeiro.profiles.ProfilePrefs.delete(context, "js_source_$id")
         synchronized(engines) { engines.remove(id)?.close() }
     }
 
@@ -246,8 +252,12 @@ object JsSources {
     internal fun appContext(): Context = app
 
     internal fun engine(e: Entry): JsEngine = synchronized(engines) {
-        engines.getOrPut(e.id) { JsEngine(app, e.id, e.raw.toString(), File(dir(app), "${e.id}.js").readText()) }
+        engines.getOrPut(e.id) { JsEngine(app, e.id, e.raw.toString(), File(dir(app), "${e.id}.js").readText()) { current(e.id) } }
     }
+
+    /** BUG-021: the source's engine now, for a call that found its engine closed (updated or removed); null = gone. */
+    private fun current(id: String): JsEngine? =
+        _state.value.installed.firstOrNull { it.id == id }?.let { runCatching { engine(it) }.getOrNull() }
 
     private fun save(context: Context) {
         dev.asfakul.yumeiro.data.SafeJsonFile.write(File(dir(context), "repos.json"), JsonArray((_state.value.repos + (otherRepos - _state.value.repos.toSet())).map(::JsonPrimitive)).toString())

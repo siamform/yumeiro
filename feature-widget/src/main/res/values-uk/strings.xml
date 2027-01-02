@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-uk). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Поверніться до того, що дивилися останнім</string>
+    <string name="widget_overline">ПРОДОВЖИТИ ПЕРЕГЛЯД</string>
+    <string name="widget_empty_title">Поки що нічого продовжувати</string>
+    <string name="widget_empty_body">Відкрийте Yumeiro і почніть перегляд</string>
+    <string name="widget_hidden">Приховано в режимі інкогніто або коли ввімкнено блокування програми</string>
+</resources>

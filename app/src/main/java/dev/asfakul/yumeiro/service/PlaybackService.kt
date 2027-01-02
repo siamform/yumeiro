@@ -109,18 +109,20 @@ class PlaybackService : MediaSessionService() {
                     setWakeMode(C.WAKE_MODE_LOCAL)
                 }
 
+                // SV-01: the process-wide player keeps only the application context. Built by the service's onCreate,
+                // `context` is that PlaybackService, and this listener kept it after its onDestroy.
+                val app = context.applicationContext
                 player.addAnalyticsListener(object : AnalyticsListener {
                     override fun onAudioSessionIdChanged(
                         eventTime: AnalyticsListener.EventTime,
                         audioSessionId: Int
                     ) {
                         if (audioSessionId > 0) {
-                            EqualizerManager.getInstance(context).attachAudioSession(audioSessionId)
+                            EqualizerManager.getInstance(app).attachAudioSession(audioSessionId)
                         }
                     }
                 })
 
-                val app = context.applicationContext
                 warmContext = app
                 player.addListener(object : androidx.media3.common.Player.Listener {
                     private var lastSong: String? = null

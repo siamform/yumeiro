@@ -9,3 +9,7 @@ API: `Breakers` (per-key registry with `allow`, `success`, `failure`, `states`),
 
 Rules: pure Kotlin/JVM (kotlinx-coroutines only, for `StateFlow`), no Android, no dependency on `:app` or any
 feature (scripts/ci/module_rules.sh). Callers in `:app`: extension sweep, other sources, tracker sync.
+
+Restructure P1-8 (wrap, not rebuild): `DependencyBreaker` is the contract (`allow`, `success`, `failure`, `reset`,
+`state`); `CircuitBreaker` implements it with no behaviour change. The breaker's pure tests moved here from
+`app/src/test/.../r74/R74CircuitBreakerTest.kt` → `src/test/.../CircuitBreakerTest.kt` (run: `./gradlew :core-circuit-breaker:test`).

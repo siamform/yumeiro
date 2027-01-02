@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.websites
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.profiles.ProfileScope
@@ -87,7 +89,7 @@ object WebsiteSources {
      */
     suspend fun refresh(context: Context, base: String): Result<SiteProbe.Profile> = withContext(Dispatchers.IO) {
         runCatching {
-            val old = _sites.value.firstOrNull { it.base == base } ?: error("Not added")
+            val old = _sites.value.firstOrNull { it.base == base } ?: error(tr(R.string.site_not_added, "Not added"))
             val fresh = SiteReader.read("$base/").let { p ->
                 p.copy(custom = old.custom, pinned = old.pinned, media = if (old.mediaSet) old.media else p.media, mediaSet = old.mediaSet)
             }

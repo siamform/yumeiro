@@ -43,6 +43,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.URLEncoder
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /** Jellyfin and Emby share the same REST API for everything Yumeiro needs. */
 object JellyfinClient {
@@ -75,9 +76,9 @@ object JellyfinClient {
             val req = Request.Builder().url("$base/Users/AuthenticateByName").post(body)
                 .apply { headers(kind, authHeader(context), null).forEach { (k, v) -> header(k, v) } }.build()
             val o = NetworkClient.get(context).newCall(req).execute().use { r ->
-                if (r.code == 401) error("Wrong username or password")
+                if (r.code == 401) error(tr(R.string.hs_wrong_login, "Wrong username or password"))
                 if (!r.isSuccessful) error("Server answered HTTP ${r.code}")
-                json.parseToJsonElement(r.body.string()).jsonObject
+                json.parseToJsonElement(r.body.stringAtMost()).jsonObject
             }
             val token = o.s("AccessToken") ?: error("No access token")
             val uid = (o["User"] as? JsonObject)?.s("Id") ?: error("No user id")
@@ -120,9 +121,9 @@ class JellyfinProvider(val server: HomeServers.Server, displayName: String) : Ma
         JellyfinClient.headers(server.kind, JellyfinClient.authHeader(ctx, token), token).forEach { (k, v) -> b.header(k, v) }
         val req = b.header("Accept", "application/json").build()
         return NetworkClient.get(ctx).newCall(req).execute().use { r ->
-            if (r.code == 401) error("Signed out of ${server.name} — remove and add the server again")
+            if (r.code == 401) error(tr(R.string.hs_signed_out, "Signed out of %1\$s — remove and add the server again", server.name))
             if (!r.isSuccessful) error("${server.name} answered HTTP ${r.code}")
-            JellyfinClient.json.parseToJsonElement(r.body.string())
+            JellyfinClient.json.parseToJsonElement(r.body.stringAtMost())
         }
     }
 
@@ -195,14 +196,14 @@ class JellyfinProvider(val server: HomeServers.Server, displayName: String) : Ma
                 }
             }
             return newTvSeriesLoadResponse(title, url, TvType.Others, eps) {
-                posterUrl = image(id); plot = o.s("Overview") ?: "${eps.size} videos"
+                posterUrl = image(id); plot = o.s("Overview") ?: tr(R.string.n_videos, "%1\$s videos", eps.size)
             }
         }
         if (type == "CollectionFolder" || type == "Folder" || type == "BoxSet" || type == "UserView") {
             // A library folder: show its newest items as "recommendations" so the user can drill in.
             val children = get("/Users/$uid/Items?ParentId=$id&Recursive=true&IncludeItemTypes=Movie,Series,Video&SortBy=SortName&Limit=200&$itemFields").jsonObject.arr("Items")
             return newMovieLoadResponse(title, url, TvType.Others, "") {
-                posterUrl = image(id); plot = "${children.size} titles"
+                posterUrl = image(id); plot = tr(R.string.titles, "%1\$s titles", children.size)
                 recommendations = children.map { it.toResult() }
             }
         }
@@ -235,7 +236,7 @@ class JellyfinProvider(val server: HomeServers.Server, displayName: String) : Ma
         val o = get("/Users/$uid/Items/$id?Fields=MediaStreams,MediaSources").jsonObject
         val source = o.arr("MediaSources").firstOrNull()
         val sourceId = source?.s("Id") ?: id
-        callback(newExtractorLink(name, "Original", "${server.url}/Videos/$id/stream?static=true&MediaSourceId=$sourceId&$tokenQuery", ExtractorLinkType.VIDEO) { quality = 0 })
+        callback(newExtractorLink(name, tr(R.string.r72_trailer_original, "Original"), "${server.url}/Videos/$id/stream?static=true&MediaSourceId=$sourceId&$tokenQuery", ExtractorLinkType.VIDEO) { quality = 0 })
         callback(newExtractorLink(name, tr(R.string.transcoded_hls, "Transcoded (HLS)"), "${server.url}/Videos/$id/master.m3u8?MediaSourceId=$sourceId&VideoCodec=h264&AudioCodec=aac&$tokenQuery&DeviceId=${HomeServers.deviceId(ctx)}", ExtractorLinkType.M3U8) { quality = 0 })
         (source?.arr("MediaStreams") ?: o.arr("MediaStreams")).filter { it.s("Type") == "Subtitle" && it.s("IsTextSubtitleStream") == "true" }.forEach { s ->
             val index = s.n("Index") ?: return@forEach
@@ -280,7 +281,8 @@ class JellyfinProvider(val server: HomeServers.Server, displayName: String) : Ma
         }
     }
 
-    private fun image(id: String, kind: String = "Primary") = "${server.url}/Items/$id/Images/$kind?maxHeight=600&quality=85&$tokenQuery"
+    // SO-16: no token in poster addresses (they are saved and backed up); HomeServerArt.Mapper adds it when the picture loads.
+    private fun image(id: String, kind: String = "Primary") = "${server.url}/Items/$id/Images/$kind?maxHeight=600&quality=85"
 
     private fun JsonObject.toResult(): SearchResponse = with(JellyfinClient) {
         val id = s("Id").orEmpty()

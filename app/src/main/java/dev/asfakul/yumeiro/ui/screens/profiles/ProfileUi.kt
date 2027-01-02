@@ -175,7 +175,7 @@ object ProfileSession {
         } catch (t: Throwable) {
             // OWN-15: never a force close here. The gate stays; the person can try again or pick another profile.
             dev.asfakul.yumeiro.diagnostics.CrashLog.nonFatal("ProfileSession.open", t)
-            dev.asfakul.yumeiro.ui.components.AppMessages.error(activity, "Could not open this profile. Try again.")
+            dev.asfakul.yumeiro.ui.components.AppMessages.error(activity, tr(R.string.could_not_open_this_profile, "Could not open this profile. Try again."))
         }
     }
 }
@@ -306,9 +306,9 @@ private fun ForgotPinDialog(activity: Activity, profile: Profiles.Profile, allow
                     Profiles.resetForgotten(context, profile.id)
                     dev.asfakul.yumeiro.backup.Restart.now(activity) // every store reloads without the old data
                 }
-            }, modifier = Modifier.testTag("pin_forgot_confirm")) { Text(if (device) "Use screen lock" else if (profile.id == Profiles.DEFAULT) "Clear and unlock" else "Delete ${profile.name}") }
+            }, modifier = Modifier.testTag("pin_forgot_confirm")) { Text(if (device) tr(R.string.pin_use_screen_lock, "Use screen lock") else if (profile.id == Profiles.DEFAULT) tr(R.string.pin_clear_unlock, "Clear and unlock") else tr(R.string.drc_delete_saved, "Delete %1\$s", profile.name)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -382,7 +382,7 @@ fun PinPadDialog(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) }
                 if (onForgot != null) TextButton(onClick = onForgot, modifier = Modifier.testTag("pin_forgot")) { Text(stringResource(R.string.forgot)) }
                 if (onBiometric != null) TextButton(onClick = onBiometric) {
                     Icon(Icons.Default.Fingerprint, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.screen_lock))

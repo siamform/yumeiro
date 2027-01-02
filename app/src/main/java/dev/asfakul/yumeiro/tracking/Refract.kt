@@ -5,13 +5,14 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.online.OnlineSettings
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.util.UUID
 
 /**
  * r53 item 10: Refract (getrefract.app, films / shows / anime tracker) alongside Trakt. The user creates a personal
@@ -59,8 +60,8 @@ object Refract {
         return when {
             name != null -> KeyCheck.Valid(name)
             code == 401 || code == 403 -> KeyCheck.Rejected
-            code == -1 -> KeyCheck.Unreachable("Couldn't reach Refract. Check the connection and try again.")
-            else -> KeyCheck.Unreachable("Refract answered $code. Try again in a moment.")
+            code == -1 -> KeyCheck.Unreachable(tr(R.string.tk_couldnt_reach_2, "Couldn't reach Refract. Check the connection and try again."))
+            else -> KeyCheck.Unreachable(tr(R.string.tk_answered_try_later_2, "Refract answered %1\$s. Try again in a moment.", code))
         }
     }
 
@@ -98,7 +99,7 @@ object Refract {
         val code = when {
             // One key per film and day: a retry of the same play is not logged twice.
             movie -> RefractApi.call(client, RefractApi.req("/v1/history/movies", key)
-                .header("Idempotency-Key", UUID.nameUUIDFromBytes("${target.id}|${java.time.LocalDate.now()}".toByteArray()).toString())
+                .header("Idempotency-Key", RefractApi.movieLogKey(target.id))
                 .post(JSONObject().put("movie_id", target.id).toString().toRequestBody(JSON)).build()).first
             s == null || n == null -> 404
             else -> RefractApi.call(client, RefractApi.req("/v1/history/episodes/${target.id}/$s/$n", key).put("{}".toRequestBody(JSON)).build()).first
@@ -111,9 +112,9 @@ object Refract {
      * counted as sent and is tried again later, as Trakt's.
      */
     fun record(client: OkHttpClient, play: Play): String = when (watched(client, play)) {
-        Sent.ADDED -> "Refract ${play.episode?.let { "episode $it" } ?: "movie"}"
-        Sent.NOT_FOUND -> "not found on Refract, not sent"
-        Sent.SIGNED_OUT -> error("Refract key no longer works. Add it again in Tracking")
-        Sent.REJECTED -> error("Refract didn't accept it")
+        Sent.ADDED -> play.episode?.let { tr(R.string.tk_service_episode, "%1\$s episode %2\$s", "Refract", it) } ?: tr(R.string.tk_service_movie, "%1\$s movie", "Refract")
+        Sent.NOT_FOUND -> tr(R.string.tk_not_found_on, "not found on Refract, not sent")
+        Sent.SIGNED_OUT -> error(tr(R.string.tk_refract_key_gone, "Refract key no longer works. Add it again in Tracking"))
+        Sent.REJECTED -> error(tr(R.string.tk_didnt_accept, "Refract didn't accept it"))
     }
 }

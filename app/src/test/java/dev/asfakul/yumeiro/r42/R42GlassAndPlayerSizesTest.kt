@@ -28,6 +28,8 @@ import java.io.File
 class R42GlassAndPlayerSizesTest {
     private val main = File("src/main/java/dev/asfakul/yumeiro").takeIf { it.exists() } ?: File("app/src/main/java/dev/asfakul/yumeiro")
     private fun src(path: String) = File(main, path).readText()
+    // Restructure P2-23c-2: YuSheet is in :core-android-design-system (same package).
+    private fun dsSrc(path: String) = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/$path").readText()
 
     @Test fun a_frostedOnlyWithARealBlur() {
         assertTrue(ModalGlass.frosted(true, true, true, Strength.FROSTED, videoUp = false, testOff = false))
@@ -52,7 +54,7 @@ class R42GlassAndPlayerSizesTest {
     @Test fun c_blurIsTheAppsOwnEverywhere() {
         val act = src("MainActivity.kt")
         assertTrue(act.contains("LocalModalFrost provides modalFrost"))
-        val sheet = src("ui/components/YuSheet.kt")
+        val sheet = dsSrc("ui/components/YuSheet.kt")
         // A sheet is its own window: it blurs its own copy of the page (PixelCopy), not a source in the app's window.
         assertTrue(sheet.contains("ModalGlass.snapshot(window)"))
         assertTrue(sheet.contains(".frostBackdrop(backdrop"))
@@ -131,6 +133,6 @@ class R42GlassAndPlayerSizesTest {
         assertEquals(800.dp - 24.dp - YuSheetDefaults.TopGap, YuSheetDefaults.maxHeight(800.dp, 24.dp))
         assertTrue(YuSheetDefaults.TopGap >= 32.dp)
         assertEquals(0.dp, YuSheetDefaults.maxHeight(0.dp, 24.dp))
-        assertTrue(src("ui/components/YuSheet.kt").contains("Modifier.heightIn(max = maxH)"))
+        assertTrue(dsSrc("ui/components/YuSheet.kt").contains("Modifier.heightIn(max = maxH)"))
     }
 }

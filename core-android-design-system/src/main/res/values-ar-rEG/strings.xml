@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-21b: the theme's words (ui/theme), moved from app/src/main/res as they were (values-ar-rEG); edit them here. -->
+<resources>
+    <string name="that_picture_is_over_60_mb">حجم الصورة أكبر من 60 ميجابايت. اختار صورة أصغر.</string>
+    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة الصورة. لو كانت على السحابة بس، نزّلها على الموبايل الأول.</string>
+    <string name="that_picture_is_too_large_to">الصورة دي كبيرة جدًا ومينفعش تتفتح على الموبايل ده. اختار صورة أصغر.</string>
+    <string name="a_picture_of_yours_softly_blurred">صورتك الشخصية، مموهة بلطف</string>
+    <string name="try_a_jpeg_or_png">جرب استخدام JPEG أو PNG.</string>
+    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح / الداكن في الجهاز</string>
+    <string name="warm_ember_accent_on_deep_black">لمسة دافئة بلون الجمر على خلفية سوداء داكنة</string>
+    <!-- Restructure P2-23b-1: ErrorHelp's words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="try_this">جرب هذا</string>
+    <string name="open_settings_apps_yumeiro_mobile_data">افتح الإعدادات ‹ التطبيقات ‹ Yumeiro ‹ بيانات الجوال وWi-Fi، واسمح باستخدام بيانات الخلفية وبيانات الجوال</string>
+    <string name="turn_off_data_saver_or_allow">أوقف وضع توفير البيانات، أو اسمح لـ Yumeiro باستخدامه</string>
+    <string name="if_you_use_a_firewall_ad">إذا كنت تستخدم جدار حماية أو مانع إعلانات أو تطبيق VPN، فاسمح لـ Yumeiro بالعمل من خلاله</string>
+    <string name="the_file_was_moved_or_deleted">تم نقل الملف أو حذفه — أعد فحص مكتبة الموسيقى أو مقاطع الفيديو</string>
+    <string name="the_site_sent_a_broken_link_2">أرسل الموقع رابطًا تالفًا لهذا المصدر — اختر مصدرًا آخر من القائمة</string>
+    <string name="the_connection_is_slow_retry_or">الاتصال بطيء — أعد المحاولة، أو بدّل بين Wi-Fi وبيانات الهاتف</string>
+    <string name="check_that_youre_online_wi_fi">تحقق من اتصالك بالإنترنت (Wi-Fi أو بيانات الهاتف)</string>
+    <string name="some_drm_streams_only_play_in">بعض محتويات DRM لا تعمل إلا في تطبيق المزود نفسه</string>
+    <string name="update_the_extension_in_yumix_installed">حدّث الإضافة من Yumix ← المُثبّتة</string>
+    <string name="free_some_storage_space_and_retry">وفّر بعض مساحة التخزين وأعد المحاولة</string>
+    <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (اضغط «التحقق من وجود تحديث»)</string>
+    <!-- Restructure P2-23b-2: OfflineNotice / YuEditorial / YuLoader words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="youre_offline">مفيش اتصال بالإنترنت</string>
+    <string name="needs_the_internet_these_still_work">يحتاج %1$s إلى إنترنت. لكن لا يزال بإمكانك استخدام الآتي:</string>
+    <string name="downloads">التحميلات</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="good_to_know">معلومة مفيدة</string>
+    <string name="cant_be_undone">لا يمكن التراجع عن هذا الإجراء</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="filters">الفلاتر</string>
+    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
+    <string name="lp_languages">اللغات</string>
+    <string name="lp_by_country">حسب البلد</string>
+    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
+    <string name="lp_search_country">ابحث عن البلدان</string>
+    <!-- Restructure P2-23d-3: StateViews words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="youre_offline_showing_saved_content">مفيش اتصال بالإنترنت · بيتعرض المحتوى المحفوظ</string>
+</resources>

@@ -183,7 +183,7 @@ fun PlayerBrandBar(
             Icon(Icons.Default.ExpandMore, minimizeLabel, tint = TextPrimary, modifier = Modifier.size(28.dp))
         }
         androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.R.drawable.ic_app_logo),
+            painter = androidx.compose.ui.res.painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo),
             contentDescription = null,
             modifier = Modifier.size(24.dp).clip(yuRound(7)),
         )
@@ -215,7 +215,7 @@ fun BoxScope.WatchScreenStatus(text: String, onCancel: (() -> Unit)? = null, tag
         if (onCancel != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+                stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 4.dp)
                     .testTag("watch_cancel"),
             )
@@ -235,7 +235,7 @@ fun BoxScope.WatchScreenError(message: String, onRetry: () -> Unit, onClose: () 
         if (tip != null) Text(stringResource(R.string.tip, tip), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.accent, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("error_tip"))
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close), color = Color.White) }
+            OutlinedButton(onClick = onClose) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = Color.White) }
             Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(stringResource(R.string.try_again)) }
         }
     }

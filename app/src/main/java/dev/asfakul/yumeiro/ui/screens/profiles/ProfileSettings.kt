@@ -141,7 +141,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
             photoBusy = true
             val err = dev.asfakul.yumeiro.profiles.ProfilePhotos.import(context, p.id, uri)
             photoBusy = false
-            if (err == null) AppMessages.success(context, "Picture updated for ${p.name}") else AppMessages.error(context, err)
+            if (err == null) AppMessages.success(context, tr(R.string.picture_updated_for, "Picture updated for %1\$s", p.name)) else AppMessages.error(context, err)
         }
     }
     val pickPhoto = { photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -179,7 +179,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                     }
                     Switch(p.biometric, onCheckedChange = { on ->
                         if (!on) Profiles.setBiometric(context, p.id, false)
-                        else if (activity != null) Privacy.verify(activity, "Lock ${p.name}") { ok -> if (ok) Profiles.setBiometric(context, p.id, true) else AppMessages.error(context, "Not turned on") }
+                        else if (activity != null) Privacy.verify(activity, tr(R.string.lock_profile_x, "Lock %1\$s", p.name)) { ok -> if (ok) Profiles.setBiometric(context, p.id, true) else AppMessages.error(context, tr(R.string.not_turned_on, "Not turned on")) }
                     }, modifier = Modifier.testTag("profile_bio"))
                 }
                 if (!isCurrent && activity != null) ActionRow(tr(R.string.switch_to, "Switch to %1\$s", p.name), "profile_switch") { ProfileSession.open(activity, p.id) }
@@ -187,7 +187,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 if (p.id != Profiles.DEFAULT) ActionRow(tr(R.string.delete_profile, "Delete profile"), "profile_delete", danger = true) { confirmDelete = true }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
     )
     if (questions) SecurityQuestionsDialog(p) { questions = false }
     if (rename) NameAndColourDialog(tr(R.string.rename, "Rename"), p.name, null, onDismiss = { rename = false }) { name, _ -> rename = false; Profiles.rename(context, p.id, name) }
@@ -235,7 +235,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 if (wasCurrent && activity != null) dev.asfakul.yumeiro.backup.Restart.now(activity)
             }
         }, modifier = Modifier.testTag("profile_delete_confirm")) { Text(stringResource(R.string.delete)) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
     // r62 item 7: staged for the next start (nothing of this profile is in memory then), then the app restarts.
     if (confirmReset && activity != null) TsukiDialog(
@@ -250,8 +250,8 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 onDismiss()
                 if (ok) dev.asfakul.yumeiro.backup.Restart.now(activity)
             }
-        }, modifier = Modifier.testTag("profile_reset_confirm")) { Text(stringResource(R.string.reset)) } },
-        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+        }, modifier = Modifier.testTag("profile_reset_confirm")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset)) } },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -291,7 +291,7 @@ private fun NameAndColourDialog(title: String, initial: String, tone: AccentTone
             }
         },
         confirmButton = { TextButton(onClick = { onDone(name, pick) }, enabled = name.isNotBlank(), modifier = Modifier.testTag("profile_name_ok")) { Text(stringResource(R.string.save), color = if (name.isNotBlank()) SpotifyGreen else TextTertiary) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

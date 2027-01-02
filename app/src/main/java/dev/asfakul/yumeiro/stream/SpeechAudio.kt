@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.stream
 
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 import android.content.Context
 import android.media.AudioFormat
 import android.media.MediaCodec
@@ -120,9 +122,10 @@ object SpeechAudio {
     private fun read(context: Context, uri: Uri, headers: Map<String, String>): ByteArray =
         if (uri.scheme == "http" || uri.scheme == "https") {
             val req = okhttp3.Request.Builder().url(uri.toString()).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
-            baseClientFor(uri.toString(), context).newCall(req).execute().use { it.body.bytes() }
+            baseClientFor(uri.toString(), context).newCall(req).execute().use { it.body.bytesAtMost(BodyCap.TEXT) }
         } else {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+            // UI-05 family: a subtitle file is read with the text cap; a bigger file (picked by mistake) is not one.
+            context.contentResolver.openInputStream(uri)?.use { it.bytesAtMost(BodyCap.TEXT.toInt()) } ?: ByteArray(0)
         }
 
     /** Mean square of the speech band (≈300-3400 Hz) per 10 ms frame, from 16-bit or float PCM. */

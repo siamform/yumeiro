@@ -241,7 +241,7 @@ object TeraBoxApi {
             ?: return Result.Failed(tr(R.string.terabox_didnt_list_the_share, "TeraBox didn't list the share"), retry = true)
         if (info.str("errno") in VERIFY_ERRNOS) return Result.NeedsVerify
         if (locked(info)) return Result.Failed(tr(R.string.this_terabox_share_needs_an_extraction, "This TeraBox share needs an extraction code; open it on TeraBox's page instead"))
-        if (info.str("errno") != "0") return Result.Failed("TeraBox refused the share (error ${info.str("errno")})", retry = true)
+        if (info.str("errno") != "0") return Result.Failed(tr(R.string.terabox_refused, "TeraBox refused the share (error %1\$s)", info.str("errno")), retry = true)
         val file = (info["list"] as? JsonArray)?.mapNotNull { it as? JsonObject }
             ?.firstOrNull { it.str("category") == "1" && it.str("isdir") != "1" }
             ?: return Result.Failed(tr(R.string.this_terabox_share_has_no_video, "This TeraBox share has no video file"))

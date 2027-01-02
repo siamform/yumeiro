@@ -48,7 +48,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.shelfSearch(
     total: Int, before: Int, after: Int, query: androidx.compose.runtime.MutableState<String>, tag: String,
 ) {
     if (total >= LibrarySearch.FROM) item(tag + "_search") {
-        dev.asfakul.yumeiro.ui.components.YuSearchField(query.value, { query.value = it }, dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.search, "Search"), tag + "_search")
+        dev.asfakul.yumeiro.ui.components.YuSearchField(query.value, { query.value = it }, dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"), tag + "_search")
     }
     if (before > 0 && after == 0) item(tag + "_none") {
         androidx.compose.material3.Text(

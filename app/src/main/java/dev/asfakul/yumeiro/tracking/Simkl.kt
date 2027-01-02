@@ -64,8 +64,8 @@ object Simkl {
     fun deviceCode(client: OkHttpClient): DeviceCode {
         val body = FormBody.Builder().add("client_id", clientId()).add("scope", SCOPE).build()
         val o = client.newCall(req("/oauth2/device").post(body).build()).execute().use { r ->
-            if (r.code == 401) error("Simkl doesn't know this Client ID. Create an app for \"TV, devices & command line\" on simkl.com/settings/developer.")
-            if (!r.isSuccessful) error("Simkl answered HTTP ${r.code}")
+            if (r.code == 401) error(tr(R.string.tk_simkl_unknown_client, "Simkl doesn't know this Client ID. Create an app for \"TV, devices & command line\" on simkl.com/settings/developer."))
+            if (!r.isSuccessful) error(tr(R.string.simkl_answered_http, "Simkl answered HTTP %1\$s", r.code))
             JSONObject(r.body.string())
         }
         return DeviceCode(
@@ -89,8 +89,8 @@ object Simkl {
         return when (o?.optString("error")) {
             "authorization_pending" -> Poll.Pending
             "slow_down" -> Poll.SlowDown
-            "expired_token" -> Poll.Fail("The code expired. Try again.")
-            "invalid_client" -> Poll.Fail("Simkl rejected the Client ID (it must be an AUTH V2 app).")
+            "expired_token" -> Poll.Fail(tr(R.string.tk_code_expired, "The code expired. Try again."))
+            "invalid_client" -> Poll.Fail(tr(R.string.tk_simkl_rejected_client, "Simkl rejected the Client ID (it must be an AUTH V2 app)."))
             else -> Poll.Fail(tr(R.string.simkl_answered_http, "Simkl answered HTTP %1\$s", status))
         }
     }
@@ -118,7 +118,7 @@ object Simkl {
                 Poll.SlowDown -> wait += 5000 // the timer restarts with every attempt: really wait longer
                 is Poll.Fail -> error(p.message)
                 is Poll.Done -> {
-                    if (!canWrite(p.tokens)) error("Simkl gave read-only access. Allow \"media:write\" and try again.")
+                    if (!canWrite(p.tokens)) error(tr(R.string.tk_simkl_read_only, "Simkl gave read-only access. Allow \"media:write\" and try again."))
                     saveTokens(context, p.tokens)
                     val name = runCatching {
                         client.newCall(req("/users/settings", token()).post("{}".toRequestBody(JSON)).build()).execute().use { r ->
@@ -130,7 +130,7 @@ object Simkl {
                 }
             }
         }
-        error("The code expired. Try again.")
+        error(tr(R.string.tk_code_expired, "The code expired. Try again."))
     }
 
     private fun saveTokens(context: Context, o: JSONObject) {

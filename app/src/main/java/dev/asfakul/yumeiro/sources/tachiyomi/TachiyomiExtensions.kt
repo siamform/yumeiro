@@ -39,6 +39,9 @@ import kotlinx.serialization.builtins.ListSerializer
 import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
+import dev.asfakul.yumeiro.network.copyAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_TACHIYOMIEXTENSIONS_1 = Regex("""[?&]url=([^&]+)""")
@@ -57,6 +60,9 @@ private val RX_TACHIYOMIEXTENSIONS_3 = Regex("""^https?://github\.com/([^/]+)/([
  */
 object TachiyomiExtensions {
     private const val TAG = "TachiyomiExt"
+
+    /** SO-21: the biggest extension APK that is downloaded (the same cap as a file added by hand, `UniversalAdd`). */
+    private const val MAX_APK_BYTES = 64L * 1024 * 1024
 
     /** r73 item 48: [NOVEL] is Mihon-format novel extensions (Tsundoku / NovelSourcery); see [TsundokuNovels]. */
     enum class Kind(val label: String) { ANIME("Aniyomi"), MANGA("Mihon"), NOVEL("Tsundoku") }
@@ -125,7 +131,8 @@ object TachiyomiExtensions {
     internal const val MIN_MANGA_LIB = 1.2
     internal const val MAX_MANGA_LIB = 1.6
     /** r73 item 48: said when a novel repository is added on the Aniyomi or Mihon page. */
-    const val NOVEL_REPO_HERE = "This is a novel extension repository: add it in Novels → Novel sources"
+    // A getter, so it follows a language change; UniversalAdd compares it in the same language (SO-22).
+    val NOVEL_REPO_HERE: String get() = tr(R.string.tk_novel_repo_here, "This is a novel extension repository: add it in Novels → Novel sources")
 
     private fun root(context: Context) = File(context.filesDir, "tachiyomi").apply { mkdirs() }
     private fun extDir(context: Context, kind: Kind) = File(root(context), kind.name.lowercase()).apply { mkdirs() }
@@ -221,10 +228,10 @@ object TachiyomiExtensions {
             val host = base.substringAfter("://").substringBefore("/")
             val index = fetchRepoIndex(context, Repo(base, kind, host))
             val count = index.entries.size
-            require(count > 0) { "That link has no extensions" }
+            require(count > 0) { tr(R.string.tk_no_extensions, "That link has no extensions") }
             // r73 item 48: a novel repository (NovelSourcery) belongs to Novels, not to the Mihon page.
             val novel = index.entries.count { TsundokuNovels.isNovelPackage(it.pkg) }
-            if (kind == Kind.NOVEL) require(novel > 0) { "That repository has no novel extensions" }
+            if (kind == Kind.NOVEL) require(novel > 0) { tr(R.string.tk_no_novel_extensions, "That repository has no novel extensions") }
             else if (novel == count) error(NOVEL_REPO_HERE)
             val repo = Repo(base, kind, index.meta.name.ifBlank { host }, index.meta.fingerprint)
             mutex.withLock {
@@ -266,8 +273,8 @@ object TachiyomiExtensions {
         val base = repo.base()
         val http = NetworkClient.get(context)
         fun bytes(url: String): ByteArray = http.newCall(Request.Builder().url(url).build()).execute().use { r ->
-            if (!r.isSuccessful) error("Repo answered HTTP ${r.code}")
-            r.body.bytes()
+            if (!r.isSuccessful) error(tr(R.string.repo_answered_http_2, "Repo answered HTTP %1\$s", r.code))
+            r.body.bytesAtMost(BodyCap.TEXT)
         }
         fun v2(url: String, meta: TachiyomiIndex.Meta): TachiyomiIndex.Parsed {
             val raw = bytes(url)
@@ -299,9 +306,9 @@ object TachiyomiExtensions {
         }
         if (v1List != null) {
             // Only update stubs and no readable v2 index next to them.
-            error(if (v1List.isEmpty()) "That repo is empty" else "This repo moved to a newer index Yumeiro couldn't find")
+            error(if (v1List.isEmpty()) tr(R.string.tk_repo_empty, "That repo is empty") else tr(R.string.tk_repo_moved, "This repo moved to a newer index Yumeiro couldn't find"))
         }
-        throw v1.exceptionOrNull() ?: IllegalStateException("No extension index found at that link")
+        throw v1.exceptionOrNull() ?: IllegalStateException(tr(R.string.tk_no_index, "No extension index found at that link"))
     }
 
     /** Every extension offered by the saved repos of [kind], newest version per package. */
@@ -331,12 +338,13 @@ object TachiyomiExtensions {
 
     suspend fun install(context: Context, item: Available): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val tmp = File(context.cacheDir, "tachiyomi-${item.entry.pkg}.apk")
-            NetworkClient.get(context).newCall(Request.Builder().url(item.apkUrl).build()).execute().use { r ->
-                if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
-                tmp.outputStream().use { out -> r.body.byteStream().copyTo(out) }
-            }
+            // SO-21: one temp file per download (two installs of one package at once used to share one), and a size cap.
+            val tmp = File.createTempFile("tachiyomi-${item.entry.pkg}-", ".apk", context.cacheDir)
             try {
+                NetworkClient.get(context).newCall(Request.Builder().url(item.apkUrl).build()).execute().use { r ->
+                    if (!r.isSuccessful) error(tr(R.string.download_failed_http, "Download failed (HTTP %1\$s)", r.code))
+                    tmp.outputStream().use { out -> r.body.byteStream().use { it.copyAtMost(out, MAX_APK_BYTES) } }
+                }
                 installFile(context, tmp, item.repo.kind, item.iconUrl, item.repo.fingerprint)
             } finally { tmp.delete() }
         }
@@ -353,14 +361,14 @@ object TachiyomiExtensions {
     ) = mutex.withLock {
         val pm = context.packageManager
         val info = pm.getPackageArchiveInfo(apk.absolutePath, FLAGS) ?: error(notReadable(apk))
-        val detected = kindOf(info) ?: error("This APK isn't an Aniyomi, Mihon or Tsundoku extension")
-        require(detected == kind) { "This is a ${detected.label} extension, not ${kind.label}" }
+        val detected = kindOf(info) ?: error(tr(R.string.tk_not_extension, "This APK isn't an Aniyomi, Mihon or Tsundoku extension"))
+        require(detected == kind) { tr(R.string.tk_wrong_kind, "This is a %1\$s extension, not %2\$s", detected.label, kind.label) }
         val target = File(extDir(context, kind), info.packageName + ".ext")
         val old = if (target.isFile) pm.getPackageArchiveInfo(target.absolutePath, FLAGS) else null
         if (old != null) {
             val newSig = signatures(info)
             val oldSig = signatures(old)
-            require(newSig.isNotEmpty() && newSig.containsAll(oldSig)) { "Signature doesn't match the installed version" }
+            require(newSig.isNotEmpty() && newSig.containsAll(oldSig)) { tr(R.string.tk_signature, "Signature doesn't match the installed version") }
         }
         // R28 item 44: the version being replaced is kept so the user can roll back to it.
         if (old != null && target.isFile) runCatching {
@@ -403,8 +411,8 @@ object TachiyomiExtensions {
     /** R28 item 44: puts the previous version back (the current one becomes the kept copy, so it can be undone). */
     suspend fun rollback(context: Context, pkg: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val saved = previous(context, pkg) ?: error("No earlier version is kept for this extension")
-            val kind = Kind.entries.firstOrNull { it.name == saved.meta } ?: error("The kept copy is damaged")
+            val saved = previous(context, pkg) ?: error(tr(R.string.tk_no_earlier, "No earlier version is kept for this extension"))
+            val kind = Kind.entries.firstOrNull { it.name == saved.meta } ?: error(tr(R.string.eco_kept_damaged, "The kept copy is damaged"))
             val tmp = File(context.cacheDir, "tachiyomi-rollback-$pkg.apk")
             try {
                 dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, pkg).copyTo(tmp, overwrite = true)
@@ -418,9 +426,8 @@ object TachiyomiExtensions {
         val ext = _state.value.installed.firstOrNull { it.pkg == pkg } ?: return 0
         var n = 0
         for (id in ext.sourceIds) {
-            val name = "source_$id"
-            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
-            runCatching { context.deleteSharedPreferences(name) }
+            // BUG-020: the open profile's copy, not the main profile's file.
+            dev.asfakul.yumeiro.profiles.ProfilePrefs.delete(context, "source_$id")
             if (File(context.filesDir, "tachiyomi/memo/$id.json").delete()) n++
             n++
         }
@@ -484,11 +491,11 @@ object TachiyomiExtensions {
     @SuppressLint("PackageManagerGetSignatures")
     private fun load(context: Context, file: File, kind: Kind): LoadResult {
         val pm = context.packageManager
-        val pkg = pm.getPackageArchiveInfo(file.absolutePath, FLAGS) ?: error("Unreadable APK")
-        val app = pkg.applicationInfo ?: error("Unreadable APK")
+        val pkg = pm.getPackageArchiveInfo(file.absolutePath, FLAGS) ?: error(tr(R.string.tk_unreadable_apk, "Unreadable APK"))
+        val app = pkg.applicationInfo ?: error(tr(R.string.tk_unreadable_apk, "Unreadable APK"))
         app.sourceDir = file.absolutePath
         app.publicSourceDir = file.absolutePath
-        val meta = app.metaData ?: error("Missing extension metadata")
+        val meta = app.metaData ?: error(tr(R.string.tk_no_metadata, "Missing extension metadata"))
         val versionName = pkg.versionName.orEmpty()
         val prefix = when (kind) { Kind.ANIME -> "tachiyomi.animeextension"; Kind.MANGA -> "tachiyomi.extension"; Kind.NOVEL -> "tachiyomi.novelextension" }
         val x = if (kind == Kind.ANIME) "aniyomix" else "tachiyomix"
@@ -512,18 +519,18 @@ object TachiyomiExtensions {
         if (!libOk) return LoadResult(base.copy(error = tr(R.string.extension_library_isnt_supported_yet, "Extension library %1\$s isn't supported yet", lib)))
         if (sig == null) return LoadResult(base.copy(error = tr(R.string.this_extension_isnt_signed, "This extension isn't signed")))
         if (!trusted) return LoadResult(base) // Shown as "Trust this extension?" in the UI.
-        if (nsfw && !OnlineSettings.adult.value) return LoadResult(base.copy(error = "18+ — turn on adult content to load it"))
+        if (nsfw && !OnlineSettings.adult.value) return LoadResult(base.copy(error = tr(R.string.tk_adult_off, "18+ — turn on adult content to load it")))
 
         val classes = meta.getString("$prefix.class").orEmpty().split(";").map { it.trim() }.filter { it.isNotEmpty() }
             .map { if (it.startsWith(".")) pkg.packageName + it else it }
-        require(classes.isNotEmpty()) { "Extension declares no source classes" }
+        require(classes.isNotEmpty()) { tr(R.string.tk_no_classes, "Extension declares no source classes") }
 
         fun instantiate(loader: ClassLoader): List<Any> = classes.flatMap { cls ->
             when (val obj = Class.forName(cls, false, loader).getDeclaredConstructor().newInstance()) {
                 is AnimeSourceFactory -> obj.createSources()
                 is SourceFactory -> obj.createSources()
                 is AnimeSource, is MangaSource -> listOf(obj)
-                else -> error("Unknown source class ${obj.javaClass.name}")
+                else -> error(tr(R.string.tk_unknown_class, "Unknown source class %1\$s", obj.javaClass.name))
             }
         }
         val objs = try {
@@ -573,12 +580,12 @@ object TachiyomiExtensions {
      * r73: why the system could not read [apk]. Android refuses an APK whose minSdk is above the device's (Android TV 7,
      * run 51608593636: NovelSourcery extensions need Android 8), and the person saw only "Not a valid APK".
      */
-    private fun notReadable(apk: File): String = unsupportedMessage(apkMinSdk(apk), android.os.Build.VERSION.SDK_INT) ?: "Not a valid APK"
+    private fun notReadable(apk: File): String = unsupportedMessage(apkMinSdk(apk), android.os.Build.VERSION.SDK_INT) ?: tr(R.string.tk_not_valid_apk, "Not a valid APK")
 
     /** Pure: the message when an APK needs a newer Android than [device]; null when that is not the reason. */
     internal fun unsupportedMessage(minSdk: Int?, device: Int): String? =
         if (minSdk == null || minSdk <= device) null
-        else "This extension needs Android ${androidName(minSdk)} or newer; this device has Android ${androidName(device)}"
+        else tr(R.string.tk_needs_android, "This extension needs Android %1\$s or newer; this device has Android %2\$s", androidName(minSdk), androidName(device))
 
     /** Pure: the Android version people know for an API level. */
     internal fun androidName(api: Int): String = when (api) {

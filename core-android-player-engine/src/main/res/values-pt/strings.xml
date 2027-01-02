@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-pt). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Erro de reprodução</string>
+    <string name="cant_find_the_server">Não é possível encontrar o servidor</string>
+    <string name="connection_timed_out">Tempo limite de conexão esgotado</string>
+    <string name="sign_in_required_http_401">Login obrigatório (HTTP 401)</string>
+    <string name="access_denied_http_403">Acesso negado (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Muitas solicitações (HTTP 429)</string>
+    <string name="noisy_place">Local barulhento</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Trânsito ou cozinha: partes silenciosas logo aparecem</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">A transmissão ao vivo está ficando atrasada</string>
+    <string name="the_connection_is_too_slow_to">A conexão está muito lenta para acompanhar esta transmissão ao vivo. Tente uma qualidade menor ou uma rede mais rápida.</string>
+    <string name="looking_up_the_server_again">Procurando o servidor novamente</string>
+    <string name="the_streams_host_couldnt_be_resolved">O host da transmissão não pôde ser resolvido pelo DNS do sistema. Ative um DNS alternativo (Cloudflare 1.1.1.1, Quad9 ou Google) em Configurações → Rede — ele é usado apenas quando o DNS do sistema falha — e tente novamente.</string>
+    <string name="connection_timed_out_reconnecting">Tempo limite de conexão esgotado — reconectando</string>
+    <string name="connection_lost_reconnecting">Conexão perdida — reconectando</string>
+    <string name="connection_problem">Problema de conexão</string>
+    <string name="the_stream_couldnt_be_reached_after">Não foi possível acessar a transmissão após 3 tentativas. Verifique sua conexão; se a transmissão funcionar em outro lugar, o servidor pode estar bloqueando esta rede.</string>
+    <string name="protected_stream_drm">Transmissão protegida (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">O servidor de licença recusou a reprodução ou este dispositivo não consegue descriptografar a transmissão. Transmissões com DRM só são reproduzidas com uma URL de licença ou chaves ClearKey autorizadas; o Yumeiro não contorna o DRM.</string>
+    <string name="unsupported_stream_format">Formato de transmissão não suportado</string>
+    <string name="audio_output_stopped_restarting">Saída de áudio interrompida — reiniciando</string>
+    <string name="audio_output_failed">Falha na saída de áudio</string>
+    <string name="the_audio_couldnt_play_on_this">Não foi possível reproduzir o áudio no alto-falante ou fone de ouvido deste dispositivo. Reconecte o fone ou altere a saída de áudio e tente novamente.%1$s</string>
+    <string name="file_or_stream_not_found">Arquivo ou transmissão não encontrado</string>
+    <string name="the_file_was_moved_or_deleted_2">O arquivo foi movido ou excluído, ou o link da transmissão não existe mais. Verifique seus arquivos novamente ou obtenha um link atualizado.%1$s</string>
+    <string name="cant_open_this_file">Não é possível abrir este arquivo</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">O Yumeiro não tem permissão para ler este arquivo. Selecione-o novamente no seletor de arquivos ou permita o acesso à pasta.%1$s</string>
+    <string name="insecure_link_blocked">Link inseguro bloqueado</string>
+    <string name="this_stream_uses_plain_http_which">Esta transmissão usa HTTP simples, o que este dispositivo não permite. Use o link HTTPS se o provedor disponibilizar.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Não foi possível avançar ou retroceder nesta transmissão</string>
+    <string name="the_server_cant_jump_to_that">O servidor não pode ir para essa posição. Tente novamente do início ou use outra fonte.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">O player parou inesperadamente. Tente novamente; se o problema persistir, escolha outra qualidade ou fonte.%1$s</string>
+    <string name="unsupported_video_format">Formato de vídeo não suportado</string>
+    <string name="this_devices_hardware_decoders_could_not">Os decodificadores de hardware deste dispositivo não conseguiram reproduzir este arquivo ou o fluxo de mídia está corrompido.</string>
+    <string name="try_another_quality_or_source">Tente outra qualidade ou fonte.</string>
+    <string name="the_server_asked_for_authorization_add">O servidor solicitou autorização. Adicione o cabeçalho Cookie ou Authorization fornecido pelo provedor em Transmissão → Cabeçalhos e DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Acesso negado — obtendo um novo link</string>
+    <string name="stream_link_expired_refreshing">Link da transmissão expirado — atualizando</string>
+    <string name="the_server_refused_the_stream_the">O servidor recusou a transmissão. O token do link pode ter expirado, o host pode exigir seus próprios cabeçalhos Referer, Origin, User-Agent ou Cookie, ou a transmissão é limitada a alguns países. Obtenha um link novo ou adicione os cabeçalhos em Transmissão → Cabeçalhos e DRM. O Yumeiro não contorna bloqueios geográficos ou controles de acesso.</string>
+    <string name="stream_not_found_http">Transmissão não encontrada (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">A transmissão está offline ou o link expirou. Obtenha um link novo ou atualize a playlist.</string>
+    <string name="the_server_keeps_rate_limiting_this">O servidor está limitando as requisições desta transmissão. Tente novamente em alguns minutos.</string>
+    <string name="unavailable_in_your_region_http_451">Indisponível na sua região (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">O provedor bloqueia este conteúdo aqui por motivos legais ou de licenciamento. O Yumeiro não contorna restrições regionais.</string>
+    <string name="server_error_retrying">Erro no servidor %1$s — tentando novamente</string>
+    <string name="server_error_http">Erro no servidor (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">O servidor de transmissão continua falhando. Tente novamente mais tarde.</string>
+    <string name="the_server_answered_with_http_and">O servidor respondeu com HTTP %1$s e a transmissão não pode ser carregada.</string>
+    <string name="switching_to_the_software_decoder">Alternando para o decodificador de software</string>
+    <string name="set_video_decoder_to_software_in">Defina o decodificador de vídeo como Software em Configurações › Qualidade de vídeo e reprodução, ou tente outra qualidade ou fonte.</string>
+</resources>

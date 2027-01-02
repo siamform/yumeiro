@@ -8,7 +8,6 @@ package dev.asfakul.yumeiro.r48
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.diagnostics.CrashLog
 import dev.asfakul.yumeiro.diagnostics.DiagLog
-import dev.asfakul.yumeiro.diagnostics.DiagNetwork
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -66,13 +65,5 @@ class DiagLogTest {
         val f = CrashLog.write(File(ctx.filesDir, "crash-test"), "Handled", "test", RuntimeException("boom"))
         val text = f.readText()
         assertTrue(text, text.contains("Recent events (diagnostics log)") && text.contains("not responding for 3000 ms"))
-    }
-
-    @Test fun networkOutcomes() {
-        assertNull(DiagNetwork.outcome(200, 300))
-        assertNull(DiagNetwork.outcome(404, 300))
-        assertEquals("refused (HTTP 403)", DiagNetwork.outcome(403, 10))
-        assertEquals("server error (HTTP 503)", DiagNetwork.outcome(503, 10))
-        assertEquals("slow (12 s, HTTP 200)", DiagNetwork.outcome(200, 12_400))
     }
 }

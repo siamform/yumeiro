@@ -234,7 +234,7 @@ android {
       // R8 code + resource shrinking: ~85% smaller APK (faster update downloads).
       isMinifyEnabled = true
       isShrinkResources = true
-      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-pattern-holders.pro")
       signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
       buildConfigField("boolean", "AUTO_UPDATE_CHECK", "true")
       fcmClient(releasePackage, "").let { (id, key) ->
@@ -417,9 +417,50 @@ dependencies {
   implementation(project(":core-common"))
   implementation(project(":core-error"))
   implementation(project(":core-circuit-breaker"))
+  // Restructure Phase 2 (P2-4, ADR-0001 Q1): :core-metrics is folded into :core-diagnostics (HealthWindow, CrashStreak).
   implementation(project(":core-diagnostics"))
-  implementation(project(":core-metrics"))
   implementation(project(":core-network"))
+  implementation(project(":core-feature-flag"))
+  implementation(project(":core-android-security"))
+  implementation(project(":core-android-design-system"))
+  // Restructure P2-2: the start-up task registry (RESTORE → WARM → FIRST_FRAME); PrefsWarmup registers into it.
+  implementation(project(":core-android-performance"))
+  // Restructure P2-5: the app's language and text outside screens (Tr, tr(), AppLanguage); same package as before.
+  implementation(project(":core-android-l10n"))
+  // Restructure P2-7: DataCache (same package); :app sets its isLowEnd and cookieClearer hooks in MTApplication.
+  implementation(project(":core-android-storage"))
+  // Restructure P2-9c: Connectivity and ModernTls (same package); Connectivity sets the DNS online hook itself.
+  implementation(project(":core-android-network"))
+  // Restructure P2-10b: WindowRoots (WebViewQuiet) and ExitReasons (CrashLog), same package.
+  implementation(project(":core-android-diagnostics"))
+  // P2-20: image loading (the app's ImageLoader is built from it in MTApplication.newImageLoader).
+  implementation(project(":core-android-image"))
+  implementation(project(":feature-adchain")) // P2-14: AdChainHttp, AdChainPages, AdChainDestinations
+  implementation(project(":feature-discord")) // P2-18: DiscordPresence, DiscordGateway, PresenceRules, TokenRules
+  implementation(project(":feature-scrobble")) // P2-19: LastFm, Scrobbler, ScrobbleRules, LastFmSignature
+  implementation(project(":feature-cast")) // P2-13: CastSupport (the Cast framework and MediaRouter come with it)
+  implementation(project(":feature-sports")) // P2-17: SportsScores, SportsPicks, SportsShare
+  implementation(project(":feature-stats")) // P2-12: ActivityLog, StatsMath
+  implementation(project(":feature-tvsync")) // P2-15: TvSync (the protocol; TvSyncLink stays in :app)
+  implementation(project(":feature-watch-together")) // P2-16: WatchTogether (hooks set in MTApplication)
+  // Restructure P2-11c-3: the home-screen widget (the shell binds its contracts in di/AppGraph).
+  implementation(project(":feature-widget"))
+  implementation(project(":feature-wireguard")) // P2-9e: YuWireGuard, WgConfig (the tunnel library comes with it)
+  // Restructure P2-8: SafeJsonFile (same package); :app sets its logger hook in MTApplication.
+  implementation(project(":core-storage"))
+  // Restructure P2-24b: DrmScheme (same package, stream); the online models need it in a core module.
+  implementation(project(":core-streams-model"))
+  // Restructure P2-26c: the manga models, chapter order / nav and page plan (same package, sources.manga);
+  // P2-26d: the novel models, NovelBackend(s) and MiniYaml (sources.novel, sources.ecosystem).
+  implementation(project(":core-source-model"))
+  // Restructure P2-24c: the online models (same package, online); online contract step 1.
+  implementation(project(":core-android-online-model"))
+  // Restructure P2-25c: the stream models (same package, stream); stream contract step 1.
+  implementation(project(":core-android-streams-model"))
+  // Restructure P2-27c: the player engine logic (same packages, player and player.mpv); player contract step 1.
+  implementation(project(":core-android-player-engine"))
+  // Restructure Phase 1: Koin DI, size-gated (evidence/apk-size-koin.md in siamform/yumeiro-rebuild).
+  implementation(libs.koin.android)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
   // Security floor for vulnerable transitive libraries (OSV scan, 2026-11-07).
   constraints {
@@ -456,7 +497,6 @@ dependencies {
   // CloudStream extensions look up NavHostFragment; keep the class available to them.
   implementation(libs.androidx.navigation.fragment)
   implementation(libs.coil.compose)
-  implementation(libs.coil.svg) // NB14-OB1: SVG channel logos
   implementation(libs.zxing.core) // r31 §11: Telegram QR sign-in (Apache-2.0)
 
   // Media3
@@ -493,16 +533,16 @@ dependencies {
   implementation(libs.okhttp.dnsoverhttps)
   implementation(libs.okhttp.brotli)
   implementation(libs.okhttp.zstd)
-  // r58 item 33: Conscrypt (TLS 1.3 and current ciphers on Android 7–9) and the user's own WireGuard config.
+  // r58 item 33: Conscrypt (TLS 1.3 and current ciphers on Android 7–9). The user's own WireGuard config moved to
+  // :feature-wireguard (P2-9e), which brings the tunnel library.
   implementation(libs.conscrypt.android)
-  implementation(libs.wireguard.tunnel)
 
   // Online: runs CloudStream-compatible extensions (MainAPI providers / extractors).
   implementation(libs.cloudstream.library)
   // Rhino already ships at runtime with the CloudStream library; compile against it for the
   // restored Vidguard extractor (com/lagradost/cloudstream3/extractors/Vidguard.kt).
   compileOnly(libs.rhino)
-  implementation(libs.cast.framework) // Chromecast
+  // Chromecast: libs.cast.framework is :feature-cast's api since P2-13 (same artifact and version).
   // Push: Firebase Cloud Messaging only. Initialised by hand from BuildConfig (no google-services
   // plugin, no Analytics); a build without FCM config simply runs with push off.
   implementation(platform(libs.firebase.bom))
@@ -513,7 +553,7 @@ dependencies {
   implementation(libs.mlkit.text.chinese)
   implementation(libs.mlkit.text.korean)
   implementation(libs.mlkit.translate)
-  implementation(libs.androidx.mediarouter)
+  // androidx.mediarouter: :feature-cast's since P2-13 (only CastSupport used it).
   implementation(libs.jackson.module.kotlin) // same Jackson the CloudStream library already ships; extensions use it
   implementation(libs.nicehttp) // CloudStream's `app` HTTP helper, wired to our OkHttp client
   // YouTube / YouTube Music (no login). The CloudStream library already pulls an older NewPipeExtractor
@@ -554,6 +594,8 @@ dependencies {
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
   testImplementation(libs.okhttp.mockwebserver)
+  // P2-20: coil-svg is :core-android-image's implementation; WsFBugBatch1Test checks ImageDecoders hands out SvgDecoder.
+  testImplementation(libs.coil.svg)
   // r62 ext: SkyStream runtime script (sky_runtime.js) checked on Rhino in unit tests.
   testImplementation(libs.rhino)
 

@@ -188,6 +188,13 @@
 -keep class androidx.media3.decoder.SimpleDecoderOutputBuffer { *; }
 -keep class androidx.media3.decoder.DecoderInputBuffer { *; }
 
+# BUG-003: libmpv (mpv-android-lib, 2nd playback engine). libplayer.so looks members up by name from native code:
+# MPV's private callbacks eventProperty(…) x6, event(int, MPVNode) and logMessage(…), the nativeHandle field,
+# and every MPVNode subclass (constructors and value fields). Nothing in Java calls them, and the AAR ships no
+# consumer rules, so R8 stripped them; MPV.nativeCreate then threw NoSuchMethodError and the app aborted (SIGABRT)
+# the first time a video went to mpv on 2.7.3 release builds. The package is ~30 small classes: keep it as written.
+-keep class is.xyz.mpv.** { *; }
+
 # ---- F-02 / ADR-052: TDLib (Telegram login) ----
 # libtdjsonjava.so's JNI_OnLoad registers its natives against these classes by name.
 -keep class org.drinkless.tdlib.JsonClient { *; }

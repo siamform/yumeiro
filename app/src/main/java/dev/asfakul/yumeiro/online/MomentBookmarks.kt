@@ -80,9 +80,10 @@ object MomentBookmarks {
         val f = dev.asfakul.yumeiro.profiles.Profiles.file(context, "moments.json")
         if (file == f) return
         file = f
-        _items.value = runCatching {
-            if (!f.isFile) emptyList() else JSONArray(f.readText()).let { a -> (0 until a.length()).mapNotNull { from(a.optJSONObject(it)) } }
-        }.onFailure { Log.w(TAG, "load", it) }.getOrDefault(emptyList())
+        // ON-07 (prompt 031): R16 (G5) like OnlineHistory and OnlineBookmarks. A damaged file used to load as an empty
+        // list, so the next saved moment wrote over every old one; now it is kept as .bad and a leftover .tmp is used.
+        val a = dev.asfakul.yumeiro.data.SafeJsonFile.read(f) { JSONArray(it) }.value
+        _items.value = a?.let { (0 until it.length()).mapNotNull { i -> from(it.optJSONObject(i)) } }.orEmpty()
     }
 
     fun forTitle(api: String, url: String): List<Moment> = _items.value.filter { it.api == api && it.titleUrl == url }
@@ -111,7 +112,10 @@ object MomentBookmarks {
     private fun update(change: (List<Moment>) -> List<Moment>) {
         val next = synchronized(this) { change(_items.value).also { _items.value = it } }
         val f = file ?: return
-        io.execute { runCatching { f.parentFile?.mkdirs(); val tmp = File(f.path + ".tmp"); tmp.writeText(JSONArray(next.map(::json)).toString()); tmp.renameTo(f) }.onFailure { Log.w(TAG, "save", it) } }
+        io.execute {
+            runCatching { dev.asfakul.yumeiro.data.SafeJsonFile.write(f, JSONArray(next.map(::json)).toString()) }
+                .onFailure { Log.w(TAG, "save", it) }
+        }
     }
 
     private fun json(m: Moment) = JSONObject().put("id", m.id).put("api", m.api).put("url", m.titleUrl).put("title", m.title).put("v", m.version)
@@ -125,6 +129,9 @@ object MomentBookmarks {
         Moment(o.getString("id"), o.getString("api"), o.getString("url"), o.optString("title"), o.optString("v"), str("data"),
             o.optInt("i", -1), int("s"), int("e"), str("n"), o.optLong("pos"), o.optLong("at"))
     }.getOrNull()
+
+    /** For tests: the next [ensureLoaded] reads the file again. */
+    internal fun resetForTests() { file = null; _items.value = emptyList() }
 
     /** For tests. */
     fun clearForTest(context: Context) { ensureLoaded(context); update { emptyList() } }

@@ -88,14 +88,14 @@ object YumeiroCatalog {
     data class Shelf(val key: String, val name: String)
 
     /** Same keys as server/src/hub.ts SHELVES. */
-    val SHELVES = listOf(
+    val SHELVES get() = listOf(
         Shelf("trending_movies", tr(R.string.trending_movies, "Trending movies")), Shelf("trending_tv", tr(R.string.trending_series, "Trending series")),
         Shelf("popular_movies", tr(R.string.popular_movies, "Popular movies")), Shelf("top_tv", tr(R.string.top_rated_series, "Top rated series")),
         Shelf("anime", tr(R.string.anime_series, "Anime series")), Shelf("anime_movies", tr(R.string.anime_movies, "Anime movies")),
         Shelf("kdrama", tr(R.string.korean_drama, "Korean drama")), Shelf("cdrama", tr(R.string.chinese_drama, "Chinese drama")), Shelf("jdrama", tr(R.string.japanese_drama, "Japanese drama")),
         Shelf("thai", tr(R.string.thai_series, "Thai series")), Shelf("turkish", tr(R.string.turkish_series, "Turkish series")),
         Shelf("hindi", tr(R.string.hindi_movies, "Hindi movies")), Shelf("telugu", tr(R.string.telugu_movies, "Telugu movies")), Shelf("tamil", tr(R.string.tamil_movies, "Tamil movies")), Shelf("bangla", tr(R.string.bangla_movies, "Bangla movies")),
-        Shelf("spanish", "Spanish-language series"), Shelf("documentaries", "Documentaries"), Shelf("kids", "Kids and family"),
+        Shelf("spanish", tr(R.string.spanish_language_series, "Spanish-language series")), Shelf("documentaries", tr(R.string.documentaries, "Documentaries")), Shelf("kids", tr(R.string.kids_and_family, "Kids and family")),
     )
 
     data class Ref(val kind: String, val id: Long, val season: Int? = null, val episode: Int? = null)
@@ -186,7 +186,8 @@ class YumeiroCatalogProvider(
 
     init { sourcePlugin = "yumeiro-builtin:${YumeiroCatalog.PART}" }
 
-    override val mainPage: List<MainPageData> = YumeiroCatalog.SHELVES.map { MainPageData(it.name, it.key) }
+    // Built on read so shelf names follow a language change (SO-27).
+    override val mainPage: List<MainPageData> get() = YumeiroCatalog.SHELVES.map { MainPageData(it.name, it.key) }
 
     private suspend fun getJson(path: String): JSONObject? = fetch("$base$path")?.let { runCatching { JSONObject(it) }.getOrNull() }
 
@@ -206,7 +207,7 @@ class YumeiroCatalogProvider(
 
     override suspend fun load(url: String): LoadResponse? {
         val ref = YumeiroCatalog.refOf(url) ?: return null
-        val o = getJson("/title?type=${ref.kind}&id=${ref.id}") ?: error("Yumeiro Cloud didn't answer. Try again in a moment.")
+        val o = getJson("/title?type=${ref.kind}&id=${ref.id}") ?: error(tr(R.string.yumeiro_cloud_no_answer, "Yumeiro Cloud didn't answer. Try again in a moment."))
         val title = o.optString("title").ifBlank { return null }
         val id = "${YumeiroCatalog.PART}:${ref.kind}:${ref.id}"
         val anime = o.optBoolean("anime")

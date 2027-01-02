@@ -25,10 +25,11 @@ class BackupDeviceTest {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
 
     @Test fun settingsRoundTripAndSecretsStayOut() = runBlocking<Unit> {
-        val probe = ctx.getSharedPreferences("yu_backup_probe", Context.MODE_PRIVATE)
+        // BUG-001 (prompt 031): backups carry registered files only (BackupRegistry), so the probe is two keys in one.
+        val probe = ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE)
         val secrets = ctx.getSharedPreferences("online_secrets", Context.MODE_PRIVATE)
         val marker = "yu-secret-marker-" + System.nanoTime()
-        probe.edit().putString("k", "before").putInt("n", 7).commit()
+        probe.edit().putString(K, "before").putInt(N, 7).commit()
         secrets.edit().putString("yu_probe", marker).commit()
         val file = File(ctx.cacheDir, "yu-backup-test.zip")
         try {
@@ -37,21 +38,26 @@ class BackupDeviceTest {
             ZipInputStream(file.inputStream()).use { z ->
                 generateSequence { z.nextEntry }.forEach { _ -> entries++; if (marker in z.readBytes().decodeToString()) leaked = true }
             }
-            probe.edit().putString("k", "after").remove("n").commit()
+            probe.edit().putString(K, "after").remove(N).commit()
             val staged = Backup.stage(ctx, { file.inputStream() }, setOf(Backup.Section.SETTINGS))
             val applied = PendingRestore.applyIfAny(ctx)
-            val line = "BK_A entries=$entries leaked=$leaked staged=$staged applied=$applied k=${probe.getString("k", null)} n=${probe.getInt("n", -1)}"
+            val line = "BK_A entries=$entries leaked=$leaked staged=$staged applied=$applied k=${probe.getString(K, null)} n=${probe.getInt(N, -1)}"
             Log.i("YuBackupTest", line)
             assertFalse(line, leaked)
             assertTrue(line, staged > 0 && applied)
-            assertEquals(line, "before", probe.getString("k", null))
-            assertEquals(line, 7, probe.getInt("n", -1))
+            assertEquals(line, "before", probe.getString(K, null))
+            assertEquals(line, 7, probe.getInt(N, -1))
             assertFalse(line, PendingRestore.hasPending(ctx))
             Log.i("YuBackupTest", "BK_A_RESULT PASS")
         } finally {
             file.delete()
-            probe.edit().clear().commit()
+            probe.edit().remove(K).remove(N).commit()
             secrets.edit().remove("yu_probe").commit()
         }
+    }
+
+    private companion object {
+        const val K = "yu_backup_probe_k"
+        const val N = "yu_backup_probe_n"
     }
 }

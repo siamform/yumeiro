@@ -83,7 +83,7 @@ fun OnlineRoomStart(modifier: Modifier = Modifier) {
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.testTag("wt_online_code_field"))
             },
             confirmButton = { TextButton(enabled = ok, onClick = { joining = false; WatchTogether.joinOnline(context, code, myRoomName()) }, modifier = Modifier.testTag("wt_online_join_go")) { Text(tr(R.string.join, "Join")) } },
-            dismissButton = { TextButton(onClick = { joining = false }) { Text(tr(R.string.cancel, "Cancel")) } })
+            dismissButton = { TextButton(onClick = { joining = false }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } })
     }
 }
 

@@ -15,6 +15,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_FREESUBS_ROW = Regex("""<tr>\s*<td>\s*<a href="(subs/[^"]+\.html)"[^>]*>([\s\S]*?)</a>([\s\S]*?)</tr>""")
@@ -45,7 +46,7 @@ object FreeSubtitles {
 
     private fun get(client: OkHttpClient, url: String): String? {
         val req = Request.Builder().url(url).header("User-Agent", UA).header("Accept", "*/*").build()
-        return client.newCall(req).execute().use { r -> if (r.isSuccessful) r.body?.string() else throw IllegalStateException("HTTP ${r.code}") }
+        return client.newCall(req).execute().use { r -> if (r.isSuccessful) r.body?.stringAtMost() else throw IllegalStateException("HTTP ${r.code}") }
     }
 
     // region OpenSubtitles v3

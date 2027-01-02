@@ -117,7 +117,7 @@ fun MusicMixScreen(
             },
             modifier = Modifier.testTag("music_history_clear_confirm"),
         )
-        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.cancel, "Cancel")) }, onClick = { clearAsk = null })
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) }, onClick = { clearAsk = null })
     }
     LaunchedEffect(Unit) { YtHistory.load(context) }
     val history by YtHistory.items.collectAsState()
@@ -276,7 +276,7 @@ fun MusicMixScreen(
         // r31 §6: the one Music page always reaches the full device library and YouTube Music from here.
         item("links") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MixLink(tr(R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
+                MixLink(tr(dev.asfakul.yumeiro.designsystem.R.string.device_music, "Device music"), Icons.Default.LibraryMusic, onOpenDevice, "music_mix_device")
                 MixLink(tr(R.string.online_music, "Online music"), Icons.Default.Album, onOpenOnline, "music_mix_online")
             }
         }
@@ -420,7 +420,7 @@ private fun MixHeader(title: String, subtitle: String, onMore: (() -> Unit)? = n
     dev.asfakul.yumeiro.ui.components.YuSection(
         kana = kana, label = subtitle, title = title,
         modifier = Modifier.padding(start = 16.dp, end = 8.dp), top = 20.dp,
-        action = if (onMore != null) tr(R.string.widget_open, "Open") else null, onAction = onMore,
+        action = if (onMore != null) tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open") else null, onAction = onMore,
     )
     if (onClear != null) Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.End) {
         androidx.compose.material3.TextButton(onClick = onClear, modifier = Modifier.testTag("music_history_clear")) {

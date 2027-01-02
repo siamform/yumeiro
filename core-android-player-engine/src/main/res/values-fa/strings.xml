@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-fa). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">خطای پخش</string>
+    <string name="cant_find_the_server">سرور پیدا نشد</string>
+    <string name="connection_timed_out">اتصال زمان‌بندی شد (Timed out)</string>
+    <string name="sign_in_required_http_401">ورود الزامی است (HTTP 401)</string>
+    <string name="access_denied_http_403">دسترسی رد شد (HTTP 403)</string>
+    <string name="too_many_requests_http_429">درخواست‌های بیش از حد (HTTP 429)</string>
+    <string name="noisy_place">محیط شلوغ</string>
+    <string name="commute_or_kitchen_quiet_parts_come">رفت‌وآمد یا آشپزخانه: بخش‌های آرام به وضوح شنیده می‌شوند</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">پخش زنده مدام عقب می‌افتد</string>
+    <string name="the_connection_is_too_slow_to">اتصال برای همگام‌سازی با این پخش زنده بسیار کند است. کیفیت پایین‌تر یا شبکه سریع‌تری را امتحان کنید.</string>
+    <string name="looking_up_the_server_again">در حال جستجوی مجدد سرور</string>
+    <string name="the_streams_host_couldnt_be_resolved">میزبان استریم توسط DNS سیستم قابل شناسایی نیست. یک DNS جایگزین (Cloudflare 1.1.1.1، Quad9 یا Google) را در تنظیمات → شبکه فعال کنید — این مورد فقط زمانی استفاده می‌شود که DNS سیستم با خطا مواجه شود — سپس دوباره تلاش کنید.</string>
+    <string name="connection_timed_out_reconnecting">اتصال زمان‌بندی شد — در حال اتصال مجدد</string>
+    <string name="connection_lost_reconnecting">اتصال قطع شد — در حال اتصال مجدد</string>
+    <string name="connection_problem">مشکل در اتصال</string>
+    <string name="the_stream_couldnt_be_reached_after">استریم پس از ۳ تلاش در دسترس نبود. اتصال خود را بررسی کنید؛ اگر استریم در جای دیگری کار می‌کند، ممکن است سرور این شبکه را مسدود کرده باشد.</string>
+    <string name="protected_stream_drm">استریم محافظت‌شده (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">سرور مجوز، پخش را رد کرد یا این دستگاه قادر به رمزگشایی استریم نیست. استریم‌های DRM فقط با URL مجوز یا کلیدهای ClearKey که برای استفاده از آن‌ها مجاز هستید پخش می‌شوند؛ Yumeiro دورزننده DRM نیست.</string>
+    <string name="unsupported_stream_format">فرمت استریم پشتیبانی‌نشده</string>
+    <string name="audio_output_stopped_restarting">خروجی صدا متوقف شد — در حال راه‌اندازی مجدد</string>
+    <string name="audio_output_failed">خروجی صدا با خطا مواجه شد</string>
+    <string name="the_audio_couldnt_play_on_this">صدا در بلندگو یا هدفون این دستگاه پخش نشد. هدفون را دوباره وصل کنید یا خروجی صدا را تغییر دهید، سپس دوباره تلاش کنید.%1$s</string>
+    <string name="file_or_stream_not_found">فایل یا استریم پیدا نشد</string>
+    <string name="the_file_was_moved_or_deleted_2">فایل جابه‌جا یا حذف شده است، یا لینک استریم دیگر وجود ندارد. فایل‌های خود را دوباره اسکن کنید یا لینک جدیدی دریافت کنید.%1$s</string>
+    <string name="cant_open_this_file">نمی‌توان این فایل را باز کرد</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro اجازه خواندن این فایل را ندارد. دوباره آن را از انتخابگر فایل انتخاب کنید یا دسترسی به پوشه را بدهید.%1$s</string>
+    <string name="insecure_link_blocked">لینک ناامن مسدود شد</string>
+    <string name="this_stream_uses_plain_http_which">این استریم از http معمولی استفاده می‌کند که این دستگاه اجازه آن را نمی‌دهد. اگر ارائه‌دهنده لینک https دارد، از آن استفاده کنید.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">امکان جابه‌جایی در این استریم وجود ندارد</string>
+    <string name="the_server_cant_jump_to_that">سرور نمی‌تواند به آن موقعیت پرش کند. از ابتدا دوباره تلاش کنید یا منبع دیگری را امتحان کنید.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">پخش‌کننده به‌طور غیرمنتظره متوقف شد. دوباره تلاش کنید؛ اگر مشکل ادامه داشت، کیفیت یا منبع دیگری را امتحان کنید.%1$s</string>
+    <string name="unsupported_video_format">فرمت ویدیویی پشتیبانی‌نشده</string>
+    <string name="this_devices_hardware_decoders_could_not">رمزگشای سخت‌افزاری این دستگاه نتوانست این فایل را پخش کند، یا استریم رسانه خراب است.</string>
+    <string name="try_another_quality_or_source">کیفیت یا منبع دیگری را امتحان کنید.</string>
+    <string name="the_server_asked_for_authorization_add">سرور درخواست مجوز کرد. هدر Cookie یا Authorization که ارائه‌دهنده به شما داده را در بخش استریم → هدرها و DRM اضافه کنید.</string>
+    <string name="access_refused_fetching_a_fresh_link">دسترسی رد شد — در حال دریافت لینک جدید</string>
+    <string name="stream_link_expired_refreshing">لینک استریم منقضی شد — در حال تازه‌سازی</string>
+    <string name="the_server_refused_the_stream_the">سرور استریم را رد کرد. ممکن است توکن لینک منقضی شده باشد، میزبان ممکن است به هدرهای اختصاصی Referer / Origin / User-Agent / Cookie نیاز داشته باشد، یا استریم محدود به کشورهای خاصی باشد. لینک جدیدی دریافت کنید یا هدرها را در بخش استریم → هدرها و DRM اضافه کنید. Yumeiro دورزننده محدودیت‌های جغرافیایی یا کنترل‌های دسترسی نیست.</string>
+    <string name="stream_not_found_http">استریم پیدا نشد (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">استریم آفلاین است یا لینک آن منقضی شده. لینک جدیدی دریافت کنید یا لیست پخش را تازه‌سازی کنید.</string>
+    <string name="the_server_keeps_rate_limiting_this">سرور مدام نرخ دسترسی به این استریم را محدود می‌کند. چند دقیقه دیگر دوباره تلاش کنید.</string>
+    <string name="unavailable_in_your_region_http_451">در منطقه شما در دسترس نیست (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">ارائه‌دهنده این محتوا را به دلایل قانونی یا مجوز در اینجا مسدود کرده است. Yumeiro محدودیت‌های منطقه‌ای را دور نمی‌زند.</string>
+    <string name="server_error_retrying">خطای سرور %1$s — در حال تلاش مجدد</string>
+    <string name="server_error_http">خطای سرور (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">سرور استریم مدام با خطا مواجه می‌شود. بعداً دوباره تلاش کنید.</string>
+    <string name="the_server_answered_with_http_and">سرور با کد HTTP %1$s پاسخ داد و استریم قابل بارگذاری نیست.</string>
+    <string name="switching_to_the_software_decoder">در حال تغییر به رمزگشای نرم‌افزاری</string>
+    <string name="set_video_decoder_to_software_in">رمزگشای ویدیو را در تنظیمات › کیفیت ویدیو و پخش روی «نرم‌افزاری» قرار دهید، یا کیفیت یا منبع دیگری را امتحان کنید.</string>
+</resources>

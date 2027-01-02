@@ -129,7 +129,7 @@ internal fun CrashReportsCard() {
                 }
             },
             confirmButton = { TextButton(onClick = { share(r, emptyList(), "Yumeiro crash report"); open = null }, modifier = Modifier.testTag("crash_share")) { Text(stringResource(R.string.share)) } },
-            dismissButton = { TextButton(onClick = { open = null }, modifier = Modifier.testTag("crash_close")) { Text(stringResource(R.string.close)) } },
+            dismissButton = { TextButton(onClick = { open = null }, modifier = Modifier.testTag("crash_close")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
         )
     }
     if (diagOpen) DiagLogDialog(onClose = { diagOpen = false; version++ })
@@ -191,7 +191,7 @@ private fun DiagLogDialog(onClose: () -> Unit) {
                 scope.launch { shareBugReport(context, null, emptyList(), "Yumeiro diagnostics log", LogPick(shown.asReversed(), cat)) }
             }, modifier = Modifier.testTag("diag_share")) { Text(stringResource(R.string.share)) }
         },
-        dismissButton = { TextButton(onClick = onClose, modifier = Modifier.testTag("diag_close")) { Text(stringResource(R.string.close)) } },
+        dismissButton = { TextButton(onClick = onClose, modifier = Modifier.testTag("diag_close")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
     )
 }
 

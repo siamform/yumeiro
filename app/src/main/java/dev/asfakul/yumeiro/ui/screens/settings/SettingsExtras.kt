@@ -331,7 +331,7 @@ private fun SmoothnessSection() {
                 color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_jank"),
             )
         }
-        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(R.string.reset, "Reset"), color = SpotifyGreen) }
+        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.reset, "Reset"), color = SpotifyGreen) }
     }
     if (dev.asfakul.yumeiro.BuildConfig.DEBUG) PerfModeRow()
 }
@@ -525,7 +525,7 @@ fun DeveloperCard() {
     SettingsCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(R.drawable.ic_app_logo),
+                painter = painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_app_logo),
                 contentDescription = null,
                 modifier = Modifier.size(48.dp).clip(yuRound(14)),
             )
@@ -562,7 +562,7 @@ fun DeveloperCard() {
         // Wraps on narrow phones (5 links with OL-13).
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DevLink(Icons.Default.Language, null, tr(R.string.website, "Website"), "dev_website") { open(DeveloperInfo.WEBSITE) }
-            DevLink(null, R.drawable.ic_brand_github, "GitHub", "dev_github") { open(DeveloperInfo.GITHUB) }
+            DevLink(null, dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_github, "GitHub", "dev_github") { open(DeveloperInfo.GITHUB) }
             // OL-13: the developer's own Facebook, Instagram and Telegram.
             if (more) dev.asfakul.yumeiro.notify.SocialLinks.developer.forEach { l -> DevLink(null, l.icon, l.label + " " + l.handle, "dev_" + l.id) { open(l.url) } }
         }
@@ -670,7 +670,7 @@ internal fun LanguageRow() {
                     }
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.R.string.close)) } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(androidx.compose.ui.res.stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
         )
     }
 }

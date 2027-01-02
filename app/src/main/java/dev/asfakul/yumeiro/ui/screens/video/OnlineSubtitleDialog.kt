@@ -147,7 +147,7 @@ fun OnlineSubtitleDialog(
                     singleLine = true,
                     label = { Text(stringResource(R.string.movie_or_episode_name)) },
                     trailingIcon = {
-                        IconButton(onClick = { search() }) { Icon(Icons.Default.Search, stringResource(R.string.search), tint = SpotifyGreen) }
+                        IconButton(onClick = { search() }) { Icon(Icons.Default.Search, stringResource(dev.asfakul.yumeiro.designsystem.R.string.search), tint = SpotifyGreen) }
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { search() }),
@@ -217,7 +217,7 @@ fun OnlineSubtitleDialog(
                     if (sites.isEmpty()) " (add free SubDL / SubSource keys in Settings for more)" else "", color = TextSecondary, fontSize = 11.sp)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close), color = SpotifyGreen) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen) } },
     )
 }
 

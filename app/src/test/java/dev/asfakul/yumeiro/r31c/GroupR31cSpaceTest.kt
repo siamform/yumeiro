@@ -5,7 +5,6 @@
  */
 package dev.asfakul.yumeiro.r31c
 
-import dev.asfakul.yumeiro.R
 import dev.asfakul.yumeiro.ui.components.ToolLooks
 import dev.asfakul.yumeiro.ui.navigation.NavPrefs.Shortcut
 import org.junit.Assert.assertEquals
@@ -27,12 +26,14 @@ import java.io.File
 class GroupR31cSpaceTest {
     private val traditional = setOf(ToolLooks.KOBAI, ToolLooks.SHU, ToolLooks.FUJI, ToolLooks.YAMABUKI, ToolLooks.WAKATAKE, ToolLooks.SORA, ToolLooks.AI, ToolLooks.SEIJI)
     private val brands = mapOf(
-        "youtube" to (R.drawable.ic_brand_youtube to ToolLooks.YOUTUBE_RED),
-        "ytmusic" to (R.drawable.ic_brand_ytmusic to ToolLooks.YOUTUBE_RED),
-        "telegram" to (R.drawable.ic_brand_telegram to ToolLooks.TELEGRAM_BLUE),
-        "reddit" to (R.drawable.ic_brand_reddit to ToolLooks.REDDIT_ORANGE),
+        "youtube" to (dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_youtube to ToolLooks.YOUTUBE_RED),
+        "ytmusic" to (dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_ytmusic to ToolLooks.YOUTUBE_RED),
+        "telegram" to (dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_telegram to ToolLooks.TELEGRAM_BLUE),
+        "reddit" to (dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_reddit to ToolLooks.REDDIT_ORANGE),
     )
     private fun src(path: String) = File("src/main/java/dev/asfakul/yumeiro/$path").readText()
+    // Restructure P2-23b-1: ToolLook.kt and the brand marks are in :core-android-design-system (same package).
+    private val ds = listOf(File("../core-android-design-system/src/main"), File("core-android-design-system/src/main")).first { it.isDirectory }
 
     @Test fun a_everyToolHasItsOwnDecoratedLook() {
         Shortcut.entries.forEach { s ->
@@ -53,7 +54,7 @@ class GroupR31cSpaceTest {
             assertEquals("$id brand colour", v.second, look.hue)
         }
         listOf("ic_brand_youtube", "ic_brand_ytmusic").forEach {
-            val xml = File("src/main/res/drawable/$it.xml").readText()
+            val xml = File(ds, "res/drawable/$it.xml").readText()
             assertTrue("$it credits its CC0 source", xml.contains("Simple Icons") && xml.contains("CC0"))
         }
     }
@@ -69,7 +70,7 @@ class GroupR31cSpaceTest {
             val look = ToolLooks.ofLive(t)
             assertNotNull("$t has a kanji stamp", look.kanji)
         }
-        assertEquals("each Live TV tool has its own look entry", tags.size, tags.count { it in src("ui/components/ToolLook.kt") })
+        assertEquals("each Live TV tool has its own look entry", tags.size, tags.count { it in File(ds, "kotlin/dev/asfakul/yumeiro/ui/components/ToolLook.kt").readText() })
     }
 
     @Test fun d_oneTileForSpaceAndLiveTv() {

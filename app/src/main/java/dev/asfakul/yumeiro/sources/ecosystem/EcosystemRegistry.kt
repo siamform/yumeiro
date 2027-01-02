@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.ecosystem
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.MainAPI
@@ -202,7 +204,7 @@ object EcosystemRegistry {
 
     /** Reads [url] and returns what it is, without saving anything (Universal add uses this to route). */
     suspend fun inspect(context: Context, url: String): ParsedRepo = withContext(Dispatchers.IO) {
-        val parsed = RepoFormats.parse(fetchText(context, url, MAX_MANIFEST_BYTES), url) ?: error("This repository file is not valid")
+        val parsed = RepoFormats.parse(fetchText(context, url, MAX_MANIFEST_BYTES), url) ?: error(tr(R.string.eco_repo_not_valid, "This repository file is not valid"))
         if (parsed.ecosystem == SourceHub.Ecosystem.SKYSTREAM && parsed.children.isNotEmpty() &&
             FeatureFlags.on(context, SkyStreamAdapter.flag)) expandSky(parsed) { fetchText(context, it, MAX_MANIFEST_BYTES) }
         else if (parsed.ecosystem == SourceHub.Ecosystem.MIRUTIME && parsed.children.isNotEmpty()) expandMiru(parsed, url) { fetchText(context, it, MAX_MANIFEST_BYTES) }
@@ -259,11 +261,11 @@ object EcosystemRegistry {
         runCatching {
             if (!started) start(context)
             val parsed = inspect(context, url)
-            require(parsed.ecosystem in known) { "This is a ${parsed.ecosystem.label} repository; add it from its own section" }
+            require(parsed.ecosystem in known) { tr(R.string.eco_repo_own_section, "This is a %1\$s repository; add it from its own section", parsed.ecosystem.label) }
             val adapter = adapters[parsed.ecosystem]
-                ?: error("This is a ${parsed.ecosystem.label} repository. Yumeiro recognises it, but can't run ${parsed.ecosystem.label} plugins in this version yet. Nothing was added.")
-            require(FeatureFlags.on(context, adapter.flag)) { "${parsed.ecosystem.label} sources are switched off in this version" }
-            require(parsed.plugins.isNotEmpty()) { "That repository has no ${parsed.ecosystem.label} plugins" }
+                ?: error(tr(R.string.eco_repo_cant_run_yet, "This is a %1\$s repository. Yumeiro recognises it, but can't run %2\$s plugins in this version yet. Nothing was added.", parsed.ecosystem.label, parsed.ecosystem.label))
+            require(FeatureFlags.on(context, adapter.flag)) { tr(R.string.eco_switched_off, "%1\$s sources are switched off in this version", parsed.ecosystem.label) }
+            require(parsed.plugins.isNotEmpty()) { tr(R.string.eco_repo_no_plugins, "That repository has no %1\$s plugins", parsed.ecosystem.label) }
             change(context) { s ->
                 otherState = otherState.copy(repos = otherState.repos.filterNot { it.url == url })
                 s.copy(repos = s.repos.filterNot { it.url == url } + Repo(url, parsed.ecosystem, parsed.name, System.currentTimeMillis()))
@@ -316,7 +318,7 @@ object EcosystemRegistry {
 
     /** Downloads the plugin's files into a staging folder (caps, hashes) and swaps it in for the installed folder. */
     private fun stageInstall(context: Context, repo: Repo, listed: PluginEntry): Staged {
-        val adapter = adapters[repo.ecosystem] ?: error("Yumeiro can't run ${repo.ecosystem.label} plugins in this version")
+        val adapter = adapters[repo.ecosystem] ?: error(tr(R.string.eco_cant_run, "Yumeiro can't run %1\$s plugins in this version", repo.ecosystem.label))
         val entry = adapter.resolve(listed) { fetchText(context, it, MAX_MANIFEST_BYTES) }
         val base = Installed(repo.url, repo.ecosystem, RepoFormats.safeId(entry.id), entry.name, entry.version, entry.lang, emptyMap())
         val dir = dirOf(context, base)
@@ -328,7 +330,7 @@ object EcosystemRegistry {
                 if (dir.isDirectory) runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, old.key, old.version, encodeOne(old).toString(), dir) }
             }
             dir.deleteRecursively()
-            require(staging.renameTo(dir)) { "Couldn't save the plugin" }
+            require(staging.renameTo(dir)) { tr(R.string.eco_save_failed, "Couldn't save the plugin") }
             return Staged(adapter, base, dir, hashes, entry)
         } finally { staging.deleteRecursively() }
     }
@@ -340,17 +342,17 @@ object EcosystemRegistry {
         for ((fileName, url) in entry.files) {
             val safe = RepoFormats.safeId(fileName)
             val bytes = runCatching { fetchBytes(context, url, MAX_FILE_BYTES) }.getOrElse { e ->
-                if (fileName in adapter.required(entry)) throw IllegalStateException("Couldn't download $fileName: ${e.message}") else null
+                if (fileName in adapter.required(entry)) throw IllegalStateException(tr(R.string.eco_download_failed, "Couldn't download %1\$s: %2\$s", fileName, e.message)) else null
             } ?: continue
             total += bytes.size
-            require(used + total <= MAX_TOTAL_BYTES) { "Script sources are using all their space (50 MB). Remove some first." }
+            require(used + total <= MAX_TOTAL_BYTES) { tr(R.string.eco_space_full, "Script sources are using all their space (50 MB). Remove some first.") }
             File(staging, safe).writeBytes(bytes)
             // R28 item 19: a repository that publishes the file's hash gets it checked.
-            entry.sha256?.let { want -> require(entry.files.size != 1 || sha256(bytes) == want) { "$fileName doesn't match the hash its repository lists" } }
+            entry.sha256?.let { want -> require(entry.files.size != 1 || sha256(bytes) == want) { tr(R.string.eco_hash_mismatch, "%1\$s doesn't match the hash its repository lists", fileName) } }
             hashes[safe] = sha256(bytes)
         }
         val missing = adapter.required(entry) - hashes.keys
-        require(missing.isEmpty()) { "This plugin is missing ${missing.joinToString()}" }
+        require(missing.isEmpty()) { tr(R.string.eco_plugin_missing, "This plugin is missing %1\$s", missing.joinToString()) }
         return hashes
     }
 
@@ -419,10 +421,10 @@ object EcosystemRegistry {
     /** R28 item 44: puts the kept earlier version back; the current one is kept instead, so this can be undone. */
     suspend fun rollback(context: Context, key: String): Result<Installed> = withContext(Dispatchers.IO) {
         runCatching {
-            val saved = previous(context, key) ?: error("No earlier version is kept for this plugin")
+            val saved = previous(context, key) ?: error(tr(R.string.eco_no_earlier, "No earlier version is kept for this plugin"))
             val old = decode(buildJsonObject { put("installed", JsonArray(listOf(RepoFormats.json.parseToJsonElement(saved.meta)))) }).installed.firstOrNull()
-                ?: error("The kept copy is damaged")
-            val current = _state.value.installed.firstOrNull { it.key == key } ?: error("This plugin isn't installed")
+                ?: error(tr(R.string.eco_kept_damaged, "The kept copy is damaged"))
+            val current = _state.value.installed.firstOrNull { it.key == key } ?: error(tr(R.string.eco_not_installed, "This plugin isn't installed"))
             val dir = dirOf(context, current)
             val kept = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, key)
             val staging = File(dir.parentFile, dir.name + ".back").apply { deleteRecursively() }
@@ -430,7 +432,7 @@ object EcosystemRegistry {
                 kept.copyRecursively(staging, overwrite = true)
                 runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, key, current.version, encodeOne(current).toString(), dir) }
                 dir.deleteRecursively()
-                require(staging.renameTo(dir)) { "Couldn't restore the plugin" }
+                require(staging.renameTo(dir)) { tr(R.string.eco_restore_failed, "Couldn't restore the plugin") }
             } finally { staging.deleteRecursively() }
             change(context) { s -> s.copy(installed = s.installed.map { if (it.key == key) old else it }) }
             publish(context)
@@ -441,9 +443,8 @@ object EcosystemRegistry {
     /** R28 item 44: forgets what the plugin saved for itself (its key-value store). The code stays. */
     fun clearData(context: Context, key: String): Boolean {
         val p = _state.value.installed.firstOrNull { it.key == key } ?: return false
-        val name = "script_kv_${p.storeName}"
-        context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
-        runCatching { context.deleteSharedPreferences(name) }
+        // BUG-020: the open profile's copy, not the main profile's file.
+        dev.asfakul.yumeiro.profiles.ProfilePrefs.delete(context, "script_kv_${p.storeName}")
         publish(context)
         return true
     }
@@ -514,7 +515,7 @@ object EcosystemRegistry {
 
     /** Keeps [bytes] as `<name>.lua` and returns its local link (same name = replaced, so a newer file updates it). */
     fun saveLocal(context: Context, displayName: String, bytes: ByteArray): String {
-        require(bytes.size <= MAX_FILE_BYTES) { "The file is too big" }
+        require(bytes.size <= MAX_FILE_BYTES) { tr(R.string.file_too_big, "The file is too big") }
         val name = RepoFormats.safeId(displayName.substringBeforeLast('.').ifBlank { "plugin" }) + ".lua"
         File(localDir(context), name).writeBytes(bytes)
         return LOCAL_SCHEME + name
@@ -522,22 +523,22 @@ object EcosystemRegistry {
 
     private fun localFile(context: Context, url: String): File {
         val name = url.removePrefix(LOCAL_SCHEME)
-        require(name.isNotEmpty() && '/' !in name && '\\' !in name && !name.startsWith(".")) { "Not a saved plugin file" }
-        return File(localDir(context), name).also { require(it.isFile) { "The saved plugin file is gone; pick it again" } }
+        require(name.isNotEmpty() && '/' !in name && '\\' !in name && !name.startsWith(".")) { tr(R.string.eco_not_saved_file, "Not a saved plugin file") }
+        return File(localDir(context), name).also { require(it.isFile) { tr(R.string.eco_saved_file_gone, "The saved plugin file is gone; pick it again") } }
     }
 
     // endregion
 
     private fun fetchBytes(context: Context, url: String, cap: Long): ByteArray {
-        if (url.startsWith(LOCAL_SCHEME)) return localFile(context, url).also { require(it.length() <= cap) { "The file is too big" } }.readBytes()
-        require(url.startsWith("https://") || url.startsWith("http://")) { "Only web links can be used" }
+        if (url.startsWith(LOCAL_SCHEME)) return localFile(context, url).also { require(it.length() <= cap) { tr(R.string.file_too_big, "The file is too big") } }.readBytes()
+        require(url.startsWith("https://") || url.startsWith("http://")) { tr(R.string.only_web_links, "Only web links can be used") }
         return NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code}")
             val len = r.body.contentLength()
-            require(len <= cap) { "The file is too big" }
+            require(len <= cap) { tr(R.string.file_too_big, "The file is too big") }
             val src = r.body.source()
             src.request(cap + 1)
-            require(src.buffer.size <= cap) { "The file is too big" }
+            require(src.buffer.size <= cap) { tr(R.string.file_too_big, "The file is too big") }
             src.buffer.readByteArray()
         }
     }

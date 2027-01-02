@@ -97,7 +97,7 @@ internal fun AutoSubsDialog(
                 EngineChooser(engine, aiReady) { e -> engine = e; lang = if (e == AutoSubs.Engine.AI) AUTO else null }
                 val spokenName = spokenOptions.firstOrNull { it.first == lang }?.second ?: tr(R.string.auto_subs_choose, "Choose")
                 PickRow(tr(R.string.auto_subs_spoken, "Spoken"), Pick(spokenName, spokenOptions, lang), "auto_subs_lang", enabled = !busy) { lang = it }
-                if (engine == AutoSubs.Engine.DEVICE && models == null) Text(tr(R.string.loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
+                if (engine == AutoSubs.Engine.DEVICE && models == null) Text(tr(dev.asfakul.yumeiro.designsystem.R.string.loading, "Loading"), color = TextSecondary, fontSize = 12.sp)
                 val targetName = target?.let { WorldLanguages.name(it) } ?: tr(R.string.off, "Off")
                 PickRow(DialogText.target(dub), Pick(targetName, listOf(OFF to tr(R.string.off, "Off")) + world, target ?: OFF),
                     "auto_subs_target", enabled = !busy) { target = it.takeIf { c -> c != OFF } }
@@ -114,7 +114,7 @@ internal fun AutoSubsDialog(
                 AutoSubs.start(context, AutoSubs.Request(key, uri, engine, lang?.takeIf { it != AUTO }, target, dub = dub), deliver)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("auto_subs_close")) { Text(stringResource(R.string.close), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("auto_subs_close")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = TextSecondary) } },
     )
 }
 
@@ -139,7 +139,7 @@ private fun EngineChooser(engine: AutoSubs.Engine, aiReady: Boolean, onPick: (Au
 @Composable
 private fun StartOrCancel(busy: Boolean, enabled: Boolean, dub: Boolean, onStart: () -> Unit) {
     if (busy) {
-        TextButton(onClick = { AutoSubs.cancel() }, modifier = Modifier.testTag("auto_subs_cancel")) { Text(stringResource(R.string.cancel), color = SpotifyGreen) }
+        TextButton(onClick = { AutoSubs.cancel() }, modifier = Modifier.testTag("auto_subs_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = SpotifyGreen) }
     } else {
         TextButton(onClick = onStart, enabled = enabled, modifier = Modifier.testTag("auto_subs_start")) {
             Text(if (dub) tr(R.string.ai_dub_start, "Dub it") else tr(R.string.auto_subs_start, "Make subtitles"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
@@ -224,7 +224,7 @@ private fun PickRow(label: String, pick: Pick, tag: String, enabled: Boolean, on
                 YuMenuItem(
                     text = { Text(name, fontWeight = if (code == selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) },
                     onClick = { open = false; onPick(code) },
-                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
+                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) },
                     modifier = Modifier.testTag("${tag}_$code"),
                 )
             }

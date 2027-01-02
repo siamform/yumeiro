@@ -140,7 +140,7 @@ object ExploreTour {
             menuStop = true, tryIt = tr(R.string.space_tour_try, "Tap the logo to look, or Next to carry on")),
         TourStop("yumix", "yumix_sources", tr(R.string.extensions_and_sources, "Extensions and sources"),
             tr(R.string.yumix_ext_tour_body, "The puzzle piece picks which extensions Yumix shows. Install and manage extensions in Settings, under Sources & accounts."), TourPlace.VIDEOS_YUMIX),
-        TourStop("tab_library", "nav_tab_library", tr(R.string.library, "Library"),
+        TourStop("tab_library", "nav_tab_library", tr(dev.asfakul.yumeiro.designsystem.R.string.library, "Library"),
             tr(R.string.playlists_favourites_history_downloads_and_your, "Playlists, favourites, history, downloads and your manga shelf."), TourPlace.VIDEOS_YUMIX,
             advanceOnRoute = "library", tryIt = tr(R.string.your_turn_tap_the_library_icon, "Your turn: tap the library icon")),
         TourStop("actions", "topbar_actions", tr(R.string.search_alerts_and_settings, "Search, alerts and settings"),
@@ -407,7 +407,7 @@ private fun TourCard(
                         .clickable(role = Role.Button, onClick = if (last) onDone else onNext)
                         .testTag(if (last) "tour_done" else "tour_next").padding(horizontal = 20.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(if (last) tr(R.string.done, "Done") else tr(R.string.next, "Next"), color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
+                ) { Text(if (last) tr(dev.asfakul.yumeiro.designsystem.R.string.done, "Done") else tr(R.string.next, "Next"), color = p.onAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
             }
         }
         if (!pointerUp) Notch(false)

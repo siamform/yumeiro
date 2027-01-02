@@ -17,7 +17,8 @@ class GlassBlurScaleTest {
     private val root = File("src/main/java/dev/asfakul/yumeiro")
 
     @Test fun glassBlursAReducedCopy() {
-        val src = File(root, "ui/theme/LiquidGlass.kt").readText()
+        // Restructure P2-21b: LiquidGlass.kt moved to :core-android-design-system (same package).
+        val src = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/theme/LiquidGlass.kt").readText()
         val scale = Regex("""const val INPUT_SCALE\s*=\s*([0-9.]+)f\s*/\s*([0-9.]+)f""").find(src)
         assertTrue("LiquidGlass.INPUT_SCALE missing", scale != null)
         val v = scale!!.groupValues[1].toFloat() / scale.groupValues[2].toFloat()

@@ -93,7 +93,7 @@ fun UpdateSettingsCard(modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Build ${BuildConfig.VERSION_CODE} · ${if (manager.usesAuthenticatedChannel) "Private" else "Official"} release channel",
+                        if (manager.usesAuthenticatedChannel) tr(R.string.up_build_private, "Build %1\$s · Private release channel", BuildConfig.VERSION_CODE) else tr(R.string.up_build_official, "Build %1\$s · Official release channel", BuildConfig.VERSION_CODE),
                         style = MaterialTheme.typography.bodySmall, color = TextSecondary,
                     )
                     // ARM check: the phone's processor, the installed build, and what the next update takes.
@@ -110,7 +110,7 @@ fun UpdateSettingsCard(modifier: Modifier = Modifier) {
                         r.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary) }
                     }
                     (state as? UpdateState.Available)?.release?.asset?.let { a ->
-                        Text("Update file: ${a.name}" + (if (a.sizeBytes > 0) " · ${"%.1f".format(a.sizeBytes / 1048576.0)} MB" else ""),
+                        Text(tr(R.string.up_update_file, "Update file: %1\$s", a.name) + (if (a.sizeBytes > 0) " · ${"%.1f".format(a.sizeBytes / 1048576.0)} MB" else ""),
                             style = MaterialTheme.typography.bodySmall, color = TextSecondary, modifier = Modifier.testTag("update_file"))
                     }
                 }
@@ -167,10 +167,12 @@ fun UpdateSettingsCard(modifier: Modifier = Modifier) {
             Divider()
 
             Text(
-                tr(R.string.about_the_play_protect_scan_app, "About the Play Protect \"scan app\" prompt: Google shows it for app versions it hasn't seen yet, which ") +
-                    "happens with every new release installed outside the Play Store. When it appears, choose to always " +
-                    "send unknown apps for scanning (Play Protect → Settings → Improve harmful app detection) and it " +
-                    "won't ask again.",
+                tr(
+                    R.string.up_play_protect_note,
+                    "About the Play Protect \"scan app\" prompt: Google shows it for app versions it hasn't seen yet, which " +
+                        "happens with every new release installed outside the Play Store. When it appears, choose to always " +
+                        "send unknown apps for scanning (Play Protect → Settings → Improve harmful app detection) and it won't ask again.",
+                ),
                 style = MaterialTheme.typography.bodySmall, color = TextTertiary,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -214,7 +216,7 @@ private fun StatusIcon(state: UpdateState) {
 }
 
 private fun statusText(state: UpdateState, lastChecked: Long): String =
-    dev.asfakul.yumeiro.update.UpdateStatusText.settingsLine(state) ?: "Last checked: ${formatRelative(lastChecked)}"
+    dev.asfakul.yumeiro.update.UpdateStatusText.settingsLine(state) ?: tr(R.string.up_last_checked, "Last checked: %1\$s", formatRelative(lastChecked))
 
 @Composable
 private fun statusColor(state: UpdateState): Color = when (state) {

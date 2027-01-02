@@ -57,23 +57,23 @@ internal fun formatBytes(bytes: Long): String {
 }
 
 internal fun eta(s: UpdateState.Downloading): String {
-    if (s.bytesPerSecond <= 0 || s.totalBytes <= 0) return "calculating…"
+    if (s.bytesPerSecond <= 0 || s.totalBytes <= 0) return tr(R.string.up_calculating, "calculating…")
     val secs = ((s.totalBytes - s.downloadedBytes) / s.bytesPerSecond).coerceAtLeast(0)
-    return if (secs >= 60) "${secs / 60} min ${secs % 60} s left" else tr(R.string.s_left, "%1\$s s left", secs)
+    return if (secs >= 60) tr(R.string.up_min_s_left, "%1\$s min %2\$s s left", secs / 60, secs % 60) else tr(R.string.s_left, "%1\$s s left", secs)
 }
 
 internal fun formatDate(iso: String): String = runCatching {
     val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
     SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(parser.parse(iso)!!)
-}.getOrDefault("Latest")
+}.getOrElse { tr(R.string.latest, "Latest") }
 
 internal fun formatRelative(epochMillis: Long, now: Long = System.currentTimeMillis()): String {
-    if (epochMillis <= 0) return "Never"
+    if (epochMillis <= 0) return tr(R.string.never, "Never")
     val diff = (now - epochMillis) / 1000
     return when {
         diff < 60 -> tr(R.string.just_now, "Just now")
-        diff < 3600 -> "${diff / 60} min ago"
-        diff < 86_400 -> "${diff / 3600} h ago"
-        else -> "${diff / 86_400} d ago"
+        diff < 3600 -> tr(R.string.up_min_ago, "%1\$s min ago", diff / 60)
+        diff < 86_400 -> tr(R.string.up_h_ago, "%1\$s h ago", diff / 3600)
+        else -> tr(R.string.up_d_ago, "%1\$s d ago", diff / 86_400)
     }
 }

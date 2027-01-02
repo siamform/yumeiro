@@ -420,12 +420,12 @@ fun VideoScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = stringResource(R.string.widget_name),
+                                                text = stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_name),
                                                 style = MaterialTheme.typography.headlineSmall,
                                                 color = TextPrimary
                                             )
                                             TextButton(onClick = { onTabChange(2) }) {
-                                                Text(stringResource(R.string.see_all), color = SpotifyGreen, style = MaterialTheme.typography.labelLarge)
+                                                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.see_all), color = SpotifyGreen, style = MaterialTheme.typography.labelLarge)
                                             }
                                         }
                                         LazyRow(

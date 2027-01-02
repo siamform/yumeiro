@@ -176,7 +176,7 @@ internal fun PlaylistCard(
                     Icon(Icons.Default.MoreVert, stringResource(R.string.playlist_options), tint = TextSecondary)
                 }
                 dev.asfakul.yumeiro.ui.components.YuMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DarkSurface) {
-                    if (playlist.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.widget_open)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }, onClick = { menu = false; onOpen() })
+                    if (playlist.enabled) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_open)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null) }, onClick = { menu = false; onOpen() })
                     if (!playlist.isLocal) dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.refresh_now)) }, leadingIcon = { Icon(Icons.Default.Refresh, null) }, onClick = { menu = false; onRefresh() })
                     dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() }, modifier = Modifier.testTag("playlist_edit"))
                     dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(stringResource(R.string.export_as_m3u)) }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
@@ -311,7 +311,7 @@ internal fun PlaylistEditDialog(
                 enabled = !busy, modifier = Modifier.testTag("playlist_save"),
             ) { Text(if (playlist == null) (if (remote) tr(R.string.add, "Add") else tr(R.string.create, "Create")) else tr(R.string.save, "Save"), color = SpotifyGreen) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary) } },
     )
 }
 
@@ -377,7 +377,7 @@ internal fun AddToPlaylistDialog(
                 Text(stringResource(R.string.create_add), color = SpotifyGreen)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary) } },
     )
 }
 
@@ -410,7 +410,7 @@ internal fun ChannelEditDialog(item: StreamRequest, onDismiss: () -> Unit, onSav
                 onSave(item.copy(title = title.trim(), url = url.trim(), group = group.trim().ifBlank { null }, logoUrl = logo.trim().ifBlank { null }))
             }) { Text(stringResource(R.string.save), color = SpotifyGreen) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary) } },
     )
 }
 
@@ -429,7 +429,7 @@ internal fun ConfirmDeleteDialog(playlist: StreamPlaylist, onDismiss: () -> Unit
             )
         },
         confirmButton = { TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirm_delete")) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary) } },
     )
 }
 

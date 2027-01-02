@@ -22,16 +22,21 @@ import java.io.File
  * backup first.
  */
 object ResetCenter {
-    enum class Scope(val id: String, val label: String, val hint: String, val needsRestart: Boolean) {
-        CACHE("cache", tr(R.string.clear_cache, "Clear cache"), tr(R.string.saved_pages_posters_and_temporary_files, "Saved pages, posters and temporary files. Everything loads fresh once"), false),
-        COOKIES("cookies", tr(R.string.clear_cookies, "Clear cookies"), tr(R.string.website_sign_ins_and_cloudflare_checks, "Website sign-ins and Cloudflare checks. Some sources may ask for a check again"), false),
-        HISTORY("history", tr(R.string.clear_watch_and_search_history, "Clear watch and search history"), "Continue watching, recent searches, play counts", true),
-        SETTINGS("settings", tr(R.string.reset_settings, "Reset settings"), "Every switch back to default. Your library, sources and extensions stay", true),
-        EXTENSIONS("extensions", tr(R.string.remove_all_extensions_and_sources, "Remove all extensions and sources"), "Extensions, repositories, playlists, servers, add-ons", true),
+    /** BK-01: label and hint are read when shown, so they follow a language change. */
+    enum class Scope(val id: String, private val labelText: () -> String, private val hintText: () -> String, val needsRestart: Boolean) {
+        CACHE("cache", { tr(R.string.clear_cache, "Clear cache") }, { tr(R.string.saved_pages_posters_and_temporary_files, "Saved pages, posters and temporary files. Everything loads fresh once") }, false),
+        COOKIES("cookies", { tr(R.string.clear_cookies, "Clear cookies") }, { tr(R.string.website_sign_ins_and_cloudflare_checks, "Website sign-ins and Cloudflare checks. Some sources may ask for a check again") }, false),
+        HISTORY("history", { tr(R.string.clear_watch_and_search_history, "Clear watch and search history") }, { tr(R.string.rc_history_hint, "Continue watching, recent searches, play counts") }, true),
+        SETTINGS("settings", { tr(R.string.reset_settings, "Reset settings") }, { tr(R.string.rc_settings_hint, "Every switch back to default. Your library, sources and extensions stay") }, true),
+        EXTENSIONS("extensions", { tr(R.string.remove_all_extensions_and_sources, "Remove all extensions and sources") }, { tr(R.string.rc_extensions_hint, "Extensions, repositories, playlists, servers, add-ons") }, true),
+        ;
+
+        val label: String get() = labelText()
+        val hint: String get() = hintText()
     }
 
     fun labelOf(id: String) = Scope.entries.firstOrNull { it.id == id }?.label?.lowercase()
-        ?: dev.asfakul.yumeiro.profiles.ProfileReset.idsIn(listOf(id)).firstOrNull()?.let { "profile" } ?: id
+        ?: dev.asfakul.yumeiro.profiles.ProfileReset.idsIn(listOf(id)).firstOrNull()?.let { tr(R.string.rc_profile_word, "profile") } ?: id
 
     /**
      * r62 item 7 ("no shared data between profiles, ever"): a reset from the Reset centre is the open profile's.
@@ -60,16 +65,21 @@ object ResetCenter {
         // r48 item 15: the song cache is open while the app runs; it is emptied through its index.
         val songs = File(c.cacheDir, "ym_song_cache")
         freed += runCatching { val before = sizeOf(songs); dev.asfakul.yumeiro.youtube.music.SongCache.clear(c); before - sizeOf(songs) }.getOrDefault(0L)
-        listOfNotNull(c.cacheDir, c.externalCacheDir, c.codeCacheDir.takeIf { false }).forEach { root ->
+        // BK-03 (prompt 031): codeCacheDir is left alone on purpose (compiled code and WebView caches the running app
+        // uses); the dead `codeCacheDir.takeIf { false }` that said so is gone.
+        listOfNotNull(c.cacheDir, c.externalCacheDir).forEach { root ->
             root.listFiles()?.forEach { f -> if ((tgOpen != null && f == tg) || f == songs) return@forEach; freed += sizeOf(f); f.deleteRecursively() }
         }
         runCatching { dev.asfakul.yumeiro.cache.DataCache.clearMemory() }
         runCatching { dev.asfakul.yumeiro.sources.manga.MangaTranslate.clear(c) } // F-11: in-memory page translations too
+        freed += runCatching { dev.asfakul.yumeiro.meta.MediaDetailService.clearSaved(c) }.getOrDefault(0L) // MT-01
         freed
     }
 
-    fun clearCookies() {
+    fun clearCookies(context: Context) {
         NetworkClient.cookies.clear()
+        // ST-02 (prompt 031): and the site cookies and sign-in headers kept with Play Link and Live TV history.
+        runCatching { dev.asfakul.yumeiro.stream.StreamRepository.dropCookies(context) }
         // WebView's cookie store wants the main thread on some Android versions.
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             runCatching { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush() }
@@ -84,7 +94,7 @@ object ResetCenter {
 
     /** Stages the data resets for the next launch. The caller makes a safety backup first, then restarts. */
     fun stage(context: Context, scopes: Set<Scope>) {
-        scopes.filter { !it.needsRestart }.forEach { s -> if (s == Scope.COOKIES) clearCookies() }
+        scopes.filter { !it.needsRestart }.forEach { s -> if (s == Scope.COOKIES) clearCookies(context) }
         val staged = scopes.filter { it.needsRestart }.map { it.id }.toSet()
         if (staged.isNotEmpty()) PendingRestore.writePlan(context, PendingRestore.Plan(reset = staged))
     }
@@ -100,7 +110,7 @@ object ResetCenter {
         val current = runCatching { dev.asfakul.yumeiro.profiles.Profiles.currentId(context) }.getOrDefault(dev.asfakul.yumeiro.profiles.Profiles.DEFAULT)
         // r62 item 7: only the open profile's files and the device-wide ones (before: every profile's).
         val prefNames = Backup.prefsDir(context).listFiles()?.filter { it.extension == "xml" }?.map { it.nameWithoutExtension }
-            ?.filter { Backup.prefIncluded(it) && !prefOfOther(it, current) { n -> dev.asfakul.yumeiro.profiles.ProfilePrefs.isMainOwnFile(context, n) } }.orEmpty()
+            ?.filter { Backup.prefRestorable(it) && !prefOfOther(it, current) { n -> dev.asfakul.yumeiro.profiles.ProfilePrefs.isMainOwnFile(context, n) } }.orEmpty()
         if ("history" in ids) {
             // B9: with the .tmp / .bad copies (a leftover .tmp was read back at the next start). r62: the open profile's.
             HistoryWipe.deleteFiles(context, current)

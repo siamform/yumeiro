@@ -107,6 +107,6 @@ fun ClearHistoryBar(count: Int, onClear: () -> Unit, tag: String) {
             onClick = { asking = false; onClear() },
             modifier = Modifier.testTag("${tag}_confirm"),
         )
-        YuMenuItem(text = { Text(tr(R.string.cancel, "Cancel")) }, onClick = { asking = false })
+        YuMenuItem(text = { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) }, onClick = { asking = false })
     }
 }

@@ -88,7 +88,8 @@ class YumeiroAnimeProvider(
     init { sourcePlugin = YumeiroAnime.PLUGIN }
 
     /** One shelf with every channel's series first (what a home with four shelves per source shows), then one per channel. */
-    override val mainPage: List<MainPageData> = listOf(MainPageData(ALL_SHELF, ALL)) + CHANNELS.map { MainPageData(it.shelf, it.id) }
+    // Built on read so shelf names follow a language change (SO-27).
+    override val mainPage: List<MainPageData> get() = listOf(MainPageData(ALL_SHELF, ALL)) + CHANNELS.map { MainPageData(it.shelf, it.id) }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
@@ -113,13 +114,13 @@ class YumeiroAnimeProvider(
     override suspend fun search(query: String): List<SearchResponse> = search(query, 1).items
 
     override suspend fun load(url: String): LoadResponse {
-        val list = playlistOf(url) ?: error("Not a Yumeiro Anime title")
+        val list = playlistOf(url) ?: error(tr(R.string.ya_not_title, "Not a Yumeiro Anime title"))
         val card = known[list]
         val (rawTitle, videos) = episodes("https://www.youtube.com/playlist?list=$list")
         val full = fullEpisodes(videos)
-        if (full.isEmpty()) error("This playlist has no full episodes")
+        if (full.isEmpty()) error(tr(R.string.ya_no_full, "This playlist has no full episodes"))
         val title = cleanTitle(card?.title ?: rawTitle).ifBlank { rawTitle }
-        if (adult(title)) error("This title isn't available in Yumeiro Anime")
+        if (adult(title)) error(tr(R.string.ya_not_available, "This title isn't available in Yumeiro Anime"))
         val eps = full.mapIndexed { i, v ->
             // fix = false: the id is ours, not a page path (newEpisode would turn it into "https://www.youtube.com/anime:v:…").
             newEpisode("anime:v:${v.id}", {
@@ -132,9 +133,9 @@ class YumeiroAnimeProvider(
         return newTvSeriesLoadResponse(title, url, TvType.Anime, eps) {
             posterUrl = card?.thumbnail ?: full.first().thumbnail
             backgroundPosterUrl = full.first().thumbnail
-            plot = "Full episodes published free by ${card?.channel ?: full.first().channel} on its official YouTube channel. " +
+            plot = tr(R.string.ya_plot_published, "Full episodes published free by %1\$s on its official YouTube channel. ", card?.channel ?: full.first().channel) +
                 tr(R.string.some_episodes_may_only_play_in, "Some episodes may only play in the countries the distributor licensed them for.")
-            tags = listOf("Official", "Free")
+            tags = listOf("Official", "Free") // Decision (agent): tags are genre data, same language as every source
         }
     }
 

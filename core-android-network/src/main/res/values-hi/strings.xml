@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-hi). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">इस डिवाइस पर पासवर्ड सुरक्षित रूप से स्टोर नहीं किया जा सका।</string>
+    <string name="enter_the_proxys_address">प्रॉक्सी का पता दर्ज करें।</string>
+    <string name="port_must_be_a_number_from">पोर्ट 1 से 65535 के बीच की संख्या होनी चाहिए।</string>
+    <string name="failed_the_proxy_wants_a_login">असफल · प्रॉक्सी को लॉगिन चाहिए (या लॉगिन गलत है)।</string>
+</resources>

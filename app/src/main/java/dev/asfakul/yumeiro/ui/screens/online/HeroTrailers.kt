@@ -353,7 +353,7 @@ private fun TrailerFullscreen(p: ExoPlayer, name: String, onClose: () -> Unit) {
                 onClick = onClose,
                 modifier = Modifier.align(androidx.compose.ui.Alignment.TopStart).statusBarsPadding().padding(8.dp).size(40.dp).clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.45f)).testTag("hero_trailer_full_close"),
-            ) { Icon(Icons.Filled.Close, tr(R.string.close, "Close"), tint = Color.White) }
+            ) { Icon(Icons.Filled.Close, tr(dev.asfakul.yumeiro.designsystem.R.string.close, "Close"), tint = Color.White) }
         }
     }
 }

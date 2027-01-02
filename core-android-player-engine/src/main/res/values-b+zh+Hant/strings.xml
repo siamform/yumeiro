@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-b+zh+Hant). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">播放發生錯誤</string>
+    <string name="cant_find_the_server">找不到伺服器</string>
+    <string name="connection_timed_out">連線逾時</string>
+    <string name="sign_in_required_http_401">需要登入 (HTTP 401)</string>
+    <string name="access_denied_http_403">存取被拒 (HTTP 403)</string>
+    <string name="too_many_requests_http_429">要求過多 (HTTP 429)</string>
+    <string name="noisy_place">吵雜環境</string>
+    <string name="commute_or_kitchen_quiet_parts_come">通勤或廚房：安靜片段會變得清晰</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">直播串流持續落後</string>
+    <string name="the_connection_is_too_slow_to">連線速度過慢，無法跟上此直播串流。請嘗試較低的畫質或更快的網路。</string>
+    <string name="looking_up_the_server_again">正在重新尋找伺服器</string>
+    <string name="the_streams_host_couldnt_be_resolved">系統 DNS 無法解析串流的主機。請在「設定 › 網路」中開啟替代 DNS（Cloudflare 1.1.1.1、Quad9 或 Google，僅在系統 DNS 失敗時使用），然後重試。</string>
+    <string name="connection_timed_out_reconnecting">連線逾時 — 正在重新連線</string>
+    <string name="connection_lost_reconnecting">連線中斷 — 正在重新連線</string>
+    <string name="connection_problem">連線發生問題</string>
+    <string name="the_stream_couldnt_be_reached_after">嘗試 3 次後仍無法連線至串流。請檢查您的連線；若串流在其他地方可正常運作，可能是伺服器封鎖了此網路。</string>
+    <string name="protected_stream_drm">受保護的串流 (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">授權伺服器拒絕播放或此裝置無法解密串流。DRM 串流僅在使用您有權使用的授權 URL 或 ClearKey 金鑰時才能播放；Yumeiro 不會繞過 DRM。</string>
+    <string name="unsupported_stream_format">不支援的串流格式</string>
+    <string name="audio_output_stopped_restarting">音訊輸出停止 — 正在重新啟動</string>
+    <string name="audio_output_failed">音訊輸出失敗</string>
+    <string name="the_audio_couldnt_play_on_this">無法在此裝置的喇叭或耳機上播放音訊。請重新連接耳機或切換音訊輸出，然後重試。%1$s</string>
+    <string name="file_or_stream_not_found">找不到檔案或串流</string>
+    <string name="the_file_was_moved_or_deleted_2">檔案已被移動或刪除，或者串流連結已不存在。請重新掃描您的檔案或取得新的連結。%1$s</string>
+    <string name="cant_open_this_file">無法開啟此檔案</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro 沒有讀取此檔案的權限。請從檔案選擇器重新選取，或允許存取該資料夾。%1$s</string>
+    <string name="insecure_link_blocked">已封鎖不安全的連結</string>
+    <string name="this_stream_uses_plain_http_which">此串流使用明文 http，本裝置不允許使用。若提供者有提供 https 連結，請改用該連結。%1$s</string>
+    <string name="couldnt_seek_in_this_stream">無法在此串流中快轉</string>
+    <string name="the_server_cant_jump_to_that">伺服器無法跳轉至該位置。請從頭開始或嘗試其他來源。%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">播放器意外停止。請重試；若持續發生，請嘗試其他畫質或來源。%1$s</string>
+    <string name="unsupported_video_format">不支援的視訊格式</string>
+    <string name="this_devices_hardware_decoders_could_not">"此裝置的硬體解碼器無法播放此檔案，或者媒體串流已損毀。"</string>
+    <string name="try_another_quality_or_source">請嘗試其他畫質或來源。</string>
+    <string name="the_server_asked_for_authorization_add">伺服器要求授權。請在「串流 › 標頭與 DRM」下方新增提供者給您的 Cookie 或 Authorization 標頭。</string>
+    <string name="access_refused_fetching_a_fresh_link">拒絕存取 — 正在取得新連結</string>
+    <string name="stream_link_expired_refreshing">串流連結已過期 — 正在重新整理</string>
+    <string name="the_server_refused_the_stream_the">伺服器拒絕了此串流。連結權杖可能已過期、主機可能需要其專屬的 Referer / Origin / User-Agent / Cookie 標頭，或該串流僅限特定國家／地區。請取得新連結或在「串流 › 標頭與 DRM」下方新增標頭。Yumeiro 不會繞過地區封鎖或存取控制。</string>
+    <string name="stream_not_found_http">找不到串流 (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">串流已離線或其連結已過期。請取得新連結或重新整理播放清單。</string>
+    <string name="the_server_keeps_rate_limiting_this">伺服器持續對此串流進行速率限制。請在幾分鐘後重試。</string>
+    <string name="unavailable_in_your_region_http_451">您所在的地區無法使用 (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">基於法律或授權原因，提供者在此封鎖了此內容。Yumeiro 不會繞過地區限制。</string>
+    <string name="server_error_retrying">伺服器錯誤 %1$s — 正在重試</string>
+    <string name="server_error_http">伺服器錯誤 (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">串流伺服器持續發生錯誤。請稍後再試。</string>
+    <string name="the_server_answered_with_http_and">伺服器回應了 HTTP %1$s，且無法載入串流。</string>
+    <string name="switching_to_the_software_decoder">正在切換至軟體解碼器</string>
+    <string name="set_video_decoder_to_software_in">請在「設定 › 畫質與播放」中將視訊解碼器設為軟體，或嘗試其他畫質或來源。</string>
+</resources>

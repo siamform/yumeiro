@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Arabic as used in Saudi Arabia and the Gulf (ar-SA). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_name">أكمل المشاهدة</string>
-    <string name="widget_description">عد إلى آخر ما شاهدته</string>
-    <string name="widget_overline">أكمل المشاهدة</string>
-    <string name="widget_empty_title">لا يوجد ما تتابعه حالياً</string>
-    <string name="widget_empty_body">افتح Yumeiro وابدأ بالمشاهدة</string>
-    <string name="widget_resume">متابعة</string>
     <string name="processor_installed_build">المعالج %1$s · نسخة البناء: %2$s</string>
     <string name="check_for_updates">تحديث التطبيق</string>
     <string name="check_automatically">تحديث تلقائي</string>
@@ -21,7 +15,6 @@
     <string name="presets">أوضاع جاهزة</string>
     <string name="enhancements">تحسينات</string>
     <string name="reset_to_flat">إعادة الضبط</string>
-    <string name="see_all">الكل</string>
     <string name="search_all_sources">البحث في كافة المصادر</string>
     <string name="browse_everything_on">تصفح الكل في %1$s</string>
     <string name="youre_all_caught_up_on">لقد شاهدت كل شيء في %1$s</string>
@@ -383,9 +376,6 @@
     <string name="installing_update">جاري تثبيت التحديث…</string>
     <string name="confirm_in_the_system_dialog_if">يرجى التأكيد في نافذة النظام إذا طلب Android ذلك.</string>
     <string name="yumeiro_is_now_v_open_it">تم تحديث Yumeiro إلى الإصدار v%1$s. افتحه للاطلاع على الجديد.</string>
-    <string name="about_the_play_protect_scan_app">"بخصوص رسالة «فحص التطبيق» من Play Protect: يعرضها Google لإصدارات التطبيقات التي لم يتم التحقق منها بعد، وهذا "</string>
-    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة هذه الصورة. إذا كانت مخزنة في السحابة فقط، يرجى تنزيلها على الهاتف أولاً.</string>
-    <string name="that_picture_is_too_large_to">حجم هذه الصورة كبير جدًا ولا يمكن فتحها على هذا الهاتف. اختر صورة أصغر.</string>
     <string name="verify_youre_human">يرجى التحقق من أنك إنسان</string>
     <string name="this_source_failed_trying_the_next">فشل هذا المصدر — جاري تجربة التالي</string>
     <string name="no_captions_in_this_video_load">لا تتوفر ترجمة — حمّل ملفًا أو ابحث عبر الإنترنت</string>
@@ -504,18 +494,6 @@
     <string name="redirect_url">رابط إعادة التوجيه</string>
     <string name="redirect_uri">معرّف الموارد لإعادة التوجيه</string>
     <string name="liked_songs">الأغاني المعجب بها</string>
-    <string name="try_another_source_while_the_site">جرّب مصدرًا آخر حتى يهدأ الموقع</string>
-    <string name="the_site_may_be_blocked_on">قد يكون الموقع محظورًا على هذه الشبكة — فعّل VPN أو أوقفه، أو جرّب شبكة أخرى</string>
-    <string name="retry_yumeiro_also_retries_automatically">أعد المحاولة — يعيد Yumeiro المحاولة تلقائيًا</string>
-    <string name="check_the_phones_date_time_are">تأكد من ضبط التاريخ والوقت في هاتفك بشكل صحيح</string>
-    <string name="the_sites_security_certificate_is_broken">شهادة أمان الموقع غير صالحة — جرّب مصدرًا آخر</string>
-    <string name="the_server_is_rate_limiting_wait">يفرض الخادم قيودًا على عدد الطلبات — انتظر دقيقة ثم أعد المحاولة</string>
-    <string name="turn_off_any_vpn_or_data">أوقف أي VPN أو خاصية توفير البيانات التي قد تحظر البث</string>
-    <string name="check_that_youre_online_wi_fi">تأكد من اتصالك بالإنترنت (Wi-Fi أو بيانات الجوال)</string>
-    <string name="your_device_cant_decode_this_format">جهازك لا يدعم فك ترميز هذا التنسيق — جرّب جودة أقل أو مصدرًا آخر</string>
-    <string name="open_it_in_an_external_player">افتحه باستخدام مشغل خارجي من القائمة ⋮</string>
-    <string name="retry_many_problems_are_temporary">أعد المحاولة — معظم المشكلات مؤقتة</string>
-    <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (انقر «البحث عن تحديث»)</string>
     <string name="good_afternoon">مساء الخير</string>
     <string name="youre_offline_showing_saved_content_2">أنت غير متصل بالإنترنت، يتم عرض المحتوى المحفوظ</string>
     <string name="youtube_says_this_video_isnt_available">يقول YouTube إن هذا الفيديو غير متاح في منطقتك. قد يكون مقصورًا على بعض البلدان، أو أن YouTube يقيّد هذه الشبكة. حاول لاحقًا أو استخدم شبكة أخرى</string>
@@ -525,15 +503,12 @@
     <string name="channel_you_watch">قناة تتابعها</string>
     <string name="from_your_searches">بناءً على عمليات بحثك</string>
     <string name="energy_boost">لزيادة الحماس</string>
-    <string name="couldnt_store_the_password_safely_on">تعذّر حفظ كلمة المرور بأمان على هذا الجهاز.</string>
-    <string name="failed_the_proxy_wants_a_login">فشل · يطلب الوكيل تسجيل الدخول (أو أن بيانات الدخول غير صحيحة).</string>
     <string name="system_dns_auto_bypass_for_blocked">DNS النظام · تجاوز تلقائي للمواقع المحجوبة</string>
     <string name="all_in_one_free_live_tv">بث مباشر مجاني وشامل: جميع البلدان، يتم فحصه يوميًا، مع إزالة القنوات المعطّلة</string>
     <string name="terabox_wants_you_to_confirm_youre">"يطلب TeraBox التحقق من أنك لست روبوتًا قبل عرض هذا الملف. "</string>
     <string name="do_teraboxs_check_on_this_page">أكمل فحص TeraBox في هذه الصفحة، ثم عد وشغّل الرابط مجددًا.</string>
     <string name="offline_showing_saved_catalog">أنت غير متصل — يتم عرض الفهرس المحفوظ (%1$s)</string>
     <string name="native_crash">عطل في النظام</string>
-    <string name="commute_or_kitchen_quiet_parts_come">أثناء التنقل أو في المطبخ: يتم رفع مستوى الأجزاء الهادئة تلقائيًا</string>
     <string name="scaled_by_yumeiro_uses_less_gpu">تغيير الحجم بواسطة Yumeiro (استهلاك أقل لـ GPU، نفس البيانات)</string>
     <string name="studio_master_lossless_files_play_bit">تُشغَّل ملفات الاستوديو الأصلية (Lossless) بدقة بت-لبت</string>
     <string name="brings_out_detail_and_texture_edges">يُبرز التفاصيل والملمس: تصبح الحواف أكثر حدة وتكتسب الدرجات المتوسطة قليلاً من التباين واللون. 0 يعني الفيديو كما هو.</string>
@@ -573,7 +548,6 @@
     <string name="this_phone_cant_decode_this_videos">لا يمكن لهذا الهاتف فك ترميز تنسيق هذا الفيديو. قد يعمل في تطبيق آخر أو بعد تحويله إلى MP4.</string>
     <string name="make_another">إنشاء آخر</string>
     <string name="notifications_new">الإشعارات: %1$s جديدة</string>
-    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح/الداكن للجهاز</string>
     <string name="your_mixes_live_here">مزيجاتك هنا</string>
     <string name="watch_and_listen_without_internet">شاهد واستمع بدون اتصال بالإنترنت</string>
     <string name="failed">تعذّر · %1$s</string>
@@ -618,11 +592,6 @@
     <string name="your_data_is_here_you_can">تم نقل بياناتك بنجاح. يمكنك الآن إزالة تطبيق Yumeiro Beta القديم. ستُحذف معه الملفات التي تم تنزيلها داخله.</string>
     <string name="novel_sources_help_formats">تأتي مصادر الروايات من قائمة إضافات LNReader (plugins.min.json) أو مصادر كتب Legado (JSON). أضف قائمة باستخدام زر +، ثم ثبّت المصادر التي تريدها. تظهر هنا أيضًا مصادر روايات Sora وMangayomi المثبتة في قسم المصادر. المصادر من صنع مطورين آخرين، وYumeiro يقوم بتشغيلها فقط.</string>
     <string name="novel_empty_formats">أضف قائمة إضافات LNReader أو مصادر كتب Legado، ثم ثبّت مصدرًا. تظهر هنا أيضًا مصادر روايات Sora وMangayomi من المصادر. لا يتضمن Yumeiro أي مصدر للروايات.</string>
-    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
-    <string name="lp_languages">اللغات</string>
-    <string name="lp_by_country">حسب البلد</string>
-    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
-    <string name="lp_search_country">ابحث عن البلدان</string>
     <string name="lp_all_languages">كل اللغات</string>
     <string name="lp_more_languages">لغات أخرى…</string>
     <string name="st_translate_into">ترجم إلى</string>

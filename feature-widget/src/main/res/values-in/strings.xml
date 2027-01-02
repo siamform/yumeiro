@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-in). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Lanjutkan hal terakhir yang Anda tonton</string>
+    <string name="widget_overline">LANJUTKAN MENONTON</string>
+    <string name="widget_empty_title">Belum ada yang dilanjutkan</string>
+    <string name="widget_empty_body">Buka Yumeiro dan mulai sesuatu</string>
+    <string name="widget_hidden">Disembunyikan saat mode penyamaran atau kunci aplikasi aktif</string>
+</resources>

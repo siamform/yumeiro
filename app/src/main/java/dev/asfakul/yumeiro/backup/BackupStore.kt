@@ -89,7 +89,7 @@ object BackupStore {
             folderUri(c) != null -> saveToTree(c, folderUri(c)!!, name, sections, kind, password)
             Build.VERSION.SDK_INT >= 29 -> saveToDownloads(c, name, sections, kind, password)
             !legacyNeedsPermission(c) -> saveToFile(c, File(legacyDir().apply { mkdirs() }, name), sections, kind, Where.LEGACY, password)
-            else -> saveToFile(c, File(appDir(c)?.apply { mkdirs() } ?: error("No storage available"), name), sections, kind, Where.APP, password)
+            else -> saveToFile(c, File(appDir(c)?.apply { mkdirs() } ?: error(tr(R.string.bk_no_storage, "No storage available")), name), sections, kind, Where.APP, password)
         }
         if (kind != "auto") BackupMeta.recordBackup(c)
         BackupMeta.track(c, item)
@@ -106,9 +106,9 @@ object BackupStore {
 
     private suspend fun saveToTree(c: Context, tree: Uri, name: String, sections: Set<Backup.Section>, kind: String, password: CharArray?): Item {
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val doc = DocumentsContract.createDocument(c.contentResolver, parent, if (password != null) MIME_LOCKED else MIME, name) ?: error("Couldn't create a file in that folder")
+        val doc = DocumentsContract.createDocument(c.contentResolver, parent, if (password != null) MIME_LOCKED else MIME, name) ?: error(tr(R.string.bk_create_file, "Couldn't create a file in that folder"))
         try {
-            val out = c.contentResolver.openOutputStream(doc, "wt") ?: error("Couldn't write to that folder")
+            val out = c.contentResolver.openOutputStream(doc, "wt") ?: error(tr(R.string.bk_write_folder, "Couldn't write to that folder"))
             val s = Backup.export(c, out, sections, kind, password)
             return Item(doc, name, s.bytes, System.currentTimeMillis(), Where.FOLDER)
         } catch (t: Throwable) { runCatching { DocumentsContract.deleteDocument(c.contentResolver, doc) }; throw t }
@@ -122,9 +122,9 @@ object BackupStore {
             put(MediaStore.MediaColumns.RELATIVE_PATH, "$RELATIVE/")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val uri = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("Couldn't save to Downloads")
+        val uri = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error(tr(R.string.bk_save_downloads, "Couldn't save to Downloads"))
         try {
-            val out = c.contentResolver.openOutputStream(uri, "wt") ?: error("Couldn't save to Downloads")
+            val out = c.contentResolver.openOutputStream(uri, "wt") ?: error(tr(R.string.bk_save_downloads, "Couldn't save to Downloads"))
             val s = Backup.export(c, out, sections, kind, password)
             c.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
             return Item(uri, name, s.bytes, System.currentTimeMillis(), Where.DOWNLOADS)
@@ -135,7 +135,7 @@ object BackupStore {
         val tmp = File(f.parentFile, f.name + ".part")
         try {
             val s = Backup.export(c, tmp.outputStream(), sections, kind, password)
-            if (!tmp.renameTo(f)) error("Couldn't save the backup")
+            if (!tmp.renameTo(f)) error(tr(R.string.bk_save_failed, "Couldn't save the backup"))
             return Item(Uri.fromFile(f), f.name, s.bytes, f.lastModified(), where)
         } finally { tmp.delete() }
     }

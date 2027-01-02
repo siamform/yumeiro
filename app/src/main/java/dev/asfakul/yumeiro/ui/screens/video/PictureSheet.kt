@@ -121,8 +121,8 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
             confirmReset = false
             PictureLook.resetAll(d.context); d.perTitle = false; d.preview(PictureLook.Profile())
             onRebuild(); onPreview()
-        }) { Text(stringResource(R.string.reset)) } },
-        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+        }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset)) } },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -247,7 +247,7 @@ internal fun MotionSmoothing(d: PictureDraft, onRebuild: () -> Unit) {
             Pill(interpLabel(i), "fluid_interp_${i.name}", i == d.profile.interp) { d.commit(d.profile.copy(interp = i)); onRebuild() }
         }
     }
-    val target = fm.videoTarget(d.profile.interp, screen, heat, fm.lowEndDevice)
+    val target = fm.videoTarget(d.profile.interp.smoothing, screen, heat != HeatGuard.Level.COOL, fm.lowEndDevice)
     Text(
         when {
             d.profile.interp == PictureLook.Interp.OFF -> tr(R.string.r41_interp_off_desc, "Frames as the video has them (24 or 30 a second for most anime).")
@@ -380,6 +380,6 @@ internal fun ValueSlider(
 private fun ResetDot(enabled: Boolean, tag: String, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) {
-        Text(stringResource(R.string.reset), color = if (enabled) p.accent else p.textSecondary.copy(alpha = 0.4f), style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset), color = if (enabled) p.accent else p.textSecondary.copy(alpha = 0.4f), style = MaterialTheme.typography.labelMedium)
     }
 }

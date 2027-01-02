@@ -155,7 +155,7 @@ fun VaultSaveDialog(draft: VaultDraft, onDismiss: () -> Unit, onSaved: (String) 
                 }
             }, modifier = Modifier.testTag("vault_save_confirm")) { Text(if (saving) "Saving…" else "Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving, modifier = Modifier.testTag("vault_save_cancel")) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !saving, modifier = Modifier.testTag("vault_save_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -246,7 +246,7 @@ fun VaultScreen(onBack: () -> Unit) {
             onDismissRequest = { renaming = null }, title = { Text(stringResource(R.string.rename)) },
             text = { OutlinedTextField(t, { t = it.take(160) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("vault_rename_field")) },
             confirmButton = { TextButton(enabled = t.isNotBlank(), onClick = { renaming = null; scope.launch { VaultStore.rename(context, e.id, t) } }, modifier = Modifier.testTag("vault_rename_confirm")) { Text(stringResource(R.string.rename)) } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     deleting?.let { e ->
@@ -254,7 +254,7 @@ fun VaultScreen(onBack: () -> Unit) {
             onDismissRequest = { deleting = null }, title = { Text(stringResource(R.string.delete_3, e.title)) },
             text = { Text(stringResource(R.string.the_title_and_its_saved_links)) },
             confirmButton = { TextButton(onClick = { deleting = null; if (openId == e.id) openId = null; scope.launch { VaultStore.delete(context, e.id) } }, modifier = Modifier.testTag("vault_delete_confirm")) { Text(stringResource(R.string.delete)) } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 }

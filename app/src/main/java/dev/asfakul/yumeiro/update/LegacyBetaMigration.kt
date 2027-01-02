@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -62,7 +64,7 @@ object LegacyBetaMigration {
         val app = context.applicationContext
         val tmp = File(app.cacheDir, "legacy-beta-migration.zip")
         try {
-            (app.contentResolver.openInputStream(exportUri) ?: error("The old Yumeiro Beta app didn't answer")).use { input ->
+            (app.contentResolver.openInputStream(exportUri) ?: error(tr(R.string.up_old_beta_silent, "The old Yumeiro Beta app didn't answer"))).use { input ->
                 tmp.outputStream().use { input.copyTo(it) }
             }
             val n = Backup.stage(app, { tmp.inputStream() }, Backup.Section.entries.toSet() - Backup.Section.SECRETS)

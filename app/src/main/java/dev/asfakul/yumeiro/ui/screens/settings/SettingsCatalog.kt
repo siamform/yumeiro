@@ -61,7 +61,7 @@ object SettingsCatalog {
             listOf("stats", "streak", "activity", "totals", "milestones", "insights", "wrapped", "top artists"), route = "stats"),
         APPEARANCE(Group.PROFILE, tr(R.string.look_feel, "Look & feel"), tr(R.string.theme_accent_colour_time_of_day, "Theme, accent colour, time-of-day colours, pure black, backdrop"),
             listOf("theme", "dark", "light", "amoled", "colour", "color", "accent", "ambient", "appearance", "logo", "provider logo", "icon", "seasonal", "christmas", "winter", "snow", "holiday"),
-            settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"),
+            settings = listOf(tr(R.string.pure_black_amoled, "Pure black (AMOLED)"), tr(R.string.ambient_colour_from_artwork, "Ambient colour from artwork"), tr(R.string.compact_text_and_corners, "Compact text and corners"), tr(R.string.japanese_accents, "Japanese accents"), tr(R.string.backdrop, "Backdrop"), tr(dev.asfakul.yumeiro.designsystem.R.string.your_photo, "Your photo"), tr(R.string.intensity, "Intensity"),
                 // r41 items 62 / 64 / 61: glass, poster colours, smoothness.
                 tr(R.string.r41_poster_colours, "Poster colours"), tr(R.string.r41_glass, "Glass"), tr(R.string.r41_smoothness, "Smoothness"), tr(R.string.r41_jank_detector, "Jank detector"),
                 tr(R.string.r72_raw_titles, "Show raw title names as given"),
@@ -116,7 +116,7 @@ object SettingsCatalog {
                 "kbps", "bitrate", "data saver", "320", "lyrics", "lrclib", "scrobble", "gapless", "cache", "offline songs", "queue", "swipe", "play next"),
             settings = listOf(tr(R.string.audio_quality, "Audio quality"), tr(R.string.equalizer_sound_effects, "Equalizer & sound effects"), tr(R.string.find_lyrics_online, "Find lyrics online"), tr(R.string.last_fm_scrobbling, "Last.fm scrobbling"), tr(R.string.ym_cache_toggle, "Cache played songs for offline"), tr(R.string.fb_swipe_left, "Swipe left on a queued song"), tr(R.string.fb_swipe_right, "Swipe right on a queued song"))),
 
-        DOWNLOADS(Group.DOWNLOADS, tr(R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
+        DOWNLOADS(Group.DOWNLOADS, tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), tr(R.string.quality_folders_clean_up_and_private, "Quality, folders, clean-up and Private downloads"),
             listOf("offline", "storage", "quality", "delete", "save", "1dm", "adm", "download manager", "external", "private", "vault", "hidden downloads", "speed", "connections", "segments", "fast"),
             settings = listOf(tr(R.string.ask_before_each_download, "Ask before each download"), tr(R.string.permanent_by_default, "Permanent by default"), tr(R.string.save_youtube_and_link_downloads_to, "Save YouTube and link downloads to phone"), tr(R.string.show_tips_on_the_downloads_page, "Show tips on the Downloads page"),
                 tr(R.string.hide_the_private_entry, "Hide the Private entry"), tr(R.string.download_connections, "Connections per download"),

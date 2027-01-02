@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-ko). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">최근 시청하던 콘텐츠를 이어서 보세요</string>
+    <string name="widget_overline">이어보기</string>
+    <string name="widget_empty_title">이어볼 콘텐츠가 없습니다</string>
+    <string name="widget_empty_body">Yumeiro를 열고 시청을 시작하세요</string>
+    <string name="widget_hidden">시크릿 모드 또는 앱 잠금이 켜져 있는 동안 숨겨짐</string>
+</resources>

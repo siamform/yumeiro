@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * OL-5: saves the subtitles picked in the download popup next to the finished video
@@ -53,7 +54,7 @@ object SubtitleSaver {
                 if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
                 val len = r.body.contentLength()
                 if (len > MAX_BYTES) throw java.io.IOException("subtitle too large")
-                r.body.bytes()
+                r.body.bytesAtMost(MAX_BYTES)
             }
             if (bytes.isEmpty() || bytes.size > MAX_BYTES) return@runCatching
             val head = String(bytes, 0, minOf(bytes.size, 64), Charsets.UTF_8)

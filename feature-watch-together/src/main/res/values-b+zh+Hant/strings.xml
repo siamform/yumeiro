@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-16: WatchTogether's text (values-b+zh+Hant). Moved from app/src/main/res as it was; edit it here. watch_connecting is app's "connecting" (still used by WireGuard). -->
+<resources>
+    <string name="yumeiro_room">Yumeiro 房間</string>
+    <string name="watch_connecting">連線中…</string>
+    <string name="cant_reach_the_room">無法連線至房間</string>
+    <string name="the_room_closed">房間已關閉</string>
+    <string name="install_to_follow_room">安裝「%1$s」以跟隨此房間</string>
+    <string name="couldnt_open_title">無法開啟 %1$s</string>
+    <string name="couldnt_start_room">無法建立房間。請檢查網路後重試。</string>
+    <string name="no_room_with_code">沒有此代碼的房間。請檢查代碼，或索取新代碼。</string>
+    <string name="room_full_or_busy">房間已滿（8 人）或忙碌。請稍後再試。</string>
+    <string name="you_name">%1$s（你）</string>
+</resources>

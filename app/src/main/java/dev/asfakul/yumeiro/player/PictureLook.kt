@@ -92,7 +92,13 @@ object PictureLook {
     enum class Precision { FULL, HALF }
 
     /** r41 item 61: player frame interpolation (Fluid Motion). Off by default: no "soap-opera" look unless picked. */
-    enum class Interp(val label: String) { OFF("Off"), AUTO("Auto"), FPS60("60 fps"), FPS120("120 fps") }
+    /** [smoothing]: the same choice in the words of `FluidMotion.videoTarget` (restructure P2-22a). */
+    enum class Interp(val label: String, val smoothing: dev.asfakul.yumeiro.ui.motion.FluidMotion.Smoothing) {
+        OFF("Off", dev.asfakul.yumeiro.ui.motion.FluidMotion.Smoothing.OFF),
+        AUTO("Auto", dev.asfakul.yumeiro.ui.motion.FluidMotion.Smoothing.AUTO),
+        FPS60("60 fps", dev.asfakul.yumeiro.ui.motion.FluidMotion.Smoothing.FPS60),
+        FPS120("120 fps", dev.asfakul.yumeiro.ui.motion.FluidMotion.Smoothing.FPS120),
+    }
 
     /** r41 item 61: how much of the in-between blend is used. */
     enum class Intensity(val label: String, val strength: Float) { LOW("Low", 0.35f), MEDIUM("Medium", 0.65f), HIGH("High", 1f) }

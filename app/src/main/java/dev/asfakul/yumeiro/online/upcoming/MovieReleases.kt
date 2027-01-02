@@ -15,6 +15,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.time.LocalDate
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * H-9a (owner item 9): Upcoming → Movies by country. Simkl's movie calendar has no country, and TVmaze has no
@@ -127,7 +128,7 @@ object MovieReleases {
             if (attempt > 0) Thread.sleep(pauseMs)
             try {
                 client.newCall(req).execute().use { r ->
-                    if (r.isSuccessful) return r.body.string()
+                    if (r.isSuccessful) return r.body.stringAtMost()
                     val e = java.io.IOException("HTTP ${r.code}")
                     if (r.code != 429 && r.code < 500) throw e
                     last = e

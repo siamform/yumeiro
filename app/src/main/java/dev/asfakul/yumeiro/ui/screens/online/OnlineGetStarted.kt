@@ -123,8 +123,12 @@ internal fun GetStarted(onOpenMarket: () -> Unit, onAddManually: () -> Unit) {
             OnlineRepository.clearCaches()
             installing = false
             if (failed.isEmpty()) AppMessages.success(context, trPlural(R.plurals.installed_extensions, ok, "Installed %1\$d extension", "Installed %1\$d extensions", ok))
-            else if (ok > 0) AppMessages.error(context, "Installed $ok of ${list.size}. Skipped ${failed.size}: ${failed.first()}${if (failed.size > 1) " (+${failed.size - 1} more)" else ""}")
-            else AppMessages.error(context, "Couldn't add ${failed.first()}${if (failed.size > 1) " (+${failed.size - 1} more)" else ""}")
+            else {
+                // UI-03: the first failure, with the count of the others.
+                val first = if (failed.size > 1) tr(R.string.name_and_more, "%1\$s (+%2\$d more)", failed.first(), failed.size - 1) else failed.first()
+                if (ok > 0) AppMessages.error(context, tr(R.string.installed_of_skipped, "Installed %1\$d of %2\$d. Skipped %3\$d: %4\$s", ok, list.size, failed.size, first))
+                else AppMessages.error(context, tr(R.string.couldnt_add_x, "Couldn't add %1\$s", first))
+            }
         }
     }
 

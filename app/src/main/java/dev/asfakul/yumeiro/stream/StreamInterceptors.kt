@@ -16,23 +16,30 @@ import java.util.concurrent.ConcurrentHashMap
  * answer 401/403. A stream registered here plays through a client with those interceptors.
  */
 object StreamInterceptors {
-    private val byUrl = ConcurrentHashMap<String, List<Interceptor>>()
+    /** Most recently used last. ST-05 (prompt 031): the old trim took "the first keys" of a ConcurrentHashMap, which has
+     *  no order, so the URL just registered could be the one dropped; now the least recently used go first. */
+    private val byUrl = object : LinkedHashMap<String, List<Interceptor>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Interceptor>>?): Boolean =
+            (size > MAX).also { if (it) eldest?.key?.let { k -> clients.remove(k) } }
+    }
     private val clients = ConcurrentHashMap<String, OkHttpClient>()
+    internal const val MAX = 24
 
     fun register(url: String, interceptors: List<Interceptor>) {
-        if (interceptors.isEmpty()) { byUrl.remove(url); clients.remove(url); return }
-        byUrl[url] = interceptors; clients.remove(url)
-        // Keep the map small: only the latest streams matter.
-        if (byUrl.size > 24) byUrl.keys.take(byUrl.size - 24).forEach { byUrl.remove(it); clients.remove(it) }
+        synchronized(byUrl) {
+            clients.remove(url)
+            if (interceptors.isEmpty()) byUrl.remove(url) else byUrl[url] = interceptors
+        }
     }
 
-    fun has(url: String?): Boolean = url != null && byUrl.containsKey(url)
+    /** A plain check: it does not count as use, so it never changes which stream goes first. */
+    fun has(url: String?): Boolean = url != null && synchronized(byUrl) { byUrl.containsKey(url) }
 
     /** Client for [url]: the app client plus the stream's interceptors, or [base] when none. */
     fun clientFor(url: String?, base: OkHttpClient): OkHttpClient {
-        val list = url?.let { byUrl[it] } ?: return base
+        val list = url?.let { synchronized(byUrl) { byUrl[it] } } ?: return base
         return clients.getOrPut(url) { base.newBuilder().apply { list.forEach { addInterceptor(it) } }.build() }
     }
 
-    internal fun clear() { byUrl.clear(); clients.clear() }
+    internal fun clear() { synchronized(byUrl) { byUrl.clear(); clients.clear() } }
 }

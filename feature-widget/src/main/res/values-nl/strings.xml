@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-nl). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Ga direct terug naar wat je laatst hebt bekeken</string>
+    <string name="widget_overline">VERDERKIJKEN</string>
+    <string name="widget_empty_title">Nog niets om verder te kijken</string>
+    <string name="widget_empty_body">Open Yumeiro en start een video</string>
+    <string name="widget_hidden">Verborgen tijdens incognito of als de appvergrendeling aan staat</string>
+</resources>

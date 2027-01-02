@@ -213,7 +213,7 @@ fun MTTopBar(
                     placeholder = {
                         Text(stringResource(R.string.search_songs_videos_artists), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                     },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search), tint = SpotifyGreen) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(dev.asfakul.yumeiro.designsystem.R.string.search), tint = SpotifyGreen) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             Box(
@@ -222,7 +222,7 @@ fun MTTopBar(
                                     .clickable(role = Role.Button) { onSearchQueryChange("") }
                                     .testTag("search_clear_button"),
                                 contentAlignment = Alignment.Center
-                            ) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear_search), tint = TextSecondary) }
+                            ) { Icon(Icons.Default.Close, contentDescription = stringResource(dev.asfakul.yumeiro.designsystem.R.string.clear_search), tint = TextSecondary) }
                         }
                     },
                     singleLine = true,
@@ -241,7 +241,7 @@ fun MTTopBar(
                 Spacer(Modifier.width(10.dp))
                 GlassIconButton(
                     icon = Icons.Default.Close,
-                    contentDescription = tr(R.string.close_search, "Close search"),
+                    contentDescription = tr(dev.asfakul.yumeiro.designsystem.R.string.close_search, "Close search"),
                     onClick = { isSearchExpanded = false; committed = ""; onSearchQueryChange("") },
                     modifier = Modifier.testTag("search_close_button")
                 )

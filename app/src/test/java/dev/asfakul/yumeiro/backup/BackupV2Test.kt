@@ -4,13 +4,13 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import dev.asfakul.yumeiro.cache.DataCache
-import dev.asfakul.yumeiro.cache.ImageCacheSize
 import dev.asfakul.yumeiro.cache.OnlineCodec
 import dev.asfakul.yumeiro.online.OnlineDetail
 import dev.asfakul.yumeiro.online.OnlineEpisode
 import dev.asfakul.yumeiro.online.OnlineItem
 import dev.asfakul.yumeiro.online.OnlineKind
 import dev.asfakul.yumeiro.online.OnlineRow
+import dev.asfakul.yumeiro.performance.ImageCacheSize
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,7 +52,7 @@ class BackupV2Test {
         assertFalse(Backup.prefIncluded("mt_updater"))
         assertFalse(Backup.prefIncluded("online_secrets"))
         assertFalse(Backup.prefIncluded(BackupMeta.PREFS))
-        assertTrue(Backup.prefIncluded("player"))
+        assertTrue(Backup.prefIncluded("mt_player"))
     }
 
     @Test fun typedPrefsRoundTrip() {
@@ -71,7 +71,7 @@ class BackupV2Test {
     }
 
     @Test fun exportStageApplyRestoresSettingsAndFiles() = runBlocking {
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).putBoolean("pip", true).commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).putBoolean("pip", true).commit()
         File(ctx.filesDir, "online_history.json").writeText("""[{"a":1},{"a":2}]""")
         File(ctx.filesDir, "extensions").mkdirs()
         File(ctx.filesDir, "extensions/state.json").writeText("""{"installed":[{"name":"X","sourceUrl":"https://e/x.cs3"}],"repos":[]}""")
@@ -88,7 +88,7 @@ class BackupV2Test {
         assertEquals(2, info.counts.optInt("history"))
 
         // The phone changes after the backup.
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 100).putString("junk", "y").commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 100).putString("junk", "y").commit()
         File(ctx.filesDir, "online_history.json").writeText("[]")
 
         Backup.stage(ctx, { bytes.inputStream() }, info.sections)
@@ -96,7 +96,7 @@ class BackupV2Test {
         assertTrue(PendingRestore.applyIfAny(ctx))
         assertFalse(PendingRestore.hasPending(ctx))
 
-        val p = ctx.getSharedPreferences("player", Context.MODE_PRIVATE)
+        val p = ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE)
         assertEquals(150, p.getInt("speed", 0))
         assertTrue(p.getBoolean("pip", false))
         assertNull(p.getString("junk", null))
@@ -106,16 +106,16 @@ class BackupV2Test {
     }
 
     @Test fun restoreOnlyTakesChosenSections() = runBlocking {
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).commit()
         File(ctx.filesDir, "online_history.json").writeText("[1]")
         val out = ByteArrayOutputStream()
         Backup.export(ctx, out, Backup.Section.entries.toSet())
         val bytes = out.toByteArray()
         File(ctx.filesDir, "online_history.json").writeText("[1,2,3]")
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 90).commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 90).commit()
         Backup.stage(ctx, { bytes.inputStream() }, setOf(Backup.Section.SETTINGS))
         PendingRestore.applyIfAny(ctx)
-        assertEquals(150, ctx.getSharedPreferences("player", Context.MODE_PRIVATE).getInt("speed", 0))
+        assertEquals(150, ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).getInt("speed", 0))
         assertEquals("[1,2,3]", File(ctx.filesDir, "online_history.json").readText())
     }
 
@@ -133,21 +133,21 @@ class BackupV2Test {
 
     @Test fun historyResetKeepsSettings() {
         File(ctx.filesDir, "online_history.json").writeText("[1]")
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).commit()
         ctx.getSharedPreferences("search_recent", Context.MODE_PRIVATE).edit().putString("q", "x").commit()
         ResetCenter.stage(ctx, setOf(ResetCenter.Scope.HISTORY))
         assertTrue(PendingRestore.applyIfAny(ctx))
         assertFalse(File(ctx.filesDir, "online_history.json").exists())
         assertTrue(ctx.getSharedPreferences("search_recent", Context.MODE_PRIVATE).all.isEmpty())
-        assertEquals(150, ctx.getSharedPreferences("player", Context.MODE_PRIVATE).getInt("speed", 0))
+        assertEquals(150, ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).getInt("speed", 0))
     }
 
     @Test fun settingsResetKeepsLibraryAndDeviceState() {
-        ctx.getSharedPreferences("player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).commit()
+        ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).edit().clear().putInt("speed", 150).commit()
         ctx.getSharedPreferences("mt_updater", Context.MODE_PRIVATE).edit().putString("k", "v").commit()
         ResetCenter.stage(ctx, setOf(ResetCenter.Scope.SETTINGS))
         PendingRestore.applyIfAny(ctx)
-        assertEquals(0, ctx.getSharedPreferences("player", Context.MODE_PRIVATE).getInt("speed", 0))
+        assertEquals(0, ctx.getSharedPreferences("mt_player", Context.MODE_PRIVATE).getInt("speed", 0))
         assertEquals("v", ctx.getSharedPreferences("mt_updater", Context.MODE_PRIVATE).getString("k", null))
     }
 

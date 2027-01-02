@@ -294,7 +294,7 @@ fun TelegramHome(onBack: () -> Unit) {
                     AppMessages.info(context, TelegramHomeWords.imported(r.added, r.duplicates, r.bad, r.overLimit))
                 }, enabled = text.isNotBlank(), modifier = Modifier.testTag("site_import_confirm")) { Text(stringResource(R.string.add)) }
             },
-            dismissButton = { TextButton(onClick = { importing = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { importing = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 
@@ -306,7 +306,7 @@ fun TelegramHome(onBack: () -> Unit) {
             title = { Text(stringResource(R.string.rename_channel)) },
             text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("site_rename_field")) },
             confirmButton = { TextButton(onClick = { SavedSites.rename(context, site.url, name); renaming = null }) { Text(stringResource(R.string.save)) } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 
@@ -413,7 +413,7 @@ fun TelegramHome(onBack: () -> Unit) {
                                 items(SavedSites.ordered(sites).take(4), key = { "h_" + it.url }) { site ->
                                     SiteRow(site, onOpen = { openUrl = site.url }, onRename = { renaming = site }, onRemove = { SavedSites.remove(context, site.url) }, onPin = { SavedSites.setPinned(context, site.url, !site.pinned) }, onMove = null)
                                 }
-                                if (sites.size > 4) item("ch_all") { TextButton(onClick = { tab = 2 }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_all_channels")) { Text(tr(R.string.see_all, "See all")) } }
+                                if (sites.size > 4) item("ch_all") { TextButton(onClick = { tab = 2 }, modifier = Modifier.heightIn(min = 48.dp).testTag("tg_home_all_channels")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.see_all, "See all")) } }
                             }
                         }
                     }
@@ -625,12 +625,13 @@ internal fun TelegramUserSheet(
                     if (ok) {
                         runCatching { TgAccounts.afterSignOut(context) } // r53: an extra account's slot goes; the next one becomes default
                         AppMessages.info(context, tr(R.string.signed_out_of_telegram, "Signed out of Telegram")); onSignedOut()
+                    } else {
+                        AppMessages.error(context, tr(R.string.couldnt_sign_out_check_connection, "Couldn't sign out. Check the connection and try again."))
                     }
-                    else AppMessages.error(context, "Couldn't sign out. Check the connection and try again.")
                 }
             }, modifier = Modifier.testTag("tg_logout_confirm")) { Text(stringResource(R.string.sign_out)) }
         },
-        dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.surfaceContainerHigh, dragHandle = sheetDragHandle(), modifier = Modifier.testTag("tg_user_sheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {

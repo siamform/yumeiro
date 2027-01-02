@@ -7,10 +7,10 @@ package dev.asfakul.yumeiro.r72
 
 import dev.asfakul.yumeiro.backup.BackupCrypt
 import dev.asfakul.yumeiro.cloud.CloudCrypt
+import dev.asfakul.yumeiro.testing.SourceTree
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
@@ -33,8 +33,8 @@ class R72Pbkdf2Test {
     }
 
     @Test fun appCodeDoesNotAskThePlatformForPbkdf2() {
-        val root = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
-        val users = root.walk().filter { it.isFile && it.extension == "kt" }
+        // P2-9e (BUG-009 lesson): :app and every core and feature module (SourceTree).
+        val users = SourceTree.kotlinFiles().asSequence()
             .filter { f -> f.readLines().any { l -> "getInstance(\"PBKDF2WithHmacSHA256\")" in l && !l.trimStart().startsWith("//") } }
             .map { it.name }.toList()
         assertTrue("SecretKeyFactory PBKDF2WithHmacSHA256 is missing on Android 7: $users", users.isEmpty())

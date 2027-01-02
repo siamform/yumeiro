@@ -55,14 +55,14 @@ internal fun VaultUnlock(onDismiss: () -> Unit, onOpen: () -> Unit) {
     LaunchedEffect(Unit) {
         when {
             !device && !profile.hasPin -> {
-                AppMessages.error(context, "Set a screen lock on the phone, or a PIN for this profile (Settings → Profiles), to use Private")
+                AppMessages.error(context, tr(R.string.set_a_screen_lock_to_use_private, "Set a screen lock on the phone, or a PIN for this profile (Settings → Profiles), to use Private"))
                 onDismiss()
             }
             device -> bio()
         }
     }
     if (profile.hasPin) PinPadDialog(
-        title = tr(R.string.open_private, "Open Private"), subtitle = "Enter ${profile.name}'s PIN", error = error,
+        title = tr(R.string.open_private, "Open Private"), subtitle = tr(R.string.enter_profile_pin, "Enter %1\$s's PIN", profile.name), error = error,
         onBiometric = if (device) ({ bio() }) else null, onDismiss = onDismiss,
         onPin = { pin ->
             when (Profiles.checkPin(context, profile.id, pin)) {

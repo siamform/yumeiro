@@ -229,7 +229,7 @@ fun OnlineHistoryScreen(onBack: () -> Unit, onOpenTitle: (OnlineItem) -> Unit, t
                 removed(OnlineHistory.removeWhere(context) { it.key in keys }); exitSelect()
             }, modifier = Modifier.testTag("history_delete_selected_confirm")) { Text(stringResource(R.string.delete), color = ErrorColor) }
         },
-        dismissButton = { TextButton(onClick = { confirmSelected = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmSelected = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
     if (sheet) HistoryDeleteSheet(entries, adultOnly = showAdult, onDismiss = { sheet = false }) { r -> sheet = false; removed(r) }
     androidx.activity.compose.BackHandler(enabled = selecting) { exitSelect() }
@@ -379,7 +379,7 @@ private fun HistoryDeleteSheet(entries: List<OnlineHistory.Entry>, adultOnly: Bo
             if (allTypes.size > 1) HistoryFilterPills(stringResource(R.string.hx_by_type), allTypes, types, "history_type_") { types = it }
             if (n == 0) Text(stringResource(R.string.hx_nothing_in_range), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp).testTag("history_range_none"))
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) }
                 androidx.compose.material3.Button(
                     onClick = {
                         val keys = filter.pick(entries, now).map { it.key }.toHashSet()

@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.online.web
 
+import dev.asfakul.yumeiro.testing.SourceTree
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -13,7 +14,8 @@ class WebViewLoadUrlGuardTest {
     /** Guard: every loadUrl with headers goes through SafeWebView.loadUrl. */
     @Test fun noDirectLoadUrlWithHeadersInAppSources() {
         val twoArgs = Regex("""(^|[^.\w])(\w+\.)?loadUrl\([^()]*,""")
-        val hits = java.io.File("src/main/java").walkTopDown().filter { it.extension == "kt" && it.name != "SafeWebView.kt" }
+        // P2-9e (BUG-009 lesson): :app and every core and feature module (SourceTree).
+        val hits = SourceTree.kotlinFiles().asSequence().filter { it.name != "SafeWebView.kt" }
             .flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (twoArgs.containsMatchIn(l) && !l.contains("SafeWebView.loadUrl(") && !l.trimStart().startsWith("//") && !l.trimStart().startsWith("*")) "${f.path}:${i + 1}" else null } }
             .toList()
         assertEquals("WebView.loadUrl(url, headers) must go through SafeWebView.loadUrl: $hits", emptyList<String>(), hits)

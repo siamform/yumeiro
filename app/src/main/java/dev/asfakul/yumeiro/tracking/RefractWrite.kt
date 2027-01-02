@@ -35,7 +35,7 @@ object RefractWrite {
     }
 
     private fun logMovie(client: OkHttpClient, key: String, id: String) = check(RefractApi.call(client, RefractApi.req("/v1/history/movies", key)
-        .header("Idempotency-Key", java.util.UUID.randomUUID().toString())
+        .header("Idempotency-Key", RefractApi.movieLogKey(id))
         .post(JSONObject().put("movie_id", id).toString().toRequestBody(JSON)).build()).first)
 
     private fun logEpisodes(client: OkHttpClient, key: String, tmdb: Int, before: Int, progress: Int) {

@@ -46,15 +46,15 @@ object ReliabilityGuide {
                 cn("com.miui.securitycenter", "com.miui.powercenter.PowerSettings"),
             ))
             "samsung" in m -> Vendor("samsung", "Samsung (One UI)", listOf(
-                "Battery: choose Unrestricted for Yumeiro",
+                tr(R.string.rg_samsung_unrestricted, "Battery: choose Unrestricted for Yumeiro"),
                 tr(R.string.battery_background_usage_limits_remove_yumeiro, "Battery → Background usage limits: remove Yumeiro from Sleeping apps and Deep sleeping apps"),
-                "Optional: add Yumeiro to Never sleeping apps",
+                tr(R.string.rg_samsung_never_sleeping, "Optional: add Yumeiro to Never sleeping apps"),
             ), listOf(
                 cn("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"),
                 cn("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
                 cn("com.samsung.android.sm", "com.samsung.android.sm.ui.battery.BatteryActivity"),
             ))
-            "huawei" in m || "honor" in m -> Vendor("huawei", "Huawei and Honor (EMUI / MagicOS)", listOf(
+            "huawei" in m || "honor" in m -> Vendor("huawei", tr(R.string.rg_huawei, "Huawei and Honor (EMUI / MagicOS)"), listOf(
                 tr(R.string.app_launch_turn_off_manage_automatically, "App launch: turn off Manage automatically for Yumeiro"),
                 tr(R.string.in_the_box_that_opens_allow, "In the box that opens, allow Auto-launch, Secondary launch and Run in background"),
                 LOCK,
@@ -75,7 +75,7 @@ object ReliabilityGuide {
                 cn("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"),
                 cn("com.coloros.oppoguardelf", "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity"),
             ))
-            "vivo" in m || "iqoo" in m -> Vendor("vivo", "vivo and iQOO (Funtouch OS / OriginOS)", listOf(
+            "vivo" in m || "iqoo" in m -> Vendor("vivo", tr(R.string.rg_vivo, "vivo and iQOO (Funtouch OS / OriginOS)"), listOf(
                 tr(R.string.allow_autostart_for_yumeiro, "Allow Autostart for Yumeiro"),
                 tr(R.string.battery_background_power_consumption_allow_yumei, "Battery → Background power consumption: allow Yumeiro (High background power usage)"),
                 LOCK,
@@ -92,14 +92,14 @@ object ReliabilityGuide {
                 cn("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
                 cn("com.transsion.phonemaster", "com.transsion.phonemaster.MainActivity"),
             ))
-            "asus" in m -> Vendor("asus", "ASUS", listOf("Mobile Manager → Auto-start Manager: allow Yumeiro", "Power saver: leave Yumeiro out of auto-clean"), listOf(
+            "asus" in m -> Vendor("asus", "ASUS", listOf(tr(R.string.rg_asus_autostart, "Mobile Manager → Auto-start Manager: allow Yumeiro"), tr(R.string.rg_asus_power, "Power saver: leave Yumeiro out of auto-clean")), listOf(
                 cn("com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"),
                 cn("com.asus.mobilemanager", "com.asus.mobilemanager.powersaver.PowerSaverSettings"),
             ))
-            "nokia" in m || "hmd" in m -> Vendor("nokia", "Nokia (HMD)", listOf("Battery protection / Power saver exceptions: add Yumeiro"), listOf(
+            "nokia" in m || "hmd" in m -> Vendor("nokia", "Nokia (HMD)", listOf(tr(R.string.rg_nokia, "Battery protection / Power saver exceptions: add Yumeiro")), listOf(
                 cn("com.evenwell.powersaving.g3", "com.evenwell.powersaving.g3.exception.PowerSaverExceptionActivity"),
             ))
-            "meizu" in m -> Vendor("meizu", "Meizu (Flyme)", listOf("Allow Yumeiro to run in the background", LOCK), listOf(
+            "meizu" in m -> Vendor("meizu", "Meizu (Flyme)", listOf(tr(R.string.rg_meizu, "Allow Yumeiro to run in the background"), LOCK), listOf(
                 cn("com.meizu.safe", "com.meizu.safe.permission.SmartBGActivity"),
             ))
             else -> Vendor("android", "Android", emptyList(), emptyList())

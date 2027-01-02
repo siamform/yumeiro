@@ -115,7 +115,7 @@ private sealed interface ProviderHome {
  */
 /** One line about every extension's section state, for logs and device tests. */
 internal fun yumixDebugSummary(): String = YumixMemory.homes.entries.joinToString(", ") { (k, v) ->
-    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> tr(R.string.loading, "Loading"); ProviderHome.NeedsSetup -> "NeedsSetup" }
+    k + "=" + when (v) { is ProviderHome.Ready -> "Ready(${v.rows.size} rows, ${v.rows.sumOf { it.items.size }} items)"; is ProviderHome.Failed -> "Failed"; ProviderHome.Loading -> tr(dev.asfakul.yumeiro.designsystem.R.string.loading, "Loading"); ProviderHome.NeedsSetup -> "NeedsSetup" }
 }.ifEmpty { "(no sections)" } + " · explore ${YumixMemory.exploreShown.size}"
 
 /** H-5: the extensions the mixed feed ("All") uses right now, for device tests. */
@@ -1057,7 +1057,7 @@ private fun SearchOnlyCard(name: String, onSearch: () -> Unit) {
                 Text(name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(stringResource(R.string.search_only_source_find_titles_with), color = TextSecondary, fontSize = 12.sp)
             }
-            TextButton(onClick = onSearch) { Text(stringResource(R.string.search), color = SpotifyGreen) }
+            TextButton(onClick = onSearch) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.search), color = SpotifyGreen) }
         }
     }
 }

@@ -64,7 +64,7 @@ object StreamDownloadAsk {
             // Old path: start at once.
             when (val o = StreamDownload.enqueue(context, req, sourceUrl)) {
                 is StreamDownload.Outcome.Refused -> onRefused(o.message)
-                is StreamDownload.Outcome.Queued -> AppMessages.show(context, "Downloading \"${o.title}\"", AppMessages.Kind.INFO, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
+                is StreamDownload.Outcome.Queued -> AppMessages.show(context, tr(R.string.downloading, "Downloading %1\$s", "\"${o.title}\""), AppMessages.Kind.INFO, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
             }
             return
         }
@@ -140,7 +140,7 @@ object StreamDownloadAsk {
             offer = offer,
             // OWN-18: size for the picked quality, subtitles and format.
             facts = listOfNotNull(
-                when (req.resolvedFormat()) { StreamFormat.HLS -> tr(R.string.hls_stream, "HLS stream"); StreamFormat.DASH -> tr(R.string.dash_stream, "DASH stream"); else -> if (other) tr(R.string.file, "File") else tr(R.string.video_file, "Video file") },
+                when (req.resolvedFormat()) { StreamFormat.HLS -> tr(dev.asfakul.yumeiro.stream.model.R.string.hls_stream, "HLS stream"); StreamFormat.DASH -> tr(R.string.dash_stream, "DASH stream"); else -> if (other) tr(R.string.file, "File") else tr(R.string.video_file, "Video file") },
                 named.size.takeIf { it > 0 }?.let { "$it subtitle ${if (it == 1) "file" else "files"}" },
             ),
             sizeFor = { h ->

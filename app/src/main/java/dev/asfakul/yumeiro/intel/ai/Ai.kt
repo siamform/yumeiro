@@ -51,17 +51,17 @@ data class AiReply(val text: String, val model: String, val sources: List<AiSour
 
 /** What went wrong, in words the user can act on. */
 sealed class AiError(message: String) : Exception(message) {
-    class KeyRejected : AiError("The provider rejected this key. Check it in Settings → Yumeiro AI.")
-    class LimitReached : AiError("This key's free limit is used up for now. Try again later.")
-    class ModelGone(model: String) : AiError("The model \"$model\" isn't available any more. Pick another in Settings → Yumeiro AI.")
+    class KeyRejected : AiError(tr(R.string.ai_key_rejected, "The provider rejected this key. Check it in Settings → Yumeiro AI."))
+    class LimitReached : AiError(tr(R.string.ai_limit_reached, "This key's free limit is used up for now. Try again later."))
+    class ModelGone(model: String) : AiError(tr(R.string.ai_model_gone, "The model \"%1\$s\" isn't available any more. Pick another in Settings → Yumeiro AI.", model))
     /** R28 item 41: the provider is overloaded for this model (503 "high demand"); another model may answer. */
     class Busy : AiError(tr(R.string.ai_model_busy, "This model is busy right now. Try again in a moment."))
     /** The model answered with no text (a thinking model that used its whole allowance thinking, for one). */
     class EmptyAnswer : AiError(tr(R.string.ai_empty_answer, "The provider sent an empty answer."))
-    class Offline : AiError("Couldn't reach the AI provider. Check your connection.")
-    class NotSetUp : AiError("Add an AI key in Settings → Yumeiro AI to use this.")
+    class Offline : AiError(tr(R.string.ai_offline, "Couldn't reach the AI provider. Check your connection."))
+    class NotSetUp : AiError(tr(R.string.ai_not_set_up, "Add an AI key in Settings → Yumeiro AI to use this."))
     /** The conversation is longer than the model can read at once. */
-    class TooLong : AiError("This chat is longer than the model can read at once. Start a new chat, or Yumeiro will send only the latest messages.")
+    class TooLong : AiError(tr(R.string.ai_too_long, "This chat is longer than the model can read at once. Start a new chat, or Yumeiro will send only the latest messages."))
     class Failed(detail: String) : AiError(detail)
 }
 
@@ -77,31 +77,36 @@ interface AiProvider {
  * ones; all but Gemini speak the OpenAI-compatible Chat Completions API.
  */
 enum class AiPreset(
-    val code: String, val label: String, val base: String, val keyUrl: String, val note: String,
-    val webSearch: Boolean = false, val free: Boolean = true, val group: String = tr(R.string.free_tier, "Free tier"),
+    val code: String, private val labelText: () -> String, val base: String, val keyUrl: String, private val noteText: () -> String,
+    val webSearch: Boolean = false, val free: Boolean = true, private val groupText: () -> String = { tr(R.string.free_tier, "Free tier") },
 ) {
-    GEMINI("gemini", tr(R.string.google_gemini, "Google Gemini"), "https://generativelanguage.googleapis.com/v1beta", "https://aistudio.google.com/apikey",
-        tr(R.string.free_tier_google_may_use_free, "Free tier: Google may use free-tier prompts to improve its products."), webSearch = true),
-    GROQ("groq", "Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/keys",
-        tr(R.string.free_tier_with_per_minute_limits, "Free tier with per-minute limits. Very fast.")),
-    OPENROUTER("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/keys",
-        tr(R.string.free_models_end_in_free_their, "Free models end in \":free\"; their providers may log prompts.")),
-    CEREBRAS("cerebras", "Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai/",
-        tr(R.string.free_tier_with_daily_limits, "Free tier with daily limits.")),
-    MISTRAL("mistral", tr(R.string.mistral_ai, "Mistral AI"), "https://api.mistral.ai/v1", "https://console.mistral.ai/api-keys",
-        tr(R.string.free_experiment_plan_after_phone_verification, "Free \"Experiment\" plan after phone verification; prompts may be used for training on it.")),
-    CLOUDFLARE("cloudflare", tr(R.string.cloudflare_workers_ai, "Cloudflare Workers AI"), "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1", "https://dash.cloudflare.com/profile/api-tokens",
-        tr(R.string.free_daily_allowance_needs_your_account, "Free daily allowance. Needs your account ID and an API token with Workers AI access.")),
-    OPENAI("openai", tr(R.string.openai_gpt, "OpenAI (GPT)"), "https://api.openai.com/v1", "https://platform.openai.com/api-keys",
-        "Paid: needs credit on your OpenAI account.", free = false, group = "Paid"),
-    XAI("xai", "xAI (Grok)", "https://api.x.ai/v1", "https://console.x.ai/",
-        "Paid: needs credit on your xAI account.", free = false, group = "Paid"),
-    ANTHROPIC("anthropic", tr(R.string.anthropic_claude, "Anthropic (Claude)"), "https://api.anthropic.com/v1", "https://console.anthropic.com/settings/keys",
-        "Paid: needs credit on your Anthropic account.", free = false, group = "Paid"),
-    DEEPSEEK("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "https://platform.deepseek.com/api_keys",
-        "Paid, low cost: needs a small top-up.", free = false, group = "Paid"),
-    CUSTOM("custom", tr(R.string.custom_openai_compatible, "Custom (OpenAI-compatible)"), "", "",
-        "Any OpenAI-compatible server, such as Ollama on your network (http://<computer>:11434/v1).", group = "Your own server");
+    GEMINI("gemini", { tr(R.string.google_gemini, "Google Gemini") }, "https://generativelanguage.googleapis.com/v1beta", "https://aistudio.google.com/apikey",
+        { tr(R.string.free_tier_google_may_use_free, "Free tier: Google may use free-tier prompts to improve its products.") }, webSearch = true),
+    GROQ("groq", { "Groq" }, "https://api.groq.com/openai/v1", "https://console.groq.com/keys",
+        { tr(R.string.free_tier_with_per_minute_limits, "Free tier with per-minute limits. Very fast.") }),
+    OPENROUTER("openrouter", { "OpenRouter" }, "https://openrouter.ai/api/v1", "https://openrouter.ai/keys",
+        { tr(R.string.free_models_end_in_free_their, "Free models end in \":free\"; their providers may log prompts.") }),
+    CEREBRAS("cerebras", { "Cerebras" }, "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai/",
+        { tr(R.string.free_tier_with_daily_limits, "Free tier with daily limits.") }),
+    MISTRAL("mistral", { tr(R.string.mistral_ai, "Mistral AI") }, "https://api.mistral.ai/v1", "https://console.mistral.ai/api-keys",
+        { tr(R.string.free_experiment_plan_after_phone_verification, "Free \"Experiment\" plan after phone verification; prompts may be used for training on it.") }),
+    CLOUDFLARE("cloudflare", { tr(R.string.cloudflare_workers_ai, "Cloudflare Workers AI") }, "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1", "https://dash.cloudflare.com/profile/api-tokens",
+        { tr(R.string.free_daily_allowance_needs_your_account, "Free daily allowance. Needs your account ID and an API token with Workers AI access.") }),
+    OPENAI("openai", { tr(R.string.openai_gpt, "OpenAI (GPT)") }, "https://api.openai.com/v1", "https://platform.openai.com/api-keys",
+        { tr(R.string.ai_note_openai, "Paid: needs credit on your OpenAI account.") }, free = false, groupText = { tr(R.string.paid, "Paid") }),
+    XAI("xai", { "xAI (Grok)" }, "https://api.x.ai/v1", "https://console.x.ai/",
+        { tr(R.string.ai_note_xai, "Paid: needs credit on your xAI account.") }, free = false, groupText = { tr(R.string.paid, "Paid") }),
+    ANTHROPIC("anthropic", { tr(R.string.anthropic_claude, "Anthropic (Claude)") }, "https://api.anthropic.com/v1", "https://console.anthropic.com/settings/keys",
+        { tr(R.string.ai_note_anthropic, "Paid: needs credit on your Anthropic account.") }, free = false, groupText = { tr(R.string.paid, "Paid") }),
+    DEEPSEEK("deepseek", { "DeepSeek" }, "https://api.deepseek.com/v1", "https://platform.deepseek.com/api_keys",
+        { tr(R.string.ai_note_deepseek, "Paid, low cost: needs a small top-up.") }, free = false, groupText = { tr(R.string.paid, "Paid") }),
+    CUSTOM("custom", { tr(R.string.custom_openai_compatible, "Custom (OpenAI-compatible)") }, "", "",
+        { tr(R.string.ai_note_custom, "Any OpenAI-compatible server, such as Ollama on your network (http://<computer>:11434/v1).") }, groupText = { tr(R.string.ai_group_own_server, "Your own server") });
+
+    /** Read on each use so a language change shows at once (IN-01). */
+    val label: String get() = labelText()
+    val note: String get() = noteText()
+    val group: String get() = groupText()
 
     companion object { fun of(code: String?): AiPreset? = entries.firstOrNull { it.code == code } }
 }

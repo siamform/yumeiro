@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-vi). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Lỗi phát lại</string>
+    <string name="cant_find_the_server">Không tìm thấy máy chủ</string>
+    <string name="connection_timed_out">Kết nối quá thời gian chờ</string>
+    <string name="sign_in_required_http_401">Yêu cầu đăng nhập (HTTP 401)</string>
+    <string name="access_denied_http_403">Truy cập bị từ chối (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Quá nhiều yêu cầu (HTTP 429)</string>
+    <string name="noisy_place">Nơi ồn ào</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Đi làm hoặc trong bếp: các đoạn yên tĩnh sẽ nổi bật lên</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Luồng phát trực tiếp liên tục bị tụt lại phía sau</string>
+    <string name="the_connection_is_too_slow_to">Kết nối quá chậm để theo kịp luồng phát trực tiếp này. Hãy thử chất lượng thấp hơn hoặc mạng nhanh hơn.</string>
+    <string name="looking_up_the_server_again">Đang tìm lại máy chủ</string>
+    <string name="the_streams_host_couldnt_be_resolved">Hệ thống DNS không thể phân giải máy chủ của luồng này. Bật DNS thay thế (Cloudflare 1.1.1.1, Quad9 hoặc Google) trong Cài đặt → Mạng — chỉ dùng khi DNS hệ thống thất bại — rồi thử lại.</string>
+    <string name="connection_timed_out_reconnecting">Kết nối quá thời gian — đang kết nối lại</string>
+    <string name="connection_lost_reconnecting">Mất kết nối — đang kết nối lại</string>
+    <string name="connection_problem">Lỗi kết nối</string>
+    <string name="the_stream_couldnt_be_reached_after">Không thể kết nối với luồng sau 3 lần thử. Kiểm tra kết nối của bạn; nếu luồng hoạt động ở nơi khác, máy chủ có thể đang chặn mạng này.</string>
+    <string name="protected_stream_drm">Luồng được bảo vệ (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">Máy chủ cấp phép từ chối phát hoặc thiết bị này không thể giải mã luồng. Luồng DRM chỉ phát khi có URL cấp phép hoặc khóa ClearKey mà bạn có quyền sử dụng; Yumeiro không bẻ khóa DRM.</string>
+    <string name="unsupported_stream_format">Định dạng luồng không được hỗ trợ</string>
+    <string name="audio_output_stopped_restarting">Đầu ra âm thanh đã dừng — đang khởi động lại</string>
+    <string name="audio_output_failed">Đầu ra âm thanh thất bại</string>
+    <string name="the_audio_couldnt_play_on_this">Không thể phát âm thanh trên loa hoặc tai nghe của thiết bị này. Kết nối lại tai nghe hoặc chuyển đổi đầu ra âm thanh, sau đó thử lại.%1$s</string>
+    <string name="file_or_stream_not_found">Không tìm thấy tệp hoặc luồng</string>
+    <string name="the_file_was_moved_or_deleted_2">Tệp đã bị di chuyển hoặc xóa, hoặc liên kết luồng không còn tồn tại. Quét lại tệp của bạn hoặc lấy liên kết mới.%1$s</string>
+    <string name="cant_open_this_file">Không thể mở tệp này</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro không được phép đọc tệp này. Chọn lại từ trình chọn tệp hoặc cấp quyền truy cập vào thư mục.%1$s</string>
+    <string name="insecure_link_blocked">Đã chặn liên kết không bảo mật</string>
+    <string name="this_stream_uses_plain_http_which">Luồng này sử dụng http thông thường, thiết bị này không cho phép. Hãy sử dụng liên kết https nếu nhà cung cấp có hỗ trợ.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Không thể tua trong luồng này</string>
+    <string name="the_server_cant_jump_to_that">Máy chủ không thể chuyển đến vị trí đó. Thử lại từ đầu hoặc thử nguồn khác.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">Trình phát đã dừng đột ngột. Thử lại; nếu sự cố tiếp tục xảy ra, hãy thử chất lượng hoặc nguồn khác.%1$s</string>
+    <string name="unsupported_video_format">Định dạng video không được hỗ trợ</string>
+    <string name="this_devices_hardware_decoders_could_not">Trình giải mã phần cứng của thiết bị này không thể phát tệp này hoặc luồng phương tiện bị hỏng.</string>
+    <string name="try_another_quality_or_source">Thử chất lượng hoặc nguồn khác.</string>
+    <string name="the_server_asked_for_authorization_add">Máy chủ yêu cầu ủy quyền. Thêm tiêu đề Cookie hoặc Authorization mà nhà cung cấp đã cung cấp cho bạn dưới mục Luồng → Tiêu đề &amp; DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Từ chối truy cập — đang lấy liên kết mới</string>
+    <string name="stream_link_expired_refreshing">Liên kết luồng đã hết hạn — đang làm mới</string>
+    <string name="the_server_refused_the_stream_the">Máy chủ từ chối luồng. Mã thông báo của liên kết có thể đã hết hạn, máy chủ có thể yêu cầu tiêu đề Referer / Origin / User-Agent / Cookie riêng hoặc luồng bị giới hạn ở một số quốc gia. Lấy liên kết mới hoặc thêm tiêu đề trong Luồng → Tiêu đề &amp; DRM. Yumeiro không vượt qua kiểmτρα vùng địa lý hoặc quyền truy cập.</string>
+    <string name="stream_not_found_http">Không tìm thấy luồng (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">Luồng ngoại tuyến hoặc liên kết của nó đã hết hạn. Lấy liên kết mới hoặc làm mới danh sách phát.</string>
+    <string name="the_server_keeps_rate_limiting_this">Máy chủ liên tục giới hạn tốc độ luồng này. Thử lại sau vài phút.</string>
+    <string name="unavailable_in_your_region_http_451">Không có sẵn ở khu vực của bạn (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">Nhà cung cấp chặn nội dung này ở đây vì lý do pháp lý hoặc cấp phép. Yumeiro không vượt qua các hạn chế theo khu vực.</string>
+    <string name="server_error_retrying">Lỗi máy chủ %1$s — đang thử lại</string>
+    <string name="server_error_http">Lỗi máy chủ (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">Máy chủ luồng liên tục gặp lỗi. Hãy thử lại sau.</string>
+    <string name="the_server_answered_with_http_and">Máy chủ phản hồi với HTTP %1$s và không thể tải luồng.</string>
+    <string name="switching_to_the_software_decoder">Đang chuyển sang trình giải mã phần mềm</string>
+    <string name="set_video_decoder_to_software_in">Đặt Trình giải mã video thành Phần mềm trong Cài đặt › Chất lượng video &amp; phát lại, hoặc thử chất lượng hoặc nguồn khác.</string>
+</resources>

@@ -52,41 +52,43 @@ private val RX_UNIVERSALADD_1 = Regex("""^https?://github\.com/([^/]+)/([^/?#]+?
  * without a network.
  */
 object UniversalAdd {
-    enum class Kind(val label: String) {
-        CS_PLUGIN(tr(R.string.cloudstream_extension, "CloudStream extension")),
-        CS_REPO(tr(R.string.cloudstream_repository, "CloudStream repository")),
-        CS_LIST(tr(R.string.cloudstream_plugin_list, "CloudStream plugin list")),
-        ANIYOMI_REPO(tr(R.string.aniyomi_repository, "Aniyomi repository")),
-        MIHON_REPO(tr(R.string.mihon_repository, "Mihon repository")),
-        TACHI_REPO(tr(R.string.aniyomi_or_mihon_repository, "Aniyomi or Mihon repository")),
-        TACHI_APK(tr(R.string.aniyomi_or_mihon_extension, "Aniyomi or Mihon extension")),
-        STREMIO(tr(R.string.stremio_add_on, "Stremio add-on")),
-        JS_REPO(tr(R.string.javascript_mangayomi_repository, "JavaScript (Mangayomi) repository")),
-        JELLYFIN(tr(R.string.jellyfin_server, "Jellyfin server")),
-        EMBY(tr(R.string.emby_server, "Emby server")),
-        PLEX(tr(R.string.plex_server, "Plex server")),
+    enum class Kind(private val text: () -> String) {
+        CS_PLUGIN({ tr(R.string.cloudstream_extension, "CloudStream extension") }),
+        CS_REPO({ tr(R.string.cloudstream_repository, "CloudStream repository") }),
+        CS_LIST({ tr(R.string.cloudstream_plugin_list, "CloudStream plugin list") }),
+        ANIYOMI_REPO({ tr(R.string.aniyomi_repository, "Aniyomi repository") }),
+        MIHON_REPO({ tr(R.string.mihon_repository, "Mihon repository") }),
+        TACHI_REPO({ tr(R.string.aniyomi_or_mihon_repository, "Aniyomi or Mihon repository") }),
+        TACHI_APK({ tr(R.string.aniyomi_or_mihon_extension, "Aniyomi or Mihon extension") }),
+        STREMIO({ tr(R.string.stremio_add_on, "Stremio add-on") }),
+        JS_REPO({ tr(R.string.javascript_mangayomi_repository, "JavaScript (Mangayomi) repository") }),
+        JELLYFIN({ tr(R.string.jellyfin_server, "Jellyfin server") }),
+        EMBY({ tr(R.string.emby_server, "Emby server") }),
+        PLEX({ tr(R.string.plex_server, "Plex server") }),
         // F-05 step 1 (ADR-032): recognised so they are not mistaken for CloudStream; running them comes later.
-        SKYSTREAM_REPO(tr(R.string.skystream_repository, "SkyStream repository")),
-        SKY_PLUGIN(tr(R.string.skystream_plugin_sky, "SkyStream plugin (.sky)")),
-        NUVIO_REPO(tr(R.string.nuvio_scrapers_repository, "Nuvio scrapers repository")),
-        VEGA_REPO(tr(R.string.vega_providers_repository, "Vega providers repository")),
+        SKYSTREAM_REPO({ tr(R.string.skystream_repository, "SkyStream repository") }),
+        SKY_PLUGIN({ tr(R.string.skystream_plugin_sky, "SkyStream plugin (.sky)") }),
+        NUVIO_REPO({ tr(R.string.nuvio_scrapers_repository, "Nuvio scrapers repository") }),
+        VEGA_REPO({ tr(R.string.vega_providers_repository, "Vega providers repository") }),
         /** R28 item 19. */
-        ZANGETSU_REPO(tr(R.string.ua_kind_zangetsu, "Zangetsu providers repository")),
+        ZANGETSU_REPO({ tr(R.string.ua_kind_zangetsu, "Zangetsu providers repository") }),
         /** R28 item 19. */
-        HIKARI_REPO(tr(R.string.ua_kind_hikari, "Hikari extensions repository")),
+        HIKARI_REPO({ tr(R.string.ua_kind_hikari, "Hikari extensions repository") }),
         /** R28 item 39: Sora (Sulfur) modules: video ones join Sources, manga ones the reader, novel ones Novels. */
-        SORA_MODULE(tr(R.string.ua_kind_sora, "Sora module")),
+        SORA_MODULE({ tr(R.string.ua_kind_sora, "Sora module") }),
         /** #109 item 6: a MiruTime index.yaml (or one plugin .lua): novel, manga and video Lua plugins. */
-        MIRUTIME_REPO(tr(R.string.ua_kind_mirutime, "MiruTime plugins")),
+        MIRUTIME_REPO({ tr(R.string.ua_kind_mirutime, "MiruTime plugins") }),
         /** r72 item 44: a Seanime marketplace (raw JSON list) or one Seanime extension manifest. */
-        SEANIME(tr(R.string.ua_kind_seanime, "Seanime extensions")),
+        SEANIME({ tr(R.string.ua_kind_seanime, "Seanime extensions") }),
         /** R28 item 39: Legado (阅读) book sources, read in Novels. */
-        LEGADO_SOURCES(tr(R.string.ua_kind_legado, "Legado book sources")),
+        LEGADO_SOURCES({ tr(R.string.ua_kind_legado, "Legado book sources") }),
         /** R28 item 39: an LNReader plugin list, read in Novels. */
-        LNREADER_REPO(tr(R.string.ua_kind_lnreader, "LNReader plugin list")),
+        LNREADER_REPO({ tr(R.string.ua_kind_lnreader, "LNReader plugin list") }),
         /** r54 item 33: any other website with titles on its front page becomes a source (sources/websites). */
-        WEBSITE(tr(R.string.ua_kind_website, "Website")),
+        WEBSITE({ tr(R.string.ua_kind_website, "Website") }),
         ;
+        /** SO-03: read in the current language each time (not fixed when the class loads). */
+        val label: String get() = text()
 
         /** F-05: formats Yumeiro recognises but can't run in this version (Nuvio runs once `scripts_nuvio` is on, ADR-057). */
         val notYet: Boolean get() = this == SKY_PLUGIN ||
@@ -443,7 +445,7 @@ object UniversalAdd {
         Kind.JELLYFIN, Kind.EMBY, Kind.PLEX -> {
             val base = url.substringBefore("/System/Info/Public").substringBefore("/identity").removeSuffix("/manifest.json")
             val sk = when (kind) { Kind.EMBY -> HomeServers.Kind.EMBY; Kind.PLEX -> HomeServers.Kind.PLEX; else -> HomeServers.Kind.JELLYFIN }
-            Outcome(kind, "${sk.label} server found. Sign in to add it", needsSignIn = sk, url = base)
+            Outcome(kind, tr(R.string.ua_server_sign_in, "%1\$s server found. Sign in to add it", sk.label), needsSignIn = sk, url = base)
         }
     }
 
@@ -465,8 +467,8 @@ object UniversalAdd {
             val k = TachiyomiExtensions.apkKind(context, tmp) ?: error(tr(R.string.ua_apk_not_extension, "This APK isn't an Aniyomi or Mihon extension"))
             TachiyomiExtensions.installFile(context, tmp, k)
             // r73 item 48: a novel extension is read in Novels (trusted there when no repository vouches for it).
-            if (k == TachiyomiExtensions.Kind.NOVEL) return "${k.label} novel extension installed. It is in Novels → Novel sources"
-            return "${k.label} extension installed"
+            if (k == TachiyomiExtensions.Kind.NOVEL) return tr(R.string.ua_novel_ext_installed, "%1\$s novel extension installed. It is in Novels → Novel sources", k.label)
+            return tr(R.string.ua_ext_installed, "%1\$s extension installed", k.label)
         } finally { tmp.delete() }
     }
 

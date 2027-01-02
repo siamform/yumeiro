@@ -291,4 +291,24 @@ Dialogue: 0,0:00:02.00,0:00:05.00,Sign,,0,0,0,,{\p1}m 0 0 l 100 0{\p0}
     }
 
     // endregion
+
+    /** BUG-015: "Speak subtitles" reads the tracks AutoSubs made (filesDir/auto-subs); other app files stay refused. */
+    @Test fun readBytes_acceptsMadeSubtitles_refusesOtherFiles() {
+        val made = File(ctx.filesDir, "${SubtitleTranslate.AUTO_SUBS_DIR}/p/k/en.vtt").apply { parentFile!!.mkdirs(); writeText(vtt) }
+        val cached = File(ctx.cacheDir, "subtitles/x.srt").apply { parentFile!!.mkdirs(); writeText(srt) }
+        val other = File(ctx.filesDir, "notes.vtt").apply { writeText(vtt) }
+        val sibling = File(ctx.filesDir, "${SubtitleTranslate.AUTO_SUBS_DIR}-x/en.vtt").apply { parentFile!!.mkdirs(); writeText(vtt) }
+        try {
+            assertEquals(vtt, SubtitleTranslate.readBytes(ctx, android.net.Uri.fromFile(made).toString(), emptyMap()).decodeToString())
+            assertEquals(srt, SubtitleTranslate.readBytes(ctx, android.net.Uri.fromFile(cached).toString(), emptyMap()).decodeToString())
+            for (f in listOf(other, sibling)) {
+                val e = runCatching { SubtitleTranslate.readBytes(ctx, android.net.Uri.fromFile(f).toString(), emptyMap()) }.exceptionOrNull()
+                assertTrue("${f.name} must be refused", e is IllegalStateException)
+            }
+        } finally {
+            File(ctx.filesDir, SubtitleTranslate.AUTO_SUBS_DIR).deleteRecursively()
+            File(ctx.filesDir, "${SubtitleTranslate.AUTO_SUBS_DIR}-x").deleteRecursively()
+            other.delete(); cached.delete()
+        }
+    }
 }

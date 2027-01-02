@@ -78,7 +78,7 @@ class TreeProvider(val tree: MediaTree, displayName: String) : MainAPI() {
 
     init { sourcePlugin = "yumeiro-bridge:server:" + tree.server.id }
 
-    override val mainPage = listOf(MainPageData(tree.server.name.ifBlank { "Library" }, ""))
+    override val mainPage = listOf(MainPageData(tree.server.name.ifBlank { tr(R.string.rf_library, "Library") }, ""))
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
@@ -116,8 +116,8 @@ class TreeProvider(val tree: MediaTree, displayName: String) : MainAPI() {
         val eps = videos.mapIndexed { i, v -> newEpisode(v.path) { name = v.name.substringBeforeLast('.'); episode = i + 1; posterUrl = v.thumb } }
         return newTvSeriesLoadResponse(title, url, TvType.TvSeries, eps) {
             plot = listOfNotNull(
-                "${videos.size} videos".takeIf { videos.isNotEmpty() },
-                "${folders.size} folders".takeIf { folders.isNotEmpty() },
+                tr(R.string.n_videos, "%1\$s videos", videos.size).takeIf { videos.isNotEmpty() },
+                tr(R.string.hs_n_folders, "%1\$s folders", folders.size).takeIf { folders.isNotEmpty() },
             ).joinToString(" · ").ifBlank { tr(R.string.empty_folder, "Empty folder") }
             posterUrl = videos.firstOrNull { it.thumb != null }?.thumb
             recommendations = folders.map { it.toResult() }
@@ -130,7 +130,7 @@ class TreeProvider(val tree: MediaTree, displayName: String) : MainAPI() {
         val data = if (tree is WebDavTree) data else dev.asfakul.yumeiro.sources.BridgeIds.unfix(mainUrl, data)
         val (url, headers) = tree.stream(data)
         val type = if (url.contains(".m3u8", true)) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
-        callback(newExtractorLink(name, "Original", url, type) { this.headers = headers; quality = 0 })
+        callback(newExtractorLink(name, tr(R.string.r72_trailer_original, "Original"), url, type) { this.headers = headers; quality = 0 })
         // Side-car subtitles: same folder, same base name.
         val base = data.trimEnd('/').substringAfterLast('/').substringBeforeLast('.')
         runCatching { tree.list(tree.parentOf(data)) }.getOrDefault(emptyList())

@@ -15,3 +15,7 @@ kotlin {
   compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
+// Restructure P1-9: plain JUnit tests for the error kinds and UserMessage (CI: :core-error:test).
+dependencies {
+  testImplementation(libs.junit)
+}

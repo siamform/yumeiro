@@ -11,7 +11,11 @@ import dev.asfakul.yumeiro.backup.Backup
 import dev.asfakul.yumeiro.backup.PendingRestore
 import dev.asfakul.yumeiro.backup.PrefSections
 import kotlinx.coroutines.runBlocking
+import dev.asfakul.yumeiro.profiles.Profiles
+import dev.asfakul.yumeiro.ui.theme.AccentTone
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,6 +34,12 @@ class TrackerBackupTest {
     @Before fun clean() {
         PendingRestore.discard(ctx)
         ctx.filesDir.listFiles()?.forEach { it.deleteRecursively() }
+        Profiles.resetForTests(ctx)
+    }
+
+    @After fun tearDown() {
+        Profiles.resetForTests(ctx)
+        ctx.getSharedPreferences("online_secrets", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
     @Test fun titleLinksAreLibraryNotSettings() {
@@ -69,6 +79,22 @@ class TrackerBackupTest {
         assertTrue(meta.trackerDataOnDevice(ctx))
         org.junit.Assert.assertFalse(meta.trackerSignedIn(ctx))
         ctx.getSharedPreferences("online_secrets", Context.MODE_PRIVATE).edit().putString("secret:anilist_token", "sealed").commit()
+        assertTrue(meta.trackerSignedIn(ctx))
+    }
+
+    /** BK-02 (prompt 031): the restore note looks at the open profile's tracker files and sign-ins, not the main one's. */
+    @Test fun theSignInNoteReadsTheOpenProfile() {
+        val meta = dev.asfakul.yumeiro.backup.BackupMeta
+        val secrets = ctx.getSharedPreferences("online_secrets", Context.MODE_PRIVATE)
+        secrets.edit().clear().putString("secret:anilist_token", "sealed").commit()
+        File(ctx.filesDir, "mal_links.json").writeText("""{"v|a|b":52991}""")
+        val kid = Profiles.add(ctx, "Kid", AccentTone.entries.last()).id
+        Profiles.select(ctx, kid)
+        assertFalse("the main profile's links are not the kid's", meta.trackerDataOnDevice(ctx))
+        assertFalse("the main profile's sign-in is not the kid's", meta.trackerSignedIn(ctx))
+        Profiles.file(ctx, "tracking_v2.json").writeText("""[{"key":"k","unit":5}]""")
+        assertTrue(meta.trackerDataOnDevice(ctx))
+        secrets.edit().putString("secret:anilist_token@p$kid", "sealed").commit()
         assertTrue(meta.trackerSignedIn(ctx))
     }
 }

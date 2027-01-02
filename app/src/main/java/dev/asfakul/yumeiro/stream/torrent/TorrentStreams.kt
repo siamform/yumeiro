@@ -118,7 +118,7 @@ object TorrentStreams {
     /** Downloads a .torrent file of at most [MAX_TORRENT_FILE] bytes; a failure throws [TorrentFailure]. */
     private fun downloadTorrentFile(url: String, http: OkHttpClient): ByteArray =
         http.newCall(Request.Builder().url(url).build()).execute().use { r ->
-            if (!r.isSuccessful) throw TorrentFailure("The .torrent file didn't download (HTTP ${r.code}).")
+            if (!r.isSuccessful) throw TorrentFailure(tr(R.string.torrent_file_http, "The .torrent file didn't download (HTTP %1\$s).", r.code))
             // A declared length over the limit is refused before reading; an undeclared one is read up to limit + 1.
             val bytes = if (r.body.contentLength() > MAX_TORRENT_FILE) null
             else r.body.byteStream().readNBytesCompat(MAX_TORRENT_FILE + 1).takeIf { it.size <= MAX_TORRENT_FILE }
@@ -145,7 +145,7 @@ object TorrentStreams {
         synchronized(c.signal) {
             while (true) {
                 c.meta(hash)?.let { return it }
-                c.error(hash)?.let { throw TorrentFailure("The torrent failed: $it") }
+                c.error(hash)?.let { throw TorrentFailure(tr(R.string.torrent_failed, "The torrent failed: %1\$s", it)) }
                 val left = deadline - System.currentTimeMillis()
                 if (left <= 0) throw NoMetadata(
                     if (c.stats(hash).first == 0) tr(R.string.no_peers_found_for_this_torrent, "No peers found for this torrent. It may have no seeders right now.") else tr(R.string.peers_were_found_but_didnt_send, "Peers were found but didn't send the torrent's file list in time."),

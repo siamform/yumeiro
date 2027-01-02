@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-25c: the stream labels of StreamModels.kt and SniffModels.kt (values-hi). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="network_stream">नेटवर्क स्ट्रीम</string>
+    <string name="hls_stream">HLS स्ट्रीम</string>
+    <string name="hls_m3u8">HLS (m3u8)</string>
+    <string name="dash_mpd">DASH (mpd)</string>
+    <string name="smooth_streaming">स्मूथ स्ट्रीमिंग</string>
+    <string name="progressive_mp4_ts_mkv">प्रोग्रेसिव (mp4, ts, mkv…)</string>
+    <string name="chrome_android">Chrome (Android)</string>
+    <string name="chrome_desktop">Chrome (Desktop)</string>
+    <string name="safari_iphone">Safari (iPhone)</string>
+    <string name="mpeg_dash_stream">MPEG-DASH स्ट्रीम</string>
+    <string name="iptv_channel_list">IPTV चैनल सूची</string>
+    <string name="video_file_stream">वीडियो फ़ाइल / स्ट्रीम</string>
+    <string name="audio_file_stream">ऑडियो फ़ाइल / स्ट्रीम</string>
+    <string name="web_page">वेब पेज</string>
+</resources>

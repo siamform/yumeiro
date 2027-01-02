@@ -8,7 +8,7 @@ package dev.asfakul.yumeiro.security
 import android.content.Context
 import android.content.pm.PackageManager
 import dev.asfakul.yumeiro.BuildConfig
-import java.security.MessageDigest
+import dev.asfakul.yumeiro.security.core.SigningCheck
 
 /**
  * Detects re-signed / repackaged copies of the app.
@@ -17,6 +17,8 @@ import java.security.MessageDigest
  * If the running APK is signed by anything else it is an unofficial build: the in-app updater is
  * disabled (official updates could not be installed over it anyway) and Settings shows a notice
  * pointing users to the real download page. Debug builds are never flagged.
+ * Restructure P2-6: the rules (unmasking, verdict) are [SigningCheck] in `:core-android-security`; this object keeps the
+ * build facts (BuildConfig), reading the signer digests and the cache.
  */
 object IntegrityGuard {
 
@@ -28,18 +30,13 @@ object IntegrityGuard {
 
     fun isUnofficial(context: Context): Boolean = status(context) == Status.UNOFFICIAL
 
-    private fun expected(): String {
-        val key = BuildConfig.UPDATER_TOKEN_KEY
-        return BuildConfig.INTEGRITY_BYTES.mapIndexed { i, b -> (b xor ((key + i * 7) and 0xFF)).toChar() }.joinToString("")
-    }
-
     private fun compute(context: Context): Status {
-        if (BuildConfig.DEBUG) return Status.DEVELOPMENT
-        val want = expected()
-        if (want.length != 64) return Status.DEVELOPMENT
-        val digests = runCatching { signerDigests(context) }.getOrDefault(emptyList())
-        if (digests.isEmpty()) return Status.UNOFFICIAL
-        return if (digests.any { it == want }) Status.OFFICIAL else Status.UNOFFICIAL
+        val want = SigningCheck.expectedDigest(BuildConfig.INTEGRITY_BYTES, BuildConfig.UPDATER_TOKEN_KEY)
+        return when (SigningCheck.status(BuildConfig.DEBUG, want) { signerDigests(context) }) {
+            SigningCheck.Status.OFFICIAL -> Status.OFFICIAL
+            SigningCheck.Status.DEVELOPMENT -> Status.DEVELOPMENT
+            SigningCheck.Status.UNOFFICIAL -> Status.UNOFFICIAL
+        }
     }
 
     private fun signerDigests(context: Context): List<String> =

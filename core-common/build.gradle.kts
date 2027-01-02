@@ -15,3 +15,9 @@ kotlin {
   compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
+dependencies {
+  // P2-1: EventBus has coroutines Flow types in its public API, so this is api, not implementation.
+  api(libs.kotlinx.coroutines.core)
+  testImplementation(libs.junit)
+  testImplementation(libs.kotlinx.coroutines.test)
+}

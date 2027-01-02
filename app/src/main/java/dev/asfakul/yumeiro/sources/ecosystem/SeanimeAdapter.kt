@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.ecosystem
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.HomePageResponse
@@ -63,6 +65,9 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * r72 item 44: Seanime extensions, read from Seanime's public extension docs (seanime.gitbook.io: content providers,
@@ -425,7 +430,7 @@ object SeanimeAdapter : ReaderAdapter {
         val body = buildJsonObject { put("query", ANI_QUERY); put("variables", buildJsonObject { put("page", page); put("sort", JsonArray(listOf(JsonPrimitive(sort)))) }) }.toString()
         val rows = runCatching {
             NetworkClient.get(context).newCall(Request.Builder().url("https://graphql.anilist.co").post(body.toRequestBody("application/json".toMediaType())).build()).execute().use { r ->
-                if (!r.isSuccessful) emptyList() else aniRows(r.body.string())
+                if (!r.isSuccessful) emptyList() else aniRows(r.body.stringAtMost())
             }
         }.getOrDefault(emptyList())
         if (rows.isNotEmpty()) aniCache.put(key, System.currentTimeMillis() to rows)
@@ -692,7 +697,7 @@ internal class SeanimeManga(private val context: Context, private val plugin: Ec
         MangaPageRef(i, chapterUrl, p.url)
     }
 
-    override suspend fun image(page: MangaPageRef): MangaImage = SeanimeImages.get(context, page.imageUrl ?: error("No image"), pageHeaders.get(page.imageUrl) ?: coverHeaders())
+    override suspend fun image(page: MangaPageRef): MangaImage = SeanimeImages.get(context, page.imageUrl ?: error(tr(R.string.no_image, "No image")), pageHeaders.get(page.imageUrl) ?: coverHeaders())
 
     override fun coverHeaders(): Map<String, String> = baseUrl?.let { mapOf("Referer" to it.trimEnd('/') + "/") }.orEmpty()
 
@@ -755,7 +760,7 @@ internal class SeanimeCustomManga(private val context: Context, private val plug
         }
     }
 
-    override suspend fun image(page: MangaPageRef): MangaImage = SeanimeImages.get(context, page.imageUrl ?: error("No image"), SeanimeManga.pageHeaders.get(page.imageUrl).orEmpty())
+    override suspend fun image(page: MangaPageRef): MangaImage = SeanimeImages.get(context, page.imageUrl ?: error(tr(R.string.no_image, "No image")), SeanimeManga.pageHeaders.get(page.imageUrl).orEmpty())
 
     companion object { const val SEP = "\u0001" }
 }
@@ -769,8 +774,8 @@ internal object SeanimeImages {
         val b = Request.Builder().url(url)
         headers.forEach { (k, v) -> runCatching { b.header(k, v) } }
         NetworkClient.get(context).newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build().newCall(b.build()).execute().use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 }

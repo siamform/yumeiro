@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-th). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">กลับไปดูสิ่งที่คุณดูล่าสุด</string>
+    <string name="widget_overline">ดูต่อ</string>
+    <string name="widget_empty_title">ยังไม่มีรายการที่ดูค้างไว้</string>
+    <string name="widget_empty_body">เปิด Yumeiro เพื่อเริ่มดูบางอย่าง</string>
+    <string name="widget_hidden">ซ่อนไว้ขณะไม่ระบุตัวตนหรือเมื่อเปิดล็อกแอป</string>
+</resources>

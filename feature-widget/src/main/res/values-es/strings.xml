@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-es). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Retoma lo último que has visto</string>
+    <string name="widget_overline">CONTINUAR VIENDO</string>
+    <string name="widget_empty_title">Aún no hay nada que continuar</string>
+    <string name="widget_empty_body">Abre Yumeiro y empieza algo</string>
+    <string name="widget_hidden">Oculto mientras el modo incógnito o el bloqueo de la aplicación están activados</string>
+</resources>

@@ -14,6 +14,7 @@ import org.jsoup.nodes.Element
 import java.io.IOException
 import java.net.URI
 import java.util.concurrent.TimeUnit
+import dev.asfakul.yumeiro.network.stringAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_TG_NAME = Regex("[A-Za-z][A-Za-z0-9_]{2,31}")
@@ -236,7 +237,7 @@ object TelegramPublic {
         return try {
             c.newCall(req).execute().use { r ->
                 when {
-                    r.isSuccessful -> Result.Ok(r.body.string())
+                    r.isSuccessful -> Result.Ok(r.body.stringAtMost())
                     r.code == 404 -> Result.Failed("")
                     else -> Result.Failed(Messages.OFFLINE)
                 }

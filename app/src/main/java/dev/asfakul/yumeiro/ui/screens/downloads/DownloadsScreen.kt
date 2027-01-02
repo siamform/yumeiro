@@ -193,7 +193,7 @@ private fun DownloadsPage(
     if (filterSheet) DownloadFilterSheet(filter, all.size, split, onPick = { filter = it }) { filterSheet = false }
     Column(Modifier.fillMaxSize().testTag("downloads_screen")) {
         SubPageHeader(
-            if (gallery != null) tr(R.string.r71_offline_gallery, "Offline gallery") else tr(R.string.downloads, "Downloads"), onBack,
+            if (gallery != null) tr(R.string.r71_offline_gallery, "Offline gallery") else tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads"), onBack,
             subtitle = listOfNotNull(
                 "${split.permanentCount} permanent", "${split.offlineCount} offline",
                 if (split.active.isNotEmpty()) "${split.active.size} in progress" else null,
@@ -467,7 +467,7 @@ internal fun DownloadRow(d: OnlineDownloads.Item, days: Int, onPlayVideo: (Video
                 Icon(if (d.hidden) Icons.Default.Visibility else Icons.Default.VisibilityOff, if (d.hidden) tr(R.string.unhide_back_to_downloads, "Unhide (back to Downloads)") else tr(R.string.hide_in_private, "Hide in Private"), tint = TextTertiary)
             }
             OnlineDownloads.Status.RUNNING, OnlineDownloads.Status.QUEUED -> IconButton(onClick = { OnlineDownloads.pause(context, d.id) }) { Icon(Icons.Default.Pause, stringResource(R.string.pause), tint = TextPrimary) }
-            OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, stringResource(R.string.widget_resume), tint = TextPrimary) }
+            OnlineDownloads.Status.PAUSED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Download, stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_resume), tint = TextPrimary) }
             OnlineDownloads.Status.FAILED -> IconButton(onClick = { OnlineDownloads.start(context, d.id) }) { Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = TextPrimary) }
         }
         // Issue #91: a file saved from a website has no title page; "Add to a title" makes it an episode of one.
@@ -504,7 +504,7 @@ private fun RemoveReadingDialog(r: SavedReading, onDismiss: () -> Unit, onRemove
         text = { Text(tr(R.string.rd_remove_ask, "Remove the %1\$d saved chapters from this device?", r.chapters), color = TextSecondary) },
         confirmButton = { TextButton(onClick = onRemove, modifier = Modifier.testTag("confirm_delete")) {
             Text(stringResource(R.string.remove), color = androidx.compose.material3.MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary) } },
     )
 }
 
@@ -526,7 +526,7 @@ private fun DownloadFilterSheet(filter: DownloadFilter, total: Int, split: Downl
 private fun openDownload(d: OnlineDownloads.Item, uri: String, onPlayVideo: (VideoItem) -> Unit, playSong: ((dev.asfakul.yumeiro.data.model.AudioTrack) -> Unit)?) {
     val song = dev.asfakul.yumeiro.online.download.OfflineKinds.of(d) == dev.asfakul.yumeiro.online.download.OfflineKinds.Kind.SONG
     if (playSong != null && song) playSong(dev.asfakul.yumeiro.online.download.OfflineKinds.track(d, uri))
-    else onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
+    else onPlayVideo(VideoItem(id = "download:${d.id}", title = listOfNotNull(d.title, d.episodeLabel).joinToString(" · "), durationMs = 0L, uri = uri, resolution = d.quality.orEmpty(), folderName = d.folder.ifBlank { tr(dev.asfakul.yumeiro.designsystem.R.string.downloads, "Downloads") }, sizeBytes = d.bytes))
 }
 
 /** G8 D8 (R17): finding the file (mkdirs + exists) ran on the main thread on every tap. */
@@ -617,7 +617,7 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
         title = { Text(if (list.size == 1) tr(R.string.l_delete_one_download, "Delete 1 download?") else tr(R.string.l_delete_downloads, "Delete %1\$d downloads?", list.size)) },
         text = { Text(stringResource(R.string.these_files_will_be_removed_from, f.name)) },
         confirmButton = { TextButton(onClick = { confirm = false; list.forEach { OnlineDownloads.delete(context, it.id) } }) { Text(stringResource(R.string.delete)) } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

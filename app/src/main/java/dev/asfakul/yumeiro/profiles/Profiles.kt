@@ -1,5 +1,7 @@
 package dev.asfakul.yumeiro.profiles
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import kotlinx.coroutines.launch
 import android.content.Context
 import android.util.Base64
@@ -95,7 +97,7 @@ object Profiles {
         val list = runCatching { JSONArray(p.getString("list", "[]")) }.getOrDefault(JSONArray()).let { a ->
             (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(::from) }
         }.distinctBy { it.id }
-        val withDefault = if (list.none { it.id == DEFAULT }) listOf(Profile(DEFAULT, "Me", AccentTone.GOLD)) + list else list.sortedBy { it.id != DEFAULT }
+        val withDefault = if (list.none { it.id == DEFAULT }) listOf(Profile(DEFAULT, tr(R.string.profile_me, "Me"), AccentTone.GOLD)) + list else list.sortedBy { it.id != DEFAULT }
         _all.value = withDefault
         _current.value = p.getString("current", DEFAULT)?.takeIf { id -> withDefault.any { it.id == id } } ?: DEFAULT
         loaded = true
@@ -152,7 +154,7 @@ object Profiles {
         init(context)
         val p = prefs(context)
         val next = maxOf(p.getInt("next", 1), (_all.value.mapNotNull { it.id.toIntOrNull() }.maxOrNull() ?: 0) + 1)
-        val clean = name.trim().take(24).ifBlank { "Profile $next" }
+        val clean = name.trim().take(24).ifBlank { tr(R.string.profile_n, "Profile %1\$s", next) }
         val profile = Profile(next.toString(), clean, tone)
         // r62: leftovers of an older profile with this id (a crash mid-delete) never become the new one's.
         runCatching { ProfileData.wipeFiles(context, profile.id) }
@@ -196,6 +198,7 @@ object Profiles {
     fun setBiometric(context: Context, id: String, on: Boolean): Boolean {
         if (find(context, id) == null) return false
         replace(context, id) { it.copy(biometric = on) }
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) // BUG-005: the widget hides a locked profile
         return true
     }
 
@@ -254,12 +257,13 @@ object Profiles {
     @Synchronized
     fun setPin(context: Context, id: String, pin: String?): Boolean {
         if (find(context, id) == null) return false
-        if (pin.isNullOrEmpty()) { replace(context, id) { it.copy(pinHash = null, salt = null) }; return true }
+        if (pin.isNullOrEmpty()) { replace(context, id) { it.copy(pinHash = null, salt = null) }; dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED); return true }
         if (!validPin(pin)) return false
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val hash = hash(pin, salt)
         replace(context, id) { it.copy(pinHash = hash, salt = Base64.encodeToString(salt, Base64.NO_WRAP)) }
         clearGuard(context, id)
+        dev.asfakul.yumeiro.di.AppGraph.events.publish(dev.asfakul.yumeiro.continuewatching.ContinueStateChanged.CHANGED) // BUG-005: the widget hides a locked profile
         return true
     }
 
@@ -392,7 +396,10 @@ object Profiles {
         find(context, id) == null -> false
         id != DEFAULT -> remove(context, id)
         // r62: everything of the default profile's own goes (the same as a reset), and its lock and picture too.
-        else -> reset(context, DEFAULT) && forgetMainLock(context)
+        // PF-03 (prompt 031): the data reset is staged for the next start, as the Reset button does (nothing of the
+        // profile is in memory then, so no store writes old data back); the caller restarts. The plan is written
+        // before the lock goes, so a crash in between still resets at the next start.
+        else -> ProfileReset.stage(context, DEFAULT) && forgetMainLock(context)
     }
 
     private fun forgetMainLock(context: Context): Boolean {
@@ -506,7 +513,7 @@ object Profiles {
     private fun from(o: JSONObject): Profile? {
         val id = o.optString("id").ifBlank { return null }
         return Profile(
-            id, o.optString("name").ifBlank { "Profile $id" }, AccentTone.from(o.optString("tone")),
+            id, o.optString("name").ifBlank { tr(R.string.profile_n, "Profile %1\$s", id) }, AccentTone.from(o.optString("tone")),
             o.optString("hash").ifBlank { null }, o.optString("salt").ifBlank { null }, o.optBoolean("bio"),
             recoveryQuestions = o.optJSONArray("rq")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(),
             recoveryHash = o.optString("rh").ifBlank { null }, recoverySalt = o.optString("rs").ifBlank { null },
@@ -539,5 +546,5 @@ object Profiles {
     private fun unload() { loaded = false; _all.value = emptyList(); _current.value = DEFAULT }
 
     /** "45 s" or "3 min" for a lockout message. */
-    fun waitText(ms: Long): String = if (ms < 60_000L) "${ms / 1000 + 1} s" else "${(ms + 59_999L) / 60_000L} min"
+    fun waitText(ms: Long): String = if (ms < 60_000L) tr(R.string.seconds_n, "%1\$d s", ms / 1000 + 1) else tr(R.string.minutes_n_short, "%1\$d min", (ms + 59_999L) / 60_000L)
 }

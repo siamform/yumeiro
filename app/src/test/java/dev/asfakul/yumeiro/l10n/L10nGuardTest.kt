@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.l10n
 
+import dev.asfakul.yumeiro.testing.SourceTree
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +24,6 @@ class L10nGuardTest {
         .first { File(it, "src/main/res/values/strings.xml").exists() || File(it, "app/src/main/res/values/strings.xml").exists() }
         .let { if (File(it, "src/main/res").exists()) it else File(it, "app") }
     private val res = File(root, "src/main/res")
-    private val src = File(root, "src/main/java")
 
     @After fun tearDown() = Tr.reset()
 
@@ -67,8 +67,10 @@ class L10nGuardTest {
     /** All `tr(R.string.k, "…"` calls: key → English as written in Kotlin. */
     private fun calls(): List<Triple<String, String, String>> {
         val out = ArrayList<Triple<String, String, String>>()
-        src.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            val t = f.readText()
+        // P2-25d: :app's main sources and every core / feature module's (SourceTree), as allEnglish() reads every module.
+        SourceTree.kotlinFiles().forEach { f ->
+            // P2-11c-2: a module's R, named in full (`tr(dev.asfakul.yumeiro.designsystem.R.string.k, …)`), is checked too.
+            val t = qualifiedR.replace(f.readText(), "tr(R.string.")
             var i = 0
             while (true) {
                 val a = t.indexOf("tr(R.string.", i); if (a < 0) break
@@ -88,8 +90,14 @@ class L10nGuardTest {
         return out
     }
 
+    private val qualifiedR = Regex("""tr\((?:[a-z]+\.)+R\.string\.""")
+
+    /** P2-11c-2: the English of every module that ships strings (a key is defined in one module only, GroupS). */
+    private fun allEnglish(): Map<String, String> =
+        ResRoots.all.map { File(it, "values/strings.xml") }.filter { it.isFile }.fold(emptyMap()) { acc, f -> acc + strings(f) }
+
     @Test fun everyCallMatchesTheEnglishFile() {
-        val en = strings(File(res, "values/strings.xml"))
+        val en = allEnglish()
         val c = calls()
         assertTrue("the app's text goes through tr() (${c.size} calls)", c.size > 2000)
         val wrong = c.filter { (_, k, text) -> en[k] != text }.map { (f, k, text) -> "$f: $k = \"$text\" but strings.xml has \"${en[k]}\"" }
@@ -98,16 +106,22 @@ class L10nGuardTest {
 
     private fun placeholders(s: String) = Regex("%(\\d+)\\$[sd]").findAll(s).map { it.value }.toSortedSet()
 
+    /** P2-11c-1: in every module that ships strings, each translated file is checked against that module's English file. */
     @Test fun translationsKeepKeysAndPlaceholders() {
-        val en = strings(File(res, "values/strings.xml"))
-        val dirs = res.listFiles()!!.filter { it.name.startsWith("values-") && File(it, "strings.xml").exists() }
-        assertTrue("translated languages exist", dirs.isNotEmpty())
         val bad = ArrayList<String>()
-        for (d in dirs) for ((k, v) in strings(File(d, "strings.xml"))) {
-            val e = en[k]
-            if (e == null) bad += "${d.name}: $k is not in the English file"
-            else if (placeholders(e) != placeholders(v)) bad += "${d.name}: $k placeholders ${placeholders(v)} ≠ ${placeholders(e)}"
+        var translated = 0
+        for (root in ResRoots.all) {
+            if (!File(root, "values/strings.xml").isFile) continue
+            val en = strings(File(root, "values/strings.xml"))
+            val dirs = root.listFiles().orEmpty().filter { it.name.startsWith("values-") && File(it, "strings.xml").exists() }
+            translated += dirs.size
+            for (d in dirs) for ((k, v) in strings(File(d, "strings.xml"))) {
+                val e = en[k]
+                if (e == null) bad += "${root.path}/${d.name}: $k is not in the English file"
+                else if (placeholders(e) != placeholders(v)) bad += "${root.path}/${d.name}: $k placeholders ${placeholders(v)} ≠ ${placeholders(e)}"
+            }
         }
+        assertTrue("translated languages exist", translated > 0)
         assertEquals(bad.take(20).joinToString("\n"), 0, bad.size)
     }
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """R28-24: measures how much of each shipped language is translated and writes
-  app/src/main/java/dev/asfakul/yumeiro/l10n/Coverage.kt   (the picker shows the share, hides languages with none)
+  core-common/src/main/kotlin/dev/asfakul/yumeiro/l10n/Coverage.kt   (the picker shows the share, hides languages with none)
   app/src/main/res/xml/locales_config.xml                    (Android 13+ per-app language page: the same languages)
 
 A variant counts its own strings plus its family's base folder (that is what Android shows). English variants are
-complete by definition (they fall back to values/). Usage: coverage.py [--check]
+complete by definition (they fall back to values/). Restructure P2-11c-1: the strings are those of every module that
+ships them (the app, then each feature-* and core-android-* module; resroots.py), as the APK merges them.
+Usage: coverage.py [--check]
 """
 import sys
 import xml.etree.ElementTree as ET
@@ -12,23 +14,34 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from locales import LOCALES, by_tag  # noqa: E402
+from resroots import res_roots  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "app/src/main/res"
-KT = ROOT / "app/src/main/java/dev/asfakul/yumeiro/l10n/Coverage.kt"
+KT = ROOT / "core-common/src/main/kotlin/dev/asfakul/yumeiro/l10n/Coverage.kt"  # restructure P2-5: moved from :app
 CFG = RES / "xml/locales_config.xml"
 
 
 def keys(folder):
-    p = RES / folder / "strings.xml"
-    if not p.exists():
-        return set()
-    return {e.get("name") for e in ET.parse(p).getroot().findall("string") if (e.text or "").strip()}
+    out = set()
+    for res in res_roots(ROOT):
+        p = res / folder / "strings.xml"
+        if p.exists():
+            out |= {e.get("name") for e in ET.parse(p).getroot().findall("string") if (e.text or "").strip()}
+    return out
+
+
+def english():
+    out = set()
+    for res in res_roots(ROOT):
+        p = res / "values/strings.xml"
+        if p.exists():
+            out |= {e.get("name") for e in ET.parse(p).getroot().findall("string") if e.get("translatable") != "false"}
+    return out
 
 
 def table():
-    en = {e.get("name") for e in ET.parse(RES / "values/strings.xml").getroot().findall("string")
-          if e.get("translatable") != "false"}
+    en = english()
     out = {}
     for tag, folder, kind, base, _ in LOCALES:
         if kind in ("source", "spelling"):

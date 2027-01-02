@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.stream.torrent
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.stream.local.ByteSource
 import java.io.File
 import java.io.IOException
@@ -90,12 +92,12 @@ class TorrentSource(
             var rescued = false
             try { synchronized(core.signal) {
                 while (!core.have(meta.hash, piece)) {
-                    if (closed) throw IOException("Torrent stream closed")
+                    if (closed) throw IOException(tr(R.string.torrent_closed, "Torrent stream closed"))
                     TorrentTrace.sink?.let { sink ->
                         val now = System.currentTimeMillis()
                         if (now >= nextTrace) { nextTrace = now + 1_000; sink(waitLine(piece, inPiece, now - started)) }
                     }
-                    core.error(meta.hash)?.let { throw IOException("Torrent error: $it") }
+                    core.error(meta.hash)?.let { throw IOException(tr(R.string.torrent_error, "Torrent error: %1\$s", it)) }
                     val bits = core.finishedBlocks(meta.hash, piece)
                     // B31-SEEK6 (lowram run 45268091524): the piece had 6 of 8 blocks but not the one the read needs, so
                     // the held window never opened, nothing else was wanted and the peers left; open on any block.
@@ -103,7 +105,7 @@ class TorrentSource(
                     val ready = TorrentPlan.readableInPiece(bits, inPiece, meta.pieceLength.toLong())
                     if (ready > 0) { upTo = position + ready; break }
                     val left = deadline - System.currentTimeMillis()
-                    if (left <= 0) throw IOException("No peer sent this part in time")
+                    if (left <= 0) throw IOException(tr(R.string.torrent_no_peer, "No peer sent this part in time"))
                     if (!rescued && window && held == null && System.currentTimeMillis() - started >= rescueMs) {
                         rescued = true
                         rescue(piece)
@@ -219,12 +221,12 @@ class TorrentSource(
 
     private fun readFile(position: Long, buffer: ByteArray, offset: Int, count: Int): Int = synchronized(guard) {
         val r = raf ?: run {
-            val dir = core.savePath(meta.hash) ?: throw IOException("Torrent was removed")
+            val dir = core.savePath(meta.hash) ?: throw IOException(tr(R.string.torrent_removed, "Torrent was removed"))
             RandomAccessFile(File(dir, file.path), "r").also { raf = it }
         }
         r.seek(position)
         val n = r.read(buffer, offset, count)
-        if (n < 0) throw IOException("Torrent file is shorter than expected")
+        if (n < 0) throw IOException(tr(R.string.torrent_short, "Torrent file is shorter than expected"))
         n
     }
 

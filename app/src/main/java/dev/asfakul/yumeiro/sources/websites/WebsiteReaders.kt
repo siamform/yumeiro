@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.websites
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.online.OnlineRuntime
 import dev.asfakul.yumeiro.sources.SourceHub
@@ -28,6 +30,8 @@ import okhttp3.Request
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * r55 item 33: a manga website as a manga source (Manga tab, its reader, downloads and updates), read by the same
@@ -68,11 +72,11 @@ internal class WebsiteManga(private val context: Context, private val profile: S
         SitePages.images(doc(chapterUrl)).mapIndexed { i, u -> MangaPageRef(i, chapterUrl, u) }.ifEmpty { error(SiteReader.noPages()) }
 
     override suspend fun image(page: MangaPageRef): MangaImage = withContext(Dispatchers.IO) {
-        val url = page.imageUrl ?: error("No image")
+        val url = page.imageUrl ?: error(tr(R.string.no_image, "No image"))
         val req = Request.Builder().url(url).header("Referer", page.url.ifBlank { profile.base + "/" }).build()
         OnlineRuntime.extensionClient(context).newCall(req).execute().use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 

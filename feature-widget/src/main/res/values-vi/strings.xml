@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-vi). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">Tiếp tục xem nội dung bạn đang xem dở</string>
+    <string name="widget_overline">XEM TIẾP</string>
+    <string name="widget_empty_title">Chưa có gì để xem tiếp</string>
+    <string name="widget_empty_body">Hãy mở Yumeiro và bắt đầu xem gì đó</string>
+    <string name="widget_hidden">Bị ẩn khi ở chế độ ẩn danh hoặc khi bật khóa ứng dụng</string>
+</resources>

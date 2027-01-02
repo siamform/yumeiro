@@ -330,7 +330,7 @@ private fun BsFiltersSheet(count: Int, canSearch: Boolean, onDismiss: () -> Unit
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 8.dp).testTag("bs_filters_list")) {
-                Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 content()
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -984,7 +984,7 @@ fun VideoDetailsDialog(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (video.playbackPositionMs > 0) tr(R.string.widget_resume, "Resume") else tr(R.string.play, "Play"),
+                    text = if (video.playbackPositionMs > 0) tr(dev.asfakul.yumeiro.designsystem.R.string.widget_resume, "Resume") else tr(R.string.play, "Play"),
                     color = OnAccent,
                     fontWeight = FontWeight.Bold
                 )
@@ -1122,14 +1122,14 @@ fun ManageHiddenFoldersDialog(
                 }
             } else {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.close), color = SpotifyGreen)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen)
                 }
             }
         },
         dismissButton = {
             if (hiddenFolderPaths.isNotEmpty()) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.close), color = TextSecondary)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = TextSecondary)
                 }
             }
         },
@@ -1612,7 +1612,7 @@ fun AddToPlaylistDialog(
                     if (isCreatingNew) isCreatingNew = false else onDismiss()
                 }
             ) {
-                Text(stringResource(R.string.cancel), color = TextSecondary)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary)
             }
         },
         containerColor = DarkSurfaceContainerHigh
@@ -1663,7 +1663,7 @@ fun SongDetailsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close), color = SpotifyGreen, fontWeight = FontWeight.Bold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
         containerColor = DarkSurfaceContainerHigh

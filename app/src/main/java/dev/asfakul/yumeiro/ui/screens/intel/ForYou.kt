@@ -162,7 +162,7 @@ fun ForYouShelf(category: MediaCategory, onOpen: (Discovery.Rec) -> Unit, modifi
             why = null
             val index = shelf.recs.indexOfFirst { it.key == r.key }
             val before = Discovery.dismiss(context, r)
-            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
+            AppMessages.show(context, tr(R.string.you_wont_see_again, "You won't see %1\$s again", r.title), actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
         })
     }
 }
@@ -181,7 +181,7 @@ private fun RecCard(r: Discovery.Rec, onClick: () -> Unit, onMore: () -> Unit, w
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip14()) {
             PosterImage(r.cover, emptyMap(), Modifier.fillMaxSize())
-            val label = when { r.gem -> tr(R.string.hidden_gem, "Hidden gem"); r.new -> tr(R.string.new_2, "New"); else -> null }
+            val label = when { r.gem -> tr(R.string.hidden_gem, "Hidden gem"); r.new -> tr(dev.asfakul.yumeiro.designsystem.R.string.new_2, "New"); else -> null }
             if (label != null) Row(
                 Modifier.align(Alignment.TopStart).padding(6.dp).clip(yuRound(6)).background(Color.Black.copy(alpha = 0.66f)).padding(horizontal = 5.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -228,7 +228,7 @@ internal fun WhySheet(r: Discovery.Rec, onDismiss: () -> Unit, onOpen: () -> Uni
             color = TextTertiary, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp).testTag("why_source"),
         )
         Spacer(Modifier.height(12.dp))
-        SheetAction(Icons.Default.PlayArrow, tr(R.string.widget_open, "Open"), "why_open", first, onOpen)
+        SheetAction(Icons.Default.PlayArrow, tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open"), "why_open", first, onOpen)
         if (onNotInterested != null) SheetAction(Icons.Default.Block, tr(R.string.as_not_interested, "Not interested"), "why_not_interested", null, onNotInterested)
     }
     if (LocalTvMode.current) {
@@ -369,7 +369,7 @@ fun ForYouMix(onOpen: (Discovery.Rec) -> Unit, modifier: Modifier = Modifier, gu
             why = null
             val index = state[r.category]?.recs?.indexOfFirst { it.key == r.key } ?: 0
             val before = Discovery.dismiss(context, r)
-            AppMessages.show(context, "You won't see ${r.title} again", actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
+            AppMessages.show(context, tr(R.string.you_wont_see_again, "You won't see %1\$s again", r.title), actionLabel = tr(R.string.hx_undo, "Undo"), action = { Discovery.undoDismiss(context, r, before, index) })
         })
     }
 }

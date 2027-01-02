@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-tr). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Oynatma hatası</string>
+    <string name="cant_find_the_server">Sunucu bulunamadı</string>
+    <string name="connection_timed_out">Bağlantı zaman aşımına uğradı</string>
+    <string name="sign_in_required_http_401">Oturum açılması gerekiyor (HTTP 401)</string>
+    <string name="access_denied_http_403">Erişim reddedildi (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Çok fazla istek (HTTP 429)</string>
+    <string name="noisy_place">Gürültülü ortam</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Yolculuk veya mutfak: sessiz kısımlar öne çıkar</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Canlı yayın sürekli geride kalıyor</string>
+    <string name="the_connection_is_too_slow_to">Bağlantı bu canlı yayın için çok yavaş. Daha düşük bir kalite veya daha hızlı bir ağ deneyin.</string>
+    <string name="looking_up_the_server_again">Sunucu tekrar aranıyor</string>
+    <string name="the_streams_host_couldnt_be_resolved">Akışın sunucusu sistem DNS\'i tarafından çözülemedi. Ayarlar → Ağ bölümünden alternatif bir DNS (Cloudflare 1.1.1.1, Quad9 veya Google) açın — yalnızca sistem DNS\'i başarısız olduğunda kullanılır — ardından tekrar deneyin.</string>
+    <string name="connection_timed_out_reconnecting">Bağlantı zaman aşımına uğradı — yeniden bağlanılıyor</string>
+    <string name="connection_lost_reconnecting">Bağlantı kesildi — yeniden bağlanılıyor</string>
+    <string name="connection_problem">Bağlantı sorunu</string>
+    <string name="the_stream_couldnt_be_reached_after">Akışa 3 deneme sonrasında ulaşılamadı. Bağlantınızı kontrol edin; akış başka bir yerde çalışıyorsa, sunucu bu ağı engelliyor olabilir.</string>
+    <string name="protected_stream_drm">Korumalı akış (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">Lisans sunucusu oynatmayı reddetti veya bu cihaz akışın şifresini çözemiyor. DRM akışları yalnızca kullanma yetkiniz olan bir lisans URL\'si veya ClearKey anahtarlarıyla oynatılır; Yumeiro DRM\'i atlamaz.</string>
+    <string name="unsupported_stream_format">Desteklenmeyen akış biçimi</string>
+    <string name="audio_output_stopped_restarting">Ses çıkışı durdu — yeniden başlatılıyor</string>
+    <string name="audio_output_failed">Ses çıkışı başarısız oldu</string>
+    <string name="the_audio_couldnt_play_on_this">Ses, bu cihazın hoparlöründe veya kulaklığında çalınamadı. Kulaklığı yeniden bağlayın veya ses çıkışını değiştirip tekrar deneyin.%1$s</string>
+    <string name="file_or_stream_not_found">Dosya veya akış bulunamadı</string>
+    <string name="the_file_was_moved_or_deleted_2">Dosya taşındı veya silindi ya da akışın bağlantısı artık mevcut değil. Dosyalarınızı yeniden tarayın veya yeni bir bağlantı alın.%1$s</string>
+    <string name="cant_open_this_file">Bu dosya açılamıyor</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro\'nun bu dosyayı okumasına izin verilmiyor. Dosya seçiciden tekrar seçin veya klasör erişimine izin verin.%1$s</string>
+    <string name="insecure_link_blocked">Güvensiz bağlantı engellendi</string>
+    <string name="this_stream_uses_plain_http_which">Bu akış, bu cihazın izin vermediği düz http kullanıyor. Sağlayıcının varsa https bağlantısını kullanın.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Bu akışta ileri/geri sarılamadı</string>
+    <string name="the_server_cant_jump_to_that">Sunucu o konuma atlayamaz. Baştan tekrar deneyin veya başka bir kaynak deneyin.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">Oynatıcı beklenmedik bir şekilde durdu. Tekrar deneyin; sorun devam ederse başka bir kalite veya kaynak deneyin.%1$s</string>
+    <string name="unsupported_video_format">Desteklenmeyen video biçimi</string>
+    <string name="this_devices_hardware_decoders_could_not">"Bu cihazın donanım kod çözücüleri bu dosyayı oynatamadı veya medya akışı bozuk. "</string>
+    <string name="try_another_quality_or_source">Başka bir kalite veya kaynak deneyin.</string>
+    <string name="the_server_asked_for_authorization_add">Sunucu yetkilendirme istedi. Sağlayıcının verdiği Çerez veya Yetkilendirme başlığını Akış → Başlıklar ve DRM altında ekleyin.</string>
+    <string name="access_refused_fetching_a_fresh_link">Erişim reddedildi — yeni bağlantı alınıyor</string>
+    <string name="stream_link_expired_refreshing">Akış bağlantısının süresi doldu — yenileniyor</string>
+    <string name="the_server_refused_the_stream_the">Sunucu akışı reddetti. Bağlantının belirtecinin süresi dolmuş olabilir, sunucu kendi Referer / Origin / User-Agent / Cookie başlıklarını gerektiriyor olabilir veya akış bazı ülkelerle sınırlıdır. Yeni bir bağlantı alın veya Akış → Başlıklar ve DRM altında başlıkları ekleyin. Yumeiro coğrafi engellemeleri veya erişim kontrollerini atlamaz.</string>
+    <string name="stream_not_found_http">Akış bulunamadı (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">Akış çevrimdışı veya bağlantısının süresi dolmuş. Yeni bir bağlantı alın veya oynatma listesini yenileyin.</string>
+    <string name="the_server_keeps_rate_limiting_this">Sunucu bu akışa sürekli istek sınırı (rate limit) uyguluyor. Birkaç dakika içinde tekrar deneyin.</string>
+    <string name="unavailable_in_your_region_http_451">Bölgenizde kullanılamıyor (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">Sağlayıcı yasal veya lisans nedenleriyle bu içeriği burada engelliyor. Yumeiro bölgesel kısıtlamaları atlamaz.</string>
+    <string name="server_error_retrying">Sunucu hatası %1$s — yeniden deneniyor</string>
+    <string name="server_error_http">Sunucu hatası (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">Akış sunucusu sürekli hata veriyor. Daha sonra tekrar deneyin.</string>
+    <string name="the_server_answered_with_http_and">Sunucu HTTP %1$s ile yanıt verdi ve akış yüklenemiyor.</string>
+    <string name="switching_to_the_software_decoder">Yazılım kod çözücüye geçiliyor</string>
+    <string name="set_video_decoder_to_software_in">Video kalitesi ve oynatma Ayarlar › Video kod çözücüyü Yazılım olarak ayarlayın veya başka bir kalite ya da kaynak deneyin.</string>
+</resources>

@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.tracking
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.net.Uri
 import dev.asfakul.yumeiro.BuildConfig
@@ -74,7 +76,7 @@ object MangaBaka {
         data class Unreachable(val reason: String) : KeyCheck
     }
 
-    class RateLimited(val retryAfterSec: Long) : java.io.IOException("MangaBaka is busy (HTTP 429). Try again later")
+    class RateLimited(val retryAfterSec: Long) : java.io.IOException(tr(R.string.tk_mangabaka_busy, "MangaBaka is busy (HTTP 429). Try again later"))
 
     // ---- pure (unit tested) ----
 
@@ -146,8 +148,8 @@ object MangaBaka {
         return when {
             p != null -> KeyCheck.Valid(p.name)
             code == 401 || code == 403 -> KeyCheck.Rejected
-            code == -1 -> KeyCheck.Unreachable("Couldn't reach MangaBaka. Check the connection and try again.")
-            else -> KeyCheck.Unreachable("MangaBaka answered $code. Try again in a moment.")
+            code == -1 -> KeyCheck.Unreachable(tr(R.string.tk_couldnt_reach, "Couldn't reach MangaBaka. Check the connection and try again."))
+            else -> KeyCheck.Unreachable(tr(R.string.tk_answered_try_later, "MangaBaka answered %1\$s. Try again in a moment.", code))
         }
     }
 

@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Each key has its own state (no shared state that cascades). The same pattern as resilience4j / Polly; written here
  * because the app needs it in-process with no dependency. Pure apart from the clock, which tests pass in.
  */
-class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = System::currentTimeMillis) {
+class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = System::currentTimeMillis) : DependencyBreaker {
     enum class Kind(val threshold: Int, val cooldownMs: Long, val maxCooldownMs: Long, val label: String) {
         EXTENSION_LOAD(3, 30_000, 5 * 60_000, "Extension"),
         SOURCE_FETCH(3, 30_000, 5 * 60_000, "Source"),
@@ -59,7 +59,7 @@ class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = Sys
     val changes: StateFlow<Int> = _changes.asStateFlow()
 
     /** True when a call to [key] may go through now. In HALF_OPEN only the first caller (the probe) gets true. */
-    @Synchronized fun allow(key: String): Boolean {
+    @Synchronized override fun allow(key: String): Boolean {
         val e = entries[key] ?: return true
         return when (e.state) {
             State.CLOSED -> true
@@ -68,7 +68,7 @@ class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = Sys
         }
     }
 
-    @Synchronized fun success(key: String) {
+    @Synchronized override fun success(key: String) {
         val e = entries.getOrPut(key) { Entry() }
         val changed = e.state != State.CLOSED
         e.state = State.CLOSED; e.fails = 0; e.cooldown = 0; e.probing = false
@@ -76,7 +76,7 @@ class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = Sys
         if (changed) bump()
     }
 
-    @Synchronized fun failure(key: String) {
+    @Synchronized override fun failure(key: String) {
         if (entries.size > MAX_KEYS && key !in entries) entries.keys.firstOrNull { entries[it]?.state == State.CLOSED }?.let { entries.remove(it) }
         val e = entries.getOrPut(key) { Entry() }
         e.note(false)
@@ -88,12 +88,12 @@ class CircuitBreaker(private val kind: Kind, private val clock: () -> Long = Sys
     }
 
     /** Back to CLOSED (Source Status "Check again", Settings > Diagnostics reset). */
-    @Synchronized fun reset(key: String? = null) {
+    @Synchronized override fun reset(key: String?) {
         if (key == null) entries.clear() else entries.remove(key)
         bump()
     }
 
-    @Synchronized fun state(key: String): State {
+    @Synchronized override fun state(key: String): State {
         val e = entries[key] ?: return State.CLOSED
         return if (e.state == State.OPEN && clock() - e.openedAt >= e.cooldown) State.HALF_OPEN else e.state
     }

@@ -7,18 +7,49 @@ package dev.asfakul.yumeiro.diagnostics
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import dev.asfakul.yumeiro.testing.SourceTree
 import java.io.File
 
 /**
- * Item 70 (spec D): two code rules, checked over the app's own Kotlin sources.
+ * Item 70 (spec D): two code rules, checked over the app's own Kotlin sources and, since restructure P2-10d, the
+ * core modules' sources too (code moved out of :app in P2-1…P2-10 had left both checks).
  *  1. No empty catch block: a caught error is recorded (DiagLog) or the block says why nothing is needed.
  *  2. runBlocking only where an API forces a blocking call and the thread is known (the list below, with the reason);
  *     anything new goes through [OffMain.block], which names a main-thread wait in DiagLog.
  */
 class SourceGuardTest {
-    private val root = File("src/main/java")
-    private fun sources() = root.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
-    private fun rel(f: File) = f.relativeTo(root).path.replace('\\', '/')
+    private fun sources() = SourceTree.kotlinFiles()
+    private fun rel(f: File) = SourceTree.rel(f)
+    private val coreRoots get() = SourceTree.core
+
+    @Test fun theCoreModulesAreChecked() {
+        val names = coreRoots.keys
+        assertTrue("core modules not found from ${File(".").absolutePath}: $names", names.size >= 14)
+        for (m in listOf("core-network", "core-android-network", "core-android-diagnostics", "core-common")) {
+            assertTrue("$m is checked", m in names)
+        }
+        assertTrue(sources().any { rel(it) == "core-android-diagnostics/dev/asfakul/yumeiro/diagnostics/DiagLog.kt" })
+        // P2-20: image loading moved out of :app; the guards still read it.
+        assertTrue(sources().any { rel(it) == "core-android-image/dev/asfakul/yumeiro/ui/image/ImageHttp.kt" })
+        // P2-21b: the theme moved to :core-android-design-system; the guards still read it.
+        assertTrue(sources().any { rel(it) == "core-android-design-system/dev/asfakul/yumeiro/ui/theme/Theme.kt" })
+    }
+
+    /** P2-9e (BUG-009 lesson): the feature modules are read too, with their module first in the path. */
+    @Test fun theFeatureModulesAreChecked() {
+        val names = SourceTree.feature.keys
+        for (m in listOf("feature-adchain", "feature-cast", "feature-discord", "feature-scrobble", "feature-sports", "feature-stats", "feature-tvsync", "feature-watch-together", "feature-widget", "feature-wireguard")) assertTrue("$m is checked: $names", m in names)
+        assertTrue(sources().any { rel(it) == "feature-wireguard/dev/asfakul/yumeiro/network/YuWireGuard.kt" })
+        assertTrue(sources().any { rel(it) == "feature-widget/dev/asfakul/yumeiro/widget/ContinueWidget.kt" })
+        assertTrue(sources().any { rel(it) == "feature-stats/dev/asfakul/yumeiro/stats/ActivityLog.kt" }) // P2-12
+        assertTrue(sources().any { rel(it) == "feature-cast/dev/asfakul/yumeiro/cast/CastSupport.kt" }) // P2-13
+        assertTrue(sources().any { rel(it) == "feature-adchain/dev/asfakul/yumeiro/adchain/AdChainHttp.kt" }) // P2-14
+        assertTrue(sources().any { rel(it) == "feature-tvsync/dev/asfakul/yumeiro/sync/TvSync.kt" }) // P2-15
+        assertTrue(sources().any { rel(it) == "feature-watch-together/dev/asfakul/yumeiro/watch/WatchTogether.kt" }) // P2-16
+        assertTrue(sources().any { rel(it) == "feature-sports/dev/asfakul/yumeiro/sports/SportsScores.kt" }) // P2-17
+        assertTrue(sources().any { rel(it) == "feature-discord/dev/asfakul/yumeiro/discord/DiscordGateway.kt" }) // P2-18
+        assertTrue(sources().any { rel(it) == "feature-scrobble/dev/asfakul/yumeiro/scrobble/Scrobbler.kt" }) // P2-19
+    }
 
     @Test fun noEmptyCatchBlocks() {
         assertTrue("sources not found from ${File(".").absolutePath}", sources().size > 100)
@@ -30,7 +61,7 @@ class SourceGuardTest {
 
     @Test fun runBlockingOnlyWhereAllowed() {
         val call = Regex("""(?<![\w.])(kotlinx\.coroutines\.)?runBlocking\s*[({]""")
-        val counts = sources().filter { rel(it) != "dev/asfakul/yumeiro/diagnostics/OffMain.kt" }.associate { f ->
+        val counts = sources().filter { !rel(it).endsWith("dev/asfakul/yumeiro/diagnostics/OffMain.kt") }.associate { f ->
             rel(f) to f.readLines().filterNot { l -> l.trimStart().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("import") } }
                 .sumOf { l -> call.findAll(l).count() }
         }.filterValues { it > 0 }

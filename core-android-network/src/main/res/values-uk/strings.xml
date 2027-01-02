@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-uk). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">Не вдалося безпечно зберегти пароль на цьому пристрої.</string>
+    <string name="enter_the_proxys_address">Введіть адресу проксі.</string>
+    <string name="port_must_be_a_number_from">Порт має бути числом від 1 до 65535.</string>
+    <string name="failed_the_proxy_wants_a_login">Помилка · проксі вимагає логін (або логін неправильний).</string>
+</resources>

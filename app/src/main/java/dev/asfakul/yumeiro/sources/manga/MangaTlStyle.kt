@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.manga
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 
 /**
@@ -17,7 +19,7 @@ import android.content.Context
  * angular, Cairo / Tajawal are modern sans); Bengali and Devanagari get Noto families too.
  */
 object MangaTlStyle {
-    enum class Font(val key: String, val label: String, val google: String? = null, val system: String? = null, val script: String? = null) {
+    enum class Font(val key: String, private val fontName: String, val google: String? = null, val system: String? = null, val script: String? = null) {
         DEFAULT("default", "System"),
         SERIF("serif", "Serif", system = "serif"),
         MONO("mono", "Monospace", system = "monospace"),
@@ -33,6 +35,15 @@ object MangaTlStyle {
         HIND_SILIGURI("hind_siliguri", "Hind Siliguri", google = "Hind Siliguri", script = "bn"),
         NOTO_BENGALI("noto_bengali", "Noto Sans Bengali", google = "Noto Sans Bengali", script = "bn"),
         NOTO_DEVANAGARI("noto_devanagari", "Noto Sans Devanagari", google = "Noto Sans Devanagari", script = "hi");
+
+        /** SO-35: the four generic styles are words in the app language; the rest are font names. */
+        val label: String get() = when (this) {
+            DEFAULT -> tr(R.string.tl_font_system, "System")
+            SERIF -> tr(R.string.sub_font_serif, "Serif")
+            MONO -> tr(R.string.tl_font_mono, "Monospace")
+            CONDENSED -> tr(R.string.sub_font_condensed, "Condensed")
+            else -> fontName
+        }
         companion object { fun of(k: String?) = entries.firstOrNull { it.key == k } ?: DEFAULT }
     }
 

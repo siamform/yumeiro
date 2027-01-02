@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-th). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">เกิดข้อผิดพลาดในการเล่น</string>
+    <string name="cant_find_the_server">ไม่พบเซิร์ฟเวอร์</string>
+    <string name="connection_timed_out">การเชื่อมต่อหมดเวลา</string>
+    <string name="sign_in_required_http_401">ต้องลงชื่อเข้าใช้ (HTTP 401)</string>
+    <string name="access_denied_http_403">ปฏิเสธการเข้าถึง (HTTP 403)</string>
+    <string name="too_many_requests_http_429">คำขอมากเกินไป (HTTP 429)</string>
+    <string name="noisy_place">สถานที่เสียงดัง</string>
+    <string name="commute_or_kitchen_quiet_parts_come">ระหว่างเดินทางหรือในครัว: เสียงเบาจะดังขึ้น</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">สตรีมสดดีเลย์ต่อเนื่อง</string>
+    <string name="the_connection_is_too_slow_to">การเชื่อมต่อช้าเกินไปที่จะเล่นสตรีมสดนี้ ลองลดคุณภาพลงหรือใช้เครือข่ายที่เร็วกว่า</string>
+    <string name="looking_up_the_server_again">กำลังค้นหาเซิร์ฟเวอร์อีกครั้ง</string>
+    <string name="the_streams_host_couldnt_be_resolved">ระบบ DNS ไม่สามารถแปลโฮสต์ของสตรีมนี้ได้ เปิดใช้งาน DNS ทางเลือก (Cloudflare 1.1.1.1, Quad9 หรือ Google) ใน การตั้งค่า → เครือข่าย (ใช้เฉพาะเมื่อระบบ DNS ล้มเหลว) แล้วลองอีกครั้ง</string>
+    <string name="connection_timed_out_reconnecting">หมดเวลาการเชื่อมต่อ — กำลังเชื่อมต่อใหม่</string>
+    <string name="connection_lost_reconnecting">ขาดการเชื่อมต่อ — กำลังเชื่อมต่อใหม่</string>
+    <string name="connection_problem">ปัญหาการเชื่อมต่อ</string>
+    <string name="the_stream_couldnt_be_reached_after">ไม่สามารถเชื่อมต่อกับสตรีมได้หลังจากลอง 3 ครั้ง ตรวจสอบการเชื่อมต่อของคุณ หากสตรีมเล่นได้ปกติที่อื่น เซิร์ฟเวอร์อาจบล็อกเครือข่ายนี้อยู่</string>
+    <string name="protected_stream_drm">สตรีมที่ได้รับการป้องกัน (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">เซิร์ฟเวอร์ลิขสิทธิ์ปฏิเสธการเล่น หรืออุปกรณ์นี้ไม่สามารถถอดรหัสสตรีมได้ สตรีม DRM จะเล่นได้เฉพาะกับ URL ลิขสิทธิ์หรือคีย์ ClearKey ที่คุณได้รับอนุญาตเท่านั้น Yumeiro ไม่ได้ข้ามระบบ DRM</string>
+    <string name="unsupported_stream_format">ไม่รองรับรูปแบบสตรีมนี้</string>
+    <string name="audio_output_stopped_restarting">เอาต์พุตเสียงหยุดทำงาน — กำลังรีสตาร์ท</string>
+    <string name="audio_output_failed">เอาต์พุตเสียงล้มเหลว</string>
+    <string name="the_audio_couldnt_play_on_this">ไม่สามารถเล่นเสียงผ่านลำโพงหรือหูฟังของอุปกรณ์นี้ได้ โปรดเชื่อมต่อหูฟังใหม่หรือสลับเอาต์พุตเสียง แล้วลองอีกครั้ง%1$s</string>
+    <string name="file_or_stream_not_found">ไม่พบไฟล์หรือสตรีม</string>
+    <string name="the_file_was_moved_or_deleted_2">ไฟล์ถูกย้ายหรือลบไปแล้ว หรือลิงก์สตรีมไม่มีอยู่อีกต่อไป สแกนไฟล์ของคุณใหม่หรือรับลิงก์ใหม่%1$s</string>
+    <string name="cant_open_this_file">ไม่สามารถเปิดไฟล์นี้ได้</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro ไม่ได้รับอนุญาตให้読みไฟล์นี้ เลือกไฟล์อีกครั้งจากตัวเลือกไฟล์ หรืออนุญาตการเข้าถึงโฟลเดอร์%1$s</string>
+    <string name="insecure_link_blocked">บล็อกลิงก์ที่ไม่ปลอดภัย</string>
+    <string name="this_stream_uses_plain_http_which">สตรีมนี้ใช้ http ธรรมดา ซึ่งอุปกรณ์นี้ไม่อนุญาตให้ใช้ ใช้ลิงก์ https หากผู้ให้บริการมี%1$s</string>
+    <string name="couldnt_seek_in_this_stream">ไม่สามารถข้ามไปยังส่วนนี้ของสตรีมได้</string>
+    <string name="the_server_cant_jump_to_that">เซิร์ฟเวอร์ไม่สามารถข้ามไปยังตำแหน่งนั้นได้ ลองเล่นใหม่ตั้งแต่ต้นหรือลองใช้แหล่งอื่น%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">เครื่องเล่นหยุดทำงานโดยไม่คาดคิด ลองอีกครั้ง หากยังเกิดขึ้นอีก ให้ลองเปลี่ยนคุณภาพหรือแหล่งอื่น%1$s</string>
+    <string name="unsupported_video_format">ไม่รองรับรูปแบบวิดีโอนี้</string>
+    <string name="this_devices_hardware_decoders_could_not">ตัวถอดรหัสฮาร์ดแวร์ของอุปกรณ์นี้ไม่สามารถเล่นไฟล์นี้ได้ หรือสตรีมมีเดียอาจเสียหาย</string>
+    <string name="try_another_quality_or_source">ลองเปลี่ยนคุณภาพหรือแหล่งอื่น</string>
+    <string name="the_server_asked_for_authorization_add">เซิร์ฟเวอร์ขอการยืนยันตัวตน เพิ่มส่วนหัว Cookie หรือ Authorization ที่ผู้ให้บริการให้มาใต้ สตรีม → ส่วนหัวและ DRM</string>
+    <string name="access_refused_fetching_a_fresh_link">ถูกปฏิเสธการเข้าถึง — กำลังดึงลิงก์ใหม่</string>
+    <string name="stream_link_expired_refreshing">ลิงก์สตรีมหมดอายุ — กำลังรีเฟรช</string>
+    <string name="the_server_refused_the_stream_the">เซิร์ฟเวอร์ปฏิเสธสตรีม โทเค็นของลิงก์อาจหมดอายุ โฮสต์อาจต้องใช้ส่วนหัว Referer / Origin / User-Agent / Cookie ของตนเอง หรือสตรีมจำกัดเฉพาะบางประเทศ รับลิงก์ใหม่หรือเพิ่มส่วนหัวใต้ สตรีม → ส่วนหัวและ DRM Yumeiro ไม่ได้ข้ามการบล็อกทางภูมิศาสตร์หรือการควบคุมการเข้าถึง</string>
+    <string name="stream_not_found_http">ไม่พบสตรีม (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">สตรีมAออฟไลน์หรือลิงก์หมดอายุแล้ว รับลิงก์ใหม่หรือรีเฟรชเพลย์ลิสต์</string>
+    <string name="the_server_keeps_rate_limiting_this">เซิร์ฟเวอร์จำกัดอัตราการเข้าถึงสตรีมนี้ ลองอีกครั้งในอีกสักครู่</string>
+    <string name="unavailable_in_your_region_http_451">ไม่สามารถใช้งานได้ในภูมิภาคของคุณ (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">ผู้ให้บริการบล็อกเนื้อหานี้ในภูมิภาคนี้ด้วยเหตุผลทางกฎหมายหรือลิขสิทธิ์ Yumeiro ไม่ได้ข้ามข้อจำกัดระดับภูมิภาค</string>
+    <string name="server_error_retrying">ข้อผิดพลาดของเซิร์ฟเวอร์ %1$s — กำลังลองอีกครั้ง</string>
+    <string name="server_error_http">ข้อผิดพลาดของเซิร์ฟเวอร์ (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">เซิร์ฟเวอร์สตรีมขัดข้องต่อเนื่อง ลองอีกครั้งในภายหลัง</string>
+    <string name="the_server_answered_with_http_and">เซิร์ฟเวอร์ตอบกลับด้วย HTTP %1$s และไม่สามารถโหลดสตรีมได้</string>
+    <string name="switching_to_the_software_decoder">กำลังเปลี่ยนไปใช้ตัวถอดรหัสซอฟต์แวร์</string>
+    <string name="set_video_decoder_to_software_in">ตั้งค่าตัวถอดรหัสวิดีโอเป็น ซอฟต์แวร์ ใน การตั้งค่า › คุณภาพวิดีโอและการเล่น หรือลองเปลี่ยนคุณภาพหรือแหล่งอื่น</string>
+</resources>

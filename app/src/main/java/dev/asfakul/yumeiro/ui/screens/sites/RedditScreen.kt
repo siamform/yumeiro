@@ -79,7 +79,7 @@ internal val RedditOrange = Color(0xFFFF4500)
 @Composable
 internal fun RedditMark(size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(yuRound(size.value.toInt() / 2)).background(RedditOrange), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_brand_reddit), null, tint = Color.White, modifier = Modifier.size(size * 0.62f))
+        Icon(painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_reddit), null, tint = Color.White, modifier = Modifier.size(size * 0.62f))
     }
 }
 
@@ -231,7 +231,7 @@ private fun AddSubSheet(onDismiss: () -> Unit, onAdded: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("reddit_add_input"),
             )
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr(R.string.close, "Close")) }
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.close, "Close")) }
                 Button(
                     onClick = { add() }, colors = ButtonDefaults.buttonColors(containerColor = p.accent, contentColor = p.onAccent),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("reddit_add_ok"),

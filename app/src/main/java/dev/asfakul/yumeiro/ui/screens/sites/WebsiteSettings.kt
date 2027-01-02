@@ -188,7 +188,7 @@ internal fun ManageAdsDialog(onDismiss: () -> Unit, onChanged: () -> Unit = {}) 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("manage_ads_done")) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("manage_ads_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
     )
 }
 
@@ -219,7 +219,7 @@ internal fun DuplicateSiteDialog(site: SavedSites.Site, taken: Collection<String
                 if (err != null) error = err else onSaved(address)
             }, enabled = address.isNotBlank(), modifier = Modifier.testTag("site_duplicate_save")) { Text(stringResource(R.string.save_copy)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -273,7 +273,7 @@ internal fun WebsiteTabsSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f), leadingIcon = Icons.Default.Add, keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, onDone = { go() },
                 )
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = { go() }, enabled = address.isNotBlank(), modifier = Modifier.testTag("browser_new_tab_go")) { Text(stringResource(R.string.widget_open)) }
+                TextButton(onClick = { go() }, enabled = address.isNotBlank(), modifier = Modifier.testTag("browser_new_tab_go")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.widget_open)) }
             }
         }
     }

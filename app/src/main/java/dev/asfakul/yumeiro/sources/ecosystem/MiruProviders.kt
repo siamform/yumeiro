@@ -41,6 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.luaj.vm2.LuaValue
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /** #109 item 6: a MiruTime video plugin (`content_type = "video"`): series are books, episodes chapters, seasons volumes. */
 internal class MiruVideoProvider(private val p: MiruPlugin, displayName: String, adult: Boolean) : MainAPI(), EcosystemLogo {
@@ -129,12 +131,12 @@ internal class MiruManga(private val p: MiruPlugin) : MangaProvider {
     }.ifEmpty { error("$name returned no pages for this chapter") }.mapIndexed { i, u -> MangaPageRef(i, chapterUrl, u) }
 
     override suspend fun image(page: MangaPageRef): MangaImage = withContext(Dispatchers.IO) {
-        val url = page.imageUrl ?: error("No image")
+        val url = page.imageUrl ?: error(tr(R.string.no_image, "No image"))
         val b = Request.Builder().url(url)
         MiruTimeAdapter.imageHeaders(p.plugin, page.url).forEach { (k, v) -> b.header(k, v) }
         MiruPlugin.client(p.app).newCall(b.build()).execute().use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 }

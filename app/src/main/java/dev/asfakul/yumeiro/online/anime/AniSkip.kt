@@ -11,6 +11,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Intro / outro / recap times for anime episodes from the community AniSkip database
@@ -52,7 +53,7 @@ object AniSkip {
         val list: List<Segment>? = runCatching {
             client.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
                 when {
-                    r.isSuccessful -> parse(r.body.string())
+                    r.isSuccessful -> parse(r.body.stringAtMost())
                     r.code == 404 -> emptyList() // no data for this episode (normal)
                     else -> null // server trouble: try again next time
                 }

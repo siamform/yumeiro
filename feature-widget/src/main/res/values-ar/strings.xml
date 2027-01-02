@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-ar). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">ارجع إلى آخر ما كنت تشاهده</string>
+    <string name="widget_overline">متابعة المشاهدة</string>
+    <string name="widget_empty_title">لا يوجد ما تتابعه بعد</string>
+    <string name="widget_empty_body">افتح Yumeiro وابدأ مشاهدة شيء ما</string>
+    <string name="widget_hidden">مخفي أثناء التصفح المتخفي أو عند تشغيل قفل التطبيق</string>
+</resources>

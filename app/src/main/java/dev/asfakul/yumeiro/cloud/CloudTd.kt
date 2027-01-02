@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.online.telegram.td.TdClient
 import dev.asfakul.yumeiro.online.telegram.td.TdException
 import dev.asfakul.yumeiro.online.telegram.td.int
@@ -37,7 +39,7 @@ class CloudTd(internal val client: TdClient) {
     data class Channel(val chatId: Long, val title: String)
 
     /** Telegram asked us to slow down: wait [seconds] (FLOOD_WAIT / 429). */
-    class Cooldown(val seconds: Int) : Exception("Telegram asked to wait $seconds s")
+    class Cooldown(val seconds: Int) : Exception(tr(R.string.cl_telegram_wait, "Telegram asked to wait %1\$s s", seconds))
 
     suspend fun savedMessages(): Long {
         val me = client.call("getMe").long("id")

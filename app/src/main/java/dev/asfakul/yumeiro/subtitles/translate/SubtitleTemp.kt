@@ -28,7 +28,8 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object SubtitleTemp {
     private const val TAG = "SubtitleTemp"
-    private const val ROOT = "sub-tl"
+    /** BUG-016: one folder per profile under it, which ProfileData.wipe removes with the profile. */
+    private const val ROOT = dev.asfakul.yumeiro.profiles.ProfileData.SUB_TL
     private const val META = "meta.json"
     const val MAX_AGE_MS = 48L * 3_600_000L
     const val MAX_BYTES = 30L * 1024 * 1024

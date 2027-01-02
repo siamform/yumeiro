@@ -73,7 +73,7 @@ object SourceFinder2 {
 
     private fun names(o: List<Outcome>, r: Reason): String? {
         val n = o.filter { it.reason == r }.map { it.source }.distinct()
-        return when (n.size) { 0 -> null; 1 -> n[0]; 2 -> "${n[0]} and ${n[1]}"; else -> "${n[0]} and ${n.size - 1} others" }
+        return when (n.size) { 0 -> null; 1 -> n[0]; 2 -> tr(R.string.names_two, "%1\$s and %2\$s", n[0], n[1]); else -> tr(R.string.names_and_others, "%1\$s and %2\$d others", n[0], n.size - 1) }
     }
 
     /** Pure (after Zangetsu's sweepFailureDetail): one true sentence about why nothing plays. */

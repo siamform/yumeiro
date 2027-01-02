@@ -5,9 +5,9 @@
  */
 package dev.asfakul.yumeiro.r15
 
+import dev.asfakul.yumeiro.testing.SourceTree
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * R15 Phase 1 guard: no regular expression may be compiled inside a function body, lambda or
@@ -27,17 +27,17 @@ class RegexGuardTest {
 
     /** Small helpers that only build a constant's pattern (called from property initialisers). */
     private val allowed = setOf(
-        "dev/asfakul/yumeiro/text/RegexCache.kt",
         "dev/asfakul/yumeiro/online/AudioLanguages.kt:private fun word(",
-        "dev/asfakul/yumeiro/online/ReleaseTags.kt:private fun r(",
+        // P2-24c: ReleaseTags is in :core-android-online-model.
+        "core-android-online-model/dev/asfakul/yumeiro/online/ReleaseTags.kt:private fun r(",
     )
 
     @Test fun noRegexIsCompiledPerCall() {
-        val root = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
+        // P2-10d (BUG-009): the core modules' sources too, with their module first in the path.
         val hits = ArrayList<String>()
-        root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            val rel = f.relativeTo(root).invariantSeparatorsPath
-            if (rel in allowed) return@forEach
+        SourceTree.kotlinFiles().forEach { f ->
+            val rel = SourceTree.rel(f)
+            if (rel in allowed || rel.endsWith(regexCache)) return@forEach
             val stack = ArrayList<Boolean>() // true = function-like scope
             var pendingFn = false
             f.readLines().forEachIndexed { i, line ->
@@ -79,11 +79,14 @@ class RegexGuardTest {
         val listed = dev.asfakul.yumeiro.text.RegexWarmup.CLASSES.toSet()
         val holders = patternHolders()
         val missing = holders.filterKeys { it !in listed }
-        assertTrue("Add these to RegexWarmup.CLASSES:\n" + missing.entries.joinToString("\n") { "\"${it.key}\", // ${it.value}" }, missing.isEmpty())
+        assertTrue("Add these to the owning package's <Package>PatternHolders list and a -keepnames line to app/proguard-pattern-holders.pro (P2-3, BUG-008):\n" + missing.entries.joinToString("\n") { "\"${it.key}\", // ${it.value}" }, missing.isEmpty())
         // Every listed name must be a real class, or the warm-up silently skips it.
         val bad = listed.filter { runCatching { Class.forName(it, false, javaClass.classLoader) }.isFailure }
-        assertTrue("RegexWarmup.CLASSES names that do not exist: $bad", bad.isEmpty())
+        assertTrue("PatternHolders names that do not exist: $bad", bad.isEmpty())
     }
+
+    /** The cache itself compiles per key by design; it is in :core-common since P2-3 (path end, any root). */
+    private val regexCache = "dev/asfakul/yumeiro/text/RegexCache.kt"
 
     private val typeName = Regex("""\b(?:object|class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)""")
     private val companion = Regex("""\bcompanion\s+object\b""")
@@ -92,11 +95,11 @@ class RegexGuardTest {
 
     /** JVM class name → first source location, for every class with a pattern constant. */
     private fun patternHolders(): Map<String, String> {
-        val root = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
+        // P2-10d (BUG-009): a holder moved to a core module still needs warming (Redaction, from CrashLog in P1-7).
         val out = LinkedHashMap<String, String>()
-        root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            val rel = f.relativeTo(root).invariantSeparatorsPath
-            if (rel == "dev/asfakul/yumeiro/text/RegexCache.kt") return@forEach
+        SourceTree.kotlinFiles().forEach { f ->
+            val rel = SourceTree.rel(f)
+            if (rel.endsWith(regexCache)) return@forEach
             val text = f.readText()
             val pkg = text.lineSequence().firstNotNullOfOrNull { pkgLine.find(it.trim())?.groupValues?.get(1) } ?: ""
             val facade = jvmName.find(text)?.groupValues?.get(1) ?: (f.nameWithoutExtension + "Kt")

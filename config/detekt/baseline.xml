@@ -43,7 +43,7 @@
     <ID>ComplexCondition:DownloadTracks.kt$DownloadTracks$code.substringBefore('-').length in 2..3 &amp;&amp; code.split('-').all { p -&gt; p.isNotEmpty() &amp;&amp; p.all { it.isLetterOrDigit() } } &amp;&amp; code.substringBefore('-').all { it.isLetter() }</ID>
     <ID>ComplexCondition:DownloadWorker.kt$DownloadWorker$!diskFull &amp;&amp; e is IOException &amp;&amp; e !is HttpStatus &amp;&amp; e !is NoLink &amp;&amp; runAttemptCount &lt; 3</ID>
     <ID>ComplexCondition:DownloadWorker.kt$DownloadWorker$item.kind == OnlineDownloads.Kind.EPISODE &amp;&amp; (item.url.isBlank() || item.fileName.isBlank() || runAttemptCount &gt; 0)</ID>
-    <ID>ComplexCondition:DownloadWorker.kt$RangeResume$knownTotal != null &amp;&amp; knownTotal &gt; 0 &amp;&amp; crTotal != null &amp;&amp; crTotal != knownTotal</ID>
+    <ID>ComplexCondition:RangeResume.kt$RangeResume$knownTotal != null &amp;&amp; knownTotal &gt; 0 &amp;&amp; crTotal != null &amp;&amp; crTotal != knownTotal</ID>
     <ID>ComplexCondition:DramaHealth.kt$DramaHealth$state == State.DOWN &amp;&amp; !refusedHard &amp;&amp; !hostGone &amp;&amp; !(hung &amp;&amp; !busy &amp;&amp; !local)</ID>
     <ID>ComplexCondition:ElementBlocker.kt$ElementBlocker$s.any { it == '{' || it == '}' || it == ';' || it == '&lt;' || it == '\\' || it == '\n' || it == '@' }</ID>
     <ID>ComplexCondition:EpgGuide.kt$EpgGuide$off.length == 5 &amp;&amp; (off[0] == '+' || off[0] == '-') &amp;&amp; off.substring(1).all { it.isDigit() }</ID>
@@ -284,7 +284,7 @@
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$@Composable private fun DownloadsPage( onBack: () -&gt; Unit, onPlayVideo: (VideoItem) -&gt; Unit, onBrowse: () -&gt; Unit, onOpenReading: ((SavedReading) -&gt; Unit)?, gallery: OfflineGalleryActions?, )</ID>
     <ID>CyclomaticComplexMethod:DownloadsScreen.kt$fun LazyGridScope.downloadSections( split: DownloadGroups.Split, filter: DownloadFilter, days: Int, open: SnapshotStateList&lt;String&gt;, onPlayVideo: (VideoItem) -&gt; Unit, limitFolders: Int = Int.MAX_VALUE, )</ID>
     <ID>CyclomaticComplexMethod:DramaHealth.kt$DramaHealth$private suspend fun probe(c: DramaCatalog, platform: DramaPlatform, shows: List&lt;DramaShow&gt;): State</ID>
-    <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
+    <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
     <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings$suspend fun importPhoto(context: Context, uri: Uri): String?</ID>
     <ID>CyclomaticComplexMethod:DreamBackdrop.kt$BackdropSettings.PictureEnd$private fun jpeg(s: java.io.InputStream): Boolean</ID>
     <ID>CyclomaticComplexMethod:EcosystemRegistry.kt$EcosystemRegistry$suspend fun install(context: Context, repo: Repo, entry: PluginEntry): Result&lt;Installed&gt;</ID>
@@ -734,6 +734,7 @@
     <ID>EmptyElseBlock:BrowserTools.kt$BrowserTools$if (pull &gt; 0f) onPull(0f)</ID>
     <ID>EmptyElseBlock:BrowserTools.kt$if (query.isEmpty()) Text(stringResource(R.string.find_in_page), color = TextTertiary, fontSize = 15.sp)</ID>
     <ID>EmptyElseBlock:CrashReportsCard.kt$if (k &lt; 0) break</ID>
+    <ID>EmptyElseBlock:DiscordGatewayTest.kt$DiscordGatewayTest$if (ok()) return</ID>
     <ID>EmptyElseBlock:Discovery.kt$Discovery$if (r.gem) put("gem", true)</ID>
     <ID>EmptyElseBlock:DownloadWorker.kt$DownloadWorker$if (it is kotlinx.coroutines.CancellationException) throw it</ID>
     <ID>EmptyElseBlock:DreamBackdrop.kt$BackdropSettings.PictureEnd$if (r &lt; 0) return false</ID>
@@ -775,8 +776,8 @@
     <ID>EmptyElseBlock:OnShortCatalog.kt$OnShortGate$if (priority == GateLane.BACKGROUND) backgroundRunning--</ID>
     <ID>EmptyElseBlock:OnlineBookmarks.kt$OnlineBookmarks$if (b.status == Status.NONE) put("nostatus", true)</ID>
     <ID>EmptyElseBlock:OnlineDownloads.kt$OnlineDownloads$if (isSaved(context, old)) return tr(R.string.already_downloaded, "Already downloaded")</ID>
+    <ID>EmptyElseBlock:OnlineModels.kt$OnlineEpisode$if (isNotEmpty()) append(" · ")</ID>
     <ID>EmptyElseBlock:OnlinePlayerUi.kt$if (tv) player.seekTo(seg.startMs)</ID>
-    <ID>EmptyElseBlock:OnlineRepository.kt$OnlineEpisode$if (isNotEmpty()) append(" · ")</ID>
     <ID>EmptyElseBlock:OnlineRepository.kt$OnlineRepository$if (it is kotlinx.coroutines.CancellationException &amp;&amp; it !is kotlinx.coroutines.TimeoutCancellationException) throw it</ID>
     <ID>EmptyElseBlock:OnlineRepository.kt$OnlineRepository$if (searchFails.size &gt; 256) searchFails.clear()</ID>
     <ID>EmptyElseBlock:OnlineSession.kt$OnlineSession$if (it is kotlinx.coroutines.CancellationException) throw it</ID>
@@ -1108,7 +1109,7 @@
     <ID>LongParameterList:AddonBackups.kt$AddonBackups$(context: Context, category: String, key: String, version: String, meta: String, from: File)</ID>
     <ID>LongParameterList:AddonManagerPage.kt$( item: AddonManager.Item, update: AddonManager.Pending?, working: Boolean, onUpdate: () -&gt; Unit, onRollback: () -&gt; Unit, onAuto: (Boolean) -&gt; Unit, onClearData: () -&gt; Unit, onRefresh: () -&gt; Unit, onVerify: () -&gt; Unit, onDownload: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
     <ID>LongParameterList:Ai.kt$AiHttp$(base: HttpUrl, header: String, value: String, url: HttpUrl, body: JSONObject?, model: String? = null, extra: Map&lt;String, String&gt; = emptyMap())</ID>
-    <ID>LongParameterList:Ai.kt$AiPreset$( val code: String, val label: String, val base: String, val keyUrl: String, val note: String, val webSearch: Boolean = false, val free: Boolean = true, val group: String = tr(R.string.free_tier, "Free tier"), )</ID>
+    <ID>LongParameterList:Ai.kt$AiPreset$( val code: String, private val labelText: () -&gt; String, val base: String, val keyUrl: String, private val noteText: () -&gt; String, val webSearch: Boolean = false, val free: Boolean = true, private val groupText: () -&gt; String = { tr(R.string.free_tier, "Free tier") }, )</ID>
     <ID>LongParameterList:AiCatalog.kt$AiCatalog$(preset: AiPreset?, models: List&lt;AiModel&gt;, status: Map&lt;String, AiModelStatus&gt;, failed: Set&lt;String&gt;, now: Long, quietMs: Long = 15 * 60_000L)</ID>
     <ID>LongParameterList:AiContext.kt$AiContext$( entries: List&lt;TasteSignals.Entry&gt;, category: MediaCategory?, now: Long, artists: List&lt;String&gt; = emptyList(), channels: List&lt;String&gt; = emptyList(), shown: List&lt;Pair&lt;MediaCategory, String&gt;&gt; = emptyList(), )</ID>
     <ID>LongParameterList:AiSettings.kt$AiSettings$(c: Context, cfg: Config, p: AiProvider, k: String, r: AiRequest, first: AiError, maxTries: Int = 5)</ID>
@@ -1163,7 +1164,7 @@
     <ID>LongParameterList:EqualizerScreen.kt$( state: EqualizerState, onBackClick: () -&gt; Unit, onToggleEnabled: (Boolean) -&gt; Unit, onBandLevelChange: (Short, Short) -&gt; Unit, onPresetSelect: (String) -&gt; Unit, onBassBoostChange: (Int) -&gt; Unit, onVirtualizerChange: (Int) -&gt; Unit, onResetToDefault: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongParameterList:EqualizerScreen.kt$( title: String, subtitle: String, value: Int, maxValue: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, isEnabled: Boolean, onValueChange: (Int) -&gt; Unit, testTag: String )</ID>
     <ID>LongParameterList:ExploreTour.kt$( stop: TourStop, index: Int, total: Int, modifier: Modifier, pointerX: Float?, pointerUp: Boolean, onNext: () -&gt; Unit, onBack: () -&gt; Unit, onSkip: () -&gt; Unit, onDone: () -&gt; Unit, onOpenSetup: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:ExtensionBanner.kt$( name: String, title: String, count: Int, cover: OnlineItem?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, height: Dp = 132.dp, action: String = tr(R.string.widget_open, "Open"), )</ID>
+    <ID>LongParameterList:ExtensionBanner.kt$( name: String, title: String, count: Int, cover: OnlineItem?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, height: Dp = 132.dp, action: String = tr(dev.asfakul.yumeiro.designsystem.R.string.widget_open, "Open"), )</ID>
     <ID>LongParameterList:ExtensionCheckWindows.kt$ExtensionCheckWindows$( root: View, lp: WindowManager.LayoutParams, extKey: String, extName: String, conceal: (View, WindowManager.LayoutParams) -&gt; Boolean, reveal: (View) -&gt; Unit, holdReason: (() -&gt; Unit)?, )</ID>
     <ID>LongParameterList:ExtensionLabelRow.kt$( label: ExtensionLabels.Label, titleColor: Color, lineColor: Color, modifier: Modifier = Modifier, status: String? = null, statusColor: Color = lineColor, titleSize: TextUnit = 15.sp, titleWeight: FontWeight = FontWeight.Bold, trailing: @Composable () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:ExtensionLabels.kt$ExtensionLabels$(title: String, language: String?, sources: Int?, ecosystem: String?, repo: String?, extra: List&lt;String&gt; = emptyList())</ID>
@@ -1182,7 +1183,7 @@
     <ID>LongParameterList:FcmPush.kt$FcmPlan$( fid: String, topics: Set&lt;String&gt;, want: Set&lt;String&gt;, version: Int, channel: String, follows: List&lt;Int&gt; = emptyList(), airing: List&lt;Pair&lt;Int, Long&gt;&gt; = emptyList(), )</ID>
     <ID>LongParameterList:FeedWarm.kt$FeedWarm$( items: List&lt;T&gt;, name: (T) -&gt; String, pins: List&lt;String&gt;, stat: (String) -&gt; ExtensionSpeed.Stat?, ageMs: (T) -&gt; Long?, now: Long, max: Int, )</ID>
     <ID>LongParameterList:FloatingSnap.kt$FloatingSnap$(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float)</ID>
-    <ID>LongParameterList:FluidMotion.kt$FluidMotion$(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?)</ID>
+    <ID>LongParameterList:FluidMotion.kt$FluidMotion$(pref: Refresh, screen: Screen, hot: Boolean, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?)</ID>
     <ID>LongParameterList:ForYou.kt$(r: Discovery.Rec, onClick: () -&gt; Unit, onMore: () -&gt; Unit, width: Dp = 112.dp, similar: Boolean = false, category: MediaCategory? = null)</ID>
     <ID>LongParameterList:ForceGrab.kt$Segmented$(url: String, headers: Map&lt;String, String&gt;, p: Piece, out: File, pace: Boolean, after: Double, gate: PaceGate, trip: StringBuilder? = null, read: (Long) -&gt; Unit)</ID>
     <ID>LongParameterList:FrozenClockWatch.kt$FrozenClockWatch$( private val nudgeAfterMs: Long = 4_000L, private val retryAfterMs: Long = 6_000L, private val rotateAfterMs: Long = 8_000L, private val minAheadMs: Long = 4_500L, private val epsilonMs: Long = 250L, private val tickMs: Long = 1_000L, private val recoveredAfterTicks: Int = 3, )</ID>
@@ -1323,6 +1324,7 @@
     <ID>LongParameterList:ScriptCrypto.kt$ScriptCrypto$(encrypt: Boolean, cipher: String, mode: String, padding: String, keyHex: String, ivHex: String, dataHex: String)</ID>
     <ID>LongParameterList:ScriptRuntime.kt$ScriptRuntime$( context: Context, storeName: String, modules: List&lt;Module&gt;, entry: String, fn: String, argsJson: String, /** F-05-N (ADR-057): `__invoke` passes one args object (Vega); `__invokePositional` spreads a JSON array (Nuvio). */ invoker: String = "__invoke", /** F-05-N: globals set before the modules load, name to JSON value (e.g. `SCRAPER_ID`). */ globals: Map&lt;String, String&gt; = emptyMap(), /** F-05-S (ADR-058): extra runtime files from assets/js, run after provider_runtime.js (`sky_runtime.js`). */ preludes: List&lt;String&gt; = emptyList(), )</ID>
     <ID>LongParameterList:ScrobbleRules.kt$ScrobbleTracker$(trackKey: String?, artist: String, title: String, album: String, isPlaying: Boolean, positionMs: Long, durationMs: Long, nowMs: Long)</ID>
+    <ID>LongParameterList:ScrobbleTrackerTest.kt$ScrobbleTrackerTest$(t: ScrobbleTracker, key: String?, seconds: Int, durMs: Long, startPos: Long = 0, artist: String = "Artist", playing: Boolean = true, startNow: Long = 0)</ID>
     <ID>LongParameterList:ScrollMemory.kt$ScrollMemory$( key: String, saved: Spot?, count: () -&gt; Int, position: () -&gt; Pair&lt;Int, Int&gt;, scrolling: () -&gt; Boolean, scrollTo: suspend (Int, Int) -&gt; Unit, )</ID>
     <ID>LongParameterList:SeanimeAdapter.kt$SeanimeAdapter$(title: String, alt: List&lt;String&gt; = emptyList(), year: Int? = null, aniId: Int? = null, malId: Int? = null, episodes: Int? = null, adult: Boolean = false)</ID>
     <ID>LongParameterList:SeanimeAdapter.kt$SeanimeStreams$( module: SeanimeModule, sourceName: String, episode: JsonObject, servers: List&lt;String&gt;, subtitleCallback: (SubtitleFile) -&gt; Unit, callback: (ExtractorLink) -&gt; Unit, )</ID>
@@ -1803,7 +1805,7 @@
     <ID>ReturnCount:BrowserCheckHost.kt$&lt;no name provided&gt;$override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean</ID>
     <ID>ReturnCount:CastSubtitleServer.kt$CastSubtitleServer$@Synchronized fun register(vtt: String, address: InetAddress? = localAddress()): String?</ID>
     <ID>ReturnCount:CastSupport.kt$CastSupport$fun pickDevice(activity: Activity): Boolean</ID>
-    <ID>ReturnCount:CastSupport.kt$CastSupport$internal fun reachableByTv(url: String): Boolean</ID>
+    <ID>ReturnCount:CastSupport.kt$CastSupport$fun reachableByTv(url: String): Boolean</ID>
     <ID>ReturnCount:CastSupport.kt$CastSupport$private fun readText(ctx: Context, sub: Sub): String?</ID>
     <ID>ReturnCount:CastSupport.kt$CastSupport$suspend fun play(ctx: Context, media: Media): Outcome</ID>
     <ID>ReturnCount:CatalogueSearch.kt$CatalogueSearch$fun aniVars(words: String, filters: SearchFilters, page: Int = 1): JSONObject?</ID>
@@ -1819,7 +1821,6 @@
     <ID>ReturnCount:ChapterSwipe.kt$ChapterSwipe$fun decide(dx: Float, vx: Float, width: Float, rtl: Boolean): Int</ID>
     <ID>ReturnCount:CloudAlerts.kt$CloudAlerts$fun sync(c: Context)</ID>
     <ID>ReturnCount:CloudRecapture.kt$CloudRecapture.&lt;no name provided&gt;$override suspend fun refresh(context: Context, request: StreamRequest): StreamRequest?</ID>
-    <ID>ReturnCount:ContinueWidget.kt$ContinueWidget.Companion$fun itemFrom(intent: Intent?): OnlineItem?</ID>
     <ID>ReturnCount:ContinueWidget.kt$ContinueWidget.Companion$private fun renderAll(context: Context)</ID>
     <ID>ReturnCount:CrashLog.kt$CrashLog$private fun importExitReasons(context: Context)</ID>
     <ID>ReturnCount:DataCache.kt$DataCache$fun read(ns: String, key: String, maxAgeMs: Long = Settings.freshMs): String?</ID>
@@ -1847,10 +1848,10 @@
     <ID>ReturnCount:DownloadTracks.kt$DownloadTracks$fun sameLanguage(label: String, want: String): Boolean</ID>
     <ID>ReturnCount:DownloadWorker.kt$DownloadWorker$private suspend fun indexForSeeking(id: String, part: File, bytes: Long, onExt: (String) -&gt; Unit): Long</ID>
     <ID>ReturnCount:DownloadWorker.kt$DownloadWorker$private suspend fun run(id: String): Result</ID>
-    <ID>ReturnCount:DownloadWorker.kt$RangeResume$fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action</ID>
+    <ID>ReturnCount:RangeResume.kt$RangeResume$fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action</ID>
     <ID>ReturnCount:DramaHealth.kt$DramaHealth$fun isDown(c: DramaCatalog, platform: String?): Boolean</ID>
     <ID>ReturnCount:DramaHealth.kt$DramaHealth$suspend fun check(c: DramaCatalog, platform: DramaPlatform, shows: List&lt;DramaShow&gt;, waitMs: Long = 12_000L): State</ID>
-    <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
+    <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings.PictureEnd$fun complete(input: java.io.InputStream): Boolean</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings.PictureEnd$private fun jpeg(s: java.io.InputStream): Boolean</ID>
     <ID>ReturnCount:DreamBackdrop.kt$BackdropSettings.PictureEnd$private fun png(s: java.io.InputStream): Boolean</ID>
@@ -1906,9 +1907,8 @@
     <ID>ReturnCount:FcmPush.kt$FcmPush$fun syncFollows(c: Context)</ID>
     <ID>ReturnCount:FcmPush.kt$FcmPush$internal fun handle(c: Context, data: Map&lt;String, String&gt;, fallbackTitle: String?, fallbackBody: String?, sentMs: Long)</ID>
     <ID>ReturnCount:FcmPush.kt$FcmPush$private fun registerWithCloud(c: Context, fid: String, topics: Set&lt;String&gt;, wanted: Set&lt;String&gt;): Boolean</ID>
-    <ID>ReturnCount:FeatureFlags.kt$FeatureFlags$fun isOn(flag: Flag): Boolean</ID>
     <ID>ReturnCount:FloatingSnap.kt$FloatingSnap$fun settle(x: Float, y: Float, vx: Float, vy: Float, maxDx: Float, maxDy: Float, width: Float): Settle</ID>
-    <ID>ReturnCount:FluidMotion.kt$FluidMotion$fun decide(pref: Refresh, screen: Screen, heat: HeatGuard.Level, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision</ID>
+    <ID>ReturnCount:FluidMotion.kt$FluidMotion$fun decide(pref: Refresh, screen: Screen, hot: Boolean, lowEnd: Boolean, reducedMotion: Boolean, videoHz: Float?): Decision</ID>
     <ID>ReturnCount:ForceGrab.kt$RequestPace$fun slowed(n: Long, nowNs: Long, waitedNs: Long = -1L): Boolean</ID>
     <ID>ReturnCount:ForceGrab.kt$Segmented$private fun fetchPiece(url: String, headers: Map&lt;String, String&gt;, p: Piece, out: File, pace: Boolean, after: Double, gate: PaceGate, trip: StringBuilder? = null, read: (Long) -&gt; Unit): Pair&lt;Double, StringBuilder?&gt;</ID>
     <ID>ReturnCount:ForceGrab.kt$Segmented$private fun probe(url: String, headers: Map&lt;String, String&gt;): Probe</ID>
@@ -1988,7 +1988,7 @@
     <ID>ReturnCount:MainViewModel.kt$MainViewModel$private fun queueNeighbor(offset: Int): VideoItem?</ID>
     <ID>ReturnCount:MalTrack.kt$MalTrack$fun parseOverride(query: String): Int?</ID>
     <ID>ReturnCount:MalTrack.kt$MalTrack$internal fun parseSearch(o: JSONObject, manga: Boolean, novel: Boolean): List&lt;Hit&gt;</ID>
-    <ID>ReturnCount:MangaProvider.kt$MangaWeb$fun join(baseUrl: String?, url: String): String?</ID>
+    <ID>ReturnCount:MangaModels.kt$MangaWeb$fun join(baseUrl: String?, url: String): String?</ID>
     <ID>ReturnCount:MangaTranslate.kt$MangaTlPlan$fun fit(cw: Float, ch: Float, w: Int, h: Int, fillWidth: Boolean): Triple&lt;Float, Float, Float&gt;</ID>
     <ID>ReturnCount:MangaTranslate.kt$MangaTlPlan$fun keep(b: Box, pageW: Int, pageH: Int, src: Src): Boolean</ID>
     <ID>ReturnCount:MediaDetailService.kt$MediaDetailService$private suspend fun aniListFor(r: Request): MediaDetails?</ID>
@@ -2203,7 +2203,7 @@
     <ID>ReturnCount:StreamLookup.kt$StreamLookup$suspend fun imdbForTmdb(tmdb: Int, tv: Boolean): String?</ID>
     <ID>ReturnCount:StreamLookup.kt$StreamLookup$suspend fun tmdbForImdb(imdb: String, tv: Boolean): Int?</ID>
     <ID>ReturnCount:StreamLookup.kt$StreamLookupProvider$override suspend fun search(query: String, page: Int): SearchResponseList</ID>
-    <ID>ReturnCount:StreamModels.kt$internal fun magnetName(url: String): String?</ID>
+    <ID>ReturnCount:StreamModels.kt$fun magnetName(url: String): String?</ID>
     <ID>ReturnCount:StreamProbe.kt$StreamProbe$fun classify(e: Throwable): NetworkFailure</ID>
     <ID>ReturnCount:StreamRecovery.kt$PlaybackRecovery$fun decide(f: ErrorFacts, canRefresh: Boolean, autoFormat: Boolean): RecoveryAction</ID>
     <ID>ReturnCount:StreamRecovery.kt$StreamLoadErrorPolicy$override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long</ID>
@@ -2458,7 +2458,7 @@
     <ID>ThrowsCount:DnsMessage.kt$DnsMessage$fun parse(data: ByteArray, expectedId: Int, host: String): Answer</ID>
     <ID>ThrowsCount:DownloadWorker.kt$DownloadWorker$private suspend fun forced(client: OkHttpClient, item: OnlineDownloads.Item, part: File, progress: (Long, Long) -&gt; Unit, onContainer: (String) -&gt; Unit): Long</ID>
     <ID>ThrowsCount:DownloadWorker.kt$DownloadWorker$private suspend fun resolveEpisode(item: OnlineDownloads.Item): OnlineDownloads.Item</ID>
-    <ID>ThrowsCount:DreamBackdrop.kt$BackdropSettings$internal fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
+    <ID>ThrowsCount:DreamBackdrop.kt$BackdropSettings$fun decodeScaled(context: Context, uri: Uri, target: Int, useDecoder: Boolean = true): android.graphics.Bitmap?</ID>
     <ID>ThrowsCount:ExtensionManager.kt$ExtensionManager$private fun downloadFirst(urls: List&lt;String&gt;): ByteArray</ID>
     <ID>ThrowsCount:ExtensionManager.kt$ExtensionManager$private fun installBytes(context: Context, ext: InstalledExtension, bytes: ByteArray, previous: InstalledExtension?): InstalledExtension</ID>
     <ID>ThrowsCount:ExtensionManager.kt$ExtensionManager$private suspend fun gate( mode: ExtensionReview.Mode, name: String, version: Int?, source: String, isUpdate: Boolean, bytes: ByteArray, context: Context? = null, previous: InstalledExtension? = null, key: String? = null, )</ID>
@@ -2712,7 +2712,7 @@
     <ID>TooManyFunctions:PlaybackHealthMonitor.kt$PlaybackHealthMonitor : AnalyticsListener</ID>
     <ID>TooManyFunctions:PlayerSettings.kt$PlayerSettings</ID>
     <ID>TooManyFunctions:PlaylistStore.kt$PlaylistStore</ID>
-    <ID>TooManyFunctions:Privacy.kt$Privacy</ID>
+    <ID>TooManyFunctions:Privacy.kt$Privacy : PrivacyState</ID>
     <ID>TooManyFunctions:PrivateDownloads.kt$PrivateDownloads</ID>
     <ID>TooManyFunctions:ProfileScope.kt$ProfileScope</ID>
     <ID>TooManyFunctions:Profiles.kt$Profiles</ID>

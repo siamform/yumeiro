@@ -16,7 +16,8 @@ class GroupR33LabelsTest {
     private val paired = Regex("[\\u3040-\\u30ff\\u4e00-\\u9fff]+\\s*[·—]\\s*[A-Za-z]|[A-Za-z]\\s*[·—]\\s*[\\u3040-\\u30ff\\u4e00-\\u9fff]+")
 
     @Test fun kanaOverlinesAreOffForGood() {
-        val s = File("src/main/java/dev/asfakul/yumeiro/ui/theme/ThemeSettings.kt").readText()
+        // Restructure P2-21b: ThemeSettings.kt moved to :core-android-design-system (same package).
+        val s = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/theme/ThemeSettings.kt").readText()
         assertTrue(s.contains("private val _kana = MutableStateFlow(false)"))
         assertFalse("no saved switch brings them back", s.contains("p.getBoolean(KEY_KANA"))
         val ex = File("src/main/java/dev/asfakul/yumeiro/ui/screens/settings/SettingsExtras.kt").readText()
@@ -24,13 +25,17 @@ class GroupR33LabelsTest {
     }
 
     @Test fun englishStringsHaveNoPairedJapanese() {
-        val bad = Regex("<string name=\"([^\"]+)\">([^<]*)</string>").findAll(File("src/main/res/values/strings.xml").readText())
+        // Restructure P2-21b: the theme's words moved to :core-android-design-system's values; both are read.
+        val ds = listOf(File("../core-android-design-system/src/main/res/values/strings.xml"), File("core-android-design-system/src/main/res/values/strings.xml")).first { it.isFile }
+        val bad = Regex("<string name=\"([^\"]+)\">([^<]*)</string>").findAll(File("src/main/res/values/strings.xml").readText() + ds.readText())
             .filter { paired.containsMatchIn(it.groupValues[2]) }.map { it.groupValues[1] }.toList()
         assertTrue("paired labels left: $bad", bad.isEmpty())
     }
 
     @Test fun codeShowsNoPairedLiteral() {
-        val bad = File("src/main/java").walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+        // Restructure P2-21b: the theme (its labels) is in :core-android-design-system now; both are read.
+        val ds = listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }
+        val bad = (File("src/main/java").walkTopDown() + ds.walkTopDown()).filter { it.isFile && it.extension == "kt" }.flatMap { f ->
             f.readLines().withIndex().filter { (_, l) ->
                 val t = l.trim()
                 !t.startsWith("//") && !t.startsWith("*") && !t.startsWith("/*") && Regex("\"[^\"]*\"").findAll(l.substringBefore("//")).any { paired.containsMatchIn(it.value) }
@@ -43,6 +48,8 @@ class GroupR33LabelsTest {
         val home = File("src/main/java/dev/asfakul/yumeiro/ui/screens/home/HomeScreen.kt").readText()
         assertFalse("Spaces group label shows no kanji", home.contains("Text(kanji, color = p.accent"))
         assertFalse("mood card shows no kanji", home.contains("Text(mood.kanji"))
-        assertTrue(cjk.containsMatchIn(File("src/main/java/dev/asfakul/yumeiro/ui/components/ToolLook.kt").readText()))
+        // Restructure P2-23b-1: ToolLook.kt moved to :core-android-design-system (same package).
+        val tools = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/components/ToolLook.kt")
+        assertTrue(cjk.containsMatchIn(tools.readText()))
     }
 }

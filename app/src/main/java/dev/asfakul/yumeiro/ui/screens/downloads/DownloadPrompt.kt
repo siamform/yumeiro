@@ -188,7 +188,7 @@ object DownloadPrompt {
         if (err != null) { AppMessages.error(context, err); return }
         if (cloud != null) CloudPick.passphraseFor()?.let { pass -> cloudPassphrase(before, pass) }
         val mode = if (cloud != null) tr(R.string.ytg_cloud, "YTG Cloud") else if (go.keep) tr(R.string.permanent, "Permanent") else tr(R.string.offline, "Offline")
-        AppMessages.show(context, "Downloading ${r.what} · $mode", AppMessages.Kind.SUCCESS, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
+        AppMessages.show(context, tr(R.string.downloading, "Downloading %1\$s", "${r.what} · $mode"), AppMessages.Kind.SUCCESS, tr(R.string.view_downloads, "View downloads")) { DownloadsNav.open() }
     }
 
     private fun handedOff(context: Context, handOff: () -> String?): Boolean {
@@ -265,7 +265,7 @@ fun DownloadPromptHost() {
         dismissButton = {
             Row {
                 TextButton(onClick = { DownloadPrompt.dismiss(); DownloadsNav.open() }) { Text(stringResource(R.string.settings)) }
-                TextButton(onClick = { DownloadPrompt.dismiss() }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { DownloadPrompt.dismiss() }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) }
             }
         },
     )

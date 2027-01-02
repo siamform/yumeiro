@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-fa). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">بازگشت به آخرین چیزی که تماشا کردید</string>
+    <string name="widget_overline">ادامه تماشا</string>
+    <string name="widget_empty_title">هنوز چیزی برای ادامه وجود ندارد</string>
+    <string name="widget_empty_body">Yumeiro را باز کنید و تماشا را شروع کنید</string>
+    <string name="widget_hidden">در حالت ناشناس یا وقتی قفل برنامه روشن است پنهان است</string>
+</resources>

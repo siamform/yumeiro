@@ -46,8 +46,22 @@ object SourceMarket {
         /** r37 items 2-3: script sources (SkyStream, Nuvio, Vega, Zangetsu, Hikari, Sora) and novel sources (LNReader, Legado). */
         SCRIPTS("scripts"), NOVELS("novels"),
     }
-    enum class Sort(val label: String) { TOP("Top"), RECENT("Recently updated"), MOST("Most extensions") }
-    enum class AddonSort(val label: String) { FEATURED("Featured"), NAME("A–Z") }
+    // SO-02: labels are read in the current language each time (not fixed when the class loads).
+    enum class Sort {
+        TOP, RECENT, MOST;
+        val label: String get() = when (this) {
+            TOP -> tr(R.string.reddit_sort_top, "Top")
+            RECENT -> tr(R.string.recently_updated, "Recently updated")
+            MOST -> tr(R.string.market_sort_most, "Most extensions")
+        }
+    }
+    enum class AddonSort {
+        FEATURED, NAME;
+        val label: String get() = when (this) {
+            FEATURED -> tr(R.string.featured, "Featured")
+            NAME -> tr(R.string.sf_sort_az, "A–Z")
+        }
+    }
 
     data class Repo(
         val kind: Kind, val url: String, val github: String, val name: String, val owner: String,
@@ -98,7 +112,7 @@ object SourceMarket {
                 fetchedAt = now
                 _state.value = State.Ready(catalog)
             }.onFailure {
-                if (_state.value !is State.Ready) _state.value = State.Error("Couldn't load the market. Check your connection and try again.")
+                if (_state.value !is State.Ready) _state.value = State.Error(tr(R.string.market_load_failed, "Couldn't load the market. Check your connection and try again."))
             }
         }
     }
@@ -172,14 +186,14 @@ object SourceMarket {
 
     /** "2 days ago" style label for a repository's last update. */
     fun ago(ms: Long, now: Long = System.currentTimeMillis()): String {
-        if (ms <= 0) return "unknown"
+        if (ms <= 0) return tr(R.string.ago_unknown, "unknown")
         val d = (now - ms) / 86_400_000L
         return when {
-            d < 1 -> "today"
-            d < 2 -> "yesterday"
+            d < 1 -> tr(R.string.ago_today, "today")
+            d < 2 -> tr(R.string.ago_yesterday, "yesterday")
             d < 30 -> tr(R.string.days_ago, "%1\$s days ago", d)
-            d < 365 -> "${d / 30} mo ago"
-            else -> "${d / 365} yr ago"
+            d < 365 -> tr(R.string.ago_months, "%1\$s mo ago", d / 30)
+            else -> tr(R.string.ago_years, "%1\$s yr ago", d / 365)
         }
     }
 

@@ -95,7 +95,7 @@ internal fun <T> ChoiceRow(title: String, tag: String, options: List<T>, selecte
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.close)) } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
     )
 }
 
@@ -152,7 +152,7 @@ private fun AudioLanguagesRow() {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }, modifier = Modifier.testTag("qa_audio_langs_done")) { Text(stringResource(R.string.close)) } },
+        confirmButton = { TextButton(onClick = { open = false }, modifier = Modifier.testTag("qa_audio_langs_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.close)) } },
     )
 }
 

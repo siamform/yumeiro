@@ -153,7 +153,7 @@ fun StatsScreen(onBack: () -> Unit) {
         title = { Text(stringResource(R.string.clear_statistics_2)) },
         text = { Text(stringResource(R.string.the_activity_map_streaks_and_totals)) },
         confirmButton = { TextButton(onClick = { ActivityLog.clear(context); confirmClear = false }, modifier = Modifier.testTag("stats_clear_confirm")) { Text(stringResource(R.string.clear)) } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -260,7 +260,7 @@ fun StatsEntryCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
             Text(stringResource(R.string.your_activity), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Text(stringResource(R.string.streak_this_week, dayCount(streak), StatsMath.duration(week)), color = TextSecondary, fontSize = 12.sp, maxLines = 1)
         }
-        Text(stringResource(R.string.see_all), color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.see_all), color = SpotifyGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 

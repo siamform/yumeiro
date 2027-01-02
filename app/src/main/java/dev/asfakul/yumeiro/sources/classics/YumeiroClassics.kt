@@ -35,6 +35,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * OWN-9 (owner 2026-11-22): an official Yumeiro source that works on a fresh install with nothing to add.
@@ -92,7 +93,8 @@ class YumeiroClassicsProvider(
 
     init { sourcePlugin = "yumeiro-builtin:classics" }
 
-    override val mainPage: List<MainPageData> = SHELVES.map { (title, collection) -> MainPageData(title, collection) }
+    // Built on read so shelf names follow a language change (SO-27).
+    override val mainPage: List<MainPageData> get() = SHELVES.map { (title, collection) -> MainPageData(title, collection) }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         // OWN-13: a shelf is a collection id, or a whole query (films by language, documentaries).
@@ -110,11 +112,11 @@ class YumeiroClassicsProvider(
     override suspend fun search(query: String): List<SearchResponse> = search(query, 1).items
 
     override suspend fun load(url: String): LoadResponse {
-        val id = idOf(url) ?: error("Not a Yumeiro Classics title")
+        val id = idOf(url) ?: error(tr(R.string.yc_not_title, "Not a Yumeiro Classics title"))
         val meta = fetch("$mainUrl/metadata/$id")?.let { runCatching { JSONObject(it) }.getOrNull() }
-            ?.optJSONObject("metadata") ?: error("The Internet Archive didn't answer for $id")
+            ?.optJSONObject("metadata") ?: error(tr(R.string.yc_archive_no_answer, "The Internet Archive didn't answer for %1\$s", id))
         val title = meta.text("title") ?: id
-        if (adult(title, meta.text("subject"))) error("This title isn't available in Yumeiro Classics")
+        if (adult(title, meta.text("subject"))) error(tr(R.string.yc_not_available, "This title isn't available in Yumeiro Classics"))
         return newMovieLoadResponse(title, url, TvType.Movie, "classics:$id") {
             posterUrl = "$mainUrl/services/img/$id"
             plot = meta.text("description")?.let { stripHtml(it) }?.take(1_500)
@@ -162,25 +164,26 @@ class YumeiroClassicsProvider(
     companion object {
         const val ROWS = 40
         /** Home shelves: the Archive's curated public collections. */
-        val SHELVES = listOf(
-            "Classic feature films" to "feature_films",
-            "Film noir" to "Film_Noir",
-            "Sci-fi and horror" to "SciFi_Horror",
-            "Comedy" to "Comedy_Films",
-            "Silent films" to "silent_films",
-            "Cartoons and animation" to "animationandcartoons",
-            "Classic TV" to "classic_tv",
+        // SO-06: shelf titles in the current language each time.
+        val SHELVES get() = listOf(
+            tr(R.string.classics_shelf_classic_feature_films, "Classic feature films") to "feature_films",
+            tr(R.string.classics_shelf_film_noir, "Film noir") to "Film_Noir",
+            tr(R.string.classics_shelf_sci_fi_and_horror, "Sci-fi and horror") to "SciFi_Horror",
+            tr(R.string.classics_shelf_comedy, "Comedy") to "Comedy_Films",
+            tr(R.string.classics_shelf_silent_films, "Silent films") to "silent_films",
+            tr(R.string.classics_shelf_cartoons_and_animation, "Cartoons and animation") to "animationandcartoons",
+            tr(R.string.classics_shelf_classic_tv, "Classic TV") to "classic_tv",
             // OWN-13: more legal shelves, checked on archive.org 2026-11-22 (counts in docs/OPEN-ITEMS-2.1.0.md).
-            "Documentaries and newsreels" to "collection:(prelinger)",
-            "Classic cartoons" to "classic_cartoons",
-            "Indian classics (Hindi)" to "collection:(feature_films) AND language:(Hindi)",
-            "French classics" to "collection:(feature_films) AND language:(French)",
-            "German classics" to "collection:(feature_films) AND language:(German)",
-            "Italian classics" to "collection:(feature_films) AND language:(Italian)",
-            "Russian classics" to "collection:(feature_films) AND language:(Russian)",
-            "Japanese classics" to "collection:(feature_films) AND language:(Japanese)",
-            "Spanish-language classics" to "collection:(feature_films) AND language:(Spanish)",
-            "Chinese classics" to "collection:(feature_films) AND language:(Chinese)",
+            tr(R.string.classics_shelf_documentaries_and_newsreels, "Documentaries and newsreels") to "collection:(prelinger)",
+            tr(R.string.classics_shelf_classic_cartoons, "Classic cartoons") to "classic_cartoons",
+            tr(R.string.classics_shelf_indian_classics_hindi, "Indian classics (Hindi)") to "collection:(feature_films) AND language:(Hindi)",
+            tr(R.string.classics_shelf_french_classics, "French classics") to "collection:(feature_films) AND language:(French)",
+            tr(R.string.classics_shelf_german_classics, "German classics") to "collection:(feature_films) AND language:(German)",
+            tr(R.string.classics_shelf_italian_classics, "Italian classics") to "collection:(feature_films) AND language:(Italian)",
+            tr(R.string.classics_shelf_russian_classics, "Russian classics") to "collection:(feature_films) AND language:(Russian)",
+            tr(R.string.classics_shelf_japanese_classics, "Japanese classics") to "collection:(feature_films) AND language:(Japanese)",
+            tr(R.string.classics_shelf_spanish_language_classics, "Spanish-language classics") to "collection:(feature_films) AND language:(Spanish)",
+            tr(R.string.classics_shelf_chinese_classics, "Chinese classics") to "collection:(feature_films) AND language:(Chinese)",
         )
         /** Collections search looks in (every shelf's collection). */
         val SEARCH_COLLECTIONS = listOf("feature_films", "Film_Noir", "SciFi_Horror", "Comedy_Films", "silent_films", "animationandcartoons", "classic_tv", "prelinger", "classic_cartoons")
@@ -222,6 +225,7 @@ class YumeiroClassicsProvider(
         internal fun subtitles(files: JSONArray): List<Pair<String, String>> =
             (0 until files.length()).mapNotNull { files.optJSONObject(it)?.optString("name") }
                 .filter { it.endsWith(".srt", true) || it.endsWith(".vtt", true) }
+                // SO-06: the label is the subtitle's language (SubtitleFile.lang, used to pick a language), so it stays English.
                 .map { n -> (if (".asr." in n) "English (auto)" else "English") to n }
                 .take(2)
 
@@ -229,7 +233,7 @@ class YumeiroClassicsProvider(
             runCatching {
                 val call = NetworkClient.get().newCall(Request.Builder().url(url).header("User-Agent", "Yumeiro (https://yumeiro.click)").build())
                 call.timeout().timeout(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)
-                call.execute().use { r -> if (r.isSuccessful) r.body.string() else null }
+                call.execute().use { r -> if (r.isSuccessful) r.body.stringAtMost() else null }
             }.getOrNull()
         }
     }

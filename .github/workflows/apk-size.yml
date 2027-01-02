@@ -1,0 +1,166 @@
+name: APK size
+
+# Restructure P1-10 / rebuild ADR-0011 (owner decisions, prompts 005 and 006): a pull request may not grow the
+# release APK by more than 1 % against its base unless the PR description says why ("APK size justification: ...").
+# Base = merge-base of the PR head and the base branch, so the number is this PR's own change. Both sides are built
+# the same way: unsigned release (R8 and resource shrinking on), no signing key and no build secrets.
+#
+# Owner decision (2026-12-31): two release builds take ~25 min, so drafts skip this gate. It runs when a PR is opened,
+# reopened or pushed to while not a draft, when a draft is marked "Ready for review", and from the Actions tab for
+# any open PR (Run workflow -> PR number). "Build, test & lint" (ci.yml) still builds and tests every push.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number to measure"
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: apk-size-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+env:
+  TZ: UTC
+  LC_ALL: C.UTF-8
+
+jobs:
+  resolve:
+    name: Pick the pull request
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+      base: ${{ steps.pr.outputs.base }}
+      head: ${{ steps.pr.outputs.head }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          INPUT_PR: ${{ inputs.pr }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            case "$INPUT_PR" in ''|*[!0-9]*) echo "::error::not a PR number: $INPUT_PR"; exit 1 ;; esac
+            N="$INPUT_PR"
+            read -r BASE HEAD STATE < <(gh api "repos/$REPO/pulls/$N" --jq '"\(.base.sha) \(.head.sha) \(.state)"')
+            [ "$STATE" = open ] || { echo "::error::PR #$N is ${STATE:-not found}"; exit 1; }
+          else
+            N="$EVENT_PR" BASE="$EVENT_BASE" HEAD="$EVENT_HEAD"
+          fi
+          for S in "$BASE" "$HEAD"; do
+            [[ "$S" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad commit id: $S"; exit 1; }
+          done
+          { echo "number=$N"; echo "base=$BASE"; echo "head=$HEAD"; } >> "$GITHUB_OUTPUT"
+          echo "PR #$N: base $BASE, head $HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Release APK size (${{ matrix.side }})
+    needs: resolve
+    runs-on: ubuntu-latest
+    # Two release builds with R8 (phone, then TV), each capped at 25 min, plus setup.
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve.outputs.head }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the commit to measure
+        env:
+          SIDE: ${{ matrix.side }}
+          BASE_SHA: ${{ needs.resolve.outputs.base }}
+          HEAD_SHA: ${{ needs.resolve.outputs.head }}
+        run: |
+          cp .github/scripts/apk_size_gate.py "$RUNNER_TEMP/"
+          if [ "$SIDE" = base ]; then
+            MB=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+            git checkout --quiet --detach "$MB"
+          fi
+          echo "measuring $SIDE at $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21.0.13"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        # FAST-1: same-repo runs save the Gradle cache too (default: main only); fork PRs stay read-only.
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+
+      # First run (52966652760, head side): one call ran R8 for phone and TV side by side in the default 4 GB daemon
+      # and R8 hit "OutOfMemoryError: Java heap space" after 28 min. Same lesson as release.yml (2.1.0, 2.4.1): one
+      # variant per call, a 6 GB heap, a memory line every 2 minutes, a 25-minute cap per call.
+      - name: Build release APKs (unsigned, phone and TV)
+        run: |
+          ( while sleep 120; do free -m | awk '/Mem:/{print "[mem] used "$3" of "$2" MB, avail "$7}'; done ) &
+          HEAP="-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          timeout 25m ./gradlew --no-configuration-cache "$HEAP" assembleMobileRelease
+          timeout 25m ./gradlew --no-configuration-cache "$HEAP" assembleTvRelease
+
+      # BUG-003: libmpv's JNI looks MPV's callbacks up by name; a release build without them aborts on the first mpv
+      # video. Checked on the PR's own build only (the base may predate the keep rule).
+      - name: JNI members kept by R8 (BUG-003)
+        if: matrix.side == 'head'
+        run: python3 .github/scripts/jni_keep_check.py app/build/outputs/apk/*/release/*.apk
+
+      - name: Record sizes
+        env:
+          SIDE: ${{ matrix.side }}
+        run: |
+          python3 "$RUNNER_TEMP/apk_size_gate.py" sizes app/build/outputs/apk "sizes-$SIDE.json"
+          git rev-parse HEAD > "commit-$SIDE.txt"
+          cat "sizes-$SIDE.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-size-${{ matrix.side }}
+          path: |
+            sizes-${{ matrix.side }}.json
+            commit-${{ matrix.side }}.txt
+          retention-days: 14
+
+  compare:
+    name: APK size gate (≤ 1 % vs base)
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve.outputs.head }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: apk-size-*
+          merge-multiple: true
+          path: sizes
+      # The description is read now, not from the event, so "Re-run failed jobs" after adding a justification works
+      # without rebuilding (a re-run keeps the original event payload).
+      - name: Compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.resolve.outputs.number }}
+        run: |
+          echo "base $(cat sizes/commit-base.txt), head $(cat sizes/commit-head.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          PR_BODY=$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')
+          export PR_BODY
+          python3 .github/scripts/apk_size_gate.py compare sizes/sizes-base.json sizes/sizes-head.json

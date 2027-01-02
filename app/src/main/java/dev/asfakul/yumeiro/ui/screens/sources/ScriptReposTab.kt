@@ -82,7 +82,7 @@ internal fun ScriptReposTab() {
         loading = true
         EcosystemRegistry.addRepo(context, url)
             .onSuccess { AppMessages.success(context, "${it.name} added · ${it.plugins.size} providers"); refresh() }
-            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), "Retry") { addRepo(url) } }
+            .onFailure { AppMessages.error(context, OnlineErrors.friendly(it), tr(R.string.retry, "Retry")) { addRepo(url) } }
         loading = false
     }
     val installed = state.installed.associateBy { it.repoUrl to it.id }
@@ -207,7 +207,7 @@ internal fun ScriptReposTab() {
             title = { Text(stringResource(R.string.remove, r.name)) },
             text = { Text(stringResource(R.string.installed_sources_from_it_stay_until)) },
             confirmButton = { TextButton(onClick = { confirmRemove = null; scope.launch(Dispatchers.IO) { EcosystemRegistry.removeRepo(context, r.url) } }) { Text(stringResource(R.string.remove_2)) } },
-            dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 }

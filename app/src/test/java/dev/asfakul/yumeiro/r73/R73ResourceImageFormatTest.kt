@@ -25,7 +25,9 @@ class R73ResourceImageFormatTest {
 
     @Test fun everyImageResourceMatchesItsExtension() {
         val src = listOf(File("src"), File("app/src")).first { it.isDirectory }
-        val images = src.walkTopDown()
+        // Restructure P2-23b-1: brand images moved to :core-android-design-system's res; every module's res is read
+        // too (ResRoots.all: the app's own first, then the feature-* / core-android-* modules').
+        val images = (listOf(src) + dev.asfakul.yumeiro.l10n.ResRoots.all.drop(1)).asSequence().flatMap { it.walkTopDown() }
             .filter { it.isFile && it.parentFile?.parentFile?.name == "res" && it.extension.lowercase() in setOf("png", "jpg", "jpeg", "webp", "gif") }
             .toList()
         assertTrue("found the resources (${src.absolutePath})", images.size > 10)

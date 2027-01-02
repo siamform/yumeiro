@@ -10,6 +10,12 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 
+/** The first chip of the Settings group bar (`SettingsCatalog.Group.PROFILE`, `sg_profile_feel`). */
+private const val SETTINGS_FIRST_GROUP = "Profile & feel"
+
+/** r31c (`4c3d40cf`) moved the Settings gear into the dock with the description "Settings"; builds before it say "Open Settings". */
+private val SETTINGS_GEAR: java.util.regex.Pattern = java.util.regex.Pattern.compile("Open Settings|Settings")
+
 /** User paths shared by the benchmark and the profile generator (no test tags in release builds). */
 internal object Journeys {
     /**
@@ -113,13 +119,18 @@ internal object Journeys {
         "Sources", "Source status", "Telegram", "Websites", "Tracking", "Watch together", "Notifications",
         "Background & battery")
 
-    /** Opens Settings home from Home (gear, description "Open Settings"), closing a late prompt first. */
+    /**
+     * Opens Settings home from Home (gear, description "Settings" — "Open Settings" before r31c), closing a late prompt first.
+     * Profile run 53206963999: Settings keeps its scroll position (`ScrollMemory` "settings_home"), so a second open
+     * landed mid-list with neither "Look & feel" nor the hero on screen and the Settings pages were left out of the
+     * profile. The group bar under the header (first chip [SETTINGS_FIRST_GROUP]) is always shown on Settings home.
+     */
     fun openSettings(device: UiDevice): Boolean {
         repeat(20) {
-            if (device.hasObject(By.text("Look & feel"))) return true
-            device.findObject(By.desc("Open Settings"))?.let { g ->
+            if (device.hasObject(By.text(SETTINGS_FIRST_GROUP)) || device.hasObject(By.text("Look & feel"))) return true
+            device.findObject(By.desc(SETTINGS_GEAR))?.let { g ->
                 runCatching { g.click() }
-                if (device.wait(Until.hasObject(By.text("Look & feel")), 6_000) == true) return true
+                if (device.wait(Until.hasObject(By.text(SETTINGS_FIRST_GROUP)), 6_000) == true) return true
             }
             PAST.firstNotNullOfOrNull { device.findObject(By.text(it)) }?.let { runCatching { it.click() } }
             device.waitForIdle(1_000)
@@ -134,6 +145,8 @@ internal object Journeys {
      */
     fun settingsPages(device: UiDevice, pages: List<String> = SETTINGS_PAGES) {
         if (!openSettings(device)) { snapshot(device, "settings_not_opened"); return }
+        // Back to the top (the list may be where it was left): the first group chip jumps there.
+        device.findObject(By.text(SETTINGS_FIRST_GROUP))?.let { runCatching { it.click() }; device.waitForIdle(1_000) }
         val w = device.displayWidth; val h = device.displayHeight
         for (label in pages) {
             var row = device.findObject(By.text(label))
@@ -141,10 +154,10 @@ internal object Journeys {
             while (row == null && tries++ < 8) { device.swipe(w / 2, h * 3 / 4, w / 2, h * 2 / 5, 12); device.waitForIdle(600); row = device.findObject(By.text(label)) }
             if (row == null) continue
             runCatching { row.click() }
-            device.wait(Until.gone(By.text("Make Yumeiro yours")), 3_000)
+            device.wait(Until.gone(By.text(SETTINGS_FIRST_GROUP)), 3_000)
             device.waitForIdle(1_500)
             device.pressBack()
-            device.wait(Until.hasObject(By.text("Make Yumeiro yours")), 3_000)
+            device.wait(Until.hasObject(By.text(SETTINGS_FIRST_GROUP)), 3_000)
             device.waitForIdle(800)
         }
     }

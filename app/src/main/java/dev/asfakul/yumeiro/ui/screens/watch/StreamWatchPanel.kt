@@ -203,7 +203,7 @@ object StreamWatch {
         val list = StreamRepository.playlist.value
         val next = failoverSource(list, failedUrl, System.currentTimeMillis()) ?: return false
         val n = alternatives(list, failedUrl).indexOfFirst { it.url == next.url } + 1
-        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "This source isn't working — trying source $n")
+        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.source_not_working_trying, "This source isn't working — trying source %1\$d", n))
         play(context, next)
         return true
     }
@@ -215,7 +215,7 @@ object StreamWatch {
         val list = StreamRepository.playlist.value
         val next = neighbour(list, failedUrl, 1) ?: return false
         if (!allowAutoSwitch(System.currentTimeMillis())) return false
-        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "This channel isn't available — playing ${next.displayTitle}")
+        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.channel_not_available_playing, "This channel isn't available — playing %1\$s", next.displayTitle))
         play(context, next)
         return true
     }

@@ -14,12 +14,16 @@ import java.io.File
 
 /** OWN-14: a page closes the way it opened (same length and curve, reversed). */
 class Own14PageMotionTest {
+    // Restructure P2-23a: PageSwap.kt is in :core-android-design-system (same package); the screens stay in :app
+    // (ERR-008: 23a first pointed every path at the module).
+    private val ds = listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }
+    private fun dsSrc(path: String) = File(ds, "dev/asfakul/yumeiro/$path").readText()
     private fun src(path: String) = File("src/main/java/dev/asfakul/yumeiro/$path").readText()
 
     @Test fun backIsThePushReversed() {
         assertTrue(PageMotion.isSymmetric())
         assertEquals(PageMotion.PUSH_MS, PageMotion.POP_MS)
-        val motion = src("ui/components/PageSwap.kt")
+        val motion = dsSrc("ui/components/PageSwap.kt")
         val popExit = motion.substringAfter("fun popExit(").substringBefore("\n\n")
         assertFalse("the closing page must not use another curve than the opening one", "EmphasizedAccelerate" in popExit)
     }

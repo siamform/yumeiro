@@ -17,6 +17,11 @@ import org.json.JSONObject
 internal object RefractApi {
     private val IMDB_ID = Regex("tt\\d{5,10}")
 
+    /** One Idempotency-Key per film and day, for every movie log: a retry (or the manual save after the player's own
+     *  log) is not logged twice. TK-04 (prompt 031): the manual save sent a random key. */
+    fun movieLogKey(id: String, day: java.time.LocalDate = java.time.LocalDate.now()): String =
+        java.util.UUID.nameUUIDFromBytes("$id|$day".toByteArray()).toString()
+
     fun req(path: String, key: String): Request.Builder = Request.Builder().url(Refract.hosts.api + path)
         .header("Authorization", "Bearer $key").header("Accept", "application/json").header("User-Agent", "Yumeiro/${BuildConfig.VERSION_NAME}")
 

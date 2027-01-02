@@ -85,7 +85,7 @@ class R67SourceStatusDeviceTest {
         rule.onNodeWithTag("ss_notify_${api.name}").assertIsOff().performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("ss_notify_${api.name}").assertIsOn()
-        assertTrue(api.name in ctx.getSharedPreferences("yu_source_status", 0).getStringSet("notify", emptySet()).orEmpty())
+        assertTrue(api.name in ctx.getSharedPreferences("yu_source_notify", 0).getStringSet("notify", emptySet()).orEmpty())
 
         rule.onNodeWithTag("ss_reset_${api.name}").performClick()
         rule.waitForIdle()

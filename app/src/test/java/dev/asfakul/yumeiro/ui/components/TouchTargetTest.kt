@@ -5,9 +5,9 @@
  */
 package dev.asfakul.yumeiro.ui.components
 
+import dev.asfakul.yumeiro.testing.SourceTree
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 /**
  * AUD-UI-1 (final code audit): a clickable drawn smaller than 48 dp reserves 48 dp with
@@ -18,7 +18,8 @@ class TouchTargetTest {
     @Test fun smallClickablesReserveFortyEightDp() {
         val size = Regex("""\.size\((\d+)\.dp\)""")
         val click = Regex("""\.(clickable|combinedClickable|toggleable|selectable)\s*[({]""")
-        val hits = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { f ->
+        // P2-9e (BUG-009 lesson): :app and every core and feature module (SourceTree), so moved UI stays checked.
+        val hits = SourceTree.kotlinFiles().flatMap { f ->
             val lines = f.readLines()
             lines.indices.mapNotNull { i ->
                 val l = lines[i]

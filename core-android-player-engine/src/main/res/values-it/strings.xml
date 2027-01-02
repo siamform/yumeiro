@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-it). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Errore di riproduzione</string>
+    <string name="cant_find_the_server">Impossibile trovare il server</string>
+    <string name="connection_timed_out">Connessione scaduta</string>
+    <string name="sign_in_required_http_401">Accesso richiesto (HTTP 401)</string>
+    <string name="access_denied_http_403">Accesso negato (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Troppe richieste (HTTP 429)</string>
+    <string name="noisy_place">Ambiente rumoroso</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Pendolarismo o cucina: le parti silenziose emergono chiaramente</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">Il live streaming continua ad andare a rilento</string>
+    <string name="the_connection_is_too_slow_to">La connessione è troppo lenta per stare al passo con questo live streaming. Prova una qualità inferiore o una rete più veloce.</string>
+    <string name="looking_up_the_server_again">Ricerca del server in corso</string>
+    <string name="the_streams_host_couldnt_be_resolved">L\'host dello stream non può essere risolto dal DNS di sistema. Attiva un DNS alternativo (Cloudflare 1.1.1.1, Quad9 o Google) in Impostazioni → Rete — viene usato solo quando il DNS di sistema fallisce — quindi riprova.</string>
+    <string name="connection_timed_out_reconnecting">Connessione scaduta — riconnessione in corso</string>
+    <string name="connection_lost_reconnecting">Connessione persa — riconnessione in corso</string>
+    <string name="connection_problem">Problema di connessione</string>
+    <string name="the_stream_couldnt_be_reached_after">Impossibile raggiungere lo stream dopo 3 tentativi. Controlla la connessione; se lo stream funziona altrove, il server potrebbe bloccare questa rete.</string>
+    <string name="protected_stream_drm">Stream protetto (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">Il server di licenza ha rifiutato la riproduzione o questo dispositivo non può decriptare lo stream. Gli stream DRM vengono riprodotti solo con un URL di licenza o chiavi ClearKey autorizzate; Yumeiro non aggira i DRM.</string>
+    <string name="unsupported_stream_format">Formato stream non supportato</string>
+    <string name="audio_output_stopped_restarting">Uscita audio interrotta — riavvio in corso</string>
+    <string name="audio_output_failed">Uscita audio fallita</string>
+    <string name="the_audio_couldnt_play_on_this">Impossibile riprodurre l\'audio sull\'altoparlante o sulle cuffie del dispositivo. Ricollega le cuffie o cambia l\'uscita audio, quindi riprova.%1$s</string>
+    <string name="file_or_stream_not_found">File o stream non trovato</string>
+    <string name="the_file_was_moved_or_deleted_2">Il file è stato spostato o eliminato, oppure il link dello stream non esiste più. Scansiona nuovamente i file o ottieni un nuovo link.%1$s</string>
+    <string name="cant_open_this_file">Impossibile aprire questo file</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro non ha il permesso di leggere questo file. Selezionalo di nuovo dal selettore file o consenti l\'accesso alla cartella.%1$s</string>
+    <string name="insecure_link_blocked">Link non sicuro bloccato</string>
+    <string name="this_stream_uses_plain_http_which">Questo stream utilizza http semplice, che questo dispositivo non consente. Usa il link https se il provider ne ha uno.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">Impossibile spostarsi in questo stream</string>
+    <string name="the_server_cant_jump_to_that">Il server non può saltare a quella posizione. Riprova dall\'inizio o prova un\'altra sorgente.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">Il player si è arrestato inaspettatamente. Riprova; se il problema persiste, prova un\'altra qualità o sorgente.%1$s</string>
+    <string name="unsupported_video_format">Formato video non supportato</string>
+    <string name="this_devices_hardware_decoders_could_not">I decoder hardware di questo dispositivo non sono riusciti a riprodurre il file, o lo stream multimediale è corrotto.</string>
+    <string name="try_another_quality_or_source">Prova un\'altra qualità o sorgente.</string>
+    <string name="the_server_asked_for_authorization_add">Il server ha richiesto l\'autorizzazione. Aggiungi l\'header Cookie o Authorization fornito dal provider in Stream → Header &amp; DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Accesso rifiutato — recupero di un nuovo link</string>
+    <string name="stream_link_expired_refreshing">Link dello stream scaduto — aggiornamento in corso</string>
+    <string name="the_server_refused_the_stream_the">Il server ha rifiutato lo stream. Il token del link potrebbe essere scaduto, l\'host potrebbe richiedere i propri header Referer / Origin / User-Agent / Cookie, o lo stream è limitato ad alcuni paesi. Ottieni un nuovo link o aggiungi gli header in Stream → Header &amp; DRM. Yumeiro non aggira il geo-blocking o i controlli di accesso.</string>
+    <string name="stream_not_found_http">Stream non trovato (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">Lo stream è offline o il suo link è scaduto. Ottieni un nuovo link o aggiorna la playlist.</string>
+    <string name="the_server_keeps_rate_limiting_this">Il server continua a limitare la velocità di questo stream. Riprova tra qualche minuto.</string>
+    <string name="unavailable_in_your_region_http_451">Non disponibile nella tua regione (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">Il provider blocca questo contenuto qui per motivi legali o di licenza. Yumeiro non aggira le restrizioni regionali.</string>
+    <string name="server_error_retrying">Errore del server %1$s — riprova in corso</string>
+    <string name="server_error_http">Errore del server (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">Il server dello stream continua a fallire. Riprova più tardi.</string>
+    <string name="the_server_answered_with_http_and">Il server ha risposto con HTTP %1$s e lo stream non può essere caricato.</string>
+    <string name="switching_to_the_software_decoder">Passaggio al decoder software</string>
+    <string name="set_video_decoder_to_software_in">Imposta il decoder video su Software in Impostazioni › Qualità video e riproduzione, o prova un\'altra qualità o sorgente.</string>
+</resources>

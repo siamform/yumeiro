@@ -11,7 +11,6 @@ import android.app.UiModeManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -79,6 +78,3 @@ object TvMode {
         Pref.PHONE -> false
     }
 }
-
-/** True while the ten-foot layout is active (left rail, larger focus cues, remote keys). */
-val LocalTvMode = staticCompositionLocalOf { false }

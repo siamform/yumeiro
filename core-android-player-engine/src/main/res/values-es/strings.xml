@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-es). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">Error de reproducción</string>
+    <string name="cant_find_the_server">No se encuentra el servidor</string>
+    <string name="connection_timed_out">Se ha agotado el tiempo de espera de la conexión</string>
+    <string name="sign_in_required_http_401">Inicio de sesión requerido (HTTP 401)</string>
+    <string name="access_denied_http_403">Acceso denegado (HTTP 403)</string>
+    <string name="too_many_requests_http_429">Demasiadas solicitudes (HTTP 429)</string>
+    <string name="noisy_place">Lugar ruidoso</string>
+    <string name="commute_or_kitchen_quiet_parts_come">Desplazamientos o cocina: las partes silenciosas se oirán mejor</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">La transmisión en directo se retrasa constantemente</string>
+    <string name="the_connection_is_too_slow_to">La conexión es demasiado lenta para seguir el ritmo de esta transmisión en directo. Prueba con una calidad inferior o una red más rápida.</string>
+    <string name="looking_up_the_server_again">Buscando el servidor de nuevo</string>
+    <string name="the_streams_host_couldnt_be_resolved">El sistema DNS no ha podido resolver el host de la transmisión. Activa un DNS alternativo (Cloudflare 1.1.1.1, Quad9 o Google) en Ajustes → Red —solo se usa cuando falla el DNS del sistema— y vuelve a intentarlo.</string>
+    <string name="connection_timed_out_reconnecting">Se ha agotado el tiempo de conexión; reconectando</string>
+    <string name="connection_lost_reconnecting">Se ha perdido la conexión; reconectando</string>
+    <string name="connection_problem">Problema de conexión</string>
+    <string name="the_stream_couldnt_be_reached_after">No se ha podido conectar con la transmisión tras 3 intentos. Comprueba tu conexión; si funciona en otros sitios, es posible que el servidor esté bloqueando esta red.</string>
+    <string name="protected_stream_drm">Transmisión protegida (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">El servidor de licencias ha denegado la reproducción o este dispositivo no puede descifrar la transmisión. Las transmisiones con DRM solo se reproducen con una URL de licencia o claves ClearKey autorizadas; Yumeiro no omite el DRM.</string>
+    <string name="unsupported_stream_format">Formato de transmisión no compatible</string>
+    <string name="audio_output_stopped_restarting">La salida de audio se ha detenido; reiniciando</string>
+    <string name="audio_output_failed">Error en la salida de audio</string>
+    <string name="the_audio_couldnt_play_on_this">El audio no se ha podido reproducir en el altavoz o los auriculares de este dispositivo. Vuelve a conectar los auriculares o cambia la salida de audio y reinténtalo.%1$s</string>
+    <string name="file_or_stream_not_found">Archivo o transmisión no encontrados</string>
+    <string name="the_file_was_moved_or_deleted_2">El archivo se ha movido o eliminado, o el enlace de la transmisión ya no existe. Vuelve a escanear tus archivos u obtén un enlace nuevo.%1$s</string>
+    <string name="cant_open_this_file">No se puede abrir este archivo</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro no tiene permisos para leer este archivo. Selecciónalo de nuevo en el explorador de archivos o concede acceso a la carpeta.%1$s</string>
+    <string name="insecure_link_blocked">Enlace no seguro bloqueado</string>
+    <string name="this_stream_uses_plain_http_which">Esta transmisión utiliza HTTP sin cifrar, lo cual no está permitido en este dispositivo. Usa el enlace HTTPS si el proveedor dispone de él.%1$s</string>
+    <string name="couldnt_seek_in_this_stream">No se ha podido buscar en esta transmisión</string>
+    <string name="the_server_cant_jump_to_that">El servidor no puede saltar a esa posición. Reinténtalo desde el principio o prueba con otra fuente.%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">El reproductor se ha detenido inesperadamente. Reinténtalo; si el problema persiste, prueba con otra calidad o fuente.%1$s</string>
+    <string name="unsupported_video_format">Formato de vídeo no compatible</string>
+    <string name="this_devices_hardware_decoders_could_not">"Los descodificadores de hardware de este dispositivo no han podido reproducir este archivo o la secuencia multimedia está dañada. "</string>
+    <string name="try_another_quality_or_source">Prueba con otra calidad o fuente.</string>
+    <string name="the_server_asked_for_authorization_add">El servidor ha solicitado autorización. Añade la cabecera Cookie o Authorization proporcionada por el proveedor en Transmisión → Cabeceras y DRM.</string>
+    <string name="access_refused_fetching_a_fresh_link">Acceso denegado; obteniendo un enlace nuevo</string>
+    <string name="stream_link_expired_refreshing">El enlace de la transmisión ha caducado; actualizando</string>
+    <string name="the_server_refused_the_stream_the">El servidor ha rechazado la transmisión. Es posible que el token del enlace haya caducado, que el host requiera sus propias cabeceras Referer / Origin / User-Agent / Cookie, o que la transmisión esté limitada a ciertos países. Obtén un enlace nuevo o añade las cabeceras en Transmisión → Cabeceras y DRM. Yumeiro no elude el bloqueo geográfico ni los controles de acceso.</string>
+    <string name="stream_not_found_http">Transmisión no encontrada (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">La transmisión está desconectada o su enlace ha caducado. Obtén un enlace nuevo o actualiza la lista de reproducción.</string>
+    <string name="the_server_keeps_rate_limiting_this">El servidor está limitando la velocidad de esta transmisión continuamente. Vuelve a intentarlo en unos minutos.</string>
+    <string name="unavailable_in_your_region_http_451">No disponible en tu región (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">El proveedor bloquea este contenido aquí por motivos legales o de licencia. Yumeiro no elude las restricciones regionales.</string>
+    <string name="server_error_retrying">Error del servidor %1$s; reintentando</string>
+    <string name="server_error_http">Error del servidor (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">El servidor de transmisiones sigue fallando. Vuelve a intentarlo más tarde.</string>
+    <string name="the_server_answered_with_http_and">El servidor ha respondido con HTTP %1$s y la transmisión no se puede cargar.</string>
+    <string name="switching_to_the_software_decoder">Cambiando al descodificador por software</string>
+    <string name="set_video_decoder_to_software_in">Configura el descodificador de vídeo como Software en Ajustes › Calidad de vídeo y reproducción, o prueba con otra calidad o fuente.</string>
+</resources>

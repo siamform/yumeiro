@@ -330,7 +330,7 @@ private fun PickRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label
 
 @Composable
 private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (AiPreset) -> Unit) {
-    TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         title = { Text(stringResource(R.string.choose_a_provider)) },
         text = {
             LazyColumn(Modifier.heightIn(max = 460.dp).testTag("ai_provider_list")) {
@@ -344,7 +344,7 @@ private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (A
                                 Text(p.note, color = TextTertiary, fontSize = 11.5.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                             if (p.webSearch) { Spacer(Modifier.width(6.dp)); StatusChip(tr(R.string.web_search, "Web search"), null) }
-                            if (p == current) { Spacer(Modifier.width(6.dp)); Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = SpotifyGreen) }
+                            if (p == current) { Spacer(Modifier.width(6.dp)); Icon(Icons.Filled.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) }
                         }
                     }
                 }
@@ -355,7 +355,7 @@ private fun ProviderDialog(current: AiPreset?, onDismiss: () -> Unit, onPick: (A
 @Composable
 /** Settings' model picker (the chat picks its model in the History sheet, r31c item 11). */
 internal fun ModelPickerDialog(preset: AiPreset?, models: List<AiModel>, status: Map<String, AiModelStatus>, selected: String, onDismiss: () -> Unit, note: String? = null, onPick: (AiModel) -> Unit) {
-    TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    TsukiDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         title = { Text(stringResource(R.string.choose_a_model)) },
         text = { ModelPickerList(preset, models, status, selected, note, onPick) })
 }
@@ -391,7 +391,7 @@ internal fun ModelPickerList(preset: AiPreset?, models: List<AiModel>, status: M
                                 fontWeight = if (m.id == selected) FontWeight.SemiBold else FontWeight.Normal)
                             if (line.isNotBlank()) Text(line, color = if (st?.ok == false) WarnTone else TextTertiary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        if (m.id == selected) Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = SpotifyGreen)
+                        if (m.id == selected) Icon(Icons.Filled.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen)
                     }
                 }
             }

@@ -273,7 +273,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                         if (feed == Feed.SEARCH && submitted.isNotBlank()) item("f_search") { FilterPill(tr(R.string.results_for, "Results for \"%1\$s\"", dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)), true, {}) }
                         if (feed == Feed.SEARCH) item("f_filters") {
                             Box(Modifier.testTag("manga_search_filters")) {
-                                FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
+                                FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
                             }
                         }
                         item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR && !savedOnly && !historyOnly, { query = ""; feed = Feed.POPULAR; savedOnly = false; historyOnly = false }) }
@@ -399,7 +399,7 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
                                 color = pal.textSecondary, fontSize = 12.sp, maxLines = 1,
                             )
                         }
-                        if (sel) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = pal.accent, modifier = Modifier.size(22.dp))
+                        if (sel) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = pal.accent, modifier = Modifier.size(22.dp))
                     }
                 }
             }
@@ -669,7 +669,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                 var told = false // one error message for the batch, not one per chapter
                 list.forEach { ch -> MangaOffline.enqueue(context, p, item, ch) { e ->
                     if (e != null && e !is kotlinx.coroutines.CancellationException && !told) { told = true
-                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}") }
+                        dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.couldnt_save_x, "Couldn't save: %1\$s", OnlineErrors.friendly(e))) }
                 } }
                 if (list.isNotEmpty()) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.rd_queued, "Downloading %1\$d chapters", list.size))
             },
@@ -807,7 +807,7 @@ fun MangaDetailScreen(providerId: String, url: String, title: String, cover: Str
                                     pct != null -> MangaOffline.cancel(providerId, ch.url)
                                     isSaved -> { MangaOffline.delete(context, providerId, ch.url); dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.removed_from_this_device, "Removed from this device")) }
                                     provider != null -> MangaOffline.enqueue(context, provider, item, ch) { e ->
-                                        if (e == null) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.saved_for_offline_reading, "Saved for offline reading")) else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "Couldn't save: ${OnlineErrors.friendly(e)}")
+                                        if (e == null) dev.asfakul.yumeiro.ui.components.AppMessages.success(context, tr(R.string.saved_for_offline_reading, "Saved for offline reading")) else dev.asfakul.yumeiro.ui.components.AppMessages.error(context, tr(R.string.couldnt_save_x, "Couldn't save: %1\$s", OnlineErrors.friendly(e)))
                                     }
                                 }
                             },
@@ -930,7 +930,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
         else dev.asfakul.yumeiro.sources.manga.MangaImage(dev.asfakul.yumeiro.sources.manga.MangaPageBytes.of(context).get(bytesKey) { provider.image(page).bytes }, null)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(img.bytes, 0, img.bytes.size, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error("This page isn't an image")
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error(tr(R.string.page_not_image, "This page isn't an image"))
     val plan = dev.asfakul.yumeiro.sources.manga.MangaPagePlan.plan(bounds.outWidth, bounds.outHeight,
         if (lowRam) dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET_LOW_RAM else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.PAGE_BUDGET,
         if (original) Int.MAX_VALUE else dev.asfakul.yumeiro.sources.manga.MangaPagePlan.MAX_WIDTH)
@@ -944,7 +944,7 @@ private suspend fun loadPage(context: android.content.Context, provider: MangaPr
 
 /** A page's bitmaps: one, or one per band of a tall page (a format that can't be split stays one bitmap). */
 private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul.yumeiro.sources.manga.MangaPagePlan.Plan, opts: BitmapFactory.Options): List<Bitmap> {
-    fun whole() = listOf(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: error("This page isn't an image"))
+    fun whole() = listOf(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: error(tr(R.string.page_not_image, "This page isn't an image")))
     dev.asfakul.yumeiro.sources.manga.MangaPageLoad.noteDecoded() // r62: tests check retranslating decodes nothing
     if (plan.bands.size == 1) return whole()
     @Suppress("DEPRECATION")
@@ -953,7 +953,7 @@ private suspend fun decodeStrips(bytes: ByteArray, width: Int, plan: dev.asfakul
     return if (dec == null) whole() else try {
         plan.bands.map { b ->
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            dec.decodeRegion(android.graphics.Rect(0, b.top, width, b.bottom), opts) ?: error("This page isn't an image")
+            dec.decodeRegion(android.graphics.Rect(0, b.top, width, b.bottom), opts) ?: error(tr(R.string.page_not_image, "This page isn't an image"))
         }
     } finally { dec.recycle() }
 }
@@ -1054,13 +1054,13 @@ private fun MangaReaderChapter(
     LaunchedEffect(tlAllowed, tlEff, tlTry) {
         tlReady = false
         if (!tlAllowed || !tlEff.on) { tlStatus = null; return@LaunchedEffect }
-        val toName = MangaTlPlan.TARGETS[tlEff.dst] ?: tlEff.dst
+        val toName = MangaTlPlan.shown(tlEff.dst)
         if (tlEff.from == tlEff.dst) {
             // The first version did nothing here (an English chapter on an English phone): say why.
             tlStatus = tr(R.string.this_chapter_is_already_in_tap, "This chapter is already in %1\$s. Tap to pick another language.", toName)
             return@LaunchedEffect
         }
-        val pair = "${MangaTlPlan.FROM[tlEff.from] ?: tlEff.from} → $toName"
+        val pair = "${MangaTlPlan.shown(tlEff.from)} → $toName"
         tlStatus = if (MangaTranslate.ready(context, tlEff)) null else tr(R.string.getting_the_language_pack, "Getting the %1\$s language pack…", pair)
         MangaTranslate.prepare(context, tlEff)
             .onSuccess { tlReady = true; tlStatus = null }
@@ -1563,7 +1563,7 @@ private fun MangaReaderSettingsSheet(
     }
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("reader_settings_done")) { Text(stringResource(R.string.done)) } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss, modifier = Modifier.testTag("reader_settings_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done)) } },
         title = { Text(tr(R.string.reader_settings, "Reader settings")) },
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).testTag("reader_settings_sheet")) {
@@ -1715,9 +1715,13 @@ private fun PageImage(provider: MangaProvider, page: MangaPageRef, fillWidth: Bo
         value = TlPage.Working
         value = try {
             TlPage.Done(MangaTranslate.page(context, tlPageId(provider, page), loaded.strips, tl, view.pagedRtl))
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: MangaTranslate.SameLanguage) { TlPage.Same(MangaTlPlan.TARGETS[e.lang] ?: e.lang) }
-        catch (e: Throwable) { TlPage.Failed }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: MangaTranslate.SameLanguage) {
+            TlPage.Same(MangaTlPlan.shown(e.lang))
+        } catch (e: Throwable) {
+            TlPage.Failed
+        }
     }
     val bubbles = (tlState as? TlPage.Done)?.bubbles?.takeIf { !view.original }
     when {

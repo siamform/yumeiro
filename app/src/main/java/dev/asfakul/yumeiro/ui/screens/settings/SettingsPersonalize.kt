@@ -158,7 +158,7 @@ internal fun TopNavSettingsSection() {
         val full = tr(R.string.top_nav_full, "The top bar holds %1\$d icons. Turn one off first.", max)
         dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.entries.forEach { a ->
             val (title, sub) = when (a) {
-                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SEARCH -> tr(R.string.search, "Search") to tr(R.string.top_nav_search_detail, "Search the page you are on")
+                dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.SEARCH -> tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search") to tr(R.string.top_nav_search_detail, "Search the page you are on")
                 dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.INBOX -> tr(R.string.inbox, "Inbox") to tr(R.string.news_and_messages_from_yumeiro, "News and messages from Yumeiro")
                 dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.ASSISTANT -> tr(R.string.yumeiro_ai, "Yumeiro AI") to tr(R.string.ask_for_what_to_watch_or, "Ask for what to watch or read next")
                 dev.asfakul.yumeiro.ui.navigation.TopNavPrefs.Action.EXTENSIONS -> tr(R.string.extensions, "Extensions") to tr(R.string.install_and_manage_extensions, "Install and manage extensions")
@@ -348,7 +348,7 @@ private fun TierRow(t: AudioQuality.Tier, selected: Boolean, onClick: () -> Unit
                 .background(if (selected) p.accent else Color.Transparent)
                 .border(1.5.dp, if (selected) p.accent else TextTertiary.copy(alpha = 0.6f), CircleShape),
             contentAlignment = Alignment.Center,
-        ) { if (selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = p.onAccent, modifier = Modifier.size(14.dp)) }
+        ) { if (selected) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = p.onAccent, modifier = Modifier.size(14.dp)) }
     }
 }
 

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-2: shared interface words, used by the app's screens and the home-screen widget (values-ar-rSA). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_name">أكمل المشاهدة</string>
+    <string name="widget_resume">متابعة</string>
+    <!-- Restructure P2-21b: the theme's words (ui/theme), moved from app/src/main/res as they were. -->
+    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة هذه الصورة. إذا كانت مخزنة في السحابة فقط، يرجى تنزيلها على الهاتف أولاً.</string>
+    <string name="that_picture_is_too_large_to">حجم هذه الصورة كبير جدًا ولا يمكن فتحها على هذا الهاتف. اختر صورة أصغر.</string>
+    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح/الداكن للجهاز</string>
+    <!-- Restructure P2-23b-1: ErrorHelp's words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="try_another_source_while_the_site">جرّب مصدرًا آخر حتى يهدأ الموقع</string>
+    <string name="the_site_may_be_blocked_on">قد يكون الموقع محظورًا على هذه الشبكة — فعّل VPN أو أوقفه، أو جرّب شبكة أخرى</string>
+    <string name="retry_yumeiro_also_retries_automatically">أعد المحاولة — يعيد Yumeiro المحاولة تلقائيًا</string>
+    <string name="check_the_phones_date_time_are">تأكد من ضبط التاريخ والوقت في هاتفك بشكل صحيح</string>
+    <string name="the_sites_security_certificate_is_broken">شهادة أمان الموقع غير صالحة — جرّب مصدرًا آخر</string>
+    <string name="the_server_is_rate_limiting_wait">يفرض الخادم قيودًا على عدد الطلبات — انتظر دقيقة ثم أعد المحاولة</string>
+    <string name="turn_off_any_vpn_or_data">أوقف أي VPN أو خاصية توفير البيانات التي قد تحظر البث</string>
+    <string name="check_that_youre_online_wi_fi">تأكد من اتصالك بالإنترنت (Wi-Fi أو بيانات الجوال)</string>
+    <string name="your_device_cant_decode_this_format">جهازك لا يدعم فك ترميز هذا التنسيق — جرّب جودة أقل أو مصدرًا آخر</string>
+    <string name="open_it_in_an_external_player">افتحه باستخدام مشغل خارجي من القائمة ⋮</string>
+    <string name="retry_many_problems_are_temporary">أعد المحاولة — معظم المشكلات مؤقتة</string>
+    <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (انقر «البحث عن تحديث»)</string>
+    <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="see_all">الكل</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
+    <string name="lp_languages">اللغات</string>
+    <string name="lp_by_country">حسب البلد</string>
+    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
+    <string name="lp_search_country">ابحث عن البلدان</string>
+</resources>

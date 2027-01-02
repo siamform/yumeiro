@@ -1303,7 +1303,7 @@ private fun NovelReaderPanel(
             Text("${st.size}", color = TextSecondary, modifier = Modifier.padding(horizontal = 8.dp).testTag("novel_size_value"))
             TextButton(onClick = { onSize(st.size + 1) }, modifier = Modifier.testTag("novel_size_up")) { Text(stringResource(R.string.a_2), color = TextPrimary, fontSize = 19.sp) }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onDone, modifier = Modifier.testTag("novel_settings_done")) { Text(stringResource(R.string.done), color = SpotifyGreen) }
+            TextButton(onClick = onDone, modifier = Modifier.testTag("novel_settings_done")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), color = SpotifyGreen) }
         }
         Text(tr(R.string.novel_page_colour, "Page colour"), color = TextSecondary, fontSize = 12.sp)
         androidx.compose.foundation.layout.FlowRow {

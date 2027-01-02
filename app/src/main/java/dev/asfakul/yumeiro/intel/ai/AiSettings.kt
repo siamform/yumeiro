@@ -200,15 +200,15 @@ object AiSettings {
         if (chat.isEmpty()) return AutoResult(null, 0, list, if (list.isEmpty()) tr(R.string.the_key_works_but_it_cant, "The key works, but it can't use any model.") else tr(R.string.the_key_works_but_none_of, "The key works, but none of its models can chat."))
         val order = (listOfNotNull(chat.firstOrNull { it.id == cfg.model }) + chat).distinctBy { it.id }.take(tries)
         order.forEachIndexed { i, m ->
-            onStep("Trying ${m.name} (${i + 1} of ${order.size})…")
+            onStep(tr(R.string.ai_trying_model, "Trying %1\$s (%2\$s of %3\$s)…", m.name, i + 1, order.size))
             val s = probe(c, m.id)
             if (s.ok) {
                 setModel(c, m.id)
                 markTested(c, s.at)
-                return AutoResult(m.id, i + 1, list, "Ready: ${m.name} answers on this key.")
+                return AutoResult(m.id, i + 1, list, tr(R.string.ai_ready_model, "Ready: %1\$s answers on this key.", m.name))
             }
         }
-        return AutoResult(null, order.size, list, "The key works, but the ${order.size} best models didn't answer (${loadStatus(c)[order.first().id]?.reason ?: "no answer"}). Pick another model below.")
+        return AutoResult(null, order.size, list, tr(R.string.ai_none_answered_2, "The key works, but the %1\$s best models didn't answer (%2\$s). Pick another model below.", order.size, loadStatus(c)[order.first().id]?.reason ?: tr(R.string.ai_no_answer, "no answer")))
     }
 
     /** The selected model's context size from the remembered list (0 = unknown). */

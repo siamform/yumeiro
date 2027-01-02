@@ -376,6 +376,6 @@ private fun YtNameDialog(title: String, initial: String, onDismiss: () -> Unit, 
             )
         },
         confirmButton = { TextButton(onClick = { onDone(text) }, enabled = text.isNotBlank(), modifier = Modifier.testTag("yt_playlist_name_ok")) { Text(stringResource(if (initial.isEmpty()) R.string.create else R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }

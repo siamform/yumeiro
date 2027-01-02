@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- R28-24: Arabic as used in Egypt (ar-EG). Made by tools/l10n/ai_translate.py; reviewed strings are kept on rerun. -->
 <resources>
-    <string name="widget_description">استكمل آخر ما كنت تشاهده</string>
-    <string name="widget_empty_title">لا توجد متابعات حاليًا</string>
-    <string name="widget_empty_body">افتح Yumeiro وابدأ في المشاهدة</string>
     <string name="check_for_updates">التحقق من وجود تحديثات</string>
     <string name="check_automatically">التحقق تلقائيًا</string>
     <string name="look_for_new_versions_each_time">التحقق من وجود إصدارات جديدة عند فتح التطبيق</string>
@@ -325,7 +322,6 @@
     <string name="nothing_on_your_shelf_yet">لسه مفيش حاجة هنا</string>
     <string name="install_a_manga_source_open_a">نزّل مصدر مانجا وافتح أي عمل ودوس «حفظ». تقدم قراءتك هيفضل محفوظ على الموبايل ده.</string>
     <string name="add_manga_sources">إضافة مصادر مانجا</string>
-    <string name="filters">الفلاتر</string>
     <string name="offline_vault">الخزنة (بدون إنترنت)</string>
     <string name="on_device_media">الملفات على الجهاز</string>
     <string name="resume_at">متابعة من %1$s (%2$s%%)</string>
@@ -339,11 +335,7 @@
     <string name="selected_2">تم تحديد %1$s</string>
     <string name="resume_video">متابعة الفيديو</string>
     <string name="queue_selected">إضافة المحدد للتالي</string>
-    <string name="youre_offline_showing_saved_content">مفيش اتصال بالإنترنت · بيتعرض المحتوى المحفوظ</string>
     <string name="fill_search_box">كتابة في مربع البحث</string>
-    <string name="youre_offline">مفيش اتصال بالإنترنت</string>
-    <string name="needs_the_internet_these_still_work">يحتاج %1$s إلى إنترنت. لكن لا يزال بإمكانك استخدام الآتي:</string>
-    <string name="try_this">جرب هذا</string>
     <string name="search_songs_videos_artists">البحث عن أغاني، فيديوهات، فنانين</string>
     <string name="offline">غير متصل بالإنترنت</string>
     <string name="lang_page_summary">اللغة المستخدمة في Yumeiro، مع اللهجات المختلفة، أو التوافق مع لغة الجهاز</string>
@@ -626,7 +618,6 @@
     <string name="yumeiro_catalog">دليل Yumeiro</string>
     <string name="popular_movies">أفلام مشهورة</string>
     <string name="top_rated_series">المسلسلات الأعلى تقييمًا</string>
-    <string name="no_other_copy_of_this_drama">). مفيش نسخة تانية للمسلسل ده. جرب محتوى تاني.</string>
     <string name="extension_library_isnt_supported_yet">مكتبة الإضافات %1$s مش مدعومة لسه</string>
     <string name="this_extension_isnt_signed">الإضافة دي غير موثقة</string>
     <string name="empty_folder">الفولدر فاضي</string>
@@ -663,9 +654,6 @@
     <string name="the_update_server_didnt_answer_properly">لم يستجب خادم التحديث بشكل صحيح. يرجى المحاولة بعد دقائق.</string>
     <string name="the_update_file_couldnt_be_saved">تعذّر حفظ ملف التحديث. فضّي شوية مساحة وجرّب تاني.</string>
     <string name="the_download_didnt_finish_check_your">لم يكتمل التنزيل. تحقق من اتصالك واضغط على «إعادة المحاولة».</string>
-    <string name="that_picture_is_over_60_mb">حجم الصورة أكبر من 60 ميجابايت. اختار صورة أصغر.</string>
-    <string name="yumeiro_couldnt_read_that_picture_if">تعذّر على Yumeiro قراءة الصورة. لو كانت على السحابة بس، نزّلها على الموبايل الأول.</string>
-    <string name="that_picture_is_too_large_to">الصورة دي كبيرة جدًا ومينفعش تتفتح على الموبايل ده. اختار صورة أصغر.</string>
     <string name="bass_boost">تضخيم الباس</string>
     <string name="more_low_end_punch">صوت بيز أقوى وأوضح</string>
     <string name="look_for_sign_up_register_or">دوّر على «تسجيل» أو «إنشاء حساب» في %1$s (غالباً في القائمة فوق أو ☰).</string>
@@ -1199,24 +1187,7 @@
     <string name="same_wi_fi_room">نفس شبكة Wi-Fi</string>
     <string name="your_shelf">رفّك الخاص</string>
     <string name="manga_comics">المانجا والقصص المصورة</string>
-    <string name="a_picture_of_yours_softly_blurred">صورتك الشخصية، مموهة بلطف</string>
-    <string name="try_a_jpeg_or_png">جرب استخدام JPEG أو PNG.</string>
-    <string name="good_to_know">معلومة مفيدة</string>
-    <string name="cant_be_undone">لا يمكن التراجع عن هذا الإجراء</string>
-    <string name="open_settings_apps_yumeiro_mobile_data">افتح الإعدادات ‹ التطبيقات ‹ Yumeiro ‹ بيانات الجوال وWi-Fi، واسمح باستخدام بيانات الخلفية وبيانات الجوال</string>
-    <string name="turn_off_data_saver_or_allow">أوقف وضع توفير البيانات، أو اسمح لـ Yumeiro باستخدامه</string>
-    <string name="if_you_use_a_firewall_ad">إذا كنت تستخدم جدار حماية أو مانع إعلانات أو تطبيق VPN، فاسمح لـ Yumeiro بالعمل من خلاله</string>
-    <string name="the_file_was_moved_or_deleted">تم نقل الملف أو حذفه — أعد فحص مكتبة الموسيقى أو مقاطع الفيديو</string>
-    <string name="the_site_sent_a_broken_link_2">أرسل الموقع رابطًا تالفًا لهذا المصدر — اختر مصدرًا آخر من القائمة</string>
-    <string name="the_connection_is_slow_retry_or">الاتصال بطيء — أعد المحاولة، أو بدّل بين Wi-Fi وبيانات الهاتف</string>
-    <string name="check_that_youre_online_wi_fi">تحقق من اتصالك بالإنترنت (Wi-Fi أو بيانات الهاتف)</string>
-    <string name="some_drm_streams_only_play_in">بعض محتويات DRM لا تعمل إلا في تطبيق المزود نفسه</string>
-    <string name="update_the_extension_in_yumix_installed">حدّث الإضافة من Yumix ← المُثبّتة</string>
-    <string name="free_some_storage_space_and_retry">وفّر بعض مساحة التخزين وأعد المحاولة</string>
-    <string name="check_for_an_update_in_yumix">تحقق من وجود تحديث في Yumix ← المثبتة (اضغط «التحقق من وجود تحديث»)</string>
     <string name="good_afternoon">مساء الخير</string>
-    <string name="enter_the_proxys_address">أدخل عنوان الـ proxy.</string>
-    <string name="failed_the_proxy_wants_a_login">فشل · الـ proxy يتطلب تسجيل الدخول (أو بيانات الدخول غير صحيحة).</string>
     <string name="internal_storage_2">وحدة التخزين الداخلية</string>
     <string name="my_playlist">قائمة التشغيل الخاصة بي</string>
     <string name="open_the_links_page_to_finish">افتح صفحة الرابط للإكمال</string>
@@ -1225,7 +1196,6 @@
     <string name="diskwala_doesnt_know_this_file_it">لا يتعرف DiskWala على هذا الملف؛ ربما تم حذفه.</string>
     <string name="the_playlist_was_downloaded_but_contains">تم تنزيل قائمة التشغيل لكنها لا تحتوي على قنوات قابلة للتشغيل.</string>
     <string name="this_device_is_offline_turn_on">هذا الجهاز غير متصل. شغّل Wi-Fi أو باقة الموبايل، ثم حاول مرة أخرى.</string>
-    <string name="access_denied_http_403">تم رفض الإذن (HTTP 403)</string>
     <string name="youtube_videos_can_only_be_played">فيديوهات YouTube تشتغل بس من خلال مشغل YouTube نفسه (شروطه مش بتسمح للمشغلات التانية تشغل البث). افتحه في تطبيق YouTube بداله.</string>
     <string name="opening_it_through_a_telegram_downloader">بيفتح من خلال بوت تحميل في Telegram (طرف تالت) بحسابك على Telegram.</string>
     <string name="to_play_it_in_yumeiro_sign">عشان تشغله في Yumeiro، سجل الدخول في Telegram (المواقع &gt; Telegram)؛ وساعتها روابط DiskWala هتفتح من خلال بوت تحميل في Telegram.</string>
@@ -1235,24 +1205,12 @@
     <string name="native_crash">عطل في النظام</string>
     <string name="out_of_memory">الذاكرة ممتلئة</string>
     <string name="imported_lrc">تم استيراد ملف .lrc</string>
-    <string name="commute_or_kitchen_quiet_parts_come">في المواصلات أو المطبخ: الأجزاء الهادئة بتعلى تلقائياً</string>
     <string name="upscaled_by_yumeiro_anime4k">تم التكبير بواسطة Yumeiro (Anime4K)</string>
     <string name="scaled_by_yumeiro_uses_less_gpu">تغيير الحجم بواسطة Yumeiro (يستخدم GPU أقل، بالبيانات نفسها)</string>
     <string name="warmer_whites_and_skin_tones">ألوان بيضاء ودرجات بشرة أكثر دفئاً</string>
     <string name="softer_contrast_lifted_shadows_gentle_colour">تباين أقل حدة، ظلال فاتحة، وألوان هادئة</string>
     <string name="dimmer_and_warmer_for_dark_rooms">إضاءة أخفت وألوان أدفأ للغرف المظلمة</string>
     <string name="inky_blacks_best_on_oled_screens">أسود داكن، الأفضل لشاشات OLED</string>
-    <string name="looking_up_the_server_again">جاري البحث عن الخادم مجدداً</string>
-    <string name="the_streams_host_couldnt_be_resolved">تعذّر على DNS النظام التعرف على عنوان البث. فعّل DNS بديل (Cloudflare 1.1.1.1 أو Quad9 أو Google) من الإعدادات ← الشبكة — ولا يُستخدم إلا عند تعذّر DNS النظام — ثم حاول مرة ثانية.</string>
-    <string name="the_stream_couldnt_be_reached_after">تعذّر الوصول إلى البث بعد 3 محاولات. تأكد من اتصالك بالإنترنت؛ لو البث شغال في مكان تاني، ممكن يكون السيرفر حظر الشبكة دي.</string>
-    <string name="the_licence_server_refused_playback_or">رفض سيرفر الترخيص التشغيل أو الجهاز مش قادر يفك تشفير البث. بثوث DRM بتشتغل بس برابط ترخيص أو مفاتيح ClearKey مصرح لك باستخدامها؛ Yumeiro مش بيتخطى حماية DRM.</string>
-    <string name="the_audio_couldnt_play_on_this">تعذّر تشغيل الصوت على سماعات الجهاز. أعد توصيل السماعة أو غيّر مخرج الصوت، وحاول مرة ثانية.%1$s</string>
-    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiro معندوش إذن يقرأ الملف ده. اختاره تاني من متصفح الملفات، أو اسمح بالوصول إلى الفولدر.%1$s</string>
-    <string name="this_devices_hardware_decoders_could_not">"تعذّر على مشغلات الفيديو في جهازك تشغيل هذا الملف، أو أن البث تالف. "</string>
-    <string name="the_server_asked_for_authorization_add">السيرفر طلب تصريح. أضف ترويسة Cookie أو Authorization اللي وصلتك من المزود تحت البث ← الترويسات وDRM.</string>
-    <string name="the_stream_server_keeps_failing_try">خادم البث لا يستجيب. حاول مرة أخرى لاحقًا.</string>
-    <string name="switching_to_the_software_decoder">التبديل إلى المعالجة البرمجية</string>
-    <string name="set_video_decoder_to_software_in">اضبط معالجة الفيديو على «برمجية» في الإعدادات ‹ جودة الفيديو والتشغيل، أو جرّب جودة أو مصدرًا آخر.</string>
     <string name="shrink_into_a_small_player_over">تصغير المشغل فوق التطبيق لتتمكن من التصفح (مثل YouTube). عند الخروج من التطبيق سيتحول إلى وضع صورة داخل صورة</string>
     <string name="spatial_immersive_audio">صوت مكاني · تجربة غامرة</string>
     <string name="studio_master_lossless_files_play_bit">تشغيل ملفات الاستوديو الأصلية (Lossless) بدقة كاملة</string>
@@ -1322,7 +1280,6 @@
     <string name="rescan">إعادة مسح</string>
     <string name="history">سجل المشاهدة</string>
     <string name="history_count">اشتغل %1$d</string>
-    <string name="downloads">التحميلات</string>
     <string name="offline_permanent">بدون إنترنت ودائم</string>
     <string name="your_reading_list_and_manga_sources">قائمة قراءتك ومصادر المانجا</string>
     <string name="everything_saved_for_offline">كل المحفوظات بدون إنترنت</string>
@@ -1340,8 +1297,6 @@
     <string name="servers_with_self_signed_https_certificates">\n\nالخوادم ذات شهادات HTTPS الموقّعة ذاتيًا غير مدعومة بعد؛ استخدم HTTP العادي على شبكتك المنزلية أو شهادة موثوقة.</string>
     <string name="this_phone_cant_decode_this_videos">هذا الهاتف لا يدعم فك ترميز تنسيق هذا الفيديو. قد يعمل في تطبيق آخر أو بعد تحويله إلى MP4.</string>
     <string name="notifications_new">الإشعارات، %1$s إشعار جديد</string>
-    <string name="tsuki_night_washi_day_follows_the">Tsuki ليلًا / Washi نهارًا — يتبع إعدادات الوضع الفاتح / الداكن في الجهاز</string>
-    <string name="warm_ember_accent_on_deep_black">لمسة دافئة بلون الجمر على خلفية سوداء داكنة</string>
     <string name="phone_tablet">الموبايل والتابلت</string>
     <string name="sleep">مؤقت النوم</string>
     <string name="free_key_sign_up_at_opensubtitles">مفتاح مجاني: اعمل حساب على opensubtitles.com، وافتح Consumers واعمل واحد وانسخ مفتاح API بتاعه. بيُستخدم بس للبحث عن الترجمات.</string>
@@ -1377,11 +1332,6 @@
     <string name="pick_another_source_or_show_all">اختر مصدرًا آخر، أو اعرض كل %1$s.</string>
     <string name="check_the_spelling_or_clear_the">تحقق من التهجئة، أو امسح البحث لعرض كل %1$s.</string>
     <string name="recommended_lookups_go_to_the_system">مُستحسن. يتم توجيه عمليات البحث إلى DNS النظام أولًا؛ ولا يتم استخدام %1$s إلا إذا تعذّر حل اسم المضيف. عند الإيقاف: يجيب %2$s على كل عمليات البحث.</string>
-    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
-    <string name="lp_languages">اللغات</string>
-    <string name="lp_by_country">حسب البلد</string>
-    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
-    <string name="lp_search_country">ابحث عن البلدان</string>
     <string name="lp_all_languages">كل اللغات</string>
     <string name="lp_more_languages">لغات أخرى…</string>
     <string name="st_translate_into">ترجم إلى</string>

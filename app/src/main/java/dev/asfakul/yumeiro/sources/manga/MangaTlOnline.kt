@@ -27,6 +27,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * r62 item 10 (2): translation engines for manga pages. Text is always found on the phone (ML Kit text recognition,
@@ -117,7 +118,7 @@ object MangaTlOnline {
         dev.asfakul.yumeiro.network.NetworkClient.get().newCall(req).execute().use { r ->
             if (r.code == 429) throw AiError.LimitReached()
             if (!r.isSuccessful) throw java.io.IOException("google ${r.code}")
-            return MangaTlParse.parseGoogle(r.body.string())
+            return MangaTlParse.parseGoogle(r.body.stringAtMost())
         }
     }
 

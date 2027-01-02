@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-9d-2c: AppProxy's messages (values-ar-rSA). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="couldnt_store_the_password_safely_on">تعذّر حفظ كلمة المرور بأمان على هذا الجهاز.</string>
+    <string name="failed_the_proxy_wants_a_login">فشل · يطلب الوكيل تسجيل الدخول (أو أن بيانات الدخول غير صحيحة).</string>
+</resources>

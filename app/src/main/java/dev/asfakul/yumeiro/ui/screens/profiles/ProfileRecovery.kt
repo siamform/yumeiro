@@ -65,7 +65,7 @@ internal fun SecurityQuestionsDialog(p: Profiles.Profile, onDismiss: () -> Unit)
                 if (Profiles.setRecovery(context, p.id, questions.toList(), answers.toList())) { AppMessages.success(context, tr(R.string.security_questions_saved, "Security questions saved")); onDismiss() }
             }, enabled = ok, modifier = Modifier.testTag("recovery_save")) { Text(stringResource(R.string.save), color = if (ok) SpotifyGreen else TextTertiary) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -100,6 +100,6 @@ internal fun RecoveryAnswerDialog(p: Profiles.Profile, onDismiss: () -> Unit, on
                 }
             }, modifier = Modifier.testTag("recovery_ok")) { Text(stringResource(R.string.remove_pin)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }

@@ -531,7 +531,7 @@ fun StreamScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(stringResource(R.string.network_stream), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(stringResource(dev.asfakul.yumeiro.stream.model.R.string.network_stream), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             Text(stringResource(R.string.hls_dash_mp4_m3u_youtube_drive), color = TextSecondary, fontSize = 12.sp)
                         }
                     }
@@ -660,7 +660,7 @@ fun StreamScreen(
         LiveTool("market_entry", tr(R.string.market, "Market"), "${playlists.count { it.isMarket }} installed", Icons.Default.Storefront, onOpenMarket),
         LiveTool("stream_websites", tr(R.string.websites, "Websites"), tr(R.string.saved_sites, "Saved sites"), Icons.Default.Language, onOpenWebsites),
         LiveTool("stream_telegram", tr(R.string.telegram, "Telegram"), tr(R.string.public_channels, "Public channels"), Icons.AutoMirrored.Filled.Send, onOpenTelegram),
-        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(R.drawable.ic_brand_reddit), onOpenReddit),
+        LiveTool("stream_reddit", tr(R.string.reddit, "Reddit"), tr(R.string.reddit_tool, "Subreddit feeds"), ImageVector.vectorResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_reddit), onOpenReddit),
         LiveTool("live_tool_sports", stringResource(R.string.sports_title), stringResource(R.string.sports_tool_status), Icons.Default.SportsSoccer, onOpenSports),
         LiveTool("live_tool_add_url", tr(R.string.add_url, "Add URL"), tr(R.string.remote_list, "Remote list"), Icons.Default.AddLink) { addingRemote = true },
         LiveTool("live_tool_new", tr(R.string.new_list, "New list"), tr(R.string.your_own, "Your own"), Icons.AutoMirrored.Filled.PlaylistAdd) { creatingLocal = true },
@@ -720,7 +720,7 @@ fun StreamScreen(
                 if (q.isNotBlank() && on.isEmpty() && off.isEmpty()) item(key = "playlists_none") {
                     Column(Modifier.fillMaxWidth().padding(8.dp).testTag("playlists_no_match")) {
                         Text(tr(R.string.l_no_playlist_called, "No playlist called \"%1\$s\"", q.trim()), color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                        TextButton(onClick = { playlistQuery = "" }) { Text(stringResource(R.string.clear_search), color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
+                        TextButton(onClick = { playlistQuery = "" }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.clear_search), color = SpotifyGreen, fontWeight = FontWeight.SemiBold) }
                     }
                 }
                 item(key = "bottom_space") { Spacer(Modifier.height(96.dp)) }

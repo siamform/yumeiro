@@ -53,7 +53,7 @@ object Links {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (_: ActivityNotFoundException) { false } catch (_: SecurityException) { false }
-        if (!ok && tell) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, "No app on this device can open that link")
+        if (!ok && tell) dev.asfakul.yumeiro.ui.components.AppMessages.error(context, dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.no_app_can_open_that_link, "No app on this device can open that link"))
         return ok
     }
 }

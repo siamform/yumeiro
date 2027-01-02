@@ -6,6 +6,7 @@
 package dev.asfakul.yumeiro.backup
 
 import dev.asfakul.yumeiro.network.AppProxy
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -41,6 +42,8 @@ class SystemBackupRulesTest {
     }
 
     @Test fun appBackupExcludesTheSamePrefs() {
-        assertTrue(Backup.excludedPrefs.containsAll(listOf("online_secrets", AppProxy.SECRET_PREFS)))
+        // BUG-001: the device-only list moved to BackupRegistry; neither file is exported or restored.
+        assertTrue(BackupRegistry.DEVICE_ONLY_PREFS.containsAll(listOf("online_secrets", AppProxy.SECRET_PREFS)))
+        listOf("online_secrets", AppProxy.SECRET_PREFS).forEach { assertFalse(it, Backup.prefIncluded(it) || Backup.prefRestorable(it)) }
     }
 }

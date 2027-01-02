@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.cloud
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import dev.asfakul.yumeiro.online.telegram.td.TdClient
 import dev.asfakul.yumeiro.online.telegram.td.TgAccounts
@@ -38,8 +40,8 @@ object CloudUpload {
     /** r54: the part size of a streamed upload; device tests make it 1 MiB so a few-MB file has several parts. */
     @Volatile internal var streamPart = STREAM_PART
 
-    class NotSignedIn : IOException("Sign in to Telegram in Settings → YTG Cloud, then tap retry")
-    class NeedsPassphrase : IOException("This encrypted upload has no passphrase: delete it and save it to YTG Cloud again")
+    class NotSignedIn : IOException(tr(R.string.cl_not_signed_in, "Sign in to Telegram in Settings → YTG Cloud, then tap retry"))
+    class NeedsPassphrase : IOException(tr(R.string.cl_needs_passphrase, "This encrypted upload has no passphrase: delete it and save it to YTG Cloud again"))
 
     /** What the uploaded file is. */
     data class Meta(
@@ -68,7 +70,7 @@ object CloudUpload {
     )
 
     /** A half-done upload belongs to another of the person's accounts; it goes on once that one is the default. */
-    class OtherAccount : IOException("This upload belongs to another Telegram account: make it the default in YTG Cloud settings, then tap retry")
+    class OtherAccount : IOException(tr(R.string.cl_other_account, "This upload belongs to another Telegram account: make it the default in YTG Cloud settings, then tap retry"))
 
     /** A direct link that serves byte ranges, and its size. */
     data class Link(val url: String, val headers: Map<String, String>, val total: Long)
@@ -78,7 +80,7 @@ object CloudUpload {
 
     /** Uploads the saved [file]; returns the index entry. The file itself is not deleted here. */
     suspend fun uploadFile(context: Context, file: File, meta: Meta, onProgress: (Long, Long) -> Unit): CloudEntry {
-        if (file.length() <= 0) throw IOException("The file is empty")
+        if (file.length() <= 0) throw IOException(tr(R.string.file_is_empty, "The file is empty"))
         val max = maxObject(context)
         val single = !meta.encrypt && file.length() <= max
         val maker = PartMaker { _, range, out -> if (single) file else CloudFetch.slice(file, range, out) }
@@ -91,9 +93,9 @@ object CloudUpload {
      * (2 GB, 4 GB with Premium) becomes a TDMP1 set. A phone with little free space sends smaller parts.
      */
     suspend fun uploadUri(context: Context, uri: android.net.Uri, total: Long, meta: Meta, onProgress: (Long, Long) -> Unit): CloudEntry {
-        if (total <= 0) throw IOException("The file is empty")
+        if (total <= 0) throw IOException(tr(R.string.file_is_empty, "The file is empty"))
         val free = context.cacheDir.usableSpace.let { if (meta.encrypt) it / 2 else it }
-        val part = CloudDeviceFile.partSize(total, free, maxObject(context), STREAM_PART) ?: throw IOException("Not enough free space on this phone to upload")
+        val part = CloudDeviceFile.partSize(total, free, maxObject(context), STREAM_PART) ?: throw IOException(tr(R.string.cl_no_space, "Not enough free space on this phone to upload"))
         val maker = PartMaker { _, range, out -> CloudDeviceFile.slice(context, uri, range, out) }
         return pipeline(context, meta, Source(total, part, maker, probe = null), onProgress)
     }

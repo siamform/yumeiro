@@ -39,6 +39,7 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.FormBody
 import okhttp3.Request
 import java.net.URLEncoder
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Plex Media Server. Sign-in uses Plex's own PIN flow (the user approves on plex.tv) so Yumeiro
@@ -54,7 +55,7 @@ object PlexClient {
 
     suspend fun createPin(context: Context): Pin = withContext(Dispatchers.IO) {
         val req = headers(context, Request.Builder().url("https://plex.tv/api/v2/pins?strong=true").post(FormBody.Builder().build())).build()
-        val o = NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.string()).jsonObject }
+        val o = NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.stringAtMost()).jsonObject }
         val id = o.s("id")?.toLong() ?: error("Plex didn't create a PIN")
         val code = o.s("code") ?: error("Plex didn't create a PIN")
         val url = "https://app.plex.tv/auth#?clientID=${HomeServers.deviceId(context)}&code=$code&context%5Bdevice%5D%5Bproduct%5D=$PRODUCT"
@@ -65,7 +66,7 @@ object PlexClient {
     suspend fun awaitToken(context: Context, pin: Pin): String = withContext(Dispatchers.IO) {
         repeat(150) {
             val req = headers(context, Request.Builder().url("https://plex.tv/api/v2/pins/${pin.id}")).build()
-            val token = runCatching { NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.string()).jsonObject.s("authToken") } }.getOrNull()
+            val token = runCatching { NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.stringAtMost()).jsonObject.s("authToken") } }.getOrNull()
             if (!token.isNullOrBlank()) return@withContext token
             delay(2000)
         }
@@ -97,13 +98,13 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
     private val token by lazy { server.secretPlain() }
     private val ctx get() = HomeServers.appContext
 
-    override val mainPage = listOf(MainPageData("On deck", "deck"), MainPageData("Recently added", "recent"), MainPageData("Libraries", "sections"))
+    override val mainPage = listOf(MainPageData(tr(R.string.hs_on_deck, "On deck"), "deck"), MainPageData(tr(R.string.recently_added, "Recently added"), "recent"), MainPageData(tr(R.string.hs_libraries, "Libraries"), "sections"))
 
     private suspend fun get(path: String): JsonObject = withContext(Dispatchers.IO) {
         val req = with(PlexClient) { Request.Builder().url(server.url + path).plex(ctx, token) }.build()
         NetworkClient.get(ctx).newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("Plex answered HTTP ${r.code}")
-            (JellyfinClient.json.parseToJsonElement(r.body.string()).jsonObject["MediaContainer"] as? JsonObject) ?: JsonObject(emptyMap())
+            (JellyfinClient.json.parseToJsonElement(r.body.stringAtMost()).jsonObject["MediaContainer"] as? JsonObject) ?: JsonObject(emptyMap())
         }
     }
 
@@ -132,7 +133,7 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         if (key.startsWith("section/")) {
             val id = key.removePrefix("section/")
             val all = get("/library/sections/$id/all").arr("Metadata")
-            return newMovieLoadResponse("Library", url, TvType.Others, "") { recommendations = all.map { it.toResult() }; plot = "${all.size} titles" }
+            return newMovieLoadResponse(tr(R.string.rf_library, "Library"), url, TvType.Others, "") { recommendations = all.map { it.toResult() }; plot = tr(R.string.titles, "%1\$s titles", all.size) }
         }
         val m = get("/library/metadata/$key").arr("Metadata").firstOrNull() ?: error("Not found")
         val title = m.s("title") ?: key
@@ -160,7 +161,7 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         val rk = dev.asfakul.yumeiro.sources.BridgeIds.unfix(mainUrl, data).removePrefix("rk:").ifBlank { return false }
         val m = get("/library/metadata/$rk").arr("Metadata").firstOrNull() ?: return false
         val part = m.arr("Media").firstOrNull()?.arr("Part")?.firstOrNull()
-        part?.s("key")?.let { k -> callback(newExtractorLink(name, "Original", "${server.url}$k?X-Plex-Token=$token", ExtractorLinkType.VIDEO) { quality = 0 }) }
+        part?.s("key")?.let { k -> callback(newExtractorLink(name, tr(R.string.r72_trailer_original, "Original"), "${server.url}$k?X-Plex-Token=$token", ExtractorLinkType.VIDEO) { quality = 0 }) }
         val hls = "${server.url}/video/:/transcode/universal/start.m3u8?path=${URLEncoder.encode("/library/metadata/$rk", "UTF-8")}" +
             "&protocol=hls&directPlay=0&directStream=1&X-Plex-Token=$token&X-Plex-Client-Identifier=${HomeServers.deviceId(ctx)}&X-Plex-Product=Yumeiro&X-Plex-Platform=Android"
         callback(newExtractorLink(name, tr(R.string.transcoded_hls, "Transcoded (HLS)"), hls, ExtractorLinkType.M3U8) { quality = 0 })
@@ -170,7 +171,8 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         return true
     }
 
-    private fun img(path: String?) = path?.let { "${server.url}/photo/:/transcode?width=400&height=600&minSize=1&url=${URLEncoder.encode(it, "UTF-8")}&X-Plex-Token=$token" }
+    // SO-16: no token in poster addresses (they are saved and backed up); HomeServerArt.Mapper adds it when the picture loads.
+    private fun img(path: String?) = path?.let { "${server.url}/photo/:/transcode?width=400&height=600&minSize=1&url=${URLEncoder.encode(it, "UTF-8")}" }
 
     private fun JsonObject.toResult(): SearchResponse {
         if (s("key")?.startsWith("/library/sections") == false && s("ratingKey") == null && s("type") in setOf("movie", "show")) {

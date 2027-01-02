@@ -18,34 +18,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.net.URI
 
-/** Outcome of inspecting a link before (or while) playing it. */
-sealed interface Resolution {
-    /** Ready for the player. [detected] describes what was found (shown to the user). */
-    data class Playable(val request: StreamRequest, val detected: Sniff?) : Resolution
-
-    /** The link is a channel list (M3U / M3U8 / PLS). */
-    data class Playlist(val name: String?, val channels: List<StreamRequest>, val source: StreamRequest) : Resolution
-
-    /**
-     * A web page whose player builds the stream at runtime: open it in the link finder.
-     * [auto]: a known file host whose player the finder starts by itself (TeraBox, DiskWala).
-     */
-    data class NeedsBrowser(
-        val pageUrl: String,
-        val reason: String,
-        val base: StreamRequest,
-        val auto: Boolean = false,
-        /** Card title; null = "This is a web page". ADCHAIN-3e: a short link says it is one. */
-        val title: String? = null,
-    ) : Resolution
-
-    /** Only the platform's own app may play it (YouTube, DRM subscription services). */
-    data class Handoff(val url: String, val platform: String, val reason: String) : Resolution
-
-    /** Can't be played; [message] says why and what the user can do. */
-    data class Failed(val title: String, val message: String, val suggestDns: Boolean = false) : Resolution
-}
-
 /**
  * Turns any link into something playable: direct media, HLS/DASH/Smooth manifests, IPTV playlists,
  * redirecting / token links and web pages that publish their player source. Every request uses the
@@ -275,7 +247,7 @@ object StreamResolver {
                 request.copy(url = route.url, title = request.title.ifBlank { route.host }, pageUrl = request.pageUrl ?: request.url.trim()),
                 userAgent, client, thorough = true,
             ).let { r ->
-                if (r is Resolution.Failed) Resolution.Failed(r.title, r.message + " If this is a ${route.host} file, check that it's shared as \"Anyone with the link\".") else r
+                if (r is Resolution.Failed) Resolution.Failed(r.title, r.message + " " + tr(R.string.sr_shared_anyone, "If this is a %1\$s file, check that it's shared as \"Anyone with the link\".", route.host)) else r
             }
             is LinkHosts.Browser -> {
                 if (route.host == "TeraBox") return resolveTeraBox(request, route, client)
@@ -289,7 +261,7 @@ object StreamResolver {
                     tr(R.string.yumeiro_streams_torrents_through_torrserver_add, "Yumeiro streams torrents through TorrServer. Add your TorrServer address in Settings › Video quality & playback › Torrent streaming, or open this link in a torrent app."),
                 )
                 return resolveBlocking(request.copy(url = LinkHosts.torrServerUrl(server, route.link, request.title, index = dev.asfakul.yumeiro.stream.torrent.TorrentPlan.torrServerIndex(route.link) ?: 1), format = StreamFormat.AUTO), userAgent, client, thorough = true)
-                    .let { r -> if (r is Resolution.Failed) Resolution.Failed(tr(R.string.torrserver_didnt_answer, "TorrServer didn't answer"), "Check that TorrServer is running at $server. ${r.message}") else r }
+                    .let { r -> if (r is Resolution.Failed) Resolution.Failed(tr(R.string.torrserver_didnt_answer, "TorrServer didn't answer"), tr(R.string.sr_torrserver_check, "Check that TorrServer is running at %1\$s. %2\$s", server, r.message)) else r }
             }
             is LinkHosts.TelegramPost -> return resolveTelegram(request, route, client)
             LinkHosts.TelegramPrivate -> return Resolution.Failed(tr(R.string.private_telegram_link, "Private Telegram link"), dev.asfakul.yumeiro.online.telegram.TelegramPublic.Messages.PRIVATE)
@@ -302,9 +274,9 @@ object StreamResolver {
             "http", "https" -> Unit
             "rtmp", "rtmps", "udp", "rtp", "mms", "srt" -> return Resolution.Failed(
                 tr(R.string.unsupported_protocol, "Unsupported protocol"),
-                "${scheme.uppercase()} links aren't supported by the player. Use the HLS (.m3u8) or DASH (.mpd) address of the same stream if the provider offers one.",
+                tr(R.string.sr_protocol_unsupported, "%1\$s links aren't supported by the player. Use the HLS (.m3u8) or DASH (.mpd) address of the same stream if the provider offers one.", scheme.uppercase()),
             )
-            else -> return Resolution.Failed(tr(R.string.invalid_link, "Invalid link"), "Enter an http(s):// or rtsp:// address.")
+            else -> return Resolution.Failed(tr(R.string.invalid_link, "Invalid link"), tr(R.string.sr_enter_address, "Enter an http(s):// or rtsp:// address."))
         }
 
         when (val rule = PlatformRules.ruleFor(url)) {
@@ -348,7 +320,7 @@ object StreamResolver {
             MediaKind.WEB_PAGE -> resolvePage(probe, req, userAgent, client, depth = 0)
             // Unknown binary: let the player's extractors sniff it (they recognise many more containers).
             MediaKind.UNKNOWN -> if (probe.text != null && probe.text.isNotBlank() && !probe.text.trimStart().startsWith("#"))
-                Resolution.Failed(tr(R.string.not_a_media_stream, "Not a media stream"), "The link returned text (${probe.contentType ?: "unknown type"}) that isn't a playlist or a media manifest. Check that it's the stream address, not a web page or an API response.")
+                Resolution.Failed(tr(R.string.not_a_media_stream, "Not a media stream"), tr(R.string.sr_text_not_media, "The link returned text (%1\$s) that isn't a playlist or a media manifest. Check that it's the stream address, not a web page or an API response.", probe.contentType ?: tr(R.string.sr_unknown_type, "unknown type")))
             else Resolution.Playable(req.copy(format = StreamFormat.PROGRESSIVE), probe.sniff)
         }
     }
@@ -390,7 +362,7 @@ object StreamResolver {
         client.newCall(b.build()).execute().use { r ->
             require(r.isSuccessful) { "HTTP ${r.code}" }
             val src = r.body.source()
-            require(!src.request(30L * 1024 * 1024)) { "Playlist too large" }
+            require(!src.request(30L * 1024 * 1024)) { tr(R.string.playlist_too_large, "Playlist too large") }
             return src.buffer.readUtf8()
         }
     }
@@ -421,7 +393,7 @@ object StreamResolver {
         for (c in page.candidates) {
             if (tried >= MAX_PAGE_CANDIDATES) break
             if (PlatformRules.isYouTube(c.url)) {
-                return Resolution.Handoff(c.url, "YouTube", "This page plays a YouTube video that couldn't be loaded here. Try again, or open it in the YouTube app.")
+                return Resolution.Handoff(c.url, "YouTube", tr(R.string.sr_youtube_page, "This page plays a YouTube video that couldn't be loaded here. Try again, or open it in the YouTube app."))
             }
             if (c.origin == "iframe") {
                 if (depth >= MAX_IFRAME_DEPTH) continue
@@ -484,26 +456,26 @@ object StreamResolver {
             )
             return when (f) {
                 NetworkFailure.DNS -> Resolution.Failed(
-                    tr(R.string.cant_find_the_server, "Can't find the server"),
+                    tr(dev.asfakul.yumeiro.player.engine.R.string.cant_find_the_server, "Can't find the server"),
                     if (dns.usesAlternative) "$host couldn't be resolved by the system DNS or ${dns.provider.label}. Check the address and your connection."
                     else tr(R.string.couldnt_be_resolved_by_the_system, "%1\$s couldn't be resolved by the system DNS. Check the address, or turn on an alternative DNS (Cloudflare 1.1.1.1, Quad9 or Google) in Settings → Network, which is used only when the system DNS fails.", host),
                     suggestDns = !dns.usesAlternative,
                 )
-                NetworkFailure.TIMEOUT -> Resolution.Failed(tr(R.string.connection_timed_out, "Connection timed out"), tr(R.string.didnt_answer_in_time_the_server, "%1\$s didn't answer in time. The server may be overloaded or blocked on this network; try again later or on another network.", host))
+                NetworkFailure.TIMEOUT -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.connection_timed_out, "Connection timed out"), tr(R.string.didnt_answer_in_time_the_server, "%1\$s didn't answer in time. The server may be overloaded or blocked on this network; try again later or on another network.", host))
                 NetworkFailure.CONNECTION -> Resolution.Failed(tr(R.string.cant_connect, "Can't connect"), tr(R.string.the_connection_to_was_refused_or, "The connection to %1\$s was refused or unreachable. The stream may be offline, or the port may be blocked on this network.", host))
-                NetworkFailure.TLS -> Resolution.Failed(tr(R.string.secure_connection_failed, "Secure connection failed"), "The HTTPS certificate of $host couldn't be verified (${p.failureMessage}). Yumeiro only trusts valid system certificates.")
+                NetworkFailure.TLS -> Resolution.Failed(tr(R.string.secure_connection_failed, "Secure connection failed"), tr(R.string.sr_tls, "The HTTPS certificate of %1\$s couldn't be verified (%2\$s). Yumeiro only trusts valid system certificates.", host, p.failureMessage))
                 NetworkFailure.OTHER -> Resolution.Failed(tr(R.string.network_error, "Network error"), p.failureMessage ?: tr(R.string.the_link_couldnt_be_opened, "The link couldn't be opened."))
             }
         }
         return when (p.status) {
             in 200..299 -> null
-            401 -> Resolution.Failed(tr(R.string.sign_in_required_http_401, "Sign-in required (HTTP 401)"), "$host requires authorization${p.wwwAuthenticate?.let { " (${it.substringBefore(' ')})" }.orEmpty()}. Add the Cookie or Authorization header the provider gave you under Headers & DRM.")
-            403 -> Resolution.Failed(tr(R.string.access_denied_http_403, "Access denied (HTTP 403)"), forbiddenAdvice(request))
-            404, 410 -> Resolution.Failed("Stream not found (HTTP ${p.status})", tr(R.string.the_stream_is_offline_or_the, "The stream is offline or the link has expired. Get a fresh link from the provider or refresh the playlist."))
-            429 -> Resolution.Failed(tr(R.string.too_many_requests_http_429, "Too many requests (HTTP 429)"), "$host is rate-limiting requests${p.retryAfterSeconds?.let { "; it asks to wait ${it}s" }.orEmpty()}. Try again later.")
+            401 -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.sign_in_required_http_401, "Sign-in required (HTTP 401)"), tr(R.string.sr_401, "%1\$s requires authorization%2\$s. Add the Cookie or Authorization header the provider gave you under Headers & DRM.", host, p.wwwAuthenticate?.let { " (${it.substringBefore(' ')})" }.orEmpty()))
+            403 -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.access_denied_http_403, "Access denied (HTTP 403)"), forbiddenAdvice(request))
+            404, 410 -> Resolution.Failed(tr(R.string.sr_404, "Stream not found (HTTP %1\$s)", p.status), tr(R.string.the_stream_is_offline_or_the, "The stream is offline or the link has expired. Get a fresh link from the provider or refresh the playlist."))
+            429 -> Resolution.Failed(tr(dev.asfakul.yumeiro.player.engine.R.string.too_many_requests_http_429, "Too many requests (HTTP 429)"), tr(R.string.sr_429, "%1\$s is rate-limiting requests%2\$s. Try again later.", host, p.retryAfterSeconds?.let { tr(R.string.sr_429_wait, "; it asks to wait %1\$ss", it) }.orEmpty()))
             451 -> Resolution.Failed(tr(R.string.unavailable_here_http_451, "Unavailable here (HTTP 451)"), tr(R.string.the_provider_blocks_this_content_in, "The provider blocks this content in your region for legal or licensing reasons. Yumeiro doesn't bypass regional restrictions."))
-            in 500..599 -> Resolution.Failed("Server error (HTTP ${p.status})", tr(R.string.had_an_internal_problem_try_again, "%1\$s had an internal problem. Try again in a moment.", host))
-            else -> Resolution.Failed("HTTP ${p.status}", "$host answered with HTTP ${p.status}.")
+            in 500..599 -> Resolution.Failed(tr(R.string.sr_5xx, "Server error (HTTP %1\$s)", p.status), tr(R.string.had_an_internal_problem_try_again, "%1\$s had an internal problem. Try again in a moment.", host))
+            else -> Resolution.Failed("HTTP ${p.status}", tr(R.string.sr_http_other, "%1\$s answered with HTTP %2\$s.", host, p.status))
         }
     }
 

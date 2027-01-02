@@ -138,7 +138,7 @@ object AiCatalog {
         val broken = take(chat.filter { it.id in failed })
         val unsupported = take(shown.filter { kindOf(it) == AiModelKind.UNSUPPORTED }.sortedBy { it.name.lowercase() })
         return listOf(
-            Group("Working on this key", working), Group("Recommended", recommended), Group("Free", free),
+            Group(tr(R.string.ai_group_working, "Working on this key"), working), Group(tr(R.string.ai_group_recommended, "Recommended"), recommended), Group(tr(R.string.free, "Free"), free),
             Group(tr(R.string.other_chat_models, "Other chat models"), other), Group(tr(R.string.didnt_answer, "Didn't answer"), broken), Group(tr(R.string.not_for_chat, "Not for chat"), unsupported, selectable = false),
         ).filter { it.models.isNotEmpty() }
     }

@@ -7,6 +7,8 @@ package dev.asfakul.yumeiro.diagnostics
 
 import android.content.Context
 import dev.asfakul.yumeiro.FeatureFlags.Flag
+import dev.asfakul.yumeiro.featureflag.FlagRules
+import dev.asfakul.yumeiro.featureflag.KillSwitchFeature
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,10 +23,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * Only features with a whole-feature flag can be switched off; the rest (Player, Library, Settings…) still get health.
  */
 object FeatureContainment {
-    enum class Feature(val label: String, val packages: List<String>, val flags: List<Flag> = emptyList()) {
+    enum class Feature(val label: String, val packages: List<String>, val flags: List<Flag> = emptyList()) : KillSwitchFeature {
         PLAYER("Player", listOf(".player.", ".ui.screens.video.", ".stream.")),
-        EXTENSIONS("Extensions", listOf(".online.Extension", ".sources.ecosystem.", ".sources.scripts.", "com.lagradost.")),
-        SCRIPT_ECOSYSTEMS("Vega, Nuvio, SkyStream and other script extensions", listOf(".sources.scripts.", ".sources.js."),
+        EXTENSIONS("Extensions", listOf(".online.Extension", "com.lagradost.")),
+        // BUG-010: the script ecosystems live in .sources.ecosystem. (ADR-047); ".sources.scripts." named no code.
+        SCRIPT_ECOSYSTEMS("Vega, Nuvio, SkyStream and other script extensions", listOf(".sources.ecosystem.", ".sources.js."),
             listOf(Flag.SCRIPTS_VEGA, Flag.SCRIPTS_NUVIO, Flag.SCRIPTS_SKYSTREAM, Flag.SCRIPTS_ZANGETSU, Flag.SCRIPTS_HIKARI, Flag.SCRIPTS_SORA, Flag.SCRIPTS_MIRUTIME, Flag.SCRIPTS_SEANIME)),
         STREMIO("Stremio add-ons", listOf(".sources.stremio.", ".addons."), listOf(Flag.STREAM_ADDONS, Flag.F05_STREMIO_STREAMS, Flag.STREMIO_LOCAL_INDEX)),
         WEBSITE_SOURCE("Website sources", listOf(".sources.websites.", ".online.web.", ".ui.screens.sites."), listOf(Flag.WEBSITE_TAB, Flag.WEB_DOWNLOAD_LISTENER)),
@@ -32,7 +35,8 @@ object FeatureContainment {
         LIBRARY("Library, reading and music", listOf(".library.", ".music.", ".youtube.music.", ".lyrics.")),
         TELEGRAM("Telegram", listOf(".online.telegram."), listOf(Flag.TELEGRAM_PUBLIC, Flag.TELEGRAM_LOGIN)),
         REDDIT("Reddit", listOf(".online.reddit.")),
-        LIVE_TV("Live TV", listOf(".online.live", ".ui.screens.live")),
+        // BUG-010: ".online.live" and ".ui.screens.live" named no code (the match is case-sensitive); these are the Live TV files.
+        LIVE_TV("Live TV", listOf(".online.LiveGuide", ".stream.Live", ".ui.screens.stream.LiveTv")),
         SPORTS("Sports", listOf(".sports.")),
         UPCOMING("Upcoming", listOf(".online.upcoming."), listOf(Flag.UPCOMING, Flag.UPCOMING_SECTIONS)),
         TORRENT("Built-in torrent", listOf(".torrent"), listOf(Flag.BUILTIN_TORRENT)),
@@ -44,7 +48,8 @@ object FeatureContainment {
         SETTINGS("Settings", listOf(".ui.screens.settings.")),
         ;
 
-        val switchable: Boolean get() = flags.isNotEmpty()
+        // Restructure P1-6: switchable (flags not empty) now comes from KillSwitchFeature.
+        override val flagKeys: List<String> get() = flags.map { it.key }
     }
 
     enum class Health { HEALTHY, DEGRADED, FAILING }
@@ -57,14 +62,17 @@ object FeatureContainment {
      * Pure: which feature an error belongs to, from where it was caught and its stack (the first app frame that names a
      * feature package wins; specific features before Extensions). Null when it names none.
      */
-    fun classify(where: String, error: Throwable?): Feature? {
-        val frames = buildList {
-            add(where)
-            generateSequence(error) { it.cause }.take(4).forEach { t -> t.stackTrace.take(40).forEach { add(it.className + "." + it.methodName) } }
-        }
-        val order = Feature.entries.sortedBy { if (it == Feature.EXTENSIONS) 1 else 0 }
-        val hit = frames.firstNotNullOfOrNull { f -> order.firstOrNull { feature -> feature.packages.any { p -> f.contains(p) } } }
-        return hit ?: Feature.EXTENSIONS.takeIf { where.contains("extension", true) || where.contains("plugin", true) }
+    fun classify(where: String, error: Throwable?): Feature? =
+        owners.owner(where, error) ?: Feature.EXTENSIONS.takeIf { where.contains("extension", true) || where.contains("plugin", true) }
+
+    /**
+     * Restructure P2-10f: the feature list registered with the generic lookup in `:core-diagnostics` (same frames, same
+     * order: specific features first, Extensions after them). FeatureRegistryTest checks every string names real code.
+     * BUG-010: Live TV is tried first, because its files sit inside Player's `.stream.` packages. The Settings card keeps
+     * [Feature.entries] order.
+     */
+    val owners: ErrorOwners<Feature> by lazy {
+        ErrorOwners(Feature.entries.sortedBy { if (it == Feature.LIVE_TV) 0 else 1 }.map { it to it.packages }, last = setOf(Feature.EXTENSIONS))
     }
 
     /** Pure: the health for error times [at] (ms) at [now]. */
@@ -108,7 +116,7 @@ object FeatureContainment {
 
     /** Pure: flag keys that must read false: those of every feature switched off, or of every switchable one in Safe Mode. */
     fun blockedFlagKeys(off: Set<Feature>, safeMode: Boolean): Set<String> =
-        (if (safeMode) Feature.entries.filter { it.switchable } else off.toList()).flatMap { f -> f.flags.map { it.key } }.toSet()
+        FlagRules.blockedKeys(Feature.entries, off, safeMode)
 
     /** Read by FeatureFlags when it loads its file (same moment, same thread). */
     fun blockedFlagKeys(context: Context): Set<String> = runCatching {

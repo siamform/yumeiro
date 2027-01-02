@@ -369,7 +369,7 @@ object PlaylistStore {
      */
     suspend fun channels(context: Context, id: String, forceRefresh: Boolean = false): List<StreamRequest> = withContext(Dispatchers.IO) {
         mutex.withLock { ensureLoaded(context) }
-        val p = get(id) ?: error("Playlist not found")
+        val p = get(id) ?: error(tr(R.string.playlist_not_found, "Playlist not found"))
         val file = channelsFile(context, id)
         if (!p.isLocal) {
             // Market playlists update through the catalog (sha256), others when older than 2 h.
@@ -377,12 +377,12 @@ object PlaylistStore {
             when {
                 forceRefresh -> {
                     val result = runCatching { refresh(context, id) }.also { noteResult(id, it.isSuccess) }
-                    if (result.isFailure && !file.exists()) throw result.exceptionOrNull() ?: IllegalStateException("Download failed")
+                    if (result.isFailure && !file.exists()) throw result.exceptionOrNull() ?: IllegalStateException(tr(R.string.download_failed, "Download failed"))
                 }
                 !file.exists() -> {
                     // Nothing saved yet: this caller has to wait, but takes its turn with other automatic downloads.
                     val result = runCatching { autoGate.withPermit { if (!file.exists()) refresh(context, id) } }.also { noteResult(id, it.isSuccess) }
-                    if (result.isFailure && !file.exists()) throw result.exceptionOrNull() ?: IllegalStateException("Download failed")
+                    if (result.isFailure && !file.exists()) throw result.exceptionOrNull() ?: IllegalStateException(tr(R.string.download_failed, "Download failed"))
                 }
                 // Saved copy shown now; the update replaces it later (lastUpdated changes, the screen reloads).
                 stale && !inBackoff(id) && bgRunning.add(id) -> bgScope.launch {
@@ -405,9 +405,9 @@ object PlaylistStore {
 
     /** Downloads a remote playlist (mirror first, then the original source) and caches it. */
     suspend fun refresh(context: Context, id: String, marketSha: String? = null): Int = withContext(Dispatchers.IO) {
-        val p = mutex.withLock { ensureLoaded(context); get(id) } ?: error("Playlist not found")
+        val p = mutex.withLock { ensureLoaded(context); get(id) } ?: error(tr(R.string.playlist_not_found, "Playlist not found"))
         val urls = listOfNotNull(p.url, p.fallbackUrl).distinct()
-        require(urls.isNotEmpty()) { "This playlist is stored on the device" }
+        require(urls.isNotEmpty()) { tr(R.string.pl_on_device, "This playlist is stored on the device") }
         var lastError: Throwable? = null
         for (u in urls) {
             try {
@@ -429,7 +429,7 @@ object PlaylistStore {
                 lastError = e
             }
         }
-        val msg = lastError?.message ?: tr(R.string.download_failed, "Download failed")
+        val msg = lastError?.message ?: tr(R.string.download_failed, tr(R.string.download_failed, "Download failed"))
         edit(context) { replace(id) { it.copy(lastError = msg) } }
         throw IllegalStateException(msg, lastError)
     }
@@ -442,8 +442,8 @@ object PlaylistStore {
     private fun countChannels(file: File, baseUrl: String? = null): Int {
         var hls = false
         val channels = file.bufferedReader().useLines { lines -> M3uParser.parseLines(lines.onEach { if (!hls && M3uParser.isHlsLine(it)) hls = true }, baseUrl = baseUrl) }
-        require(!hls) { "This is a single HLS stream, not a channel list" }
-        require(channels.isNotEmpty()) { "No channels found in playlist" }
+        require(!hls) { tr(R.string.pl_single_hls, "This is a single HLS stream, not a channel list") }
+        require(channels.isNotEmpty()) { tr(R.string.pl_no_channels, "No channels found in playlist") }
         return channels.size
     }
 
@@ -460,8 +460,8 @@ object PlaylistStore {
 
     private suspend fun mutateLocal(context: Context, id: String, f: (List<StreamRequest>) -> List<StreamRequest>) = withContext(Dispatchers.IO) {
         edit(context) {
-            val p = get(id) ?: error("Playlist not found")
-            require(p.isLocal) { "Only your own playlists can be edited channel by channel" }
+            val p = get(id) ?: error(tr(R.string.playlist_not_found, "Playlist not found"))
+            require(p.isLocal) { tr(R.string.pl_own_only, "Only your own playlists can be edited channel by channel") }
             val file = channelsFile(context, id)
             val current = if (file.exists()) file.bufferedReader().useLines { M3uParser.parseLines(it) } else emptyList()
             val next = f(current)
@@ -482,16 +482,16 @@ object PlaylistStore {
 
     /** Writes the playlist as an .m3u file to [target] (a SAF document). */
     suspend fun export(context: Context, id: String, target: Uri): Int = withContext(Dispatchers.IO) {
-        val p = get(id) ?: error("Playlist not found")
+        val p = get(id) ?: error(tr(R.string.playlist_not_found, "Playlist not found"))
         val list = channels(context, id)
         val text = M3uWriter.write(list, p.name)
-        (context.contentResolver.openOutputStream(target, "wt") ?: error("Cannot write file")).use { it.write(text.toByteArray()) }
+        (context.contentResolver.openOutputStream(target, "wt") ?: error(tr(R.string.pl_cannot_write, "Cannot write file"))).use { it.write(text.toByteArray()) }
         list.size
     }
 
     /** Writes arbitrary channels (e.g. an opened, unsaved list) as an .m3u file. */
     suspend fun exportChannels(context: Context, name: String?, channels: List<StreamRequest>, target: Uri) = withContext(Dispatchers.IO) {
-        (context.contentResolver.openOutputStream(target, "wt") ?: error("Cannot write file"))
+        (context.contentResolver.openOutputStream(target, "wt") ?: error(tr(R.string.pl_cannot_write, "Cannot write file")))
             .use { it.write(M3uWriter.write(channels, name).toByteArray()) }
     }
 
@@ -551,7 +551,7 @@ object PlaylistStore {
             if (runCatching { refresh(context, p.id) }.isSuccess) updated++ else failed++
         }
         if (updated > 0 || index != null) edit(context) { _lastSync.value = System.currentTimeMillis() }
-        if (updated == 0 && failed > 0) error("Could not reach the playlist servers")
+        if (updated == 0 && failed > 0) error(tr(R.string.pl_servers_unreachable, "Could not reach the playlist servers"))
         SyncResult(updated, failed, added)
     }
 
@@ -587,7 +587,7 @@ object PlaylistStore {
                 } finally { part.delete() }
             } catch (e: Exception) { lastError = e }
         }
-        throw IllegalStateException(lastError?.message ?: tr(R.string.download_failed, "Download failed"), lastError)
+        throw IllegalStateException(lastError?.message ?: tr(R.string.download_failed, tr(R.string.download_failed, "Download failed")), lastError)
     }
 
     suspend fun setAutoUpdate(context: Context, id: String, auto: Boolean) = edit(context) { replace(id) { it.copy(autoUpdate = auto) } }
@@ -635,7 +635,7 @@ object PlaylistStore {
         try {
             download(url, part)
             val head = part.inputStream().use { i -> val b = ByteArray(1024); val n = i.read(b); if (n > 0) String(b, 0, n, Charsets.UTF_8) else "" }
-            require(!head.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("<")) { "The link returned a web page, not a playlist" }
+            require(!head.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("<")) { tr(R.string.pl_web_page, "The link returned a web page, not a playlist") }
             return part
         } catch (t: Throwable) { part.delete(); throw t }
     }
@@ -659,7 +659,7 @@ object PlaylistStore {
             client.newCall(request).execute().use { response ->
                 val code = response.code
                 if (code in 300..399) {
-                    val loc = response.header("Location") ?: error("Redirect without location")
+                    val loc = response.header("Location") ?: error(tr(R.string.pl_redirect_no_location, "Redirect without location"))
                     chain += current
                     current = URL(URL(current), loc).toString()
                     return@repeat
@@ -674,7 +674,7 @@ object PlaylistStore {
                             val n = input.read(buf)
                             if (n < 0) break
                             total += n
-                            require(total <= MAX_BYTES) { "Playlist too large" }
+                            require(total <= MAX_BYTES) { tr(R.string.playlist_too_large, "Playlist too large") }
                             out.write(buf, 0, n)
                         }
                     }
@@ -683,7 +683,7 @@ object PlaylistStore {
                 return Download(current, total, Triple(code, response.header("Content-Type"), chain.toList()))
             }
         }
-        error("Too many redirects")
+        error(tr(R.string.too_many_redirects, "Too many redirects"))
     }
 
     /** Follows redirects and reports what [url] returns, without saving anything. */

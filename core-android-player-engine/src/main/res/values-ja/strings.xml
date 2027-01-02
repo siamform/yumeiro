@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-27c: the player engine labels of StreamRecovery.kt, DynamicRangeCompressor.kt and AudioCodecInfo.kt (values-ja). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="playback_error">再生エラー</string>
+    <string name="cant_find_the_server">サーバーが見つかりません</string>
+    <string name="connection_timed_out">接続がタイムアウトしました</string>
+    <string name="sign_in_required_http_401">ログインが必要です (HTTP 401)</string>
+    <string name="access_denied_http_403">アクセスが拒否されました (HTTP 403)</string>
+    <string name="too_many_requests_http_429">リクエストが多すぎます (HTTP 429)</string>
+    <string name="noisy_place">騒がしい場所</string>
+    <string name="commute_or_kitchen_quiet_parts_come">通勤中やキッチン: 小さな音が聞き取りにくい環境向け</string>
+    <string name="he_aac_v2">HE-AAC v2</string>
+    <string name="live_stream_keeps_falling_behind">ライブ配信の読み込みが追いつきません</string>
+    <string name="the_connection_is_too_slow_to">接続速度が遅いため、ライブ配信に追いつけません。画質を下げるか、より高速なネットワークでお試しください。</string>
+    <string name="looking_up_the_server_again">サーバーを再検索中</string>
+    <string name="the_streams_host_couldnt_be_resolved">システムDNSでストリームのホストを解決できませんでした。「設定」›「ネットワーク」で代替DNS (Cloudflare 1.1.1.1、Quad9、Googleなど。システムDNSが失敗した時のみ使用されます) を有効にしてから、再試行してください。</string>
+    <string name="connection_timed_out_reconnecting">接続がタイムアウトしました — 再接続中</string>
+    <string name="connection_lost_reconnecting">接続が切断されました — 再接続中</string>
+    <string name="connection_problem">接続の問題</string>
+    <string name="the_stream_couldnt_be_reached_after">3回試行しましたが、ストリームに接続できませんでした。接続を確認してください。他の場所でストリームが再生できる場合、サーバーがこのネットワークをブロックしている可能性があります。</string>
+    <string name="protected_stream_drm">保護されたストリーム (DRM)</string>
+    <string name="the_licence_server_refused_playback_or">ライセンスサーバーが再生を拒否したか、このデバイスでストリームを復号できません。DRMストリームは、許可されたライセンスURLまたはClearKeyがある場合のみ再生できます。YumeiroはDRMを回避しません。</string>
+    <string name="unsupported_stream_format">サポートされていないストリームフォーマットです</string>
+    <string name="audio_output_stopped_restarting">音声出力が停止しました — 再起動中</string>
+    <string name="audio_output_failed">音声出力に失敗しました</string>
+    <string name="the_audio_couldnt_play_on_this">このデバイスのスピーカーまたはヘッドセットで音声を再生できませんでした。ヘッドセットを再接続するか、音声出力を切り替えてから再試行してください。%1$s</string>
+    <string name="file_or_stream_not_found">ファイルまたはストリームが見つかりません</string>
+    <string name="the_file_was_moved_or_deleted_2">ファイルが移動または削除されたか、ストリームのリンクが存在しません。ファイルを再スキャンするか、新しいリンクを取得してください。%1$s</string>
+    <string name="cant_open_this_file">このファイルを開けません</string>
+    <string name="yumeiro_isnt_allowed_to_read_this">Yumeiroにこのファイルの読み取り許可がありません。ファイルピッカーから再度選択するか、フォルダへのアクセスを許可してください。%1$s</string>
+    <string name="insecure_link_blocked">セキュリティで保護されていないリンクがブロックされました</string>
+    <string name="this_stream_uses_plain_http_which">このストリームは通常のHTTPを使用していますが、このデバイスでは許可されていません。プロバイダが提供している場合はHTTPSリンクを使用してください。%1$s</string>
+    <string name="couldnt_seek_in_this_stream">このストリーム内をシークできませんでした</string>
+    <string name="the_server_cant_jump_to_that">サーバーが指定された位置へ移動できません。最初からやり直すか、別のソースをお試しください。%1$s</string>
+    <string name="the_player_stopped_unexpectedly_retry_if">プレイヤーが予期せず停止しました。再試行してください。頻繁に発生する場合は、別の画質やソースをお試しください。%1$s</string>
+    <string name="unsupported_video_format">サポートされていないビデオフォーマットです</string>
+    <string name="this_devices_hardware_decoders_could_not">このデバイスのハードウェアデコーダーでこのファイルを再生できないか、メディアストリームが破損しています。</string>
+    <string name="try_another_quality_or_source">別の画質やソースをお試しください。</string>
+    <string name="the_server_asked_for_authorization_add">サーバーからの認証要求がありました。「ストリーム」›「ヘッダーとDRM」で、プロバイダから提供されたCookieまたはAuthorizationヘッダーを追加してください。</string>
+    <string name="access_refused_fetching_a_fresh_link">アクセスが拒否されました — 新しいリンクを取得中</string>
+    <string name="stream_link_expired_refreshing">ストリームのリンクの有効期限が切れています — 更新中</string>
+    <string name="the_server_refused_the_stream_the">サーバーがストリームを拒否しました。リンクのトークンの有効期限が切れているか、ホスト固有のReferer / Origin / User-Agent / Cookieヘッダーが必要であるか、または地域制限がかかっている可能性があります。新しいリンクを取得するか、「ストリーム」›「ヘッダーとDRM」でヘッダーを追加してください。Yumeiroは地域制限やアクセス制限を回避しません。</string>
+    <string name="stream_not_found_http">ストリームが見つかりません (HTTP %1$s)</string>
+    <string name="the_stream_is_offline_or_its">ストリームがオフラインであるか、リンクの有効期限が切れています。新しいリンクを取得するか、プレイリストを更新してください。</string>
+    <string name="the_server_keeps_rate_limiting_this">サーバーがこのストリームのレートリミットを制限し続けています。数分後にもう一度お試しください。</string>
+    <string name="unavailable_in_your_region_http_451">お住まいの地域では利用できません (HTTP 451)</string>
+    <string name="the_provider_blocks_this_content_here">プロバイダの法律上の理由またはライセンス上の理由により、このコンテンツはこの地域でブロックされています。Yumeiroは地域制限を回避しません。</string>
+    <string name="server_error_retrying">サーバーエラー %1$s — 再試行中</string>
+    <string name="server_error_http">サーバーエラー (HTTP %1$s)</string>
+    <string name="the_stream_server_keeps_failing_try">ストリームサーバーでエラーが続いています。後ほどもう一度お試しください。</string>
+    <string name="the_server_answered_with_http_and">サーバーがHTTP %1$sで応答したため、ストリームを読み込めません。</string>
+    <string name="switching_to_the_software_decoder">ソフトウェアデコーダーに切り替えています</string>
+    <string name="set_video_decoder_to_software_in">「設定」›「画質と再生」で動画デコーダーを「ソフトウェア」に設定するか、別の画質やソースをお試しください。</string>
+</resources>

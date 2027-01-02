@@ -132,15 +132,3 @@ object SiteRules {
 
     internal fun resetForTests() { _autoVerify.value = true; _rules.value = emptyMap(); _repoOrder.value = emptyList(); ctx = null }
 }
-
-/** Item 65 C (pure): the user's repository order. New repositories go to the end; removed ones drop out. */
-object RepoOrderRules {
-    fun ordered(all: List<String>, saved: List<String>): List<String> = saved.filter { it in all } + all.filter { it !in saved }
-
-    fun moved(list: List<String>, url: String, by: Int): List<String> {
-        val i = list.indexOf(url)
-        val j = i + by
-        if (i < 0 || j !in list.indices) return list
-        return list.toMutableList().also { it[i] = list[j]; it[j] = url }
-    }
-}

@@ -70,11 +70,11 @@ object UpdateStatusText {
     fun settingsLine(state: UpdateState): String? = when (state) {
         is UpdateState.Checking -> CHECKING
         is UpdateState.UpToDate -> UP_TO_DATE
-        is UpdateState.Available -> "v${state.release.versionName} is available · tap to view"
+        is UpdateState.Available -> tr(R.string.up_available_tap, "v%1\$s is available · tap to view", state.release.versionName)
         is UpdateState.Downloading ->
-            if (state.stage == DownloadStage.DOWNLOADING) "Downloading update · ${(state.progress * 100).toInt()}%"
+            if (state.stage == DownloadStage.DOWNLOADING) tr(R.string.up_downloading_pct, "Downloading update · %1\$s%%", (state.progress * 100).toInt())
             else title(state.stage)
-        is UpdateState.ReadyToInstall -> "v${state.release.versionName} is ready · tap to install"
+        is UpdateState.ReadyToInstall -> tr(R.string.up_ready_tap, "v%1\$s is ready · tap to install", state.release.versionName)
         is UpdateState.Installing -> INSTALLING_TITLE
         is UpdateState.Failed -> state.message
         else -> null

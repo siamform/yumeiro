@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Restructure P2-11c-3: the home-screen widget's own words (values-tr). Moved from app/src/main/res as they were; edit them here. -->
+<resources>
+    <string name="widget_description">En son izlediğiniz şeye geri dönün</string>
+    <string name="widget_overline">İZLEMEYE DEVAM ET</string>
+    <string name="widget_empty_title">Henüz devam edilecek bir şey yok</string>
+    <string name="widget_empty_body">Yumeiro\'yu açın ve bir şeyler başlatın</string>
+    <string name="widget_hidden">Gizli moddayken veya uygulama kilidi açıkken gizlenir</string>
+</resources>

@@ -188,7 +188,7 @@ internal fun SourceFilterSheet(
                     onClick = { if (searching) { searching = false; query = "" } else searching = true },
                     modifier = Modifier.size(48.dp).testTag("${t.tag}-search-open"),
                 ) {
-                    Icon(if (searching) Icons.Default.Close else Icons.Default.Search, if (searching) tr(R.string.close_search, "Close search") else t.searchHint, tint = if (searching) p.accent else p.textSecondary)
+                    Icon(if (searching) Icons.Default.Close else Icons.Default.Search, if (searching) tr(dev.asfakul.yumeiro.designsystem.R.string.close_search, "Close search") else t.searchHint, tint = if (searching) p.accent else p.textSecondary)
                 }
                 // r50 items 24/44: Classic / Modern switch right here (was only in Settings → Personalize → Top navigation).
                 if (group != null && !editingDefaults) {
@@ -260,7 +260,7 @@ internal fun SourceFilterSheet(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).testTag("${t.tag}_empty")) {
                         Text(if (query.isBlank()) tr(R.string.nothing_from_this_source, "Nothing from this source") else "${t.noneCalled} \"${query.trim()}\"", color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(if (query.isBlank()) tr(R.string.pick_another_source_or_show_all, "Pick another source, or show all %1\$s.", names.size) else tr(R.string.check_the_spelling_or_clear_the, "Check the spelling, or clear the search to see all %1\$s.", names.size), color = p.textSecondary, fontSize = 12.sp)
-                        TextButton(onClick = { query = ""; source = null }, modifier = Modifier.testTag("${t.tag}_search_clear")) { Text(stringResource(R.string.clear_search), color = p.accent, fontWeight = FontWeight.SemiBold) }
+                        TextButton(onClick = { query = ""; source = null }, modifier = Modifier.testTag("${t.tag}_search_clear")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.clear_search), color = p.accent, fontWeight = FontWeight.SemiBold) }
                     }
                 }
                 // YF-2: with up to [pinMax] pins the favourites get their own heading (and how many are left),
@@ -674,7 +674,7 @@ private fun FilterRow(
             Text(sub, color = if (failed) WarnColor else p.textSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         when {
-            sel -> Icon(Icons.Default.Check, stringResource(R.string.selected), tint = p.accent, modifier = Modifier.size(22.dp))
+            sel -> Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = p.accent, modifier = Modifier.size(22.dp))
             loading -> CircularProgressIndicator(Modifier.size(16.dp), color = p.textTertiary, strokeWidth = 2.dp)
         }
         // R15 Phase 5: pin a favourite. A 48 dp toggle of its own, so it never selects the row.

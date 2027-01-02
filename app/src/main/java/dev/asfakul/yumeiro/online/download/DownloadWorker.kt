@@ -469,30 +469,6 @@ internal class DiskFull(needed: Long, free: Long) : java.io.IOException(
     }
 }
 
-/** R16 (G8): what to do with the answer to a `Range: bytes=have-` request. */
-internal object RangeResume {
-    enum class Action { APPEND, RESTART, COMPLETE }
-
-    /** [knownTotal]: the size the saved part was started for (r48 item 16), null when not recorded. */
-    fun decide(have: Long, code: Int, contentRange: String?, knownTotal: Long? = null): Action {
-        val cr = contentRange?.trim()?.lowercase()?.removePrefix("bytes")?.trim()
-        val crTotal = cr?.substringAfter('/', "")?.trim()?.toLongOrNull()
-        // r48 item 16: a link to a file of another size (another file) never gets appended to the part.
-        if (knownTotal != null && knownTotal > 0 && crTotal != null && crTotal != knownTotal) return Action.RESTART
-        return when (code) {
-            // "bytes */12345": the server's full size; equal to what we have means the file is complete.
-            416 -> if (cr?.substringAfter('/', "")?.toLongOrNull() == have) Action.COMPLETE else Action.RESTART
-            // "bytes 500-999/1000": append only if it starts where the .part ends.
-            206 -> {
-                if (cr == null) return Action.APPEND
-                val start = cr.substringBefore('-', "").trim().toLongOrNull()
-                if (start == null || start == have) Action.APPEND else Action.RESTART
-            }
-            else -> Action.APPEND
-        }
-    }
-}
-
 /**
  * G8/BUG-3: engines report every 64 KiB read on every connection (100+ calls a second at 10 MB/s).
  * Each report copied the whole download list and woke every collector (Downloads screen, badges).

@@ -18,6 +18,8 @@ object ProfilePrefFiles {
         val e = ProfilePrefs.raw(context, ProfilePrefs.SEEDED).edit()
         ProfilePrefs.DATA.forEach { e.putBoolean("$it@p$id", true) }
         e.putBoolean(ProfilePrefs.FRESH + "@p$id", true)
+        // BUG-017 / BUG-022: made after LATE_SETTINGS became per profile, so no one-time copy of the main profile's.
+        e.putBoolean(ProfilePrefs.LATE + "@p$id", false)
         e.commit()
     }
 

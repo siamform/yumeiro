@@ -106,7 +106,7 @@ object PushWake {
     private const val PREFS = "push_wake"
     private const val SECRET = "push_endpoint"
     const val NTFY_PACKAGE = "io.heckel.ntfy"
-    private const val MESSAGE_FOR_DISTRIBUTOR = "Yumeiro: wakes the new-episode and news checks"
+    private val MESSAGE_FOR_DISTRIBUTOR: String get() = tr(R.string.nt_push_distributor, "Yumeiro: wakes the new-episode and news checks")
 
     enum class Schedule { UNKNOWN, YES, NO }
 
@@ -163,7 +163,7 @@ object PushWake {
         runCatching {
             UnifiedPush.saveDistributor(c, distributor)
             UnifiedPush.register(c, messageForDistributor = MESSAGE_FOR_DISTRIBUTOR)
-        }.onFailure { setError(c, "Couldn't reach ${appLabel(c, distributor)}: ${it.message}") }
+        }.onFailure { setError(c, tr(R.string.couldnt_reach, "Couldn't reach %1\$s: %2\$s", appLabel(c, distributor), it.message)) }
         reload(c)
     }
 
@@ -201,7 +201,7 @@ object PushWake {
     internal fun onFailed(c: Context, reason: FailedReason) {
         setError(c, when (reason) {
             FailedReason.NETWORK -> tr(R.string.the_push_app_couldnt_reach_its, "The push app couldn't reach its server. It will retry when you're online")
-            FailedReason.ACTION_REQUIRED -> "Open the push app once and finish its setup, then try again"
+            FailedReason.ACTION_REQUIRED -> tr(R.string.nt_push_setup, "Open the push app once and finish its setup, then try again")
             else -> tr(R.string.the_push_app_refused_the_registration, "The push app refused the registration (%1\$s)", reason)
         })
     }
@@ -265,7 +265,7 @@ object PushWake {
             if (code !in 200..299 || !PushPlan.acceptedAsScheduled(body, now, delay)) {
                 // Not an ntfy server (or scheduling is off there): delivery would be instant, so stop.
                 Log.w(TAG, "scheduling not accepted (HTTP $code)")
-                if (code == 429) p.edit().putString("error", "The push server's daily limit was reached. Wake-ups resume tomorrow").apply()
+                if (code == 429) p.edit().putString("error", tr(R.string.nt_push_daily_limit, "The push server's daily limit was reached. Wake-ups resume tomorrow")).apply()
                 else p.edit().putString("schedule", Schedule.NO.name).apply()
                 break
             }
@@ -283,7 +283,7 @@ object PushWake {
         val url = PushPlan.publishUrl(OnlineSettings.secret(SECRET)) ?: return@withContext tr(R.string.no_push_address_yet_open_the, "No push address yet. Open the push app and wait a moment")
         runCatching { publish(url, 0) }.fold(
             onSuccess = { (code, _) -> if (code in 200..299) null else tr(R.string.the_push_server_answered_http, "The push server answered HTTP %1\$s", code) },
-            onFailure = { "Couldn't reach ${url.toHttpUrlOrNull()?.host ?: "the push server"}: ${it.message}" },
+            onFailure = { tr(R.string.couldnt_reach, "Couldn't reach %1\$s: %2\$s", url.toHttpUrlOrNull()?.host ?: tr(R.string.nt_the_push_server, "the push server"), it.message) },
         )
     }
 

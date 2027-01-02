@@ -328,23 +328,9 @@
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_yumeiro" />
 
-        <!-- Home-screen widget: continue watching -->
-        <receiver
-            android:name=".widget.ContinueWidget"
-            android:exported="false"
-            android:label="@string/widget_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_continue_info" />
-        </receiver>
+        <!-- Home-screen widget: continue watching. Restructure P2-11c-3: declared in :feature-widget's manifest. -->
 
-        <!-- Chromecast (Google's default media receiver) -->
-        <meta-data
-            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="dev.asfakul.yumeiro.cast.CastOptionsProvider" />
+        <!-- Chromecast (Google's default media receiver). Restructure P2-13: declared in :feature-cast's manifest. -->
 
         <!-- WorkManager's foreground service, typed for downloads -->
         <service

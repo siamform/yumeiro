@@ -75,7 +75,7 @@ internal fun CloudDialogs(d: CloudDialog, folders: List<String>, onDismiss: () -
             title = { Text(tr(R.string.cloud_delete_folder, "Delete this folder?")) },
             text = { Text(tr(R.string.cloud_delete_folder_note, "Its files move up one level; nothing is deleted from Telegram.")) },
             confirmButton = { DialogConfirmButton(tr(R.string.delete, "Delete"), { CloudIndex.deleteFolder(d.path); onDismiss() }, Modifier.testTag("cloud_confirm")) },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel")) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
         )
     }
 }
@@ -110,7 +110,7 @@ private fun TextAsk(title: String, initial: String, secret: Secret? = null, onDi
             )
         },
         confirmButton = { DialogConfirmButton(tr(R.string.ok, "OK"), { onOk(v.trim()) }, Modifier.testTag("cloud_confirm"), enabled = v.isNotBlank()) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }
 
@@ -142,7 +142,7 @@ private fun DeleteAsk(e: CloudEntry, onDismiss: () -> Unit) {
                 }
             }, Modifier.testTag("cloud_confirm"))
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }
 
@@ -175,6 +175,6 @@ private fun MoveAsk(d: CloudDialog.Move, folders: List<String>, onDismiss: () ->
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }

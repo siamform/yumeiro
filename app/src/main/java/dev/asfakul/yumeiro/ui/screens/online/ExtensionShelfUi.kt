@@ -210,7 +210,7 @@ internal fun ExtensionToolsSheet(
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("ext_tools_sheet")) {
         Column(Modifier.fillMaxWidth().heightIn(max = 620.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Text(tr(R.string.ext_tools, "Tools"), color = p.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
-            ToolRow(tr(R.string.search, "Search"), Icons.Default.Search, "ext_tool_search") { then(onSearch) }
+            ToolRow(tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"), Icons.Default.Search, "ext_tool_search") { then(onSearch) }
             ToolRow(tr(R.string.filter, "Filter"), Icons.Default.FilterList, "ext_tool_filter", if (filterCount > 0) "$filterCount" else null) { then(onFilter) }
             ToolRow(tr(R.string.ext_providers, "Providers"), Icons.Default.Language, "ext_tool_providers") { then(onProviders) }
             ToolRow(tr(R.string.ext_all_repos, "All repos"), Icons.Default.Storefront, "ext_tool_repos") { then(onAllRepos) }
@@ -299,7 +299,7 @@ internal fun AllReposPage(onBack: () -> Unit, onChanged: () -> Unit) {
                     Text(tr(R.string.remove_2, "Remove"), color = ErrorColor)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(tr(R.string.cancel, "Cancel")) } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
         )
     }
 }

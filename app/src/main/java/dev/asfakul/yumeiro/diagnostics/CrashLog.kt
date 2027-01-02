@@ -144,7 +144,8 @@ object CrashLog {
             append(tr(R.string.yumeiro_crash_report, "Yumeiro crash report\n"))
             append("Kind: ").append(kind).append('\n')
             append("Error: ").append(scrub(error?.let { it.javaClass.name + (it.message?.let { m -> ": $m" } ?: "") } ?: body?.lineSequence()?.firstOrNull().orEmpty()).take(300)).append('\n')
-            // Item 70 B: the typed kind and severity (Network, Parse, Auth, Player, Extension, Storage, Unknown).
+            // Item 70 B: the typed kind and severity (Network, Parse, Auth, Player, Extension, Storage, Unknown;
+            // P1-9 adds Security and Rate limit — new logs only, older logs keep their label).
             error?.let { e ->
                 runCatching { YuError.of(e, uncaught = kind == "Crash" || kind == "Out of memory", isExtension = dev.asfakul.yumeiro.online.ExtensionGuard::isFromExtension) }
                     .getOrNull()?.let { append("Type: ").append(it.toString()).append('\n') }
@@ -167,14 +168,11 @@ object CrashLog {
         return f
     }
 
-    /** Removes query strings (keys, tokens, signed links) and e-mail addresses. Pure → unit-tested. */
-    internal fun scrub(s: String): String = s
-        .replace(SCRUB_QUERY, "$1?…")
-        .replace(SCRUB_EMAIL, "<email>")
-        .replace(SCRUB_SECRET, "$1=…")
-    private val SCRUB_QUERY = Regex("""(https?://[^\s?#"']+)\?[^\s"']*""")
-    private val SCRUB_EMAIL = Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
-    private val SCRUB_SECRET = Regex("""(?i)(token|key|secret|password|auth)=([^\s&]+)""")
+    /**
+     * Removes query strings (keys, tokens, signed links) and e-mail addresses. Pure → unit-tested.
+     * Restructure P1-7: the rules live in `:core-android-security` ([dev.asfakul.yumeiro.security.core.Redaction]), unchanged.
+     */
+    internal fun scrub(s: String): String = dev.asfakul.yumeiro.security.core.Redaction.scrub(s)
 
     /**
      * Pure. Which exit records are problems worth a report: see [ExitReasons.kind] (r62: every exit while the app
