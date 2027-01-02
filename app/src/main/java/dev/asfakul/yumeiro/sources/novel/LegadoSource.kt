@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.novel
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -113,7 +115,7 @@ sealed interface LNode {
 /** A request from a Legado url: `path,{"method":"POST","body":"…","charset":"gbk","headers":{…}}`. */
 data class LegadoRequest(val url: String, val method: String, val body: String?, val charset: String?, val headers: Map<String, String>)
 
-class LegadoUnsupported(what: String) : IllegalStateException("This Legado source uses $what, which Yumeiro doesn't run")
+class LegadoUnsupported(what: String) : IllegalStateException(tr(R.string.legado_unsupported, "This Legado source uses %1\$s, which Yumeiro doesn't run", what))
 
 /** Legado's rule language over Jsoup and JSON (pure, unit-tested). */
 object LegadoRules {
@@ -134,7 +136,7 @@ object LegadoRules {
 
     /** Fills `{{key}}`, `{{page}}` (and `{{page-1}}`-style sums), the old `searchKey` / `searchPage` and `<a,b,c>` page lists. */
     fun request(template: String, base: String, key: String?, page: Int, defaultHeaders: Map<String, String> = emptyMap()): LegadoRequest {
-        if (isJs(template)) throw LegadoUnsupported("JavaScript in its links")
+        if (isJs(template)) throw LegadoUnsupported(tr(R.string.legado_js_links, "JavaScript in its links"))
         var (path, opts) = splitOptions(template.trim())
         val charset = opts?.let { (it["charset"] as? JsonPrimitive)?.contentOrNull?.takeIf { c -> c.isNotBlank() } }
         val enc = charset ?: "UTF-8"
@@ -146,8 +148,8 @@ object LegadoRules {
                 when {
                     e == "key" -> key?.let { if (encode) encoded(it) else it }.orEmpty()
                     e == "page" -> page.toString()
-                    "page" in e -> arithmetic(e.replace("page", page.toString()))?.toString() ?: throw LegadoUnsupported("JavaScript in its links")
-                    else -> throw LegadoUnsupported("JavaScript in its links")
+                    "page" in e -> arithmetic(e.replace("page", page.toString()))?.toString() ?: throw LegadoUnsupported(tr(R.string.legado_js_links, "JavaScript in its links"))
+                    else -> throw LegadoUnsupported(tr(R.string.legado_js_links, "JavaScript in its links"))
                 }
             }
             out = out.replace("searchKey", key?.let { if (encode) encoded(it) else it }.orEmpty()).replace("searchPage", page.toString())
@@ -231,8 +233,8 @@ object LegadoRules {
     fun list(node: LNode, raw: String?): List<LNode> {
         var rule = clean(raw ?: return emptyList())
         if (rule.isEmpty()) return emptyList()
-        if (isJs(rule)) throw LegadoUnsupported("JavaScript rules")
-        if (rule.startsWith(":")) throw LegadoUnsupported("regular-expression lists")
+        if (isJs(rule)) throw LegadoUnsupported(tr(R.string.legado_js_rules, "JavaScript rules"))
+        if (rule.startsWith(":")) throw LegadoUnsupported(tr(R.string.legado_regex_lists, "regular-expression lists"))
         var reverse = false
         if (rule.startsWith("-")) { reverse = true; rule = rule.drop(1) }
         if (rule.startsWith("+")) rule = rule.drop(1)
@@ -260,7 +262,7 @@ object LegadoRules {
     fun string(node: LNode, raw: String?, base: String = ""): String? {
         var rule = clean(raw ?: return null)
         if (rule.isEmpty()) return null
-        if (isJs(rule)) throw LegadoUnsupported("JavaScript rules")
+        if (isJs(rule)) throw LegadoUnsupported(tr(R.string.legado_js_rules, "JavaScript rules"))
         if ("{{" in rule && "}}" in rule) return template(node, rule, base)
         if (node is LNode.Js && jsonInline.containsMatchIn(rule)) return rule.replace(jsonInline) { m -> string(node, m.groupValues[1], base).orEmpty() }
         val hash = rule.indexOf("##")
@@ -296,7 +298,7 @@ object LegadoRules {
         val out = rule.replace(bracesLazy) { m ->
             val inner = m.groupValues[1].trim()
             val ruleLike = isJsonRule(inner) || inner.startsWith("@css:", true) || inner.startsWith("@@") || inner.startsWith("//") || inner.startsWith("@xpath:", true) || inner.contains('@')
-            if (!ruleLike) throw LegadoUnsupported("JavaScript rules")
+            if (!ruleLike) throw LegadoUnsupported(tr(R.string.legado_js_rules, "JavaScript rules"))
             string(node, inner, base).orEmpty()
         }
         return out.trim().takeIf { it.isNotEmpty() }

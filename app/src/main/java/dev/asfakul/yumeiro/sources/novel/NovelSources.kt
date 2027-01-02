@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.novel
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import dev.asfakul.yumeiro.data.SafeJsonFile
@@ -71,7 +73,7 @@ object NovelSources {
     fun backend(context: Context, p: NovelPlugin): NovelBackend? {
         synchronized(external) { external.values.flatten().firstOrNull { it.first.id == p.id }?.let { return it.second } }
         if (p.format == NovelBackends.LEGADO) return synchronized(legado) {
-            legado.getOrPut(p.id) { LegadoBackend(context.applicationContext, p.id, LegadoSource.parse(p.meta ?: error("${p.name} has no rules")) ?: error("${p.name} isn't a Legado book source")) }
+            legado.getOrPut(p.id) { LegadoBackend(context.applicationContext, p.id, LegadoSource.parse(p.meta ?: error(tr(R.string.novel_no_rules, "%1\$s has no rules", p.name))) ?: error(tr(R.string.novel_not_legado, "%1\$s isn't a Legado book source", p.name))) }
         }
         return null
     }
@@ -132,7 +134,7 @@ object NovelSources {
                 ts.onSuccess { (base, count) -> url = base; n = count }
                 if (ts.isFailure && own.isFailure) throw own.exceptionOrNull()!!
             }
-            require(n > 0) { "That link has no novel sources (an LNReader plugins.min.json, Legado book sources or a Tsundoku repository are expected)" }
+            require(n > 0) { tr(R.string.novel_link_no_sources, "That link has no novel sources (an LNReader plugins.min.json, Legado book sources or a Tsundoku repository are expected)") }
             val saved = url
             change(context) { otherRepos = otherRepos - saved; it.copy(repos = (it.repos - saved) + saved) }
             ProfileScope.claim(context, ProfileScope.NOVEL_REPOS, url)
@@ -149,7 +151,7 @@ object NovelSources {
     suspend fun fetchIndex(context: Context, url: String): List<NovelPlugin> = withContext(Dispatchers.IO) {
         if (dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.isRepo(url)) return@withContext dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.index(context, url)
         val body = NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
-            if (!r.isSuccessful) error("Repository answered HTTP ${r.code}")
+            if (!r.isSuccessful) error(tr(R.string.repo_answered_http, "Repository answered HTTP %1\$s", r.code))
             r.body.stringAtMost()
         }
         indexOf(url, json.parseToJsonElement(body))
@@ -180,20 +182,20 @@ object NovelSources {
     suspend fun install(context: Context, p: NovelPlugin): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             if (p.format == NovelBackends.TSUNDOKU) { dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.install(context, p); return@runCatching }
-            require(p.owner == null) { "${p.name} is installed from another screen" }
+            require(p.owner == null) { tr(R.string.novel_installed_elsewhere, "%1\$s is installed from another screen", p.name) }
             if (p.format == NovelBackends.LEGADO) {
                 // A Legado source is its rules: nothing to download. They must read before it is listed.
-                LegadoSource.parse(p.meta ?: error("${p.name} has no rules")) ?: error("${p.name} isn't a Legado book source")
+                LegadoSource.parse(p.meta ?: error(tr(R.string.novel_no_rules, "%1\$s has no rules", p.name))) ?: error(tr(R.string.novel_not_legado, "%1\$s isn't a Legado book source", p.name))
                 synchronized(legado) { legado.remove(p.id) }
                 change(context) { otherInstalled = otherInstalled.filterNot { x -> x.id == p.id }; it.copy(installed = it.installed.filterNot { x -> x.id == p.id } + p) }
                 ProfileScope.claim(context, ProfileScope.NOVEL_PLUGINS, p.id)
                 return@runCatching
             }
             val code = NetworkClient.get(context).newCall(Request.Builder().url(p.url).build()).execute().use { r ->
-                if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
+                if (!r.isSuccessful) error(tr(R.string.download_failed_http, "Download failed (HTTP %1\$s)", r.code))
                 r.body.stringAtMost()
             }
-            require("exports" in code) { "This file isn't an LNReader plugin" }
+            require("exports" in code) { tr(R.string.novel_not_lnreader, "This file isn't an LNReader plugin") }
             // R28 item 44: the version being replaced is kept so it can be rolled back.
             val file = codeFile(context, p.id)
             _state.value.installed.firstOrNull { it.id == p.id && it.owner == null }?.let { old ->
@@ -225,9 +227,9 @@ object NovelSources {
     /** R28 item 44: puts the kept earlier version back; the current one is kept instead, so this can be undone. */
     suspend fun rollback(context: Context, id: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val saved = previous(context, id) ?: error("No earlier version is kept for this plugin")
-            val old = (Json.parseToJsonElement(saved.meta) as? JsonObject)?.let(NovelPlugin::from) ?: error("The kept copy is damaged")
-            val current = plugin(id)?.takeIf { it.owner == null } ?: error("This plugin isn't installed")
+            val saved = previous(context, id) ?: error(tr(R.string.eco_no_earlier, "No earlier version is kept for this plugin"))
+            val old = (Json.parseToJsonElement(saved.meta) as? JsonObject)?.let(NovelPlugin::from) ?: error(tr(R.string.eco_kept_damaged, "The kept copy is damaged"))
+            val current = plugin(id)?.takeIf { it.owner == null } ?: error(tr(R.string.eco_not_installed, "This plugin isn't installed"))
             val file = codeFile(context, id)
             val code = dev.asfakul.yumeiro.addons.AddonBackups.payload(context, BACKUP_CAT, id).readText()
             runCatching { dev.asfakul.yumeiro.addons.AddonBackups.save(context, BACKUP_CAT, id, current.version, current.toJson().toString(), file) }
@@ -263,7 +265,7 @@ object NovelSources {
     fun engine(context: Context, p: NovelPlugin): NovelEngine = synchronized(engines) {
         engines[p.id] ?: run {
             OnlineRuntime.init(context) // browser-check passes (VERIFY-1/2) apply to novel sources too
-            val code = codeFile(context, p.id).takeIf { it.isFile }?.readText() ?: error("${p.name} isn't installed any more")
+            val code = codeFile(context, p.id).takeIf { it.isFile }?.readText() ?: error(tr(R.string.novel_not_installed_any_more, "%1\$s isn't installed any more", p.name))
             val app = context.applicationContext
             NovelEngine(app, p, code, OnlineRuntime.extensionClient(context)) { current(app, p.id) }.also {
                 engines[p.id] = it
@@ -288,7 +290,7 @@ object NovelSources {
     internal fun idleToClose(entries: List<Pair<String, Boolean>>, keep: String): String? =
         entries.firstOrNull { (id, busy) -> !busy && id != keep }?.first
 
-    private fun need(context: Context, id: String): NovelPlugin { ensureLoaded(context); return plugin(id) ?: error("This novel source isn't installed") }
+    private fun need(context: Context, id: String): NovelPlugin { ensureLoaded(context); return plugin(id) ?: error(tr(R.string.novel_source_not_installed, "This novel source isn't installed")) }
 
     suspend fun popular(context: Context, id: String, page: Int, latest: Boolean = false): List<NovelItem> = withContext(Dispatchers.IO) {
         val p = need(context, id)
@@ -331,8 +333,8 @@ object NovelSources {
                 async {
                     val r = withTimeoutOrNull(perSourceMs) { runCatching { search(context, p.id, query) } }
                     when {
-                        r == null -> SearchGroup(p, emptyList(), "took too long")
-                        r.isFailure -> SearchGroup(p, emptyList(), r.exceptionOrNull()?.message ?: "failed")
+                        r == null -> SearchGroup(p, emptyList(), tr(R.string.search_took_too_long, "took too long"))
+                        r.isFailure -> SearchGroup(p, emptyList(), r.exceptionOrNull()?.message ?: tr(R.string.search_failed, "failed"))
                         else -> SearchGroup(p, r.getOrThrow(), null)
                     }
                 }
@@ -352,8 +354,8 @@ object NovelSources {
                 async {
                     val r = withTimeoutOrNull(perSourceMs) { runCatching { popular(context, p.id, page, latest) } }
                     when {
-                        r == null -> SearchGroup(p, emptyList(), "took too long")
-                        r.isFailure -> SearchGroup(p, emptyList(), r.exceptionOrNull()?.message ?: "failed")
+                        r == null -> SearchGroup(p, emptyList(), tr(R.string.search_took_too_long, "took too long"))
+                        r.isFailure -> SearchGroup(p, emptyList(), r.exceptionOrNull()?.message ?: tr(R.string.search_failed, "failed"))
                         else -> SearchGroup(p, r.getOrThrow(), null)
                     }
                 }
@@ -372,7 +374,7 @@ object NovelSources {
         val p = need(context, id)
         backend(context, p)?.let { b -> return@withContext b.details(path).copy(pluginId = id).also(::rememberDetails) }
         val e = engine(context, p)
-        (NovelParse.details(id, e.site, path, e.call("parseNovel", listOf(JsonPrimitive(path)))) ?: error("${p.name} returned no details"))
+        (NovelParse.details(id, e.site, path, e.call("parseNovel", listOf(JsonPrimitive(path)))) ?: error(tr(R.string.novel_no_details, "%1\$s returned no details", p.name)))
             .also(::rememberDetails)
     }
 
@@ -390,7 +392,7 @@ object NovelSources {
         val p = need(context, id)
         backend(context, p)?.let { b -> return@withContext NovelBackends.asHtml(b.chapterHtml(path)) }
         val e = engine(context, p)
-        (e.call("parseChapter", listOf(JsonPrimitive(path))) as? JsonPrimitive)?.contentOrNull ?: error("${p.name} returned no text for this chapter")
+        (e.call("parseChapter", listOf(JsonPrimitive(path))) as? JsonPrimitive)?.contentOrNull ?: error(tr(R.string.novel_no_chapter_text, "%1\$s returned no text for this chapter", p.name))
     }
 
     fun webUrl(context: Context, id: String, path: String): String? {

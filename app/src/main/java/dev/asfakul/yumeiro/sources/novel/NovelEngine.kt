@@ -230,8 +230,8 @@ class NovelEngine(
         fun friendly(raw: String): String {
             val l = raw.lowercase()
             return when {
-                "security check" in l || "cloudflare" in l || "captcha" in l -> "The site asks for a check. Open it in the browser once, then try again."
-                "unknown method" in l -> "This source can't do that."
+                "security check" in l || "cloudflare" in l || "captcha" in l -> tr(R.string.site_asks_check, "The site asks for a check. Open it in the browser once, then try again.")
+                "unknown method" in l -> tr(R.string.source_cant_do_that, "This source can't do that.")
                 else -> raw.lineSequence().first().take(160)
             }
         }

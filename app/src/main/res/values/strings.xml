@@ -6385,4 +6385,23 @@
     <string name="script_storage_full">This source\'s storage is full</string>
     <string name="bad_link">Bad link</string>
     <string name="only_web_links_resolved">Only web links can be resolved</string>
+    <string name="novel_no_rules">%1$s has no rules</string>
+    <string name="novel_not_legado">%1$s isn\'t a Legado book source</string>
+    <string name="novel_link_no_sources">That link has no novel sources (an LNReader plugins.min.json, Legado book sources or a Tsundoku repository are expected)</string>
+    <string name="repo_answered_http">Repository answered HTTP %1$s</string>
+    <string name="novel_installed_elsewhere">%1$s is installed from another screen</string>
+    <string name="download_failed_http">Download failed (HTTP %1$s)</string>
+    <string name="novel_not_lnreader">This file isn\'t an LNReader plugin</string>
+    <string name="novel_not_installed_any_more">%1$s isn\'t installed any more</string>
+    <string name="novel_source_not_installed">This novel source isn\'t installed</string>
+    <string name="search_took_too_long">took too long</string>
+    <string name="search_failed">failed</string>
+    <string name="novel_no_details">%1$s returned no details</string>
+    <string name="novel_no_chapter_text">%1$s returned no text for this chapter</string>
+    <string name="site_asks_check">The site asks for a check. Open it in the browser once, then try again.</string>
+    <string name="source_cant_do_that">This source can\'t do that.</string>
+    <string name="legado_unsupported">This Legado source uses %1$s, which Yumeiro doesn\'t run</string>
+    <string name="legado_js_links">JavaScript in its links</string>
+    <string name="legado_js_rules">JavaScript rules</string>
+    <string name="legado_regex_lists">regular-expression lists</string>
 </resources>
