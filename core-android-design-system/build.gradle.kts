@@ -57,6 +57,10 @@ dependencies {
   // Restructure P2-23c-3 (ERR-007): SourceSelector closes on back with BackHandler (activity-compose). material3
   // ships it only at runtime, so a module compiling against it needs it named. :app already ships it; nothing new.
   implementation(libs.androidx.activity.compose)
+  // Restructure P2-23c-3 (ERR-011): LanguagePicker lists languages and countries from WorldLanguages, which is in
+  // :core-common (package l10n, like tr() in :core-android-l10n). A core-android module may depend on a core one
+  // (ADR-0001); :app already has it, so nothing new reaches the APK.
+  implementation(project(":core-common"))
   // LiquidGlass picks its tier from DeviceClass.lowEnd; ThemeSettings / DreamBackdrop / AccentTone label with tr().
   implementation(project(":core-android-performance"))
   implementation(project(":core-android-l10n"))
