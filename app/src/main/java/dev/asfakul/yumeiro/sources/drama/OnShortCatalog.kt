@@ -25,6 +25,7 @@ import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import dev.asfakul.yumeiro.network.stringAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_ONSHORTCATALOG_1 = Regex("""/onshort-([a-z0-9_-]+)/v1/""")
@@ -306,7 +307,7 @@ class OnShortCatalog(
             val call = NetworkClient.get().newCall(req)
             val html = headers["Accept"].orEmpty().startsWith("text/html")
             call.timeout().timeout(if (html) 25L else 12L, java.util.concurrent.TimeUnit.SECONDS)
-            call.execute().use { r -> r.code to r.body.string() }
+            call.execute().use { r -> r.code to r.body.stringAtMost() }
         }
 
         suspend fun httpPost(url: String, headers: Map<String, String>, body: String): Pair<Int, String> = withContext(Dispatchers.IO) {
@@ -318,7 +319,7 @@ class OnShortCatalog(
                 }.build()
             val call = NetworkClient.get().newCall(req)
             call.timeout().timeout(12, java.util.concurrent.TimeUnit.SECONDS)
-            call.execute().use { r -> r.code to r.body.string() }
+            call.execute().use { r -> r.code to r.body.stringAtMost() }
         }
     }
 }

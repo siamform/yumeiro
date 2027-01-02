@@ -63,6 +63,9 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * r72 item 44: Seanime extensions, read from Seanime's public extension docs (seanime.gitbook.io: content providers,
@@ -425,7 +428,7 @@ object SeanimeAdapter : ReaderAdapter {
         val body = buildJsonObject { put("query", ANI_QUERY); put("variables", buildJsonObject { put("page", page); put("sort", JsonArray(listOf(JsonPrimitive(sort)))) }) }.toString()
         val rows = runCatching {
             NetworkClient.get(context).newCall(Request.Builder().url("https://graphql.anilist.co").post(body.toRequestBody("application/json".toMediaType())).build()).execute().use { r ->
-                if (!r.isSuccessful) emptyList() else aniRows(r.body.string())
+                if (!r.isSuccessful) emptyList() else aniRows(r.body.stringAtMost())
             }
         }.getOrDefault(emptyList())
         if (rows.isNotEmpty()) aniCache.put(key, System.currentTimeMillis() to rows)
@@ -770,7 +773,7 @@ internal object SeanimeImages {
         headers.forEach { (k, v) -> runCatching { b.header(k, v) } }
         NetworkClient.get(context).newBuilder().addNetworkInterceptor(dev.asfakul.yumeiro.network.PublicOnly).build().newCall(b.build()).execute().use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 }

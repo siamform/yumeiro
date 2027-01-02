@@ -35,6 +35,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * OWN-9 (owner 2026-11-22): an official Yumeiro source that works on a fresh install with nothing to add.
@@ -229,7 +230,7 @@ class YumeiroClassicsProvider(
             runCatching {
                 val call = NetworkClient.get().newCall(Request.Builder().url(url).header("User-Agent", "Yumeiro (https://yumeiro.click)").build())
                 call.timeout().timeout(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)
-                call.execute().use { r -> if (r.isSuccessful) r.body.string() else null }
+                call.execute().use { r -> if (r.isSuccessful) r.body.stringAtMost() else null }
             }.getOrNull()
         }
     }

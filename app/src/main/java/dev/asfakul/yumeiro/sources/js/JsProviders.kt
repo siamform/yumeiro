@@ -44,6 +44,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.Headers.Companion.toHeaders
 import okhttp3.Request
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_JSPROVIDERS_1 = Regex("""(\d{3,4})p""")
@@ -175,7 +177,7 @@ class JsMangaProvider(private val entry: JsSources.Entry) : MangaProvider {
         val headers = pageHeaders ?: engine.headers(url)
         NetworkClient.get(JsSources.appContext()).newCall(Request.Builder().url(url).headers(headers.toHeaders()).build()).execute().use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 }

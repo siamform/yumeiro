@@ -18,6 +18,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * F-22-C: Upcoming series by country, with genres. Simkl's calendar files have no country or genre, so the
@@ -154,7 +155,7 @@ object TvmazeSchedule {
             client.newCall(req).execute().use { r ->
                 if (r.code == 429 && attempt == 0) { Thread.sleep(2_000); return@repeat }
                 if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
-                return r.body?.string() ?: throw java.io.IOException("empty")
+                return r.body?.stringAtMost() ?: throw java.io.IOException("empty")
             }
         }
         throw java.io.IOException("HTTP 429")

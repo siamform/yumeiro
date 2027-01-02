@@ -41,6 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.luaj.vm2.LuaValue
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /** #109 item 6: a MiruTime video plugin (`content_type = "video"`): series are books, episodes chapters, seasons volumes. */
 internal class MiruVideoProvider(private val p: MiruPlugin, displayName: String, adult: Boolean) : MainAPI(), EcosystemLogo {
@@ -134,7 +136,7 @@ internal class MiruManga(private val p: MiruPlugin) : MangaProvider {
         MiruTimeAdapter.imageHeaders(p.plugin, page.url).forEach { (k, v) -> b.header(k, v) }
         MiruPlugin.client(p.app).newCall(b.build()).execute().use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 }

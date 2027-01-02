@@ -21,6 +21,7 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
+import dev.asfakul.yumeiro.network.readAtMost
 
 /**
  * F1 Vault storage. Each title is one .html file. The app's own copy (private storage) is what the Vault page
@@ -88,7 +89,7 @@ object VaultStore {
         val c = context.applicationContext
         var n = 0
         for (u in uris) {
-            val text = runCatching { c.contentResolver.openInputStream(u)?.use { it.readBytes().take(2_000_000).toByteArray().decodeToString() } }.getOrNull() ?: continue
+            val text = runCatching { c.contentResolver.openInputStream(u)?.use { it.readAtMost(2_000_000).decodeToString() } }.getOrNull() ?: continue
             val e = VaultHtml.parse(text) ?: continue
             filesOf(c, e.id).forEach { it.delete() }
             fileOf(c, e).writeText(VaultHtml.render(e, savedLabel(e.savedAt)))

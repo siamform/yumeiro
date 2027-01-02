@@ -39,6 +39,7 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.FormBody
 import okhttp3.Request
 import java.net.URLEncoder
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Plex Media Server. Sign-in uses Plex's own PIN flow (the user approves on plex.tv) so Yumeiro
@@ -54,7 +55,7 @@ object PlexClient {
 
     suspend fun createPin(context: Context): Pin = withContext(Dispatchers.IO) {
         val req = headers(context, Request.Builder().url("https://plex.tv/api/v2/pins?strong=true").post(FormBody.Builder().build())).build()
-        val o = NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.string()).jsonObject }
+        val o = NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.stringAtMost()).jsonObject }
         val id = o.s("id")?.toLong() ?: error("Plex didn't create a PIN")
         val code = o.s("code") ?: error("Plex didn't create a PIN")
         val url = "https://app.plex.tv/auth#?clientID=${HomeServers.deviceId(context)}&code=$code&context%5Bdevice%5D%5Bproduct%5D=$PRODUCT"
@@ -65,7 +66,7 @@ object PlexClient {
     suspend fun awaitToken(context: Context, pin: Pin): String = withContext(Dispatchers.IO) {
         repeat(150) {
             val req = headers(context, Request.Builder().url("https://plex.tv/api/v2/pins/${pin.id}")).build()
-            val token = runCatching { NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.string()).jsonObject.s("authToken") } }.getOrNull()
+            val token = runCatching { NetworkClient.get(context).newCall(req).execute().use { JellyfinClient.json.parseToJsonElement(it.body.stringAtMost()).jsonObject.s("authToken") } }.getOrNull()
             if (!token.isNullOrBlank()) return@withContext token
             delay(2000)
         }
@@ -103,7 +104,7 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         val req = with(PlexClient) { Request.Builder().url(server.url + path).plex(ctx, token) }.build()
         NetworkClient.get(ctx).newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("Plex answered HTTP ${r.code}")
-            (JellyfinClient.json.parseToJsonElement(r.body.string()).jsonObject["MediaContainer"] as? JsonObject) ?: JsonObject(emptyMap())
+            (JellyfinClient.json.parseToJsonElement(r.body.stringAtMost()).jsonObject["MediaContainer"] as? JsonObject) ?: JsonObject(emptyMap())
         }
     }
 

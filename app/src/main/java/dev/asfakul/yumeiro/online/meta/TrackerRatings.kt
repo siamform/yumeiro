@@ -13,6 +13,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * 22-Dec item 5: the trackers' own scores on the title page, side by side with IMDb / Simkl: TMDB (the hub's title
@@ -35,7 +36,7 @@ object TrackerRatings {
             runCatching {
                 val b = Request.Builder().url(url).header("Accept", "application/json")
                 headers.forEach { (k, v) -> b.header(k, v) }
-                NetworkClient.get().newCall(b.build()).execute().use { r -> if (r.isSuccessful) r.body.string() else null }
+                NetworkClient.get().newCall(b.build()).execute().use { r -> if (r.isSuccessful) r.body.stringAtMost() else null }
             }.getOrNull()
         }
     }

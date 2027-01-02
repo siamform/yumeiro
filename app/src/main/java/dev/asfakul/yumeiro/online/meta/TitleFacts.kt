@@ -26,6 +26,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.Locale
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * META-1 (owner list 13): the facts a title page shows — release date, length, IMDb rating with its vote count,
@@ -303,7 +304,7 @@ object TitleFacts {
 
     private fun get(client: OkHttpClient, url: String): String? = runCatching {
         client.newCall(Request.Builder().url(url).header("User-Agent", UA).header("Accept", "application/json, application/sparql-results+json").build())
-            .execute().use { r -> if (r.isSuccessful) r.body.string() else null }
+            .execute().use { r -> if (r.isSuccessful) r.body.stringAtMost() else null }
     }.getOrNull()
 
     private val IMDB = Regex("tt\\d{5,10}")

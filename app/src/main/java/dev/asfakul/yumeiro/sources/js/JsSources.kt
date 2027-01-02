@@ -25,6 +25,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.Request
 import java.io.File
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Mangayomi-format JavaScript sources: a repo is an `index.json` list; each entry's
@@ -161,7 +162,7 @@ object JsSources {
     suspend fun fetchIndex(context: Context, url: String): List<Entry> = withContext(Dispatchers.IO) {
         val body = NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) error("Repo answered HTTP ${r.code}")
-            r.body.string()
+            r.body.stringAtMost()
         }
         (JsJson.json.parseToJsonElement(body) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::Entry) }
             .filter { it.isJs && it.itemType in 0..2 && it.codeUrl.isNotBlank() }
@@ -176,7 +177,7 @@ object JsSources {
         runCatching {
             val code = NetworkClient.get(context).newCall(Request.Builder().url(e.codeUrl).build()).execute().use { r ->
                 if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
-                r.body.string()
+                r.body.stringAtMost()
             }
             require("DefaultExtension" in code) { "This file isn't a Mangayomi JavaScript source" }
             // R28 item 44: the version being replaced is kept so it can be rolled back.

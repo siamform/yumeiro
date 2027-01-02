@@ -28,6 +28,8 @@ import okhttp3.Request
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * r55 item 33: a manga website as a manga source (Manga tab, its reader, downloads and updates), read by the same
@@ -72,7 +74,7 @@ internal class WebsiteManga(private val context: Context, private val profile: S
         val req = Request.Builder().url(url).header("Referer", page.url.ifBlank { profile.base + "/" }).build()
         OnlineRuntime.extensionClient(context).newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 

@@ -12,6 +12,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_SUBSOURCE_1 = Regex("""(?i)\b(sdh|hi|cc)\b""")
@@ -41,7 +42,7 @@ object SubSource {
             if (r.code == 401 || r.code == 403) throw IllegalStateException("SubSource rejected the API key")
             if (r.code == 429) throw IllegalStateException("SubSource is busy, try again in a minute")
             if (!r.isSuccessful) throw IllegalStateException("SubSource answered HTTP ${r.code}")
-            r.body.string()
+            r.body.stringAtMost()
         }
 
     data class Title(val id: Long, val title: String, val alternate: String?, val year: Int?)

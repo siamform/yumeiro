@@ -13,6 +13,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.stringAtMost
 
 // Precompiled once (R15 audit): these ran a regex compile on every call.
 private val RX_ANIMEIDS_HOT_1 = Regex("""\s*[(\[][^)\]]*(dub|sub|uncensored|\d{3,4}p)[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
@@ -62,7 +63,7 @@ object AnimeIds {
         val q = "query(\$s:String){Page(perPage:5){media(search:\$s,type:ANIME){id}}}"
         val body = JSONObject().put("query", q).put("variables", JSONObject().put("s", cleanTitle(name))).toString()
         val o = client.newCall(Request.Builder().url("https://graphql.anilist.co").post(body.toRequestBody(JSON)).header("Accept", "application/json").build())
-            .execute().use { r -> if (!r.isSuccessful) throw java.io.IOException("AniList HTTP ${r.code}"); JSONObject(r.body.string()) }
+            .execute().use { r -> if (!r.isSuccessful) throw java.io.IOException("AniList HTTP ${r.code}"); JSONObject(r.body.stringAtMost()) }
         val media = o.optJSONObject("data")?.optJSONObject("Page")?.optJSONArray("media") ?: throw java.io.IOException("AniList: no data")
         return media.optJSONObject(0)?.optInt("id")?.takeIf { it > 0 }
     }
@@ -93,7 +94,7 @@ object AnimeIds {
     internal fun post(client: OkHttpClient, url: String, body: String, token: String?): JSONObject? {
         val b = Request.Builder().url(url).post(body.toRequestBody(JSON)).header("Accept", "application/json")
         if (token != null) b.header("Authorization", "Bearer $token")
-        return client.newCall(b.build()).execute().use { r -> if (!r.isSuccessful) null else JSONObject(r.body.string()) }
+        return client.newCall(b.build()).execute().use { r -> if (!r.isSuccessful) null else JSONObject(r.body.stringAtMost()) }
     }
 
     /** HTTP status of a failed call, so callers can tell a rejected token (401) from a transient failure. */
@@ -108,7 +109,7 @@ object AnimeIds {
         if (token != null) b.header("Authorization", "Bearer $token")
         return client.newCall(b.build()).execute().use { r ->
             when {
-                r.isSuccessful -> JSONObject(r.body.string())
+                r.isSuccessful -> JSONObject(r.body.stringAtMost())
                 r.code == 404 -> null
                 else -> throw HttpError(r.code)
             }

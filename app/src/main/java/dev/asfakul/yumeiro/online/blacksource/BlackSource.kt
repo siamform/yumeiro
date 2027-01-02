@@ -25,6 +25,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * F14 BlackSource (Group U, app-docs/BLACKSOURCE.md): advanced search by genre, tags and demographic.
@@ -37,6 +38,9 @@ import java.net.URLEncoder
 object BlackSource {
     private const val PREFS = "blacksource"
     private const val KEY_ON = "opted_in"
+
+    /** ON-12: the biggest AniList / Cloud answer read (the shared text cap). */
+    private val MAX_ANSWER = dev.asfakul.yumeiro.network.BodyCap.TEXT.toInt()
 
     @Volatile internal var baseForTest: String? = null
     private val base: String get() = baseForTest ?: "https://${BuildConfig.CLOUD_HOST}/v1/blacksource"
@@ -170,7 +174,7 @@ object BlackSource {
             val code = conn.responseCode
             if (code == 429) throw Failure("busy")
             if (code !in 200..299) throw Failure("anilist $code")
-            return BlackSourceAniList.shape(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }, f) ?: throw Failure("anilist shape")
+            return BlackSourceAniList.shape(conn.inputStream.use { it.bytesAtMost(MAX_ANSWER).toString(Charsets.UTF_8) }, f) ?: throw Failure("anilist shape")
         } finally { conn.disconnect() }
     }
 
@@ -183,7 +187,7 @@ object BlackSource {
             val code = conn.responseCode
             if (code == 429 || code == 503) throw Failure("busy")
             if (code !in 200..299) throw Failure("http $code")
-            return parse(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+            return parse(conn.inputStream.use { it.bytesAtMost(MAX_ANSWER).toString(Charsets.UTF_8) })
         } finally { conn.disconnect() }
     }
 

@@ -20,6 +20,7 @@ import kotlinx.serialization.protobuf.ProtoNumber
 import java.io.ByteArrayInputStream
 import java.net.URI
 import java.util.zip.GZIPInputStream
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * Reads every extension-store index format in use:
@@ -74,20 +75,24 @@ object TachiyomiIndex {
 
     // region v2
 
+    /** SO-15: the biggest unpacked index. A small gzip file can unpack to gigabytes, so the unpacked size is capped. */
+    internal const val MAX_UNZIPPED = 64 * 1024 * 1024
+
+    private fun unzipped(bytes: ByteArray): ByteArray =
+        if (bytes.size > 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
+            GZIPInputStream(ByteArrayInputStream(bytes)).use { it.bytesAtMost(MAX_UNZIPPED) }
+        } else bytes
+
     /** Decodes a v2 index from raw bytes: gzip or not, protobuf or JSON (sniffed, not trusted from the URL). */
     fun parseV2(bytes: ByteArray, indexUrl: String): Parsed {
-        val raw = if (bytes.size > 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
-            GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes() }
-        } else bytes
+        val raw = unzipped(bytes)
         val first = raw.firstOrNull { it.toInt().toChar() !in " \t\r\n\uFEFF" }
         return if (first == '{'.code.toByte()) parseV2Json(raw.decodeToString(), indexUrl) else parseV2Proto(raw, indexUrl)
     }
 
     /** `extensionListUrl` stores (the list lives in a second file) return it here instead of entries. */
     fun extensionListUrl(bytes: ByteArray): String? = runCatching {
-        val raw = if (bytes.size > 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
-            GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes() }
-        } else bytes
+        val raw = unzipped(bytes)
         val first = raw.firstOrNull { it.toInt().toChar() !in " \t\r\n\uFEFF" }
         if (first == '{'.code.toByte()) {
             TachiyomiRuntime.json.parseToJsonElement(raw.decodeToString()).jsonObject.str("extensionListUrl")

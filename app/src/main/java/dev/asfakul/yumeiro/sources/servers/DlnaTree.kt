@@ -21,6 +21,7 @@ import java.net.InetAddress
 import java.net.MulticastSocket
 import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * DLNA / UPnP media servers on the local network (MiniDLNA, Serviio, Universal Media Server,
@@ -50,7 +51,7 @@ class DlnaTree(override val server: HomeServers.Server) : MediaTree {
             .header("SOAPACTION", "\"urn:schemas-upnp-org:service:ContentDirectory:1#Browse\"").build()
         val xml = NetworkClient.get(HomeServers.appContext).newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("Media server answered HTTP ${r.code}")
-            r.body.string()
+            r.body.stringAtMost()
         }
         return Jsoup.parse(xml, "", Parser.xmlParser()).selectFirst("Result")?.text().orEmpty()
     }
@@ -103,7 +104,7 @@ class DlnaTree(override val server: HomeServers.Server) : MediaTree {
             } finally { lock.release() }
             locations.mapNotNull { loc ->
                 runCatching {
-                    val xml = NetworkClient.get(context).newCall(Request.Builder().url(loc).build()).execute().use { it.body.string() }
+                    val xml = NetworkClient.get(context).newCall(Request.Builder().url(loc).build()).execute().use { it.body.stringAtMost() }
                     Found(Jsoup.parse(xml, "", Parser.xmlParser()).selectFirst("friendlyName")?.text() ?: loc, loc)
                 }.getOrNull()
             }
@@ -113,7 +114,7 @@ class DlnaTree(override val server: HomeServers.Server) : MediaTree {
         suspend fun controlUrl(context: Context, location: String): String = withContext(Dispatchers.IO) {
             val xml = NetworkClient.get(context).newCall(Request.Builder().url(location).build()).execute().use { r ->
                 if (!r.isSuccessful) error("Media server answered HTTP ${r.code}")
-                r.body.string()
+                r.body.stringAtMost()
             }
             controlFrom(xml, location) ?: error("This device doesn't share media (no ContentDirectory)")
         }

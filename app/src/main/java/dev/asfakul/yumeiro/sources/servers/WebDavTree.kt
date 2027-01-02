@@ -15,6 +15,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.jsoup.Jsoup
 import org.jsoup.parser.Parser
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /** WebDAV folder (Nextcloud, ownCloud, rclone serve webdav, NAS apps…) over PROPFIND. */
 class WebDavTree(override val server: HomeServers.Server) : MediaTree {
@@ -29,7 +30,7 @@ class WebDavTree(override val server: HomeServers.Server) : MediaTree {
         val xml = NetworkClient.get(HomeServers.appContext).newCall(req).execute().use { r ->
             if (r.code == 401) error("WebDAV refused the username or password")
             if (!r.isSuccessful) error("WebDAV answered HTTP ${r.code}")
-            r.body.string()
+            r.body.stringAtMost()
         }
         parse(xml, url)
     }

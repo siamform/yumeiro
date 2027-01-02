@@ -30,6 +30,7 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.Request
 import org.json.JSONArray
 import java.io.File
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Stremio add-ons over their public HTTP protocol (manifest, catalog, meta, stream, subtitles).
@@ -197,7 +198,7 @@ object StremioAddons {
     suspend fun getJson(context: Context, url: String): JsonElement = withContext(Dispatchers.IO) {
         NetworkClient.get(context).newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
             if (!r.isSuccessful) error("Add-on answered HTTP ${r.code}")
-            json.parseToJsonElement(r.body.string())
+            json.parseToJsonElement(r.body.stringAtMost())
         }
     }
 

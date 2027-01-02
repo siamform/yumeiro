@@ -9,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * SKIP-2: intro / recap / end-credit times for TV episodes and movies from the community IntroDB
@@ -31,7 +32,7 @@ object IntroDb {
         val list: List<AniSkip.Segment>? = runCatching {
             client.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
                 when {
-                    r.isSuccessful -> parse(r.body.string(), movie)
+                    r.isSuccessful -> parse(r.body.stringAtMost(), movie)
                     r.code == 404 -> emptyList()
                     else -> null
                 }

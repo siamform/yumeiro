@@ -28,6 +28,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import okhttp3.Request
 import java.io.File
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * NOVEL-1 (owner item 26): novel sources = LNReader plugins. Same shape as Yumeiro's other ecosystems
@@ -149,7 +150,7 @@ object NovelSources {
         if (dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.isRepo(url)) return@withContext dev.asfakul.yumeiro.sources.tachiyomi.TsundokuNovels.index(context, url)
         val body = NetworkClient.get(context).newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) error("Repository answered HTTP ${r.code}")
-            r.body.string()
+            r.body.stringAtMost()
         }
         indexOf(url, json.parseToJsonElement(body))
     }
@@ -190,7 +191,7 @@ object NovelSources {
             }
             val code = NetworkClient.get(context).newCall(Request.Builder().url(p.url).build()).execute().use { r ->
                 if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
-                r.body.string()
+                r.body.stringAtMost()
             }
             require("exports" in code) { "This file isn't an LNReader plugin" }
             // R28 item 44: the version being replaced is kept so it can be rolled back.

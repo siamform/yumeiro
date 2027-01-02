@@ -43,6 +43,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.URLEncoder
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /** Jellyfin and Emby share the same REST API for everything Yumeiro needs. */
 object JellyfinClient {
@@ -77,7 +78,7 @@ object JellyfinClient {
             val o = NetworkClient.get(context).newCall(req).execute().use { r ->
                 if (r.code == 401) error("Wrong username or password")
                 if (!r.isSuccessful) error("Server answered HTTP ${r.code}")
-                json.parseToJsonElement(r.body.string()).jsonObject
+                json.parseToJsonElement(r.body.stringAtMost()).jsonObject
             }
             val token = o.s("AccessToken") ?: error("No access token")
             val uid = (o["User"] as? JsonObject)?.s("Id") ?: error("No user id")
@@ -122,7 +123,7 @@ class JellyfinProvider(val server: HomeServers.Server, displayName: String) : Ma
         return NetworkClient.get(ctx).newCall(req).execute().use { r ->
             if (r.code == 401) error("Signed out of ${server.name} — remove and add the server again")
             if (!r.isSuccessful) error("${server.name} answered HTTP ${r.code}")
-            JellyfinClient.json.parseToJsonElement(r.body.string())
+            JellyfinClient.json.parseToJsonElement(r.body.stringAtMost())
         }
     }
 

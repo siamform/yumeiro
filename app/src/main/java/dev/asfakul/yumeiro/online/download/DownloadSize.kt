@@ -7,6 +7,7 @@ package dev.asfakul.yumeiro.online.download
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * OWN-18 (owner 2026-11-22: "the download popup never shows the file size, mainly from the player page; every download
@@ -124,7 +125,7 @@ object DownloadSize {
     /** Network part: blocking, call it off the main thread (the popup does, with a timeout). */
     fun probe(client: OkHttpClient, url: String, headers: Map<String, String>, hls: Boolean, dashFormat: Boolean, maxHeight: Int): Size? {
         fun req(u: String) = Request.Builder().url(u).apply { headers.forEach { (k, v) -> runCatching { header(k, v) } } }
-        fun text(u: String): String? = runCatching { client.newCall(req(u).build()).execute().use { r -> if (r.isSuccessful) r.body.string() else null } }.getOrNull()
+        fun text(u: String): String? = runCatching { client.newCall(req(u).build()).execute().use { r -> if (r.isSuccessful) r.body.stringAtMost() else null } }.getOrNull()
         val lower = url.substringBefore('?').lowercase()
         if (hls || lower.endsWith(".m3u8")) {
             val first = text(url) ?: return null

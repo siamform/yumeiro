@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * Subtitle search on OpenSubtitles.com (REST API v1). Needs a free API key from
@@ -51,7 +52,7 @@ object OpenSubtitles {
         val text = scoped(client).newCall(Request.Builder().url(url).header(KEY_HEADER, key).header("User-Agent", UA).header("Accept", "application/json").build()).execute().use { r ->
             if (r.code == 401 || r.code == 403) throw IllegalStateException("OpenSubtitles rejected the API key")
             if (!r.isSuccessful) throw IllegalStateException("OpenSubtitles answered HTTP ${r.code}")
-            r.body.string()
+            r.body.stringAtMost()
         }
         return parse(text)
     }
@@ -74,7 +75,7 @@ object OpenSubtitles {
         val key = key()
         val body = JSONObject().put("file_id", fileId).put("sub_format", "srt").toString().toRequestBody("application/json".toMediaType())
         return scoped(client).newCall(Request.Builder().url("$API/download").post(body).header(KEY_HEADER, key).header("User-Agent", UA).header("Accept", "application/json").build()).execute().use { r ->
-            val o = runCatching { JSONObject(r.body.string()) }.getOrNull()
+            val o = runCatching { JSONObject(r.body.stringAtMost()) }.getOrNull()
             if (!r.isSuccessful) throw IllegalStateException(o?.optString("message")?.takeIf { it.isNotBlank() } ?: "OpenSubtitles answered HTTP ${r.code}")
             o?.optString("link")?.takeIf { it.startsWith("http") } ?: throw IllegalStateException("No download link")
         }

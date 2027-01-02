@@ -39,6 +39,9 @@ import kotlinx.serialization.builtins.ListSerializer
 import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
+import dev.asfakul.yumeiro.network.copyAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_TACHIYOMIEXTENSIONS_1 = Regex("""[?&]url=([^&]+)""")
@@ -57,6 +60,9 @@ private val RX_TACHIYOMIEXTENSIONS_3 = Regex("""^https?://github\.com/([^/]+)/([
  */
 object TachiyomiExtensions {
     private const val TAG = "TachiyomiExt"
+
+    /** SO-21: the biggest extension APK that is downloaded (the same cap as a file added by hand, `UniversalAdd`). */
+    private const val MAX_APK_BYTES = 64L * 1024 * 1024
 
     /** r73 item 48: [NOVEL] is Mihon-format novel extensions (Tsundoku / NovelSourcery); see [TsundokuNovels]. */
     enum class Kind(val label: String) { ANIME("Aniyomi"), MANGA("Mihon"), NOVEL("Tsundoku") }
@@ -267,7 +273,7 @@ object TachiyomiExtensions {
         val http = NetworkClient.get(context)
         fun bytes(url: String): ByteArray = http.newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) error("Repo answered HTTP ${r.code}")
-            r.body.bytes()
+            r.body.bytesAtMost(BodyCap.TEXT)
         }
         fun v2(url: String, meta: TachiyomiIndex.Meta): TachiyomiIndex.Parsed {
             val raw = bytes(url)
@@ -331,12 +337,13 @@ object TachiyomiExtensions {
 
     suspend fun install(context: Context, item: Available): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val tmp = File(context.cacheDir, "tachiyomi-${item.entry.pkg}.apk")
-            NetworkClient.get(context).newCall(Request.Builder().url(item.apkUrl).build()).execute().use { r ->
-                if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
-                tmp.outputStream().use { out -> r.body.byteStream().copyTo(out) }
-            }
+            // SO-21: one temp file per download (two installs of one package at once used to share one), and a size cap.
+            val tmp = File.createTempFile("tachiyomi-${item.entry.pkg}-", ".apk", context.cacheDir)
             try {
+                NetworkClient.get(context).newCall(Request.Builder().url(item.apkUrl).build()).execute().use { r ->
+                    if (!r.isSuccessful) error("Download failed (HTTP ${r.code})")
+                    tmp.outputStream().use { out -> r.body.byteStream().use { it.copyAtMost(out, MAX_APK_BYTES) } }
+                }
                 installFile(context, tmp, item.repo.kind, item.iconUrl, item.repo.fingerprint)
             } finally { tmp.delete() }
         }

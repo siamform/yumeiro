@@ -27,6 +27,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * One Mihon / Tachiyomi manga source behind Yumeiro's [MangaProvider].
@@ -99,7 +101,7 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
         if (p.imageUrl == null) p.imageUrl = src.getImageUrl(p)
         src.getImage(p).use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 

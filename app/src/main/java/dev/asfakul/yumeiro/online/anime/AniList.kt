@@ -14,6 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.security.SecureRandom
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /** AniList account: sign in (OAuth implicit grant), then watched episodes update your list. */
 object AniList {
@@ -116,13 +117,13 @@ object MyAnimeList {
             .add("grant_type", "authorization_code").add("redirect_uri", REDIRECT).build()
         val token = runCatching {
             client.newCall(Request.Builder().url("https://myanimelist.net/v1/oauth2/token").post(body).build()).execute().use { r ->
-                if (r.isSuccessful) JSONObject(r.body.string()) else null
+                if (r.isSuccessful) JSONObject(r.body.stringAtMost()) else null
             }
         }.getOrNull()?.takeIf { it.optString("access_token").isNotBlank() } ?: return true
         saveTokens(context, token)
         val name = runCatching {
             client.newCall(Request.Builder().url("https://api.myanimelist.net/v2/users/@me").header("Authorization", "Bearer ${token.optString("access_token")}").build())
-                .execute().use { r -> if (r.isSuccessful) JSONObject(r.body.string()).optString("name") else null }
+                .execute().use { r -> if (r.isSuccessful) JSONObject(r.body.stringAtMost()).optString("name") else null }
         }.getOrNull()
         OnlineSettings.setSecret(context, "mal_user", name ?: "MyAnimeList")
         return true
@@ -159,7 +160,7 @@ object MyAnimeList {
         val id = clientId().takeIf { it.isNotBlank() } ?: return current
         val body = FormBody.Builder().add("client_id", id).add("grant_type", "refresh_token").add("refresh_token", refresh).build()
         val (status, text) = runCatching {
-            client.newCall(Request.Builder().url(TOKEN_URL).post(body).build()).execute().use { it.code to it.body.string() }
+            client.newCall(Request.Builder().url(TOKEN_URL).post(body).build()).execute().use { it.code to it.body.stringAtMost() }
         }.getOrElse { return current }
         when (status) {
             200 -> {
@@ -186,7 +187,7 @@ object MyAnimeList {
         var getCode = -1
         val cur = runCatching {
             client.newCall(Request.Builder().url("https://api.myanimelist.net/v2/anime/$malId?fields=num_episodes,my_list_status").header("Authorization", "Bearer $t").build())
-                .execute().use { r -> getCode = r.code; if (r.isSuccessful) JSONObject(r.body.string()) else null }
+                .execute().use { r -> getCode = r.code; if (r.isSuccessful) JSONObject(r.body.stringAtMost()) else null }
         }.getOrNull()
         if (getCode == 401) return 401
         // IG-11: without the current progress nothing is written (a failed read used to count as 0 and

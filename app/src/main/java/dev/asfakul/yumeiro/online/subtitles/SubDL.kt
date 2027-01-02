@@ -12,6 +12,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import dev.asfakul.yumeiro.network.stringAtMost
 
 // Precompiled once (never during composition, scrolling or per call): see docs/STABILITY-R15.md.
 private val RX_SUBDL_1 = Regex("""[<>{}\[\]'"`´’;\\/]""")
@@ -58,7 +59,7 @@ object SubDL {
         val k = key.trim()
         if (k.length < 8 || k.any { it.isWhitespace() }) return KeyCheck.Rejected
         fun get(url: okhttp3.HttpUrl): Pair<Int, String> =
-            client.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { it.code to it.body.string() }
+            client.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { it.code to it.body.stringAtMost() }
         return try {
             val me = get("$BASE/me".toHttpUrl().newBuilder().addQueryParameter("api_key", k).build())
             when {
@@ -139,7 +140,7 @@ object SubDL {
         val text = client.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r ->
             if (r.code == 401 || r.code == 403) throw IllegalStateException("SubDL rejected the API key")
             if (r.code == 429) throw IllegalStateException("SubDL daily limit reached, try again later")
-            r.body.string()
+            r.body.stringAtMost()
         }
         return parse(text, language)
     }

@@ -55,6 +55,9 @@ import kotlinx.serialization.json.doubleOrNull
 import okhttp3.Request
 import java.io.File
 import java.net.URLEncoder
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
+import dev.asfakul.yumeiro.network.stringAtMost
 
 /**
  * R28 item 39: Sora (Sulfur) modules. A module is a JSON manifest and one script whose top-level async
@@ -272,7 +275,7 @@ internal class SoraModule(private val context: Context, val plugin: EcosystemReg
         SoraAdapter.scriptClient(context)
             .newCall(Request.Builder().url(url).build()).execute().use { r ->
                 if (!r.isSuccessful) error("${plugin.name} answered HTTP ${r.code}")
-                r.body.string()
+                r.body.stringAtMost()
             }
     }
 }
@@ -385,7 +388,7 @@ internal class SoraManga(private val context: Context, private val plugin: Ecosy
         coverHeaders().forEach { (k, v) -> b.header(k, v) }
         SoraAdapter.scriptClient(context).newCall(b.build()).execute().use { r ->
             if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
-            MangaImage(r.body.bytes(), r.body.contentType()?.toString())
+            MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }
 }

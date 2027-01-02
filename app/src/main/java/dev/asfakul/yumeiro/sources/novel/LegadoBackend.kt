@@ -13,6 +13,8 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.nio.charset.Charset
+import dev.asfakul.yumeiro.network.BodyCap
+import dev.asfakul.yumeiro.network.bytesAtMost
 
 /**
  * R28 item 39: reads a [LegadoSource] (search, browse, details, chapters, text) with its rules.
@@ -40,7 +42,7 @@ class LegadoBackend(private val context: Context, private val id: String, privat
         OnlineRuntime.init(context)
         http.newCall(b.build()).execute().use { res ->
             if (!res.isSuccessful) error("${src.name} answered HTTP ${res.code}")
-            val bytes = res.body.bytes()
+            val bytes = res.body.bytesAtMost(BodyCap.TEXT)
             val cs = r.charset ?: res.body.contentType()?.charset()?.name() ?: sniff(bytes)
             res.request.url.toString() to String(bytes, runCatching { Charset.forName(cs) }.getOrDefault(Charsets.UTF_8))
         }

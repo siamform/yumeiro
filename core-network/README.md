@@ -20,6 +20,9 @@ Restructure P2-9a (moved unchanged from `:app`, package `dev.asfakul.yumeiro.net
 - `AccountCookies`: `isAccountHost`, `isAccountUrl`, `Strip` (network interceptor) and `ScriptJar`; the Google / YouTube
   session never reaches script sources (r55 SEC, r56 SEC3).
 - `InputStream.readAtMost(limit)` (`BoundedRead.kt`): `readNBytes` without API 33.
+- `ResponseBody.stringAtMost(limit)` / `bytesAtMost(limit)` (`BodyCap.kt`, SO-15 / SO-38 / ON-12): `string()` and
+  `bytes()` with a cap. They decode like OkHttp, read at most the cap + 1 bytes and throw `BodyCap.BodyTooLarge` (an
+  `IOException`) past it. `BodyCap.TEXT` (8 MB) for text answers, `BodyCap.IMAGE` (32 MB) for one image.
 
 Restructure P2-9d-2b (moved from `:app`, same package and name):
 - `TmdbKey`: the shared client's second interceptor (r75). It adds the person's own TMDB key (`X-Tmdb-Key`) to HTTPS
