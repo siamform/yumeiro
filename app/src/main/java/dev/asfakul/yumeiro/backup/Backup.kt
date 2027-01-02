@@ -157,9 +157,7 @@ object Backup {
     internal fun prefsSnapshot(context: Context, sections: Set<Section>): JSONObject {
         val root = JSONObject()
         val me = dev.asfakul.yumeiro.profiles.Profiles.currentId(context)
-        // SO-16: without the keys-and-sign-ins section, home-server tokens leave saved links.
-        val servers = if (Section.SECRETS in sections) emptyList()
-        else runCatching { dev.asfakul.yumeiro.sources.servers.HomeServerArt.savedUrls(context) }.getOrDefault(emptyList())
+        val servers = tokenBases(context, sections)
         prefNames(context).filterNot { ProfileBackup.prefHidden(it, me) }.forEach { name ->
             val all = runCatching { dev.asfakul.yumeiro.profiles.ProfilePrefs.raw(context, name).all }.getOrNull() ?: return@forEach
             // ST-02 (prompt 031): without the keys-and-sign-ins section (no password), stream history goes without cookies.
@@ -174,6 +172,25 @@ object Backup {
             if (chosen.isNotEmpty()) root.put(name, PrefCodec.encode(chosen))
         }
         return root
+    }
+
+    /** SO-16: without the keys-and-sign-ins section, home-server tokens leave saved links: the servers whose links are cleaned. */
+    private fun tokenBases(context: Context, sections: Set<Section>): List<String> =
+        if (Section.SECRETS in sections) emptyList()
+        else runCatching { dev.asfakul.yumeiro.sources.servers.HomeServerArt.savedUrls(context) }.getOrDefault(emptyList())
+
+    /**
+     * One data file into [zip]; returns the bytes written. SO-16: a JSON file (history, library, profile lists) goes
+     * without home-server tokens when [bases] is not empty; a file with none is copied as it is.
+     */
+    private fun putFile(zip: ZipOutputStream, name: String, f: File, bases: List<String>): Long {
+        zip.putNextEntry(ZipEntry(name).apply { time = f.lastModified() })
+        val text = if (bases.isNotEmpty() && name.endsWith(".json") && f.length() <= MAX_SCRUB) f.readText() else null
+        val clean = text?.let { UrlTokenScrub.scrub(it, bases) }
+        val written = if (clean != null && clean !== text) clean.toByteArray().also { zip.write(it) }.size.toLong()
+        else f.inputStream().use { it.copyTo(zip) }
+        zip.closeEntry()
+        return written
     }
 
     private fun prefNames(context: Context): List<String> =
@@ -204,12 +221,11 @@ object Backup {
             zip.putNextEntry(ZipEntry(MANIFEST)); zip.write(manifest.toString(2).toByteArray()); zip.closeEntry()
             if (prefs.length() > 0) { zip.putNextEntry(ZipEntry(PREFS_JSON)); zip.write(prefs.toString().toByteArray()); zip.closeEntry(); count++ }
             secrets?.let { zip.putNextEntry(ZipEntry(SecretsBackup.ENTRY)); zip.write(it.toString().toByteArray()); zip.closeEntry(); count++ }
+            val bases = tokenBases(app, sections)
             files.forEach { (name, f) ->
                 runCatching {
-                    zip.putNextEntry(ZipEntry(name).apply { time = f.lastModified() })
-                    f.inputStream().use { it.copyTo(zip) }
-                    zip.closeEntry()
-                    count++; bytes += f.length()
+                    bytes += putFile(zip, name, f, bases)
+                    count++
                 }
             }
         }
@@ -289,6 +305,8 @@ object Backup {
     const val MAX_RESTORE_BYTES = 768L * 1024 * 1024
     const val MAX_RESTORE_ENTRIES = 50_000
     private const val MAX_FILE = 64L * 1024 * 1024
+    /** SO-16: JSON files up to this size are cleaned of home-server tokens in memory (history and lists are far smaller). */
+    private const val MAX_SCRUB = 16L * 1024 * 1024
 
     internal fun readCapped(input: InputStream, max: Int): ByteArray {
         val out = java.io.ByteArrayOutputStream()
