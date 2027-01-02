@@ -6351,4 +6351,13 @@
     <string name="drama_lang_audio">%1$s audio</string>
     <string name="stremio_no_answer">%1$s: no answer in %2$s s</string>
     <string name="skip_torrent">Torrent</string>
+    <string name="spanish_language_series">Spanish-language series</string>
+    <string name="documentaries">Documentaries</string>
+    <string name="kids_and_family">Kids and family</string>
+    <string name="yumeiro_cloud_no_answer">Yumeiro Cloud didn\'t answer. Try again in a moment.</string>
+    <string name="names_two">%1$s and %2$s</string>
+    <string name="names_and_others">%1$s and %2$d others</string>
+    <string name="image_failed_http">Image failed (HTTP %1$s)</string>
+    <string name="page_too_large">Page too large</string>
+    <string name="site_not_added">Not added</string>
 </resources>

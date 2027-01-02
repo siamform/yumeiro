@@ -108,7 +108,8 @@ class YumeiroWweProvider(
     init { sourcePlugin = YumeiroWwe.PLUGIN }
 
     /** First a mix of every shelf (what the "All" feed takes from a source), then one shelf per kind. */
-    override val mainPage: List<MainPageData> = listOf(MainPageData(ALL_SHELF, ALL)) + WweShelf.entries.map { MainPageData("WWE · ${it.title}", it.name) }
+    // Built on read so shelf names follow a language change (SO-27).
+    override val mainPage: List<MainPageData> get() = listOf(MainPageData(ALL_SHELF, ALL)) + WweShelf.entries.map { MainPageData("WWE · ${it.title}", it.name) }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         if (page > 1) return newHomePageResponse(request.name, emptyList(), false)

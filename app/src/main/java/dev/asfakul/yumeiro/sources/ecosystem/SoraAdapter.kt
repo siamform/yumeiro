@@ -383,11 +383,11 @@ internal class SoraManga(private val context: Context, private val plugin: Ecosy
         SoraAdapter.imagesOf(module.page("extractImages", chapterUrl)).mapIndexed { i, u -> MangaPageRef(i, chapterUrl, u) }
 
     override suspend fun image(page: MangaPageRef): MangaImage = withContext(Dispatchers.IO) {
-        val url = page.imageUrl ?: error("No image")
+        val url = page.imageUrl ?: error(tr(R.string.no_image, "No image"))
         val b = Request.Builder().url(url)
         coverHeaders().forEach { (k, v) -> b.header(k, v) }
         SoraAdapter.scriptClient(context).newCall(b.build()).execute().use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
             MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }

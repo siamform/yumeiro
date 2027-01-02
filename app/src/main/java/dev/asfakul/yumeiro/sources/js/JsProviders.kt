@@ -185,7 +185,7 @@ class JsMangaProvider(private val entry: JsSources.Entry) : MangaProvider {
             ?.mapValues { (_, v) -> (v as? JsonPrimitive)?.contentOrNull.orEmpty() }
         val headers = pageHeaders ?: engine.headers(url)
         NetworkClient.get(JsSources.appContext()).newCall(Request.Builder().url(url).headers(headers.toHeaders()).build()).execute().use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
             MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }

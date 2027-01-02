@@ -88,7 +88,8 @@ class YumeiroAnimeProvider(
     init { sourcePlugin = YumeiroAnime.PLUGIN }
 
     /** One shelf with every channel's series first (what a home with four shelves per source shows), then one per channel. */
-    override val mainPage: List<MainPageData> = listOf(MainPageData(ALL_SHELF, ALL)) + CHANNELS.map { MainPageData(it.shelf, it.id) }
+    // Built on read so shelf names follow a language change (SO-27).
+    override val mainPage: List<MainPageData> get() = listOf(MainPageData(ALL_SHELF, ALL)) + CHANNELS.map { MainPageData(it.shelf, it.id) }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         if (page > 1) return newHomePageResponse(request.name, emptyList(), false)

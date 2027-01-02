@@ -93,7 +93,8 @@ class YumeiroClassicsProvider(
 
     init { sourcePlugin = "yumeiro-builtin:classics" }
 
-    override val mainPage: List<MainPageData> = SHELVES.map { (title, collection) -> MainPageData(title, collection) }
+    // Built on read so shelf names follow a language change (SO-27).
+    override val mainPage: List<MainPageData> get() = SHELVES.map { (title, collection) -> MainPageData(title, collection) }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         // OWN-13: a shelf is a collection id, or a whole query (films by language, documentaries).

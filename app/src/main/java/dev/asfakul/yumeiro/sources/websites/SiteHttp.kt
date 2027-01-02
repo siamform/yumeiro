@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.websites
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.network.NetworkClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -87,7 +89,7 @@ object SiteHttp {
         // r55 SEC: a page sent without a length (chunked) is capped too, so a hostile site can't fill memory.
         val src = r.body.source()
         if (r.body.contentLength() <= MAX_BYTES) src.request(MAX_BYTES + 1)
-        if (r.body.contentLength() > MAX_BYTES || src.buffer.size > MAX_BYTES) throw java.io.IOException("Page too large")
+        if (r.body.contentLength() > MAX_BYTES || src.buffer.size > MAX_BYTES) throw java.io.IOException(tr(R.string.page_too_large, "Page too large"))
         return src.buffer.readString(r.body.contentType()?.charset() ?: Charsets.UTF_8)
     }
 

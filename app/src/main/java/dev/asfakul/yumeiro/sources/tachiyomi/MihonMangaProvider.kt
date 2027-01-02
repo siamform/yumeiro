@@ -100,7 +100,7 @@ class MihonMangaProvider(private val source: CatalogueSource, private val memos:
         val p = Page(page.index, page.url, page.imageUrl)
         if (p.imageUrl == null) p.imageUrl = src.getImageUrl(p)
         src.getImage(p).use { r ->
-            if (!r.isSuccessful) error("Image failed (HTTP ${r.code})")
+            if (!r.isSuccessful) error(tr(R.string.image_failed_http, "Image failed (HTTP %1\$s)", r.code))
             MangaImage(r.body.bytesAtMost(BodyCap.IMAGE), r.body.contentType()?.toString())
         }
     }

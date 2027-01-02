@@ -169,7 +169,8 @@ class YumeiroDramaProvider(
         return newTvSeriesLoadResponse(s.title, url, TvType.AsianDrama, eps) {
             posterUrl = s.cover
             plot = s.plot
-            tags = listOfNotNull(s.platform, "Short drama" /* tag = genre data, stays English */) + s.hints["tags"].orEmpty().split('|').filter { it.isNotBlank() }
+            // Decision (agent): tags are genre data, so "Short drama" stays English like every other source.
+            tags = listOfNotNull(s.platform, "Short drama") + s.hints["tags"].orEmpty().split('|').filter { it.isNotBlank() }
         }
     }
 
