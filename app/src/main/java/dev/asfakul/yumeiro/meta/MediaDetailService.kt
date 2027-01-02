@@ -373,6 +373,16 @@ object MediaDetailService {
     // region saved answers (files/media-details; public metadata only, file names are hashes)
 
     private fun dir(c: Context) = File(c.applicationContext.filesDir, "media-details")
+
+    /** MT-01 (prompt 031): Clear cache empties the saved answers too (public metadata, fetched again when needed). Bytes freed. */
+    fun clearSaved(c: Context): Long {
+        val d = dir(c)
+        val bytes = d.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        d.deleteRecursively()
+        memory.clear(); rankingMemory.clear() // not the rate-limit pause
+        return bytes
+    }
+
     private fun fileOf(c: Context, key: String): File {
         val h = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
         return File(dir(c), "$h.json")

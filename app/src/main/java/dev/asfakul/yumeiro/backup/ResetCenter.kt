@@ -67,6 +67,7 @@ object ResetCenter {
         }
         runCatching { dev.asfakul.yumeiro.cache.DataCache.clearMemory() }
         runCatching { dev.asfakul.yumeiro.sources.manga.MangaTranslate.clear(c) } // F-11: in-memory page translations too
+        freed += runCatching { dev.asfakul.yumeiro.meta.MediaDetailService.clearSaved(c) }.getOrDefault(0L) // MT-01
         freed
     }
 
