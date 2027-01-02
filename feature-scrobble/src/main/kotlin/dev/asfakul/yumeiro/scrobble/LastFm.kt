@@ -43,11 +43,17 @@ object LastFm {
     /** Hook: the app version for the user agent. */
     @Volatile var versionName: String = ""
 
-    /** The messages the user can see from the cloud signature; the app translates them. */
+    /** The messages the user can see (cloud signature, Last.fm errors, sign-in); the app translates them. %1$ is filled with format(). */
     enum class Message(val english: String) {
         OWN_KEY_NEEDED("Last.fm needs your own API key in this build (Settings → Tracking)"),
         BUSY("Last.fm is busy. Your plays are kept and sent later"),
         LINK_UNAVAILABLE("Yumeiro's Last.fm link isn't available right now. Your plays are kept and sent later; you can also add your own API key in Settings → Tracking"),
+        SERVER_REFUSED("Yumeiro's server refused this Last.fm request (%1\$s)"),
+        UNREADABLE("Last.fm sent an unreadable answer"),
+        ERROR_N("Last.fm error %1\$d"),
+        KEY_FIRST("Add a Last.fm API key first"),
+        LINK_EXPIRED("The sign-in link expired. Try again."),
+        TIMED_OUT("Sign-in timed out. Try again."),
     }
 
     /** Hook: the translated text of [Message]. Unset: the English text (the same fallback tr() has). */
@@ -97,15 +103,15 @@ object LastFm {
                 r.code == 429 -> throw ApiException(29, message(Message.BUSY))
                 r.code == 503 || r.code >= 500 || o == null -> throw ApiException(16, message(Message.LINK_UNAVAILABLE))
                 // Kept as transient: a refusal is a server set-up problem, never the user's plays (they expire after 14 days).
-                else -> throw ApiException(16, "Yumeiro's server refused this Last.fm request (${o.optString("error").ifBlank { "HTTP ${r.code}" }})")
+                else -> throw ApiException(16, message(Message.SERVER_REFUSED).format(o.optString("error").ifBlank { "HTTP ${r.code}" }))
             }
         }
     }
 
     /** Throws [ApiException] when the JSON is a Last.fm error. */
     internal fun check(text: String): JSONObject {
-        val o = runCatching { JSONObject(text) }.getOrElse { throw ApiException(16, "Last.fm sent an unreadable answer") }
-        if (o.has("error")) throw ApiException(o.optInt("error"), o.optString("message").ifBlank { "Last.fm error ${o.optInt("error")}" })
+        val o = runCatching { JSONObject(text) }.getOrElse { throw ApiException(16, message(Message.UNREADABLE)) }
+        if (o.has("error")) throw ApiException(o.optInt("error"), o.optString("message").ifBlank { message(Message.ERROR_N).format(o.optInt("error")) })
         return o
     }
 
@@ -121,7 +127,7 @@ object LastFm {
 
     /** Step 1: a request token (valid 60 minutes) and the page where the user approves it. */
     fun requestToken(client: OkHttpClient): Pair<String, String> {
-        if (!configured) error("Add a Last.fm API key first")
+        if (!configured) error(message(Message.KEY_FIRST))
         val token = get(client, mapOf("method" to "auth.getToken", "api_key" to apiKey())).getString("token")
         return token to "https://www.last.fm/api/auth/?api_key=${apiKey()}&token=$token"
     }
@@ -139,12 +145,12 @@ object LastFm {
             } catch (e: ApiException) {
                 when (e.code) {
                     14 -> Unit // not approved yet
-                    15, 4 -> error("The sign-in link expired. Try again.")
+                    15, 4 -> error(message(Message.LINK_EXPIRED))
                     else -> if (!e.transient) throw e
                 }
             }
         }
-        error("Sign-in timed out. Try again.")
+        error(message(Message.TIMED_OUT))
     }
 
     fun signOut(context: Context) = listOf("lastfm_session", "lastfm_user").forEach { setSecret(context, it, null) }

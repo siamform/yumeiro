@@ -6495,4 +6495,10 @@
     <string name="torrent_removed">Torrent was removed</string>
     <string name="torrent_short">Torrent file is shorter than expected</string>
     <string name="toffee_web_session_note">Toffee\'s web player loads each channel\'s stream after it checks your session and region (Toffee is available in Bangladesh only). Open the page in Yumeiro\'s page browser, sign in if Toffee asks, and start the channel there — the authorised stream it plays is picked up with its cookies and headers. DRM-protected channels and anything outside your region stay unavailable.</string>
+    <string name="lastfm_server_refused">Yumeiro\'s server refused this Last.fm request (%1$s)</string>
+    <string name="lastfm_unreadable">Last.fm sent an unreadable answer</string>
+    <string name="lastfm_error_n">Last.fm error %1$d</string>
+    <string name="lastfm_key_first">Add a Last.fm API key first</string>
+    <string name="sign_in_link_expired">The sign-in link expired. Try again.</string>
+    <string name="sign_in_timed_out">Sign-in timed out. Try again.</string>
 </resources>
