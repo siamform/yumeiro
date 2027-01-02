@@ -378,7 +378,7 @@ fun LocalTitleScreen(id: String, videos: List<VideoItem>, onBack: () -> Unit, on
             Text(tr(R.string.remove_title_q, "Remove \"%1\$s\"?", shown.name), style = dev.asfakul.yumeiro.ui.theme.SectionTitleStyle, color = p.textPrimary)
             Text(tr(R.string.remove_title_hint, "Only the title goes. Your video files stay where they are."), color = p.textTertiary, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill(tr(R.string.cancel, "Cancel"), null, "local_title_remove_cancel") { confirmRemove = false }
+                Pill(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), null, "local_title_remove_cancel") { confirmRemove = false }
                 Pill(tr(R.string.remove_title, "Remove title"), Icons.Default.Delete, "local_title_remove_ok", accent = true) {
                     LocalLibrary.remove(context, title.id); confirmRemove = false; onBack()
                 }
@@ -473,7 +473,7 @@ private fun FindDetailsSheet(name: String, onDismiss: () -> Unit, onPick: (Local
                 query = query, onQuery = { query = it.take(80) }, hint = tr(R.string.title_name, "Title name"), tag = "local_find_field",
                 modifier = Modifier.fillMaxWidth(), onDone = { run() },
             )
-            Pill(tr(R.string.search, "Search"), Icons.Default.Search, "local_find_go", accent = true) { run() }
+            Pill(tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"), Icons.Default.Search, "local_find_go", accent = true) { run() }
             if (busy) LinearProgressIndicator(color = p.accent, modifier = Modifier.fillMaxWidth())
             error?.let { Text(it, color = dev.asfakul.yumeiro.ui.theme.WarnTone, fontSize = 12.sp, modifier = Modifier.testTag("local_find_error")) }
             hits?.let { list ->

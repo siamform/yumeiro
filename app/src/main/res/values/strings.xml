@@ -40,7 +40,6 @@
     <string name="opening">Opening %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Ads and pop-ups are blocked for you.</string>
     <string name="open_anyway">Open anyway</string>
-    <string name="cancel">Cancel</string>
     <string name="this_calendar_has_no_genres_country">This calendar has no genres. Country schedules (Series › Country) do.</string>
     <string name="the_calendar_is_worldwide_schedules_by">The %1$s calendar is worldwide. Schedules by country are for series and movies.</string>
     <string name="nothing_loaded_yet">Nothing loaded yet.</string>
@@ -62,12 +61,10 @@
     <string name="updated">updated %1$s</string>
     <string name="yumix_source">Yumix source</string>
     <string name="clear">Clear</string>
-    <string name="clear_search">Clear search</string>
     <string name="yumix_opens_with_these_pick_at">Yumix opens with these. Pick at least one; you can still pick any extension from this list later.</string>
     <string name="use_every_extension">Use every extension</string>
     <string name="showing">Showing: %1$s</string>
     <string name="default_extensions">Default extensions</string>
-    <string name="selected">Selected</string>
     <string name="show_all_extensions">Show all extensions</string>
     <string name="titles">%1$s titles</string>
     <string name="view">View</string>
@@ -160,7 +157,6 @@
     <string name="youve_reached_the_end_pull_down">You\'ve reached the end. Pull down to refresh.</string>
     <string name="set_up">Set up</string>
     <string name="search_only_source_find_titles_with">Search-only source — find titles with search</string>
-    <string name="search">Search</string>
     <string name="upcoming">Upcoming</string>
     <string name="movies_series_and_anime_in_the">Movies, series and anime in the next two weeks</string>
     <string name="extension_market">Extension market</string>
@@ -237,7 +233,6 @@
     <string name="reset_all">Reset all</string>
     <string name="reset_all_picture_settings">Reset all picture settings?</string>
     <string name="every_preset_picture_control_filter_setting">Every preset, picture control, filter setting and per-title setting goes back to the default.</string>
-    <string name="reset">Reset</string>
     <string name="video_filter">Video filter</string>
     <string name="up_next">Up next</string>
     <string name="play_now">Play now</string>
@@ -526,7 +521,6 @@
     <string name="add_channel">Add channel</string>
     <string name="your_account">Your account</string>
     <string name="your_login_stays_on_this_phone">Your login stays on this phone.</string>
-    <string name="close_search">Close search</string>
     <string name="the_source_could_not_be_reached">The source could not be reached on the last check; the last good copy is offered.</string>
     <string name="view_on_github">View on GitHub</string>
     <string name="now_playing_2">Now playing: %1$s</string>
@@ -791,7 +785,6 @@
     <string name="install_a_manga_source_open_a">Install a manga source, open a title and tap Save. Reading progress is kept on this phone.</string>
     <string name="add_manga_sources">Add manga sources</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Filters</string>
     <string name="offline_vault">OFFLINE VAULT</string>
     <string name="on_device_media">On-device media</string>
     <string name="resume_at">Resume at %1$s (%2$s%%)</string>
@@ -3910,7 +3903,6 @@
     <string name="resume">"Resume "</string>
     <string name="yes">Yes ★</string>
     <string name="reading_2">Reading…</string>
-    <string name="refine">Refine</string>
     <string name="automatic">Automatic</string>
     <string name="phone_tablet">Phone &amp; tablet</string>
     <string name="your_mixes_live_here">Your mixes live here</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_network">Network</string>
     <string name="dt_studio">Studio</string>
     <!-- R28 item 51: language and country pickers, subtitle search filters -->
-    <string name="lp_search">Search languages or countries</string>
-    <string name="lp_languages">Languages</string>
-    <string name="lp_by_country">By country</string>
-    <string name="lp_no_match">No language matches “%1$s”</string>
-    <string name="lp_search_country">Search countries</string>
     <string name="lp_all_languages">All languages</string>
     <string name="lp_more_languages">More languages…</string>
     <string name="st_translate_into">Translate into</string>

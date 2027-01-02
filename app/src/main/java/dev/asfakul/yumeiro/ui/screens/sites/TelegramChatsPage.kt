@@ -148,7 +148,7 @@ fun TgSearchHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = { close() }, modifier = Modifier.testTag("tg_search_back")) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.close_search), tint = p.textPrimary)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(dev.asfakul.yumeiro.designsystem.R.string.close_search), tint = p.textPrimary)
                 }
                 TextField(
                     value = query, onValueChange = onQuery, singleLine = true,
@@ -157,7 +157,7 @@ fun TgSearchHeader(
                     keyboardActions = KeyboardActions(onSearch = { onSubmit?.invoke(query) }),
                     trailingIcon = {
                         if (query.isNotEmpty()) IconButton(onClick = { onQuery(""); onSubmit?.invoke("") }, modifier = Modifier.testTag("tg_search_clear")) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear_search))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(dev.asfakul.yumeiro.designsystem.R.string.clear_search))
                         }
                     },
                     colors = TextFieldDefaults.colors(

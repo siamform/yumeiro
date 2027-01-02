@@ -71,6 +71,6 @@ fun SongEditDialog(track: AudioTrack, onSave: (SongEdits.Edit) -> Unit, onDismis
                 Text(tr(R.string.save, "Save"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), color = TextSecondary) } },
     )
 }

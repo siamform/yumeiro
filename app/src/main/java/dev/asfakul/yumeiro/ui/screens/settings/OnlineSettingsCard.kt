@@ -74,7 +74,7 @@ fun OnlineSettingsCard(part: OnlinePart) {
         title = { Text(stringResource(R.string.show_18_content)) },
         text = { Text(stringResource(R.string.adult_extensions_and_titles_will_appear)) },
         confirmButton = { TextButton(onClick = { OnlineSettings.setAdult(context, true); confirmAdult = false }, modifier = Modifier.testTag("adult_confirm")) { Text(stringResource(R.string.im_18_or_older)) } },
-        dismissButton = { TextButton(onClick = { confirmAdult = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmAdult = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 
     // B19: the SubDL key is checked with SubDL before it's saved (same form as the Tracking page).
@@ -117,7 +117,7 @@ fun OnlineSettingsCard(part: OnlinePart) {
                     edit = null
                 }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { edit = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { edit = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 

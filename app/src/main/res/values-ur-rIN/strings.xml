@@ -5,7 +5,6 @@
     <string name="reset_to_flat">فلیٹ پر ری سیٹ کریں</string>
     <string name="the_page_stopped_responding_close_this">صفحے نے کام کرنا بند کر دیا۔ اسے بند کر کے دوبارہ کوشش کریں۔</string>
     <string name="ads_and_pop_ups_are_blocked">آپ کے لیے اشتہارات اور پاپ اپس بلاک ہیں۔</string>
-    <string name="cancel">منسوخ</string>
     <string name="default_extensions">ڈیفالٹ ایکسٹینشنز</string>
     <string name="back">واپس</string>
     <string name="security_checks">سیکیورٹی چیکس</string>
@@ -34,11 +33,6 @@
     <string name="uses_mobile_data_when_wi_fi">Wi-Fi بند ہونے پر موبائل ڈیٹا استعمال کرتا ہے۔ کوالٹی اور متوازی ڈاؤن لوڈز سیٹنگز → ڈاؤن لوڈز میں ہیں۔</string>
     <string name="app_lock_incognito_hide_in_recents">ایپ لاک، انکوگنیٹو، حالیہ میں چھپانا، اجازتیں اور ہسٹری صاف کرنا</string>
     <string name="sleep_timer_2">سلپ ٹائمر: %1$s</string>
-    <string name="lp_search">زبانیں یا ممالک تلاش کریں</string>
-    <string name="lp_languages">زبانیں</string>
-    <string name="lp_by_country">ملک کے لحاظ سے</string>
-    <string name="lp_no_match">“%1$s” سے کوئی زبان نہیں ملتی</string>
-    <string name="lp_search_country">ممالک تلاش کریں</string>
     <string name="lp_all_languages">تمام زبانیں</string>
     <string name="lp_more_languages">مزید زبانیں…</string>
     <string name="st_translate_into">اس میں ترجمہ کریں</string>

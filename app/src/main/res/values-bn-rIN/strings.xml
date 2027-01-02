@@ -21,7 +21,6 @@
     <string name="search_all_sources">সব সোর্সে সার্চ করুন</string>
     <string name="the_page_stopped_responding_close_this">পেজটি রেসপন্স করছে না। এটি বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="ads_and_pop_ups_are_blocked">আপনার জন্য অ্যাড এবং পপ-আপ ব্লক করা হয়েছে।</string>
-    <string name="cancel">বাতিল করুন</string>
     <string name="this_calendar_has_no_genres_country">এই ক্যালেন্ডারে কোনো জনরা নেই। দেশের শিডিউলে (সিরিজ › দেশ) আছে।</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$s ক্যালেন্ডারটি ওয়ার্ল্ডওয়াইড। দেশভিত্তিক শিডিউল কেবল সিরিজ এবং মুভির জন্য।</string>
     <string name="nothing_loaded_yet">এখনও কিছু লোড হয়নি।</string>
@@ -36,9 +35,7 @@
     <string name="yumeiro_doesnt_host_own_or_check">এক্সটেনশন যা দেখায় তা Yumeiro হোস্ট, ওউন বা চেক করে না। আপনার এলাকায় যা দেখার অনুমতি আছে কেবল সেই সোর্সই ব্যবহার করুন।</string>
     <string name="updated">%1$s আপডেট হয়েছে</string>
     <string name="clear">ক্লিয়ার করুন</string>
-    <string name="clear_search">সার্চ ক্লিয়ার করুন</string>
     <string name="yumix_opens_with_these_pick_at">Yumix এগুলো দিয়ে খোলে। অন্তত একটি বেছে নিন; পরে এই লিস্ট থেকে যেকোনো এক্সটেনশন বেছে নিতে পারবেন।</string>
-    <string name="selected">সিলেক্ট করা</string>
     <string name="change_extension">এক্সটেনশন চেঞ্জ করুন</string>
     <string name="if_you_like">"আপনার ভালো লাগলে "</string>
     <string name="nothing_similar_listed_yet_pick_another">এর মতো কিছু এখনও লিস্টে নেই। অন্য একটি টাইটেল বেছে নিন।</string>
@@ -95,7 +92,6 @@
     <string name="recent_searches">সাম্প্রতিক সার্চ</string>
     <string name="youve_reached_the_end_pull_down">আপনি শেষ পর্যন্ত পৌঁছেছেন। রিফ্রেশ করতে নিচে টানুন।</string>
     <string name="search_only_source_find_titles_with">শুধুমাত্র সার্চ সোর্স — সার্চ করে নাম খুঁজে নিন</string>
-    <string name="search">সার্চ</string>
     <string name="extension_market">এক্সটেনশন স্টোর</string>
     <string name="couldnt_load_more_try_again">আরও লোড করা যায়নি। আবার চেষ্টা করুন</string>
     <string name="no_results">কোনো ফলাফল পাওয়া যায়নি</string>
@@ -308,7 +304,6 @@
     <string name="add_a_channel">চ্যানেল যোগ করুন</string>
     <string name="signed_in">সাইন ইন করা আছে</string>
     <string name="your_login_stays_on_this_phone">আপনার লগইন এই ফোনেই থাকবে।</string>
-    <string name="close_search">সার্চ বন্ধ করুন</string>
     <string name="the_source_could_not_be_reached">শেষবার চেক করার সময় সোর্সে পৌঁছানো যায়নি; শেষ ভালো কপিটি দেখানো হচ্ছে।</string>
     <string name="rescan_streams">স্ট্রিম আবার স্ক্যান করুন</string>
     <string name="stream_or_playlist_url">স্ট্রিম বা প্লেলিস্ট URL</string>
@@ -1855,11 +1850,6 @@
     <string name="up_sources_known">এই টাইটেলগুলির মধ্যে %1$dটি আপনার সোর্সে আছে (%3$dটি সেভ করা পেজ থেকে %2$dটি টাইটেল পড়া হয়েছে)।</string>
     <string name="dt_seasons">সিজন</string>
     <string name="dt_voice">কণ্ঠস্বর: %1$s</string>
-    <string name="lp_search">ভাষা বা দেশ খুঁজুন</string>
-    <string name="lp_languages">ভাষা</string>
-    <string name="lp_by_country">দেশ অনুযায়ী</string>
-    <string name="lp_no_match">“%1$s”-এর সাথে কোনো ভাষা মেলেনি</string>
-    <string name="lp_search_country">দেশ খুঁজুন</string>
     <string name="lp_all_languages">সব ভাষা</string>
     <string name="lp_more_languages">আরও ভাষা…</string>
     <string name="st_translate_into">অনুবাদ করুন</string>

@@ -265,7 +265,7 @@ fun DownloadPromptHost() {
         dismissButton = {
             Row {
                 TextButton(onClick = { DownloadPrompt.dismiss(); DownloadsNav.open() }) { Text(stringResource(R.string.settings)) }
-                TextButton(onClick = { DownloadPrompt.dismiss() }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { DownloadPrompt.dismiss() }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) }
             }
         },
     )

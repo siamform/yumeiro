@@ -78,6 +78,6 @@ internal fun DeviceCodeDialog(
             }
         },
         confirmButton = { TextButton(onClick = onOpen, modifier = Modifier.testTag("${tag}_code_open")) { Text(tr(R.string.open_service, "Open %1\$s", service)) } },
-        dismissButton = { TextButton(onClick = onCancel, modifier = Modifier.testTag("${tag}_code_cancel")) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onCancel, modifier = Modifier.testTag("${tag}_code_cancel")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }

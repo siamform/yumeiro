@@ -599,7 +599,7 @@ internal fun ResolveCard(state: OnlineSession.State, onClose: () -> Unit, inPlay
                 )
                 if (!inPlayer) {
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = onClose, modifier = Modifier.testTag("online_resolve_cancel")) { Text(stringResource(R.string.cancel), color = Color.White) }
+                    OutlinedButton(onClick = onClose, modifier = Modifier.testTag("online_resolve_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = Color.White) }
                 }
             }
         }
@@ -715,7 +715,7 @@ private fun BoxScope.CompactResolve(state: OnlineSession.State, onClose: () -> U
             )
             Text(state.title, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+            Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(horizontal = 12.dp, vertical = 4.dp).testTag("online_resolve_cancel"))
         }
     }
@@ -1570,7 +1570,7 @@ private fun PanelDropdown(label: String, value: String, options: List<Pair<Strin
                 dev.asfakul.yumeiro.ui.components.YuMenuItem(
                     text = { Text(name, fontWeight = if (code == selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) },
                     onClick = { open = false; onPick(code) },
-                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
+                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) },
                     modifier = Modifier.testTag("${tag}_$code"),
                 )
             }

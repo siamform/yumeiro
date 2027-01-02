@@ -123,4 +123,18 @@
     <string name="heads_up">Увага</string>
     <string name="cant_be_undone">Це неможливо скасувати</string>
     <string name="important">Важливо</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">Скасувати</string>
+    <string name="clear_search">Очистити пошук</string>
+    <string name="selected">Вибрано</string>
+    <string name="search">Пошук</string>
+    <string name="reset">Скинути</string>
+    <string name="close_search">Закрити пошук</string>
+    <string name="filters">Фільтри</string>
+    <string name="refine">Уточнити</string>
+    <string name="lp_search">Пошук мов або країн</string>
+    <string name="lp_languages">Мови</string>
+    <string name="lp_by_country">За країною</string>
+    <string name="lp_no_match">Жодна мова не відповідає «%1$s»</string>
+    <string name="lp_search_country">Пошук країн</string>
 </resources>

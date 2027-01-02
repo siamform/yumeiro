@@ -123,4 +123,18 @@
     <string name="heads_up">참고</string>
     <string name="cant_be_undone">취소할 수 없습니다</string>
     <string name="important">중요</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">취소</string>
+    <string name="clear_search">검색기록 지우기</string>
+    <string name="selected">선택됨</string>
+    <string name="search">검색</string>
+    <string name="reset">재설정</string>
+    <string name="close_search">검색 닫기</string>
+    <string name="filters">필터</string>
+    <string name="refine">다듬기</string>
+    <string name="lp_search">언어 또는 국가 검색</string>
+    <string name="lp_languages">언어</string>
+    <string name="lp_by_country">국가별</string>
+    <string name="lp_no_match">“%1$s”와(과) 일치하는 언어가 없습니다</string>
+    <string name="lp_search_country">국가 검색</string>
 </resources>

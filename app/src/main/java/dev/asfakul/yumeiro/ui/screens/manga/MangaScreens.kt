@@ -273,7 +273,7 @@ fun MangaHomeScreen(onBack: () -> Unit, onOpenTitle: (MangaItem) -> Unit, onOpen
                         if (feed == Feed.SEARCH && submitted.isNotBlank()) item("f_search") { FilterPill(tr(R.string.results_for, "Results for \"%1\$s\"", dev.asfakul.yumeiro.ui.components.SearchHistoryCodec.oneLine(submitted)), true, {}) }
                         if (feed == Feed.SEARCH) item("f_filters") {
                             Box(Modifier.testTag("manga_search_filters")) {
-                                FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
+                                FilterPill(if (mangaFilters.count > 0) stringResource(R.string.sf_filters_n, mangaFilters.count) else stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters), mangaFilters.active, { mangaFiltersOpen = true })
                             }
                         }
                         item("f_pop") { FilterPill(tr(R.string.bs9_sort_popular, "Popular"), feed == Feed.POPULAR && !savedOnly && !historyOnly, { query = ""; feed = Feed.POPULAR; savedOnly = false; historyOnly = false }) }
@@ -399,7 +399,7 @@ private fun MangaSourceSheet(providers: List<MangaProvider>, selected: String?, 
                                 color = pal.textSecondary, fontSize = 12.sp, maxLines = 1,
                             )
                         }
-                        if (sel) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = pal.accent, modifier = Modifier.size(22.dp))
+                        if (sel) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = pal.accent, modifier = Modifier.size(22.dp))
                     }
                 }
             }

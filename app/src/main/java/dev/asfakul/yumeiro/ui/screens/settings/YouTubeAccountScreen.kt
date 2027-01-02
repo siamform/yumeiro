@@ -202,7 +202,7 @@ fun YouTubeAccountScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.sign_out), color = dev.asfakul.yumeiro.ui.theme.DangerTone)
             }
         },
-        dismissButton = { TextButton(onClick = { askSignOut = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { askSignOut = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -372,7 +372,7 @@ private fun PasteCookiePage(onDone: (Boolean) -> Unit) {
             title = { Text(stringResource(R.string.couldnt_check_with_youtube)) },
             text = { Text(stringResource(R.string.the_cookie_looks_signed_in_but)) },
             confirmButton = { TextButton(onClick = { unverified = null; save(cookie) }, modifier = Modifier.testTag("yt_cookie_save_anyway")) { Text(stringResource(R.string.save_anyway)) } },
-            dismissButton = { TextButton(onClick = { unverified = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { unverified = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 }

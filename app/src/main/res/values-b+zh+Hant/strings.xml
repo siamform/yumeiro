@@ -41,7 +41,6 @@
     <string name="opening">正在開啟 %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">已為您封鎖廣告與彈出式視窗。</string>
     <string name="open_anyway">仍然開啟</string>
-    <string name="cancel">取消</string>
     <string name="this_calendar_has_no_genres_country">此行事曆不含類型。請查看國家/地區時間表 (影集 › 國家/地區)。</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$s 行事曆為全球通用。國家/地區時間表適用於影集與電影。</string>
     <string name="nothing_loaded_yet">尚未載入任何內容。</string>
@@ -63,12 +62,10 @@
     <string name="updated">已於 %1$s 更新</string>
     <string name="yumix_source">Yumix 來源</string>
     <string name="clear">清除</string>
-    <string name="clear_search">清除搜尋紀錄</string>
     <string name="yumix_opens_with_these_pick_at">Yumix 將以此開啟。請至少選擇一個；您稍後仍可從此清單中選擇任何擴充功能。</string>
     <string name="use_every_extension">使用所有擴充功能</string>
     <string name="showing">顯示：%1$s</string>
     <string name="default_extensions">預設擴充功能</string>
-    <string name="selected">已選取</string>
     <string name="show_all_extensions">顯示所有擴充功能</string>
     <string name="titles">%1$s 個作品</string>
     <string name="view">查看</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">已到達底部。下拉即可重新整理。</string>
     <string name="set_up">設定</string>
     <string name="search_only_source_find_titles_with">僅限搜尋的來源 — 請透過搜尋尋找內容</string>
-    <string name="search">搜尋</string>
     <string name="upcoming">即將上映</string>
     <string name="movies_series_and_anime_in_the">未來兩週內的電影、影集與動漫</string>
     <string name="extension_market">擴充功能市場</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">全部重設</string>
     <string name="reset_all_picture_settings">重設所有畫面設定？</string>
     <string name="every_preset_picture_control_filter_setting">所有預設值、畫面控制、濾鏡設定與個別作品設定都將恢復為預設值。</string>
-    <string name="reset">重設</string>
     <string name="video_filter">影片濾鏡</string>
     <string name="up_next">即將播放</string>
     <string name="play_now">立即播放</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">新增頻道</string>
     <string name="your_account">您的帳號</string>
     <string name="your_login_stays_on_this_phone">您的登入資訊將保留在此手機上。</string>
-    <string name="close_search">關閉搜尋</string>
     <string name="the_source_could_not_be_reached">上次檢查時無法連線至來源；目前提供的是最後一次成功的備份內容。</string>
     <string name="view_on_github">在 GitHub 上查看</string>
     <string name="now_playing_2">正在播放：%1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">安裝漫畫來源，開啟作品並點擊「儲存」。閱讀進度將儲存在此裝置上。</string>
     <string name="add_manga_sources">加入漫畫來源</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">篩選</string>
     <string name="offline_vault">離線保險箱</string>
     <string name="on_device_media">裝置上的媒體</string>
     <string name="resume_at">從 %1$s 繼續 (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"繼續播放 "</string>
     <string name="yes">是 ★</string>
     <string name="reading_2">閱讀中…</string>
-    <string name="refine">精確搜尋</string>
     <string name="automatic">自動</string>
     <string name="phone_tablet">手機與平板電腦</string>
     <string name="your_mixes_live_here">你的混音盡在這裡</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">製作</string>
     <string name="dt_network">電視網</string>
     <string name="dt_studio">動畫製作室</string>
-    <string name="lp_search">搜尋語言或國家/地區</string>
-    <string name="lp_languages">語言</string>
-    <string name="lp_by_country">依國家/地區</string>
-    <string name="lp_no_match">沒有符合「%1$s」的語言</string>
-    <string name="lp_search_country">搜尋國家/地區</string>
     <string name="lp_all_languages">所有語言</string>
     <string name="lp_more_languages">更多語言…</string>
     <string name="st_translate_into">翻譯成</string>

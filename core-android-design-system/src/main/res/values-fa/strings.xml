@@ -123,4 +123,18 @@
     <string name="heads_up">توجه</string>
     <string name="cant_be_undone">قابل بازگشت نیست</string>
     <string name="important">مهم</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">لغو</string>
+    <string name="clear_search">پاک کردن جستجو</string>
+    <string name="selected">انتخاب‌شده</string>
+    <string name="search">جستجو</string>
+    <string name="reset">بازنشانی</string>
+    <string name="close_search">بستن جستجو</string>
+    <string name="filters">فیلترها</string>
+    <string name="refine">تصفیه</string>
+    <string name="lp_search">جستجوی زبان‌ها یا کشورها</string>
+    <string name="lp_languages">زبان‌ها</string>
+    <string name="lp_by_country">بر اساس کشور</string>
+    <string name="lp_no_match">هیچ زبانی با «%1$s» مطابقت ندارد</string>
+    <string name="lp_search_country">جستجوی کشورها</string>
 </resources>

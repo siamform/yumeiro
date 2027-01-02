@@ -240,7 +240,7 @@ internal fun UrlDialog(title: String, hint: String, examples: String?, onDismiss
             }
         },
         confirmButton = { TextButton(onClick = { if (text.isNotBlank()) onSubmit(text.trim()) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.add)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -438,7 +438,7 @@ private fun TachiyomiTab(kind: TachiyomiExtensions.Kind, nav: SourcesPageNav) {
             },
             confirmButton = { TextButton(onClick = { val sig = e.signature ?: return@TextButton; trustAsk = null
                 scope.launch { TachiyomiExtensions.trust(context, e.pkg, sig); afterChange() } }) { Text(stringResource(R.string.trust)) } },
-            dismissButton = { TextButton(onClick = { trustAsk = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { trustAsk = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 }
@@ -764,7 +764,7 @@ private fun ServerForm(kind: HomeServers.Kind, onDismiss: () -> Unit, onSaved: (
                 }
             }) { Text(if (error != null) tr(R.string.retry, "Retry") else if (kind == HomeServers.Kind.PLEX) tr(R.string.sign_in_with_plex, "Sign in with Plex") else tr(R.string.connect, "Connect")) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

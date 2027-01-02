@@ -498,7 +498,7 @@ fun ExtensionsScreen(
                     }
                 }, modifier = Modifier.testTag("extensions_confirm_delete")) { Text(stringResource(R.string.remove_2), color = ErrorColor) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     if (confirmBulkRemove) TsukiDialog(
@@ -510,7 +510,7 @@ fun ExtensionsScreen(
             TextButton(onClick = { confirmBulkRemove = false; val keys = selected; scope.launch { bulkRemove(keys) } },
                 modifier = Modifier.testTag("extensions_bulk_confirm_remove")) { Text(stringResource(R.string.remove_2), color = ErrorColor) }
         },
-        dismissButton = { TextButton(onClick = { confirmBulkRemove = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmBulkRemove = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -785,7 +785,7 @@ internal fun InputDialog(
                 onConfirm(text.trim()) { err -> busy = false; error = err }
             }, modifier = Modifier.testTag("input_dialog_confirm")) { Text(confirm) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss, modifier = Modifier.testTag("input_dialog_cancel")) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss, modifier = Modifier.testTag("input_dialog_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

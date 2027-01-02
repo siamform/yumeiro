@@ -146,11 +146,6 @@
     <string name="battery_background_usage_limits_remove_yumeiro">Bateria → Limites de utilização em segundo plano: remova o Yumeiro de Aplicações em suspensão e Aplicações em suspensão profunda</string>
     <string name="app_launch_turn_off_manage_automatically">Abertura de aplicações: desative Gerir automaticamente para o Yumeiro</string>
     <string name="in_the_box_that_opens_allow">Na janela que se abre, permita Início automático, Início secundário e Executar em segundo plano</string>
-    <string name="lp_search">Pesquisar idiomas ou países</string>
-    <string name="lp_languages">Idiomas</string>
-    <string name="lp_by_country">Por país</string>
-    <string name="lp_no_match">Nenhum idioma corresponde a “%1$s”</string>
-    <string name="lp_search_country">Pesquisar países</string>
     <string name="lp_all_languages">Todos os idiomas</string>
     <string name="lp_more_languages">Mais idiomas…</string>
     <string name="st_translate_into">Traduzir para</string>

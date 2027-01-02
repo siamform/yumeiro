@@ -121,8 +121,8 @@ internal fun PictureScope(d: PictureDraft, onRebuild: () -> Unit, onPreview: () 
             confirmReset = false
             PictureLook.resetAll(d.context); d.perTitle = false; d.preview(PictureLook.Profile())
             onRebuild(); onPreview()
-        }) { Text(stringResource(R.string.reset)) } },
-        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+        }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset)) } },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -380,6 +380,6 @@ internal fun ValueSlider(
 private fun ResetDot(enabled: Boolean, tag: String, onClick: () -> Unit) {
     val p = LocalMtPalette.current
     TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) {
-        Text(stringResource(R.string.reset), color = if (enabled) p.accent else p.textSecondary.copy(alpha = 0.4f), style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset), color = if (enabled) p.accent else p.textSecondary.copy(alpha = 0.4f), style = MaterialTheme.typography.labelMedium)
     }
 }

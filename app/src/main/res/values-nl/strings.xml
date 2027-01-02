@@ -41,7 +41,6 @@
     <string name="opening">Openen van %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Advertenties en pop-ups worden geblokkeerd.</string>
     <string name="open_anyway">Toch openen</string>
-    <string name="cancel">Annuleren</string>
     <string name="this_calendar_has_no_genres_country">Deze kalender heeft geen genres. Landschema\'s (Series › Land) hebben dit wel.</string>
     <string name="the_calendar_is_worldwide_schedules_by">De %1$s-kalender is wereldwijd. Schema\'s per land zijn voor series en films.</string>
     <string name="nothing_loaded_yet">Nog niets geladen.</string>
@@ -63,12 +62,10 @@
     <string name="updated">bijgewerkt %1$s</string>
     <string name="yumix_source">Yumix-bron</string>
     <string name="clear">Wissen</string>
-    <string name="clear_search">Zoekopdracht wissen</string>
     <string name="yumix_opens_with_these_pick_at">Yumix opent hiermee. Kies er minstens één; je kunt later altijd nog andere extensies kiezen.</string>
     <string name="use_every_extension">Alle extensies gebruiken</string>
     <string name="showing">Getoond: %1$s</string>
     <string name="default_extensions">Standaardextensies</string>
-    <string name="selected">Geselecteerd</string>
     <string name="show_all_extensions">Alle extensies tonen</string>
     <string name="titles">%1$s titels</string>
     <string name="view">Bekijken</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Je hebt het einde bereikt. Trek omlaag om te vernieuwen.</string>
     <string name="set_up">Instellen</string>
     <string name="search_only_source_find_titles_with">Alleen-zoeken bron — vind titels via de zoekfunctie</string>
-    <string name="search">Zoeken</string>
     <string name="upcoming">Binnenkort</string>
     <string name="movies_series_and_anime_in_the">Films, series en anime in de komende twee weken</string>
     <string name="extension_market">Extensiemarkt</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Alles herstellen</string>
     <string name="reset_all_picture_settings">Alle beeldinstellingen herstellen?</string>
     <string name="every_preset_picture_control_filter_setting">Alle voorinstellingen, beeldregelaars, filters en instellingen per titel worden teruggezet naar de standaardwaarden.</string>
-    <string name="reset">Herstellen</string>
     <string name="video_filter">Videofilter</string>
     <string name="up_next">Hierna</string>
     <string name="play_now">Nu afspelen</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Kanaal toevoegen</string>
     <string name="your_account">Je account</string>
     <string name="your_login_stays_on_this_phone">Je login blijft op deze telefoon.</string>
-    <string name="close_search">Zoeken sluiten</string>
     <string name="the_source_could_not_be_reached">De bron kon niet worden bereikt bij de laatste controle; de laatst bekende kopie wordt getoond.</string>
     <string name="view_on_github">Bekijken op GitHub</string>
     <string name="now_playing_2">Nu afspelend: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Installeer een manga-bron, open een titel en tik op Opslaan. Je voortgang wordt op dit apparaat bijgehouden.</string>
     <string name="add_manga_sources">Manga-bronnen toevoegen</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Filters</string>
     <string name="offline_vault">OFFLINE KLUIS</string>
     <string name="on_device_media">Media op apparaat</string>
     <string name="resume_at">Hervatten op %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Hervatten "</string>
     <string name="yes">Ja ★</string>
     <string name="reading_2">Lezen…</string>
-    <string name="refine">Verfijnen</string>
     <string name="automatic">Automatisch</string>
     <string name="phone_tablet">Telefoon &amp; tablet</string>
     <string name="your_mixes_live_here">Je mixen staan hier</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Productie</string>
     <string name="dt_network">Netwerk</string>
     <string name="dt_studio">Studio</string>
-    <string name="lp_search">Talen of landen zoeken</string>
-    <string name="lp_languages">Talen</string>
-    <string name="lp_by_country">Per land</string>
-    <string name="lp_no_match">Geen taal komt overeen met ‘%1$s’</string>
-    <string name="lp_search_country">Landen zoeken</string>
     <string name="lp_all_languages">Alle talen</string>
     <string name="lp_more_languages">Meer talen…</string>
     <string name="st_translate_into">Vertalen naar</string>

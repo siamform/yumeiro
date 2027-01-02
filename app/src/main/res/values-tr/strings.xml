@@ -41,7 +41,6 @@
     <string name="opening">%1$s açılıyor…</string>
     <string name="ads_and_pop_ups_are_blocked">Reklamlar ve açılır pencereler engellendi.</string>
     <string name="open_anyway">Yine de aç</string>
-    <string name="cancel">İptal</string>
     <string name="this_calendar_has_no_genres_country">Bu takvimde tür yok. Ülke programlarında (Diziler › Ülke) bulunur.</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$s takvimi dünya genelidir. Ülkeye göre programlar dizi ve filmler içindir.</string>
     <string name="nothing_loaded_yet">Henüz bir şey yüklenmedi.</string>
@@ -63,12 +62,10 @@
     <string name="updated">güncellendi: %1$s</string>
     <string name="yumix_source">Yumix kaynağı</string>
     <string name="clear">Temizle</string>
-    <string name="clear_search">Aramayı temizle</string>
     <string name="yumix_opens_with_these_pick_at">Yumix bunlarla açılır. En az bir tane seçin; daha sonra bu listeden istediğiniz eklentiyi seçebilirsiniz.</string>
     <string name="use_every_extension">Tüm eklentileri kullan</string>
     <string name="showing">Gösterilen: %1$s</string>
     <string name="default_extensions">Varsayılan eklentiler</string>
-    <string name="selected">Seçildi</string>
     <string name="show_all_extensions">Tüm eklentileri göster</string>
     <string name="titles">%1$s başlık</string>
     <string name="view">Görüntüle</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Sonuna ulaştınız. Yenilemek için aşağı çekin.</string>
     <string name="set_up">Kur</string>
     <string name="search_only_source_find_titles_with">Sadece arama kaynağı — içerikleri arama yaparak bulun</string>
-    <string name="search">Ara</string>
     <string name="upcoming">Yakında</string>
     <string name="movies_series_and_anime_in_the">Önümüzdeki iki hafta içindeki filmler, diziler ve animeler</string>
     <string name="extension_market">Eklenti marketi</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Tümünü sıfırla</string>
     <string name="reset_all_picture_settings">Tüm görüntü ayarları sıfırlansın mı?</string>
     <string name="every_preset_picture_control_filter_setting">Tüm ön ayarlar, görüntü kontrolleri, filtre ayarları ve içeriğe özel ayarlar varsayılana döner.</string>
-    <string name="reset">Sıfırla</string>
     <string name="video_filter">Video filtresi</string>
     <string name="up_next">Sıradaki</string>
     <string name="play_now">Şimdi oynat</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Kanal ekle</string>
     <string name="your_account">Hesabın</string>
     <string name="your_login_stays_on_this_phone">Giriş bilgileriniz bu cihazda kalır.</string>
-    <string name="close_search">Aramayı kapat</string>
     <string name="the_source_could_not_be_reached">Son kontrolde kaynağa ulaşılamadı; eldeki son çalışan kopya sunuluyor.</string>
     <string name="view_on_github">GitHub\'da görüntüle</string>
     <string name="now_playing_2">Şu an oynatılıyor: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Bir manga kaynağı yükleyin, bir başlık açın ve Kaydet\'e dokunun. Okuma ilerlemeniz bu telefonda saklanır.</string>
     <string name="add_manga_sources">Manga kaynakları ekle</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Filtreler</string>
     <string name="offline_vault">ÇEVRİMDIŞI KASA</string>
     <string name="on_device_media">Cihazdaki medya</string>
     <string name="resume_at">Şuradan devam et: %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Devam et "</string>
     <string name="yes">Evet ★</string>
     <string name="reading_2">Okunuyor…</string>
-    <string name="refine">Daralt</string>
     <string name="automatic">Otomatik</string>
     <string name="phone_tablet">Telefon ve tablet</string>
     <string name="your_mixes_live_here">Mix\'lerin burada</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Yapım</string>
     <string name="dt_network">Kanal</string>
     <string name="dt_studio">Stüdyo</string>
-    <string name="lp_search">Dil veya ülke ara</string>
-    <string name="lp_languages">Diller</string>
-    <string name="lp_by_country">Ülkeye göre</string>
-    <string name="lp_no_match">“%1$s” ile eşleşen dil yok</string>
-    <string name="lp_search_country">Ülke ara</string>
     <string name="lp_all_languages">Tüm diller</string>
     <string name="lp_more_languages">Daha fazla dil…</string>
     <string name="st_translate_into">Şu dile çevir</string>

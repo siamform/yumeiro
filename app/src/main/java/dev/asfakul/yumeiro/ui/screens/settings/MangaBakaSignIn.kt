@@ -94,6 +94,6 @@ internal fun MangaBakaSignInDialog(onDismiss: () -> Unit, onBrowser: (String) ->
                 }
             }) { Text(tr(R.string.check_and_save, "Check and save")) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }

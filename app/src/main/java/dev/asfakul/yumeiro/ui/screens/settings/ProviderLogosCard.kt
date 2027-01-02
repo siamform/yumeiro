@@ -90,6 +90,6 @@ private fun LogoOverrideDialog(onDone: () -> Unit) {
             TextButton(onClick = { ProviderLogoSettings.setOverride(context, provider.trim(), url); onDone() }, enabled = valid,
                 modifier = Modifier.testTag("logo_override_save")) { Text(tr(R.string.save, "Save")) }
         },
-        dismissButton = { TextButton(onClick = onDone) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDone) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }

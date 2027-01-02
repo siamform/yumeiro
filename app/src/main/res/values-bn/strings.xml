@@ -41,7 +41,6 @@
     <string name="opening">%1$s খোলা হচ্ছে…</string>
     <string name="ads_and_pop_ups_are_blocked">আপনার জন্য বিজ্ঞাপন ও পপ-আপ আটকানো হয়েছে।</string>
     <string name="open_anyway">তবুও খুলুন</string>
-    <string name="cancel">বাতিল</string>
     <string name="this_calendar_has_no_genres_country">এই ক্যালেন্ডারে কোনো ধরন নেই। দেশের সূচিতে (সিরিজ › দেশ) আছে।</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$s ক্যালেন্ডারটি বিশ্বজুড়ে। দেশভিত্তিক সূচি শুধু সিরিজ ও সিনেমার জন্য।</string>
     <string name="nothing_loaded_yet">এখনও কিছু লোড হয়নি।</string>
@@ -63,12 +62,10 @@
     <string name="updated">%1$s আপডেট হয়েছে</string>
     <string name="yumix_source">Yumix সোর্স</string>
     <string name="clear">মুছুন</string>
-    <string name="clear_search">খোঁজা মুছুন</string>
     <string name="yumix_opens_with_these_pick_at">Yumix এগুলো দিয়ে খোলে। অন্তত একটি বেছে নিন; পরে এই তালিকা থেকে যেকোনো এক্সটেনশন বেছে নিতে পারবেন।</string>
     <string name="use_every_extension">সব এক্সটেনশন ব্যবহার করুন</string>
     <string name="showing">দেখানো হচ্ছে: %1$s</string>
     <string name="default_extensions">ডিফল্ট এক্সটেনশন</string>
-    <string name="selected">বাছাই করা</string>
     <string name="show_all_extensions">সব এক্সটেনশন দেখান</string>
     <string name="titles">%1$sটি টাইটেল</string>
     <string name="view">দেখুন</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">আপনি শেষে পৌঁছেছেন। রিফ্রেশ করতে নিচে টানুন।</string>
     <string name="set_up">সেট আপ</string>
     <string name="search_only_source_find_titles_with">শুধু খোঁজার সোর্স — খুঁজে টাইটেল বের করুন</string>
-    <string name="search">খুঁজুন</string>
     <string name="upcoming">আসন্ন</string>
     <string name="movies_series_and_anime_in_the">আগামী দুই সপ্তাহের সিনেমা, সিরিজ ও অ্যানিমে</string>
     <string name="extension_market">এক্সটেনশন মার্কেট</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">সব রিসেট করুন</string>
     <string name="reset_all_picture_settings">ছবির সব সেটিংস রিসেট করবেন?</string>
     <string name="every_preset_picture_control_filter_setting">সব প্রিসেট, ছবির নিয়ন্ত্রণ, ফিল্টার ও টাইটেলভিত্তিক সেটিং ডিফল্টে ফিরে যাবে।</string>
-    <string name="reset">রিসেট</string>
     <string name="video_filter">ভিডিও ফিল্টার</string>
     <string name="up_next">এরপর</string>
     <string name="play_now">এখনই চালান</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">চ্যানেল যোগ করুন</string>
     <string name="your_account">আপনার অ্যাকাউন্ট</string>
     <string name="your_login_stays_on_this_phone">আপনার লগইন এই ফোনেই থাকে।</string>
-    <string name="close_search">খোঁজা বন্ধ করুন</string>
     <string name="the_source_could_not_be_reached">শেষ যাচাইয়ে সোর্সে পৌঁছানো যায়নি; শেষ ভালো কপিটি দেওয়া হচ্ছে।</string>
     <string name="view_on_github">GitHub-এ দেখুন</string>
     <string name="now_playing_2">এখন চলছে: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">একটি মাঙ্গা সোর্স ইনস্টল করুন, একটি টাইটেল খুলে সংরক্ষণ ট্যাপ করুন। পড়ার অগ্রগতি এই ফোনে থাকে।</string>
     <string name="add_manga_sources">মাঙ্গা সোর্স যোগ করুন</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">ফিল্টার</string>
     <string name="offline_vault">অফলাইন ভল্ট</string>
     <string name="on_device_media">ডিভাইসের মিডিয়া</string>
     <string name="resume_at">%1$s থেকে আবার চালান (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"আবার চালান "</string>
     <string name="yes">হ্যাঁ ★</string>
     <string name="reading_2">পড়া হচ্ছে…</string>
-    <string name="refine">আরও নির্দিষ্ট করুন</string>
     <string name="automatic">স্বয়ংক্রিয়</string>
     <string name="phone_tablet">ফোন ও ট্যাবলেট</string>
     <string name="your_mixes_live_here">আপনার মিক্সগুলো এখানে থাকে</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">প্রোডাকশন</string>
     <string name="dt_network">নেটওয়ার্ক</string>
     <string name="dt_studio">স্টুডিও</string>
-    <string name="lp_search">ভাষা বা দেশ খুঁজুন</string>
-    <string name="lp_languages">ভাষা</string>
-    <string name="lp_by_country">দেশ অনুযায়ী</string>
-    <string name="lp_no_match">“%1$s”-এর সাথে কোনো ভাষা মেলেনি</string>
-    <string name="lp_search_country">দেশ খুঁজুন</string>
     <string name="lp_all_languages">সব ভাষা</string>
     <string name="lp_more_languages">আরও ভাষা…</string>
     <string name="st_translate_into">অনুবাদ করুন</string>

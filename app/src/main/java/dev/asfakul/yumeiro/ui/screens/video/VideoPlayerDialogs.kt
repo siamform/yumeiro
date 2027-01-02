@@ -715,7 +715,7 @@ fun SubtitleOptionsDialog(
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                             modifier = Modifier.weight(1f).testTag("subtitle_delay_reset")
                         ) {
-                            Text(stringResource(R.string.reset), fontSize = 11.sp, color = SpotifyGreen, maxLines = 1, softWrap = false)
+                            Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset), fontSize = 11.sp, color = SpotifyGreen, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = { onAdjustDelay(subtitleDelayMs + 250L) },
@@ -1152,7 +1152,7 @@ private fun QualityRow(label: String, sub: String?, isSelected: Boolean, enabled
             Text(label, color = when { isSelected -> SpotifyGreen; enabled -> TextPrimary; else -> TextSecondary }, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
-        if (isSelected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected), tint = SpotifyGreen, modifier = Modifier.size(20.dp))
+        if (isSelected) Icon(Icons.Default.Check, contentDescription = stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -1216,7 +1216,7 @@ private fun AspectZoomRow(scale: Float, onZoom: (Int) -> Unit) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.bigger_picture), tint = if (atMax) TextSecondary else TextPrimary)
             }
             TextButton(onClick = { onZoom(0) }, enabled = !atMin, modifier = Modifier.testTag("aspect_zoom_reset"),
-                colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text(stringResource(R.string.reset)) }
+                colors = ButtonDefaults.textButtonColors(contentColor = SpotifyGreen)) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset)) }
         }
     }
 }

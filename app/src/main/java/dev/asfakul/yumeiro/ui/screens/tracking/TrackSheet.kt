@@ -289,7 +289,7 @@ private fun TrackerSearch(s: Service, title: String, manga: Boolean, novel: Bool
             }
         }
     }
-    TextButton(onClick = onCancel, modifier = Modifier.testTag("track_search_cancel_$tag")) { Text(tr(R.string.cancel, "Cancel")) }
+    TextButton(onClick = onCancel, modifier = Modifier.testTag("track_search_cancel_$tag")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

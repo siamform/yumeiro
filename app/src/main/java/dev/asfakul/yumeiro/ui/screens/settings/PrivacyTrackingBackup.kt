@@ -222,7 +222,7 @@ private fun RefractKeyDialog(onDismiss: () -> Unit, onLinked: (String) -> Unit) 
                 }
             }) { Text(tr(R.string.check_and_save, "Check and save")) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -264,7 +264,7 @@ internal fun SubDlKeyDialog(onDismiss: () -> Unit, onLinked: (String) -> Unit) {
                 }
             }) { Text(if (error != null) "Try again" else tr(R.string.check_and_save, "Check and save")) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -483,7 +483,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                     if (text.isNotBlank()) AppMessages.success(context, tr(R.string.saved_now_tap_sign_in, "Saved. Now tap Sign in"))
                 }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { editId = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { editId = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     if (kitsuForm) {
@@ -520,7 +520,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                     }
                 }) { Text(if (error != null) tr(R.string.retry, "Retry") else tr(R.string.sign_in, "Sign in")) }
             },
-            dismissButton = { TextButton(enabled = !busy, onClick = { kitsuForm = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(enabled = !busy, onClick = { kitsuForm = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     if (mangabakaForm) MangaBakaSignInDialog(onDismiss = { mangabakaForm = false }, onBrowser = { url -> mangabakaForm = false; open(url) }) { name ->
@@ -555,7 +555,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                 OnlineSettings.setSecret(context, "trakt_secret", secret.trim().ifBlank { null })
                 traktKeys = false; refresh++
             }) { Text(stringResource(R.string.save)) } },
-            dismissButton = { TextButton(onClick = { traktKeys = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { traktKeys = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     if (simklKeys) {
@@ -573,7 +573,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                 OnlineSettings.setSecret(context, "simkl_client", id.trim().ifBlank { null })
                 simklKeys = false; refresh++
             }) { Text(stringResource(R.string.save)) } },
-            dismissButton = { TextButton(onClick = { simklKeys = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { simklKeys = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     simklCode?.let { c ->
@@ -592,7 +592,7 @@ fun TrackingScreen(onBack: () -> Unit) {
                 LinearProgressIndicator(color = SpotifyGreen, trackColor = GlassFill, modifier = Modifier.fillMaxWidth())
             } },
             confirmButton = { TextButton(onClick = { open(url) }) { Text(stringResource(R.string.open_last_fm)) } },
-            dismissButton = { TextButton(onClick = { lastfmJob?.cancel(); lastfmUrl = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { lastfmJob?.cancel(); lastfmUrl = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     traktCode?.let { c ->

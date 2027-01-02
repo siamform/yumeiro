@@ -29,4 +29,15 @@
     <string name="needs_the_internet_these_still_work">%1$s-এর জন্য ইন্টারনেট প্রয়োজন। এগুলো এখনও কাজ করবে:</string>
     <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
     <string name="done">হয়ে গেছে</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">বাতিল করুন</string>
+    <string name="clear_search">সার্চ ক্লিয়ার করুন</string>
+    <string name="selected">সিলেক্ট করা</string>
+    <string name="search">সার্চ</string>
+    <string name="close_search">সার্চ বন্ধ করুন</string>
+    <string name="lp_search">ভাষা বা দেশ খুঁজুন</string>
+    <string name="lp_languages">ভাষা</string>
+    <string name="lp_by_country">দেশ অনুযায়ী</string>
+    <string name="lp_no_match">“%1$s”-এর সাথে কোনো ভাষা মেলেনি</string>
+    <string name="lp_search_country">দেশ খুঁজুন</string>
 </resources>

@@ -322,7 +322,7 @@ private fun Composer(input: String, onInput: (String) -> Unit, cat: MediaCategor
                 dev.asfakul.yumeiro.ui.components.YuMenu(menu, { menu = false }, modifier = Modifier.testTag("assistant_cat_menu")) {
                     CHAT_CATEGORIES.forEach { c ->
                         dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(c?.label ?: tr(R.string.everything, "Everything"), fontWeight = if (c == cat) FontWeight.SemiBold else FontWeight.Normal) },
-                            onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
+                            onClick = { onCategory(c); menu = false }, trailingIcon = { if (c == cat) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) },
                             modifier = Modifier.testTag("assistant_cat_${c?.code ?: "all"}"))
                     }
                 }

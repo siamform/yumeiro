@@ -95,7 +95,7 @@ internal fun PopupAskDialog(host: String, onOnce: () -> Unit, onAlways: () -> Un
                 FilledTonalButton(onClick = onBlock, modifier = Modifier.fillMaxWidth().testTag("popup_ask_block")) { Text(stringResource(R.string.ws_popup_add_block)) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("popup_ask_cancel")) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("popup_ask_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -386,6 +386,6 @@ internal fun UserAgentDialog(onDismiss: () -> Unit) {
                 Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }

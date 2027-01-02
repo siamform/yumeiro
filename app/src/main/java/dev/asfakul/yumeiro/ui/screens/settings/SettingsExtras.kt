@@ -331,7 +331,7 @@ private fun SmoothnessSection() {
                 color = TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("fluid_jank"),
             )
         }
-        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(R.string.reset, "Reset"), color = SpotifyGreen) }
+        androidx.compose.material3.TextButton(onClick = { m.resetJank() }, modifier = Modifier.testTag("fluid_jank_reset")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.reset, "Reset"), color = SpotifyGreen) }
     }
     if (dev.asfakul.yumeiro.BuildConfig.DEBUG) PerfModeRow()
 }

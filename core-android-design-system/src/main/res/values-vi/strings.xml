@@ -123,4 +123,18 @@
     <string name="heads_up">Lưu ý</string>
     <string name="cant_be_undone">Không thể hoàn tác</string>
     <string name="important">Quan trọng</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">Hủy</string>
+    <string name="clear_search">Xóa tìm kiếm</string>
+    <string name="selected">Đã chọn</string>
+    <string name="search">Tìm kiếm</string>
+    <string name="reset">Đặt lại</string>
+    <string name="close_search">Đóng tìm kiếm</string>
+    <string name="filters">Bộ lọc</string>
+    <string name="refine">Tinh chỉnh</string>
+    <string name="lp_search">Tìm ngôn ngữ hoặc quốc gia</string>
+    <string name="lp_languages">Ngôn ngữ</string>
+    <string name="lp_by_country">Theo quốc gia</string>
+    <string name="lp_no_match">Không có ngôn ngữ nào khớp với “%1$s”</string>
+    <string name="lp_search_country">Tìm quốc gia</string>
 </resources>

@@ -1057,7 +1057,7 @@ private fun SearchOnlyCard(name: String, onSearch: () -> Unit) {
                 Text(name, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(stringResource(R.string.search_only_source_find_titles_with), color = TextSecondary, fontSize = 12.sp)
             }
-            TextButton(onClick = onSearch) { Text(stringResource(R.string.search), color = SpotifyGreen) }
+            TextButton(onClick = onSearch) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.search), color = SpotifyGreen) }
         }
     }
 }

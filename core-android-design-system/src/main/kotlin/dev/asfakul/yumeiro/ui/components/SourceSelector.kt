@@ -6,7 +6,7 @@
 package dev.asfakul.yumeiro.ui.components
 
 import androidx.compose.ui.res.stringResource
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable

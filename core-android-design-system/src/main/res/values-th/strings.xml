@@ -123,4 +123,18 @@
     <string name="heads_up">ข้อควรทราบ</string>
     <string name="cant_be_undone">ไม่สามารถเลิกทำได้</string>
     <string name="important">สำคัญ</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">ยกเลิก</string>
+    <string name="clear_search">ล้างการค้นหา</string>
+    <string name="selected">เลือกแล้ว</string>
+    <string name="search">ค้นหา</string>
+    <string name="reset">รีเซ็ต</string>
+    <string name="close_search">ปิดการค้นหา</string>
+    <string name="filters">ตัวกรอง</string>
+    <string name="refine">ปรับแต่ง</string>
+    <string name="lp_search">ค้นหาภาษาหรือประเทศ</string>
+    <string name="lp_languages">ภาษา</string>
+    <string name="lp_by_country">ตามประเทศ</string>
+    <string name="lp_no_match">ไม่มีภาษาที่ตรงกับ “%1$s”</string>
+    <string name="lp_search_country">ค้นหาประเทศ</string>
 </resources>

@@ -185,7 +185,7 @@ private fun PrefDialog(p: Preference, onDone: () -> Unit) {
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = onDone) { Text(tr(R.string.cancel, "Cancel")) } })
+                confirmButton = { TextButton(onClick = onDone) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } })
         }
         is MultiSelectListPreference -> {
             val labels = p.entries.orEmpty().map { it.toString() }
@@ -204,7 +204,7 @@ private fun PrefDialog(p: Preference, onDone: () -> Unit) {
                         }
                     }
                 },
-                dismissButton = { TextButton(onClick = onDone) { Text(tr(R.string.cancel, "Cancel")) } },
+                dismissButton = { TextButton(onClick = onDone) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
                 confirmButton = { TextButton(onClick = { p.offer(picked, context) { p.values = it }; onDone() }, modifier = Modifier.testTag("sst_ok")) { Text(tr(R.string.save, "Save")) } })
         }
         is EditTextPreference -> {
@@ -216,7 +216,7 @@ private fun PrefDialog(p: Preference, onDone: () -> Unit) {
                         OutlinedTextField(text, { text = it.take(2000) }, singleLine = false, maxLines = 4, modifier = Modifier.fillMaxWidth().testTag("sst_text"))
                     }
                 },
-                dismissButton = { TextButton(onClick = onDone) { Text(tr(R.string.cancel, "Cancel")) } },
+                dismissButton = { TextButton(onClick = onDone) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
                 confirmButton = { TextButton(onClick = { p.offer(text, context) { p.text = it }; onDone() }, modifier = Modifier.testTag("sst_ok")) { Text(tr(R.string.save, "Save")) } })
         }
         else -> androidx.compose.runtime.LaunchedEffect(p) { onDone() }

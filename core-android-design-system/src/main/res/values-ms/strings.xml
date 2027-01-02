@@ -123,4 +123,18 @@
     <string name="heads_up">Perhatian</string>
     <string name="cant_be_undone">Tidak boleh diuduh</string>
     <string name="important">Penting</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">Batal</string>
+    <string name="clear_search">Kosongkan carian</string>
+    <string name="selected">Dipilih</string>
+    <string name="search">Cari</string>
+    <string name="reset">Set semula</string>
+    <string name="close_search">Tutup carian</string>
+    <string name="filters">Penapis</string>
+    <string name="refine">Perhalusi</string>
+    <string name="lp_search">Cari bahasa atau negara</string>
+    <string name="lp_languages">Bahasa</string>
+    <string name="lp_by_country">Mengikut negara</string>
+    <string name="lp_no_match">Tiada bahasa yang sepadan dengan “%1$s”</string>
+    <string name="lp_search_country">Cari negara</string>
 </resources>

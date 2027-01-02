@@ -64,7 +64,7 @@ internal fun TlStyleDialog(start: MangaTlStyle.Style, dst: String, onApply: (Man
     dev.asfakul.yumeiro.ui.components.TsukiDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = { onApply(st) }, modifier = Modifier.testTag("tl_style_apply")) { Text(tr(R.string.sfx_apply, "Apply")) } },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("tl_style_cancel")) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("tl_style_cancel")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
         title = { Text(tr(R.string.mtl_text_style, "Text style")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).testTag("tl_style_sheet")) {

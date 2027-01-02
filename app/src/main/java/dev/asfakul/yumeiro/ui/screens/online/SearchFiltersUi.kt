@@ -171,7 +171,7 @@ internal fun SearchFiltersSheet(current: SearchFilters, extensions: List<String>
     dev.asfakul.yumeiro.ui.components.YuSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dragHandle = sheetDragHandle(), modifier = Modifier.testTag("sf_sheet")) {
         Column(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 8.dp).testTag("sf_sheet_list")) {
-                Text(stringResource(R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 if (mangaOnly) Text(stringResource(R.string.sf_manga_note), color = TextTertiary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).testTag("sf_manga_note"))
                 // R31c item 9: the Individual / Combined row and the order of sources left the results page for here.
                 if (view) ViewSection()
@@ -443,7 +443,7 @@ internal fun CatalogueBrowse(state: CatalogueState, onOpenTitle: (OnlineItem) ->
                 Column(Modifier.fillMaxWidth()) {
                     CatalogueNotes(r)
                     StateMessage(Icons.Default.SearchOff, stringResource(R.string.sf_none), stringResource(R.string.sf_none_hint),
-                        primary = stringResource(R.string.filters) to onOpenFilters, testTag = "sf_browse_empty")
+                        primary = stringResource(dev.asfakul.yumeiro.designsystem.R.string.filters) to onOpenFilters, testTag = "sf_browse_empty")
                 }
                 return
             }

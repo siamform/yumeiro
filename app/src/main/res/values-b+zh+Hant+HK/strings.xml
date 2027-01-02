@@ -15,11 +15,6 @@
     <string name="sites_that_asked_to_confirm_youre">要求確認你是真人的網站。每個網站僅詢問一次；Yumeiro 會重複使用驗證結果，若你關閉檢查，該視窗會暫時不再出現。</string>
     <string name="extensions_are_third_party_code_found">擴充功能是自動尋得的第三方代碼。Yumeiro 不代管或審核其內容，且絕不繞過 DRM 或登入。請僅安裝你信任且獲得授權觀看的內容。</string>
     <string name="checks_run_on_your_phone_and">檢查是在您的裝置與網絡上進行。若您所在地點封鎖了該網站，來源可能會在其他地方正常但在這裡失效。</string>
-    <string name="lp_search">搜尋語言或國家/地區</string>
-    <string name="lp_languages">語言</string>
-    <string name="lp_by_country">按國家/地區</string>
-    <string name="lp_no_match">沒有符合「%1$s」的語言</string>
-    <string name="lp_search_country">搜尋國家/地區</string>
     <string name="lp_all_languages">所有語言</string>
     <string name="lp_more_languages">更多語言…</string>
     <string name="st_translate_into">翻譯成</string>

@@ -123,4 +123,18 @@
     <string name="heads_up">提示</string>
     <string name="cant_be_undone">此操作无法撤销</string>
     <string name="important">重要</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">取消</string>
+    <string name="clear_search">清除搜索记录</string>
+    <string name="selected">已选择</string>
+    <string name="search">搜索</string>
+    <string name="reset">重置</string>
+    <string name="close_search">关闭搜索</string>
+    <string name="filters">筛选</string>
+    <string name="refine">精炼</string>
+    <string name="lp_search">搜索语言或国家/地区</string>
+    <string name="lp_languages">语言</string>
+    <string name="lp_by_country">按国家/地区</string>
+    <string name="lp_no_match">没有与“%1$s”匹配的语言</string>
+    <string name="lp_search_country">搜索国家/地区</string>
 </resources>

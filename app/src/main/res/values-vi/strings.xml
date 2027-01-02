@@ -41,7 +41,6 @@
     <string name="opening">Đang mở %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Đã chặn quảng cáo và cửa sổポップアップ bật lên cho bạn.</string>
     <string name="open_anyway">Vẫn mở</string>
-    <string name="cancel">Hủy</string>
     <string name="this_calendar_has_no_genres_country">Lịch này không có thể loại. Lịch theo quốc gia (Loạt phim › Quốc gia) thì có.</string>
     <string name="the_calendar_is_worldwide_schedules_by">Lịch %1$s áp dụng trên toàn thế giới. Lịch theo quốc gia dành cho phim bộ và phim lẻ.</string>
     <string name="nothing_loaded_yet">Chưa có nội dung nào được tải.</string>
@@ -63,12 +62,10 @@
     <string name="updated">đã cập nhật %1$s</string>
     <string name="yumix_source">Nguồn Yumix</string>
     <string name="clear">Xóa</string>
-    <string name="clear_search">Xóa tìm kiếm</string>
     <string name="yumix_opens_with_these_pick_at">Yumix mở với các mục này. Hãy chọn ít nhất một; bạn vẫn có thể chọn bất kỳ tiện ích nào từ danh sách này sau.</string>
     <string name="use_every_extension">Sử dụng mọi tiện ích mở rộng</string>
     <string name="showing">Đang hiển thị: %1$s</string>
     <string name="default_extensions">Tiện ích mở rộng mặc định</string>
-    <string name="selected">Đã chọn</string>
     <string name="show_all_extensions">Hiển thị tất cả tiện ích mở rộng</string>
     <string name="titles">%1$s tiêu đề</string>
     <string name="view">Xem</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Bạn đã đến cuối trang. Kéo xuống để làm mới.</string>
     <string name="set_up">Thiết lập</string>
     <string name="search_only_source_find_titles_with">Nguồn chỉ tìm kiếm — tìm tiêu đề bằng cách tìm kiếm</string>
-    <string name="search">Tìm kiếm</string>
     <string name="upcoming">Sắp ra mắt</string>
     <string name="movies_series_and_anime_in_the">Phim lẻ, phim bộ và anime trong hai tuần tới</string>
     <string name="extension_market">Chợ tiện ích mở rộng</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Đặt lại tất cả</string>
     <string name="reset_all_picture_settings">Đặt lại tất cả cài đặt hình ảnh?</string>
     <string name="every_preset_picture_control_filter_setting">Mọi cài đặt sẵn, điều khiển hình ảnh, cài đặt bộ lọc và cài đặt theo từng tiêu đề sẽ quay về mặc định.</string>
-    <string name="reset">Đặt lại</string>
     <string name="video_filter">Bộ lọc video</string>
     <string name="up_next">Tiếp theo</string>
     <string name="play_now">Phát ngay</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Thêm kênh</string>
     <string name="your_account">Tài khoản của bạn</string>
     <string name="your_login_stays_on_this_phone">Thông tin đăng nhập của bạn được giữ trên điện thoại này.</string>
-    <string name="close_search">Đóng tìm kiếm</string>
     <string name="the_source_could_not_be_reached">Không thể kết nối với nguồn trong lần kiểm tra trước; bản sao tốt gần nhất được cung cấp.</string>
     <string name="view_on_github">Xem trên GitHub</string>
     <string name="now_playing_2">Đang phát: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Cài đặt nguồn manga, mở một tựa đề và nhấn Lưu. Tiến độ đọc được lưu trên điện thoại này.</string>
     <string name="add_manga_sources">Thêm nguồn manga</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Bộ lọc</string>
     <string name="offline_vault">KHO LƯU TRỮ NGOẠI TUYẾN</string>
     <string name="on_device_media">Phương tiện trên thiết bị</string>
     <string name="resume_at">Tiếp tục tại %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Tiếp tục "</string>
     <string name="yes">Có ★</string>
     <string name="reading_2">Đang đọc…</string>
-    <string name="refine">Tinh chỉnh</string>
     <string name="automatic">Tự động</string>
     <string name="phone_tablet">Điện thoại &amp; máy tính bảng</string>
     <string name="your_mixes_live_here">Bản mix của bạn ở đây</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Sản xuất</string>
     <string name="dt_network">Đài phát sóng</string>
     <string name="dt_studio">Studio</string>
-    <string name="lp_search">Tìm ngôn ngữ hoặc quốc gia</string>
-    <string name="lp_languages">Ngôn ngữ</string>
-    <string name="lp_by_country">Theo quốc gia</string>
-    <string name="lp_no_match">Không có ngôn ngữ nào khớp với “%1$s”</string>
-    <string name="lp_search_country">Tìm quốc gia</string>
     <string name="lp_all_languages">Tất cả ngôn ngữ</string>
     <string name="lp_more_languages">Thêm ngôn ngữ…</string>
     <string name="st_translate_into">Dịch sang</string>

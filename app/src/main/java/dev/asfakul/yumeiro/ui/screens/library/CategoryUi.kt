@@ -142,7 +142,7 @@ private fun CategoryNameDialog(title: String, initial: String, problem: (String)
                 Text(tr(R.string.save, "Save"), color = if (p == null) SpotifyGreen else TextTertiary, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), color = TextSecondary) } },
     )
 }
 
@@ -208,7 +208,7 @@ internal fun CategoryEditSheet(domain: Domain, onDismiss: () -> Unit) {
             title = { Text(tr(R.string.r44_cat_remove_q, "Remove “%1\$s” from the tabs?", name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary) },
             text = { Text(tr(R.string.r44_cat_remove_note, "Its titles stay in your library. You can bring it back here."), color = TextSecondary) },
             confirmButton = { TextButton(onClick = { LibraryCategories.Store.update(context, domain) { it.removeTab(id) }; removing = null }, modifier = Modifier.testTag("lib_cat_remove_ok")) { Text(tr(R.string.r44_cat_remove, "Remove"), color = SpotifyGreen, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), color = TextSecondary) } },
         )
     }
     deleting?.let { c ->
@@ -217,7 +217,7 @@ internal fun CategoryEditSheet(domain: Domain, onDismiss: () -> Unit) {
             title = { Text(tr(R.string.lc_delete_q, "Delete “%1\$s”?", label(c)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimary) },
             text = { Text(tr(R.string.lc_delete_note, "Its titles stay in your library."), color = TextSecondary) },
             confirmButton = { TextButton(onClick = { LibraryCategories.Store.update(context, domain) { it.removeTab(c.id) }; deleting = null }, modifier = Modifier.testTag("lib_cat_delete_ok")) { Text(tr(R.string.delete, "Delete"), color = SpotifyGreen, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), color = TextSecondary) } },
             tone = dev.asfakul.yumeiro.ui.components.DialogTone.DANGER,
         )
     }

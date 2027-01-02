@@ -123,4 +123,18 @@
     <string name="heads_up">Dikkat</string>
     <string name="cant_be_undone">Geri alınamaz</string>
     <string name="important">Önemli</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">İptal</string>
+    <string name="clear_search">Aramayı temizle</string>
+    <string name="selected">Seçildi</string>
+    <string name="search">Ara</string>
+    <string name="reset">Sıfırla</string>
+    <string name="close_search">Aramayı kapat</string>
+    <string name="filters">Filtreler</string>
+    <string name="refine">Daralt</string>
+    <string name="lp_search">Dil veya ülke ara</string>
+    <string name="lp_languages">Diller</string>
+    <string name="lp_by_country">Ülkeye göre</string>
+    <string name="lp_no_match">“%1$s” ile eşleşen dil yok</string>
+    <string name="lp_search_country">Ülke ara</string>
 </resources>

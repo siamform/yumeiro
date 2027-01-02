@@ -124,7 +124,7 @@ fun ShortsProvidersSheet(onDismiss: () -> Unit) {
             var query by remember { mutableStateOf("") }
             val addableAll = all.filterNot { it in s.members }
             if (s.members.size + addableAll.size > SEARCH_FROM) OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
-                label = { Text(tr(R.string.search, "Search")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("shorts_search"))
+                label = { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search")) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("shorts_search"))
             val label: (String) -> String = { id -> nameOf(id) + " " + (if (id.startsWith("rest:")) "" else dev.asfakul.yumeiro.online.ExtensionLabels.repoOfName(id).orEmpty()) }
 
             Heading(tr(R.string.shorts_in_shorts, "In Shorts"))

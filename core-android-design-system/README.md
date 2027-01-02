@@ -64,6 +64,9 @@ setter). The components that need app resources, settings or features stay in th
   `onOpened` / `onClosed` (r48: extension message cards wait while a sheet is open). Their 7 words in every language
   (`close`, `see_all`, `done`, `cant_be_undone`, `good_to_know`, `heads_up`, `important`); the app's screens show the
   first three through `dev.asfakul.yumeiro.designsystem.R.string`.
+- P2-23c-3: `YuSearch`, `SourceSelector` and `LanguagePicker` (they open the sheet) with their 13 words (`cancel`,
+  `search`, `reset`, `selected`, `filters`, `clear_search`, `close_search`, `refine` and the five `lp_*`); the app's
+  screens show the first seven through `dev.asfakul.yumeiro.designsystem.R.string`.
 
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`

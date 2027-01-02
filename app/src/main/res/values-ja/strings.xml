@@ -41,7 +41,6 @@
     <string name="opening">%1$sを開いています…</string>
     <string name="ads_and_pop_ups_are_blocked">広告とポップアップはブロックされています。</string>
     <string name="open_anyway">強制的に開く</string>
-    <string name="cancel">キャンセル</string>
     <string name="this_calendar_has_no_genres_country">このカレンダーにはジャンルがありません。国別スケジュール（シリーズ › 国）をご利用ください。</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$sのカレンダーは世界共通です。国別のスケジュールはシリーズと映画が対象です。</string>
     <string name="nothing_loaded_yet">まだ何も読み込まれていません。</string>
@@ -63,12 +62,10 @@
     <string name="updated">%1$sに更新</string>
     <string name="yumix_source">Yumixソース</string>
     <string name="clear">クリア</string>
-    <string name="clear_search">検索履歴をクリア</string>
     <string name="yumix_opens_with_these_pick_at">Yumixはこれらで起動します。少なくとも1つ選択してください。後からリスト内の他の拡張機能を追加することも可能です。</string>
     <string name="use_every_extension">すべての拡張機能を使用</string>
     <string name="showing">表示中: %1$s</string>
     <string name="default_extensions">デフォルトの拡張機能</string>
-    <string name="selected">選択済み</string>
     <string name="show_all_extensions">すべての拡張機能を表示</string>
     <string name="titles">%1$s件のタイトル</string>
     <string name="view">表示</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">最後まで読み込みました。引っ張って更新してください。</string>
     <string name="set_up">設定</string>
     <string name="search_only_source_find_titles_with">検索専用ソース — 検索からタイトルを探す</string>
-    <string name="search">検索</string>
     <string name="upcoming">近日公開</string>
     <string name="movies_series_and_anime_in_the">今後2週間の映画、シリーズ、アニメ</string>
     <string name="extension_market">拡張機能マーケット</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">すべてリセット</string>
     <string name="reset_all_picture_settings">すべての画質設定をリセットしますか？</string>
     <string name="every_preset_picture_control_filter_setting">すべてのプリセット、画質コントロール、フィルター設定、およびタイトルごとの設定がデフォルトに戻ります。</string>
-    <string name="reset">リセット</string>
     <string name="video_filter">動画フィルター</string>
     <string name="up_next">次の一覧</string>
     <string name="play_now">今すぐ再生</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">チャンネルを追加</string>
     <string name="your_account">アカウント</string>
     <string name="your_login_stays_on_this_phone">ログイン情報は本機にのみ保存されます。</string>
-    <string name="close_search">検索を閉じる</string>
     <string name="the_source_could_not_be_reached">前回のチェック時にソースに接続できませんでした。最後に取得できたコピーを表示します。</string>
     <string name="view_on_github">GitHubで表示</string>
     <string name="now_playing_2">再生中: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">マンガソースをインストールし、タイトルを開いて「保存」をタップします。読書の進行状況はこのスマートフォンに保存されます。</string>
     <string name="add_manga_sources">マンガソースを追加</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">フィルター</string>
     <string name="offline_vault">オフライン保管庫</string>
     <string name="on_device_media">デバイス内のメディア</string>
     <string name="resume_at">%1$s から再開 (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"再開"</string>
     <string name="yes">はい ★</string>
     <string name="reading_2">読み込み中...</string>
-    <string name="refine">絞り込み</string>
     <string name="automatic">自動</string>
     <string name="phone_tablet">スマートフォン &amp; タブレット</string>
     <string name="your_mixes_live_here">あなたのミックスはこちら</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">制作</string>
     <string name="dt_network">放送局</string>
     <string name="dt_studio">スタジオ</string>
-    <string name="lp_search">言語または国を検索</string>
-    <string name="lp_languages">言語</string>
-    <string name="lp_by_country">国別</string>
-    <string name="lp_no_match">「%1$s」に一致する言語はありません</string>
-    <string name="lp_search_country">国を検索</string>
     <string name="lp_all_languages">すべての言語</string>
     <string name="lp_more_languages">その他の言語…</string>
     <string name="st_translate_into">翻訳先</string>

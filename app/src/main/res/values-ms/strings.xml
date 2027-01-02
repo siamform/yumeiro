@@ -41,7 +41,6 @@
     <string name="opening">Membuka %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Iklan dan pop timbul disekat untuk anda.</string>
     <string name="open_anyway">Buka juga</string>
-    <string name="cancel">Batal</string>
     <string name="this_calendar_has_no_genres_country">Kalendar ini tiada genre. Jadual mengikut negara (Siri › Negara) ada.</string>
     <string name="the_calendar_is_worldwide_schedules_by">Kalendar %1$s adalah seluruh dunia. Jadual mengikut negara adalah untuk siri dan filem.</string>
     <string name="nothing_loaded_yet">Tiada apa yang dimuatkan lagi.</string>
@@ -63,12 +62,10 @@
     <string name="updated">dikemas kini %1$s</string>
     <string name="yumix_source">Sumber Yumix</string>
     <string name="clear">Kosongkan</string>
-    <string name="clear_search">Kosongkan carian</string>
     <string name="yumix_opens_with_these_pick_at">Yumix dibuka dengan ini. Pilih sekurang-kurangnya satu; anda masih boleh memilih mana-mana sambungan daripada senarai ini kemudian.</string>
     <string name="use_every_extension">Gunakan setiap sambungan</string>
     <string name="showing">Menunjukkan: %1$s</string>
     <string name="default_extensions">Sambungan lalai</string>
-    <string name="selected">Dipilih</string>
     <string name="show_all_extensions">Tunjukkan semua sambungan</string>
     <string name="titles">%1$s tajuk</string>
     <string name="view">Lihat</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Anda telah sampai ke penghujung. Tarik ke bawah untuk muat semula.</string>
     <string name="set_up">Persediaan</string>
     <string name="search_only_source_find_titles_with">Sumber carian sahaja — cari tajuk dengan carian</string>
-    <string name="search">Cari</string>
     <string name="upcoming">Akan datang</string>
     <string name="movies_series_and_anime_in_the">Filem, siri dan anime dalam dua minggu seterusnya</string>
     <string name="extension_market">Pasaran sambungan</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Set semula semua</string>
     <string name="reset_all_picture_settings">Set semula semua tetapan gambar?</string>
     <string name="every_preset_picture_control_filter_setting">Setiap pratetap, kawalan gambar, tetapan penapis dan tetapan setiap tajuk kembali kepada lalai.</string>
-    <string name="reset">Set semula</string>
     <string name="video_filter">Penapis video</string>
     <string name="up_next">Seterusnya</string>
     <string name="play_now">Main sekarang</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Tambah saluran</string>
     <string name="your_account">Akaun anda</string>
     <string name="your_login_stays_on_this_phone">Log masuk anda kekal pada telefon ini.</string>
-    <string name="close_search">Tutup carian</string>
     <string name="the_source_could_not_be_reached">Sumber tidak dapat dihubungi pada semakan terakhir; salinan baik terakhir ditawarkan.</string>
     <string name="view_on_github">Lihat di GitHub</string>
     <string name="now_playing_2">Sedang dimainkan: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Pasang sumber manga, buka tajuk dan ketik Simpan. Kemajuan bacaan disimpan pada telefon ini.</string>
     <string name="add_manga_sources">Tambah sumber manga</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Penapis</string>
     <string name="offline_vault">VAULT LUAR TALIAN</string>
     <string name="on_device_media">Media pada peranti</string>
     <string name="resume_at">Sambung pada %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Sambung "</string>
     <string name="yes">Ya ★</string>
     <string name="reading_2">Membaca…</string>
-    <string name="refine">Perhalusi</string>
     <string name="automatic">Automatik</string>
     <string name="phone_tablet">Telefon &amp; tablet</string>
     <string name="your_mixes_live_here">Campuran anda di sini</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Penerbitan</string>
     <string name="dt_network">Rangkaian</string>
     <string name="dt_studio">Studio</string>
-    <string name="lp_search">Cari bahasa atau negara</string>
-    <string name="lp_languages">Bahasa</string>
-    <string name="lp_by_country">Mengikut negara</string>
-    <string name="lp_no_match">Tiada bahasa yang sepadan dengan “%1$s”</string>
-    <string name="lp_search_country">Cari negara</string>
     <string name="lp_all_languages">Semua bahasa</string>
     <string name="lp_more_languages">Lagi bahasa…</string>
     <string name="st_translate_into">Terjemah ke</string>

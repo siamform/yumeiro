@@ -8,11 +8,6 @@
     <string name="couldnt_load_the_calendar_check_your">No se pudo cargar el calendario. Revisa tu conexión.</string>
     <string name="online_videos_come_from_extensions_made">Los videos en línea provienen de extensiones creadas por la comunidad. Elige algunas; estas son las más populares y actualizadas recientemente en la tienda.</string>
     <string name="add_manually">Agregar manualmente</string>
-    <string name="lp_search">Buscar idiomas o países</string>
-    <string name="lp_languages">Idiomas</string>
-    <string name="lp_by_country">Por país</string>
-    <string name="lp_no_match">Ningún idioma coincide con «%1$s»</string>
-    <string name="lp_search_country">Buscar países</string>
     <string name="lp_all_languages">Todos los idiomas</string>
     <string name="lp_more_languages">Más idiomas…</string>
     <string name="st_translate_into">Traducir a</string>

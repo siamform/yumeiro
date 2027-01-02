@@ -843,7 +843,7 @@ fun UpNextCard(
                 )
             }
             androidx.compose.material3.TextButton(onClick = onCancel, modifier = Modifier.testTag("video_up_next_cancel")) {
-                Text(stringResource(R.string.cancel), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.textSecondary, fontWeight = FontWeight.SemiBold)
             }
             androidx.compose.material3.TextButton(onClick = onPlayNow, modifier = Modifier.testTag("video_up_next_play_now")) {
                 Text(stringResource(R.string.play_now), color = dev.asfakul.yumeiro.ui.theme.LocalMtPalette.current.let { if (it.isDark) it.accentBright else it.accent }, fontWeight = FontWeight.Bold)

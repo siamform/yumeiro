@@ -15,4 +15,10 @@
     <!-- Restructure P2-23c-2: YuSheet / YumeKit / TsukiDialog words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
     <string name="heads_up">À surveiller</string>
     <string name="cant_be_undone">Cette action ne peut pas être annulée</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="lp_search">Rechercher des langues ou des pays</string>
+    <string name="lp_languages">Langues</string>
+    <string name="lp_by_country">Par pays</string>
+    <string name="lp_no_match">Aucune langue ne correspond à « %1$s »</string>
+    <string name="lp_search_country">Rechercher des pays</string>
 </resources>

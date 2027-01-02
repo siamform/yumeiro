@@ -219,7 +219,7 @@ internal fun DuplicateSiteDialog(site: SavedSites.Site, taken: Collection<String
                 if (err != null) error = err else onSaved(address)
             }, enabled = address.isNotBlank(), modifier = Modifier.testTag("site_duplicate_save")) { Text(stringResource(R.string.save_copy)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

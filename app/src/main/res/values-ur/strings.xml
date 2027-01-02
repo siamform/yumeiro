@@ -41,7 +41,6 @@
     <string name="opening">%1$s کھولا جا رہا ہے…</string>
     <string name="ads_and_pop_ups_are_blocked">آپ کے لیے اشتہارات اور پاپ اپس مسدود ہیں۔</string>
     <string name="open_anyway">بہر حال کھولیں</string>
-    <string name="cancel">منسوخ کریں</string>
     <string name="this_calendar_has_no_genres_country">اس کیلنڈر میں کوئی جنرز نہیں۔ ملک کے شیڈول (سیریز › ملک) میں ہوتے ہیں۔</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$s کیلنڈر دنیا بھر کا ہے۔ ملک کے لحاظ سے شیڈول سیریز اور فلموں کے لیے ہیں۔</string>
     <string name="nothing_loaded_yet">ابھی تک کچھ لوڈ نہیں ہوا۔</string>
@@ -63,12 +62,10 @@
     <string name="updated">%1$s کو اپ ڈیٹ ہوا</string>
     <string name="yumix_source">Yumix سورس</string>
     <string name="clear">صاف کریں</string>
-    <string name="clear_search">تلاش صاف کریں</string>
     <string name="yumix_opens_with_these_pick_at">Yumix ان کے ساتھ کھلتا ہے۔ کم از کم ایک منتخب کریں؛ آپ بعد میں اس لسٹ سے کوئی بھی ایکسٹینشن چن سکتے ہیں۔</string>
     <string name="use_every_extension">تمام ایکسٹینشنز استعمال کریں</string>
     <string name="showing">دکھایا جا رہا ہے: %1$s</string>
     <string name="default_extensions">پہلے سے موجود ایکسٹینشنز</string>
-    <string name="selected">منتخب شدہ</string>
     <string name="show_all_extensions">تمام ایکسٹینشنز دکھائیں</string>
     <string name="titles">%1$s ٹائٹلز</string>
     <string name="view">دیکھیں</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">آپ آخر تک پہنچ گئے ہیں۔ تازہ کرنے کے لیے نیچے کھینچیں۔</string>
     <string name="set_up">سیٹ اپ</string>
     <string name="search_only_source_find_titles_with">صرف تلاش کا سورس — تلاش کے ساتھ عنوانات تلاش کریں</string>
-    <string name="search">تلاش</string>
     <string name="upcoming">آنے والے</string>
     <string name="movies_series_and_anime_in_the">اگلے دو ہفتوں میں فلمیں، سیریز اور اینیمے</string>
     <string name="extension_market">ایکسٹینشن مارکیٹ</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">سبھی ری سیٹ کریں</string>
     <string name="reset_all_picture_settings">تصویر کی تمام ترتیبات ری سیٹ کریں؟</string>
     <string name="every_preset_picture_control_filter_setting">ہر پری سیٹ، تصویر کنٹرول، فلٹر سیٹنگ اور فی عنوان سیٹنگ واپس ڈیفالٹ پر جاتی ہے۔</string>
-    <string name="reset">ری سیٹ کریں</string>
     <string name="video_filter">ویڈیو فلٹر</string>
     <string name="up_next">اگلا</string>
     <string name="play_now">ابھی چلائیں</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">چینل شامل کریں</string>
     <string name="your_account">آپ کا اکاؤنٹ</string>
     <string name="your_login_stays_on_this_phone">آپ کا لاگ ان اسی فون پر رہتا ہے۔</string>
-    <string name="close_search">تلاش بند کریں</string>
     <string name="the_source_could_not_be_reached">آخری جانچ پر سورس تک نہیں پہنچا جا सका؛ آخری اچھی کاپی پیش کی جاتی ہے۔</string>
     <string name="view_on_github">GitHub پر دیکھیں</string>
     <string name="now_playing_2">ابھی چل رہا ہے: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">کوئی مانگا سورس انسٹال کریں، کوئی ٹائٹل کھولیں اور Save پر ٹیپ کریں۔ پڑھنے کی پیشرفت اس فون پر محفوظ رہتی ہے۔</string>
     <string name="add_manga_sources">مانگا سورسز شامل کریں</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">فلٹرز</string>
     <string name="offline_vault">آف لائن والٹ</string>
     <string name="on_device_media">آئندہ ڈیوائس میڈیا</string>
     <string name="resume_at">یہیں سے دوبارہ شروع کریں %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"دوبارہ چلائیں "</string>
     <string name="yes">جی ہاں ★</string>
     <string name="reading_2">پڑھ رہے ہیں…</string>
-    <string name="refine">بہتر کریں</string>
     <string name="automatic">خودکار</string>
     <string name="phone_tablet">فون اور ٹیبلٹ</string>
     <string name="your_mixes_live_here">آپ کے مکسز یہاں موجود ہیں</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">پروڈكشن</string>
     <string name="dt_network">نیٹ ورک</string>
     <string name="dt_studio">اسٹوڈیو</string>
-    <string name="lp_search">زبانیں یا ممالک تلاش کریں</string>
-    <string name="lp_languages">زبانیں</string>
-    <string name="lp_by_country">ملک کے لحاظ سے</string>
-    <string name="lp_no_match">“%1$s” سے کوئی زبان نہیں ملتی</string>
-    <string name="lp_search_country">ممالک تلاش کریں</string>
     <string name="lp_all_languages">تمام زبانیں</string>
     <string name="lp_more_languages">مزید زبانیں…</string>
     <string name="st_translate_into">اس میں ترجمہ کریں</string>

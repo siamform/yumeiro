@@ -41,7 +41,6 @@
     <string name="opening">Ouverture de %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Les publicités et les pop-ups sont bloqués.</string>
     <string name="open_anyway">Ouvrir quand même</string>
-    <string name="cancel">Annuler</string>
     <string name="this_calendar_has_no_genres_country">Ce calendrier n\'a pas de genres. Les programmes par pays (Séries › Pays) en ont.</string>
     <string name="the_calendar_is_worldwide_schedules_by">Le calendrier %1$s est mondial. Les programmes par pays concernent les séries et les films.</string>
     <string name="nothing_loaded_yet">Rien n\'a encore chargé.</string>
@@ -63,12 +62,10 @@
     <string name="updated">mis à jour %1$s</string>
     <string name="yumix_source">Source Yumix</string>
     <string name="clear">Effacer</string>
-    <string name="clear_search">Effacer la recherche</string>
     <string name="yumix_opens_with_these_pick_at">Yumix s\'ouvre avec ceux-ci. Choisissez-en au moins un ; vous pourrez en ajouter d\'autres plus tard.</string>
     <string name="use_every_extension">Utiliser toutes les extensions</string>
     <string name="showing">Affichage : %1$s</string>
     <string name="default_extensions">Extensions par défaut</string>
-    <string name="selected">Sélectionné</string>
     <string name="show_all_extensions">Afficher toutes les extensions</string>
     <string name="titles">%1$s titres</string>
     <string name="view">Voir</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Vous avez atteint la fin. Tirez vers le bas pour actualiser.</string>
     <string name="set_up">Configurer</string>
     <string name="search_only_source_find_titles_with">Source de recherche uniquement — trouvez des titres via la recherche</string>
-    <string name="search">Recherche</string>
     <string name="upcoming">À venir</string>
     <string name="movies_series_and_anime_in_the">Films, séries et animes des deux prochaines semaines</string>
     <string name="extension_market">Boutique d\'extensions</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Tout réinitialiser</string>
     <string name="reset_all_picture_settings">Réinitialiser tous les paramètres d\'image ?</string>
     <string name="every_preset_picture_control_filter_setting">Tous les préréglages, contrôles d\'image, filtres et paramètres par titre seront réinitialisés.</string>
-    <string name="reset">Réinitialiser</string>
     <string name="video_filter">Filtre vidéo</string>
     <string name="up_next">À suivre</string>
     <string name="play_now">Lire maintenant</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Ajouter la chaîne</string>
     <string name="your_account">Votre compte</string>
     <string name="your_login_stays_on_this_phone">Vos identifiants restent sur cet appareil.</string>
-    <string name="close_search">Fermer la recherche</string>
     <string name="the_source_could_not_be_reached">Impossible de joindre la source lors de la dernière vérification ; la dernière copie valide est proposée.</string>
     <string name="view_on_github">Afficher sur GitHub</string>
     <string name="now_playing_2">En cours de lecture : %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Installez une source de manga, ouvrez un titre et touchez Enregistrer. La progression de lecture est conservée sur cet appareil.</string>
     <string name="add_manga_sources">Ajouter des sources de manga</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Filtres</string>
     <string name="offline_vault">COFFRE-FORT HORS CONNEXION</string>
     <string name="on_device_media">Médias sur l\'appareil</string>
     <string name="resume_at">Reprendre à %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Reprendre "</string>
     <string name="yes">Oui ★</string>
     <string name="reading_2">Lecture en cours…</string>
-    <string name="refine">Affiner</string>
     <string name="automatic">Automatique</string>
     <string name="phone_tablet">Téléphone et tablette</string>
     <string name="your_mixes_live_here">Vos mixes sont ici</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Production</string>
     <string name="dt_network">Réseau</string>
     <string name="dt_studio">Studio</string>
-    <string name="lp_search">Rechercher des langues ou des pays</string>
-    <string name="lp_languages">Langues</string>
-    <string name="lp_by_country">Par pays</string>
-    <string name="lp_no_match">Aucune langue ne correspond à « %1$s »</string>
-    <string name="lp_search_country">Rechercher des pays</string>
     <string name="lp_all_languages">Toutes les langues</string>
     <string name="lp_more_languages">Plus de langues…</string>
     <string name="st_translate_into">Traduire en</string>

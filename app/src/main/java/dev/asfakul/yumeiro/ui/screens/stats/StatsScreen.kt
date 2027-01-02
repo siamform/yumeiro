@@ -153,7 +153,7 @@ fun StatsScreen(onBack: () -> Unit) {
         title = { Text(stringResource(R.string.clear_statistics_2)) },
         text = { Text(stringResource(R.string.the_activity_map_streaks_and_totals)) },
         confirmButton = { TextButton(onClick = { ActivityLog.clear(context); confirmClear = false }, modifier = Modifier.testTag("stats_clear_confirm")) { Text(stringResource(R.string.clear)) } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

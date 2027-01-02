@@ -122,4 +122,18 @@
     <string name="heads_up">Hinweis</string>
     <string name="cant_be_undone">Kann nicht rückgängig gemacht werden</string>
     <string name="important">Wichtig</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">Abbrechen</string>
+    <string name="clear_search">Suche löschen</string>
+    <string name="selected">Ausgewählt</string>
+    <string name="search">Suche</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="close_search">Suche schließen</string>
+    <string name="filters">Filter</string>
+    <string name="refine">Verfeinern</string>
+    <string name="lp_search">Sprachen oder Länder suchen</string>
+    <string name="lp_languages">Sprachen</string>
+    <string name="lp_by_country">Nach Land</string>
+    <string name="lp_no_match">Keine Sprache entspricht „%1$s“</string>
+    <string name="lp_search_country">Länder suchen</string>
 </resources>

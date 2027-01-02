@@ -201,7 +201,7 @@ private fun WgEditor(ui: WgUi, hasSaved: Boolean) {
     )
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
         WgButton(tr(R.string.wg_import_file, "Import file"), "wg_import") { runCatching { picker.launch(arrayOf("*/*")) } }
-        if (hasSaved) WgButton(tr(R.string.cancel, "Cancel"), "wg_cancel") { ui.editing = false; ui.text = ""; ui.say(null) }
+        if (hasSaved) WgButton(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), "wg_cancel") { ui.editing = false; ui.text = ""; ui.say(null) }
         WgButton(tr(R.string.save, "Save"), "wg_save", enabled = ui.loaded && !ui.busy && ui.text.isNotBlank()) {
             val t = ui.text
             scope.launch {

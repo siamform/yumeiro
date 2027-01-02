@@ -222,7 +222,7 @@ fun TelegramChannelScreen(channel: String, name: String, onBack: () -> Unit, onP
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { search(input) }),
             trailingIcon = {
                 androidx.compose.material3.IconButton(onClick = { search(input) }, modifier = Modifier.testTag("tg_search_go")) {
-                    dev.asfakul.yumeiro.ui.components.Icon(Icons.Default.Search, stringResource(R.string.search))
+                    dev.asfakul.yumeiro.ui.components.Icon(Icons.Default.Search, stringResource(dev.asfakul.yumeiro.designsystem.R.string.search))
                 }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("tg_search"),

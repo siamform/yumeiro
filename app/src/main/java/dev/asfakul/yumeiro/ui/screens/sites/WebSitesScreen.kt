@@ -261,7 +261,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
                     })
                 }, enabled = text.isNotBlank(), modifier = Modifier.testTag("site_import_confirm")) { Text(stringResource(R.string.add)) }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { importing = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { importing = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 
@@ -287,7 +287,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
             title = { Text(stringResource(R.string.rename_website)) },
             text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("site_rename_field")) },
             confirmButton = { androidx.compose.material3.TextButton(onClick = { SavedSites.rename(context, site.url, name); renaming = null }) { Text(stringResource(R.string.save)) } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { renaming = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 
@@ -329,7 +329,7 @@ fun WebSitesScreen(onBack: () -> Unit, only: SavedSites.Kind? = null) {
         }
         if (toolsOpen) dev.asfakul.yumeiro.ui.screens.library.ToolsSheet(tr(R.string.website_tools, "Website tools"), "site_tools_sheet",
             listOf(
-                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(if (searchOpen) tr(R.string.close_search, "Close search") else tr(R.string.search, "Search"), Icons.Default.Search,
+                dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(if (searchOpen) tr(dev.asfakul.yumeiro.designsystem.R.string.close_search, "Close search") else tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"), Icons.Default.Search,
                     androidx.compose.ui.graphics.Color(0xFF2D7BFF), androidx.compose.ui.graphics.Color(0xFF5CC8FF), "site_search_toggle") { searchOpen = !searchOpen; if (!searchOpen) query = "" },
                 dev.asfakul.yumeiro.ui.screens.library.LibraryShortcut(tr(R.string.add, "Add"), Icons.Default.Add,
                     androidx.compose.ui.graphics.Color(0xFFFFA41B), androidx.compose.ui.graphics.Color(0xFFFFD43B), "site_add_open") { adding = !adding },

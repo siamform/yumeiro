@@ -41,7 +41,6 @@
     <string name="opening">%1$s 열는 중…</string>
     <string name="ads_and_pop_ups_are_blocked">광고 및 팝업이 차단되었습니다.</string>
     <string name="open_anyway">그래도 열기</string>
-    <string name="cancel">취소</string>
     <string name="this_calendar_has_no_genres_country">이 캘린더에는 장르가 없습니다. 국가별 일정(시리즈 › 국가)에서 확인할 수 있습니다.</string>
     <string name="the_calendar_is_worldwide_schedules_by">%1$s 캘린더는 전 세계 기준입니다. 국가별 일정은 시리즈 및 영화용입니다.</string>
     <string name="nothing_loaded_yet">불러온 내용이 없습니다.</string>
@@ -63,12 +62,10 @@
     <string name="updated">%1$s 업데이트됨</string>
     <string name="yumix_source">Yumix 소스</string>
     <string name="clear">지우기</string>
-    <string name="clear_search">검색기록 지우기</string>
     <string name="yumix_opens_with_these_pick_at">Yumix가 이 항목들로 열립니다. 하나 이상 선택하세요. 나중에 이 목록에서 다른 확장 프로그램을 추가할 수도 있습니다.</string>
     <string name="use_every_extension">모든 확장 프로그램 사용</string>
     <string name="showing">표시 중: %1$s</string>
     <string name="default_extensions">기본 확장 프로그램</string>
-    <string name="selected">선택됨</string>
     <string name="show_all_extensions">모든 확장 프로그램 표시</string>
     <string name="titles">타이틀 %1$s개</string>
     <string name="view">보기</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">마지막입니다. 아래로 당겨 새로고침하세요.</string>
     <string name="set_up">설정</string>
     <string name="search_only_source_find_titles_with">검색 전용 소스 — 검색으로 제목 찾기</string>
-    <string name="search">검색</string>
     <string name="upcoming">공개 예정</string>
     <string name="movies_series_and_anime_in_the">향후 2주 동안 공개되는 영화, 시리즈 및 애니메이션</string>
     <string name="extension_market">확장 프로그램 마켓</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">모두 초기화</string>
     <string name="reset_all_picture_settings">모든 화질 설정을 초기화하시겠습니까?</string>
     <string name="every_preset_picture_control_filter_setting">모든 프리셋, 화질 제어, 필터 설정 및 타이틀별 설정이 기본값으로 돌아갑니다.</string>
-    <string name="reset">재설정</string>
     <string name="video_filter">동영상 필터</string>
     <string name="up_next">다음 재생</string>
     <string name="play_now">지금 재생</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">채널 추가</string>
     <string name="your_account">내 계정</string>
     <string name="your_login_stays_on_this_phone">로그인 정보는 이 휴대전화에만 유지됩니다.</string>
-    <string name="close_search">검색 닫기</string>
     <string name="the_source_could_not_be_reached">마지막 확인 시 소스에 연결할 수 없어 마지막으로 성공한 사본을 제공합니다.</string>
     <string name="view_on_github">GitHub에서 보기</string>
     <string name="now_playing_2">재생 중: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">만화 소스를 설치하고, 타이틀을 열고 저장을 누르세요. 읽기 진행 상황은 이 휴대폰에 저장됩니다.</string>
     <string name="add_manga_sources">만화 소스 추가</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">필터</string>
     <string name="offline_vault">오프라인 금고</string>
     <string name="on_device_media">기기 내 미디어</string>
     <string name="resume_at">이어보기 %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"이어보기 "</string>
     <string name="yes">예 ★</string>
     <string name="reading_2">읽는 중…</string>
-    <string name="refine">다듬기</string>
     <string name="automatic">자동</string>
     <string name="phone_tablet">휴대전화 및 태블릿</string>
     <string name="your_mixes_live_here">내 믹스 모음</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">제작</string>
     <string name="dt_network">네트워크</string>
     <string name="dt_studio">스튜디오</string>
-    <string name="lp_search">언어 또는 국가 검색</string>
-    <string name="lp_languages">언어</string>
-    <string name="lp_by_country">국가별</string>
-    <string name="lp_no_match">“%1$s”와(과) 일치하는 언어가 없습니다</string>
-    <string name="lp_search_country">국가 검색</string>
     <string name="lp_all_languages">모든 언어</string>
     <string name="lp_more_languages">더 많은 언어…</string>
     <string name="st_translate_into">번역할 언어</string>

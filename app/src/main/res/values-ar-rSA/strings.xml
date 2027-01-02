@@ -594,11 +594,6 @@
     <string name="your_data_is_here_you_can">تم نقل بياناتك بنجاح. يمكنك الآن إزالة تطبيق Yumeiro Beta القديم. ستُحذف معه الملفات التي تم تنزيلها داخله.</string>
     <string name="novel_sources_help_formats">تأتي مصادر الروايات من قائمة إضافات LNReader (plugins.min.json) أو مصادر كتب Legado (JSON). أضف قائمة باستخدام زر +، ثم ثبّت المصادر التي تريدها. تظهر هنا أيضًا مصادر روايات Sora وMangayomi المثبتة في قسم المصادر. المصادر من صنع مطورين آخرين، وYumeiro يقوم بتشغيلها فقط.</string>
     <string name="novel_empty_formats">أضف قائمة إضافات LNReader أو مصادر كتب Legado، ثم ثبّت مصدرًا. تظهر هنا أيضًا مصادر روايات Sora وMangayomi من المصادر. لا يتضمن Yumeiro أي مصدر للروايات.</string>
-    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
-    <string name="lp_languages">اللغات</string>
-    <string name="lp_by_country">حسب البلد</string>
-    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
-    <string name="lp_search_country">ابحث عن البلدان</string>
     <string name="lp_all_languages">كل اللغات</string>
     <string name="lp_more_languages">لغات أخرى…</string>
     <string name="st_translate_into">ترجم إلى</string>

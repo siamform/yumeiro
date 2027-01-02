@@ -123,4 +123,18 @@
     <string name="heads_up">सावधान</string>
     <string name="cant_be_undone">पूर्ववत् नहीं किया जा सकता</string>
     <string name="important">महत्वपूर्ण</string>
+    <!-- Restructure P2-23c-3: YuSearch / SourceSelector / LanguagePicker words (ui/components), moved from app/src/main/res as they were; the app's screens name the shared ones through dev.asfakul.yumeiro.designsystem.R. -->
+    <string name="cancel">रद्द करें</string>
+    <string name="clear_search">सर्च साफ़ करें</string>
+    <string name="selected">चुना गया</string>
+    <string name="search">खोजें</string>
+    <string name="reset">रीसेट करें</string>
+    <string name="close_search">खोज बंद करें</string>
+    <string name="filters">फ़िल्टर</string>
+    <string name="refine">सुधारें</string>
+    <string name="lp_search">भाषाएं या देश खोजें</string>
+    <string name="lp_languages">भाषाएं</string>
+    <string name="lp_by_country">देश के अनुसार</string>
+    <string name="lp_no_match">“%1$s” से मेल खाती कोई भाषा नहीं मिली</string>
+    <string name="lp_search_country">देश खोजें</string>
 </resources>

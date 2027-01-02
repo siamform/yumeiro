@@ -139,7 +139,7 @@ private fun EngineChooser(engine: AutoSubs.Engine, aiReady: Boolean, onPick: (Au
 @Composable
 private fun StartOrCancel(busy: Boolean, enabled: Boolean, dub: Boolean, onStart: () -> Unit) {
     if (busy) {
-        TextButton(onClick = { AutoSubs.cancel() }, modifier = Modifier.testTag("auto_subs_cancel")) { Text(stringResource(R.string.cancel), color = SpotifyGreen) }
+        TextButton(onClick = { AutoSubs.cancel() }, modifier = Modifier.testTag("auto_subs_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = SpotifyGreen) }
     } else {
         TextButton(onClick = onStart, enabled = enabled, modifier = Modifier.testTag("auto_subs_start")) {
             Text(if (dub) tr(R.string.ai_dub_start, "Dub it") else tr(R.string.auto_subs_start, "Make subtitles"), color = SpotifyGreen, fontWeight = FontWeight.Bold)
@@ -224,7 +224,7 @@ private fun PickRow(label: String, pick: Pick, tag: String, enabled: Boolean, on
                 YuMenuItem(
                     text = { Text(name, fontWeight = if (code == selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) },
                     onClick = { open = false; onPick(code) },
-                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = SpotifyGreen) },
+                    trailingIcon = { if (code == selected) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = SpotifyGreen) },
                     modifier = Modifier.testTag("${tag}_$code"),
                 )
             }

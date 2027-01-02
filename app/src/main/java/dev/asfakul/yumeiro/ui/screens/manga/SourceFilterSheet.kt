@@ -89,7 +89,7 @@ fun SourceFilterSheet(provider: MangaProvider, onApply: () -> Unit, onDismiss: (
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { provider.useFilters(null); onApply() }, modifier = Modifier.weight(1f).testTag("source_filter_reset")) {
-                    Text(tr(R.string.reset, "Reset"))
+                    Text(tr(dev.asfakul.yumeiro.designsystem.R.string.reset, "Reset"))
                 }
                 Button(onClick = { provider.useFilters(list); onApply() }, modifier = Modifier.weight(1f).testTag("source_filter_apply"),
                     colors = ButtonDefaults.buttonColors(containerColor = SpotifyGreen, contentColor = OnAccent)) { Text(tr(R.string.sfx_apply, "Apply")) }

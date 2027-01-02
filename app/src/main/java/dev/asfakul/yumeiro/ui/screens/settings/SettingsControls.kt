@@ -317,7 +317,7 @@ fun PrivacyDataCard(onClearWatchHistory: () -> Unit, onClearListeningHistory: ()
                     }
                 }, modifier = Modifier.testTag("privacy_confirm")) { Text(stringResource(R.string.clear), color = dev.asfakul.yumeiro.ui.theme.DangerTone) }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
     val io: suspend (() -> Unit) -> Unit = { f -> withContext(Dispatchers.IO) { f() } }

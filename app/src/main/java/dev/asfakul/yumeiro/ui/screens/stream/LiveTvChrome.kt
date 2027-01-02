@@ -245,7 +245,7 @@ internal fun LiveSearchBox(query: String, onQuery: (String) -> Unit, matches: In
                 query = query, onQuery = { onQuery(it.take(60)) }, hint = tr(R.string.search_channels, "Search channels"), tag = "live_search_field",
                 modifier = Modifier.weight(1f), fieldModifier = Modifier.focusRequester(focus),
             )
-            LiveIconButton(Icons.Default.Close, tr(R.string.close_search, "Close search"), "live_search_close", onClick = onClose)
+            LiveIconButton(Icons.Default.Close, tr(dev.asfakul.yumeiro.designsystem.R.string.close_search, "Close search"), "live_search_close", onClick = onClose)
         }
         if (query.isNotBlank() && matches != null) Text(
             if (matches == 1) "1 channel" else "$matches channels", color = TextTertiary, fontSize = 12.sp,
@@ -271,7 +271,7 @@ internal fun LiveSearchEmpty(query: String, scoped: String?, onClear: () -> Unit
                 modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onWiden).padding(horizontal = 8.dp, vertical = 14.dp).testTag("live_search_widen"),
             )
             Text(
-                stringResource(R.string.clear_search), color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                stringResource(dev.asfakul.yumeiro.designsystem.R.string.clear_search), color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onClear).padding(horizontal = 8.dp, vertical = 14.dp).testTag("live_search_clear"),
             )
         }
@@ -369,6 +369,6 @@ private fun LiveCountryRow(
             Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, color = TextSecondary, fontSize = 12.sp, maxLines = 1)
         }
-        if (sel) Icon(Icons.Default.Check, stringResource(R.string.selected), tint = pal.accent, modifier = Modifier.size(20.dp))
+        if (sel) Icon(Icons.Default.Check, stringResource(dev.asfakul.yumeiro.designsystem.R.string.selected), tint = pal.accent, modifier = Modifier.size(20.dp))
     }
 }

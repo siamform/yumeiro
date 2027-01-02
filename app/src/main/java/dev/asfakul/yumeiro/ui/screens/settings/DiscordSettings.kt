@@ -121,7 +121,7 @@ internal fun DiscordSection(onChanged: () -> Unit, card: @Composable (user: Stri
                     Text(tr(R.string.discord_tos_accept, "I understand — enable"), color = DiscordBlurple)
                 }
             },
-            dismissButton = { TextButton(onClick = { warn = false }, modifier = Modifier.testTag("discord_tos_cancel")) { Text(tr(R.string.cancel, "Cancel")) } },
+            dismissButton = { TextButton(onClick = { warn = false }, modifier = Modifier.testTag("discord_tos_cancel")) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
         )
     }
     if (page) {

@@ -261,7 +261,7 @@ fun LibraryScreen(
                     showCreateDialog = false
                     newPlaylistName = ""
                 }) {
-                    Text(stringResource(R.string.cancel), color = TextSecondary)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurfaceContainerHigh
@@ -308,7 +308,7 @@ fun LibraryScreen(
             },
             dismissButton = {
                 TextButton(onClick = { playlistToRename = null }) {
-                    Text(stringResource(R.string.cancel), color = TextSecondary)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurfaceContainerHigh
@@ -350,7 +350,7 @@ fun LibraryScreen(
             },
             dismissButton = {
                 TextButton(onClick = { playlistToDelete = null }) {
-                    Text(stringResource(R.string.cancel), color = TextSecondary)
+                    Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurfaceContainerHigh

@@ -311,7 +311,7 @@ internal fun DownloadSheetContent(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = { DownloadPrompt.dismiss(); DownloadsNav.open() }, modifier = Modifier.testTag("download_sheet_settings")) { Text(stringResource(R.string.download_settings)) }
-            TextButton(onClick = { DownloadPrompt.dismiss() }, modifier = Modifier.testTag("download_sheet_cancel")) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = { DownloadPrompt.dismiss() }, modifier = Modifier.testTag("download_sheet_cancel")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) }
         }
     }
 }

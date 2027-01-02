@@ -128,6 +128,6 @@ fun UniversalAddHost() {
                 scope.launch { runUniversalAdd(context, current) { out -> AppMessages.show(context, out.message) }?.let { AppMessages.error(context, it) } }
             }, modifier = Modifier.testTag("universal_add_confirm")) { Text(stringResource(R.string.add)) }
         },
-        dismissButton = { TextButton(onClick = { UniversalAddInbox.pending.value = null }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { UniversalAddInbox.pending.value = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }

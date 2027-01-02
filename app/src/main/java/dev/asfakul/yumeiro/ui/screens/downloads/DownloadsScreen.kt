@@ -504,7 +504,7 @@ private fun RemoveReadingDialog(r: SavedReading, onDismiss: () -> Unit, onRemove
         text = { Text(tr(R.string.rd_remove_ask, "Remove the %1\$d saved chapters from this device?", r.chapters), color = TextSecondary) },
         confirmButton = { TextButton(onClick = onRemove, modifier = Modifier.testTag("confirm_delete")) {
             Text(stringResource(R.string.remove), color = androidx.compose.material3.MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary) } },
     )
 }
 
@@ -617,7 +617,7 @@ internal fun DownloadFolderRow(f: DownloadGroups.Folder, days: Int, expanded: Bo
         title = { Text(if (list.size == 1) tr(R.string.l_delete_one_download, "Delete 1 download?") else tr(R.string.l_delete_downloads, "Delete %1\$d downloads?", list.size)) },
         text = { Text(stringResource(R.string.these_files_will_be_removed_from, f.name)) },
         confirmButton = { TextButton(onClick = { confirm = false; list.forEach { OnlineDownloads.delete(context, it.id) } }) { Text(stringResource(R.string.delete)) } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

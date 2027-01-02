@@ -147,7 +147,7 @@ fun OnlineSubtitleDialog(
                     singleLine = true,
                     label = { Text(stringResource(R.string.movie_or_episode_name)) },
                     trailingIcon = {
-                        IconButton(onClick = { search() }) { Icon(Icons.Default.Search, stringResource(R.string.search), tint = SpotifyGreen) }
+                        IconButton(onClick = { search() }) { Icon(Icons.Default.Search, stringResource(dev.asfakul.yumeiro.designsystem.R.string.search), tint = SpotifyGreen) }
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { search() }),

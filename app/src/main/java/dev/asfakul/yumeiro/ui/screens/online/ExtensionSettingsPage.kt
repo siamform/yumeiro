@@ -195,7 +195,7 @@ private fun RepoRow(r: ExtensionShelf.Repo, engine: ExtensionManager.Snapshot, u
                 Text(tr(R.string.remove_2, "Remove"), color = DangerTone)
             }
         },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }
 

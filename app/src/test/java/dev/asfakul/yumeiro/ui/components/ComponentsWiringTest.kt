@@ -17,7 +17,8 @@ import java.io.File
  * import is the theme, the motion package, the components themselves and the two core modules the design system uses.
  * P2-23b-1: BrandMarks, ToolLook and ErrorHelp followed with their drawables and strings; they name the module's own
  * `dev.asfakul.yumeiro.designsystem.R`, never the app's. P2-23b-2: OfflineNotice, YuEditorial and YuLoader too.
- * P2-23c-2: YuSheet (with its SheetHooks), YumeKit and TsukiDialog, with their 7 words.
+ * P2-23c-2: YuSheet (with its SheetHooks), YumeKit and TsukiDialog, with their 7 words. P2-23c-3: YuSearch,
+ * SourceSelector and LanguagePicker, with their 13.
  */
 class ComponentsWiringTest {
     private val app = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
@@ -34,6 +35,8 @@ class ComponentsWiringTest {
         "OfflineNotice", "YuEditorial", "YuLoader",
         // P2-23c-2
         "SheetHooks", "TsukiDialog", "YuSheet", "YumeKit",
+        // P2-23c-3
+        "LanguagePicker", "SourceSelector", "YuSearch",
     ).map { "$it.kt" }
 
     @Test fun theModuleHoldsExactlyTheMovedFiles() {
@@ -60,11 +63,17 @@ class ComponentsWiringTest {
         }
     }
 
-    /** P2-23c-2: the sheet's, the kit's and the dialog's words live only in the module (every language folder). */
+    /**
+     * P2-23c-2: the sheet's, the kit's and the dialog's words live only in the module (every language folder).
+     * P2-23c-3: the search field's, the source picker's and the language picker's too.
+     */
     @Test fun theSheetWordsMovedWithTheirCode() {
         val appRes = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
         val dsRes = File(ds.parentFile, "res")
-        val keys = listOf("close", "see_all", "done", "cant_be_undone", "good_to_know", "heads_up", "important")
+        val keys = listOf("close", "see_all", "done", "cant_be_undone", "good_to_know", "heads_up", "important") + listOf(
+            "clear_search", "close_search", "filters", "refine", "reset", "search", "selected", "cancel",
+            "lp_by_country", "lp_languages", "lp_no_match", "lp_search", "lp_search_country",
+        )
         val base = File(dsRes, "values/strings.xml").readText()
         for (k in keys) assertTrue("$k is in the module", base.contains("<string name=\"$k\">"))
         val appFiles = appRes.listFiles { f -> f.name.startsWith("values") }.orEmpty().map { File(it, "strings.xml") }.filter { it.isFile }

@@ -41,7 +41,6 @@
     <string name="opening">Membuka %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Iklan dan pop-up diblokir untuk Anda.</string>
     <string name="open_anyway">Tetap buka</string>
-    <string name="cancel">Batal</string>
     <string name="this_calendar_has_no_genres_country">Kalender ini tidak memiliki genre. Jadwal negara (Seri › Negara) memilikinya.</string>
     <string name="the_calendar_is_worldwide_schedules_by">Kalender %1$s bersifat global. Jadwal berdasarkan negara adalah untuk seri dan film.</string>
     <string name="nothing_loaded_yet">Belum ada yang dimuat.</string>
@@ -63,12 +62,10 @@
     <string name="updated">diperbarui %1$s</string>
     <string name="yumix_source">Sumber Yumix</string>
     <string name="clear">Hapus</string>
-    <string name="clear_search">Hapus pencarian</string>
     <string name="yumix_opens_with_these_pick_at">Yumix dibuka dengan ini. Pilih setidaknya satu; Anda tetap dapat memilih ekstensi apa pun dari daftar ini nanti.</string>
     <string name="use_every_extension">Gunakan setiap ekstensi</string>
     <string name="showing">Menampilkan: %1$s</string>
     <string name="default_extensions">Ekstensi default</string>
-    <string name="selected">Dipilih</string>
     <string name="show_all_extensions">Tampilkan semua ekstensi</string>
     <string name="titles">%1$s judul</string>
     <string name="view">Lihat</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Anda telah mencapai akhir. Tarik ke bawah untuk memuat ulang.</string>
     <string name="set_up">Siapkan</string>
     <string name="search_only_source_find_titles_with">Sumber khusus pencarian — temukan judul dengan pencarian</string>
-    <string name="search">Cari</string>
     <string name="upcoming">Mendatang</string>
     <string name="movies_series_and_anime_in_the">Film, seri, dan anime dalam dua minggu ke depan</string>
     <string name="extension_market">Pasar ekstensi</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Setel ulang semua</string>
     <string name="reset_all_picture_settings">Setel ulang semua pengaturan gambar?</string>
     <string name="every_preset_picture_control_filter_setting">Semua prasetel, kontrol gambar, pengaturan filter, dan pengaturan per judul akan kembali ke default.</string>
-    <string name="reset">Setel ulang</string>
     <string name="video_filter">Filter video</string>
     <string name="up_next">Berikutnya</string>
     <string name="play_now">Putar sekarang</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Tambah saluran</string>
     <string name="your_account">Akun Anda</string>
     <string name="your_login_stays_on_this_phone">Masuk Anda tetap di ponsel ini.</string>
-    <string name="close_search">Tutup pencarian</string>
     <string name="the_source_could_not_be_reached">Sumber tidak dapat dijangkau pada pengecekan terakhir; salinan bagus terakhir yang ditawarkan.</string>
     <string name="view_on_github">Lihat di GitHub</string>
     <string name="now_playing_2">Sedang diputar: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Pasang sumber manga, buka judul, lalu ketuk Simpan. Progres membaca disimpan di ponsel ini.</string>
     <string name="add_manga_sources">Tambah sumber manga</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Filter</string>
     <string name="offline_vault">BRANKAS LURING</string>
     <string name="on_device_media">Media di perangkat</string>
     <string name="resume_at">Lanjutkan pada %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Lanjutkan "</string>
     <string name="yes">Ya ★</string>
     <string name="reading_2">Membaca…</string>
-    <string name="refine">Perinci</string>
     <string name="automatic">Otomatis</string>
     <string name="phone_tablet">Ponsel &amp; tablet</string>
     <string name="your_mixes_live_here">Mix Anda ada di sini</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Produksi</string>
     <string name="dt_network">Jaringan</string>
     <string name="dt_studio">Studio</string>
-    <string name="lp_search">Cari bahasa atau negara</string>
-    <string name="lp_languages">Bahasa</string>
-    <string name="lp_by_country">Menurut negara</string>
-    <string name="lp_no_match">Tidak ada bahasa yang cocok dengan “%1$s”</string>
-    <string name="lp_search_country">Cari negara</string>
     <string name="lp_all_languages">Semua bahasa</string>
     <string name="lp_more_languages">Bahasa lainnya…</string>
     <string name="st_translate_into">Terjemahkan ke</string>

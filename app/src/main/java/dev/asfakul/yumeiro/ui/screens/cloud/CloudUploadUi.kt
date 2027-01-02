@@ -111,7 +111,7 @@ internal fun CloudUploadDialog(files: List<CloudDeviceFile.Info>, folder: String
                 onDismiss()
             }, modifier = Modifier.testTag("cloud_upload_confirm")) { Text(tr(R.string.cloud_upload, "Upload")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
 }
 
@@ -139,7 +139,7 @@ internal fun CloudUploadsStrip() {
                     TextButton(onClick = { OnlineDownloads.start(context, d.id) }, modifier = Modifier.testTag("cloud_upload_retry_${d.id}")) { Text(tr(R.string.retry, "Retry")) }
                 }
                 IconButton(onClick = { OnlineDownloads.delete(context, d.id) }, modifier = Modifier.testTag("cloud_upload_cancel_${d.id}")) {
-                    Icon(Icons.Default.Close, tr(R.string.cancel, "Cancel"), tint = p.textSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Close, tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), tint = p.textSecondary, modifier = Modifier.size(18.dp))
                 }
             }
         }

@@ -467,7 +467,7 @@ private fun guideChapters(): List<GuideChapter> = listOf(
             tr(R.string.tap_a_video_to_open_its, "Tap a video to open its watch page with related videos below the player."),
             tr(R.string.songs_from_youtube_music_play_in, "Songs from YouTube Music play in the music player, so the sleep timer and lyrics work too."),
         ),
-    ) { Flow(tr(R.string.search, "Search") to Icons.Default.Search, tr(R.string.watch_page, "Watch page") to Icons.Default.SmartDisplay, tr(R.string.up_next, "Up next") to Icons.Default.PlayArrow) },
+    ) { Flow(tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search") to Icons.Default.Search, tr(R.string.watch_page, "Watch page") to Icons.Default.SmartDisplay, tr(R.string.up_next, "Up next") to Icons.Default.PlayArrow) },
     GuideChapter(
         "errors", Icons.Default.Shield, tr(R.string.when_something_goes_wrong, "When something goes wrong"),
         tr(R.string.every_error_shows_what_happened_and, "Every error shows what happened and a short \"Try this\" list with the fixes that usually work."),

@@ -1165,11 +1165,11 @@ private fun SearchAllSourcesButton(title: String, onOpenSearch: () -> Unit) {
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { go() }, enabled = text.text.isNotBlank(), modifier = Modifier.testTag("online_detail_search_all_go")) {
-                    Text(tr(R.string.search, "Search"))
+                    Text(tr(dev.asfakul.yumeiro.designsystem.R.string.search, "Search"))
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { open = false }) { Text(tr(R.string.cancel, "Cancel")) }
+                androidx.compose.material3.TextButton(onClick = { open = false }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) }
             },
         )
     }

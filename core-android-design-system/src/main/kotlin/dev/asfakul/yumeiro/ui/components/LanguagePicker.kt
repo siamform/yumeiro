@@ -36,7 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import dev.asfakul.yumeiro.l10n.WorldLanguages
 import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.ui.theme.SpotifyGreen

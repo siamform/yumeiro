@@ -41,7 +41,6 @@
     <string name="opening">Открытие %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">Реклама и всплывающие окна заблокированы.</string>
     <string name="open_anyway">Всё равно открыть</string>
-    <string name="cancel">Отмена</string>
     <string name="this_calendar_has_no_genres_country">В этом календаре нет жанров. Они есть в расписаниях по странам (Сериалы › Страна).</string>
     <string name="the_calendar_is_worldwide_schedules_by">Календарь %1$s — мировой. Расписания по странам доступны для сериалов и фильмов.</string>
     <string name="nothing_loaded_yet">Ничего не загружено.</string>
@@ -63,12 +62,10 @@
     <string name="updated">обновлено %1$s</string>
     <string name="yumix_source">Источник Yumix</string>
     <string name="clear">Очистить</string>
-    <string name="clear_search">Очистить поиск</string>
     <string name="yumix_opens_with_these_pick_at">Yumix запускается с ними. Выберите хотя бы одно; любое другое расширение можно добавить позже.</string>
     <string name="use_every_extension">Использовать все расширения</string>
     <string name="showing">Показано: %1$s</string>
     <string name="default_extensions">Расширения по умолчанию</string>
-    <string name="selected">Выбрано</string>
     <string name="show_all_extensions">Показать все расширения</string>
     <string name="titles">Тайтлов: %1$s</string>
     <string name="view">Просмотр</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">Вы прокрутили до конца. Потяните вниз, чтобы обновить.</string>
     <string name="set_up">Настроить</string>
     <string name="search_only_source_find_titles_with">Источник только для поиска — используйте поиск, чтобы найти контент</string>
-    <string name="search">Поиск</string>
     <string name="upcoming">Скоро</string>
     <string name="movies_series_and_anime_in_the">Фильмы, сериалы и аниме в ближайшие две недели</string>
     <string name="extension_market">Каталог расширений</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">Сбросить всё</string>
     <string name="reset_all_picture_settings">Сбросить все настройки изображения?</string>
     <string name="every_preset_picture_control_filter_setting">Все пресеты, настройки изображения, фильтры и параметры для отдельных видео вернутся к значениям по умолчанию.</string>
-    <string name="reset">Сбросить</string>
     <string name="video_filter">Видеофильтр</string>
     <string name="up_next">Следующее</string>
     <string name="play_now">Смотреть сейчас</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">Добавить канал</string>
     <string name="your_account">Ваш аккаунт</string>
     <string name="your_login_stays_on_this_phone">Данные входа хранятся только на этом устройстве.</string>
-    <string name="close_search">Закрыть поиск</string>
     <string name="the_source_could_not_be_reached">Не удалось связаться с источником при последней проверке; отображается последняя сохраненная копия.</string>
     <string name="view_on_github">Просмотреть на GitHub</string>
     <string name="now_playing_2">Сейчас играет: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">Установите источник манги, откройте тайтл и нажмите «Сохранить». Прогресс чтения сохраняется на этом телефоне.</string>
     <string name="add_manga_sources">Добавить источники манги</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">Фильтры</string>
     <string name="offline_vault">ОФЛАЙН-ХРАНИЛИЩЕ</string>
     <string name="on_device_media">Медиа на устройстве</string>
     <string name="resume_at">Продолжить с %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"Продолжить "</string>
     <string name="yes">Да ★</string>
     <string name="reading_2">Чтение…</string>
-    <string name="refine">Уточнить</string>
     <string name="automatic">Автоматически</string>
     <string name="phone_tablet">Телефон и планшет</string>
     <string name="your_mixes_live_here">Ваши миксы здесь</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">Производство</string>
     <string name="dt_network">Сеть</string>
     <string name="dt_studio">Студия</string>
-    <string name="lp_search">Поиск языков или стран</string>
-    <string name="lp_languages">Языки</string>
-    <string name="lp_by_country">По стране</string>
-    <string name="lp_no_match">Нет языков, совпадающих с «%1$s»</string>
-    <string name="lp_search_country">Поиск стран</string>
     <string name="lp_all_languages">Все языки</string>
     <string name="lp_more_languages">Другие языки…</string>
     <string name="st_translate_into">Перевести на</string>

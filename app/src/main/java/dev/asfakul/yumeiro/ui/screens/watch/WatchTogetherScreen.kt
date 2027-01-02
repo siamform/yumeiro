@@ -144,7 +144,7 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
         TsukiDialog(onDismissRequest = { manual = false }, title = { Text(stringResource(R.string.join_by_address)) },
             text = { OutlinedTextField(addr, { addr = it }, singleLine = true, label = { Text("192.168.1.20:41234") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)) },
             confirmButton = { TextButton(enabled = addr.contains(':'), onClick = { manual = false; joinTarget = addr.trim() to addr.trim() }) { Text(stringResource(R.string.next)) } },
-            dismissButton = { TextButton(onClick = { manual = false }) { Text(stringResource(R.string.cancel)) } })
+            dismissButton = { TextButton(onClick = { manual = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } })
     }
     joinTarget?.let { (address, name) ->
         var code by remember { mutableStateOf("") }
@@ -152,6 +152,6 @@ fun WatchTogetherScreen(onBack: () -> Unit) {
             text = { OutlinedTextField(code, { if (it.length <= 4) code = it.filter(Char::isDigit) }, singleLine = true, label = { Text(stringResource(R.string.room_code)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.testTag("wt_code")) },
             confirmButton = { TextButton(enabled = code.length == 4, onClick = { joinTarget = null; WatchTogether.join(context, address, code, name) }) { Text(stringResource(R.string.join)) } },
-            dismissButton = { TextButton(onClick = { joinTarget = null }) { Text(stringResource(R.string.cancel)) } })
+            dismissButton = { TextButton(onClick = { joinTarget = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } })
     }
 }

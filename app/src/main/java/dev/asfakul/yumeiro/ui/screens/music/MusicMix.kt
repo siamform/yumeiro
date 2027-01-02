@@ -117,7 +117,7 @@ fun MusicMixScreen(
             },
             modifier = Modifier.testTag("music_history_clear_confirm"),
         )
-        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(R.string.cancel, "Cancel")) }, onClick = { clearAsk = null })
+        dev.asfakul.yumeiro.ui.components.YuMenuItem(text = { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) }, onClick = { clearAsk = null })
     }
     LaunchedEffect(Unit) { YtHistory.load(context) }
     val history by YtHistory.items.collectAsState()

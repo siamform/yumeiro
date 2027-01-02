@@ -215,7 +215,7 @@ fun BoxScope.WatchScreenStatus(text: String, onCancel: (() -> Unit)? = null, tag
         if (onCancel != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
+                stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 4.dp)
                     .testTag("watch_cancel"),
             )

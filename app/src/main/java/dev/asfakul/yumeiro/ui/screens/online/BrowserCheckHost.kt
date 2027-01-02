@@ -101,7 +101,7 @@ fun BrowserCheckHost() {
                 if (p.manual) androidx.compose.material3.TextButton(onClick = { BrowserCheck.finish() }, modifier = Modifier.testTag("browser_check_done")) {
                     Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.done), color = SpotifyGreen, fontWeight = FontWeight.Bold)
                 }
-                IconButton(onClick = { BrowserCheck.cancel() }, modifier = Modifier.testTag("browser_check_cancel")) { Icon(Icons.Default.Close, stringResource(R.string.cancel), tint = TextPrimary) }
+                IconButton(onClick = { BrowserCheck.cancel() }, modifier = Modifier.testTag("browser_check_cancel")) { Icon(Icons.Default.Close, stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), tint = TextPrimary) }
             }
             if (p.manual && p.purpose == BrowserCheck.Purpose.LOGIN) SignupGuide(p.host)
             if (progress in 1..99) {

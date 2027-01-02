@@ -234,7 +234,7 @@ private fun SiteDialogs(s: SiteProbe.Profile, st: SiteRowState) {
                 }
             }, modifier = Modifier.testTag("hub_website_remove_ok")) { Text(stringResource(R.string.remove_2), color = ErrorColor, fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = { st.removing = false }) { Text(tr(R.string.cancel, "Cancel"), color = TextSecondary) } },
+        dismissButton = { TextButton(onClick = { st.removing = false }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel"), color = TextSecondary) } },
     )
 }
 

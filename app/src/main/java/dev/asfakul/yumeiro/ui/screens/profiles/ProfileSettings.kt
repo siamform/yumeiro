@@ -235,7 +235,7 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 if (wasCurrent && activity != null) dev.asfakul.yumeiro.backup.Restart.now(activity)
             }
         }, modifier = Modifier.testTag("profile_delete_confirm")) { Text(stringResource(R.string.delete)) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
     // r62 item 7: staged for the next start (nothing of this profile is in memory then), then the app restarts.
     if (confirmReset && activity != null) TsukiDialog(
@@ -250,8 +250,8 @@ private fun EditProfileDialog(activity: Activity?, p: Profiles.Profile, isCurren
                 onDismiss()
                 if (ok) dev.asfakul.yumeiro.backup.Restart.now(activity)
             }
-        }, modifier = Modifier.testTag("profile_reset_confirm")) { Text(stringResource(R.string.reset)) } },
-        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+        }, modifier = Modifier.testTag("profile_reset_confirm")) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.reset)) } },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 
@@ -291,7 +291,7 @@ private fun NameAndColourDialog(title: String, initial: String, tone: AccentTone
             }
         },
         confirmButton = { TextButton(onClick = { onDone(name, pick) }, enabled = name.isNotBlank(), modifier = Modifier.testTag("profile_name_ok")) { Text(stringResource(R.string.save), color = if (name.isNotBlank()) SpotifyGreen else TextTertiary) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 }
 

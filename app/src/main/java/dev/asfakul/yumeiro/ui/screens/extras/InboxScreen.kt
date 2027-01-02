@@ -104,7 +104,7 @@ fun InboxScreen(onBack: () -> Unit, onAction: (String) -> Unit) {
         title = { Text(stringResource(R.string.clear_all_notifications)) },
         text = { Text(stringResource(R.string.they_are_removed_from_this_page)) },
         confirmButton = { TextButton(onClick = { Inbox.clear(context); confirmClear = false }, modifier = Modifier.testTag("inbox_clear_confirm")) { Text(stringResource(R.string.clear)) } },
-        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
     )
 
     Box(Modifier.fillMaxSize().pageBackground().testTag("inbox_screen")) {

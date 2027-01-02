@@ -41,7 +41,6 @@
     <string name="opening">در حال باز کردن %1$s...</string>
     <string name="ads_and_pop_ups_are_blocked">تبلیغات و پنجره‌های بازشو برای شما مسدود شده‌اند.</string>
     <string name="open_anyway">به هر حال باز کن</string>
-    <string name="cancel">لغو</string>
     <string name="this_calendar_has_no_genres_country">این تقویم ژانر ندارد. برنامه‌های کشوری (سریال‌ها › کشور) ژانر دارند.</string>
     <string name="the_calendar_is_worldwide_schedules_by">تقویم %1$s جهانی است. برنامه‌های کشوری برای سریال‌ها و فیلم‌ها هستند.</string>
     <string name="nothing_loaded_yet">هنوز چیزی بارگذاری نشده است.</string>
@@ -63,12 +62,10 @@
     <string name="updated">به‌روزرسانی‌شده در %1$s</string>
     <string name="yumix_source">منبع Yumix</string>
     <string name="clear">پاک‌سازی</string>
-    <string name="clear_search">پاک کردن جستجو</string>
     <string name="yumix_opens_with_these_pick_at">Yumix با این‌ها باز می‌شود. حداقل یکی را انتخاب کنید؛ بعداً می‌توانید هر افزونه‌ای را از این لیست انتخاب کنید.</string>
     <string name="use_every_extension">استفاده از همه افزونه‌ها</string>
     <string name="showing">در حال نمایش: %1$s</string>
     <string name="default_extensions">افزونه‌های پیش‌فرض</string>
-    <string name="selected">انتخاب‌شده</string>
     <string name="show_all_extensions">نمایش همه افزونه‌ها</string>
     <string name="titles">%1$s عنوان</string>
     <string name="view">مشاهده</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">به پایان رسید. برای تازه‌سازی به پایین بکشید.</string>
     <string name="set_up">راه‌اندازی</string>
     <string name="search_only_source_find_titles_with">منبع فقط جستجو — یافتن عناوین با جستجو</string>
-    <string name="search">جستجو</string>
     <string name="upcoming">در راه</string>
     <string name="movies_series_and_anime_in_the">فیلم‌ها، سریال‌ها و انیمه‌های دو هفته آینده</string>
     <string name="extension_market">بازار افزونه‌ها</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">بازنشانی همه</string>
     <string name="reset_all_picture_settings">بازنشانی تمام تنظیمات تصویر؟</string>
     <string name="every_preset_picture_control_filter_setting">تمام پیش‌تنظیمات، کنترل‌های تصویر، تنظیمات فیلتر و تنظیمات مربوط به هر عنوان به حالت پیش‌فرض برمی‌گردند.</string>
-    <string name="reset">بازنشانی</string>
     <string name="video_filter">فیلتر ویدیو</string>
     <string name="up_next">بعدی</string>
     <string name="play_now">پخش اکنون</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">افزودن کانال</string>
     <string name="your_account">حساب شما</string>
     <string name="your_login_stays_on_this_phone">اطلاعات ورود شما در این گوشی باقی می‌ماند.</string>
-    <string name="close_search">بستن جستجو</string>
     <string name="the_source_could_not_be_reached">منبع در آخرین بررسی در دسترس نبود؛ آخرین نسخه سالم ارائه می‌شود.</string>
     <string name="view_on_github">مشاهده در GitHub</string>
     <string name="now_playing_2">در حال پخش: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">یک منبع مانگا نصب کنید، عنوانی را باز کنید و روی ذخیره بزنید. پیشرفت مطالعه روی این گوشی ذخیره می‌شود.</string>
     <string name="add_manga_sources">افزودن منابع مانگا</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">فیلترها</string>
     <string name="offline_vault">گاوصندوق آفلاین</string>
     <string name="on_device_media">رسانه‌های روی دستگاه</string>
     <string name="resume_at">ادامه از %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"ادامه "</string>
     <string name="yes">بله ★</string>
     <string name="reading_2">در حال خواندن…</string>
-    <string name="refine">تصفیه</string>
     <string name="automatic">خودکار</string>
     <string name="phone_tablet">گوشی و تبلت</string>
     <string name="your_mixes_live_here">میکس‌های شما اینجا هستند</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">تولید</string>
     <string name="dt_network">شبکه</string>
     <string name="dt_studio">استودیو</string>
-    <string name="lp_search">جستجوی زبان‌ها یا کشورها</string>
-    <string name="lp_languages">زبان‌ها</string>
-    <string name="lp_by_country">بر اساس کشور</string>
-    <string name="lp_no_match">هیچ زبانی با «%1$s» مطابقت ندارد</string>
-    <string name="lp_search_country">جستجوی کشورها</string>
     <string name="lp_all_languages">همه زبان‌ها</string>
     <string name="lp_more_languages">زبان‌های بیشتر…</string>
     <string name="st_translate_into">ترجمه به</string>

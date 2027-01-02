@@ -41,7 +41,6 @@
     <string name="opening">جارٍ فتح %1$s…</string>
     <string name="ads_and_pop_ups_are_blocked">يتم حظر الإعلانات والنوافذ المنبثقة لك.</string>
     <string name="open_anyway">فتح على أي حال</string>
-    <string name="cancel">إلغاء</string>
     <string name="this_calendar_has_no_genres_country">لا توجد تصنيفات في هذا التقويم. جداول الدول موجودة فيه (المسلسلات › الدولة).</string>
     <string name="the_calendar_is_worldwide_schedules_by">تقويم %1$s عالمي. الجداول حسب الدولة متاحة للمسلسلات والأفلام فقط.</string>
     <string name="nothing_loaded_yet">لم يُحمَّل شيء بعد.</string>
@@ -63,12 +62,10 @@
     <string name="updated">تم التحديث %1$s</string>
     <string name="yumix_source">مصدر Yumix</string>
     <string name="clear">مسح</string>
-    <string name="clear_search">مسح البحث</string>
     <string name="yumix_opens_with_these_pick_at">يفتح Yumix بهذه. اختر واحدة على الأقل؛ يمكنك لاحقًا اختيار أي إضافة من هذه القائمة.</string>
     <string name="use_every_extension">استخدام كل الإضافات</string>
     <string name="showing">المعروض: %1$s</string>
     <string name="default_extensions">الإضافات الافتراضية</string>
-    <string name="selected">محدد</string>
     <string name="show_all_extensions">عرض كل الإضافات</string>
     <string name="titles">%1$s عنوان</string>
     <string name="view">عرض</string>
@@ -161,7 +158,6 @@
     <string name="youve_reached_the_end_pull_down">وصلت إلى النهاية. اسحب للأسفل للتحديث.</string>
     <string name="set_up">إعداد</string>
     <string name="search_only_source_find_titles_with">مصدر للبحث فقط — اعثر على العناوين بالبحث</string>
-    <string name="search">بحث</string>
     <string name="upcoming">القادم</string>
     <string name="movies_series_and_anime_in_the">أفلام ومسلسلات وأنمي خلال الأسبوعين القادمين</string>
     <string name="extension_market">سوق الإضافات</string>
@@ -238,7 +234,6 @@
     <string name="reset_all">إعادة ضبط الكل</string>
     <string name="reset_all_picture_settings">إعادة ضبط كل إعدادات الصورة؟</string>
     <string name="every_preset_picture_control_filter_setting">ستعود كل الإعدادات المسبقة وعناصر التحكم بالصورة والمرشحات والإعدادات الخاصة بكل عنوان إلى الوضع الافتراضي.</string>
-    <string name="reset">إعادة ضبط</string>
     <string name="video_filter">مرشح الفيديو</string>
     <string name="up_next">التالي</string>
     <string name="play_now">شغّل الآن</string>
@@ -527,7 +522,6 @@
     <string name="add_channel">إضافة قناة</string>
     <string name="your_account">حسابك</string>
     <string name="your_login_stays_on_this_phone">يبقى تسجيل دخولك على هذا الهاتف.</string>
-    <string name="close_search">إغلاق البحث</string>
     <string name="the_source_could_not_be_reached">تعذّر الوصول إلى المصدر في آخر فحص؛ تُعرض آخر نسخة سليمة.</string>
     <string name="view_on_github">العرض على GitHub</string>
     <string name="now_playing_2">يُشغَّل الآن: %1$s</string>
@@ -792,7 +786,6 @@
     <string name="install_a_manga_source_open_a">ثبّت مصدر مانغا وافتح عنوانًا واضغط «حفظ». يُحفظ تقدم القراءة على هذا الهاتف.</string>
     <string name="add_manga_sources">إضافة مصادر مانغا</string>
     <string name="yumeiro_2">"  Yumeiro"</string>
-    <string name="filters">المرشحات</string>
     <string name="offline_vault">خزنة دون اتصال</string>
     <string name="on_device_media">الوسائط على الجهاز</string>
     <string name="resume_at">الاستئناف عند %1$s (%2$s%%)</string>
@@ -3911,7 +3904,6 @@
     <string name="resume">"استئناف "</string>
     <string name="yes">نعم ★</string>
     <string name="reading_2">جارٍ القراءة…</string>
-    <string name="refine">تحسين النتائج</string>
     <string name="automatic">تلقائي</string>
     <string name="phone_tablet">الهاتف والجهاز اللوحي</string>
     <string name="your_mixes_live_here">مزيجاتك موجودة هنا</string>
@@ -4656,11 +4648,6 @@
     <string name="dt_production">الإنتاج</string>
     <string name="dt_network">الشبكة</string>
     <string name="dt_studio">الاستوديو</string>
-    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
-    <string name="lp_languages">اللغات</string>
-    <string name="lp_by_country">حسب البلد</string>
-    <string name="lp_no_match">لا توجد لغة تطابق \"%1$s\"</string>
-    <string name="lp_search_country">البحث عن البلدان</string>
     <string name="lp_all_languages">كل اللغات</string>
     <string name="lp_more_languages">المزيد من اللغات…</string>
     <string name="st_translate_into">ترجمة إلى</string>

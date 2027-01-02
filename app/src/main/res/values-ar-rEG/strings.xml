@@ -322,7 +322,6 @@
     <string name="nothing_on_your_shelf_yet">لسه مفيش حاجة هنا</string>
     <string name="install_a_manga_source_open_a">نزّل مصدر مانجا وافتح أي عمل ودوس «حفظ». تقدم قراءتك هيفضل محفوظ على الموبايل ده.</string>
     <string name="add_manga_sources">إضافة مصادر مانجا</string>
-    <string name="filters">الفلاتر</string>
     <string name="offline_vault">الخزنة (بدون إنترنت)</string>
     <string name="on_device_media">الملفات على الجهاز</string>
     <string name="resume_at">متابعة من %1$s (%2$s%%)</string>
@@ -1348,11 +1347,6 @@
     <string name="pick_another_source_or_show_all">اختر مصدرًا آخر، أو اعرض كل %1$s.</string>
     <string name="check_the_spelling_or_clear_the">تحقق من التهجئة، أو امسح البحث لعرض كل %1$s.</string>
     <string name="recommended_lookups_go_to_the_system">مُستحسن. يتم توجيه عمليات البحث إلى DNS النظام أولًا؛ ولا يتم استخدام %1$s إلا إذا تعذّر حل اسم المضيف. عند الإيقاف: يجيب %2$s على كل عمليات البحث.</string>
-    <string name="lp_search">ابحث عن اللغات أو البلدان</string>
-    <string name="lp_languages">اللغات</string>
-    <string name="lp_by_country">حسب البلد</string>
-    <string name="lp_no_match">لا توجد لغة تطابق «%1$s»</string>
-    <string name="lp_search_country">ابحث عن البلدان</string>
     <string name="lp_all_languages">كل اللغات</string>
     <string name="lp_more_languages">لغات أخرى…</string>
     <string name="st_translate_into">ترجم إلى</string>

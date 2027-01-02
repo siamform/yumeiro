@@ -207,7 +207,7 @@ internal fun ScriptReposTab() {
             title = { Text(stringResource(R.string.remove, r.name)) },
             text = { Text(stringResource(R.string.installed_sources_from_it_stay_until)) },
             confirmButton = { TextButton(onClick = { confirmRemove = null; scope.launch(Dispatchers.IO) { EcosystemRegistry.removeRepo(context, r.url) } }) { Text(stringResource(R.string.remove_2)) } },
-            dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel)) } },
         )
     }
 }

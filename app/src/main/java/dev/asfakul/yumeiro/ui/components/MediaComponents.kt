@@ -1612,7 +1612,7 @@ fun AddToPlaylistDialog(
                     if (isCreatingNew) isCreatingNew = false else onDismiss()
                 }
             ) {
-                Text(stringResource(R.string.cancel), color = TextSecondary)
+                Text(stringResource(dev.asfakul.yumeiro.designsystem.R.string.cancel), color = TextSecondary)
             }
         },
         containerColor = DarkSurfaceContainerHigh

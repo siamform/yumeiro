@@ -560,7 +560,7 @@ internal fun TelegramStorageCard(modifier: Modifier = Modifier) {
                 }
             }, modifier = Modifier.testTag("tg_storage_clear_confirm")) { Text(tr(R.string.clear, "Clear")) }
         },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(R.string.cancel, "Cancel")) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr(dev.asfakul.yumeiro.designsystem.R.string.cancel, "Cancel")) } },
     )
     Row(
         modifier.fillMaxWidth().glass(yuRound(18)).padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp)
