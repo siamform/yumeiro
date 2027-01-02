@@ -5,6 +5,7 @@
  */
 package dev.asfakul.yumeiro.l10n
 
+import dev.asfakul.yumeiro.testing.SourceTree
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +24,6 @@ class L10nGuardTest {
         .first { File(it, "src/main/res/values/strings.xml").exists() || File(it, "app/src/main/res/values/strings.xml").exists() }
         .let { if (File(it, "src/main/res").exists()) it else File(it, "app") }
     private val res = File(root, "src/main/res")
-    private val src = File(root, "src/main/java")
 
     @After fun tearDown() = Tr.reset()
 
@@ -67,7 +67,8 @@ class L10nGuardTest {
     /** All `tr(R.string.k, "…"` calls: key → English as written in Kotlin. */
     private fun calls(): List<Triple<String, String, String>> {
         val out = ArrayList<Triple<String, String, String>>()
-        src.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
+        // P2-25d: :app's main sources and every core / feature module's (SourceTree), as allEnglish() reads every module.
+        SourceTree.kotlinFiles().forEach { f ->
             // P2-11c-2: a module's R, named in full (`tr(dev.asfakul.yumeiro.designsystem.R.string.k, …)`), is checked too.
             val t = qualifiedR.replace(f.readText(), "tr(R.string.")
             var i = 0
