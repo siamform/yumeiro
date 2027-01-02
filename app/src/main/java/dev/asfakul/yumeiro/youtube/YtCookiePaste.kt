@@ -45,17 +45,17 @@ object YtCookiePaste {
 
     fun parse(raw: String): Result {
         val text = raw.trim().removePrefix("\uFEFF")
-        if (text.isEmpty()) return Result.Error("Paste your YouTube cookie first")
-        if (text.length > MAX_CHARS) return Result.Error("That is too long to be a cookie. Paste only youtube.com cookies")
+        if (text.isEmpty()) return Result.Error(tr(R.string.yt_paste_cookie_first, "Paste your YouTube cookie first"))
+        if (text.length > MAX_CHARS) return Result.Error(tr(R.string.yt_cookie_too_long, "That is too long to be a cookie. Paste only youtube.com cookies"))
         val (pairs, format) = archiveTune(text)?.let { it to Format.ARCHIVETUNE }
             ?: curl(text)?.let { it to Format.CURL }
             ?: json(text)?.let { it to Format.JSON }
             ?: netscape(text)?.let { it to Format.NETSCAPE }
             ?: (header(text) to Format.HEADER)
         val cookie = YtAccount.sanitize(pairs.joinToString("; ") { "${it.first}=${it.second}" })
-        if (cookie.isEmpty()) return Result.Error("No cookies found. Copy the whole cookie value, or a cookies.txt file")
+        if (cookie.isEmpty()) return Result.Error(tr(R.string.yt_no_cookies_found, "No cookies found. Copy the whole cookie value, or a cookies.txt file"))
         if (!YtAccount.hasLoginCookies(cookie)) {
-            return Result.Error("These cookies are not signed in. Make sure you are signed in on youtube.com and copy them again (SAPISID and SID are missing)")
+            return Result.Error(tr(R.string.yt_cookies_not_signed_in, "These cookies are not signed in. Make sure you are signed in on youtube.com and copy them again (SAPISID and SID are missing)"))
         }
         return Result.Ok(cookie, format, YtAccount.cookieMap(cookie).size)
     }

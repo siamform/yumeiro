@@ -6615,4 +6615,17 @@
     <string name="rg_asus_power">Power saver: leave Yumeiro out of auto-clean</string>
     <string name="rg_nokia">Battery protection / Power saver exceptions: add Yumeiro</string>
     <string name="rg_meizu">Allow Yumeiro to run in the background</string>
+    <string name="yt_similar_to">Similar to %1$s</string>
+    <string name="yt_paste_cookie_first">Paste your YouTube cookie first</string>
+    <string name="yt_cookie_too_long">That is too long to be a cookie. Paste only youtube.com cookies</string>
+    <string name="yt_no_cookies_found">No cookies found. Copy the whole cookie value, or a cookies.txt file</string>
+    <string name="yt_cookies_not_signed_in">These cookies are not signed in. Make sure you are signed in on youtube.com and copy them again (SAPISID and SID are missing)</string>
+    <string name="yt_mode_always">Always</string>
+    <string name="yt_mode_always_detail">Every YouTube request uses your account. Fewer blocks, but YouTube sees all your viewing</string>
+    <string name="yt_music_busy">YouTube Music is busy right now</string>
+    <string name="yt_explore">Explore</string>
+    <string name="yt_no_playable_stream">YouTube returned no playable stream for this video</string>
+    <string name="yt_no_audio_stream">No audio stream for %1$s</string>
+    <string name="yt_no_stream_given">YouTube did not give a stream</string>
+    <string name="yt_n_views">%1$s views</string>
 </resources>

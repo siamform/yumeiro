@@ -63,13 +63,17 @@ object YtMusicApi {
         YtAccount.state.value.signedIn && (browseId in ACCOUNT_PAGES || browseId in accountIds)
 
     /** Search result types, with YouTube Music's own filter parameters. */
-    enum class Filter(val label: String, val params: String?) {
-        ALL("All", null),
-        SONGS("Songs", "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"),
-        VIDEOS("Videos", "EgWKAQIQAWoKEAkQChAFEAMQBA%3D%3D"),
-        ALBUMS("Albums", "EgWKAQIYAWoKEAkQChAFEAMQBA%3D%3D"),
-        ARTISTS("Artists", "EgWKAQIgAWoKEAkQChAFEAMQBA%3D%3D"),
-        PLAYLISTS("Playlists", "EgeKAQQoAEABagoQAxAEEAoQCRAF"),
+    enum class Filter(private val text: () -> String, val params: String?) {
+        ALL({ tr(R.string.all, "All") }, null),
+        SONGS({ tr(R.string.songs_2, "Songs") }, "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"),
+        VIDEOS({ tr(R.string.videos, "Videos") }, "EgWKAQIQAWoKEAkQChAFEAMQBA%3D%3D"),
+        ALBUMS({ tr(R.string.albums, "Albums") }, "EgWKAQIYAWoKEAkQChAFEAMQBA%3D%3D"),
+        ARTISTS({ tr(R.string.artists, "Artists") }, "EgWKAQIgAWoKEAkQChAFEAMQBA%3D%3D"),
+        PLAYLISTS({ tr(R.string.playlists, "Playlists") }, "EgeKAQQoAEABagoQAxAEEAoQCRAF"),
+        ;
+
+        /** Read on each use so a language change shows at once (YT-01). */
+        val label: String get() = text()
     }
 
     /**
@@ -244,7 +248,7 @@ object YtMusicApi {
     private suspend fun postAccount(context: Context, endpoint: String, body: kotlinx.serialization.json.JsonObject): YmPage =
         withContext(Dispatchers.IO) {
             val text = dev.asfakul.yumeiro.youtube.YtAccountHttp.post(context, "$BASE$endpoint?prettyPrint=false", body.toString(), clientHeaders)
-            if (!text.trimStart().startsWith("{")) throw IOException("YouTube Music is busy right now")
+            if (!text.trimStart().startsWith("{")) throw IOException(tr(R.string.yt_music_busy, "YouTube Music is busy right now"))
             YmParser.parse(text).also(::rememberAccountPage)
         }
 
@@ -263,7 +267,7 @@ object YtMusicApi {
             NetworkClient.get(context).newCall(req).execute().use { r ->
                 if (!r.isSuccessful) throw IOException("YouTube Music answered ${r.code}")
                 val text = r.body.string()
-                if (!text.trimStart().startsWith("{")) throw IOException("YouTube Music is busy right now")
+                if (!text.trimStart().startsWith("{")) throw IOException(tr(R.string.yt_music_busy, "YouTube Music is busy right now"))
                 if (visitor == null) visitor = visitorRx.find(text.take(4000))?.groupValues?.get(1)
                 YmParser.parse(text).also { p ->
                     if (saveAs != null && p.shelves.isNotEmpty()) dev.asfakul.yumeiro.cache.DataCache.write(SAVED_NS, saveAs, text)

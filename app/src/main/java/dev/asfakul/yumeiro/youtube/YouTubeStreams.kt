@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.youtube
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -174,7 +176,7 @@ object YouTubeStreams {
         }
         if (hls != null) return hlsRequest(hls)
         val muxed = withinQuality(info.videoStreams.filter { it.isUrl }, maxHeight).maxByOrNull { qualityLine(it) }
-            ?: throw IllegalStateException("YouTube returned no playable stream for this video")
+            ?: throw IllegalStateException(tr(R.string.yt_no_playable_stream, "YouTube returned no playable stream for this video"))
         return StreamRequest(
             url = muxed.content, title = title, format = StreamFormat.PROGRESSIVE, formatFromSource = true,
             headers = headersFor(muxed.content), logoUrl = poster, pageUrl = page, group = "YouTube",
@@ -228,7 +230,7 @@ object YouTubeStreams {
         val audio = pickAudio(info, dev.asfakul.yumeiro.player.AudioQuality.current())?.takeIf { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
             ?: info.audioStreams.firstOrNull { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
         if (audio != null) return audio.content to headersFor(audio.content)
-        val hls = info.hlsUrl?.takeIf { it.isNotBlank() } ?: throw IllegalStateException("No audio stream for $id")
+        val hls = info.hlsUrl?.takeIf { it.isNotBlank() } ?: throw IllegalStateException(tr(R.string.yt_no_audio_stream, "No audio stream for %1\$s", id))
         return hls to headersFor(hls)
     }
 }

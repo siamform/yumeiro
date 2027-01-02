@@ -30,9 +30,14 @@ import org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException
  */
 object YtAccount {
 
-    enum class Mode(val label: String, val detail: String) {
-        WHEN_BLOCKED(tr(R.string.only_when_youtube_blocks_a_video, "Only when YouTube blocks a video"), tr(R.string.recommended_everything_stays_anonymous_until_you, "Recommended. Everything stays anonymous until YouTube refuses to play something")),
-        ALWAYS("Always", "Every YouTube request uses your account. Fewer blocks, but YouTube sees all your viewing"),
+    enum class Mode(private val labelText: () -> String, private val detailText: () -> String) {
+        WHEN_BLOCKED({ tr(R.string.only_when_youtube_blocks_a_video, "Only when YouTube blocks a video") }, { tr(R.string.recommended_everything_stays_anonymous_until_you, "Recommended. Everything stays anonymous until YouTube refuses to play something") }),
+        ALWAYS({ tr(R.string.yt_mode_always, "Always") }, { tr(R.string.yt_mode_always_detail, "Every YouTube request uses your account. Fewer blocks, but YouTube sees all your viewing") }),
+        ;
+
+        /** Read on each use so a language change shows at once (YT-01). */
+        val label: String get() = labelText()
+        val detail: String get() = detailText()
     }
 
     data class State(val signedIn: Boolean = false, val since: Long = 0L, val mode: Mode = Mode.WHEN_BLOCKED)

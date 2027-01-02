@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.youtube
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
@@ -65,7 +67,7 @@ class YouTubeAudioDataSource private constructor(
             throw e
         } catch (e: Exception) {
             throw HttpDataSource.HttpDataSourceException(
-                e.message ?: "YouTube did not give a stream", java.io.IOException(e), spec,
+                e.message ?: tr(R.string.yt_no_stream_given, "YouTube did not give a stream"), java.io.IOException(e), spec,
                 androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, HttpDataSource.HttpDataSourceException.TYPE_OPEN,
             )
         }

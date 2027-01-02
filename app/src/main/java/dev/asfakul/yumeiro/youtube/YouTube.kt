@@ -470,7 +470,7 @@ fun formatYtDuration(sec: Long): String {
 
 /** "1.2M subscribers"; empty when hidden. */
 fun formatYtSubscribers(count: Long): String =
-    if (count < 0) "" else formatYtViews(count).replace("views", "subscribers")
+    if (count < 0) "" else tr(R.string.subscribers, "%1\$s subscribers", compactYtCount(count))
 
 /**
  * YouTube-style home order: take items from every ready feed in turn (first feed leads), dropping
@@ -503,10 +503,13 @@ fun YtItem.isShort(vertical3min: Boolean = dev.asfakul.yumeiro.FeatureFlags.isOn
     url.contains("/shorts/") || !live && (if (vertical3min) vertical else durationSec in 1..60)
 
 /** "1.2M views" style. */
-fun formatYtViews(views: Long): String = when {
-    views < 0 -> ""
-    views >= 1_000_000_000 -> "%.1fB views".format(java.util.Locale.US, views / 1e9)
-    views >= 1_000_000 -> "%.1fM views".format(java.util.Locale.US, views / 1e6)
-    views >= 1_000 -> "%.1fK views".format(java.util.Locale.US, views / 1e3)
-    else -> "$views views"
+fun formatYtViews(views: Long): String =
+    if (views < 0) "" else tr(R.string.yt_n_views, "%1\$s views", compactYtCount(views))
+
+/** "1.2K", "3.4M", "1B": the number part of the views and subscriber counts (YT-01). */
+private fun compactYtCount(n: Long): String = when {
+    n >= 1_000_000_000 -> "%.1fB".format(java.util.Locale.US, n / 1e9)
+    n >= 1_000_000 -> "%.1fM".format(java.util.Locale.US, n / 1e6)
+    n >= 1_000 -> "%.1fK".format(java.util.Locale.US, n / 1e3)
+    else -> n.toString()
 }.replace(".0", "")

@@ -33,7 +33,7 @@ object Coverage {
         "pt-PT" to 86,
         "de" to 87,
         "it" to 95,
-        "ru" to 87,
+        "ru" to 86,
         "uk" to 95,
         "pl" to 93,
         "nl" to 95,
