@@ -20,8 +20,8 @@ android {
   buildFeatures { compose = true }
 }
 
-// Restructure P1-4: tokens are Compose values (Dp, FontWeight, spring specs). No @Composable code here, so no Compose
-// compiler plugin. Versions come from the same BOM as the app; nothing new reaches the APK.
+// Restructure P1-4: tokens are Compose values (Dp, FontWeight, spring specs). Versions come from the same BOM as the app;
+// nothing new reaches the APK. (P2-21b added the Compose compiler plugin above for the theme's @Composable code.)
 // P2-11c-3 CI fix (ERR-003): the BOM is `api`, because the three `api` libraries below have no version of their own.
 // With `implementation`, a module that uses this one without the BOM (`:feature-widget`) can't resolve them
 // ("Could not find androidx.compose.ui:ui-unit:."). The app declares the same BOM, so its versions don't change.
@@ -38,7 +38,10 @@ dependencies {
   api(libs.androidx.compose.ui.graphics)
   api(libs.androidx.compose.material3)
   api(libs.haze)
-  // ThemeSettings / DreamBackdrop expose StateFlows.
+  // Restructure P2-22b (features/ui.md P2-22): ui/motion (FluidMotion, PerfMode, MotionHooks) moved here too, same
+  // package. It needs nothing new: Android framework APIs, coroutines, and the Compose libraries above (PerfOverlay's
+  // Box / Text come with material3's foundation).
+  // ThemeSettings / DreamBackdrop / FluidMotion expose StateFlows.
   api(libs.kotlinx.coroutines.core)
   // Ambient turns the poster drawable into a bitmap (toBitmap).
   implementation(libs.androidx.core.ktx)

@@ -37,6 +37,14 @@ packages, so no caller changed an import and the baseline profile keeps its clas
   app's `app_name`, which stays with the app's manifest).
 - `LaunchLook` stays in the app (window and start-up code: launch styles, splash gate, profile logo).
 
+Motion (restructure P2-22b, rebuild features/ui.md P2-22), moved from `app/ui/motion` with `git mv` in the same package
+`dev.asfakul.yumeiro.ui.motion`:
+- `FluidMotion`: the screen's refresh rates, the window's display mode (`decide`), the player's interpolation rate
+  (`videoTarget`, from `FluidMotion.Smoothing`, which each `PictureLook.Interp` names) and the jank counter.
+- `PerfMode` / `PerfOverlay`: the debug-build FPS, slow-frame and memory readout.
+- `MotionHooks` is what motion needs from the app, set in `MTApplication.onCreate` next to `ThemeHooks` (P2-22a):
+  `isHot` (the heat level is not COOL) and `isDebugBuild` (`BuildConfig.DEBUG`).
+
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`
 200 in 49 files (`ui/motion` excluded). Counts are matches (`rg -o`), not lines, in `app/src/main/java`. The lint rule that blocks new hard-coded values (ADR-0005 decision 3) is not added yet.
