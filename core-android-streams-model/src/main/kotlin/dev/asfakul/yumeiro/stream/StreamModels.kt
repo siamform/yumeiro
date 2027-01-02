@@ -114,13 +114,16 @@ data class StreamRequest(
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("url", url); put("title", title); put("format", format.name)
-        userAgent?.let { put("ua", it) }; referer?.let { put("referer", it) }
-        origin?.let { put("origin", it) }; cookie?.let { put("cookie", it) }
+        putSet("ua", userAgent); putSet("referer", referer); putSet("origin", origin); putSet("cookie", cookie)
         if (headers.isNotEmpty()) put("headers", JSONObject(headers as Map<*, *>))
-        put("drm", drmScheme.name); drmLicenseUrl?.let { put("license", it) }; clearKeys?.let { put("clearkeys", it) }
-        logoUrl?.let { put("logo", it) }; group?.let { put("group", it) }
-        pageUrl?.let { put("page", it) }
+        put("drm", drmScheme.name); putSet("license", drmLicenseUrl); putSet("clearkeys", clearKeys)
+        putSet("logo", logoUrl); putSet("group", group); putSet("page", pageUrl)
+        // ST-03 (prompt 031): a recent live channel kept its guide id, country and genre only until the app closed.
+        putSet("tvg", tvgId); putSet("country", country); putSet("genre", genre)
     }
+
+    /** Writes [value] under [key] only when there is one (null is left out, as before). */
+    private fun JSONObject.putSet(key: String, value: String?) { if (value != null) put(key, value) }
 
     companion object {
         fun fromJson(o: JSONObject) = StreamRequest(
@@ -138,6 +141,9 @@ data class StreamRequest(
             logoUrl = o.optString("logo").ifBlank { null },
             group = o.optString("group").ifBlank { null },
             pageUrl = o.optString("page").ifBlank { null },
+            tvgId = o.optString("tvg").ifBlank { null },
+            country = o.optString("country").ifBlank { null },
+            genre = o.optString("genre").ifBlank { null },
         )
 
         fun listToJson(list: List<StreamRequest>) = JSONArray().apply { list.forEach { put(it.toJson()) } }.toString()
