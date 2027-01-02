@@ -1988,7 +1988,7 @@
     <ID>ReturnCount:MainViewModel.kt$MainViewModel$private fun queueNeighbor(offset: Int): VideoItem?</ID>
     <ID>ReturnCount:MalTrack.kt$MalTrack$fun parseOverride(query: String): Int?</ID>
     <ID>ReturnCount:MalTrack.kt$MalTrack$internal fun parseSearch(o: JSONObject, manga: Boolean, novel: Boolean): List&lt;Hit&gt;</ID>
-    <ID>ReturnCount:MangaProvider.kt$MangaWeb$fun join(baseUrl: String?, url: String): String?</ID>
+    <ID>ReturnCount:MangaModels.kt$MangaWeb$fun join(baseUrl: String?, url: String): String?</ID>
     <ID>ReturnCount:MangaTranslate.kt$MangaTlPlan$fun fit(cw: Float, ch: Float, w: Int, h: Int, fillWidth: Boolean): Triple&lt;Float, Float, Float&gt;</ID>
     <ID>ReturnCount:MangaTranslate.kt$MangaTlPlan$fun keep(b: Box, pageW: Int, pageH: Int, src: Src): Boolean</ID>
     <ID>ReturnCount:MediaDetailService.kt$MediaDetailService$private suspend fun aniListFor(r: Request): MediaDetails?</ID>
