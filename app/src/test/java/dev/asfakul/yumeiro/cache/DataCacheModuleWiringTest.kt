@@ -51,7 +51,8 @@ class DataCacheModuleWiringTest {
     @Test fun theAppSetsBothHooksOnceBeforeInit() {
         val src = file("src/main/java/dev/asfakul/yumeiro/MTApplication.kt", "app/src/main/java/dev/asfakul/yumeiro/MTApplication.kt")
         val low = "dev.asfakul.yumeiro.cache.DataCache.isLowEnd = { DeviceClass.lowEnd }"
-        val clear = "dev.asfakul.yumeiro.cache.DataCache.cookieClearer = dev.asfakul.yumeiro.backup.ResetCenter::clearCookies"
+        // ST-02 (prompt 031): clearCookies takes the app context, so the hook is a lambda now.
+        val clear = "dev.asfakul.yumeiro.cache.DataCache.cookieClearer = { dev.asfakul.yumeiro.backup.ResetCenter.clearCookies(this) }"
         val init = src.indexOf("dev.asfakul.yumeiro.cache.DataCache.init(this)")
         assertTrue("DataCache.init is in onCreate", init > 0)
         for (wire in listOf(low, clear)) {

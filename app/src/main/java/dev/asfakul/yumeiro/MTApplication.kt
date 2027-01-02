@@ -139,7 +139,8 @@ class MTApplication : Application(), ImageLoaderFactory {
         runCatching { dev.asfakul.yumeiro.diagnostics.DiagLog.install(this); dev.asfakul.yumeiro.diagnostics.DiagLife.install(this) }
         // Restructure P2-7: DataCache is in :core-android-storage; it gets the two :app facts it used through hooks.
         dev.asfakul.yumeiro.cache.DataCache.isLowEnd = { DeviceClass.lowEnd }
-        dev.asfakul.yumeiro.cache.DataCache.cookieClearer = dev.asfakul.yumeiro.backup.ResetCenter::clearCookies
+        // ST-02 / ERR-018: clearCookies takes the context now (it also cleans the stream history's cookies).
+        dev.asfakul.yumeiro.cache.DataCache.cookieClearer = { dev.asfakul.yumeiro.backup.ResetCenter.clearCookies(this) }
         dev.asfakul.yumeiro.cache.DataCache.init(this)
         dev.asfakul.yumeiro.online.download.OfflineMeta.init(this)
         DeviceClass.init(this)
