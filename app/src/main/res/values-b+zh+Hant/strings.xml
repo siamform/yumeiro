@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">更新伺服器回應異常。請幾分鐘後再試。</string>
     <string name="the_update_file_couldnt_be_saved">無法儲存更新檔案。請釋放空間後重試。</string>
     <string name="the_download_didnt_finish_check_your">下載未完成。請檢查連線並點擊「重試」。</string>
-    <string name="about_the_play_protect_scan_app">「關於 Play Protect 的『掃描應用程式』提示：Google 會針對尚未見過的應用程式版本顯示此提示，而」</string>
     <string name="s_left">剩餘 %1$s 秒</string>
     <string name="just_now">剛才</string>
     <string name="update_available">有可用更新</string>

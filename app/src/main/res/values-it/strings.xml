@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">Il server di aggiornamento non ha risposto correttamente. Riprova tra qualche minuto.</string>
     <string name="the_update_file_couldnt_be_saved">Impossibile salvare il file di aggiornamento. Libera un po\' di spazio e riprova.</string>
     <string name="the_download_didnt_finish_check_your">Il download non è terminato. Controlla la connessione e tocca Riprova.</string>
-    <string name="about_the_play_protect_scan_app">Informazioni sul prompt \"Scansiona app\" di Play Protect: Google lo mostra per le versioni di app che non ha ancora analizzato, il che</string>
     <string name="s_left">%1$s s rimanenti</string>
     <string name="just_now">Proprio ora</string>
     <string name="update_available">Aggiornamento disponibile</string>

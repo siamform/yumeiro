@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">업데이트 서버가 올바르게 응답하지 않습니다. 잠시 후 다시 시도해 주세요.</string>
     <string name="the_update_file_couldnt_be_saved">업데이트 파일을 저장할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
     <string name="the_download_didnt_finish_check_your">다운로드가 완료되지 않았습니다. 연결 상태를 확인하고 \'다시 시도\'를 누르세요.</string>
-    <string name="about_the_play_protect_scan_app">"Play Protect의 \'앱 검사\' 안내 메시지 정보: Google은 아직 알려지지 않은 앱 버전에 대해 이 메시지를 표시합니다."</string>
     <string name="s_left">%1$s초 남음</string>
     <string name="just_now">방금 전</string>
     <string name="update_available">업데이트 있음</string>

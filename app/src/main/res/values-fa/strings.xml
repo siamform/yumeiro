@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">سرور به‌روزرسانی پاسخ درستی نداد. لطفاً چند دقیقه دیگر دوباره امتحان کنید.</string>
     <string name="the_update_file_couldnt_be_saved">فایل به‌روزرسانی ذخیره نشد. مقداری فضا خالی کنید و دوباره امتحان کنید.</string>
     <string name="the_download_didnt_finish_check_your">دانلود تمام نشد. اتصال خود را بررسی کرده و روی «تلاش مجدد» ضربه بزنید.</string>
-    <string name="about_the_play_protect_scan_app">«درباره اعلان «اسکن برنامه» Play Protect: Google این اعلان را برای نسخه‌های برنامه‌ای که هنوز شناسایی نکرده نمایش می‌دهد، که »</string>
     <string name="s_left">%1$s ثانیه باقی‌مانده</string>
     <string name="just_now">همین الان</string>
     <string name="update_available">به‌روزرسانی موجود است</string>

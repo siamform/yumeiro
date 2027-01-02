@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">Máy chủ cập nhật không phản hồi đúng cách. Vui lòng thử lại sau vài phút.</string>
     <string name="the_update_file_couldnt_be_saved">Không thể lưu tệp cập nhật. Hãy giải phóng dung lượng và thử lại.</string>
     <string name="the_download_didnt_finish_check_your">Quá trình tải xuống chưa hoàn tất. Kiểm tra kết nối của bạn và nhấn Thử lại.</string>
-    <string name="about_the_play_protect_scan_app">"Giới thiệu về lời nhắc quét ứng dụng Play Protect: Google hiển thị thông báo này đối với các phiên bản ứng dụng mà họ chưa từng thấy trước đây, "</string>
     <string name="s_left">Còn %1$s giây</string>
     <string name="just_now">Vừa xong</string>
     <string name="update_available">Có bản cập nhật mới</string>

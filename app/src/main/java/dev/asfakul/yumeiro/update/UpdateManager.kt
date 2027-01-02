@@ -371,11 +371,11 @@ class UpdateManager private constructor(context: Context) {
             try {
                 // N3-1: folder listing/deleting and the DownloadManager calls are disk/IO work: IO thread.
                 val dir = withContext(Dispatchers.IO) { updatesDir()?.also { d -> d.listFiles()?.forEach { it.delete() } } }
-                    ?: throw IllegalStateException("Storage is not available.")
+                    ?: throw IllegalStateException(tr(R.string.up_no_storage, "Storage is not available."))
                 val target = File(dir, safeFileName(release))
                 val resolved = client.resolveDownload(release)
                 if (!TrustedSources.isGitHubDownloadHost(resolved.url)) {
-                    throw IllegalStateException("Update stopped: the download link isn't from the official Yumeiro release.")
+                    throw IllegalStateException(tr(R.string.up_stop_link, "Update stopped: the download link isn't from the official Yumeiro release."))
                 }
                 val request = DownloadManager.Request(Uri.parse(resolved.url))
                     .setTitle("Yumeiro ${release.tagName}")
@@ -413,13 +413,13 @@ class UpdateManager private constructor(context: Context) {
         try {
             val name = safeFileName(release)
             withContext(Dispatchers.IO) {
-                val dir = updatesDir() ?: throw IllegalStateException("Storage is not available.")
+                val dir = updatesDir() ?: throw IllegalStateException(tr(R.string.up_no_storage, "Storage is not available."))
                 dir.listFiles()?.forEach { if (it.name != "$name.part") it.delete() }
             }
             // Refused before anything is queued (old files already cleared), as on the DownloadManager path: only
             // official links (GitHub, or the optional Yumeiro mirror) are ever handed to the downloader.
             if (streamUrls(release.asset).isEmpty()) {
-                throw IllegalStateException("Update stopped: the download link isn't from the official Yumeiro release.")
+                throw IllegalStateException(tr(R.string.up_stop_link, "Update stopped: the download link isn't from the official Yumeiro release."))
             }
             prefs.clearDownload()
             prefs.downloadRelease = ReleaseCodec.encode(release)
@@ -463,7 +463,7 @@ class UpdateManager private constructor(context: Context) {
         val urls = streamUrls(release.asset)
         if (urls.isEmpty()) {
             prefs.clearDownload()
-            _state.value = UpdateState.Failed("Update stopped: the download link isn't from the official Yumeiro release.", release)
+            _state.value = UpdateState.Failed(tr(R.string.up_stop_link, "Update stopped: the download link isn't from the official Yumeiro release."), release)
             return
         }
         val downloader = ApkDownloader(hostAllowed = ::isStreamHostAllowed)

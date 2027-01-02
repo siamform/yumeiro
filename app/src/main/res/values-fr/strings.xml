@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">Le serveur de mise à jour n\'a pas répondu correctement. Veuillez réessayer dans quelques minutes.</string>
     <string name="the_update_file_couldnt_be_saved">Le fichier de mise à jour n\'a pas pu être enregistré. Libérez de l\'espace et réessayez.</string>
     <string name="the_download_didnt_finish_check_your">Le téléchargement n\'a pas té jusqu\'au bout. Vérifiez votre connexion et appuyez sur Réessayer.</string>
-    <string name="about_the_play_protect_scan_app">"À propos de l\'avertissement \"Analyser l\'application\" de Play Protect : Google l\'affiche pour les versions d\'applications qu\'il ne connaît pas encore, ce qui "</string>
     <string name="s_left">Reste : %1$s</string>
     <string name="just_now">À l\'instant</string>
     <string name="update_available">Mise à jour disponible</string>

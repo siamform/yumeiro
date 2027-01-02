@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.BuildConfig
 import dev.asfakul.yumeiro.network.readAtMost
 import dev.asfakul.yumeiro.security.TrustedSources
@@ -40,7 +42,7 @@ internal class UpdateManifestClient(
     class Unavailable(message: String, cause: Throwable? = null) : IOException(message, cause)
 
     /** Our own service asked to slow down: don't fall back to GitHub (that would move the load there). */
-    class RateLimited(val retryAfterMs: Long) : IOException("Too many update checks right now. Please try again in a few minutes.")
+    class RateLimited(val retryAfterMs: Long) : IOException(tr(R.string.too_many_update_checks_right_now, "Too many update checks right now. Please try again in a few minutes."))
 
     fun fetch(channel: String, tv: Boolean, abis: List<String>): ReleaseInfo {
         val body = fetchBody(channel)

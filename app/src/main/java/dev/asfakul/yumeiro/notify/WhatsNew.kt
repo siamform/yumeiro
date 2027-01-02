@@ -20,9 +20,9 @@ object WhatsNew {
     const val ID = "whatsnew_1.9"
 
     val BODY: String get() = tr(R.string.settings_is_now_grouped_by_subject, "Settings is now grouped by subject: You, Video, Music, Downloads & library, Sources & accounts, System. ") +
-        "Profiles: Settings → Profiles. Each person gets their own history, Continue watching and lists, with an optional PIN or fingerprint and their own 18+ switch. " +
+        tr(R.string.nt_whatsnew_profiles, "Profiles: Settings → Profiles. Each person gets their own history, Continue watching and lists, with an optional PIN or fingerprint and their own 18+ switch. ") +
         tr(R.string.private_downloads_the_lock_at_the, "Private downloads: the lock at the top of Downloads, or Settings → Downloads. ") +
-        "Statistics: Settings → Your statistics, or the Statistics card in Library music. " +
+        tr(R.string.nt_whatsnew_stats, "Statistics: Settings → Your statistics, or the Statistics card in Library music. ") +
         tr(R.string.telegram_channels_no_login_settings_telegram, "Telegram channels (no login): Settings → Telegram, then type @channel or a t.me link. TeraBox and DiskWala links work there too. ") +
         tr(R.string.script_repos_vega_nuvio_skystream_the, "Script repos (Vega, Nuvio, SkyStream): the Script repos tab in Sources. ") +
         tr(R.string.video_quality_anime4k_and_torrents_settings, "Video quality, Anime4K and torrents: Settings → Video quality & playback. Subtitles and skip intro: Settings → Subtitles & intros. ") +
@@ -40,7 +40,7 @@ object WhatsNew {
         runCatching {
             val pi = c.packageManager.getPackageInfo(c.packageName, 0)
             if (!shouldPost(pi.firstInstallTime, pi.lastUpdateTime, pi.versionName.orEmpty())) return
-            val added = Inbox.add(c, Inbox.Item(ID, Inbox.Kind.NEWS, "New in ${pi.versionName}: where to find it", BODY, System.currentTimeMillis()))
+            val added = Inbox.add(c, Inbox.Item(ID, Inbox.Kind.NEWS, tr(R.string.nt_whatsnew_title, "New in %1\$s: where to find it", pi.versionName), BODY, System.currentTimeMillis()))
             if (added) Log.i(TAG, "posted")
         }.onFailure { Log.w(TAG, "skipped: ${it.javaClass.simpleName}") }
     }

@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">لم يستجب خادم التحديث بشكل صحيح. يُرجى المحاولة بعد بضع دقائق.</string>
     <string name="the_update_file_couldnt_be_saved">تعذّر حفظ ملف التحديث. حرّر بعض المساحة وحاول مرة أخرى.</string>
     <string name="the_download_didnt_finish_check_your">لم يكتمل التنزيل. تحقق من اتصالك وانقر «إعادة المحاولة».</string>
-    <string name="about_the_play_protect_scan_app">"بخصوص طلب «فحص التطبيق» من Play Protect: يعرضه Google لإصدارات التطبيقات التي لم يرها بعد، وهذا "</string>
     <string name="s_left">متبقٍ %1$s ث</string>
     <string name="just_now">الآن</string>
     <string name="update_available">يتوفر تحديث</string>

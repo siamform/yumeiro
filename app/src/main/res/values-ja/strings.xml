@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">アップデートサーバーからの応答が正しくありません。数分後にもう一度お試しください。</string>
     <string name="the_update_file_couldnt_be_saved">アップデートファイルを保存できませんでした。空き容量を確保して再試行してください。</string>
     <string name="the_download_didnt_finish_check_your">ダウンロードが完了しませんでした。接続を確認し、「再試行」をタップしてください。</string>
-    <string name="about_the_play_protect_scan_app">「Play Protect の『アプリのスキャン』に関する警告について：Google がまだ認識していないアプリのバージョンに対して表示するものです」</string>
     <string name="s_left">残り %1$s 秒</string>
     <string name="just_now">たった今</string>
     <string name="update_available">アップデート利用可能</string>

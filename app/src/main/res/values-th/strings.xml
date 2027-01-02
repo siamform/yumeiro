@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">เซิร์ฟเวอร์อัปเดตตอบสนองไม่ถูกต้อง โปรดลองใหม่อีกครั้งในอีกสักครู่</string>
     <string name="the_update_file_couldnt_be_saved">ไม่สามารถบันทึกไฟล์อัปเดตได้ โปรดเคลียร์พื้นที่ว่างแล้วลองอีกครั้ง</string>
     <string name="the_download_didnt_finish_check_your">ดาวน์โหลดไม่เสร็จสิ้น ตรวจสอบการเชื่อมต่อแล้วแตะ ลองอีกครั้ง</string>
-    <string name="about_the_play_protect_scan_app">"เกี่ยวกับข้อความแจ้ง Play Protect \"สแกนแอป\": Google จะแสดงสำหรับแอปเวอร์ชันที่ยังไม่เคยเห็นมาก่อน ซึ่ง"</string>
     <string name="s_left">เหลือเวลาอีก %1$s วินาที</string>
     <string name="just_now">เมื่อสักครู่</string>
     <string name="update_available">มีอัปเดตใหม่</string>

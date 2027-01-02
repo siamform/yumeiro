@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">আপডেট সার্ভার ঠিকমতো সাড়া দেয়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।</string>
     <string name="the_update_file_couldnt_be_saved">আপডেট ফাইল সংরক্ষণ করা যায়নি। কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
     <string name="the_download_didnt_finish_check_your">ডাউনলোড শেষ হয়নি। সংযোগ দেখে \"আবার চেষ্টা করুন\" ট্যাপ করুন।</string>
-    <string name="about_the_play_protect_scan_app">"Play Protect-এর \"অ্যাপ স্ক্যান করুন\" বার্তা সম্পর্কে: Google যে অ্যাপ ভার্সন আগে দেখেনি তার জন্য এটি দেখায়, যা "</string>
     <string name="s_left">আর %1$s সেকেন্ড বাকি</string>
     <string name="just_now">এইমাত্র</string>
     <string name="update_available">আপডেট পাওয়া যাচ্ছে</string>

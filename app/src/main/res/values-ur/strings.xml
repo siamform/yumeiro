@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">اپ ڈیٹ سرور نے درست جواب نہیں دیا۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔</string>
     <string name="the_update_file_couldnt_be_saved">اپ ڈیٹ فائل محفوظ نہیں کی جا سکی۔ کچھ جگہ خالی کریں اور دوبارہ کوشش کریں۔</string>
     <string name="the_download_didnt_finish_check_your">ڈاؤن لوڈ ختم نہیں ہوا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں پر ٹیپ کریں۔</string>
-    <string name="about_the_play_protect_scan_app">"Play Protect کے \"اسکین ایپ\" کے پیغام کے بارے میں: Google اسے ان ایپ ورژنز کے لیے دکھاتا ہے جو اس نے پہلے نہیں دیکھے ہوں، جو "</string>
     <string name="s_left">%1$s سیکنڈ باقی</string>
     <string name="just_now">ابھی</string>
     <string name="update_available">اپ ڈیٹ دستیاب ہے</string>

@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">Pelayan kemas kini tidak menjawab dengan betul. Sila cuba lagi dalam beberapa minit.</string>
     <string name="the_update_file_couldnt_be_saved">Fail kemas kini tidak dapat disimpan. Kosongkan sedikit ruang dan cuba lagi.</string>
     <string name="the_download_didnt_finish_check_your">Muat turun tidak selesai. Semak sambungan anda dan ketik Cuba lagi.</string>
-    <string name="about_the_play_protect_scan_app">"Mengenai gesaan Play Protect \"imbas apl\": Google memaparkannya untuk versi apl yang belum dilihatnya lagi, yang "</string>
     <string name="s_left">%1$s s lagi</string>
     <string name="just_now">Baru sahaja</string>
     <string name="update_available">Kemas kini tersedia</string>

@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">Güncelleme sunucusu düzgün yanıt vermedi. Lütfen birkaç dakika sonra tekrar deneyin.</string>
     <string name="the_update_file_couldnt_be_saved">Güncelleme dosyası kaydedilemedi. Yer açın ve tekrar deneyin.</string>
     <string name="the_download_didnt_finish_check_your">İndirme tamamlanmadı. Bağlantınızı kontrol edin ve Tekrar Dene\'ye dokunun.</string>
-    <string name="about_the_play_protect_scan_app">"Play Protect \'uygulamayı tara\' uyarısı hakkında: Google bunu henüz görmediği uygulama sürümleri için gösterir, bu da "</string>
     <string name="s_left">%1$s s kaldı</string>
     <string name="just_now">Az önce</string>
     <string name="update_available">Güncelleme mevcut</string>

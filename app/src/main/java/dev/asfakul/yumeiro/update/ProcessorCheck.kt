@@ -1,5 +1,7 @@
 package dev.asfakul.yumeiro.update
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import java.util.zip.ZipFile
 
@@ -38,10 +40,10 @@ object ProcessorCheck {
         val phone = phoneAbis.firstOrNull { it in KNOWN } ?: phoneAbis.firstOrNull() ?: "unknown"
         val note = when {
             installed.isEmpty() -> null
-            installed.size > 1 -> "Universal build. The next update downloads the smaller ${label(phone)} file."
+            installed.size > 1 -> tr(R.string.up_cpu_universal, "Universal build. The next update downloads the smaller %1\$s file.", label(phone))
             installed.first() == phone -> null
-            installed.first() in phoneAbis -> "This is the ${label(installed.first())} build. The next update switches to the faster ${label(phone)} file."
-            else -> "This build is for ${label(installed.first())}, not this phone. Install the universal APK from yumeiro.click/download."
+            installed.first() in phoneAbis -> tr(R.string.up_cpu_switch, "This is the %1\$s build. The next update switches to the faster %2\$s file.", label(installed.first()), label(phone))
+            else -> tr(R.string.up_cpu_wrong, "This build is for %1\$s, not this phone. Install the universal APK from yumeiro.click/download.", label(installed.first()))
         }
         return Result(phone, installed, note)
     }

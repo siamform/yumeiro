@@ -376,7 +376,6 @@
     <string name="installing_update">جاري تثبيت التحديث…</string>
     <string name="confirm_in_the_system_dialog_if">يرجى التأكيد في نافذة النظام إذا طلب Android ذلك.</string>
     <string name="yumeiro_is_now_v_open_it">تم تحديث Yumeiro إلى الإصدار v%1$s. افتحه للاطلاع على الجديد.</string>
-    <string name="about_the_play_protect_scan_app">"بخصوص رسالة «فحص التطبيق» من Play Protect: يعرضها Google لإصدارات التطبيقات التي لم يتم التحقق منها بعد، وهذا "</string>
     <string name="verify_youre_human">يرجى التحقق من أنك إنسان</string>
     <string name="this_source_failed_trying_the_next">فشل هذا المصدر — جاري تجربة التالي</string>
     <string name="no_captions_in_this_video_load">لا تتوفر ترجمة — حمّل ملفًا أو ابحث عبر الإنترنت</string>

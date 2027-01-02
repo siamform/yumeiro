@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.notify
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import android.content.Context
 import android.util.Log
 import androidx.work.BackoffPolicy
@@ -187,12 +189,13 @@ class DiscoveryWorker(context: Context, params: WorkerParameters) : CoroutineWor
         private const val STATE = "discovery_state"
         private const val NUDGE_GAP_MS = 3L * 24 * 60 * 60 * 1000
 
-        val NUDGES = listOf(
-            "Feeling bored?" to "Pick a movie for tonight — something new is waiting.",
-            "Need some music?" to "Put on a playlist and let Yumeiro set the mood.",
-            "Anime break?" to "Pick up where you left off, or try something new.",
-            "Live TV, anytime" to "Browse streams from around the world.",
-            "Quiet evening?" to "A good show and a cup of tea. Open Yumeiro.",
+        /** NT-01: built on read, so a nudge is in the current language. */
+        val NUDGES: List<Pair<String, String>> get() = listOf(
+            tr(R.string.nt_nudge_1_title, "Feeling bored?") to tr(R.string.nt_nudge_1_text, "Pick a movie for tonight — something new is waiting."),
+            tr(R.string.nt_nudge_2_title, "Need some music?") to tr(R.string.nt_nudge_2_text, "Put on a playlist and let Yumeiro set the mood."),
+            tr(R.string.nt_nudge_3_title, "Anime break?") to tr(R.string.nt_nudge_3_text, "Pick up where you left off, or try something new."),
+            tr(R.string.nt_nudge_4_title, "Live TV, anytime") to tr(R.string.nt_nudge_4_text, "Browse streams from around the world."),
+            tr(R.string.nt_nudge_5_title, "Quiet evening?") to tr(R.string.nt_nudge_5_text, "A good show and a cup of tea. Open Yumeiro."),
         )
 
         fun schedule(context: Context) = BackgroundWork.apply(context, ExistingPeriodicWorkPolicy.KEEP)
@@ -206,7 +209,7 @@ class DiscoveryWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
         fun summary(names: List<String>): String {
             val shown = names.take(3).joinToString(", ")
-            return if (names.size > 3) "$shown and ${names.size - 3} more" else shown
+            return if (names.size > 3) tr(R.string.nt_and_more, "%1\$s and %2\$s more", shown, names.size - 3) else shown
         }
     }
 

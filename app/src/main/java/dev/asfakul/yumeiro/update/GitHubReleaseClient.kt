@@ -39,7 +39,8 @@ internal class GitHubReleaseClient(
     private val bridge: Boolean = BuildConfig.LEGACY_BETA_BRIDGE,
 ) {
 
-    class UpdateCheckException(message: String, cause: Throwable? = null) : IOException(message, cause)
+    /** [rejected]: the release failed a trust check; it is never retried through another download path. */
+    class UpdateCheckException(message: String, cause: Throwable? = null, val rejected: Boolean = false) : IOException(message, cause)
 
     suspend fun fetchLatestRelease(): ReleaseInfo = withContext(Dispatchers.IO) {
         var authError: Throwable? = null
@@ -62,7 +63,7 @@ internal class GitHubReleaseClient(
                 t is UpdateCheckException -> t.message ?: tr(R.string.update_check_failed, "Update check failed.")
                 else -> tr(R.string.couldnt_reach_the_update_service_check, "Couldn't reach the update service. Check your internet connection and try again.")
             }
-            throw UpdateCheckException(reason, authError ?: t)
+            throw UpdateCheckException(reason, authError ?: t, rejected = (t as? UpdateCheckException)?.rejected == true)
         }
     }
 
@@ -72,7 +73,7 @@ internal class GitHubReleaseClient(
      */
     private fun forChannel(json: String): String = if (beta()) pickRelease(json, includeBeta = true, tv = wantTv(), bridge = bridge) else {
         if (runCatching { JSONObject(json).optString("tag_name") }.getOrDefault("").startsWith(UpdateConfig.BETA_TAG_PREFIX)) {
-            throw UpdateCheckException("No Stable release was found.")
+            throw UpdateCheckException(tr(R.string.up_no_stable, "No Stable release was found."))
         }
         json
     }
@@ -89,7 +90,7 @@ internal class GitHubReleaseClient(
         if (!TrustedSources.isOfficialReleaseAssetUrl(a.browserUrl, owner, repo) ||
             (a.apiUrl.isNotBlank() && !TrustedSources.isOfficialReleaseAssetUrl(a.apiUrl, owner, repo))
         ) {
-            throw UpdateCheckException("Update rejected: the file is not hosted on the official repository.")
+            throw UpdateCheckException(tr(R.string.up_rej_not_official, "Update rejected: the file is not hosted on the official repository."), rejected = true)
         }
         val sums = a.checksumsUrl
             ?.takeIf { TrustedSources.isOfficialReleaseAssetUrl(it, owner, repo) }
@@ -98,7 +99,7 @@ internal class GitHubReleaseClient(
                     ?: browserSumsUrl(url, a.browserUrl)?.let { alt -> runCatching { getSmall(alt) }.getOrNull() }
             }
         val sha = reconcileChecksum(a.sha256, sums, a.name)
-            ?: throw UpdateCheckException("Update rejected: no SHA-256 checksum was published for this release.")
+            ?: throw UpdateCheckException(tr(R.string.up_rej_no_sha, "Update rejected: no SHA-256 checksum was published for this release."), rejected = true)
         return release.copy(asset = a.copy(sha256 = sha))
     }
 
@@ -118,10 +119,10 @@ internal class GitHubReleaseClient(
         }
         try {
             val code = conn.responseCode
-            if (!TrustedSources.isGitHubDownloadHost(conn.url.toString())) throw UpdateCheckException("Update stopped: the checksum didn't come from the official Yumeiro release.")
+            if (!TrustedSources.isGitHubDownloadHost(conn.url.toString())) throw UpdateCheckException(tr(R.string.up_stop_checksum, "Update stopped: the checksum didn't come from the official Yumeiro release."))
             if (code != 200) throw HttpStatusException(code)
             val bytes = conn.inputStream.use { it.readAtMost(MAX_SUMS_BYTES + 1) }
-            if (bytes.size > MAX_SUMS_BYTES) throw UpdateCheckException("Checksum file too large.")
+            if (bytes.size > MAX_SUMS_BYTES) throw UpdateCheckException(tr(R.string.up_checksum_large, "Checksum file too large."))
             return bytes.decodeToString()
         } finally {
             conn.disconnect()
@@ -143,7 +144,7 @@ internal class GitHubReleaseClient(
             val viaApi = runCatching { signedAssetUrl(release.asset.apiUrl, useToken) }
             viaApi.getOrNull()?.let { return@withContext it }
             val err = viaApi.exceptionOrNull()
-            if (err is UpdateCheckException && err.message?.startsWith("Update rejected") == true) throw err
+            if (err is UpdateCheckException && err.rejected) throw err
         }
         ResolvedDownload(release.asset.browserUrl, needsAuthHeader = false)
     }
@@ -164,7 +165,7 @@ internal class GitHubReleaseClient(
                 in 300..399 -> {
                     val location = conn.getHeaderField("Location") ?: return null
                     if (!TrustedSources.isGitHubDownloadHost(location)) {
-                        throw UpdateCheckException("Update stopped: the download didn't come from the official Yumeiro release.")
+                        throw UpdateCheckException(tr(R.string.up_stop_download, "Update stopped: the download didn't come from the official Yumeiro release."))
                     }
                     ResolvedDownload(location, needsAuthHeader = false)
                 }
@@ -193,7 +194,7 @@ internal class GitHubReleaseClient(
             val code = conn.responseCode
             if (code != 200) throw HttpStatusException(code)
             val bytes = conn.inputStream.use { it.readAtMost(MAX_API_BYTES + 1) }
-            if (bytes.size > MAX_API_BYTES) throw UpdateCheckException("The update information was too large to read.")
+            if (bytes.size > MAX_API_BYTES) throw UpdateCheckException(tr(R.string.up_info_large, "The update information was too large to read."))
             return bytes.decodeToString()
         } finally {
             conn.disconnect()
@@ -218,7 +219,7 @@ internal class GitHubReleaseClient(
                 ?.firstOrNull { it.size == 2 && it[1].removePrefix("*") == assetName }
                 ?.get(0)?.lowercase()?.takeIf { SHA256_HEX.matches(it) }
             if (fromDigest != null && fromSums != null && fromDigest != fromSums) {
-                throw UpdateCheckException("Update rejected: published checksums don't match.")
+                throw UpdateCheckException(tr(R.string.up_rej_mismatch, "Update rejected: published checksums don't match."), rejected = true)
             }
             return fromDigest ?: fromSums
         }
@@ -276,7 +277,7 @@ internal class GitHubReleaseClient(
          */
         fun pickRelease(json: String, includeBeta: Boolean, tv: Boolean = false, bridge: Boolean = false): String {
             val list = runCatching { org.json.JSONArray(json) }.getOrNull()
-                ?: throw UpdateCheckException("The update service sent an unexpected reply.")
+                ?: throw UpdateCheckException(tr(R.string.up_unexpected_reply, "The update service sent an unexpected reply."))
             var best: JSONObject? = null
             var bestCode = Long.MIN_VALUE
             for (i in 0 until list.length()) {
@@ -291,7 +292,7 @@ internal class GitHubReleaseClient(
                 if (best == null || code > bestCode) { best = r; bestCode = code }
             }
             return best?.toString() ?: throw UpdateCheckException(
-                if (includeBeta) "No Beta release has been published yet." else "No Stable release was found.")
+                if (includeBeta) tr(R.string.up_no_beta, "No Beta release has been published yet.") else tr(R.string.up_no_stable, "No Stable release was found."))
         }
 
         private val STABLE_TAG = Regex("""^[vV]\d.*""")
@@ -301,7 +302,7 @@ internal class GitHubReleaseClient(
                          bridge: Boolean = BuildConfig.LEGACY_BETA_BRIDGE): ReleaseInfo {
             val obj = JSONObject(json)
             val assets = obj.optJSONArray("assets")
-                ?: throw UpdateCheckException("The latest release has no files attached.")
+                ?: throw UpdateCheckException(tr(R.string.up_no_files, "The latest release has no files attached."))
             var best: JSONObject? = null
             val byAbi = HashMap<String, JSONObject>()
             var sumsUrl: String? = null

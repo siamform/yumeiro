@@ -1523,7 +1523,6 @@
     <string name="the_update_server_didnt_answer_properly">Сервер обновлений ответил некорректно. Пожалуйста, попробуйте через несколько минут.</string>
     <string name="the_update_file_couldnt_be_saved">Не удалось сохранить файл обновления. Освободите место и попробуйте снова.</string>
     <string name="the_download_didnt_finish_check_your">Загрузка не завершена. Проверьте соединение и нажмите «Повторить».</string>
-    <string name="about_the_play_protect_scan_app">О запросе Play Protect «сканировать приложение»: Google показывает его для версий приложений, которые еще не встречал, что</string>
     <string name="s_left">Осталось: %1$s с</string>
     <string name="just_now">Только что</string>
     <string name="update_available">Доступно обновление</string>
