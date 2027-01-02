@@ -21,7 +21,6 @@
     <string name="youtube_says_this_cookie_is_signed">YouTube says this cookie is signed out. It may have expired or been canceled by signing out. Copy a fresh one</string>
     <string name="theme_accent_colour_time_of_day">Theme, accent color, time-of-day colors, pure black, backdrop</string>
     <string name="background_checks_wi_fi_only_battery">Background checks, Wi-Fi only, battery optimization</string>
-    <string name="add_the_licence_url_clearkey_under">Add the license URL / ClearKey under Headers &amp; DRM</string>
     <string name="this_page_asks_you_to_sign">This page asks you to sign in before it shows its player. Open it in the page browser, sign in, and start playback there; the authorized stream will be picked up.</string>
     <string name="the_page_uses_drm_encrypted_media">\n\nThe page uses DRM (encrypted media). DRM streams play only when the site\'s license server accepts this device.</string>
     <string name="continue_watching_my_list_playlists_and">Continue watching, My List, playlists and favorites, play counts, manga progress, saved lyrics</string>

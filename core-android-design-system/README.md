@@ -53,6 +53,9 @@ two core modules): `A11yLabel`, `AdaptiveLogo`, `AfterFirstFrame`, `Artwork`, `A
 `TabSearch`, `TabSwipe`, `YuIcon`, `YuMark`, `YuTabs`, `YumixLogo`. Four members the app uses became public
 (`drawVinylRings`, `Kana.containsWord`, `HideOnScrollState.consume` and its `heightPx` setter, the `ShaderPrewarm.stepsDrawn`
 setter). The components that need app resources, settings or features stay in the app for now.
+- P2-23b-1: `BrandMarks`, `ToolLook` and `ErrorHelp` followed with their resources: the 17 brand marks
+  (`res/drawable/ic_brand_*`, `res/drawable-nodpi/brand_*`; the app's Discord / GitHub / Reddit / Telegram links name
+  `dev.asfakul.yumeiro.designsystem.R.drawable`) and ErrorHelp's 46 tips in every language (`res/values*/strings.xml`).
 
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`

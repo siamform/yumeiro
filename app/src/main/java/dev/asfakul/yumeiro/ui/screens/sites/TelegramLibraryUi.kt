@@ -107,7 +107,7 @@ internal val TelegramBlue = Color(0xFF2AABEE)
 @Composable
 internal fun TelegramMark(size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(yuRound(size.value.toInt() / 2)).background(Color.White), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize())
+        Icon(painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize())
     }
 }
 

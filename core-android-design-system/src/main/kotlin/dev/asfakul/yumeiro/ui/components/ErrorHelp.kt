@@ -7,7 +7,7 @@ package dev.asfakul.yumeiro.ui.components
 
 import dev.asfakul.yumeiro.l10n.tr
 import androidx.compose.ui.res.stringResource
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -2,4 +2,14 @@
 <!-- Restructure P2-11c-2: shared interface words, used by the app's screens and the home-screen widget (values-fr-rCA). Moved from app/src/main/res as they were; edit them here. -->
 <resources>
     <string name="widget_name">Poursuivre le visionnement</string>
+    <!-- Restructure P2-23b-1: ErrorHelp's words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="open_settings_apps_yumeiro_mobile_data">Ouvrez Paramètres › Applications › Yumeiro › Données mobiles et Wi-Fi, puis autorisez l\'arrière-plan et les données mobiles</string>
+    <string name="turn_off_data_saver_or_allow">Désactivez l\'économiseur de données ou autorisez Yumeiro à y accéder</string>
+    <string name="if_you_use_a_firewall_ad">Si vous utilisez un pare-feu, un bloqueur de publicité ou un VPN, autorisez Yumeiro</string>
+    <string name="the_file_was_moved_or_deleted">Le fichier a été déplacé ou supprimé — analysez de nouveau votre musique ou vos vidéos</string>
+    <string name="check_that_the_sd_card_or">Vérifiez si la carte SD ou le stockage USB est toujours branché</string>
+    <string name="turn_off_a_vpn_custom_dns">Désactivez le VPN ou le DNS personnalisé — les pare-feux bloquent souvent les IP partagées</string>
+    <string name="try_another_source_while_the_site">Essayez une autre source pendant que le site se refait une beauté</string>
+    <string name="the_site_may_be_blocked_on">Ce site est peut-être bloqué sur ce réseau — activez ou désactivez un VPN, ou essayez un autre réseau</string>
+    <string name="check_the_phones_date_time_are">Vérifiez que la date et l\'heure du téléphone sont exactes</string>
 </resources>

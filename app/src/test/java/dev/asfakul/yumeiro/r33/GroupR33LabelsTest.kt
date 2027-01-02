@@ -48,6 +48,8 @@ class GroupR33LabelsTest {
         val home = File("src/main/java/dev/asfakul/yumeiro/ui/screens/home/HomeScreen.kt").readText()
         assertFalse("Spaces group label shows no kanji", home.contains("Text(kanji, color = p.accent"))
         assertFalse("mood card shows no kanji", home.contains("Text(mood.kanji"))
-        assertTrue(cjk.containsMatchIn(File("src/main/java/dev/asfakul/yumeiro/ui/components/ToolLook.kt").readText()))
+        // Restructure P2-23b-1: ToolLook.kt moved to :core-android-design-system (same package).
+        val tools = File(listOf(File("../core-android-design-system/src/main/kotlin"), File("core-android-design-system/src/main/kotlin")).first { it.isDirectory }, "dev/asfakul/yumeiro/ui/components/ToolLook.kt")
+        assertTrue(cjk.containsMatchIn(tools.readText()))
     }
 }

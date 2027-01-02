@@ -247,7 +247,7 @@ private fun QrStep(s: TgSession, st: TgAuthState.WaitQr, onBack: () -> Unit, onP
         ) {
             if (qr != null) androidx.compose.foundation.Image(qr, null, modifier = Modifier.fillMaxSize(), filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
             Box(Modifier.size(52.dp).clip(yuRound(26)).background(Color.White).padding(4.dp), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize().clip(yuRound(22)).background(Color.White))
+                Icon(painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_telegram), null, tint = TelegramBlue, modifier = Modifier.fillMaxSize().clip(yuRound(22)).background(Color.White))
             }
         }
         Spacer(Modifier.height(18.dp))

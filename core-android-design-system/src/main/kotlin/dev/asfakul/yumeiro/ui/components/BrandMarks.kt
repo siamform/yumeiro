@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.designsystem.R
 
 /**
  * 22-Dec item 14: the integrations' real marks (Simple Icons, CC0) instead of letter boxes. A service without a

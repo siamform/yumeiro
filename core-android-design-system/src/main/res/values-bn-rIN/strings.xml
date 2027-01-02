@@ -7,4 +7,21 @@
     <string name="always_light_warm_paper_with_a">সবসময় হালকা — উষ্ণ কাগজের রঙে গাঢ় অ্যাম্বারের ছোঁয়া</string>
     <string name="always_dark_sumi_ink_with_a">সবসময় গাঢ় — সুমি কালির রঙে চাঁদের আলোর সোনালি আভা</string>
     <string name="warm_ember_accent_on_deep_black">গাঢ় কালোর ওপর উষ্ণ আভার ছোঁয়া</string>
+    <!-- Restructure P2-23b-1: ErrorHelp's words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="try_this">এটি চালিয়ে দেখুন</string>
+    <string name="check_that_the_sd_card_or">SD কার্ড বা USB স্টোরেজ এখনও কানেক্ট করা আছে কি না দেখুন</string>
+    <string name="the_site_sent_a_broken_link_2">সাইটটি এই সোর্সের জন্য একটি নষ্ট লিঙ্ক পাঠিয়েছে — তালিকা থেকে অন্য সোর্স বেছে নিন</string>
+    <string name="retry_in_a_moment_sites_often">একটু পরে আবার চেষ্টা করুন — সাইটগুলি সাধারণত দ্রুত লিঙ্ক ঠিক করে নেয়</string>
+    <string name="yumeiro_doesnt_bypass_region_locks">Yumeiro কোনও রিজিয়ন লক বাইপাস করে না</string>
+    <string name="check_the_phones_date_time_are">ফোনের তারিখ ও সময় ঠিক আছে কি না দেখুন</string>
+    <string name="refresh_the_playlist_or_get_a">প্লেলিস্ট রিফ্রেশ করুন বা নতুন লিঙ্ক নিন — লিঙ্কের টোকেনের মেয়াদ শেষ হয়ে যায়</string>
+    <string name="the_link_was_removed_or_moved">লিঙ্কটি সরানো বা বদলানো হয়েছে — প্লেলিস্ট রিফ্রেশ করুন</string>
+    <string name="the_connection_is_slow_retry_or">কানেকশন ধীরগতির — আবার চেষ্টা করুন, বা Wi-Fi ও মোবাইল ডেটার মধ্যে বদল করুন</string>
+    <string name="check_that_youre_online_wi_fi">ইন্টারনেট কানেকশন আছে কি না দেখুন (Wi-Fi বা মোবাইল ডেটা)</string>
+    <string name="open_it_in_an_external_player">⋮ মেনু থেকে একটি এক্সটার্নাল প্লেয়ারে খুলুন</string>
+    <string name="update_the_extension_in_yumix_installed">Yumix → ইনস্টল করা রয়েছে-তে এক্সটেনশনটি আপডেট করুন</string>
+    <string name="allow_the_permission_in_android_settings">Android সেটিংস → অ্যাপস → Yumeiro-তে পারমিশন দিন</string>
+    <string name="try_another_source_server_or_quality">অন্য সোর্স, সার্ভার বা কোয়ালিটি দিয়ে দেখুন</string>
+    <string name="check_your_connection_and_turn_off_2">সংযোগ চেক করুন এবং VPN / ডেটা সেভার বন্ধ করুন</string>
+    <string name="check_for_an_update_in_yumix">Yumix → ইনস্টল করা-তে আপডেট আছে কিনা দেখুন (\"আপডেট দেখুন\" ট্যাপ করুন)</string>
 </resources>

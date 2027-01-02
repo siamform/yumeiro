@@ -79,7 +79,7 @@ internal val RedditOrange = Color(0xFFFF4500)
 @Composable
 internal fun RedditMark(size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(yuRound(size.value.toInt() / 2)).background(RedditOrange), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_brand_reddit), null, tint = Color.White, modifier = Modifier.size(size * 0.62f))
+        Icon(painterResource(dev.asfakul.yumeiro.designsystem.R.drawable.ic_brand_reddit), null, tint = Color.White, modifier = Modifier.size(size * 0.62f))
     }
 }
 

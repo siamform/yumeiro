@@ -15,6 +15,8 @@ import java.io.File
  * Restructure P2-23a: the 28 pure ui/components files live in `:core-android-design-system` (same package). This checks
  * that exactly they are there, that none is left in `:app`, and that none names `:app` code: the only project code they
  * import is the theme, the motion package, the components themselves and the two core modules the design system uses.
+ * P2-23b-1: BrandMarks, ToolLook and ErrorHelp followed with their drawables and strings; they name the module's own
+ * `dev.asfakul.yumeiro.designsystem.R`, never the app's.
  */
 class ComponentsWiringTest {
     private val app = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
@@ -25,19 +27,38 @@ class ComponentsWiringTest {
         "FloatingPlayerArea", "GlassButtons", "HideOnScroll", "Kana", "LifecycleState", "LogoUrls", "ModeSwitcher", "Motion",
         "PageChrome", "PageSwap", "Pills", "ShaderPrewarm", "SpaceSeal", "StagedList", "TabItems", "TabSearch", "TabSwipe",
         "YuIcon", "YuMark", "YuTabs", "YumixLogo",
+        // P2-23b-1
+        "BrandMarks", "ErrorHelp", "ToolLook",
     ).map { "$it.kt" }
 
-    @Test fun theModuleHoldsExactlyThePureFiles() {
+    @Test fun theModuleHoldsExactlyTheMovedFiles() {
         val files = moved.listFiles { f -> f.name.endsWith(".kt") }!!.map { it.name }.sorted()
         assertEquals(pure.sorted(), files)
         val left = File(app, "dev/asfakul/yumeiro/ui/components")
         for (name in pure) assertFalse("$name is still in :app", File(left, name).exists())
     }
 
+    /** P2-23b-1: the brand marks live only in the module (one resource, one root). */
+    @Test fun theBrandMarksMovedWithTheirCode() {
+        val appRes = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
+        val dsRes = File(ds.parentFile, "res")
+        val marks = File(moved, "BrandMarks.kt").readText() + File(moved, "ToolLook.kt").readText()
+        val names = Regex("""R\.drawable\.([a-z0-9_]+)""").findAll(marks).map { it.groupValues[1] }.toSet()
+        assertEquals(17, names.size)
+        fun drawables(res: File) = res.listFiles().orEmpty().filter { it.name.startsWith("drawable") }
+            .flatMap { it.listFiles().orEmpty().toList() }.map { it.nameWithoutExtension }.toSet()
+        val inModule = drawables(dsRes)
+        val inApp = drawables(appRes)
+        for (n in names) {
+            assertTrue("$n is in the module", n in inModule)
+            assertFalse("$n is still in :app", n in inApp)
+        }
+    }
+
     @Test fun noMovedFileNamesTheAppsCode() {
         val allowed = listOf(
             "dev.asfakul.yumeiro.ui.theme.", "dev.asfakul.yumeiro.ui.motion.", "dev.asfakul.yumeiro.ui.components.",
-            "dev.asfakul.yumeiro.performance.", "dev.asfakul.yumeiro.l10n.",
+            "dev.asfakul.yumeiro.performance.", "dev.asfakul.yumeiro.l10n.", "dev.asfakul.yumeiro.designsystem.R",
         )
         val projectImport = Regex("""^import (dev\.asfakul\.yumeiro\.\S+)""", RegexOption.MULTILINE)
         for (name in pure) {
