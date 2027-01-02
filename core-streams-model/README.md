@@ -7,7 +7,15 @@ this, not on the stream feature).
 
 - `DrmScheme` (package `dev.asfakul.yumeiro.stream`, unchanged, so no caller changed an import): `NONE`, `WIDEVINE`,
   `CLEARKEY`, each with its label. It is here first because the online models (`OnlineDrm.scheme`) need it before they
-  leave `:app` (online contract step 1, P2-24). The rest of the model joins it with the stream slice.
+  leave `:app` (online contract step 1, P2-24).
+- `ByteSource` (P2-25b, package `dev.asfakul.yumeiro.stream.local`, unchanged): bytes that are still arriving (a
+  Telegram file, a torrent's pieces, a cloud file's parts) for the local stream server: `length`, `mimeType`, `read`,
+  `release`, `begin`. Implemented in `:app` by `TdFileSource`, `TorrentSource` and `CloudStream`'s `Parts`, `Decrypt` and
+  `Local`.
+
+The rest of the stream model (`StreamRequest`, `Resolution`, `Sniff`, `MediaKind`, `StreamFormat`) uses Android's `Uri`,
+`org.json`, media3 and strings, so it goes to `:core-android-streams-model` (rebuild features/stream.md, plan of
+2027-01-02 16:14), not here.
 
 The contract: `StreamRequest` saves the name (`"drm"`) and reads it back with `valueOf`, so the names never change.
 `DrmSchemeGoldenTest` pins the names, their order and the labels.
