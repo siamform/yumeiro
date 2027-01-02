@@ -618,7 +618,6 @@
     <string name="yumeiro_catalog">دليل Yumeiro</string>
     <string name="popular_movies">أفلام مشهورة</string>
     <string name="top_rated_series">المسلسلات الأعلى تقييمًا</string>
-    <string name="no_other_copy_of_this_drama">). مفيش نسخة تانية للمسلسل ده. جرب محتوى تاني.</string>
     <string name="extension_library_isnt_supported_yet">مكتبة الإضافات %1$s مش مدعومة لسه</string>
     <string name="this_extension_isnt_signed">الإضافة دي غير موثقة</string>
     <string name="empty_folder">الفولدر فاضي</string>

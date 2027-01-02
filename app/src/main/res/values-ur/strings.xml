@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">بنگلہ فلمیں</string>
     <string name="yumeiro_drama">Yumeiro ڈراما</string>
     <string name="original_audio">اصل آڈیو</string>
-    <string name="no_other_copy_of_this_drama">)۔ اس ڈرامے کی کوئی اور کاپی نہیں ملی۔ کوئی دوسرا ٹائٹل آزمائیں۔</string>
     <string name="extension_library_isnt_supported_yet">ایکسٹینشن لائبریری %1$s فی الحال تعاون یافتہ نہیں ہے</string>
     <string name="this_extension_isnt_signed">یہ ایکسٹینشن سائن ان نہیں ہے</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

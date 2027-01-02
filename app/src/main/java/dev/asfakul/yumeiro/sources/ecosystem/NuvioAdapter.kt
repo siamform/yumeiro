@@ -142,7 +142,7 @@ object NuvioAdapter : RuntimeAdapter {
             if (s["drm"].let { it != null && it !is JsonNull } || s["drmKey"] != null || s["licenseUrl"] != null) {
                 out += LinkEvent.Skipped("DRM", kind = SkipKind.DRM); continue
             }
-            if (url.startsWith("magnet:", true) || s.str("infoHash") != null) { out += LinkEvent.Skipped("Torrent", url, SkipKind.TORRENT); continue }
+            if (url.startsWith("magnet:", true) || s.str("infoHash") != null) { out += LinkEvent.Skipped(tr(R.string.skip_torrent, "Torrent"), url, SkipKind.TORRENT); continue }
             if (!url.startsWith("https://", true) && !url.startsWith("http://", true)) continue
             val headers = (s["headers"] as? JsonObject)?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it } }?.toMap().orEmpty()
             val referer = headers.entries.firstOrNull { it.key.equals("Referer", true) }?.value

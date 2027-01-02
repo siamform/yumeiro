@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">孟加拉语电影</string>
     <string name="yumeiro_drama">Yumeiro 剧场</string>
     <string name="original_audio">原声音频</string>
-    <string name="no_other_copy_of_this_drama">)。未找到该剧的其他版本。请尝试其他内容。</string>
     <string name="extension_library_isnt_supported_yet">尚不支持扩展库 %1$s</string>
     <string name="this_extension_isnt_signed">此扩展未经签名</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

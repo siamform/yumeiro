@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">孟加拉語電影</string>
     <string name="yumeiro_drama">Yumeiro 劇集</string>
     <string name="original_audio">原聲音訊</string>
-    <string name="no_other_copy_of_this_drama">)。找不到此劇集的其他副本。請嘗試其他作品。</string>
     <string name="extension_library_isnt_supported_yet">尚未支援擴充功能庫 %1$s</string>
     <string name="this_extension_isnt_signed">此擴充功能未經簽署</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

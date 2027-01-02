@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">ภาพยนตร์เบงกาลี</string>
     <string name="yumeiro_drama">Yumeiro ดราม่า</string>
     <string name="original_audio">เสียงต้นฉบับ</string>
-    <string name="no_other_copy_of_this_drama">). ไม่พบสำเนาอื่นของดราม่านี้ ลองชื่อเรื่องอื่น</string>
     <string name="extension_library_isnt_supported_yet">ยังไม่รองรับคลังส่วนขยาย %1$s</string>
     <string name="this_extension_isnt_signed">ส่วนขยายนี้ยังไม่ได้ลงนาม</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

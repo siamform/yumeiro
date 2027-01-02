@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Bengal filmleri</string>
     <string name="yumeiro_drama">Yumeiro Drama</string>
     <string name="original_audio">Orijinal ses</string>
-    <string name="no_other_copy_of_this_drama">). Bu dramanın başka bir kopyası bulunamadı. Başka bir içerik deneyin.</string>
     <string name="extension_library_isnt_supported_yet">%1$s eklenti kitaplığı henüz desteklenmiyor</string>
     <string name="this_extension_isnt_signed">Bu eklenti imzalanmamış</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

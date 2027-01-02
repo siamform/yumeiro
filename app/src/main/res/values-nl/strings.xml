@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Bengaalse films</string>
     <string name="yumeiro_drama">Yumeiro Drama</string>
     <string name="original_audio">Originele audio</string>
-    <string name="no_other_copy_of_this_drama">). Geen andere kopie van dit drama gevonden. Probeer een andere titel.</string>
     <string name="extension_library_isnt_supported_yet">Extensie-bibliotheek %1$s wordt nog niet ondersteund</string>
     <string name="this_extension_isnt_signed">Deze extensie is niet ondertekend</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

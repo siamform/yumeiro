@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Бенгальські фільми</string>
     <string name="yumeiro_drama">Дорами Yumeiro</string>
     <string name="original_audio">Оригінальне аудіо</string>
-    <string name="no_other_copy_of_this_drama">). Інших копій цієї дорами не знайдено. Спробуйте іншу назву.</string>
     <string name="extension_library_isnt_supported_yet">Бібліотека розширень %1$s ще не підтримується</string>
     <string name="this_extension_isnt_signed">Це розширення не підписане</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

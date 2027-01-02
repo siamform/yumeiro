@@ -80,9 +80,19 @@ internal data class WweChannel(val id: String, val label: String) {
 }
 
 /** The WWE page's shelves; a playlist goes on the first that fits it. */
-enum class WweShelf(val title: String) {
-    FULL("Full matches"), PLE("Premium Live Events & PPVs"), RAW("Raw"), SMACKDOWN("SmackDown"), NXT("NXT"),
-    DOCS("Documentaries & stories"), WCW("WCW archive"), VAULT("From the WWE Vault"),
+enum class WweShelf(private val brand: String) {
+    FULL(""), PLE(""), RAW("Raw"), SMACKDOWN("SmackDown"), NXT("NXT"), DOCS(""), WCW(""), VAULT(""),
+    ;
+
+    /** SO-06: shelf titles in the current language each time (show names stay). */
+    val title: String get() = when (this) {
+        FULL -> tr(R.string.wwe_full_matches, "Full matches")
+        PLE -> tr(R.string.wwe_ple, "Premium Live Events & PPVs")
+        DOCS -> tr(R.string.wwe_docs, "Documentaries & stories")
+        WCW -> tr(R.string.wwe_wcw, "WCW archive")
+        VAULT -> tr(R.string.wwe_vault, "From the WWE Vault")
+        else -> brand
+    }
 }
 
 class YumeiroWweProvider(
@@ -117,7 +127,7 @@ class YumeiroWweProvider(
     override suspend fun search(query: String): List<SearchResponse> = search(query, 1).items
 
     override suspend fun load(url: String): LoadResponse {
-        val list = WweRules.playlistOf(url) ?: error("Not a Yumeiro WWE title")
+        val list = WweRules.playlistOf(url) ?: error(tr(R.string.yw_not_title, "Not a Yumeiro WWE title"))
         val card = known[list]
         val (rawTitle, videos) = episodes("https://www.youtube.com/playlist?list=$list")
         val full = WweRules.playable(videos)
@@ -136,7 +146,7 @@ class YumeiroWweProvider(
             posterUrl = card?.thumbnail ?: full.first().thumbnail
             backgroundPosterUrl = full.first().thumbnail
             plot = tr(R.string.r72_wwe_plot, "Published free by %1\$s on its official YouTube channel.", card?.channel ?: full.first().channel)
-            tags = listOf("WWE", "Official", "Free")
+            tags = listOf("WWE", "Official", "Free") // Decision (agent): tags are genre data, same language as every source
         }
     }
 

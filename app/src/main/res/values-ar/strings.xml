@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">أفلام بنغالية</string>
     <string name="yumeiro_drama">دراما Yumeiro</string>
     <string name="original_audio">الصوت الأصلي</string>
-    <string name="no_other_copy_of_this_drama">). لم يُعثر على نسخة أخرى من هذه الدراما. جرّب عنوانًا آخر.</string>
     <string name="extension_library_isnt_supported_yet">مكتبة الإضافة %1$s غير مدعومة بعد</string>
     <string name="this_extension_isnt_signed">هذه الإضافة غير موقّعة</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

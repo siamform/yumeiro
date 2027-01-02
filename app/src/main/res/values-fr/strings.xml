@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Films en bengali</string>
     <string name="yumeiro_drama">Yumeiro Drama</string>
     <string name="original_audio">Audio original</string>
-    <string name="no_other_copy_of_this_drama">). Aucune autre version de ce drama n\'a été trouvée. Essayez un autre titre.</string>
     <string name="extension_library_isnt_supported_yet">La bibliothèque d\'extensions %1$s n\'est pas encore prise en charge</string>
     <string name="this_extension_isnt_signed">Cette extension n\'est pas signée</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

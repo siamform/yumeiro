@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Phim Bangladesh</string>
     <string name="yumeiro_drama">Yumeiro Drama</string>
     <string name="original_audio">Âm thanh gốc</string>
-    <string name="no_other_copy_of_this_drama">). Không tìm thấy bản sao nào khác của phim này. Hãy thử nội dung khác.</string>
     <string name="extension_library_isnt_supported_yet">Thư viện tiện ích mở rộng %1$s chưa được hỗ trợ</string>
     <string name="this_extension_isnt_signed">Tiện ích mở rộng này chưa được ký xác thực</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

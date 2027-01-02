@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">ベンガル語映画</string>
     <string name="yumeiro_drama">Yumeiro ドラマ</string>
     <string name="original_audio">オリジナル音声</string>
-    <string name="no_other_copy_of_this_drama">）。このドラマの他のコピーは見つかりませんでした。別のタイトルをお試しください。</string>
     <string name="extension_library_isnt_supported_yet">拡張機能ライブラリ %1$s はまだサポートされていません</string>
     <string name="this_extension_isnt_signed">この拡張機能には署名がありません</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

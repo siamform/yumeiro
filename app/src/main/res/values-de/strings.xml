@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Bangla-Filme</string>
     <string name="yumeiro_drama">Yumeiro Drama</string>
     <string name="original_audio">Originalton</string>
-    <string name="no_other_copy_of_this_drama">). Es wurde keine andere Kopie dieses Dramas gefunden. Versuche es mit einem anderen Titel.</string>
     <string name="extension_library_isnt_supported_yet">Erweiterungs-Library %1$s wird noch nicht unterstützt</string>
     <string name="this_extension_isnt_signed">Diese Erweiterung ist nicht signiert</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

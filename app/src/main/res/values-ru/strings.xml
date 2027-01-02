@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Фильмы на бенгали</string>
     <string name="yumeiro_drama">Дорамы Yumeiro</string>
     <string name="original_audio">Оригинальный звук</string>
-    <string name="no_other_copy_of_this_drama">). Других копий этой дорамы не найдено. Попробуйте другой тайтл.</string>
     <string name="extension_library_isnt_supported_yet">Библиотека расширений %1$s пока не поддерживается</string>
     <string name="this_extension_isnt_signed">Это расширение не подписано</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

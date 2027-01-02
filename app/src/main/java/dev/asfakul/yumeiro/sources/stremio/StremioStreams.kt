@@ -48,7 +48,8 @@ object StremioStreams : StreamAddon {
     private const val TAG = "StremioStreams"
     const val TIMEOUT_MS = 20_000L
     override val id = "stremio"
-    override val label = tr(R.string.stremio_add_ons, "Stremio add-ons")
+    // SO-09: read in the current language each time (an object initialiser keeps the first language).
+    override val label get() = tr(R.string.stremio_add_ons, "Stremio add-ons")
 
     /** The add-ons that have no catalog but answer streams. */
     fun streamOnly(all: List<StremioAddons.Addon>): List<StremioAddons.Addon> =
@@ -85,7 +86,7 @@ object StremioStreams : StreamAddon {
             launch {
                 try {
                     val res = withTimeoutOrNull(TIMEOUT_MS) { fetch(urlFor(a, type, vid)) }
-                    if (res == null) { send(LinkEvent.Skipped("${a.name}: no answer in ${TIMEOUT_MS / 1000} s", kind = SkipKind.TIMEOUT)); return@launch }
+                    if (res == null) { send(LinkEvent.Skipped(tr(R.string.stremio_no_answer, "%1\$s: no answer in %2\$s s", a.name, TIMEOUT_MS / 1000), kind = SkipKind.TIMEOUT)); return@launch }
                     for (ev in eventsOf(a.name, res)) { if (ev is LinkEvent.Link) any.set(true); send(ev) }
                 } catch (e: CancellationException) {
                     throw e
@@ -118,7 +119,7 @@ object StremioStreams : StreamAddon {
                     val trackers = (s["sources"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
                         .filter { it.startsWith("tracker:") }.map { it.removePrefix("tracker:") }
                     val magnet = dev.asfakul.yumeiro.stream.LinkHosts.magnetFromHash(hash, desc, trackers, (s["fileIdx"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull())
-                    out += LinkEvent.Skipped("Torrent", magnet, SkipKind.TORRENT)
+                    out += LinkEvent.Skipped(tr(R.string.skip_torrent, "Torrent"), magnet, SkipKind.TORRENT)
                 }
                 continue
             }

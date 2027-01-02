@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">Film Bangla</string>
     <string name="yumeiro_drama">Drama Yumeiro</string>
     <string name="original_audio">Audio asli</string>
-    <string name="no_other_copy_of_this_drama">). Salinan lain dari drama ini tidak ditemukan. Coba judul lain.</string>
     <string name="extension_library_isnt_supported_yet">Pustaka ekstensi %1$s belum didukung</string>
     <string name="this_extension_isnt_signed">Ekstensi ini tidak ditandatangani</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

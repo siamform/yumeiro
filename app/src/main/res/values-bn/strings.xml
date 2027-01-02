@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">বাংলা সিনেমা</string>
     <string name="yumeiro_drama">Yumeiro ড্রামা</string>
     <string name="original_audio">মূল অডিও</string>
-    <string name="no_other_copy_of_this_drama">)। এই ড্রামার অন্য কোনো কপি পাওয়া যায়নি। অন্য টাইটেল চেষ্টা করুন।</string>
     <string name="extension_library_isnt_supported_yet">এক্সটেনশন লাইব্রেরি %1$s এখনও সমর্থিত নয়</string>
     <string name="this_extension_isnt_signed">এই এক্সটেনশন সাইন করা নয়</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

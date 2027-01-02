@@ -1462,7 +1462,6 @@
     <string name="bangla_movies">فیلم‌های بنگلا</string>
     <string name="yumeiro_drama">درام Yumeiro</string>
     <string name="original_audio">صدای اصلی</string>
-    <string name="no_other_copy_of_this_drama">). نسخه دیگری از این درام پیدا نشد. عنوان دیگری را امتحان کنید.</string>
     <string name="extension_library_isnt_supported_yet">کتابخانه افزونه %1$s هنوز پشتیبانی نمی‌شود</string>
     <string name="this_extension_isnt_signed">این افزونه امضا نشده است</string>
     <string name="dlna_upnp">DLNA / UPnP</string>

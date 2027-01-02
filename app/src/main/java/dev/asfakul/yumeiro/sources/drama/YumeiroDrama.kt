@@ -164,12 +164,12 @@ class YumeiroDramaProvider(
         if (s.episodes > 0) background.launch { runCatching { c.streams(c.series(seriesUrl), 1) } }
         val eps = (1..s.episodes).map { n ->
             // fix = false: CloudStream's default fixUrl() would turn the id into "$mainUrl/drama:..." (Round 2 bug).
-            newEpisode("drama:${c.id}|${s.url}|$n", { name = "Episode $n"; episode = n; season = 1 }, false)
+            newEpisode("drama:${c.id}|${s.url}|$n", { name = tr(R.string.episode_n, "Episode %1\$s", n); episode = n; season = 1 }, false)
         }
         return newTvSeriesLoadResponse(s.title, url, TvType.AsianDrama, eps) {
             posterUrl = s.cover
             plot = s.plot
-            tags = listOfNotNull(s.platform, "Short drama") + s.hints["tags"].orEmpty().split('|').filter { it.isNotBlank() }
+            tags = listOfNotNull(s.platform, "Short drama" /* tag = genre data, stays English */) + s.hints["tags"].orEmpty().split('|').filter { it.isNotBlank() }
         }
     }
 
@@ -186,7 +186,7 @@ class YumeiroDramaProvider(
         dev.asfakul.yumeiro.player.StartTimeline.mark("drama series page")
         val (streams, via) = streamsOrMirror(c, s, n)
         dev.asfakul.yumeiro.player.StartTimeline.mark("drama streams", via ?: "own")
-        val audio = s.language?.let { languageLabel(it) }?.let { "$it audio" } ?: tr(R.string.original_audio, "Original audio")
+        val audio = s.language?.let { languageLabel(it) }?.let { tr(R.string.drama_lang_audio, "%1\$s audio", it) } ?: tr(R.string.original_audio, "Original audio")
         streams.sources.entries.sortedByDescending { DramaStreams.qualityOf(it.key) }.forEach { (q, u) ->
             val type = if (u.contains(".m3u8", true)) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
             val label = listOfNotNull(c.label, via ?: s.platform, q.substringBefore('~').takeIf { it.isNotBlank() }?.let { "${it}p" }, q.substringAfter('~', "").takeIf { it.isNotBlank() }?.let { "server ${it.toInt() + 1}" }, audio).joinToString(" · ")
@@ -236,10 +236,10 @@ class YumeiroDramaProvider(
         // A title the studio refuses is dropped from its shelf; the studio itself stays unless the
         // health probe finds it refusing everything.
         if (first.exceptionOrNull()?.let(DramaHealth::refused) == true || first.isSuccess) health.markTitleDown(s.url)
-        val why = first.exceptionOrNull()?.message ?: "its video server refused the link"
+        val why = first.exceptionOrNull()?.message ?: tr(R.string.drama_refused_link, "its video server refused the link")
+        // SO-09: one sentence in one language (it was English with a translated end).
         throw java.io.IOException(
-            "${s.platform ?: c.label} isn't serving this episode right now (the studio's server refused it" +
-                (why?.let { ": $it" } ?: "") + tr(R.string.no_other_copy_of_this_drama, "). No other copy of this drama was found. Try another title."),
+            tr(R.string.drama_not_serving, "%1\$s isn't serving this episode right now (the studio's server refused it: %2\$s). No other copy of this drama was found. Try another title.", s.platform ?: c.label, why),
         )
     }
 
