@@ -143,4 +143,9 @@
     <string name="mark_as_unwatched">Отметить как непросмотренное</string>
     <string name="mark_read_up_to_here">Отметить прочитанным до этого места</string>
     <string name="mark_watched_up_to_here">Отметить просмотренным до этого места</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">Поворот</string>
+    <string name="rd_rot_follow">Как на телефоне</string>
+    <string name="rd_rot_portrait">Книжная</string>
+    <string name="rd_rot_landscape">Альбомная</string>
 </resources>

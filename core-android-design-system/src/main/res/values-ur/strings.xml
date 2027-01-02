@@ -143,4 +143,9 @@
     <string name="mark_as_unwatched">نہ دیکھا ہوا نشان زد کریں</string>
     <string name="mark_read_up_to_here">یہاں تک پڑھا ہوا نشان زد کریں</string>
     <string name="mark_watched_up_to_here">یہاں تک دیکھا ہوا نشان زد کریں</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">گھماؤ</string>
+    <string name="rd_rot_follow">فون کے مطابق</string>
+    <string name="rd_rot_portrait">عمودی</string>
+    <string name="rd_rot_landscape">افقی</string>
 </resources>

@@ -39,7 +39,8 @@ fun HoldReaderRotation(rotation: ReaderRotation) {
     DisposableEffect(rotation) {
         val activity = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
         val original = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        val wanted = ReaderRotation.request(rotation, dev.asfakul.yumeiro.Edition.isTv)
+        // Restructure P2-23d-2: the TV edition through ThemeHooks (set to Edition.isTv first in MTApplication.onCreate).
+        val wanted = ReaderRotation.request(rotation, dev.asfakul.yumeiro.ui.theme.ThemeHooks.isTvEdition())
         // Only a change: the same request again is still a binder call (BUG-7).
         if (activity != null && wanted != null && activity.requestedOrientation != wanted) activity.requestedOrientation = wanted
         onDispose { if (activity != null && activity.requestedOrientation != original) activity.requestedOrientation = original }
@@ -49,17 +50,17 @@ fun HoldReaderRotation(rotation: ReaderRotation) {
 /** The rotation choice as chips, drawn with the reader's own [chip]. Not shown on a TV. */
 @Composable
 fun ReaderRotationChips(selected: ReaderRotation, tagPrefix: String, chip: @Composable (String, Boolean, String, () -> Unit) -> Unit, onPick: (ReaderRotation) -> Unit) {
-    if (dev.asfakul.yumeiro.Edition.isTv) return
+    if (dev.asfakul.yumeiro.ui.theme.ThemeHooks.isTvEdition()) return
     androidx.compose.material3.Text(
-        dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.rd_rotation, "Rotation"),
+        dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.designsystem.R.string.rd_rotation, "Rotation"),
         color = dev.asfakul.yumeiro.ui.theme.TextSecondary, fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
     )
     androidx.compose.foundation.layout.FlowRow {
         for (r in ReaderRotation.entries) {
             val label = when (r) {
-                ReaderRotation.FOLLOW -> dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.rd_rot_follow, "Follow the phone")
-                ReaderRotation.PORTRAIT -> dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.rd_rot_portrait, "Portrait")
-                ReaderRotation.LANDSCAPE -> dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.R.string.rd_rot_landscape, "Landscape")
+                ReaderRotation.FOLLOW -> dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.designsystem.R.string.rd_rot_follow, "Follow the phone")
+                ReaderRotation.PORTRAIT -> dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.designsystem.R.string.rd_rot_portrait, "Portrait")
+                ReaderRotation.LANDSCAPE -> dev.asfakul.yumeiro.l10n.tr(dev.asfakul.yumeiro.designsystem.R.string.rd_rot_landscape, "Landscape")
             }
             chip(label, selected == r, "${tagPrefix}_rot_${r.key}") { onPick(r) }
         }

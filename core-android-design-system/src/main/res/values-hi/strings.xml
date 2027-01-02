@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">बिना देखा मार्क करें</string>
     <string name="mark_read_up_to_here">यहाँ तक पढ़ा हुआ मार्क करें</string>
     <string name="mark_watched_up_to_here">यहाँ तक देखा हुआ मार्क करें</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">घुमाव</string>
+    <string name="rd_rot_follow">फ़ोन के अनुसार</string>
+    <string name="rd_rot_portrait">पोर्ट्रेट</string>
+    <string name="rd_rot_landscape">लैंडस्केप</string>
 </resources>

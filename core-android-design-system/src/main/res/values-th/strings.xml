@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">ทำเครื่องหมายว่ายังไม่ดู</string>
     <string name="mark_read_up_to_here">ทำเครื่องหมายว่าอ่านแล้วถึงตรงนี้</string>
     <string name="mark_watched_up_to_here">ทำเครื่องหมายว่าดูแล้วถึงตรงนี้</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">การหมุน</string>
+    <string name="rd_rot_follow">ตามโทรศัพท์</string>
+    <string name="rd_rot_portrait">แนวตั้ง</string>
+    <string name="rd_rot_landscape">แนวนอน</string>
 </resources>

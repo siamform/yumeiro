@@ -18,7 +18,8 @@ import java.io.File
  * P2-23b-1: BrandMarks, ToolLook and ErrorHelp followed with their drawables and strings; they name the module's own
  * `dev.asfakul.yumeiro.designsystem.R`, never the app's. P2-23b-2: OfflineNotice, YuEditorial and YuLoader too.
  * P2-23c-2: YuSheet (with its SheetHooks), YumeKit and TsukiDialog, with their 7 words. P2-23c-3: YuSearch,
- * SourceSelector and LanguagePicker, with their 13. P2-23d-1: SpaceKit, and MarkProgressSheet with its 6.
+ * SourceSelector and LanguagePicker, with their 13. P2-23d-1: SpaceKit, and MarkProgressSheet with its 6. P2-23d-2:
+ * ReaderRotation (the TV edition through ThemeHooks) with its 4, and ScrollMemory (debug builds through MotionHooks).
  */
 class ComponentsWiringTest {
     private val app = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
@@ -39,6 +40,8 @@ class ComponentsWiringTest {
         "LanguagePicker", "SourceSelector", "YuSearch",
         // P2-23d-1
         "MarkProgressSheet", "SpaceKit",
+        // P2-23d-2
+        "ReaderRotation", "ScrollMemory",
     ).map { "$it.kt" }
 
     @Test fun theModuleHoldsExactlyTheMovedFiles() {
@@ -67,7 +70,7 @@ class ComponentsWiringTest {
 
     /**
      * P2-23c-2: the sheet's, the kit's and the dialog's words live only in the module (every language folder).
-     * P2-23c-3: the search field's, the source picker's and the language picker's too. P2-23d-1: MarkProgressSheet's.
+     * P2-23c-3: the search field's, the source picker's and the language picker's too. P2-23d-1: MarkProgressSheet's. P2-23d-2: ReaderRotation's.
      */
     @Test fun theSheetWordsMovedWithTheirCode() {
         val appRes = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
@@ -77,7 +80,7 @@ class ComponentsWiringTest {
             "lp_by_country", "lp_languages", "lp_no_match", "lp_search", "lp_search_country",
         ) + listOf(
             "mark_as_read", "mark_as_unread", "mark_as_watched", "mark_as_unwatched", "mark_read_up_to_here", "mark_watched_up_to_here",
-        )
+        ) + listOf("rd_rotation", "rd_rot_follow", "rd_rot_portrait", "rd_rot_landscape")
         val base = File(dsRes, "values/strings.xml").readText()
         for (k in keys) assertTrue("$k is in the module", base.contains("<string name=\"$k\">"))
         val appFiles = appRes.listFiles { f -> f.name.startsWith("values") }.orEmpty().map { File(it, "strings.xml") }.filter { it.isFile }
@@ -98,6 +101,7 @@ class ComponentsWiringTest {
             val t = File(moved, name).readText()
             assertFalse("$name uses :app's R", t.contains("import dev.asfakul.yumeiro.R\n") || t.contains("dev.asfakul.yumeiro.R."))
             assertFalse("$name uses :app's BuildConfig", t.contains("BuildConfig."))
+            assertFalse("$name uses :app's Edition", t.contains("dev.asfakul.yumeiro.Edition"))
             for (m in projectImport.findAll(t)) {
                 val what = m.groupValues[1]
                 assertTrue("$name imports $what", allowed.any { what.startsWith(it) })

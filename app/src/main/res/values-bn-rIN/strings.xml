@@ -2042,7 +2042,6 @@
     <string name="rf_guide_intro">Refract ফিল্ম, শো ও অ্যানিমের একটি ফ্রি ট্র্যাকার। নিজের কী ব্যবহার করলে, এখানে দেখা এপিসোড ও ফিল্ম আপনার Refract হিস্ট্রিতে যোগ হয়ে যাবে।</string>
     <string name="rf_step1">Refract ইনস্টল করে সাইন ইন করুন, অথবা একটি ফ্রি অ্যাকাউন্ট তৈরি করুন।</string>
     <string name="rf_step3">এখানে Refract কার্ডে \'সাইন ইন\'-এ ট্যাপ করুন, কী পেস্ট করে \'যাচাই করে সেভ করুন\'-এ ট্যাপ করুন। সেভ করার আগে Yumeiro যাচাই করে নেয় কী-টি কাজ করছে কি না।</string>
-    <string name="rd_rot_follow">ফোনের অনুযায়ী</string>
     <string name="hide_titled_videos_desc">যে ভিডিওগুলি কোনো টাইটেলে রেখেছেন সেগুলি \'সব ভিডিও\'-তে দেখাবে না। টাইটেল থেকে খুলুন</string>
     <string name="lt_no_favourites">এখনও কোনও প্রিয় টাইটেল নেই। এখানে যোগ করতে টাইটেলের হার্ট চিহ্নে ট্যাপ করুন।</string>
     <string name="rd_loading">লোড হচ্ছে</string>

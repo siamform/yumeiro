@@ -5468,10 +5468,6 @@
     <string name="rf_step2">Open in Refract Integrations → Access and connected apps en maak een sleutel. Vink Profile read, Library read/write, Lists read en History read/write aan.</string>
     <string name="rf_step3">Tik hier op de Refract-kaart op Inloggen, plak de sleutel en tik op Controleren en opslaan. Yumeiro vraagt Refract of de sleutel werkt voordat hij wordt opgeslagen.</string>
     <string name="rf_tip1">De sleutel wordt één keer getoond in Refract, versleuteld op dit apparaat bewaard en alleen naar Refract gestuurd. Trek hem op elk moment in via Refract.</string>
-    <string name="rd_rotation">Draaien</string>
-    <string name="rd_rot_follow">Zoals de telefoon</string>
-    <string name="rd_rot_portrait">Staand</string>
-    <string name="rd_rot_landscape">Liggend</string>
     <string name="hide_titled_videos">Video\'s in Mijn titels verbergen</string>
     <string name="hide_titled_videos_desc">Video\'s die je in een titel hebt gezet, staan niet bij Alle video\'s. Open ze via de titel</string>
     <string name="all_videos_in_titles">Al je video\'s staan in Mijn titels</string>

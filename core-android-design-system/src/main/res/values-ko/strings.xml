@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">시청 안 함으로 표시</string>
     <string name="mark_read_up_to_here">여기까지 읽음으로 표시</string>
     <string name="mark_watched_up_to_here">여기까지 시청함으로 표시</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">화면 방향</string>
+    <string name="rd_rot_follow">휴대전화 설정 따름</string>
+    <string name="rd_rot_portrait">세로</string>
+    <string name="rd_rot_landscape">가로</string>
 </resources>

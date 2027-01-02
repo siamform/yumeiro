@@ -60763,7 +60763,7 @@ PLdev/asfakul/yumeiro/ui/components/ScrollMemory;->access$getSeen$p()Ljava/util/
 PLdev/asfakul/yumeiro/ui/components/ScrollMemory;->access$onScreen(Ldev/asfakul/yumeiro/ui/components/ScrollMemory;Landroidx/compose/foundation/lazy/LazyListState;)Ljava/util/List;
 PLdev/asfakul/yumeiro/ui/components/ScrollMemory;->access$release(Ldev/asfakul/yumeiro/ui/components/ScrollMemory;Ljava/lang/String;Ljava/lang/Object;)V
 SPLdev/asfakul/yumeiro/ui/components/ScrollMemory;->firstOnScreen(Ljava/util/List;)I
-SPLdev/asfakul/yumeiro/ui/components/ScrollMemory;->hold$app(Ljava/lang/String;Ljava/lang/Object;)V
+SPLdev/asfakul/yumeiro/ui/components/ScrollMemory;->hold(Ljava/lang/String;Ljava/lang/Object;)V
 SPLdev/asfakul/yumeiro/ui/components/ScrollMemory;->list$lambda$4$0(Landroidx/compose/foundation/lazy/LazyListState;)Lkotlin/Pair;
 PLdev/asfakul/yumeiro/ui/components/ScrollMemory;->onScreen(Landroidx/compose/foundation/lazy/LazyListState;)Ljava/util/List;
 SPLdev/asfakul/yumeiro/ui/components/ScrollMemory;->pushedFromTop(Lkotlin/Triple;ILjava/lang/Object;)Z

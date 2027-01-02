@@ -5468,10 +5468,6 @@
     <string name="rf_step2">در Refract بخش Integrations ← Access and connected apps را باز کنید و یک کلید بسازید. Profile read, Library read/write, Lists read و History read/write را تیک بزنید.</string>
     <string name="rf_step3">روی ورود در کارت Refract اینجا بزنید، کلید را بچسبانید و بررسی و ذخیره را بزنید. Yumeiro پیش از ذخیره از Refract می‌پرسد که کلید کار می‌کند یا نه.</string>
     <string name="rf_tip1">کلید فقط یک بار در Refract نشان داده می‌شود، رمزگذاری‌شده روی این دستگاه ذخیره می‌شود و فقط به Refract فرستاده می‌شود. هر زمان در Refract لغوش کنید.</string>
-    <string name="rd_rotation">چرخش</string>
-    <string name="rd_rot_follow">مانند گوشی</string>
-    <string name="rd_rot_portrait">عمودی</string>
-    <string name="rd_rot_landscape">افقی</string>
     <string name="hide_titled_videos">پنهان کردن ویدیوهایی که در عنوان‌های من هستند</string>
     <string name="hide_titled_videos_desc">ویدیوهایی که در یک عنوان گروه کرده‌اید در همه ویدیوها نمایش داده نمی‌شوند. آن‌ها را از عنوان باز کنید</string>
     <string name="all_videos_in_titles">همه ویدیوهای شما در عنوان‌های من هستند</string>

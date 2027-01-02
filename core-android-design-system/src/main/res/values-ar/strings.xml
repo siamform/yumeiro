@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">وضع علامة كغير مُشاهَد</string>
     <string name="mark_read_up_to_here">وضع علامة كمقروء حتى هنا</string>
     <string name="mark_watched_up_to_here">وضع علامة كمُشاهَد حتى هنا</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">التدوير</string>
+    <string name="rd_rot_follow">مثل الهاتف</string>
+    <string name="rd_rot_portrait">عمودي</string>
+    <string name="rd_rot_landscape">أفقي</string>
 </resources>

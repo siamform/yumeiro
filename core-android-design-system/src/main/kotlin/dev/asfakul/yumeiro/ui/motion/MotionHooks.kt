@@ -16,6 +16,9 @@ object MotionHooks {
     /** True while heat or battery saver holds the app back (`HeatGuard.level` is not COOL): the window caps at 60 Hz. */
     @Volatile var isHot: () -> Boolean = { false }
 
-    /** True in debug builds (`BuildConfig.DEBUG`): only they can turn on [PerfMode]. */
+    /**
+     * True in debug builds (`BuildConfig.DEBUG`): only they can turn on [PerfMode]. P2-23d-2: also gates
+     * `ScrollMemory`'s logcat trace (the device tests read it).
+     */
     @Volatile var isDebugBuild: () -> Boolean = { false }
 }

@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">Oznacz jako nieobejrzane</string>
     <string name="mark_read_up_to_here">Oznacz jako przeczytane do tego miejsca</string>
     <string name="mark_watched_up_to_here">Oznacz jako obejrzane do tego miejsca</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">Obrót</string>
+    <string name="rd_rot_follow">Jak telefon</string>
+    <string name="rd_rot_portrait">Pionowo</string>
+    <string name="rd_rot_landscape">Poziomo</string>
 </resources>

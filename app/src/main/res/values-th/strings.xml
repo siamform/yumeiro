@@ -5468,10 +5468,6 @@
     <string name="rf_step2">ใน Refract เปิด Integrations → Access and connected apps แล้วสร้างคีย์ เลือก Profile read, Library read/write, Lists read และ History read/write</string>
     <string name="rf_step3">แตะลงชื่อเข้าใช้บนการ์ด Refract ที่นี่ วางคีย์ แล้วแตะตรวจสอบและบันทึก Yumeiro จะถาม Refract ว่าคีย์ใช้ได้หรือไม่ก่อนบันทึก</string>
     <string name="rf_tip1">คีย์จะแสดงใน Refract เพียงครั้งเดียว ถูกเก็บแบบเข้ารหัสบนอุปกรณ์นี้ และส่งไปที่ Refract เท่านั้น เพิกถอนได้ใน Refract ทุกเมื่อ</string>
-    <string name="rd_rotation">การหมุน</string>
-    <string name="rd_rot_follow">ตามโทรศัพท์</string>
-    <string name="rd_rot_portrait">แนวตั้ง</string>
-    <string name="rd_rot_landscape">แนวนอน</string>
     <string name="hide_titled_videos">ซ่อนวิดีโอที่อยู่ในเรื่องของฉัน</string>
     <string name="hide_titled_videos_desc">วิดีโอที่จัดไว้ในเรื่องจะไม่แสดงในวิดีโอทั้งหมด เปิดจากเรื่องนั้นแทน</string>
     <string name="all_videos_in_titles">วิดีโอทั้งหมดของคุณอยู่ในเรื่องของฉัน</string>

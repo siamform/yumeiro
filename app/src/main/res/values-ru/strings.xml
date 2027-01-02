@@ -5468,10 +5468,6 @@
     <string name="rf_step2">В Refract откройте Integrations → Access and connected apps и создайте ключ. Отметьте Profile read, Library read/write, Lists read и History read/write.</string>
     <string name="rf_step3">Нажмите «Войти» на карточке Refract здесь, вставьте ключ и нажмите «Проверить и сохранить». Перед сохранением Yumeiro спрашивает Refract, работает ли ключ.</string>
     <string name="rf_tip1">Ключ показывается в Refract один раз, хранится на этом устройстве в зашифрованном виде и отправляется только в Refract. Отозвать его можно в Refract в любой момент.</string>
-    <string name="rd_rotation">Поворот</string>
-    <string name="rd_rot_follow">Как на телефоне</string>
-    <string name="rd_rot_portrait">Книжная</string>
-    <string name="rd_rot_landscape">Альбомная</string>
     <string name="hide_titled_videos">Скрывать видео из «Моих тайтлов»</string>
     <string name="hide_titled_videos_desc">Видео, собранные в тайтл, не показываются во «Всех видео». Открывайте их из тайтла</string>
     <string name="all_videos_in_titles">Все ваши видео в «Моих тайтлах»</string>

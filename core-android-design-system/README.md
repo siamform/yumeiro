@@ -68,6 +68,9 @@ setter). The components that need app resources, settings or features stay in th
   `search`, `reset`, `selected`, `filters`, `clear_search`, `close_search`, `refine` and the five `lp_*`); the app's
   screens show the first seven through `dev.asfakul.yumeiro.designsystem.R.string`.
 - P2-23d-1: `SpaceKit` (no app code) and `MarkProgressSheet` with its 6 `mark_*` words.
+- P2-23d-2: `ReaderRotation` (the TV edition through `ThemeHooks.isTvEdition`) with its 4 `rd_rot*` words, and
+  `ScrollMemory` (its debug logcat trace through `MotionHooks.isDebugBuild`; `keptCount` / `hold` are public for the
+  app's ScrollKeptLeakTest).
 
 Hard-coded value baseline outside `ui/theme` at P1-4 (historic; `ui/theme` is in this module since P2-21b) (for the ADR-0005 lint rule, measured on this commit):
 `Color(0x` 155 hits in 44 files; raw `N.dp` 7,290 in 269 files; raw `N.sp` 2,118 in 225 files; `tween(` / `spring(`

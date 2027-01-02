@@ -5468,10 +5468,6 @@
     <string name="rf_step2">Refract\'ta Integrations → Access and connected apps bölümünü açıp bir anahtar oluşturun. Profile read, Library read/write, Lists read ve History read/write\'ı işaretleyin.</string>
     <string name="rf_step3">Buradaki Refract kartında Giriş yap\'a dokunun, anahtarı yapıştırıp Kontrol et ve kaydet\'e dokunun. Yumeiro kaydetmeden önce anahtarın çalışıp çalışmadığını Refract\'a sorar.</string>
     <string name="rf_tip1">Anahtar Refract\'ta yalnızca bir kez gösterilir, bu cihazda şifreli saklanır ve yalnızca Refract\'a gönderilir. İstediğiniz zaman Refract\'tan iptal edin.</string>
-    <string name="rd_rotation">Döndürme</string>
-    <string name="rd_rot_follow">Telefona uy</string>
-    <string name="rd_rot_portrait">Dikey</string>
-    <string name="rd_rot_landscape">Yatay</string>
     <string name="hide_titled_videos">Başlıklarım\'daki videoları gizle</string>
     <string name="hide_titled_videos_desc">Bir başlığa topladığınız videolar Tüm videolar\'da görünmez. Onları başlıktan açın</string>
     <string name="all_videos_in_titles">Tüm videolarınız Başlıklarım\'da</string>

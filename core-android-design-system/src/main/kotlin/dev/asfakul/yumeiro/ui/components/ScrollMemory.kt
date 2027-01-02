@@ -230,10 +230,12 @@ object ScrollMemory {
      */
     @Synchronized fun onHostDestroyed() { kept.clear() }
 
-    @Synchronized internal fun keptCount(): Int = kept.size
+    // Restructure P2-23d-2: public (it was internal) because :app's ScrollKeptLeakTest calls it across the module line.
+    @Synchronized fun keptCount(): Int = kept.size
 
+    // Restructure P2-23d-2: public for the same test (ScrollMemory itself is its only other caller).
     @androidx.annotation.VisibleForTesting
-    @Synchronized internal fun hold(key: String, state: Any) {
+    @Synchronized fun hold(key: String, state: Any) {
         val k = kept[key]
         if (k != null && k.state === state) k.users++ else if (k == null || k.users == 0) kept[key] = Kept(state, System.currentTimeMillis(), 1)
     }
@@ -260,7 +262,8 @@ object ScrollMemory {
         Keep(key, state)
         Anchor(key, state, reuse != null)
         if (reuse == null && saved == null) StayOnTop(key, state)
-        if (dev.asfakul.yumeiro.BuildConfig.DEBUG) Trace(key, state, reuse != null)
+        // Restructure P2-23d-2: debug builds through MotionHooks (MTApplication sets it to the app's debug flag).
+        if (dev.asfakul.yumeiro.ui.motion.MotionHooks.isDebugBuild()) Trace(key, state, reuse != null)
         Track(key, saved, { state.layoutInfo.totalItemsCount }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset },
             { state.isScrollInProgress }, { i, o -> state.scrollToItem(i, o) })
         return state

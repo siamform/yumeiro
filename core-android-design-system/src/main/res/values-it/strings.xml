@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">Segna come non visto</string>
     <string name="mark_read_up_to_here">Segna come letto fino a qui</string>
     <string name="mark_watched_up_to_here">Segna come visto fino a qui</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">Rotazione</string>
+    <string name="rd_rot_follow">Come il telefono</string>
+    <string name="rd_rot_portrait">Verticale</string>
+    <string name="rd_rot_landscape">Orizzontale</string>
 </resources>

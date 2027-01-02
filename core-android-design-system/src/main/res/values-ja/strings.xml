@@ -143,4 +143,9 @@
     <string name="mark_as_unwatched">未視聴にする</string>
     <string name="mark_read_up_to_here">ここまで既読にする</string>
     <string name="mark_watched_up_to_here">ここまで視聴済みにする</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">画面の向き</string>
+    <string name="rd_rot_follow">端末に合わせる</string>
+    <string name="rd_rot_portrait">縦向き</string>
+    <string name="rd_rot_landscape">横向き</string>
 </resources>

@@ -40,4 +40,6 @@
     <string name="lp_by_country">দেশ অনুযায়ী</string>
     <string name="lp_no_match">“%1$s”-এর সাথে কোনো ভাষা মেলেনি</string>
     <string name="lp_search_country">দেশ খুঁজুন</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rot_follow">ফোনের অনুযায়ী</string>
 </resources>

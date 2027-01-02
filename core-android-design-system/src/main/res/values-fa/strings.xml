@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">علامت‌گذاری به‌عنوان دیده‌نشده</string>
     <string name="mark_read_up_to_here">علامت خوانده‌شده تا اینجا</string>
     <string name="mark_watched_up_to_here">علامت دیده‌شده تا اینجا</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">چرخش</string>
+    <string name="rd_rot_follow">مانند گوشی</string>
+    <string name="rd_rot_portrait">عمودی</string>
+    <string name="rd_rot_landscape">افقی</string>
 </resources>

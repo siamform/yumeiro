@@ -144,4 +144,9 @@
     <string name="mark_as_unwatched">Tandakan belum ditonton</string>
     <string name="mark_read_up_to_here">Tandakan sudah dibaca hingga sini</string>
     <string name="mark_watched_up_to_here">Tandakan sudah ditonton hingga sini</string>
+    <!-- Restructure P2-23d-2: ReaderRotation words (ui/components), moved from app/src/main/res as they were. -->
+    <string name="rd_rotation">Putaran</string>
+    <string name="rd_rot_follow">Ikut telefon</string>
+    <string name="rd_rot_portrait">Potret</string>
+    <string name="rd_rot_landscape">Landskap</string>
 </resources>

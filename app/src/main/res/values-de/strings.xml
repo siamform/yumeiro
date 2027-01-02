@@ -5468,10 +5468,6 @@
     <string name="rf_step2">Öffne in Refract Integrations → Access and connected apps und erstelle einen Schlüssel. Hake Profile read, Library read/write, Lists read und History read/write an.</string>
     <string name="rf_step3">Tippe hier auf der Refract-Karte auf Anmelden, füge den Schlüssel ein und tippe auf Prüfen und speichern. Yumeiro fragt Refract vor dem Speichern, ob der Schlüssel funktioniert.</string>
     <string name="rf_tip1">Der Schlüssel wird in Refract nur einmal angezeigt, verschlüsselt auf diesem Gerät gespeichert und nur an Refract gesendet. Du kannst ihn jederzeit in Refract widerrufen.</string>
-    <string name="rd_rotation">Drehung</string>
-    <string name="rd_rot_follow">Wie das Handy</string>
-    <string name="rd_rot_portrait">Hochformat</string>
-    <string name="rd_rot_landscape">Querformat</string>
     <string name="hide_titled_videos">Videos in „Meine Titel“ ausblenden</string>
     <string name="hide_titled_videos_desc">Videos, die du einem Titel zugeordnet hast, erscheinen nicht unter „Alle Videos“. Öffne sie über den Titel</string>
     <string name="all_videos_in_titles">Alle deine Videos sind in „Meine Titel“</string>

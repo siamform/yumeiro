@@ -5468,10 +5468,6 @@
     <string name="rf_step2">在 Refract 中開啟 Integrations → Access and connected apps 並建立金鑰。勾選 Profile read, Library read/write, Lists read 和 History read/write。</string>
     <string name="rf_step3">點按此處 Refract 卡片上的登入，貼上金鑰並點按檢查並儲存。Yumeiro 會在儲存前向 Refract 確認金鑰可用。</string>
     <string name="rf_tip1">金鑰在 Refract 中只顯示一次，加密儲存在此裝置上，只傳送給 Refract。可隨時在 Refract 中撤銷。</string>
-    <string name="rd_rotation">螢幕方向</string>
-    <string name="rd_rot_follow">跟隨手機</string>
-    <string name="rd_rot_portrait">直向</string>
-    <string name="rd_rot_landscape">橫向</string>
     <string name="hide_titled_videos">隱藏已在「我的作品」中的影片</string>
     <string name="hide_titled_videos_desc">已歸入作品的影片不再出現在「全部影片」中，請從作品中開啟</string>
     <string name="all_videos_in_titles">你的所有影片都在「我的作品」中</string>
