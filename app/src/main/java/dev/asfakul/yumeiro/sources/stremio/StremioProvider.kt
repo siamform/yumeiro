@@ -31,8 +31,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
@@ -114,7 +116,7 @@ class StremioProvider(private val addon: StremioAddons.Addon, displayName: Strin
         val (type, id) = dev.asfakul.yumeiro.sources.BridgeIds.unfix(mainUrl, url).split("/", limit = 2)
         val meta = metaFor(type, id) ?: JsonObject(mapOf("id" to JsonPrimitive(id), "name" to JsonPrimitive(id)))
         val title = meta.str("name") ?: id
-        val videos = (meta["videos"] as? JsonArray).orEmpty().map { it.jsonObject }
+        val videos = StremioLinkRules.objects(meta["videos"]) // BUG-018: a bad entry is skipped
         val year = meta.str("releaseInfo")?.take(4)?.toIntOrNull() ?: meta.str("year")?.take(4)?.toIntOrNull()
         val tags = meta.strings("genres").ifEmpty { meta.strings("genre") }
         val tv = tvType(type)
@@ -161,46 +163,34 @@ class StremioProvider(private val addon: StremioAddons.Addon, displayName: Strin
             val streamJobs = all.filter { it.supports("stream", type, id) }.map { a ->
                 async {
                     val res = withTimeoutOrNull(20_000) { runCatching { StremioAddons.getJson(ctx, "${a.base}/stream/$type/${enc(id)}.json").jsonObject }.getOrNull() }
-                    a to (res?.get("streams") as? JsonArray).orEmpty().map { it.jsonObject }
+                    a to StremioLinkRules.streams(a.name, res)
                 }
             }
             val subJobs = all.filter { it.supports("subtitles", type, id) }.map { a ->
                 async {
                     withTimeoutOrNull(15_000) { runCatching { StremioAddons.getJson(ctx, "${a.base}/subtitles/$type/${enc(id)}.json").jsonObject }.getOrNull() }
-                        ?.let { (it["subtitles"] as? JsonArray).orEmpty().map { s -> s.jsonObject } }.orEmpty()
+                        ?.let { StremioLinkRules.subtitles(it["subtitles"]) }.orEmpty()
                 }
             }
             for ((a, streams) in streamJobs.awaitAll()) {
-                for (s in streams) {
-                    // T-1: torrent add-ons (Torrentio and the like) send only infoHash; it becomes a magnet link with
-                    // the add-on's "tracker:" sources, so it can be downloaded through TorrServer like other torrents.
-                    // YouTube ids are still skipped.
-                    val url = s.str("url") ?: s.str("infoHash")?.let { h ->
-                        val trackers = (s["sources"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
-                            .filter { it.startsWith("tracker:") }.map { it.removePrefix("tracker:") }
-                        dev.asfakul.yumeiro.stream.LinkHosts.magnetFromHash(h, s.str("title")?.substringBefore('\n'), trackers, (s["fileIdx"] as? JsonPrimitive)?.content?.toIntOrNull())
-                    } ?: continue
-                    val label = listOfNotNull(s.str("name"), s.str("title") ?: s.str("description")).joinToString(" · ").replace("\n", " ").ifBlank { a.name }
-                    val headers = ((s["behaviorHints"] as? JsonObject)?.get("proxyHeaders") as? JsonObject)?.get("request")
-                        ?.let { h -> (h as? JsonObject)?.mapValues { (_, v) -> (v as? JsonPrimitive)?.content.orEmpty() } }.orEmpty()
-                    val linkType = if (url.startsWith("magnet:", true)) ExtractorLinkType.MAGNET else if (url.contains(".m3u8", true)) ExtractorLinkType.M3U8 else if (url.contains(".mpd", true)) ExtractorLinkType.DASH else ExtractorLinkType.VIDEO
-                    callback(newExtractorLink(a.name, label.take(160), url, linkType) {
-                        this.headers = headers
-                        quality = RX_STREMIOPROVIDER_1.find(label)?.groupValues?.get(1)?.toIntOrNull()
-                            ?: if (label.contains("4k", true)) 2160 else 0
+                for (l in streams) {
+                    callback(newExtractorLink(a.name, l.label, l.url, l.type) {
+                        this.headers = l.headers
+                        quality = l.quality
                     })
-                    (s["subtitles"] as? JsonArray)?.forEach { sub -> sub.jsonObject.let { o -> o.str("url")?.let { u -> subtitleCallback(SubtitleFile(o.str("lang") ?: "Unknown", u)) } } }
+                    l.subtitles.forEach { (lang, u) -> subtitleCallback(SubtitleFile(lang, u)) }
                     found = true
                 }
             }
-            subJobs.awaitAll().flatten().forEach { o -> o.str("url")?.let { u -> subtitleCallback(SubtitleFile(o.str("lang") ?: "Unknown", u)) } }
+            subJobs.awaitAll().flatten().forEach { (lang, u) -> subtitleCallback(SubtitleFile(lang, u)) }
         }
         return found
     }
 
     private suspend fun catalog(type: String, id: String, extra: String): List<JsonObject> {
         val res = StremioAddons.getJson(StremioAddons.context(), "${addon.base}/catalog/$type/${enc(id)}$extra.json").jsonObject
-        return (res["metas"] as? JsonArray).orEmpty().map { it.jsonObject }
+        // BUG-018: an entry that is not an object is skipped, not the whole page.
+        return StremioLinkRules.objects(res["metas"])
     }
 
     /** Meta from this add-on when it can, otherwise from any add-on that answers the id. */
@@ -232,5 +222,58 @@ class StremioProvider(private val addon: StremioAddons.Addon, displayName: Strin
         }
 
         private fun enc(id: String) = URLEncoder.encode(id, "UTF-8").replace("+", "%20")
+    }
+}
+
+/**
+ * BUG-018 (prompt 031): what a Stremio catalog title's add-on answers turn into, with the rules of
+ * [StremioStreams.eventsOf]. An entry that is not an object is skipped (before, `jsonObject` threw and `loadLinks` failed
+ * for every add-on); a `url` must be `http(s)://` (before, `file:`, `content:` or `intent:` reached the player); a
+ * torrent's magnet link is built from its `infoHash`. Subtitles follow the same two rules.
+ */
+internal object StremioLinkRules {
+    data class Link(
+        val url: String,
+        val label: String,
+        val type: ExtractorLinkType,
+        val headers: Map<String, String>,
+        val quality: Int,
+        val subtitles: List<Pair<String, String>>,
+    )
+
+    fun objects(e: JsonElement?): List<JsonObject> = (e as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+
+    private fun web(u: String?): String? = u?.trim()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
+
+    /** (language, url) of each usable subtitle. */
+    fun subtitles(e: JsonElement?): List<Pair<String, String>> =
+        objects(e).mapNotNull { o -> web(o.str("url"))?.let { (o.str("lang") ?: "Unknown") to it } }
+
+    fun streams(addonName: String, res: JsonObject?): List<Link> = objects(res?.get("streams")).mapNotNull { s ->
+        val given = s.str("url")
+        // T-1: torrent add-ons (Torrentio and the like) send only infoHash; it becomes a magnet link with the add-on's
+        // "tracker:" sources, so it can be downloaded through TorrServer like other torrents. YouTube ids are still skipped.
+        val url = if (given != null) web(given) else s.str("infoHash")?.let { h ->
+            val trackers = (s["sources"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                .filter { it.startsWith("tracker:") }.map { it.removePrefix("tracker:") }
+            dev.asfakul.yumeiro.stream.LinkHosts.magnetFromHash(h, s.str("title")?.substringBefore('\n'), trackers, (s["fileIdx"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull())
+        }
+        url ?: return@mapNotNull null
+        val label = listOfNotNull(s.str("name"), s.str("title") ?: s.str("description")).joinToString(" · ").replace("\n", " ").ifBlank { addonName }
+        val headers = ((s["behaviorHints"] as? JsonObject)?.get("proxyHeaders") as? JsonObject)?.get("request")
+            ?.let { h -> (h as? JsonObject)?.mapValues { (_, v) -> (v as? JsonPrimitive)?.contentOrNull.orEmpty() } }.orEmpty()
+        Link(
+            url = url,
+            label = label.take(160),
+            type = when {
+                url.startsWith("magnet:", true) -> ExtractorLinkType.MAGNET
+                url.contains(".m3u8", true) -> ExtractorLinkType.M3U8
+                url.contains(".mpd", true) -> ExtractorLinkType.DASH
+                else -> ExtractorLinkType.VIDEO
+            },
+            headers = headers,
+            quality = RX_STREMIOPROVIDER_1.find(label)?.groupValues?.get(1)?.toIntOrNull() ?: if (label.contains("4k", true)) 2160 else 0,
+            subtitles = subtitles(s["subtitles"]),
+        )
     }
 }
