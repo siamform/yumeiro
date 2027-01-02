@@ -280,8 +280,17 @@ object LegadoRules {
         val re = runCatching { dev.asfakul.yumeiro.text.RegexCache.get(pattern) }.getOrNull() ?: return s
         fun sub(m: MatchResult) = replacement.replace(group) { g -> m.groupValues.getOrElse(g.groupValues[1].toInt()) { "" } }
         // Legado's "first only" keeps just the replaced first match (it is used to pull one value out of a text).
-        return if (firstOnly) re.find(s)?.let(::sub).orEmpty() else s.replace(re) { sub(it) }
+        // SO-29: the pattern comes from the source file, so it runs with a time limit; too slow = not applied, like a bad pattern.
+        val text = dev.asfakul.yumeiro.text.TimedText(s, RULE_REGEX_MS)
+        return try {
+            if (firstOnly) re.find(text)?.let(::sub).orEmpty() else re.replace(text) { sub(it) }
+        } catch (_: dev.asfakul.yumeiro.text.TimedText.TooSlow) {
+            s
+        }
     }
+
+    /** SO-29: how long one `##pattern##` rule may run on one text. */
+    private const val RULE_REGEX_MS = 2_000L
 
     private fun template(node: LNode, rule: String, base: String): String? {
         val out = rule.replace(bracesLazy) { m ->
