@@ -49,7 +49,7 @@ object JellyfinLayout {
         add(MainPageData(tr(R.string.r72_jf_collections, "Collections"), "collections"))
         add(MainPageData(tr(R.string.playlists, "Playlists"), "playlists"))
         if (layout.liveTv) add(MainPageData(tr(R.string.live_tv, "Live TV"), "livetv"))
-        add(MainPageData("Libraries", "views"))
+        add(MainPageData(tr(R.string.hs_libraries, "Libraries"), "views"))
     }
 
     fun load(context: Context, serverId: String): Layout =

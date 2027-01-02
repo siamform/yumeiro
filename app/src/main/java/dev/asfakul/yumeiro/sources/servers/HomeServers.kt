@@ -36,13 +36,21 @@ import java.util.UUID
 object HomeServers {
     private const val TAG = "HomeServers"
 
-    enum class Kind(val label: String, val ecosystem: SourceHub.Ecosystem) {
+    enum class Kind(private val brand: String, val ecosystem: SourceHub.Ecosystem) {
         JELLYFIN("Jellyfin", SourceHub.Ecosystem.JELLYFIN),
         EMBY("Emby", SourceHub.Ecosystem.EMBY),
         PLEX("Plex", SourceHub.Ecosystem.PLEX),
-        DLNA(tr(R.string.dlna_upnp, "DLNA / UPnP"), SourceHub.Ecosystem.DLNA),
+        DLNA("", SourceHub.Ecosystem.DLNA),
         WEBDAV("WebDAV", SourceHub.Ecosystem.WEBDAV),
-        SMB(tr(R.string.smb_share, "SMB share"), SourceHub.Ecosystem.SMB),
+        SMB("", SourceHub.Ecosystem.SMB),
+        ;
+
+        /** SO-18: brand names stay; DLNA and SMB are read in the current language each time (not fixed when the class loads). */
+        val label: String get() = when (this) {
+            DLNA -> tr(R.string.dlna_upnp, "DLNA / UPnP")
+            SMB -> tr(R.string.smb_share, "SMB share")
+            else -> brand
+        }
     }
 
     /** Saved connection. [secret] is sealed (password, access token or Plex token). */

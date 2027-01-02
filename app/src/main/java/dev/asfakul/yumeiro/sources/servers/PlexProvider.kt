@@ -98,7 +98,7 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
     private val token by lazy { server.secretPlain() }
     private val ctx get() = HomeServers.appContext
 
-    override val mainPage = listOf(MainPageData("On deck", "deck"), MainPageData("Recently added", "recent"), MainPageData("Libraries", "sections"))
+    override val mainPage = listOf(MainPageData(tr(R.string.hs_on_deck, "On deck"), "deck"), MainPageData(tr(R.string.recently_added, "Recently added"), "recent"), MainPageData(tr(R.string.hs_libraries, "Libraries"), "sections"))
 
     private suspend fun get(path: String): JsonObject = withContext(Dispatchers.IO) {
         val req = with(PlexClient) { Request.Builder().url(server.url + path).plex(ctx, token) }.build()
@@ -133,7 +133,7 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         if (key.startsWith("section/")) {
             val id = key.removePrefix("section/")
             val all = get("/library/sections/$id/all").arr("Metadata")
-            return newMovieLoadResponse("Library", url, TvType.Others, "") { recommendations = all.map { it.toResult() }; plot = "${all.size} titles" }
+            return newMovieLoadResponse(tr(R.string.rf_library, "Library"), url, TvType.Others, "") { recommendations = all.map { it.toResult() }; plot = tr(R.string.titles, "%1\$s titles", all.size) }
         }
         val m = get("/library/metadata/$key").arr("Metadata").firstOrNull() ?: error("Not found")
         val title = m.s("title") ?: key
@@ -161,7 +161,7 @@ class PlexProvider(val server: HomeServers.Server, displayName: String) : MainAP
         val rk = dev.asfakul.yumeiro.sources.BridgeIds.unfix(mainUrl, data).removePrefix("rk:").ifBlank { return false }
         val m = get("/library/metadata/$rk").arr("Metadata").firstOrNull() ?: return false
         val part = m.arr("Media").firstOrNull()?.arr("Part")?.firstOrNull()
-        part?.s("key")?.let { k -> callback(newExtractorLink(name, "Original", "${server.url}$k?X-Plex-Token=$token", ExtractorLinkType.VIDEO) { quality = 0 }) }
+        part?.s("key")?.let { k -> callback(newExtractorLink(name, tr(R.string.r72_trailer_original, "Original"), "${server.url}$k?X-Plex-Token=$token", ExtractorLinkType.VIDEO) { quality = 0 }) }
         val hls = "${server.url}/video/:/transcode/universal/start.m3u8?path=${URLEncoder.encode("/library/metadata/$rk", "UTF-8")}" +
             "&protocol=hls&directPlay=0&directStream=1&X-Plex-Token=$token&X-Plex-Client-Identifier=${HomeServers.deviceId(ctx)}&X-Plex-Product=Yumeiro&X-Plex-Platform=Android"
         callback(newExtractorLink(name, tr(R.string.transcoded_hls, "Transcoded (HLS)"), hls, ExtractorLinkType.M3U8) { quality = 0 })

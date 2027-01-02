@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.js
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import com.lagradost.cloudstream3.DubStatus
 import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.LoadResponse
@@ -70,7 +72,14 @@ internal object JsShapes {
         return Detail(o.s("name"), o.s("imageUrl"), o.s("description"), o.s("author") ?: o.s("artist"), o.s("status")?.toIntOrNull(), genres, chapters)
     }
 
-    fun status(s: Int?) = when (s) { 0 -> "Ongoing"; 1 -> "Completed"; 2 -> "On hiatus"; 3 -> "Cancelled"; 4 -> "Finished"; else -> null }
+    fun status(s: Int?) = when (s) {
+        0 -> tr(R.string.dt_ongoing, "Ongoing")
+        1 -> tr(R.string.dt_completed, "Completed")
+        2 -> tr(R.string.bs9_s_hiatus, "On hiatus")
+        3 -> tr(R.string.sf_status_cancelled, "Cancelled")
+        4 -> tr(R.string.bs9_s_finished, "Finished")
+        else -> null
+    }
 }
 
 /** A Mangayomi anime / video JavaScript source as a [MainAPI]. */
@@ -85,7 +94,7 @@ class JsVideoProvider(private val entry: JsSources.Entry, displayName: String) :
 
     private val engine get() = JsSources.engine(entry)
 
-    override val mainPage = mainPageOf("popular" to "Popular", "latest" to "Latest")
+    override val mainPage = mainPageOf("popular" to tr(R.string.bs9_sort_popular, "Popular"), "latest" to tr(R.string.latest, "Latest"))
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val res = engine.call(if (request.data == "latest") "getLatestUpdates($page)" else "getPopular($page)")
@@ -125,7 +134,7 @@ class JsVideoProvider(private val entry: JsSources.Entry, displayName: String) :
                 referer = headers["Referer"] ?: headers["referer"] ?: ""
                 quality = RX_JSPROVIDERS_1.find(label)?.groupValues?.get(1)?.toIntOrNull() ?: 0
             })
-            v.arr("subtitles").mapNotNull { it as? JsonObject }.forEach { s -> s.s("file")?.let { subtitleCallback(SubtitleFile(s.s("label") ?: "Subtitle", it)) } }
+            v.arr("subtitles").mapNotNull { it as? JsonObject }.forEach { s -> s.s("file")?.let { subtitleCallback(SubtitleFile(s.s("label") ?: tr(R.string.subtitle, "Subtitle"), it)) } }
         }
         return videos.isNotEmpty()
     }
@@ -171,7 +180,7 @@ class JsMangaProvider(private val entry: JsSources.Entry) : MangaProvider {
         }
 
     override suspend fun image(page: MangaPageRef): MangaImage = withContext(Dispatchers.IO) {
-        val url = page.imageUrl ?: error("No image")
+        val url = page.imageUrl ?: error(tr(R.string.no_image, "No image"))
         val pageHeaders = page.url.takeIf { it.startsWith("{") }?.let { JsJson.json.parseToJsonElement(it) as? JsonObject }
             ?.mapValues { (_, v) -> (v as? JsonPrimitive)?.contentOrNull.orEmpty() }
         val headers = pageHeaders ?: engine.headers(url)

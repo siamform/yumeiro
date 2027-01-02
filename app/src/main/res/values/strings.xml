@@ -6309,4 +6309,11 @@
     <string name="ua_server_sign_in">%1$s server found. Sign in to add it</string>
     <string name="ua_novel_ext_installed">%1$s novel extension installed. It is in Novels → Novel sources</string>
     <string name="ua_ext_installed">%1$s extension installed</string>
+    <string name="hs_wrong_login">Wrong username or password</string>
+    <string name="hs_signed_out">Signed out of %1$s — remove and add the server again</string>
+    <string name="hs_libraries">Libraries</string>
+    <string name="hs_on_deck">On deck</string>
+    <string name="hs_webdav_refused">WebDAV refused the username or password</string>
+    <string name="hs_n_folders">%1$s folders</string>
+    <string name="no_image">No image</string>
 </resources>

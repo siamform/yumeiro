@@ -5,6 +5,8 @@
  */
 package dev.asfakul.yumeiro.sources.servers
 
+import dev.asfakul.yumeiro.R
+import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.network.NetworkClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,7 +30,7 @@ class WebDavTree(override val server: HomeServers.Server) : MediaTree {
         val req = Request.Builder().url(url).method("PROPFIND", body.toRequestBody("application/xml".toMediaType())).header("Depth", "1")
             .apply { auth?.let { header("Authorization", it) } }.build()
         val xml = NetworkClient.get(HomeServers.appContext).newCall(req).execute().use { r ->
-            if (r.code == 401) error("WebDAV refused the username or password")
+            if (r.code == 401) error(tr(R.string.hs_webdav_refused, "WebDAV refused the username or password"))
             if (!r.isSuccessful) error("WebDAV answered HTTP ${r.code}")
             r.body.stringAtMost()
         }

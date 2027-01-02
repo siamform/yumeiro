@@ -9,15 +9,19 @@ import dev.asfakul.yumeiro.l10n.tr
 import dev.asfakul.yumeiro.stream.model.R
 
 /** What a URL actually returns, decided from content first, then MIME type, then the URL. */
-enum class MediaKind(val label: String) {
-    HLS(tr(R.string.hls_stream, "HLS stream")),
-    DASH(tr(R.string.mpeg_dash_stream, "MPEG-DASH stream")),
-    SMOOTH(tr(R.string.smooth_streaming, "Smooth Streaming")),
-    IPTV_PLAYLIST(tr(R.string.iptv_channel_list, "IPTV channel list")),
-    VIDEO(tr(R.string.video_file_stream, "Video file / stream")),
-    AUDIO(tr(R.string.audio_file_stream, "Audio file / stream")),
-    WEB_PAGE(tr(R.string.web_page, "Web page")),
-    UNKNOWN("Unknown"),
+enum class MediaKind(private val text: () -> String) {
+    HLS({ tr(R.string.hls_stream, "HLS stream") }),
+    DASH({ tr(R.string.mpeg_dash_stream, "MPEG-DASH stream") }),
+    SMOOTH({ tr(R.string.smooth_streaming, "Smooth Streaming") }),
+    IPTV_PLAYLIST({ tr(R.string.iptv_channel_list, "IPTV channel list") }),
+    VIDEO({ tr(R.string.video_file_stream, "Video file / stream") }),
+    AUDIO({ tr(R.string.audio_file_stream, "Audio file / stream") }),
+    WEB_PAGE({ tr(R.string.web_page, "Web page") }),
+    UNKNOWN({ tr(R.string.media_kind_unknown, "Unknown") }),
+    ;
+
+    /** ST-07: read in the current language each time (not fixed when the class loads). */
+    val label: String get() = text()
 }
 
 data class Sniff(val kind: MediaKind, val container: String? = null, val source: String = "content") {
