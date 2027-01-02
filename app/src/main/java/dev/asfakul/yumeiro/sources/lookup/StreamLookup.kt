@@ -72,7 +72,8 @@ object StreamLookup {
     const val CINEMETA_BASE = "https://v3-cinemeta.strem.io"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    @Volatile private var started = false
+    /** SO-07: `compareAndSet`, so two callers at once cannot start two collectors. */
+    private val started = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /** What should be published, from what is installed. Pure → unit-tested. */
     data class Plan(val nuvio: Boolean, val stremio: Boolean)
@@ -118,8 +119,7 @@ object StreamLookup {
     }
 
     fun start(context: Context) {
-        if (started) return
-        started = true
+        if (!started.compareAndSet(false, true)) return
         val app = context.applicationContext
         // The plan is worked out on IO (it reads preferences) but SourceHub is changed on the main
         // thread: Home and Manga read SourceHub in composition, and a change from a worker thread

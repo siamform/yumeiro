@@ -79,7 +79,8 @@ object StremioAddons {
 
     val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    @Volatile private var started = false
+    /** SO-10: `compareAndSet`, so two callers at once cannot load the manifests twice. */
+    private val started = java.util.concurrent.atomic.AtomicBoolean(false)
     private lateinit var appContext: Context
 
     private fun file(context: Context) = File(context.filesDir, "stremio").apply { mkdirs() }.let { File(it, "addons.json") }
@@ -107,14 +108,13 @@ object StremioAddons {
     }
 
     @androidx.annotation.VisibleForTesting
-    internal fun resetForTests() = synchronized(lock) { started = false; urls = null; _addons.value = emptyList() }
+    internal fun resetForTests() = synchronized(lock) { started.set(false); urls = null; _addons.value = emptyList() }
 
     /** Saved manifest links, including add-ons whose manifest could not be loaded this time. */
     internal fun savedManifestUrls(context: Context): List<String> = savedUrls(context)
 
     fun start(context: Context) {
-        if (started) return
-        started = true
+        if (!started.compareAndSet(false, true)) return
         appContext = context.applicationContext
         scope.launch {
             // F-19-EXT-2: only this profile's add-ons are loaded; a removed profile's are dropped.
@@ -139,7 +139,7 @@ object StremioAddons {
 
     suspend fun add(context: Context, raw: String): Result<Addon> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!started) start(context)
+            if (!started.get()) start(context)
             val addon = fetchManifest(context, normalize(raw))
             changeUrls(context) { it - addon.manifestUrl + addon.manifestUrl }
             SCOPE.claim(context, SCOPE.STREMIO, addon.manifestUrl)

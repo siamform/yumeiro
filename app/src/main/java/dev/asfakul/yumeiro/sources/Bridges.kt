@@ -8,13 +8,15 @@ package dev.asfakul.yumeiro.sources
 import android.content.Context
 import dev.asfakul.yumeiro.sources.tachiyomi.TachiyomiExtensions
 
-/** Starts every non-CloudStream source bridge once per process. */
+/**
+ * Starts every non-CloudStream source bridge once per process. SO-04: the once-check is a `compareAndSet`, so two
+ * first callers at the same time (start-up and a worker) cannot both start every bridge.
+ */
 object Bridges {
-    @Volatile private var started = false
+    private val started = java.util.concurrent.atomic.AtomicBoolean(false)
 
     fun start(context: Context) {
-        if (started) return
-        started = true
+        if (!started.compareAndSet(false, true)) return
         val app = context.applicationContext
         TachiyomiExtensions.start(app)
         dev.asfakul.yumeiro.sources.stremio.StremioAddons.start(app)
